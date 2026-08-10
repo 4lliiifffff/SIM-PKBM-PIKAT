@@ -8,19 +8,8 @@
 </head>
 <body class="bg-mesh antialiased">
     <div class="layout-admin">
-        <aside id="sidebar-admin" class="sidebar">
-            <a href="{{ route('admin.beranda') }}" class="sidebar-brand">
-                <span class="nav-logo-badge" style="width:2.5rem; height:2.5rem; border-radius:0.75rem;">PB</span>
-                <div>
-                    <p style="font-size:0.9375rem; font-weight:700; color:var(--text-primary);">SIMPIKAT</p>
-                    <p style="font-size:0.75rem; color:var(--text-muted);">Panel Admin</p>
-                </div>
-            </a>
-            <nav class="sidebar-nav">
-                <a href="{{ route('admin.beranda') }}" class="sidebar-item">Dashboard</a>
-                <a href="{{ route('admin.akademik.index') }}" class="sidebar-item aktif">Master Akademik & Rombel</a>
-            </nav>
-        </aside>
+        {{-- Sidebar Shared --}}
+        @include('komponen.sidebar-admin')
 
         <div class="konten-utama">
             <header class="topbar-admin">

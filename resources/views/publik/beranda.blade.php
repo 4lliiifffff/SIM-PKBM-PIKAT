@@ -8,29 +8,32 @@
 {{-- ================================================================
      HERO SECTION
      ================================================================ --}}
-<section class="hero" id="beranda" aria-label="Bagian Utama">
-    {{-- Orb Decorations --}}
-    <div class="orb orb-biru"    aria-hidden="true"></div>
-    <div class="orb orb-emerald" aria-hidden="true"></div>
-    <div class="orb orb-ungu"    aria-hidden="true"></div>
+<section class="hero min-h-[85vh] lg:min-h-[92vh] relative overflow-hidden bg-slate-900 flex items-center justify-center pt-24 pb-16" id="beranda" aria-label="Bagian Utama">
+    {{-- Background Image / Pattern Overlay --}}
+    <div style="position:absolute; inset:0; background: linear-gradient(180deg, rgba(15, 23, 42, 0.7) 0%, rgba(15, 23, 42, 0.96) 85%), radial-gradient(circle at 50% 30%, rgba(30, 58, 138, 0.4) 0%, transparent 65%); z-index:1;"></div>
 
-    <div class="wadah-sempit" style="position:relative; z-index:2;">
+    {{-- Orb Ambient Glows --}}
+    <div class="orb orb-biru"    aria-hidden="true" style="opacity:0.35; z-index:1;"></div>
+    <div class="orb orb-emerald" aria-hidden="true" style="opacity:0.25; z-index:1;"></div>
+    <div class="orb orb-ungu"    aria-hidden="true" style="opacity:0.2; z-index:1;"></div>
+
+    <div class="wadah-sempit" style="position:relative; z-index:2; text-align:center;">
         {{-- Eyebrow --}}
-        <div class="aniamsi-masuk" style="margin-bottom:1.5rem;">
-            <span class="eyebrow">
+        <div class="aniamsi-masuk" style="margin-bottom:1.75rem;">
+            <span class="eyebrow eyebrow-gold">
                 <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
                 Resmi & Terakreditasi Kemendikbudristek
             </span>
         </div>
 
         {{-- Headline --}}
-        <h1 class="h-display aniamsi-masuk delay-100" style="margin-bottom:1.5rem; text-align:center;">
-            <span style="color:var(--text-primary);">{{ Str::before(setting('hero_judul', 'Raih Ijazah Kesetaraan,'), ',') }},</span><br>
-            <span class="gradient-text-biru font-serif" style="font-style:italic; font-weight:400;">{{ Str::after(setting('hero_judul', 'Raih Ijazah Kesetaraan, Buka Pintu Masa Depan'), ', ') }}</span>
+        <h1 class="h-display aniamsi-masuk delay-100" style="margin-bottom:1.5rem; text-align:center; color:#FFFFFF; text-shadow: 0 4px 20px rgba(0,0,0,0.5);">
+            <span>{{ Str::before(setting('hero_judul', 'Raih Ijazah Kesetaraan,'), ',') }},</span><br>
+            <span class="gradient-text-gold font-serif" style="font-style:italic; font-weight:400;">{{ Str::after(setting('hero_judul', 'Raih Ijazah Kesetaraan, Buka Pintu Masa Depan'), ', ') }}</span>
         </h1>
 
         {{-- Sub-headline --}}
-        <p class="aniamsi-masuk delay-200" style="font-size:1.125rem; color:var(--text-secondary); line-height:1.7; text-align:center; max-width:40rem; margin:0 auto 2.5rem;">
+        <p class="aniamsi-masuk delay-200" style="font-size:1.125rem; color:rgba(241,245,249,0.9); line-height:1.7; text-align:center; max-width:42rem; margin:0 auto 2.5rem; text-shadow: 0 2px 10px rgba(0,0,0,0.4);">
             {{ setting('hero_subjudul', 'Program Paket A, B, C, dan Kursus Vokasi tersedia untuk semua usia. Daftar sekarang dan mulai perjalanan belajar Anda bersama kami.') }}
         </p>
 
@@ -42,7 +45,7 @@
             @endphp
             <a href="https://api.whatsapp.com/send?phone={{ $waPhone }}&text={{ $waMessage }}"
                target="_blank" rel="noopener noreferrer"
-               class="btn btn-primer btn-xl"
+               class="btn btn-emas btn-xl shadow-xl"
                id="hero-cta-wa">
                 <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/><path d="M12 0C5.373 0 0 5.373 0 12c0 2.116.553 4.104 1.523 5.825L0 24l6.335-1.652A11.954 11.954 0 0 0 12 24c6.627 0 12-5.373 12-12S18.627 0 12 0zm0 22c-1.893 0-3.668-.516-5.194-1.416l-.372-.22-3.854 1.006 1.03-3.745-.243-.386A9.937 9.937 0 0 1 2 12C2 6.477 6.477 2 12 2s10 4.477 10 10-4.477 10-10 10z"/></svg>
                 {{ setting('hero_teks_cta', 'Konsultasi Gratis via WA') }}
@@ -54,26 +57,20 @@
         </div>
 
         {{-- Trust Badges --}}
-        <div class="aniamsi-masuk delay-400" style="display:flex; gap:1.5rem; justify-content:center; flex-wrap:wrap; margin-top:3rem;">
-            <div style="display:flex; align-items:center; gap:0.5rem; font-size:0.8125rem; color:var(--text-muted);">
-                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5" style="color:var(--text-emerald);"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg> Ijazah Diakui Nasional
+        <div class="aniamsi-masuk delay-400" style="display:flex; gap:1.75rem; justify-content:center; flex-wrap:wrap; margin-top:3.5rem;">
+            <div style="display:flex; align-items:center; gap:0.5rem; font-size:0.875rem; color:rgba(241,245,249,0.85);">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5" style="color:#10B981;"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg> Ijazah Diakui Nasional
             </div>
-            <div style="display:flex; align-items:center; gap:0.5rem; font-size:0.8125rem; color:var(--text-muted);">
-                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5" style="color:var(--text-emerald);"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg> Jadwal Fleksibel
+            <div style="display:flex; align-items:center; gap:0.5rem; font-size:0.875rem; color:rgba(241,245,249,0.85);">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5" style="color:#10B981;"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg> Jadwal Fleksibel
             </div>
-            <div style="display:flex; align-items:center; gap:0.5rem; font-size:0.8125rem; color:var(--text-muted);">
-                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5" style="color:var(--text-emerald);"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg> Bisa Sambil Bekerja
+            <div style="display:flex; align-items:center; gap:0.5rem; font-size:0.875rem; color:rgba(241,245,249,0.85);">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5" style="color:#10B981;"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg> Bisa Sambil Bekerja
             </div>
-            <div style="display:flex; align-items:center; gap:0.5rem; font-size:0.8125rem; color:var(--text-muted);">
-                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5" style="color:var(--text-emerald);"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg> Layanan WNI Luar Negeri
+            <div style="display:flex; align-items:center; gap:0.5rem; font-size:0.875rem; color:rgba(241,245,249,0.85);">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5" style="color:#10B981;"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg> Layanan WNI Luar Negeri
             </div>
         </div>
-    </div>
-
-    {{-- Scroll Indicator --}}
-    <div aria-hidden="true" style="position:absolute; bottom:2rem; left:50%; transform:translateX(-50%); display:flex; flex-direction:column; align-items:center; gap:0.5rem; opacity:0.4;">
-        <span style="font-size:0.6875rem; letter-spacing:0.15em; text-transform:uppercase; color:var(--text-muted);">Gulir</span>
-        <div style="width:1px; height:2.5rem; background:linear-gradient(to bottom, var(--text-muted), transparent);"></div>
     </div>
 </section>
 
@@ -134,7 +131,7 @@
             @php
                 $programIcons = [
                     '<path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>',
-                    '<path stroke-linecap="round" stroke-linejoin="round" d="M4.26 10.147a60.436 60.436 0 00-.491 6.347A48.627 48.627 0 0112 20.904a48.627 48.627 0 018.232-4.41 60.46 60.46 0 00-.491-6.347m-15.482 0a50.57 50.57 0 00-2.658-.813A59.905 59.905 0 0112 3.493a59.902 59.902 0 0110.399 5.84 50.58 50.58 0 00-2.658.814m-15.482 0A50.697 50.697 0 0112 13.489a50.702 50.702 0 017.74-3.342"/>',
+                    '<path stroke-linecap="round" stroke-linejoin="round" d="M12 14l9-5-9-5-9 5 9 5z M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0112 20.055a11.952 11.952 0 01-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z M12 14v6.5"/>',
                     '<path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z"/>',
                     '<path stroke-linecap="round" stroke-linejoin="round" d="M11.42 15.17L17.25 21A2.652 2.652 0 0021 17.25l-5.877-5.877M11.42 15.17l2.496-3.03c.317-.384.74-.626 1.208-.766M11.42 15.17l-4.655 5.653a2.548 2.548 0 11-3.586-3.586l5.654-4.654m0 0l3.03-2.496c.385-.317.627-.74.767-1.208M9.833 9.833l5.877-5.877a2.652 2.652 0 013.75 3.75l-5.877 5.877"/>'
                 ];

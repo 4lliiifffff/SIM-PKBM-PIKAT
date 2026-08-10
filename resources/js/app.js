@@ -577,10 +577,61 @@
 })();
 
 /* ============================================================
-   14. DARK MODE — Persistent via localStorage (if needed)
+   14. STICKY NAVBAR SCROLL TRANSITION
    ============================================================ */
-// SIMPIKAT uses Dark-only theme. Reserved for future light mode toggle.
-// const KUNCI_TEMA = 'simpikat-tema';
+(function initStickyNavbar() {
+    const nav = document.querySelector('.nav-publik');
+    const backToTopBtn = document.getElementById('back-to-top');
+
+    function checkScroll() {
+        if (window.scrollY > 25) {
+            if (nav) nav.classList.add('nav-scrolled');
+        } else {
+            if (nav) nav.classList.remove('nav-scrolled');
+        }
+
+        if (backToTopBtn) {
+            if (window.scrollY > 300) {
+                backToTopBtn.style.display = 'flex';
+            } else {
+                backToTopBtn.style.display = 'none';
+            }
+        }
+    }
+
+    if (backToTopBtn) {
+        backToTopBtn.addEventListener('click', () => {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+    }
+
+    window.addEventListener('scroll', checkScroll, { passive: true });
+    checkScroll();
+})();
+
+/* ============================================================
+   15. ADMIN SIDEBAR TOGGLE
+   ============================================================ */
+(function initAdminSidebarToggle() {
+    const btnToggle = document.getElementById('sidebar-toggle');
+    const sidebar = document.getElementById('admin-sidebar');
+    const overlay = document.getElementById('sidebar-overlay');
+
+    if (!btnToggle || !sidebar) return;
+
+    function toggleSidebar() {
+        sidebar.classList.toggle('terbuka');
+        if (overlay) overlay.classList.toggle('terbuka');
+    }
+
+    btnToggle.addEventListener('click', toggleSidebar);
+    if (overlay) {
+        overlay.addEventListener('click', () => {
+            sidebar.classList.remove('terbuka');
+            overlay.classList.remove('terbuka');
+        });
+    }
+})();
 
 /* ============================================================
    15. GLOBAL UTILITY FUNCTIONS
