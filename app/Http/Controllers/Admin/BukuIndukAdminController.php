@@ -17,30 +17,36 @@ class BukuIndukAdminController extends Controller
 {
     public function index(Request $request): View
     {
-        $query = PesertaDidik::with('pengguna')->latest();
+        try {
+            $query = PesertaDidik::with('pengguna')->latest();
 
-        if ($request->has('program') && $request->program !== '') {
-            $query->where('program_pendidikan', $request->program);
-        }
+            if ($request->has('program') && $request->program !== '') {
+                $query->where('program_pendidikan', $request->program);
+            }
 
-        if ($request->has('q') && $request->q !== '') {
-            $q = $request->q;
-            $query->where(function ($sub) use ($q) {
-                $sub->where('nama_lengkap', 'like', "%{$q}%")
-                    ->orWhere('nomor_register', 'like', "%{$q}%")
-                    ->orWhere('nisn', 'like', "%{$q}%");
-            });
-        }
+            if ($request->has('q') && $request->q !== '') {
+                $q = $request->q;
+                $query->where(function ($sub) use ($q) {
+                    $sub->where('nama_lengkap', 'like', "%{$q}%")
+                        ->orWhere('nomor_register', 'like', "%{$q}%")
+                        ->orWhere('nisn', 'like', "%{$q}%");
+                });
+            }
 
-        $pesertaDidik = $query->paginate(15);
-
-        return view('admin.buku_induk.index', [
-            'pesertaDidik' => $pesertaDidik,
-            'jumlahStat'   => [
+            $pesertaDidik = $query->paginate(15);
+            $jumlahStat = [
                 'total'  => PesertaDidik::count(),
                 'aktif'  => PesertaDidik::where('status_siswa', 'aktif')->count(),
                 'lulus'  => PesertaDidik::where('status_siswa', 'lulus')->count(),
-            ],
+            ];
+        } catch (\Throwable $e) {
+            $pesertaDidik = new \Illuminate\Pagination\LengthAwarePaginator([], 0, 15);
+            $jumlahStat = ['total' => 0, 'aktif' => 0, 'lulus' => 0];
+        }
+
+        return view('admin.buku_induk.index', [
+            'pesertaDidik' => $pesertaDidik,
+            'jumlahStat'   => $jumlahStat,
         ]);
     }
 

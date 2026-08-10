@@ -23,7 +23,120 @@ class DatabaseSeeder extends Seeder
             ProgramPendidikanSeeder::class,
             FaqSeeder::class,
             PenggunaSeeder::class,
+            TahunAjaranSeeder::class,
+            MataPelajaranSeeder::class,
+            RombelSeeder::class,
+            PesertaDidikSeeder::class,
         ]);
+    }
+}
+
+// ============================================================
+// SEEDER TAHUN AJARAN
+// ============================================================
+class TahunAjaranSeeder extends Seeder
+{
+    public function run(): void
+    {
+        $tahun = \App\Models\TahunAjaran::firstOrCreate(
+            ['kode' => '2025/2026-GANJIL'],
+            [
+                'nama'           => '2025/2026',
+                'semester'       => 'ganjil',
+                'is_aktif'       => true,
+                'tanggal_mulai'  => '2025-07-15',
+                'tanggal_selesai'=> '2025-12-20',
+            ]
+        );
+    }
+}
+
+// ============================================================
+// SEEDER MATA PELAJARAN
+// ============================================================
+class MataPelajaranSeeder extends Seeder
+{
+    public function run(): void
+    {
+        $mapels = [
+            ['kode_mapel' => 'IND-PA', 'nama_mapel' => 'Bahasa Indonesia (Paket A)', 'program' => 'Paket A', 'kkm' => 75, 'urutan' => 1],
+            ['kode_mapel' => 'MAT-PA', 'nama_mapel' => 'Matematika Dasar (Paket A)',   'program' => 'Paket A', 'kkm' => 70, 'urutan' => 2],
+            ['kode_mapel' => 'IND-PB', 'nama_mapel' => 'Bahasa Indonesia (Paket B)', 'program' => 'Paket B', 'kkm' => 75, 'urutan' => 3],
+            ['kode_mapel' => 'MAT-PB', 'nama_mapel' => 'Matematika Terapan (Paket B)', 'program' => 'Paket B', 'kkm' => 70, 'urutan' => 4],
+            ['kode_mapel' => 'IND-PC', 'nama_mapel' => 'Bahasa & Sastra (Paket C)',   'program' => 'Paket C', 'kkm' => 75, 'urutan' => 5],
+            ['kode_mapel' => 'MAT-PC', 'nama_mapel' => 'Matematika Lanjut (Paket C)', 'program' => 'Paket C', 'kkm' => 70, 'urutan' => 6],
+            ['kode_mapel' => 'VOK-KOM','nama_mapel' => 'Keterampilan Digital & IT',   'program' => 'Kursus Vokasi', 'kkm' => 80, 'urutan' => 7],
+        ];
+
+        foreach ($mapels as $m) {
+            \App\Models\MataPelajaran::firstOrCreate(['kode_mapel' => $m['kode_mapel']], $m);
+        }
+    }
+}
+
+// ============================================================
+// SEEDER ROMBEL
+// ============================================================
+class RombelSeeder extends Seeder
+{
+    public function run(): void
+    {
+        $ta = \App\Models\TahunAjaran::where('is_aktif', true)->first();
+        if (!$ta) return;
+
+        $tutor = \App\Models\Pengguna::where('peran', 'tutor')->first() ?? \App\Models\Pengguna::first();
+
+        $rombels = [
+            ['nama_rombel' => 'Paket A — Kelas 6 SD',  'program' => 'Paket A', 'tingkat' => '6'],
+            ['nama_rombel' => 'Paket B — Kelas 9 SMP', 'program' => 'Paket B', 'tingkat' => '9'],
+            ['nama_rombel' => 'Paket C — Kelas 12 SMA', 'program' => 'Paket C', 'tingkat' => '12'],
+        ];
+
+        foreach ($rombels as $r) {
+            \App\Models\Rombel::firstOrCreate(
+                ['nama_rombel' => $r['nama_rombel'], 'tahun_ajaran_id' => $ta->id],
+                array_merge($r, ['tahun_ajaran_id' => $ta->id, 'tutor_id' => $tutor?->id])
+            );
+        }
+    }
+}
+
+// ============================================================
+// SEEDER PESERTA DIDIK
+// ============================================================
+class PesertaDidikSeeder extends Seeder
+{
+    public function run(): void
+    {
+        $siswaUser = \App\Models\Pengguna::firstOrCreate(
+            ['email' => 'siswa.contoh@simpikat.test'],
+            [
+                'nama'          => 'Budi Santoso',
+                'nama_pengguna' => 'budisantoso',
+                'kata_sandi'    => \Illuminate\Support\Facades\Hash::make('Siswa@12345'),
+                'peran'         => 'peserta_didik',
+                'status'        => 'aktif',
+            ]
+        );
+
+        \App\Models\PesertaDidik::firstOrCreate(
+            ['nomor_register' => 'REG-2026-0001'],
+            [
+                'pengguna_id'        => $siswaUser->id,
+                'nisn'               => '0012345678',
+                'nik'                => '3171012345670001',
+                'nama_lengkap'       => 'Budi Santoso',
+                'tempat_lahir'       => 'Jakarta',
+                'tanggal_lahir'      => '2008-05-12',
+                'jenis_kelamin'      => 'L',
+                'agama'              => 'Islam',
+                'nama_ibu'           => 'Siti Rahmah',
+                'nomor_wa'           => '6281234567890',
+                'alamat_lengkap'     => 'Jl. Merdeka No. 10, Kel. Gambir, Kec. Gambir, Jakarta Pusat, DKI Jakarta',
+                'program_pendidikan' => 'Paket C',
+                'status_siswa'       => 'aktif',
+            ]
+        );
     }
 }
 

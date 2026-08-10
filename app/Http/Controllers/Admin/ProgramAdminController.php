@@ -15,7 +15,12 @@ class ProgramAdminController extends Controller
 {
     public function index(): View
     {
-        $program = ProgramPendidikan::orderBy('urutan')->get();
+        try {
+            $program = ProgramPendidikan::orderBy('urutan')->get();
+        } catch (\Throwable $e) {
+            $program = collect();
+        }
+
         return view('admin.cms.program.index', compact('program'));
     }
 

@@ -20,37 +20,42 @@ class InboxPesanAdminController extends Controller
      */
     public function index(Request $request): View
     {
-        $query = PesanMasuk::query();
+        try {
+            $query = PesanMasuk::query();
 
-        // Filter Berdasarkan Status
-        if ($request->filled('status')) {
-            $query->where('status', $request->status);
+            // Filter Berdasarkan Status
+            if ($request->filled('status')) {
+                $query->where('status', $request->status);
+            }
+
+            // Filter Berdasarkan Kategori
+            if ($request->filled('kategori')) {
+                $query->where('kategori', $request->kategori);
+            }
+
+            // Pencarian Kata Kunci
+            if ($request->filled('q')) {
+                $kataKunci = $request->q;
+                $query->where(function ($q) use ($kataKunci) {
+                    $q->where('nama_pengirim', 'like', "%{$kataKunci}%")
+                      ->where('nomor_wa', 'like', "%{$kataKunci}%")
+                      ->where('isi_pesan', 'like', "%{$kataKunci}%")
+                      ->where('daerah_asal', 'like', "%{$kataKunci}%");
+                });
+            }
+
+            $pesanMasuk = $query->latest()->paginate(15)->withQueryString();
+
+            $jumlahStat = [
+                'semua'         => PesanMasuk::count(),
+                'belum_dibalas' => PesanMasuk::where('status', 'belum_dibalas')->count(),
+                'sudah_dibalas' => PesanMasuk::where('status', 'sudah_dibalas')->count(),
+                'diarsipkan'    => PesanMasuk::where('status', 'diarsipkan')->count(),
+            ];
+        } catch (\Throwable $e) {
+            $pesanMasuk = new \Illuminate\Pagination\LengthAwarePaginator([], 0, 15);
+            $jumlahStat = ['semua' => 0, 'belum_dibalas' => 0, 'sudah_dibalas' => 0, 'diarsipkan' => 0];
         }
-
-        // Filter Berdasarkan Kategori
-        if ($request->filled('kategori')) {
-            $query->where('kategori', $request->kategori);
-        }
-
-        // Pencarian Kata Kunci
-        if ($request->filled('q')) {
-            $kataKunci = $request->q;
-            $query->where(function ($q) use ($kataKunci) {
-                $q->where('nama_pengirim', 'like', "%{$kataKunci}%")
-                  ->where('nomor_wa', 'like', "%{$kataKunci}%")
-                  ->where('isi_pesan', 'like', "%{$kataKunci}%")
-                  ->where('daerah_asal', 'like', "%{$kataKunci}%");
-            });
-        }
-
-        $pesanMasuk = $query->latest()->paginate(15)->withQueryString();
-
-        $jumlahStat = [
-            'semua'         => PesanMasuk::count(),
-            'belum_dibalas' => PesanMasuk::where('status', 'belum_dibalas')->count(),
-            'sudah_dibalas' => PesanMasuk::where('status', 'sudah_dibalas')->count(),
-            'diarsipkan'    => PesanMasuk::where('status', 'diarsipkan')->count(),
-        ];
 
         return view('admin.inbox.index', compact('pesanMasuk', 'jumlahStat'));
     }

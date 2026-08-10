@@ -15,31 +15,37 @@ class PmbAdminController extends Controller
 {
     public function index(Request $request): View
     {
-        $query = PendaftaranPmb::with('pesanMasuk')->latest();
+        try {
+            $query = PendaftaranPmb::with('pesanMasuk')->latest();
 
-        if ($request->has('status') && $request->status !== '') {
-            $query->where('status', $request->status);
-        }
+            if ($request->has('status') && $request->status !== '') {
+                $query->where('status', $request->status);
+            }
 
-        if ($request->has('q') && $request->q !== '') {
-            $q = $request->q;
-            $query->where(function ($sub) use ($q) {
-                $sub->where('nama_lengkap', 'like', "%{$q}%")
-                    ->orWhere('nomor_pendaftaran', 'like', "%{$q}%")
-                    ->orWhere('nomor_wa', 'like', "%{$q}%");
-            });
-        }
+            if ($request->has('q') && $request->q !== '') {
+                $q = $request->q;
+                $query->where(function ($sub) use ($q) {
+                    $sub->where('nama_lengkap', 'like', "%{$q}%")
+                        ->orWhere('nomor_pendaftaran', 'like', "%{$q}%")
+                        ->orWhere('nomor_wa', 'like', "%{$q}%");
+                });
+            }
 
-        $pendaftarPmb = $query->paginate(15);
-
-        return view('admin.pmb.index', [
-            'pendaftarPmb' => $pendaftarPmb,
-            'jumlahStat'   => [
+            $pendaftarPmb = $query->paginate(15);
+            $jumlahStat = [
                 'semua'     => PendaftaranPmb::count(),
                 'baru'      => PendaftaranPmb::where('status', 'baru')->count(),
                 'diproses'  => PendaftaranPmb::where('status', 'diproses')->count(),
                 'diterima'  => PendaftaranPmb::where('status', 'diterima')->count(),
-            ],
+            ];
+        } catch (\Throwable $e) {
+            $pendaftarPmb = new \Illuminate\Pagination\LengthAwarePaginator([], 0, 15);
+            $jumlahStat = ['semua' => 0, 'baru' => 0, 'diproses' => 0, 'diterima' => 0];
+        }
+
+        return view('admin.pmb.index', [
+            'pendaftarPmb' => $pendaftarPmb,
+            'jumlahStat'   => $jumlahStat,
         ]);
     }
 

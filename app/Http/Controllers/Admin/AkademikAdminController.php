@@ -14,10 +14,20 @@ class AkademikAdminController extends Controller
 {
     public function index(): View
     {
+        try {
+            $tahunAjaran   = TahunAjaran::latest()->get();
+            $rombel        = Rombel::with('tahunAjaran', 'waliTutor')->latest()->get();
+            $mataPelajaran = MataPelajaran::orderBy('urutan')->get();
+        } catch (\Throwable $e) {
+            $tahunAjaran   = collect();
+            $rombel        = collect();
+            $mataPelajaran = collect();
+        }
+
         return view('admin.akademik.index', [
-            'tahunAjaran'   => TahunAjaran::latest()->get(),
-            'rombel'        => Rombel::with('tahunAjaran', 'waliTutor')->latest()->get(),
-            'mataPelajaran' => MataPelajaran::orderBy('urutan')->get(),
+            'tahunAjaran'   => $tahunAjaran,
+            'rombel'        => $rombel,
+            'mataPelajaran' => $mataPelajaran,
         ]);
     }
 }

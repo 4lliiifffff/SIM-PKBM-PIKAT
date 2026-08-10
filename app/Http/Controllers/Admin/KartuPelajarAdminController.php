@@ -15,8 +15,13 @@ class KartuPelajarAdminController extends Controller
 {
     public function index(): View
     {
-        $kartu = KartuPelajarDigital::with('pesertaDidik')->latest()->paginate(15);
-        $siswaTanpaKartu = PesertaDidik::doesntHave('kartuPelajar')->get();
+        try {
+            $kartu = KartuPelajarDigital::with('pesertaDidik')->latest()->paginate(15);
+            $siswaTanpaKartu = PesertaDidik::doesntHave('kartuPelajar')->get();
+        } catch (\Throwable $e) {
+            $kartu = new \Illuminate\Pagination\LengthAwarePaginator([], 0, 15);
+            $siswaTanpaKartu = collect();
+        }
 
         return view('admin.kartu_pelajar.index', [
             'kartu' => $kartu,

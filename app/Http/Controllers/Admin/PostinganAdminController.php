@@ -16,7 +16,12 @@ class PostinganAdminController extends Controller
 {
     public function index(): View
     {
-        $postingan = Postingan::latest()->paginate(15);
+        try {
+            $postingan = Postingan::latest()->paginate(15);
+        } catch (\Throwable $e) {
+            $postingan = new \Illuminate\Pagination\LengthAwarePaginator([], 0, 15);
+        }
+
         return view('admin.cms.postingan.index', compact('postingan'));
     }
 

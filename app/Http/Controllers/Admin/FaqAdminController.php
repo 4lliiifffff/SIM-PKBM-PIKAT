@@ -14,7 +14,12 @@ class FaqAdminController extends Controller
 {
     public function index(): View
     {
-        $faq = Faq::orderBy('urutan')->get();
+        try {
+            $faq = Faq::orderBy('urutan')->get();
+        } catch (\Throwable $e) {
+            $faq = collect();
+        }
+
         return view('admin.cms.faq.index', compact('faq'));
     }
 
