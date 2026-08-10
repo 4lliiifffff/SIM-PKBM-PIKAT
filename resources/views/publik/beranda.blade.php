@@ -26,7 +26,7 @@
         {{-- Headline --}}
         <h1 class="h-display aniamsi-masuk delay-100" style="margin-bottom:1.5rem; text-align:center;">
             <span style="color:var(--text-primary);">{{ Str::before(setting('hero_judul', 'Raih Ijazah Kesetaraan,'), ',') }},</span><br>
-            <span class="gradient-text-biru">{{ Str::after(setting('hero_judul', 'Raih Ijazah Kesetaraan, Buka Pintu Masa Depan'), ', ') }}</span>
+            <span class="gradient-text-biru font-serif" style="font-style:italic; font-weight:400;">{{ Str::after(setting('hero_judul', 'Raih Ijazah Kesetaraan, Buka Pintu Masa Depan'), ', ') }}</span>
         </h1>
 
         {{-- Sub-headline --}}
@@ -122,7 +122,7 @@
                 <span class="eyebrow eyebrow-emerald">Program Kami</span>
             </div>
             <h2 class="h-section aniamsi-masuk delay-100">
-                Pilih Program <span class="gradient-text-emerald">Sesuai Kebutuhan</span> Anda
+                Pilih Program <span class="gradient-text-emerald font-serif" style="font-style:italic; font-weight:400;">Sesuai Kebutuhan</span> Anda
             </h2>
             <p class="aniamsi-masuk delay-200" style="color:var(--text-secondary); max-width:36rem; margin:1rem auto 0; font-size:1rem; line-height:1.7;">
                 Empat jalur pendidikan yang dirancang untuk memenuhi beragam kebutuhan masyarakat, dari kesetaraan SD hingga pelatihan vokasi profesional.
@@ -219,7 +219,7 @@
                     <span class="eyebrow">Mengapa Kami</span>
                 </div>
                 <h2 class="h-section" style="margin-bottom:1.5rem;">
-                    Pendidikan yang <span class="gradient-text-biru">Nyata & Terukur</span>
+                    Pendidikan yang <span class="gradient-text-biru font-serif" style="font-style:italic; font-weight:400;">Nyata & Terukur</span>
                 </h2>
                 <p style="color:var(--text-secondary); line-height:1.8; margin-bottom:2rem;">
                     Kami bukan sekadar lembaga pendidikan. Kami adalah mitra perjalanan belajar Anda — dengan metodologi yang terbukti, pengajar berpengalaman, dan sistem manajemen digital yang transparan.
@@ -296,7 +296,7 @@
         <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:3rem; flex-wrap:wrap; gap:1rem;">
             <div>
                 <span class="eyebrow aniamsi-masuk" style="margin-bottom:0.75rem;">Berita & Pengumuman</span>
-                <h2 class="h-section aniamsi-masuk delay-100">Informasi Terkini</h2>
+                <h2 class="h-section aniamsi-masuk delay-100">Kabar & <span class="gradient-text-biru font-serif" style="font-style:italic; font-weight:400;">Pengumuman</span></h2>
             </div>
             <a href="{{ route('berita.index') }}" class="btn btn-kaca btn-sm aniamsi-masuk delay-200">
                 Lihat Semua →
@@ -360,7 +360,7 @@
                 <div class="aniamsi-masuk" style="margin-bottom:1rem;">
                     <span class="eyebrow">FAQ</span>
                 </div>
-                <h2 class="h-section aniamsi-masuk delay-100">Pertanyaan yang <span class="gradient-text-biru">Sering Diajukan</span></h2>
+                <h2 class="h-section aniamsi-masuk delay-100">Pertanyaan <span class="gradient-text-biru font-serif" style="font-style:italic; font-weight:400;">Sering Diajukan</span></h2>
             </div>
 
             {{-- FAQ Items --}}

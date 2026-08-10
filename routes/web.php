@@ -39,6 +39,9 @@ Route::group([], function () {
     // Halaman Kontak & Widget Form
     Route::get('/kontak',         [KontakPublikController::class, 'index'])->name('kontak');
     Route::post('/kontak',        [KontakPublikController::class, 'kirim'])->name('kontak.kirim');
+
+    // Public QR Validator Kartu Pelajar Digital
+    Route::get('/verifikasi/kartu/{token_qr}', [\App\Http\Controllers\Publik\VerifikasiKartuController::class, 'verifikasi'])->name('verifikasi.kartu');
 });
 
 /* ============================================================
@@ -71,13 +74,25 @@ Route::post('/lupa-kata-sandi', function () {
     return back()->with('status', 'Tautan pemulihan kata sandi telah dikirim jika email terdaftar.');
 })->name('password.email')->middleware('guest');
 
-/*
-|--------------------------------------------------------------------------
-| CATATAN RUTE PERAN (ROLES):
-| Rute khusus setiap peran kini dipisahkan di berkas terpisah:
-| - Admin        : routes/admin.php    (Prefix: /admin | Name: admin.)
-| - Tutor        : routes/tutor.php    (Prefix: /tutor | Name: tutor.)
-| - Siswa        : routes/siswa.php    (Prefix: /siswa | Name: siswa.)
-| - Orang Tua    : routes/orangtua.php (Prefix: /orang-tua | Name: orangtua.)
-|--------------------------------------------------------------------------
-*/
+/* ============================================================
+   RUTE MODULAR PERAN (ROLES)
+   ============================================================ */
+Route::middleware(['auth', 'role:admin'])
+    ->prefix('admin')
+    ->name('admin.')
+    ->group(base_path('routes/admin.php'));
+
+Route::middleware(['auth', 'role:tutor'])
+    ->prefix('tutor')
+    ->name('tutor.')
+    ->group(base_path('routes/tutor.php'));
+
+Route::middleware(['auth', 'role:peserta_didik'])
+    ->prefix('siswa')
+    ->name('siswa.')
+    ->group(base_path('routes/siswa.php'));
+
+Route::middleware(['auth', 'role:orang_tua'])
+    ->prefix('orang-tua')
+    ->name('orangtua.')
+    ->group(base_path('routes/orangtua.php'));

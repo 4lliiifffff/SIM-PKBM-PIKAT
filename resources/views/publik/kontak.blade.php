@@ -17,7 +17,7 @@
                 </span>
             </div>
             <h1 class="h-hero aniamsi-masuk delay-100" style="margin-bottom:1.25rem;">
-                Ada Pertanyaan? <span class="gradient-text-biru">Kami Siap Membantu</span>
+                Ada Pertanyaan? <span class="gradient-text-navy font-serif" style="font-style:italic; font-weight:400;">Kami Siap Membantu</span>
             </h1>
             <p class="aniamsi-masuk delay-200" style="font-size:1.0625rem; color:var(--text-secondary); line-height:1.7;">
                 Isi formulir di bawah ini, dan tim kami akan menghubungi Anda melalui WhatsApp dalam waktu singkat. Konsultasi pertama <strong style="color:var(--text-primary);">gratis dan tanpa komitmen</strong>.

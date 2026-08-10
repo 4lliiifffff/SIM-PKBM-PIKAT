@@ -17,7 +17,7 @@
             </span>
         </div>
         <h1 class="h-hero aniamsi-masuk delay-100">
-            Pilih Program <span class="gradient-text-emerald">yang Tepat</span>
+            Pilih Program <span class="gradient-text-navy font-serif" style="font-style:italic; font-weight:400;">yang Tepat</span>
         </h1>
         <p class="aniamsi-masuk delay-200" style="font-size:1.0625rem; color:var(--text-secondary); line-height:1.7; max-width:40rem; margin-top:1rem;">
             Empat program pendidikan yang dirancang fleksibel — bisa diikuti sambil bekerja, dari mana saja, termasuk dari luar negeri.

@@ -74,8 +74,9 @@
                     {{-- Informasi Lembaga & Kontak --}}
                     <div class="kartu-shell" style="margin-bottom:1.5rem;">
                         <div class="kartu-inti" style="padding:1.5rem;">
-                            <h2 style="font-size:1.125rem; font-weight:700; color:var(--text-primary); margin-bottom:1.25rem;">
-                                🏢 Informasi Lembaga & Kontak WA Admin
+                            <h2 style="font-size:1.125rem; font-weight:700; color:var(--text-primary); margin-bottom:1.25rem; display:flex; align-items:center; gap:0.5rem;">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" style="color:var(--text-navy);"><path stroke-linecap="round" stroke-linejoin="round" d="M12 21v-8.25M15.75 21v-8.25M8.25 21v-8.25M3 9l9-6 9 6m-1.5 12V10.5M4.5 21V10.5"/></svg>
+                                Informasi Lembaga & Kontak WA Admin
                             </h2>
 
                             <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(280px, 1fr)); gap:1.25rem;">
@@ -121,8 +122,9 @@
                     {{-- Hero Section --}}
                     <div class="kartu-shell" style="margin-bottom:1.5rem;">
                         <div class="kartu-inti" style="padding:1.5rem;">
-                            <h2 style="font-size:1.125rem; font-weight:700; color:var(--text-primary); margin-bottom:1.25rem;">
-                                🚀 Hero Section Halaman Depan
+                            <h2 style="font-size:1.125rem; font-weight:700; color:var(--text-primary); margin-bottom:1.25rem; display:flex; align-items:center; gap:0.5rem;">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" style="color:var(--text-navy);"><path stroke-linecap="round" stroke-linejoin="round" d="M15.59 14.37a6 6 0 01-5.84 7.38v-4.8m5.84-2.58a14.98 14.98 0 006.16-12.12A14.98 14.98 0 009.631 8.41m5.96 5.96a14.926 14.926 0 01-5.841 2.58m-.119-8.54a6 6 0 00-7.381 5.84h4.8m2.581-5.84a14.927 14.927 0 00-2.58 5.84m2.58-5.84a14.927 14.927 0 015.84 2.58m-5.84-2.58a6 6 0 00-5.84-5.84v4.8"/></svg>
+                                Hero Section Halaman Depan
                             </h2>
 
                             <div style="margin-bottom:1.25rem;">
@@ -151,8 +153,9 @@
                     {{-- Media Sosial --}}
                     <div class="kartu-shell" style="margin-bottom:2rem;">
                         <div class="kartu-inti" style="padding:1.5rem;">
-                            <h2 style="font-size:1.125rem; font-weight:700; color:var(--text-primary); margin-bottom:1.25rem;">
-                                🌐 Tautan Media Sosial
+                            <h2 style="font-size:1.125rem; font-weight:700; color:var(--text-primary); margin-bottom:1.25rem; display:flex; align-items:center; gap:0.5rem;">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" style="color:var(--text-navy);"><path stroke-linecap="round" stroke-linejoin="round" d="M12 21a9 9 0 100-18 9 9 0 000 18zM3.6 9h16.8M3.6 15h16.8"/></svg>
+                                Tautan Media Sosial
                             </h2>
 
                             <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(250px, 1fr)); gap:1.25rem;">

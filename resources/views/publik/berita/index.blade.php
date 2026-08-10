@@ -16,7 +16,7 @@
             </span>
         </div>
         <h1 class="h-hero aniamsi-masuk delay-100">
-            Berita & <span class="gradient-text-biru">Pengumuman</span>
+            Berita & <span class="gradient-text-navy font-serif" style="font-style:italic; font-weight:400;">Pengumuman</span>
         </h1>
     </div>
 </section>
