@@ -6,115 +6,89 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Postingan;
+use App\Services\LayananKonversiWebp;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
 
-/**
- * Controller Manajemen Postingan (Berita & Pengumuman) CMS Admin.
- */
 class PostinganAdminController extends Controller
 {
-    /**
-     * Tampilkan daftar postingan berita/pengumuman.
-     */
-    public function index(Request $request): View
+    public function index(): View
     {
-        $query = Postingan::with('penulis');
-
-        if ($request->filled('kategori')) {
-            $query->where('kategori', $request->kategori);
-        }
-
-        if ($request->filled('status')) {
-            $query->where('status', $request->status);
-        }
-
-        if ($request->filled('q')) {
-            $query->where('judul', 'like', "%{$request->q}%");
-        }
-
-        $postingan = $query->latest()->paginate(10)->withQueryString();
-
+        $postingan = Postingan::latest()->paginate(15);
         return view('admin.cms.postingan.index', compact('postingan'));
     }
 
-    /**
-     * Tampilkan formulir tambah postingan baru.
-     */
     public function buat(): View
     {
         return view('admin.cms.postingan.buat');
     }
 
-    /**
-     * Simpan postingan baru.
-     */
-    public function simpan(Request $request): RedirectResponse
+    public function simpan(Request $request, LayananKonversiWebp $service): RedirectResponse
     {
-        $validated = $request->validate([
+        $request->validate([
             'judul'     => ['required', 'string', 'max:255'],
-            'kategori'  => ['required', 'string', 'in:berita,pengumuman,artikel'],
-            'ringkasan' => ['nullable', 'string'],
+            'kategori'  => ['required', 'string'],
             'konten'    => ['required', 'string'],
-            'status'    => ['required', 'string', 'in:draf,terbit,diarsipkan'],
+            'gambar'    => ['nullable', 'image', 'max:4096'],
         ]);
 
-        $validated['penulis_id']          = Auth::id();
-        $validated['slug']                = Str::slug($validated['judul']);
-        $validated['dipublikasikan_pada'] = $validated['status'] === 'terbit' ? now() : null;
+        $gambarUrl = null;
+        if ($request->hasFile('gambar')) {
+            $path = $service->konversiDanSimpan($request->file('gambar'), 'postingan');
+            $gambarUrl = '/storage/' . $path;
+        }
 
-        Postingan::create($validated);
+        Postingan::create([
+            'penulis_id'           => auth()->id(),
+            'judul'                => $request->judul,
+            'slug'                 => Str::slug($request->judul) . '-' . Str::random(5),
+            'kategori'             => $request->kategori,
+            'ringkasan'            => Str::limit(strip_tags($request->konten), 160),
+            'konten'               => $request->konten,
+            'gambar_url'           => $gambarUrl,
+            'status'               => 'terbit',
+            'dipublikasikan_pada'  => now(),
+        ]);
 
-        return redirect()
-            ->route('admin.postingan.index')
-            ->with('sukses', 'Postingan baru berhasil ditambahkan.');
+        return redirect()->route('admin.cms.postingan.index')->with('sukses', 'Postingan berita/pengumuman berhasil diterbitkan.');
     }
 
-    /**
-     * Tampilkan formulir edit postingan.
-     */
     public function edit(Postingan $postingan): View
     {
         return view('admin.cms.postingan.edit', compact('postingan'));
     }
 
-    /**
-     * Perbarui postingan yang ada.
-     */
-    public function update(Request $request, Postingan $postingan): RedirectResponse
+    public function update(Request $request, Postingan $postingan, LayananKonversiWebp $service): RedirectResponse
     {
-        $validated = $request->validate([
-            'judul'     => ['required', 'string', 'max:255'],
-            'kategori'  => ['required', 'string', 'in:berita,pengumuman,artikel'],
-            'ringkasan' => ['nullable', 'string'],
-            'konten'    => ['required', 'string'],
-            'status'    => ['required', 'string', 'in:draf,terbit,diarsipkan'],
+        $request->validate([
+            'judul'    => ['required', 'string', 'max:255'],
+            'kategori' => ['required', 'string'],
+            'konten'   => ['required', 'string'],
+            'gambar'   => ['nullable', 'image', 'max:4096'],
         ]);
 
-        $validated['slug'] = Str::slug($validated['judul']);
-        if ($validated['status'] === 'terbit' && !$postingan->dipublikasikan_pada) {
-            $validated['dipublikasikan_pada'] = now();
+        $data = [
+            'judul'     => $request->judul,
+            'kategori'  => $request->kategori,
+            'ringkasan' => Str::limit(strip_tags($request->konten), 160),
+            'konten'    => $request->konten,
+        ];
+
+        if ($request->hasFile('gambar')) {
+            $path = $service->konversiDanSimpan($request->file('gambar'), 'postingan');
+            $data['gambar_url'] = '/storage/' . $path;
         }
 
-        $postingan->update($validated);
+        $postingan->update($data);
 
-        return redirect()
-            ->route('admin.postingan.index')
-            ->with('sukses', 'Postingan berhasil diperbarui.');
+        return redirect()->route('admin.cms.postingan.index')->with('sukses', 'Postingan berhasil diperbarui.');
     }
 
-    /**
-     * Hapus postingan.
-     */
     public function hapus(Postingan $postingan): RedirectResponse
     {
         $postingan->delete();
-
-        return redirect()
-            ->route('admin.postingan.index')
-            ->with('sukses', 'Postingan berhasil dihapus.');
+        return back()->with('sukses', 'Postingan berhasil dihapus.');
     }
 }

@@ -19,13 +19,17 @@ Route::get('/', function () {
 
 // Placeholder Rute Belajar & Presensi
 Route::get('/jadwal-belajar', function () {
-    return view('siswa.beranda');
+    return view('siswa.jadwal');
 })->name('jadwal');
 
 Route::get('/materi-modul', function () {
-    return view('siswa.beranda');
+    return view('siswa.materi');
 })->name('materi');
 
 Route::get('/raport', function () {
-    return view('siswa.beranda');
+    return view('siswa.raport');
 })->name('raport');
+
+Route::get('/kartu', function () {
+    return view('siswa.kartu');
+})->name('kartu');

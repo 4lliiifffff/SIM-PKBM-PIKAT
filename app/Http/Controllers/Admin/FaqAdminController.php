@@ -10,68 +10,50 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
-/**
- * Controller Manajemen FAQ (Pertanyaan Umum) CMS Admin.
- */
 class FaqAdminController extends Controller
 {
-    /**
-     * Tampilkan daftar FAQ.
-     */
     public function index(): View
     {
-        $faqs = Faq::orderBy('urutan')->get();
-
-        return view('admin.cms.faq.index', compact('faqs'));
+        $faq = Faq::orderBy('urutan')->get();
+        return view('admin.cms.faq.index', compact('faq'));
     }
 
-    /**
-     * Simpan FAQ baru.
-     */
     public function simpan(Request $request): RedirectResponse
     {
-        $validated = $request->validate([
-            'pertanyaan' => ['required', 'string', 'max:550'],
+        $request->validate([
+            'pertanyaan' => ['required', 'string'],
             'jawaban'    => ['required', 'string'],
-            'kategori'   => ['required', 'string', 'in:umum,pmb,akademik'],
-            'urutan'     => ['nullable', 'integer'],
-            'is_aktif'   => ['boolean'],
         ]);
 
-        $validated['is_aktif'] = $request->boolean('is_aktif', true);
-
-        Faq::create($validated);
+        Faq::create([
+            'pertanyaan' => $request->pertanyaan,
+            'jawaban'    => $request->jawaban,
+            'kategori'   => 'umum',
+            'is_aktif'   => true,
+            'urutan'     => Faq::count() + 1,
+        ]);
 
         return back()->with('sukses', 'Pertanyaan FAQ berhasil ditambahkan.');
     }
 
-    /**
-     * Perbarui FAQ.
-     */
     public function update(Request $request, Faq $faq): RedirectResponse
     {
-        $validated = $request->validate([
-            'pertanyaan' => ['required', 'string', 'max:550'],
+        $request->validate([
+            'pertanyaan' => ['required', 'string'],
             'jawaban'    => ['required', 'string'],
-            'kategori'   => ['required', 'string', 'in:umum,pmb,akademik'],
-            'urutan'     => ['nullable', 'integer'],
-            'is_aktif'   => ['boolean'],
         ]);
 
-        $validated['is_aktif'] = $request->boolean('is_aktif');
+        $faq->update([
+            'pertanyaan' => $request->pertanyaan,
+            'jawaban'    => $request->jawaban,
+        ]);
 
-        $faq->update($validated);
-
-        return back()->with('sukses', 'Pertanyaan FAQ berhasil diperbarui.');
+        return back()->with('sukses', 'FAQ berhasil diperbarui.');
     }
 
-    /**
-     * Hapus FAQ.
-     */
     public function hapus(Faq $faq): RedirectResponse
     {
         $faq->delete();
-
-        return back()->with('sukses', 'Pertanyaan FAQ berhasil dihapus.');
+        return back()->with('sukses', 'FAQ berhasil dihapus.');
     }
 }
