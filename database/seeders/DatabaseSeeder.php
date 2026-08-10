@@ -1,25 +1,186 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Database\Seeders;
 
-use App\Models\User;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
+use App\Models\Faq;
+use App\Models\PengaturanSitus;
+use App\Models\Pengguna;
+use App\Models\ProgramPendidikan;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\Hash;
 
 class DatabaseSeeder extends Seeder
 {
-    use WithoutModelEvents;
-
     /**
-     * Seed the application's database.
+     * Isi database dengan data awal sistem SIMPIKAT.
      */
     public function run(): void
     {
-        // User::factory(10)->create();
-
-        User::factory()->create([
-            'name' => 'Test User',
-            'email' => 'test@example.com',
+        $this->call([
+            PengaturanSitusSeeder::class,
+            ProgramPendidikanSeeder::class,
+            FaqSeeder::class,
+            PenggunaSeeder::class,
         ]);
+    }
+}
+
+// ============================================================
+// SEEDER PENGATURAN SITUS
+// ============================================================
+class PengaturanSitusSeeder extends Seeder
+{
+    public function run(): void
+    {
+        $pengaturan = [
+            // Grup: umum
+            ['kunci' => 'nama_lembaga',    'nilai' => 'PKBM Pintar Berbakat',     'grup' => 'umum', 'label' => 'Nama Lembaga',      'tipe' => 'teks'],
+            ['kunci' => 'tagline_lembaga', 'nilai' => 'Belajar Tanpa Batas, Masa Depan Tanpa Batas', 'grup' => 'umum', 'label' => 'Tagline',     'tipe' => 'teks'],
+            ['kunci' => 'deskripsi_singkat', 'nilai' => 'Pusat Kegiatan Belajar Masyarakat yang berkomitmen menghadirkan pendidikan berkualitas, inklusif, dan terjangkau bagi seluruh lapisan masyarakat.', 'grup' => 'umum', 'label' => 'Deskripsi Singkat', 'tipe' => 'textarea'],
+            ['kunci' => 'tahun_berdiri',   'nilai' => '2010',                     'grup' => 'umum', 'label' => 'Tahun Berdiri',    'tipe' => 'teks'],
+            ['kunci' => 'npsn',            'nilai' => '12345678',                 'grup' => 'umum', 'label' => 'NPSN',              'tipe' => 'teks'],
+
+            // Grup: kontak
+            ['kunci' => 'wa_admin_phone',      'nilai' => '6281234567890',        'grup' => 'kontak', 'label' => 'Nomor WhatsApp Admin (Format: 62xxx)', 'tipe' => 'teks'],
+            ['kunci' => 'wa_message_template', 'nilai' => 'Halo Admin PKBM Pintar Berbakat, saya ingin berkonsultasi mengenai program pendidikan.',  'grup' => 'kontak', 'label' => 'Template Pesan WA Bawaan', 'tipe' => 'textarea'],
+            ['kunci' => 'email_lembaga',       'nilai' => 'info@pkbmpintarberbakat.sch.id', 'grup' => 'kontak', 'label' => 'Email Lembaga', 'tipe' => 'teks'],
+            ['kunci' => 'telepon_lembaga',     'nilai' => '(021) 1234-5678',      'grup' => 'kontak', 'label' => 'Nomor Telepon',  'tipe' => 'teks'],
+            ['kunci' => 'alamat_lembaga',      'nilai' => 'Jl. Pendidikan No. 1, Kota Jakarta Pusat, DKI Jakarta 10110', 'grup' => 'kontak', 'label' => 'Alamat Lengkap', 'tipe' => 'textarea'],
+            ['kunci' => 'gmaps_embed_url',     'nilai' => '',                     'grup' => 'kontak', 'label' => 'URL Embed Google Maps', 'tipe' => 'url'],
+            ['kunci' => 'jam_operasional',     'nilai' => 'Senin – Jumat, 08.00 – 16.00 WIB', 'grup' => 'kontak', 'label' => 'Jam Operasional', 'tipe' => 'teks'],
+
+            // Grup: hero
+            ['kunci' => 'hero_judul',        'nilai' => 'Raih Ijazah Kesetaraan, Buka Pintu Masa Depan', 'grup' => 'hero', 'label' => 'Judul Hero',       'tipe' => 'teks'],
+            ['kunci' => 'hero_subjudul',     'nilai' => 'Program Paket A, B, C, dan Kursus Vokasi tersedia untuk semua usia. Daftar sekarang dan mulai perjalanan belajar Anda bersama kami.', 'grup' => 'hero', 'label' => 'Sub-Judul Hero', 'tipe' => 'textarea'],
+            ['kunci' => 'hero_teks_cta',     'nilai' => 'Konsultasi Gratis via WA', 'grup' => 'hero', 'label' => 'Teks Tombol CTA Utama', 'tipe' => 'teks'],
+            ['kunci' => 'hero_teks_cta2',    'nilai' => 'Pelajari Program Kami', 'grup' => 'hero', 'label' => 'Teks Tombol CTA Sekunder', 'tipe' => 'teks'],
+            ['kunci' => 'hero_gambar',       'nilai' => '',                       'grup' => 'hero', 'label' => 'Gambar Background Hero (WebP)', 'tipe' => 'gambar'],
+
+            // Grup: sosmed
+            ['kunci' => 'sosmed_instagram',  'nilai' => 'https://instagram.com/pkbmpintarberbakat', 'grup' => 'sosmed', 'label' => 'Instagram',  'tipe' => 'url'],
+            ['kunci' => 'sosmed_facebook',   'nilai' => '',                       'grup' => 'sosmed', 'label' => 'Facebook',   'tipe' => 'url'],
+            ['kunci' => 'sosmed_youtube',    'nilai' => '',                       'grup' => 'sosmed', 'label' => 'YouTube',    'tipe' => 'url'],
+            ['kunci' => 'sosmed_tiktok',     'nilai' => '',                       'grup' => 'sosmed', 'label' => 'TikTok',     'tipe' => 'url'],
+
+            // Grup: media
+            ['kunci' => 'logo_situs',        'nilai' => '',                       'grup' => 'media', 'label' => 'Logo Utama (WebP)',    'tipe' => 'gambar'],
+            ['kunci' => 'favicon_situs',     'nilai' => '',                       'grup' => 'media', 'label' => 'Favicon (.ico/.png)', 'tipe' => 'gambar'],
+        ];
+
+        foreach ($pengaturan as $item) {
+            PengaturanSitus::firstOrCreate(['kunci' => $item['kunci']], $item);
+        }
+    }
+}
+
+// ============================================================
+// SEEDER PROGRAM PENDIDIKAN
+// ============================================================
+class ProgramPendidikanSeeder extends Seeder
+{
+    public function run(): void
+    {
+        $program = [
+            [
+                'kode_program'      => 'paket_a',
+                'judul'             => 'Paket A (Setara SD)',
+                'slug'              => 'paket-a',
+                'deskripsi_singkat' => 'Program kesetaraan Sekolah Dasar untuk warga belajar usia produktif yang belum menyelesaikan pendidikan dasar 6 tahun.',
+                'deskripsi_lengkap' => '<p>Program Paket A memberikan kesempatan bagi warga belajar untuk mendapatkan ijazah setara Sekolah Dasar (SD). Program ini dirancang khusus untuk masyarakat yang tidak sempat menyelesaikan pendidikan formal tingkat dasar.</p><p>Kurikulum mengikuti standar Kemendikbudristek dengan sistem pembelajaran fleksibel yang memungkinkan warga belajar tetap bekerja sembari belajar.</p>',
+                'syarat_json'       => ['Usia minimal 15 tahun atau tidak terdaftar di sekolah formal', 'Memiliki Kartu Keluarga (KK)', 'Bersedia mengikuti ujian akhir (UASBN Kesetaraan)', 'Berdomisili di wilayah layanan PKBM'],
+                'urutan'            => 1,
+                'is_aktif'          => true,
+            ],
+            [
+                'kode_program'      => 'paket_b',
+                'judul'             => 'Paket B (Setara SMP)',
+                'slug'              => 'paket-b',
+                'deskripsi_singkat' => 'Program kesetaraan Sekolah Menengah Pertama untuk membantu masyarakat memperoleh ijazah setara SMP/MTs.',
+                'deskripsi_lengkap' => '<p>Program Paket B ditujukan bagi warga belajar yang telah menyelesaikan Paket A atau SD/MI sederajat namun belum dapat melanjutkan ke jenjang SMP formal. Dengan mengikuti Paket B, peserta didik akan mendapatkan ijazah setara SMP yang diakui secara nasional.</p>',
+                'syarat_json'       => ['Memiliki ijazah Paket A atau SD/MI sederajat', 'Usia minimal 15 tahun', 'Tidak sedang terdaftar di sekolah formal', 'Melampirkan fotokopi ijazah terakhir'],
+                'urutan'            => 2,
+                'is_aktif'          => true,
+            ],
+            [
+                'kode_program'      => 'paket_c',
+                'judul'             => 'Paket C (Setara SMA)',
+                'slug'              => 'paket-c',
+                'deskripsi_singkat' => 'Program kesetaraan Sekolah Menengah Atas — ijazah diakui untuk masuk perguruan tinggi negeri dan swasta.',
+                'deskripsi_lengkap' => '<p>Paket C adalah program unggulan PKBM Pintar Berbakat. Ijazah Paket C diakui setara SMA/MA dan dapat digunakan untuk melanjutkan ke perguruan tinggi (S1/D3/D4) melalui jalur SNBP, SNBT, maupun mandiri.</p><p>Tersedia pilihan jurusan IPA dan IPS dengan jadwal belajar yang fleksibel — cocok untuk pekerja, ibu rumah tangga, dan warga di luar negeri.</p>',
+                'syarat_json'       => ['Memiliki ijazah Paket B atau SMP/MTs sederajat', 'Tidak sedang terdaftar di sekolah formal', 'Melampirkan fotokopi ijazah dan KTP/KK', 'Tersedia untuk WNI yang berada di luar negeri'],
+                'urutan'            => 3,
+                'is_aktif'          => true,
+            ],
+            [
+                'kode_program'      => 'vokasi',
+                'judul'             => 'Kursus Vokasi',
+                'slug'              => 'kursus-vokasi',
+                'deskripsi_singkat' => 'Pelatihan keterampilan vokasi praktis yang menghasilkan sertifikat kompetensi untuk meningkatkan daya saing di dunia kerja.',
+                'deskripsi_lengkap' => '<p>Program Kursus Vokasi PKBM Pintar Berbakat menyediakan berbagai pelatihan keterampilan praktis yang berorientasi pada kebutuhan dunia kerja. Sertifikat kompetensi yang dikeluarkan diakui oleh BNSP (Badan Nasional Sertifikasi Profesi).</p>',
+                'syarat_json'       => ['Usia minimal 17 tahun', 'Tidak ada persyaratan ijazah tertentu', 'Bersedia mengikuti seluruh sesi pelatihan', 'Membayar biaya kursus sesuai ketentuan'],
+                'urutan'            => 4,
+                'is_aktif'          => true,
+            ],
+        ];
+
+        foreach ($program as $item) {
+            ProgramPendidikan::firstOrCreate(['kode_program' => $item['kode_program']], $item);
+        }
+    }
+}
+
+// ============================================================
+// SEEDER FAQ
+// ============================================================
+class FaqSeeder extends Seeder
+{
+    public function run(): void
+    {
+        $faqs = [
+            ['pertanyaan' => 'Apakah ijazah Paket C diakui untuk masuk perguruan tinggi?',         'jawaban' => 'Ya, ijazah Paket C setara SMA dan diakui secara nasional. Anda dapat mendaftar ke perguruan tinggi negeri (PTN) melalui jalur SNBP, SNBT, dan mandiri menggunakan ijazah Paket C.',          'kategori' => 'umum', 'urutan' => 1],
+            ['pertanyaan' => 'Berapa lama waktu tempuh program Paket C?',                           'jawaban' => 'Program Paket C umumnya ditempuh dalam 3 tahun (6 semester). Namun, terdapat program akselerasi yang memungkinkan penyelesaian lebih cepat tergantung kemampuan dan kehadiran warga belajar.', 'kategori' => 'umum', 'urutan' => 2],
+            ['pertanyaan' => 'Apakah bisa belajar sambil bekerja?',                                 'jawaban' => 'Tentu saja. Jadwal pembelajaran kami dirancang fleksibel — tersedia kelas pagi, siang, dan malam. Banyak warga belajar kami yang berhasil menyelesaikan program sambil tetap bekerja penuh waktu.', 'kategori' => 'umum', 'urutan' => 3],
+            ['pertanyaan' => 'Bagaimana cara mendaftar program pendidikan?',                        'jawaban' => 'Pendaftaran dapat dilakukan melalui: (1) WhatsApp langsung ke nomor admin, (2) Mengisi formulir kontak di website ini, atau (3) Datang langsung ke kantor PKBM. Tim kami akan menghubungi Anda dalam 1×24 jam.',      'kategori' => 'pmb',  'urutan' => 4],
+            ['pertanyaan' => 'Apakah ada biaya pendidikan?',                                       'jawaban' => 'PKBM Pintar Berbakat memiliki kebijakan biaya yang transparan dan terjangkau. Terdapat juga program beasiswa untuk warga belajar yang memenuhi kriteria. Hubungi admin untuk informasi biaya terkini.',               'kategori' => 'pmb',  'urutan' => 5],
+            ['pertanyaan' => 'Apakah program tersedia untuk WNI yang tinggal di luar negeri?',     'jawaban' => 'Ya! Kami melayani WNI yang bekerja atau menetap di luar negeri (TKI/TKW dan diaspora). Tersedia kelas online dengan jadwal yang menyesuaikan zona waktu. Hubungi kami untuk info lebih lanjut.',           'kategori' => 'umum', 'urutan' => 6],
+        ];
+
+        foreach ($faqs as $item) {
+            Faq::firstOrCreate(['pertanyaan' => $item['pertanyaan']], array_merge($item, ['is_aktif' => true]));
+        }
+    }
+}
+
+use Spatie\Permission\Models\Role;
+
+// ============================================================
+// SEEDER PENGGUNA AWAL & SPATIE ROLES
+// ============================================================
+class PenggunaSeeder extends Seeder
+{
+    public function run(): void
+    {
+        // 1. Buat Spatie Roles
+        $peranDaftar = ['admin', 'tutor', 'peserta_didik', 'orang_tua'];
+        foreach ($peranDaftar as $namaPeran) {
+            Role::firstOrCreate(['name' => $namaPeran, 'guard_name' => 'web']);
+        }
+
+        // 2. Buat Pengguna Admin Awal
+        $admin = Pengguna::firstOrCreate(
+            ['nama_pengguna' => 'admin'],
+            [
+                'nama'         => 'Administrator SIMPIKAT',
+                'email'        => 'admin@simpikat.test',
+                'kata_sandi'   => Hash::make('Admin@12345'),
+                'peran'        => 'admin',
+                'status'       => 'aktif',
+            ]
+        );
+
+        // 3. Assign Role Spatie
+        $admin->assignRole('admin');
     }
 }

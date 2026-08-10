@@ -1,1 +1,648 @@
-//
+/**
+ * SIMPIKAT — Sistem Informasi Manajemen PKBM Pintar Berbakat
+ * JavaScript Application Core (app.js)
+ *
+ * MODUL:
+ * 1. IntersectionObserver — Scroll Entry Animations
+ * 2. Floating Navbar — Mobile Menu Toggle + Hamburger Morph
+ * 3. Admin Sidebar — Mobile Toggle + Overlay
+ * 4. Flash Notification — Auto-dismiss Alerts
+ * 5. Form Kontak — Dynamic Field Toggle by Kategori
+ * 6. Konfirmasi Hapus — Native Dialog
+ * 7. Countdown & Utils
+ * 8. Input File Preview (WebP Upload Preview)
+ * 9. Smooth Anchor Scroll
+ * 10. Alpine.js Lightweight Reaktivitas (Inline x-data patterns)
+ */
+
+'use strict';
+
+/* ============================================================
+   1. INTERSECTION OBSERVER — Scroll Entry Animations
+   ============================================================ */
+(function initScrollAnimations() {
+    const SELECTORS = [
+        '.aniamsi-masuk',
+        '.animasi-masuk-kiri',
+        '.animasi-masuk-kanan',
+        '.animasi-skala-masuk',
+    ];
+
+    const toObserve = document.querySelectorAll(SELECTORS.join(','));
+    if (!toObserve.length) return;
+
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+                entry.target.classList.add('terlihat');
+                observer.unobserve(entry.target); // Fire once only
+            }
+        });
+    }, {
+        threshold: 0.08,
+        rootMargin: '0px 0px -48px 0px',
+    });
+
+    toObserve.forEach((el) => observer.observe(el));
+})();
+
+/* ============================================================
+   2. FLOATING NAVBAR — Mobile Menu Toggle & Hamburger Morph
+   ============================================================ */
+(function initNavbar() {
+    const hamburger     = document.getElementById('nav-hamburger');
+    const overlayMobile = document.getElementById('nav-overlay-mobile');
+    if (!hamburger || !overlayMobile) return;
+
+    let isOpen = false;
+
+    function bukaMenu() {
+        isOpen = true;
+        hamburger.classList.add('terbuka');
+        hamburger.setAttribute('aria-expanded', 'true');
+        hamburger.setAttribute('aria-label', 'Tutup menu');
+        overlayMobile.classList.add('terbuka');
+        document.body.style.overflow = 'hidden';
+    }
+
+    function tutupMenu() {
+        isOpen = false;
+        hamburger.classList.remove('terbuka');
+        hamburger.setAttribute('aria-expanded', 'false');
+        hamburger.setAttribute('aria-label', 'Buka menu navigasi');
+        overlayMobile.classList.remove('terbuka');
+        document.body.style.overflow = '';
+    }
+
+    hamburger.addEventListener('click', () => {
+        isOpen ? tutupMenu() : bukaMenu();
+    });
+
+    // Close when any overlay link is clicked
+    overlayMobile.querySelectorAll('a').forEach((link) => {
+        link.addEventListener('click', tutupMenu);
+    });
+
+    // Close on Escape key
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && isOpen) tutupMenu();
+    });
+
+    // Close on overlay backdrop click
+    overlayMobile.addEventListener('click', (e) => {
+        if (e.target === overlayMobile) tutupMenu();
+    });
+})();
+
+/* ============================================================
+   3. ADMIN SIDEBAR — Mobile Toggle + Overlay
+   ============================================================ */
+(function initAdminSidebar() {
+    const toggleBtn         = document.getElementById('sidebar-toggle');
+    const sidebar           = document.getElementById('sidebar-admin');
+    const overlayBackdrop   = document.getElementById('sidebar-overlay');
+    if (!toggleBtn || !sidebar) return;
+
+    function bukaSidebar() {
+        sidebar.classList.add('terbuka');
+        if (overlayBackdrop) {
+            overlayBackdrop.classList.add('terbuka');
+            overlayBackdrop.style.display = 'block';
+        }
+        document.body.style.overflow = 'hidden';
+    }
+
+    function tutupSidebar() {
+        sidebar.classList.remove('terbuka');
+        if (overlayBackdrop) {
+            overlayBackdrop.classList.remove('terbuka');
+            overlayBackdrop.style.display = 'none';
+        }
+        document.body.style.overflow = '';
+    }
+
+    toggleBtn.addEventListener('click', () => {
+        sidebar.classList.contains('terbuka') ? tutupSidebar() : bukaSidebar();
+    });
+
+    if (overlayBackdrop) {
+        overlayBackdrop.addEventListener('click', tutupSidebar);
+    }
+
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') tutupSidebar();
+    });
+})();
+
+/* ============================================================
+   4. FLASH NOTIFICATION — Auto-dismiss Alerts
+   ============================================================ */
+(function initFlashNotifications() {
+    const DURASI_TAMPIL_MS = 5000; // 5 detik
+
+    document.querySelectorAll('[data-notifikasi-auto]').forEach((el) => {
+        // Tombol tutup manual
+        const btnTutup = el.querySelector('[data-tutup-notifikasi]');
+        if (btnTutup) {
+            btnTutup.addEventListener('click', () => sembunyikanNotifikasi(el));
+        }
+
+        // Auto-dismiss
+        setTimeout(() => sembunyikanNotifikasi(el), DURASI_TAMPIL_MS);
+    });
+
+    function sembunyikanNotifikasi(el) {
+        el.style.transition = 'opacity 400ms ease, transform 400ms ease';
+        el.style.opacity    = '0';
+        el.style.transform  = 'translateY(-8px)';
+        setTimeout(() => el.remove(), 420);
+    }
+})();
+
+/* ============================================================
+   5. FORM KONTAK — Dynamic Field Toggle by Kategori Pengirim
+   ============================================================ */
+(function initFormKontak() {
+    const selectKategori = document.getElementById('kategori');
+    if (!selectKategori) return;
+
+    const GRUP_FIELD = {
+        // Field IDs yang hanya tampil untuk kategori tertentu
+        calon_siswa: [
+            'grup-nama-calon',
+            'grup-daerah-asal',
+            'grup-domisili',
+            'grup-tanggal-lahir',
+            'grup-luar-negeri',
+            'grup-program',
+            'grup-tujuan',
+        ],
+        orang_tua: [
+            'grup-nama-calon',
+            'grup-daerah-asal',
+            'grup-domisili',
+            'grup-tanggal-lahir',
+            'grup-luar-negeri',
+            'grup-program',
+            'grup-tujuan',
+        ],
+        lembaga: [
+            'grup-nama-instansi',
+            'grup-isi-pesan',
+        ],
+        umum: [
+            'grup-nama-instansi',
+            'grup-isi-pesan',
+        ],
+    };
+
+    const SEMUA_GRUP = new Set(Object.values(GRUP_FIELD).flat());
+
+    function perbaruiField(kategori) {
+        // Sembunyikan semua grup opsional
+        SEMUA_GRUP.forEach((id) => {
+            const el = document.getElementById(id);
+            if (el) {
+                el.style.display = 'none';
+                el.querySelectorAll('input, select, textarea').forEach((input) => {
+                    input.disabled = true;
+                    input.required = false;
+                });
+            }
+        });
+
+        // Tampilkan grup untuk kategori yang dipilih
+        const grupAktif = GRUP_FIELD[kategori] || [];
+        grupAktif.forEach((id) => {
+            const el = document.getElementById(id);
+            if (el) {
+                el.style.display = '';
+                el.querySelectorAll('input, select, textarea').forEach((input) => {
+                    input.disabled = false;
+                    if (input.dataset.wajib !== undefined) {
+                        input.required = true;
+                    }
+                });
+            }
+        });
+    }
+
+    // Inisialisasi saat halaman dimuat
+    perbaruiField(selectKategori.value);
+
+    // Update saat kategori berubah
+    selectKategori.addEventListener('change', (e) => {
+        perbaruiField(e.target.value);
+    });
+})();
+
+/* ============================================================
+   6. KONFIRMASI HAPUS — Native Dialog
+   ============================================================ */
+(function initKonfirmasiHapus() {
+    document.querySelectorAll('[data-konfirmasi-hapus]').forEach((el) => {
+        el.addEventListener('click', (e) => {
+            const pesan = el.dataset.konfirmasiHapus
+                || 'Apakah Anda yakin ingin menghapus data ini? Tindakan ini tidak dapat dibatalkan.';
+
+            if (!window.confirm(pesan)) {
+                e.preventDefault();
+                e.stopPropagation();
+            }
+        });
+    });
+
+    // Form-based delete confirmation
+    document.querySelectorAll('form[data-form-hapus]').forEach((form) => {
+        form.addEventListener('submit', (e) => {
+            const pesan = form.dataset.formHapus
+                || 'Apakah Anda yakin ingin menghapus data ini?';
+
+            if (!window.confirm(pesan)) {
+                e.preventDefault();
+            }
+        });
+    });
+})();
+
+/* ============================================================
+   7. INPUT FILE PREVIEW — Preview Gambar Sebelum Unggah
+   ============================================================ */
+(function initPreviewGambar() {
+    document.querySelectorAll('[data-preview-gambar]').forEach((input) => {
+        const targetId  = input.dataset.previewGambar;
+        const targetEl  = document.getElementById(targetId);
+        if (!targetEl) return;
+
+        input.addEventListener('change', (e) => {
+            const berkas = e.target.files[0];
+            if (!berkas) return;
+
+            // Validasi tipe
+            const TIPE_VALID = ['image/jpeg', 'image/png', 'image/gif', 'image/webp'];
+            if (!TIPE_VALID.includes(berkas.type)) {
+                tampilkanError(input, 'Hanya berkas gambar (JPG, PNG, GIF, WebP) yang diizinkan.');
+                input.value = '';
+                return;
+            }
+
+            // Validasi ukuran (max 5MB)
+            if (berkas.size > 5 * 1024 * 1024) {
+                tampilkanError(input, 'Ukuran berkas maksimal 5 MB.');
+                input.value = '';
+                return;
+            }
+
+            const reader = new FileReader();
+            reader.onload = (ev) => {
+                targetEl.src = ev.target.result;
+                targetEl.style.display = 'block';
+            };
+            reader.readAsDataURL(berkas);
+        });
+    });
+
+    function tampilkanError(input, pesan) {
+        const elError = input.parentElement.querySelector('.teks-error');
+        if (elError) {
+            elError.textContent = pesan;
+        } else {
+            const div = document.createElement('p');
+            div.className = 'teks-error';
+            div.textContent = pesan;
+            input.parentElement.appendChild(div);
+            setTimeout(() => div.remove(), 4000);
+        }
+    }
+})();
+
+/* ============================================================
+   8. SMOOTH ANCHOR SCROLL — Override Default Jump
+   ============================================================ */
+(function initSmoothScroll() {
+    document.querySelectorAll('a[href^="#"]').forEach((anchor) => {
+        anchor.addEventListener('click', (e) => {
+            const id = anchor.getAttribute('href').slice(1);
+            if (!id) return;
+
+            const target = document.getElementById(id);
+            if (!target) return;
+
+            e.preventDefault();
+            const offset = 100; // Account for fixed navbar height
+            const top = target.getBoundingClientRect().top + window.scrollY - offset;
+
+            window.scrollTo({ top, behavior: 'smooth' });
+        });
+    });
+})();
+
+/* ============================================================
+   9. FORM AJAX KONTAK — Submit dengan Fetch API
+   ============================================================ */
+(function initFormAjaxKontak() {
+    const form = document.getElementById('form-kontak-publik');
+    if (!form) return;
+
+    const btnKirim       = form.querySelector('[data-btn-kirim]');
+    const teksBtn        = btnKirim?.querySelector('[data-teks-btn]');
+    const spinnerBtn     = btnKirim?.querySelector('[data-spinner-btn]');
+    const divNotifikasi  = document.getElementById('notifikasi-kontak');
+
+    form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+
+        // Reset error states
+        form.querySelectorAll('.teks-error').forEach((el) => el.remove());
+        form.querySelectorAll('.input-form.error').forEach((el) => el.classList.remove('error'));
+
+        // Loading state
+        setLoading(true);
+
+        const formData = new FormData(form);
+
+        try {
+            const res = await fetch(form.action, {
+                method: 'POST',
+                body: formData,
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest',
+                    'Accept': 'application/json',
+                },
+            });
+
+            const data = await res.json();
+
+            if (res.ok && data.sukses) {
+                // Success — show message then open WA
+                tampilkanNotifikasi('sukses', data.pesan || 'Pesan berhasil dikirim!');
+                form.reset();
+
+                // Open WhatsApp in new tab after short delay
+                if (data.data?.url_redirect_wa) {
+                    setTimeout(() => {
+                        window.open(data.data.url_redirect_wa, '_blank', 'noopener,noreferrer');
+                    }, 1200);
+                }
+            } else if (res.status === 422 && data.kesalahan) {
+                // Validation errors
+                tampilkanNotifikasi('error', 'Mohon periksa kembali isian formulir Anda.');
+                Object.entries(data.kesalahan).forEach(([field, msgs]) => {
+                    const input = form.querySelector(`[name="${field}"]`);
+                    if (input) {
+                        input.classList.add('error');
+                        const elError = document.createElement('p');
+                        elError.className = 'teks-error';
+                        elError.textContent = msgs[0];
+                        input.parentElement.appendChild(elError);
+                    }
+                });
+            } else {
+                tampilkanNotifikasi('error', data.pesan || 'Terjadi kesalahan. Silakan coba lagi.');
+            }
+        } catch (err) {
+            console.error('[SIMPIKAT] Kesalahan pengiriman formulir:', err);
+            tampilkanNotifikasi('error', 'Koneksi gagal. Pastikan internet Anda stabil dan coba lagi.');
+        } finally {
+            setLoading(false);
+        }
+    });
+
+    function setLoading(state) {
+        if (!btnKirim) return;
+        btnKirim.disabled = state;
+        if (teksBtn)   teksBtn.textContent = state ? 'Mengirim...' : 'Kirim Pesan';
+        if (spinnerBtn) spinnerBtn.style.display = state ? 'inline-block' : 'none';
+    }
+
+    function tampilkanNotifikasi(tipe, pesan) {
+        if (!divNotifikasi) return;
+        const kelas = tipe === 'sukses' ? 'notifikasi-sukses' : 'notifikasi-error';
+        divNotifikasi.className = `notifikasi ${kelas}`;
+        divNotifikasi.textContent = pesan;
+        divNotifikasi.style.display = 'flex';
+
+        // Auto-hide after 6s
+        setTimeout(() => {
+            divNotifikasi.style.opacity = '0';
+            setTimeout(() => {
+                divNotifikasi.style.display = 'none';
+                divNotifikasi.style.opacity = '1';
+            }, 400);
+        }, 6000);
+    }
+})();
+
+/* ============================================================
+   10. TABS / ACCORDION — Generic
+   ============================================================ */
+(function initTabs() {
+    document.querySelectorAll('[data-tab-group]').forEach((container) => {
+        const tombolTab = container.querySelectorAll('[data-tab]');
+        const panelTab  = container.querySelectorAll('[data-panel]');
+
+        tombolTab.forEach((tombol) => {
+            tombol.addEventListener('click', () => {
+                const target = tombol.dataset.tab;
+
+                // Deactivate all
+                tombolTab.forEach((t) => {
+                    t.classList.remove('aktif');
+                    t.setAttribute('aria-selected', 'false');
+                });
+                panelTab.forEach((p) => {
+                    p.style.display  = 'none';
+                    p.setAttribute('aria-hidden', 'true');
+                });
+
+                // Activate selected
+                tombol.classList.add('aktif');
+                tombol.setAttribute('aria-selected', 'true');
+                const panel = container.querySelector(`[data-panel="${target}"]`);
+                if (panel) {
+                    panel.style.display = '';
+                    panel.setAttribute('aria-hidden', 'false');
+                }
+            });
+        });
+
+        // Activate first by default if none are active
+        if (!container.querySelector('[data-tab].aktif') && tombolTab.length) {
+            tombolTab[0].click();
+        }
+    });
+})();
+
+/* ============================================================
+   11. FAQ ACCORDION
+   ============================================================ */
+(function initFaqAccordion() {
+    document.querySelectorAll('[data-faq-item]').forEach((item) => {
+        const tombol = item.querySelector('[data-faq-tombol]');
+        const jawaban = item.querySelector('[data-faq-jawaban]');
+        const ikonChevron = item.querySelector('[data-faq-chevron]');
+        if (!tombol || !jawaban) return;
+
+        // Set initial state
+        jawaban.style.maxHeight = '0px';
+        jawaban.style.overflow  = 'hidden';
+        jawaban.style.transition = 'max-height 400ms cubic-bezier(0.32, 0.72, 0, 1)';
+
+        tombol.addEventListener('click', () => {
+            const terbuka = item.classList.contains('faq-terbuka');
+
+            // Close all other FAQs
+            document.querySelectorAll('[data-faq-item].faq-terbuka').forEach((el) => {
+                el.classList.remove('faq-terbuka');
+                const j = el.querySelector('[data-faq-jawaban]');
+                const c = el.querySelector('[data-faq-chevron]');
+                if (j) j.style.maxHeight = '0px';
+                if (c) c.style.transform = '';
+            });
+
+            if (!terbuka) {
+                item.classList.add('faq-terbuka');
+                jawaban.style.maxHeight = jawaban.scrollHeight + 'px';
+                if (ikonChevron) ikonChevron.style.transform = 'rotate(180deg)';
+            }
+        });
+    });
+})();
+
+/* ============================================================
+   12. COPY-TO-CLIPBOARD
+   ============================================================ */
+(function initCopyToClipboard() {
+    document.querySelectorAll('[data-salin]').forEach((tombol) => {
+        tombol.addEventListener('click', async () => {
+            const teks = tombol.dataset.salin;
+            if (!teks) return;
+
+            try {
+                await navigator.clipboard.writeText(teks);
+                const teksAsli = tombol.textContent;
+                tombol.textContent = 'Tersalin!';
+                tombol.classList.add('btn-emerald');
+                setTimeout(() => {
+                    tombol.textContent = teksAsli;
+                    tombol.classList.remove('btn-emerald');
+                }, 2000);
+            } catch (err) {
+                console.warn('[SIMPIKAT] Gagal menyalin:', err);
+            }
+        });
+    });
+})();
+
+/* ============================================================
+   13. NUMBER COUNTER ANIMATION — For Stats/Dashboard
+   ============================================================ */
+(function initCounterAnimation() {
+    const counters = document.querySelectorAll('[data-counter]');
+    if (!counters.length) return;
+
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+            if (!entry.isIntersecting) return;
+
+            const el     = entry.target;
+            const target = parseFloat(el.dataset.counter);
+            const durasi = parseInt(el.dataset.counterDurasi || '1500', 10);
+            const suffix = el.dataset.counterSuffix || '';
+            const prefix = el.dataset.counterPrefix || '';
+            const mulai  = Date.now();
+
+            function animasi() {
+                const elapsed  = Date.now() - mulai;
+                const progress = Math.min(elapsed / durasi, 1);
+                // Ease-out cubic
+                const eased = 1 - Math.pow(1 - progress, 3);
+                const nilai  = Math.floor(eased * target);
+
+                el.textContent = prefix + nilai.toLocaleString('id-ID') + suffix;
+
+                if (progress < 1) {
+                    requestAnimationFrame(animasi);
+                } else {
+                    el.textContent = prefix + target.toLocaleString('id-ID') + suffix;
+                }
+            }
+
+            requestAnimationFrame(animasi);
+            observer.unobserve(el);
+        });
+    }, { threshold: 0.5 });
+
+    counters.forEach((el) => observer.observe(el));
+})();
+
+/* ============================================================
+   14. DARK MODE — Persistent via localStorage (if needed)
+   ============================================================ */
+// SIMPIKAT uses Dark-only theme. Reserved for future light mode toggle.
+// const KUNCI_TEMA = 'simpikat-tema';
+
+/* ============================================================
+   15. GLOBAL UTILITY FUNCTIONS
+   ============================================================ */
+window.SIMPIKAT = window.SIMPIKAT || {
+    /**
+     * Format angka ke format Rupiah
+     * @param {number} angka
+     * @returns {string}
+     */
+    formatRupiah(angka) {
+        return new Intl.NumberFormat('id-ID', {
+            style: 'currency',
+            currency: 'IDR',
+            minimumFractionDigits: 0,
+        }).format(angka);
+    },
+
+    /**
+     * Format tanggal ke format Indonesia
+     * @param {string} tanggalStr
+     * @returns {string}
+     */
+    formatTanggal(tanggalStr) {
+        return new Date(tanggalStr).toLocaleDateString('id-ID', {
+            day: 'numeric',
+            month: 'long',
+            year: 'numeric',
+        });
+    },
+
+    /**
+     * Debounce function
+     * @param {Function} fn
+     * @param {number} delay
+     * @returns {Function}
+     */
+    debounce(fn, delay = 300) {
+        let timeout;
+        return (...args) => {
+            clearTimeout(timeout);
+            timeout = setTimeout(() => fn(...args), delay);
+        };
+    },
+
+    /**
+     * Truncate text
+     * @param {string} teks
+     * @param {number} panjangMaks
+     * @returns {string}
+     */
+    potongTeks(teks, panjangMaks = 100) {
+        if (teks.length <= panjangMaks) return teks;
+        return teks.slice(0, panjangMaks).trimEnd() + '…';
+    },
+};
+
+/* ============================================================
+   16. INIT LOG
+   ============================================================ */
+console.log(
+    '%cSIMPIKAT%c v1.0 — Sistem Informasi Manajemen PKBM Pintar Berbakat',
+    'color:#3B82F6;font-weight:700;font-size:16px;',
+    'color:#94A3B8;font-size:12px;'
+);
