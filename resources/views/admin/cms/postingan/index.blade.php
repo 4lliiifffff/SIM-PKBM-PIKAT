@@ -1,61 +1,87 @@
-<!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>CMS Postingan Berita — {{ setting('nama_lembaga', 'SIMPIKAT') }}</title>
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
-</head>
-<body class="bg-mesh antialiased">
-    <div class="layout-admin">
-        {{-- Sidebar Shared --}}
-        @include('komponen.sidebar-admin')
+@extends('layouts.admin')
 
-        <div class="konten-utama">
-            <header class="topbar-admin">
-                <div style="flex:1;">
-                    <h1 style="font-size:1rem; font-weight:600; color:var(--text-primary);">Kelola Berita & Pengumuman</h1>
-                </div>
-                <a href="{{ route('admin.cms.postingan.buat') }}" class="btn btn-primer btn-sm">+ Buat Berita Baru</a>
-            </header>
+@section('judul_halaman', 'CMS Berita & Pengumuman')
 
-            <main style="flex:1; padding:2rem 1.5rem;">
-                <div class="kartu-shell">
-                    <div class="kartu-inti" style="padding:0; overflow:hidden;">
-                        <table style="width:100%; border-collapse:collapse; text-align:left; font-size:0.875rem;">
-                            <thead>
-                                <tr style="background:var(--surface-bg); border-bottom:1px solid var(--border-hairline);">
-                                    <th style="padding:1rem 1.25rem;">Judul Postingan</th>
-                                    <th style="padding:1rem 1.25rem;">Kategori</th>
-                                    <th style="padding:1rem 1.25rem;">Status</th>
-                                    <th style="padding:1rem 1.25rem;">Tanggal terbit</th>
-                                    <th style="padding:1rem 1.25rem; text-align:right;">Aksi</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                @forelse($postingan as $p)
-                                    <tr style="border-bottom:1px solid var(--border-hairline);">
-                                        <td style="padding:1rem 1.25rem; font-weight:600; color:var(--text-primary);">{{ $p->judul }}</td>
-                                        <td style="padding:1rem 1.25rem;"><span class="lencana lencana-biru">{{ strtoupper($p->kategori) }}</span></td>
-                                        <td style="padding:1rem 1.25rem;"><span class="lencana lencana-emerald">Terbit</span></td>
-                                        <td style="padding:1rem 1.25rem;">{{ $p->created_at->format('d/m/Y') }}</td>
-                                        <td style="padding:1rem 1.25rem; text-align:right;">
-                                            <a href="{{ route('admin.cms.postingan.edit', $p->id) }}" class="btn btn-kaca btn-sm">Edit</a>
-                                            <form method="POST" action="{{ route('admin.cms.postingan.hapus', $p->id) }}" style="display:inline;">
-                                                @csrf @method('DELETE')
-                                                <button type="submit" class="btn btn-kaca btn-sm" style="color:var(--color-rose-500);" onclick="return confirm('Hapus berita ini?')">Hapus</button>
-                                            </form>
-                                        </td>
-                                    </tr>
-                                @empty
-                                    <tr><td colspan="5" style="padding:3rem; text-align:center; color:var(--text-muted);">Belum ada postingan.</td></tr>
-                                @endforelse
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
-            </main>
+@section('breadcrumb')
+    <nav class="flex items-center gap-1.5 text-sm text-[#787774]">
+        <a href="{{ route('admin.beranda') }}" class="hover:text-[#111111] transition-colors">Admin</a>
+        <span>/</span>
+        <span class="font-semibold text-[#111111]">CMS Berita</span>
+    </nav>
+@endsection
+
+@section('konten')
+    {{-- Header Halaman --}}
+    <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-8">
+        <div>
+            <h1 class="text-3xl sm:text-4xl font-serif italic text-[#111111] tracking-tight">
+                Kelola Berita & Pengumuman
+            </h1>
+            <p class="text-xs sm:text-sm text-[#787774] font-medium mt-1">
+                Manajemen artikel, berita kesetaraan, dan pengumuman lembaga.
+            </p>
+        </div>
+        <div class="flex items-center gap-3">
+            <a href="{{ route('admin.cms.postingan.buat') }}"
+               class="btn btn-primer btn-md">
+                + Buat Berita Baru
+            </a>
         </div>
     </div>
-</body>
-</html>
+
+    {{-- Tabel Postingan --}}
+    <div class="bg-white rounded-lg border border-[#EAEAEA] overflow-hidden">
+        <div class="overflow-x-auto">
+            <table class="w-full text-left text-sm text-[#787774]">
+                <thead class="bg-[#FBFBFA] text-[10px] font-bold uppercase tracking-wider text-[#787774] border-b border-[#EAEAEA]">
+                    <tr>
+                        <th class="px-6 py-3.5">Judul Postingan</th>
+                        <th class="px-6 py-3.5">Kategori</th>
+                        <th class="px-6 py-3.5">Status</th>
+                        <th class="px-6 py-3.5">Tanggal Terbit</th>
+                        <th class="px-6 py-3.5 text-right">Aksi</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-[#EAEAEA]">
+                    @forelse($postingan as $p)
+                        <tr class="hover:bg-[#F9F9F8] transition-colors">
+                            <td class="px-6 py-4 font-bold text-[#111111]">{{ $p->judul }}</td>
+                            <td class="px-6 py-4">
+                                @if($p->kategori === 'berita')
+                                    <span class="lencana lencana-biru">{{ $p->label_kategori }}</span>
+                                @elseif($p->kategori === 'pengumuman')
+                                    <span class="lencana lencana-kuning">{{ $p->label_kategori }}</span>
+                                @else
+                                    <span class="lencana lencana-emerald">{{ $p->label_kategori }}</span>
+                                @endif
+                            </td>
+                            <td class="px-6 py-4">
+                                <span class="lencana lencana-emerald">Terbit</span>
+                            </td>
+                            <td class="px-6 py-4 text-xs font-medium text-[#787774] font-mono">{{ $p->created_at->format('d/m/Y') }}</td>
+                            <td class="px-6 py-4 text-right">
+                                <div class="inline-flex items-center gap-2">
+                                    <a href="{{ route('admin.cms.postingan.edit', $p->id) }}"
+                                       class="px-2.5 py-1.5 bg-transparent hover:bg-[#F5F5F4] border border-[#EAEAEA] text-[#787774] hover:text-[#111111] rounded-lg text-[10px] font-bold uppercase tracking-wider transition-all">
+                                        Edit
+                                    </a>
+                                    <form method="POST" action="{{ route('admin.cms.postingan.hapus', $p->id) }}" class="inline">
+                                        @csrf @method('DELETE')
+                                        <button type="submit" class="px-2.5 py-1.5 bg-transparent hover:bg-[#FDEBEC] border border-[#EAEAEA] hover:border-[#FCD2D4] text-[#787774] hover:text-[#9F2F2D] rounded-lg text-[10px] font-bold uppercase tracking-wider transition-all"
+                                                onclick="return confirm('Hapus berita ini?')">
+                                            Hapus
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    @empty
+                        <tr>
+                            <td colspan="5" class="px-6 py-8 text-center text-[#A09F9C] font-medium">Belum ada postingan berita.</td>
+                        </tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </div>
+    </div>
+@endsection

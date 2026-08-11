@@ -1,51 +1,66 @@
-<!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Master Data Akademik & Rombel — {{ setting('nama_lembaga', 'SIMPIKAT') }}</title>
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
-</head>
-<body class="bg-mesh antialiased">
-    <div class="layout-admin">
-        {{-- Sidebar Shared --}}
-        @include('komponen.sidebar-admin')
+@extends('layouts.admin')
 
-        <div class="konten-utama">
-            <header class="topbar-admin">
-                <h1 style="font-size:1rem; font-weight:600; color:var(--text-primary);">Master Data Akademik, Rombel & Mapel</h1>
-            </header>
+@section('judul_halaman', 'Master Data Akademik & Rombel')
 
-            <main style="flex:1; padding:2rem 1.5rem;">
-                <div class="kartu-shell" style="margin-bottom:1.5rem;">
-                    <div class="kartu-inti" style="padding:1.5rem;">
-                        <h2 style="font-size:1.125rem; font-weight:700; color:var(--text-primary); margin-bottom:1rem;">Rombongan Belajar (Rombel) Aktif</h2>
-                        <table style="width:100%; border-collapse:collapse; text-align:left; font-size:0.875rem;">
-                            <thead>
-                                <tr style="background:var(--surface-bg); border-bottom:1px solid var(--border-hairline);">
-                                    <th style="padding:0.75rem 1rem;">Nama Rombel</th>
-                                    <th style="padding:0.75rem 1rem;">Program</th>
-                                    <th style="padding:0.75rem 1rem;">Tingkat</th>
-                                    <th style="padding:0.75rem 1rem;">Tahun Ajaran</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                @forelse($rombel as $r)
-                                    <tr style="border-bottom:1px solid var(--border-hairline);">
-                                        <td style="padding:0.75rem 1rem; font-weight:600;">{{ $r->nama_rombel }}</td>
-                                        <td style="padding:0.75rem 1rem;"><span class="lencana lencana-biru">{{ $r->program }}</span></td>
-                                        <td style="padding:0.75rem 1rem;">Kelas {{ $r->tingkat }}</td>
-                                        <td style="padding:0.75rem 1rem;">{{ $r->tahunAjaran->nama ?? '-' }}</td>
-                                    </tr>
-                                @empty
-                                    <tr><td colspan="4" style="padding:2rem; text-align:center; color:var(--text-muted);">Belum ada rombel.</td></tr>
-                                @endforelse
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
-            </main>
+@section('breadcrumb')
+    <nav class="flex items-center gap-1.5 text-sm text-[#787774]">
+        <a href="{{ route('admin.beranda') }}" class="hover:text-[#111111] transition-colors">Admin</a>
+        <span>/</span>
+        <span class="font-semibold text-[#111111]">Akademik & Rombel</span>
+    </nav>
+@endsection
+
+@section('konten')
+    {{-- Header Halaman --}}
+    <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-8">
+        <div>
+            <h1 class="text-3xl sm:text-4xl font-serif italic text-[#111111] tracking-tight">
+                Master Data Akademik & Rombel
+            </h1>
+            <p class="text-xs sm:text-sm text-[#787774] font-medium mt-1">
+                Kelola rombongan belajar, tahun ajaran aktif, dan mata pelajaran kesetaraan.
+            </p>
+        </div>
+        <div>
+            <a href="{{ route('beranda') }}" target="_blank"
+               class="inline-flex items-center justify-center gap-2 px-4 py-2 bg-transparent hover:bg-[#F5F5F4] border border-[#EAEAEA] rounded-lg text-xs font-semibold uppercase tracking-wider text-[#787774] hover:text-[#111111] transition-all duration-200">
+                Lihat Website →
+            </a>
         </div>
     </div>
-</body>
-</html>
+
+    {{-- Card Rombongan Belajar --}}
+    <div class="bg-white rounded-lg border border-[#EAEAEA] overflow-hidden mb-8">
+        <div class="px-6 py-5 border-b border-[#EAEAEA] flex items-center justify-between">
+            <h3 class="font-bold text-[#111111] text-base">Rombongan Belajar (Rombel) Aktif</h3>
+        </div>
+        <div class="overflow-x-auto">
+            <table class="w-full text-left text-sm text-[#787774]">
+                <thead class="bg-[#FBFBFA] text-[10px] font-bold uppercase tracking-wider text-[#787774] border-b border-[#EAEAEA]">
+                    <tr>
+                        <th class="px-6 py-3.5">Nama Rombel</th>
+                        <th class="px-6 py-3.5">Program</th>
+                        <th class="px-6 py-3.5">Tingkat</th>
+                        <th class="px-6 py-3.5">Tahun Ajaran</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-[#EAEAEA]">
+                    @forelse($rombel as $r)
+                        <tr class="hover:bg-[#F9F9F8] transition-colors">
+                            <td class="px-6 py-4 font-semibold text-[#111111]">{{ $r->nama_rombel }}</td>
+                            <td class="px-6 py-4">
+                                <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-[#E1F3FE] text-[#1F6C9F]">{{ $r->program }}</span>
+                            </td>
+                            <td class="px-6 py-4 font-medium text-[#475569]">Kelas {{ $r->tingkat }}</td>
+                            <td class="px-6 py-4 text-xs font-semibold text-[#787774]">{{ $r->tahunAjaran->nama ?? '-' }}</td>
+                        </tr>
+                    @empty
+                        <tr>
+                            <td colspan="4" class="px-6 py-8 text-center text-[#A09F9C] font-medium">Belum ada rombel terdaftar.</td>
+                        </tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </div>
+    </div>
+@endsection

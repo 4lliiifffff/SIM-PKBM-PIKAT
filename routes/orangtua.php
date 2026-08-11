@@ -29,3 +29,10 @@ Route::get('/kehadiran', function () {
 Route::get('/tagihan', function () {
     return view('orangtua.tagihan');
 })->name('tagihan');
+
+// Rute Profil
+Route::prefix('profil')->name('profil.')->group(function () {
+    Route::get('/', [\App\Http\Controllers\Admin\ProfilController::class, 'index'])->name('index');
+    Route::put('/', [\App\Http\Controllers\Admin\ProfilController::class, 'perbaruiProfil'])->name('perbarui');
+    Route::put('/password', [\App\Http\Controllers\Admin\ProfilController::class, 'gantiPassword'])->name('ganti-password');
+});

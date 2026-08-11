@@ -1,62 +1,66 @@
-<!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Buat Berita Baru — {{ setting('nama_lembaga', 'SIMPIKAT') }}</title>
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
-</head>
-<body class="bg-mesh antialiased">
-    <div class="layout-admin">
-        <aside id="sidebar-admin" class="sidebar">
-            <a href="{{ route('admin.beranda') }}" class="sidebar-brand">
-                <span class="nav-logo-badge" style="width:2.5rem; height:2.5rem; border-radius:0.75rem;">PB</span>
-                <div>
-                    <p style="font-size:0.9375rem; font-weight:700; color:var(--text-primary);">SIMPIKAT</p>
-                    <p style="font-size:0.75rem; color:var(--text-muted);">Panel Admin</p>
-                </div>
+@extends('layouts.admin')
+
+@section('judul_halaman', 'Buat Berita Baru')
+
+@section('breadcrumb')
+    <nav class="flex items-center gap-1.5 text-sm text-[#787774]">
+        <a href="{{ route('admin.beranda') }}" class="hover:text-[#111111] transition-colors">Admin</a>
+        <span>/</span>
+        <a href="{{ route('admin.cms.postingan.index') }}" class="hover:text-[#111111] transition-colors">CMS Berita</a>
+        <span>/</span>
+        <span class="font-semibold text-[#111111]">Buat Baru</span>
+    </nav>
+@endsection
+
+@section('konten')
+    {{-- Header Halaman --}}
+    <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-8">
+        <div>
+            <h1 class="text-3xl sm:text-4xl font-serif italic text-[#111111] tracking-tight">
+                Tulis Berita / Pengumuman Baru
+            </h1>
+            <p class="text-xs sm:text-sm text-[#787774] font-medium mt-1">
+                Tulis artikel atau berita kegiatan kesetaraan PKBM Pintar Berbakat.
+            </p>
+        </div>
+        <div>
+            <a href="{{ route('admin.cms.postingan.index') }}"
+               class="btn btn-kaca btn-md">
+                ← Kembali ke Daftar
             </a>
-            <nav class="sidebar-nav">
-                <a href="{{ route('admin.cms.postingan.index') }}" class="sidebar-item">← Kembali ke Daftar</a>
-            </nav>
-        </aside>
-
-        <div class="konten-utama">
-            <header class="topbar-admin">
-                <h1 style="font-size:1rem; font-weight:600; color:var(--text-primary);">Tulis Berita / Pengumuman Baru</h1>
-            </header>
-
-            <main style="flex:1; padding:2rem 1.5rem;">
-                <div class="kartu-shell">
-                    <div class="kartu-inti" style="padding:2rem;">
-                        <form method="POST" action="{{ route('admin.cms.postingan.simpan') }}" enctype="multipart/form-data">
-                            @csrf
-                            <div style="margin-bottom:1.25rem;">
-                                <label class="label-form">Judul Berita / Pengumuman</label>
-                                <input type="text" name="judul" class="input-form" placeholder="Judul postingan..." required>
-                            </div>
-                            <div style="margin-bottom:1.25rem;">
-                                <label class="label-form">Kategori</label>
-                                <select name="kategori" class="input-form" required>
-                                    <option value="berita">Berita</option>
-                                    <option value="pengumuman">Pengumuman PMB</option>
-                                    <option value="artikel">Artikel Edukasi</option>
-                                </select>
-                            </div>
-                            <div style="margin-bottom:1.25rem;">
-                                <label class="label-form">Isi Konten Berita</label>
-                                <textarea name="konten" rows="8" class="input-form" placeholder="Tulis isi berita di sini..." required></textarea>
-                            </div>
-                            <div style="margin-bottom:1.5rem;">
-                                <label class="label-form">Gambar Sampul (Gambar akan otomatis dioptimasi ke WebP)</label>
-                                <input type="file" name="gambar" class="input-form" accept="image/*">
-                            </div>
-                            <button type="submit" class="btn btn-primer btn-lg">Terbitkan Berita Sekarang</button>
-                        </form>
-                    </div>
-                </div>
-            </main>
         </div>
     </div>
-</body>
-</html>
+
+    <div class="bg-white rounded-lg border border-[#EAEAEA] p-6">
+        <form method="POST" action="{{ route('admin.cms.postingan.simpan') }}" enctype="multipart/form-data">
+            @csrf
+            <div class="mb-5">
+                <label class="label-form">Judul Berita / Pengumuman</label>
+                <input type="text" name="judul" class="input-form" placeholder="Judul postingan..." required>
+            </div>
+
+            <div class="mb-5">
+                <label class="label-form">Kategori</label>
+                <select name="kategori" class="input-form" required>
+                    <option value="berita">Berita</option>
+                    <option value="pengumuman">Pengumuman PMB</option>
+                    <option value="artikel">Artikel Edukasi</option>
+                </select>
+            </div>
+
+            <div class="mb-5">
+                <label class="label-form">Isi Konten Berita</label>
+                <textarea name="konten" rows="8" class="input-form resize-y" placeholder="Tulis isi berita di sini..." required></textarea>
+            </div>
+
+            <div class="mb-6">
+                <label class="label-form">Gambar Sampul (WebP auto-optimized)</label>
+                <input type="file" name="gambar" class="w-full text-xs text-[#787774] file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border file:border-[#EAEAEA] file:bg-[#FBFBFA] file:text-[#111111] file:text-xs file:font-semibold hover:file:bg-[#F5F5F4] file:cursor-pointer" accept="image/*">
+            </div>
+
+            <button type="submit" class="btn btn-primer btn-md">
+                Terbitkan Berita Sekarang
+            </button>
+        </form>
+    </div>
+@endsection

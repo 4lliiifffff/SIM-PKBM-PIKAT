@@ -1,73 +1,92 @@
-<!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>CMS Program Pendidikan — {{ setting('nama_lembaga', 'SIMPIKAT') }}</title>
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
-</head>
-<body class="bg-mesh antialiased">
-    <div class="layout-admin">
-        {{-- Sidebar Shared --}}
-        @include('komponen.sidebar-admin')
+@extends('layouts.admin')
 
-        <div class="konten-utama">
-            <header class="topbar-admin">
-                <h1 style="font-size:1rem; font-weight:600; color:var(--text-primary);">Kelola Program Pendidikan CMS</h1>
-            </header>
+@section('judul_halaman', 'CMS Program Pendidikan')
 
-            <main style="flex:1; padding:2rem 1.5rem;">
-                <div class="kartu-shell" style="margin-bottom:1.5rem;">
-                    <div class="kartu-inti" style="padding:1.5rem;">
-                        <h3 style="font-size:1.125rem; font-weight:700; color:var(--text-primary); margin-bottom:1rem;">Tambah Program Pendidikan Baru</h3>
-                        <form method="POST" action="{{ route('admin.cms.program.simpan') }}">
-                            @csrf
-                            <div style="display:grid; grid-template-columns:1fr 2fr; gap:1rem; margin-bottom:1rem;">
-                                <div>
-                                    <label class="label-form">Judul Program</label>
-                                    <input type="text" name="judul" class="input-form" placeholder="Contoh: Paket A (Setara SD)" required>
-                                </div>
-                                <div>
-                                    <label class="label-form">Deskripsi Singkat</label>
-                                    <input type="text" name="deskripsi_singkat" class="input-form" placeholder="Ringkasan singkat program..." required>
-                                </div>
-                            </div>
-                            <button type="submit" class="btn btn-primer btn-sm">+ Simpan Program Baru</button>
-                        </form>
-                    </div>
-                </div>
+@section('breadcrumb')
+    <nav class="flex items-center gap-1.5 text-sm text-[#787774]">
+        <a href="{{ route('admin.beranda') }}" class="hover:text-[#111111] transition-colors">Admin</a>
+        <span>/</span>
+        <span class="font-semibold text-[#111111]">CMS Program</span>
+    </nav>
+@endsection
 
-                <div class="kartu-shell">
-                    <div class="kartu-inti" style="padding:0; overflow:hidden;">
-                        <table style="width:100%; border-collapse:collapse; text-align:left; font-size:0.875rem;">
-                            <thead>
-                                <tr style="background:var(--surface-bg); border-bottom:1px solid var(--border-hairline);">
-                                    <th style="padding:1rem 1.25rem;">Judul Program</th>
-                                    <th style="padding:1rem 1.25rem;">Deskripsi Singkat</th>
-                                    <th style="padding:1rem 1.25rem;">Status</th>
-                                    <th style="padding:1rem 1.25rem; text-align:right;">Aksi</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                @foreach($program as $prog)
-                                    <tr style="border-bottom:1px solid var(--border-hairline);">
-                                        <td style="padding:1rem 1.25rem; font-weight:600; color:var(--text-primary);">{{ $prog->judul }}</td>
-                                        <td style="padding:1rem 1.25rem; color:var(--text-secondary);">{{ $prog->deskripsi_singkat }}</td>
-                                        <td style="padding:1rem 1.25rem;"><span class="lencana lencana-emerald">Aktif</span></td>
-                                        <td style="padding:1rem 1.25rem; text-align:right;">
-                                            <form method="POST" action="{{ route('admin.cms.program.hapus', $prog->id) }}" style="display:inline;">
-                                                @csrf @method('DELETE')
-                                                <button type="submit" class="btn btn-kaca btn-sm" style="color:var(--color-rose-500);" onclick="return confirm('Hapus program ini?')">Hapus</button>
-                                            </form>
-                                        </td>
-                                    </tr>
-                                @endforeach
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
-            </main>
+@section('konten')
+    {{-- Header Halaman --}}
+    <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-8">
+        <div>
+            <h1 class="text-3xl sm:text-4xl font-serif italic text-[#111111] tracking-tight">
+                Kelola Program Pendidikan (CMS)
+            </h1>
+            <p class="text-xs sm:text-sm text-[#787774] font-medium mt-1">
+                Atur program Paket A, B, C, dan Kursus Vokasi yang tampil pada landing page.
+            </p>
+        </div>
+        <div>
+            <a href="{{ route('beranda') }}" target="_blank"
+               class="btn btn-kaca btn-md">
+                Lihat Website →
+            </a>
         </div>
     </div>
-</body>
-</html>
+
+    {{-- Form Tambah Program Baru --}}
+    <div class="bg-white rounded-lg border border-[#EAEAEA] p-6 mb-8">
+        <h3 class="font-bold text-[#111111] text-base mb-4">Tambah Program Pendidikan Baru</h3>
+        <form method="POST" action="{{ route('admin.cms.program.simpan') }}">
+            @csrf
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
+                <div>
+                    <label class="label-form">Judul Program</label>
+                    <input type="text" name="judul" class="input-form" placeholder="Contoh: Paket A (Setara SD)" required>
+                </div>
+                <div class="md:col-span-2">
+                    <label class="label-form">Deskripsi Singkat</label>
+                    <input type="text" name="deskripsi_singkat" class="input-form" placeholder="Ringkasan singkat program..." required>
+                </div>
+            </div>
+            <button type="submit" class="btn btn-primer btn-md">
+                + Simpan Program Baru
+            </button>
+        </form>
+    </div>
+
+    {{-- Tabel Program --}}
+    <div class="bg-white rounded-lg border border-[#EAEAEA] overflow-hidden">
+        <div class="overflow-x-auto">
+            <table class="w-full text-left text-sm text-[#787774]">
+                <thead class="bg-[#FBFBFA] text-[10px] font-bold uppercase tracking-wider text-[#787774] border-b border-[#EAEAEA]">
+                    <tr>
+                        <th class="px-6 py-3.5">Judul Program</th>
+                        <th class="px-6 py-3.5">Deskripsi Singkat</th>
+                        <th class="px-6 py-3.5">Status</th>
+                        <th class="px-6 py-3.5 text-right">Aksi</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-[#EAEAEA]">
+                    @forelse($program as $prog)
+                        <tr class="hover:bg-[#F9F9F8] transition-colors">
+                            <td class="px-6 py-4 font-bold text-[#111111]">{{ $prog->judul }}</td>
+                            <td class="px-6 py-4 text-xs text-[#787774] max-w-md">{{ $prog->deskripsi_singkat }}</td>
+                            <td class="px-6 py-4">
+                                <span class="lencana lencana-emerald">Aktif</span>
+                            </td>
+                            <td class="px-6 py-4 text-right">
+                                <form method="POST" action="{{ route('admin.cms.program.hapus', $prog->id) }}" class="inline">
+                                    @csrf @method('DELETE')
+                                    <button type="submit" class="px-2.5 py-1 bg-transparent hover:bg-[#FDEBEC] border border-[#EAEAEA] hover:border-[#FCD2D4] text-[#787774] hover:text-[#9F2F2D] rounded-lg text-[10px] font-bold uppercase tracking-wider transition-all"
+                                            onclick="return confirm('Hapus program ini?')">
+                                        Hapus
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                    @empty
+                        <tr>
+                            <td colspan="4" class="px-6 py-8 text-center text-[#A09F9C] font-medium">Belum ada program pendidikan.</td>
+                        </tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </div>
+    </div>
+@endsection

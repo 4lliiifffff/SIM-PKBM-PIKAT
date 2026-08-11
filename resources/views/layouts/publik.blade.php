@@ -52,7 +52,7 @@
     </div>
 
     {{-- ===== HALAMAN UTAMA ===== --}}
-    <main id="main-content" role="main">
+    <main id="main-content" role="main" style="padding-top: var(--navbar-h);">
         @if (session('sukses'))
             <div class="fixed top-24 right-4 z-50 max-w-sm w-full" data-notifikasi-auto>
                 <div class="notifikasi notifikasi-sukses shadow-elevated">

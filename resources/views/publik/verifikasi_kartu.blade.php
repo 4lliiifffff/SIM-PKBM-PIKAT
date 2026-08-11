@@ -5,62 +5,58 @@
 
 @section('konten')
 
-<section class="seksi-xl" style="padding-bottom:4rem;">
-    <div class="wadah" style="max-width:36rem; margin:0 auto; text-align:center;">
+<section class="py-24">
+    <div class="wadah max-w-[32rem] mx-auto text-center">
 
         @if($kartu && $kartu->status === 'aktif')
-            <div class="kartu-shell aniamsi-masuk">
-                <div class="kartu-inti" style="padding:2.5rem; text-align:center; background:linear-gradient(135deg, rgba(16,185,129,0.05), rgba(59,130,246,0.03));">
-                    <div style="width:4.5rem; height:4.5rem; border-radius:50%; background:rgba(16,185,129,0.12); color:var(--color-emerald-600); display:flex; align-items:center; justify-content:center; margin:0 auto 1.5rem; border:1px solid rgba(16,185,129,0.25);">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                    </div>
-
-                    <span class="eyebrow eyebrow-emerald" style="margin-bottom:0.5rem;">Sistem Validasi Resmi PKBM</span>
-                    <h1 style="font-size:1.5rem; font-weight:700; color:var(--text-navy); margin-bottom:0.5rem;">KARTU PELAJAR VALID & SAH</h1>
-                    <p style="color:var(--text-secondary); font-size:0.9375rem; margin-bottom:2rem;">Identitas peserta didik ini terdaftar secara resmi pada basis data Buku Induk Register Abadi {{ setting('nama_lembaga', 'PKBM Pintar Berbakat') }}.</p>
-
-                    <div style="background:var(--surface-bg); border:1px solid var(--border-card); border-radius:1rem; padding:1.5rem; text-align:left; display:flex; flex-direction:column; gap:0.875rem;">
-                        <div style="display:flex; justify-content:space-between; border-bottom:1px solid var(--border-hairline); padding-bottom:0.75rem;">
-                            <span style="font-size:0.8125rem; color:var(--text-muted);">Nomor Kartu Digital</span>
-                            <span style="font-size:0.875rem; font-weight:700; font-family:monospace; color:var(--text-navy);">{{ $kartu->nomor_kartu }}</span>
-                        </div>
-                        <div style="display:flex; justify-content:space-between; border-bottom:1px solid var(--border-hairline); padding-bottom:0.75rem;">
-                            <span style="font-size:0.8125rem; color:var(--text-muted);">Nama Peserta Didik</span>
-                            <span style="font-size:0.875rem; font-weight:700; color:var(--text-primary);">{{ $kartu->pesertaDidik->nama_lengkap }}</span>
-                        </div>
-                        <div style="display:flex; justify-content:space-between; border-bottom:1px solid var(--border-hairline); padding-bottom:0.75rem;">
-                            <span style="font-size:0.8125rem; color:var(--text-muted);">No. Register Abadi</span>
-                            <span style="font-size:0.875rem; font-weight:600; font-family:monospace;">{{ $kartu->pesertaDidik->nomor_register }}</span>
-                        </div>
-                        <div style="display:flex; justify-content:space-between; border-bottom:1px solid var(--border-hairline); padding-bottom:0.75rem;">
-                            <span style="font-size:0.8125rem; color:var(--text-muted);">Program Pendidikan</span>
-                            <span class="lencana lencana-biru">{{ $kartu->pesertaDidik->program_pendidikan }}</span>
-                        </div>
-                        <div style="display:flex; justify-content:space-between;">
-                            <span style="font-size:0.8125rem; color:var(--text-muted);">Tanggal Terbit</span>
-                            <span style="font-size:0.875rem; color:var(--text-primary);">{{ $kartu->tanggal_terbit->format('d F Y') }}</span>
-                        </div>
-                    </div>
-
-                    <a href="{{ route('beranda') }}" class="btn btn-kaca btn-lg" style="margin-top:2rem; width:100%; justify-content:center;">
-                        ← Kembali ke Halaman Utama
-                    </a>
+            <div class="kartu aniamsi-masuk p-10 text-center bg-[radial-gradient(ellipse_at_top_right,rgba(16,185,129,0.01),rgba(59,130,246,0.01))]">
+                <div class="w-16 h-16 rounded-full bg-[#EDF3EC] color-[#346538] flex items-center justify-center mx-auto mb-6 border border-[#A7F3D0]">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
                 </div>
+
+                <span class="eyebrow eyebrow-emerald mb-3">Sistem Validasi Resmi PKBM</span>
+                <h1 class="text-2xl font-extrabold text-[#111111] mb-2 tracking-tight">KARTU VALID & SAH</h1>
+                <p class="text-[#787774] text-[15px] mb-8 leading-relaxed">Identitas warga belajar ini terdaftar secara resmi pada basis data Buku Induk Register Abadi {{ setting('nama_lembaga', 'PKBM Pintar Berbakat') }}.</p>
+
+                <div class="bg-[#FBFBFA] border border-[#EAEAEA] rounded-lg p-6 text-left flex flex-col gap-3.5">
+                    <div class="flex justify-between border-b border-[#EAEAEA] pb-3 items-center">
+                        <span class="text-[10px] font-bold text-[#A09F9C] tracking-widest uppercase">Nomor Kartu</span>
+                        <span class="text-sm font-bold font-mono text-[#111111]">{{ $kartu->nomor_kartu }}</span>
+                    </div>
+                    <div class="flex justify-between border-b border-[#EAEAEA] pb-3 items-center">
+                        <span class="text-[10px] font-bold text-[#A09F9C] tracking-widest uppercase">Nama Lengkap</span>
+                        <span class="text-sm font-bold text-[#111111]">{{ $kartu->pesertaDidik->nama_lengkap }}</span>
+                    </div>
+                    <div class="flex justify-between border-b border-[#EAEAEA] pb-3 items-center">
+                        <span class="text-[10px] font-bold text-[#A09F9C] tracking-widest uppercase">No. Induk</span>
+                        <span class="text-sm font-semibold font-mono text-[#111111]">{{ $kartu->pesertaDidik->nomor_register }}</span>
+                    </div>
+                    <div class="flex justify-between border-b border-[#EAEAEA] pb-3 items-center">
+                        <span class="text-[10px] font-bold text-[#A09F9C] tracking-widest uppercase">Program</span>
+                        <span class="lencana lencana-biru text-[10px]">{{ $kartu->pesertaDidik->program_pendidikan }}</span>
+                    </div>
+                    <div class="flex justify-between items-center">
+                        <span class="text-[10px] font-bold text-[#A09F9C] tracking-widest uppercase">Tanggal Terbit</span>
+                        <span class="text-sm text-[#787774]">{{ $kartu->tanggal_terbit->format('d F Y') }}</span>
+                    </div>
+                </div>
+
+                <a href="{{ route('beranda') }}" class="btn btn-kaca btn-lg w-full justify-center mt-8">
+                    ← Kembali ke Beranda
+                </a>
             </div>
         @else
-            <div class="kartu-shell aniamsi-masuk">
-                <div class="kartu-inti" style="padding:2.5rem; text-align:center;">
-                    <div style="width:4.5rem; height:4.5rem; border-radius:50%; background:rgba(239,68,68,0.1); color:var(--color-rose-500); display:flex; align-items:center; justify-content:center; margin:0 auto 1.5rem; border:1px solid rgba(239,68,68,0.2);">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z"/></svg>
-                    </div>
-
-                    <h1 style="font-size:1.375rem; font-weight:700; color:var(--text-primary); margin-bottom:0.5rem;">KARTU TIDAK DITEMUK ATAU TIDAK VALID</h1>
-                    <p style="color:var(--text-secondary); font-size:0.9375rem; margin-bottom:2rem;">Kode verifikasi QR yang Anda pindaikan tidak terdaftar atau telah dicabut dari sistem resmi {{ setting('nama_lembaga', 'PKBM Pintar Berbakat') }}.</p>
-
-                    <a href="{{ route('beranda') }}" class="btn btn-kaca btn-lg" style="width:100%; justify-content:center;">
-                        ← Kembali ke Halaman Utama
-                    </a>
+            <div class="kartu aniamsi-masuk p-10 text-center">
+                <div class="w-16 h-16 rounded-full bg-[#FDEBEC] color-[#9F2F2D] flex items-center justify-center mx-auto mb-6 border border-[#FCD2D4]">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z"/></svg>
                 </div>
+
+                <h1 class="text-xl font-extrabold text-[#111111] mb-2 tracking-tight">KARTU TIDAK VALID</h1>
+                <p class="text-[#787774] text-[15px] mb-8 leading-relaxed">Kode verifikasi QR yang Anda pindaikan tidak terdaftar atau telah dicabut dari sistem resmi {{ setting('nama_lembaga', 'PKBM Pintar Berbakat') }}.</p>
+
+                <a href="{{ route('beranda') }}" class="btn btn-kaca btn-lg w-full justify-center">
+                    ← Kembali ke Beranda
+                </a>
             </div>
         @endif
 

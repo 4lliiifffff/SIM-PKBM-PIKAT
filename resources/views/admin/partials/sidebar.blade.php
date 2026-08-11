@@ -1,0 +1,285 @@
+<aside
+    class="fixed inset-y-0 left-0 z-50 bg-[#FBFBFA] border-r border-[#EAEAEA] transition-all duration-300 transform flex flex-col overflow-hidden min-w-0"
+    :class="[
+           sidebarOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0',
+           sidebarMinimized ? 'w-20' : 'w-64'
+       ]">
+
+    {{-- Logo / Toggle Area --}}
+    <div @click="toggleMinimize()"
+        class="flex items-center h-16 bg-[#FBFBFA] border-b border-[#EAEAEA] transition-all duration-300 cursor-pointer hover:bg-[#F5F5F4] group overflow-hidden relative shrink-0"
+        :class="sidebarMinimized ? 'justify-center px-0' : 'justify-start px-6'">
+
+        <div class="flex items-center gap-3 transition-all duration-300 transform"
+            :class="sidebarMinimized ? 'scale-110' : 'scale-100'">
+            <div class="w-9 h-9 rounded-lg flex-shrink-0 flex items-center justify-center bg-[#111111] text-white font-bold text-xs">
+                SP
+            </div>
+
+            <div x-show="!sidebarMinimized" x-transition:enter="transition ease-out duration-300 delay-100"
+                x-transition:enter-start="opacity-0 translate-x-2" x-transition:enter-end="opacity-100 translate-x-0"
+                class="whitespace-nowrap overflow-hidden flex flex-col justify-center">
+                <span class="font-bold text-xs text-[#111111] tracking-tight leading-none uppercase">
+                    SIMPIKAT ADMIN
+                </span>
+                <span class="text-[#787774] text-[10px] font-medium tracking-wider leading-none mt-1">
+                    {{ setting('nama_lembaga', 'PKBM Pintar Berbakat') }}
+                </span>
+            </div>
+        </div>
+
+        <div class="absolute right-4 opacity-0 group-hover:opacity-100 transition-opacity duration-300"
+            x-show="!sidebarMinimized">
+            <svg class="w-4 h-4 text-[#787774]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 19l-7-7 7-7m8 14l-7-7 7-7" />
+            </svg>
+        </div>
+    </div>
+
+    {{-- Scrollable Nav Area --}}
+    <div class="flex-1 overflow-y-auto sidebar-scroll py-6 min-w-0">
+        <nav class="px-4 space-y-1">
+
+            {{-- ===== MENU UTAMA ===== --}}
+            <h3 x-show="!sidebarMinimized" x-transition:enter="transition ease-out duration-300 delay-100"
+                class="px-4 text-[10px] font-bold text-[#A09F9C] uppercase tracking-[0.2em] mb-2.5 mt-2 flex items-center gap-1.5">
+                Utama
+            </h3>
+
+            {{-- Dashboard --}}
+            <a href="{{ route('admin.beranda') }}" :class="sidebarMinimized ? 'justify-center !px-0' : ''" @class([
+                'flex items-center px-4 py-2.5 text-xs font-semibold rounded-lg transition-all duration-200 group relative',
+                'bg-[#F1F1F0] text-[#111111] border-l-2 border-[#111111] font-bold' => request()->routeIs('admin.beranda'),
+                'text-[#787774] hover:bg-[#F5F5F4] hover:text-[#111111]' => !request()->routeIs('admin.beranda'),
+            ])>
+                <div class="flex-shrink-0 w-6 h-6 flex items-center justify-center relative z-10">
+                    <svg class="w-5 h-5 transition-transform duration-300 group-hover:scale-105 {{ request()->routeIs('admin.beranda') ? 'text-[#111111]' : 'text-[#787774] group-hover:text-[#111111]' }}"
+                        fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
+                    </svg>
+                </div>
+                <span x-show="!sidebarMinimized" class="ml-3 whitespace-nowrap">Dashboard</span>
+            </a>
+
+            {{-- ===== MANAJEMEN SISWA & PENDAFTARAN ===== --}}
+            <h3 x-show="!sidebarMinimized" x-transition:enter="transition ease-out duration-300 delay-100"
+                class="px-4 text-[10px] font-bold text-[#A09F9C] uppercase tracking-[0.2em] mb-2.5 mt-5 flex items-center gap-1.5">
+                Kesiswaan & PMB
+            </h3>
+
+            {{-- Buku Induk Register --}}
+            <a href="{{ route('admin.buku_induk.index') }}" :class="sidebarMinimized ? 'justify-center !px-0' : ''" @class([
+                'flex items-center px-4 py-2.5 text-xs font-semibold rounded-lg transition-all duration-200 group relative',
+                'bg-[#F1F1F0] text-[#111111] border-l-2 border-[#111111] font-bold' => request()->routeIs('admin.buku_induk.*'),
+                'text-[#787774] hover:bg-[#F5F5F4] hover:text-[#111111]' => !request()->routeIs('admin.buku_induk.*'),
+            ])>
+                <div class="flex-shrink-0 w-6 h-6 flex items-center justify-center">
+                    <svg class="w-5 h-5 transition-transform duration-300 group-hover:scale-105 {{ request()->routeIs('admin.buku_induk.*') ? 'text-[#111111]' : 'text-[#787774] group-hover:text-[#111111]' }}"
+                        fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+                    </svg>
+                </div>
+                <span x-show="!sidebarMinimized" class="ml-3 whitespace-nowrap">Buku Induk Register</span>
+            </a>
+
+            {{-- PMB --}}
+            @php
+                try { $pmbBaru = \App\Models\PendaftaranPmb::where('status', 'baru')->count(); } catch(\Throwable $e) { $pmbBaru = 0; }
+            @endphp
+            <a href="{{ route('admin.pmb.index') }}" :class="sidebarMinimized ? 'justify-center !px-0' : ''" @class([
+                'flex items-center px-4 py-2.5 text-xs font-semibold rounded-lg transition-all duration-200 group relative',
+                'bg-[#F1F1F0] text-[#111111] border-l-2 border-[#111111] font-bold' => request()->routeIs('admin.pmb.*'),
+                'text-[#787774] hover:bg-[#F5F5F4] hover:text-[#111111]' => !request()->routeIs('admin.pmb.*'),
+            ])>
+                <div class="flex-shrink-0 w-6 h-6 flex items-center justify-center relative">
+                    <svg class="w-5 h-5 transition-transform duration-300 group-hover:scale-105 {{ request()->routeIs('admin.pmb.*') ? 'text-[#111111]' : 'text-[#787774] group-hover:text-[#111111]' }}"
+                        fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z" />
+                    </svg>
+                </div>
+                <span x-show="!sidebarMinimized" class="ml-3 whitespace-nowrap flex-1 flex items-center justify-between">
+                    PMB Online
+                    @if($pmbBaru > 0)
+                        <span class="ml-2 text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#FBF3DB] text-[#956400]">
+                            {{ $pmbBaru }}
+                        </span>
+                    @endif
+                </span>
+            </a>
+
+            {{-- Kartu Pelajar Digital --}}
+            <a href="{{ route('admin.kartu_pelajar.index') }}" :class="sidebarMinimized ? 'justify-center !px-0' : ''" @class([
+                'flex items-center px-4 py-2.5 text-xs font-semibold rounded-lg transition-all duration-200 group relative',
+                'bg-[#F1F1F0] text-[#111111] border-l-2 border-[#111111] font-bold' => request()->routeIs('admin.kartu_pelajar.*'),
+                'text-[#787774] hover:bg-[#F5F5F4] hover:text-[#111111]' => !request()->routeIs('admin.kartu_pelajar.*'),
+            ])>
+                <div class="flex-shrink-0 w-6 h-6 flex items-center justify-center">
+                    <svg class="w-5 h-5 transition-transform duration-300 group-hover:scale-105 {{ request()->routeIs('admin.kartu_pelajar.*') ? 'text-[#111111]' : 'text-[#787774] group-hover:text-[#111111]' }}"
+                        fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M10 6H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V8a2 2 0 00-2-2h-5m-4 0V5a2 2 0 012-2h2a2 2 0 012 2v1m-6 0h6" />
+                    </svg>
+                </div>
+                <span x-show="!sidebarMinimized" class="ml-3 whitespace-nowrap">Kartu Pelajar & QR</span>
+            </a>
+
+            {{-- ===== AKADEMIK ===== --}}
+            <h3 x-show="!sidebarMinimized" x-transition:enter="transition ease-out duration-300 delay-100"
+                class="px-4 text-[10px] font-bold text-[#A09F9C] uppercase tracking-[0.2em] mb-2.5 mt-5 flex items-center gap-1.5">
+                Kurikulum
+            </h3>
+
+            {{-- Akademik & Rombel --}}
+            <a href="{{ route('admin.akademik.index') }}" :class="sidebarMinimized ? 'justify-center !px-0' : ''" @class([
+                'flex items-center px-4 py-2.5 text-xs font-semibold rounded-lg transition-all duration-200 group relative',
+                'bg-[#F1F1F0] text-[#111111] border-l-2 border-[#111111] font-bold' => request()->routeIs('admin.akademik.*'),
+                'text-[#787774] hover:bg-[#F5F5F4] hover:text-[#111111]' => !request()->routeIs('admin.akademik.*'),
+            ])>
+                <div class="flex-shrink-0 w-6 h-6 flex items-center justify-center">
+                    <svg class="w-5 h-5 transition-transform duration-300 group-hover:scale-105 {{ request()->routeIs('admin.akademik.*') ? 'text-[#111111]' : 'text-[#787774] group-hover:text-[#111111]' }}"
+                        fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5m0 0h4m-4 0V11m0 0h4" />
+                    </svg>
+                </div>
+                <span x-show="!sidebarMinimized" class="ml-3 whitespace-nowrap">Rombel & Mapel</span>
+            </a>
+
+            {{-- ===== KOMUNIKASI & INBOX ===== --}}
+            <h3 x-show="!sidebarMinimized" x-transition:enter="transition ease-out duration-300 delay-100"
+                class="px-4 text-[10px] font-bold text-[#A09F9C] uppercase tracking-[0.2em] mb-2.5 mt-5 flex items-center gap-1.5">
+                Komunikasi
+            </h3>
+
+            {{-- Inbox Pesan --}}
+            @php
+                try { $pesanBelumDibalas = \App\Models\PesanMasuk::where('status', 'belum_dibalas')->count(); } catch(\Throwable $e) { $pesanBelumDibalas = 0; }
+            @endphp
+            <a href="{{ route('admin.inbox.index') }}" :class="sidebarMinimized ? 'justify-center !px-0' : ''" @class([
+                'flex items-center px-4 py-2.5 text-xs font-semibold rounded-lg transition-all duration-200 group relative',
+                'bg-[#F1F1F0] text-[#111111] border-l-2 border-[#111111] font-bold' => request()->routeIs('admin.inbox.*'),
+                'text-[#787774] hover:bg-[#F5F5F4] hover:text-[#111111]' => !request()->routeIs('admin.inbox.*'),
+            ])>
+                <div class="flex-shrink-0 w-6 h-6 flex items-center justify-center">
+                    <svg class="w-5 h-5 transition-transform duration-300 group-hover:scale-105 {{ request()->routeIs('admin.inbox.*') ? 'text-[#111111]' : 'text-[#787774] group-hover:text-[#111111]' }}"
+                        fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                    </svg>
+                </div>
+                <span x-show="!sidebarMinimized" class="ml-3 whitespace-nowrap flex-1 flex items-center justify-between">
+                    Inbox Pesan
+                    @if($pesanBelumDibalas > 0)
+                        <span class="ml-2 text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#FDEBEC] text-[#9F2F2D]">
+                            {{ $pesanBelumDibalas }}
+                        </span>
+                    @endif
+                </span>
+            </a>
+
+            {{-- ===== CMS & PENGATURAN ===== --}}
+            <h3 x-show="!sidebarMinimized" x-transition:enter="transition ease-out duration-300 delay-100"
+                class="px-4 text-[10px] font-bold text-[#A09F9C] uppercase tracking-[0.2em] mb-2.5 mt-5 flex items-center gap-1.5">
+                CMS Website
+            </h3>
+
+            {{-- CMS Berita --}}
+            <a href="{{ route('admin.cms.postingan.index') }}" :class="sidebarMinimized ? 'justify-center !px-0' : ''" @class([
+                'flex items-center px-4 py-2.5 text-xs font-semibold rounded-lg transition-all duration-200 group relative',
+                'bg-[#F1F1F0] text-[#111111] border-l-2 border-[#111111] font-bold' => request()->routeIs('admin.cms.postingan.*'),
+                'text-[#787774] hover:bg-[#F5F5F4] hover:text-[#111111]' => !request()->routeIs('admin.cms.postingan.*'),
+            ])>
+                <div class="flex-shrink-0 w-6 h-6 flex items-center justify-center">
+                    <svg class="w-5 h-5 transition-transform duration-300 group-hover:scale-105 {{ request()->routeIs('admin.cms.postingan.*') ? 'text-[#111111]' : 'text-[#787774] group-hover:text-[#111111]' }}"
+                        fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2m-4-3H9M7 16h6M7 8h6v4H7V8z" />
+                    </svg>
+                </div>
+                <span x-show="!sidebarMinimized" class="ml-3 whitespace-nowrap">Berita & Artikel</span>
+            </a>
+
+            {{-- CMS Program --}}
+            <a href="{{ route('admin.cms.program.index') }}" :class="sidebarMinimized ? 'justify-center !px-0' : ''" @class([
+                'flex items-center px-4 py-2.5 text-xs font-semibold rounded-lg transition-all duration-200 group relative',
+                'bg-[#F1F1F0] text-[#111111] border-l-2 border-[#111111] font-bold' => request()->routeIs('admin.cms.program.*'),
+                'text-[#787774] hover:bg-[#F5F5F4] hover:text-[#111111]' => !request()->routeIs('admin.cms.program.*'),
+            ])>
+                <div class="flex-shrink-0 w-6 h-6 flex items-center justify-center">
+                    <svg class="w-5 h-5 transition-transform duration-300 group-hover:scale-105 {{ request()->routeIs('admin.cms.program.*') ? 'text-[#111111]' : 'text-[#787774] group-hover:text-[#111111]' }}"
+                        fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M12 14l9-5-9-5-9 5 9 5z" />
+                    </svg>
+                </div>
+                <span x-show="!sidebarMinimized" class="ml-3 whitespace-nowrap">Program Pendidikan</span>
+            </a>
+
+            {{-- CMS FAQ --}}
+            <a href="{{ route('admin.cms.faq.index') }}" :class="sidebarMinimized ? 'justify-center !px-0' : ''" @class([
+                'flex items-center px-4 py-2.5 text-xs font-semibold rounded-lg transition-all duration-200 group relative',
+                'bg-[#F1F1F0] text-[#111111] border-l-2 border-[#111111] font-bold' => request()->routeIs('admin.cms.faq.*'),
+                'text-[#787774] hover:bg-[#F5F5F4] hover:text-[#111111]' => !request()->routeIs('admin.cms.faq.*'),
+            ])>
+                <div class="flex-shrink-0 w-6 h-6 flex items-center justify-center">
+                    <svg class="w-5 h-5 transition-transform duration-300 group-hover:scale-105 {{ request()->routeIs('admin.cms.faq.*') ? 'text-[#111111]' : 'text-[#787774] group-hover:text-[#111111]' }}"
+                        fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                </div>
+                <span x-show="!sidebarMinimized" class="ml-3 whitespace-nowrap">Pertanyaan FAQ</span>
+            </a>
+
+            {{-- Edit Profil Saya --}}
+            <a href="{{ route('admin.profil.index') }}" :class="sidebarMinimized ? 'justify-center !px-0' : ''" @class([
+                'flex items-center px-4 py-2.5 text-xs font-semibold rounded-lg transition-all duration-200 group relative',
+                'bg-[#F1F1F0] text-[#111111] border-l-2 border-[#111111] font-bold' => request()->routeIs('admin.profil.*'),
+                'text-[#787774] hover:bg-[#F5F5F4] hover:text-[#111111]' => !request()->routeIs('admin.profil.*'),
+            ])>
+                <div class="flex-shrink-0 w-6 h-6 flex items-center justify-center">
+                    <svg class="w-5 h-5 transition-transform duration-300 group-hover:scale-105 {{ request()->routeIs('admin.profil.*') ? 'text-[#111111]' : 'text-[#787774] group-hover:text-[#111111]' }}"
+                        fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                    </svg>
+                </div>
+                <span x-show="!sidebarMinimized" class="ml-3 whitespace-nowrap">Edit Profil Saya</span>
+            </a>
+
+            {{-- Pengaturan Website --}}
+            <a href="{{ route('admin.cms.pengaturan.index') }}" :class="sidebarMinimized ? 'justify-center !px-0' : ''" @class([
+                'flex items-center px-4 py-2.5 text-xs font-semibold rounded-lg transition-all duration-200 group relative',
+                'bg-[#F1F1F0] text-[#111111] border-l-2 border-[#111111] font-bold' => request()->routeIs('admin.cms.pengaturan.*'),
+                'text-[#787774] hover:bg-[#F5F5F4] hover:text-[#111111]' => !request()->routeIs('admin.cms.pengaturan.*'),
+            ])>
+                <div class="flex-shrink-0 w-6 h-6 flex items-center justify-center">
+                    <svg class="w-5 h-5 transition-transform duration-300 group-hover:scale-105 {{ request()->routeIs('admin.cms.pengaturan.*') ? 'text-[#111111]' : 'text-[#787774] group-hover:text-[#111111]' }}"
+                        fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+                    </svg>
+                </div>
+                <span x-show="!sidebarMinimized" class="ml-3 whitespace-nowrap">Pengaturan Website</span>
+            </a>
+
+        </nav>
+    </div>
+
+    {{-- Bottom Profile / Logout Button --}}
+    <div class="p-4 border-t border-[#EAEAEA] bg-[#FBFBFA]">
+        <form method="POST" action="{{ route('auth.keluar') }}">
+            @csrf
+            <button type="submit"
+                    class="w-full flex items-center justify-center gap-2 px-3 py-2 bg-transparent hover:bg-[#FDEBEC] text-[#787774] hover:text-[#9F2F2D] rounded-lg text-xs font-semibold transition-all border border-[#EAEAEA] hover:border-[#FDEBEC]">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/>
+                </svg>
+                <span x-show="sidebarMinimized ? false : true">Keluar Sistem</span>
+            </button>
+        </form>
+    </div>
+</aside>

@@ -38,20 +38,24 @@
                     <svg class="ikon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M4.26 10.147a60.436 60.436 0 00-.491 6.347A48.627 48.627 0 0112 20.904a48.627 48.627 0 018.232-4.41 60.46 60.46 0 00-.491-6.347m-15.482 0a50.57 50.57 0 00-2.658-.813A59.905 59.905 0 0112 3.493a59.902 59.902 0 0110.399 5.84 51.38 51.38 0 00-2.658.814m-15.482 0A50.697 50.697 0 0112 13.489a50.702 50.702 0 017.74-3.342"/></svg>
                     Raport & Hasil Belajar
                 </a>
+                <a href="{{ route('siswa.profil.index') }}" class="sidebar-item {{ request()->routeIs('siswa.profil.index') ? 'aktif' : '' }}">
+                    <svg class="ikon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" /></svg>
+                    Edit Profil Saya
+                </a>
             </nav>
 
             {{-- Profil Pengguna --}}
             <div style="padding:1rem 1.25rem; border-top:1px solid var(--border-hairline);">
-                <div style="display:flex; align-items:center; gap:0.75rem;">
+                <a href="{{ route('siswa.profil.index') }}" style="display:flex; align-items:center; gap:0.75rem; text-decoration:none;" class="hover:opacity-80 transition-opacity">
                     <img src="{{ Auth::user()->foto_url }}" alt="{{ Auth::user()->nama }}"
                          style="width:2.25rem; height:2.25rem; border-radius:50%; object-fit:cover; border:1px solid var(--border-card);">
                     <div style="flex:1; min-width:0;">
-                        <p style="font-size:0.875rem; font-weight:600; color:var(--text-primary); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
+                        <p style="font-size:0.875rem; font-weight:600; color:var(--text-primary); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; margin:0;">
                             {{ Auth::user()->nama }}
                         </p>
-                        <p style="font-size:0.75rem; color:var(--text-muted);">{{ Auth::user()->label_peran }}</p>
+                        <p style="font-size:0.75rem; color:var(--text-muted); margin:0;">{{ Auth::user()->label_peran }}</p>
                     </div>
-                </div>
+                </a>
                 <form method="POST" action="{{ route('auth.keluar') }}" style="margin-top:0.75rem;">
                     @csrf
                     <button type="submit" class="sidebar-item" style="color:var(--color-rose-500); width:100%;">

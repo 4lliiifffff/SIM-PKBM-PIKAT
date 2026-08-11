@@ -17,15 +17,24 @@ Route::get('/', function () {
     return view('tutor.beranda');
 })->name('beranda');
 
-// Placeholder Rute Mengajar & Jadwal
+// Rute Mengajar & Jadwal
 Route::get('/jadwal', function () {
-    return view('tutor.beranda');
+    return view('tutor.jadwal');
 })->name('jadwal');
 
 Route::get('/materi', function () {
-    return view('tutor.beranda');
+    return view('tutor.materi');
 })->name('materi');
 
 Route::get('/nilai', function () {
-    return view('tutor.beranda');
+    return view('tutor.nilai');
 })->name('nilai');
+
+// Rute Profil
+Route::prefix('profil')->name('profil.')->group(function () {
+    Route::get('/', [\App\Http\Controllers\Admin\ProfilController::class, 'index'])->name('index');
+    Route::put('/', [\App\Http\Controllers\Admin\ProfilController::class, 'perbaruiProfil'])->name('perbarui');
+    Route::put('/password', [\App\Http\Controllers\Admin\ProfilController::class, 'gantiPassword'])->name('ganti-password');
+});
+
+

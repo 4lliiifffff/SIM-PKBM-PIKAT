@@ -1,0 +1,100 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http\Controllers\Admin;
+
+use App\Http\Controllers\Controller;
+use App\Models\LogAudit;
+use App\Services\LayananKonversiWebp;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\View\View;
+
+class ProfilController extends Controller
+{
+    public function index(): View
+    {
+        $user = auth()->user();
+        $role = $user->peran;
+
+        $viewName = match ($role) {
+            'admin' => 'admin.profil.index',
+            'tutor' => 'tutor.profil',
+            'peserta_didik' => 'siswa.profil',
+            'orang_tua' => 'orangtua.profil',
+            default => 'admin.profil.index',
+        };
+
+        return view($viewName, compact('user'));
+    }
+
+    public function perbaruiProfil(Request $request): RedirectResponse
+    {
+        $user = auth()->user();
+
+        $request->validate([
+            'nama'  => ['required', 'string', 'max:100'],
+            'email' => ['required', 'email', 'max:150', 'unique:pengguna,email,' . $user->id],
+            'foto'  => ['nullable', 'image', 'mimes:jpeg,png,webp,gif', 'max:2048'],
+        ]);
+
+        $data = $request->only('nama', 'email');
+        $lama = ['nama' => $user->nama, 'email' => $user->email];
+
+        if ($request->hasFile('foto')) {
+            // Hapus foto lama jika ada
+            if ($user->foto && Storage::disk('public')->exists($user->foto)) {
+                Storage::disk('public')->delete($user->foto);
+            }
+
+            // Simpan foto baru sebagai WebP
+            $service = new LayananKonversiWebp();
+            $path = $service->konversiDanSimpan($request->file('foto'), 'avatar');
+            $data['foto'] = $path;
+        }
+
+        $user->update($data);
+
+        LogAudit::catat(
+            tindakan: 'ubah',
+            modul: 'Profil',
+            targetId: $user->id,
+            lama: $lama,
+            baru: $data
+        );
+
+        return back()->with('pesan_sukses', 'Profil pribadi Anda berhasil diperbarui.');
+    }
+
+    public function gantiPassword(Request $request): RedirectResponse
+    {
+        $user = auth()->user();
+
+        $request->validate([
+            'password_lama' => ['required', 'string'],
+            'password'      => ['required', 'string', 'min:8', 'confirmed'],
+        ], [
+            'password.min'       => 'Kata sandi baru minimal 8 karakter.',
+            'password.confirmed' => 'Konfirmasi kata sandi baru tidak cocok.',
+        ]);
+
+        if (!Hash::check($request->password_lama, $user->kata_sandi)) {
+            return back()->withErrors(['password_lama' => 'Kata sandi lama yang Anda masukkan salah.']);
+        }
+
+        $user->update([
+            'kata_sandi' => Hash::make($request->password),
+        ]);
+
+        LogAudit::catat(
+            tindakan: 'ubah',
+            modul: 'Kata Sandi',
+            targetId: $user->id
+        );
+
+        return back()->with('pesan_sukses', 'Kata sandi Anda berhasil diperbarui.');
+    }
+}

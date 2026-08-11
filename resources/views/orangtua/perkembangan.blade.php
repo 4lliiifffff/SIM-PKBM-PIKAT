@@ -21,6 +21,7 @@
                 <a href="{{ route('orangtua.perkembangan') }}" class="sidebar-item aktif">Perkembangan Belajar</a>
                 <a href="{{ route('orangtua.kehadiran') }}" class="sidebar-item">Kehadiran & Absensi</a>
                 <a href="{{ route('orangtua.tagihan') }}" class="sidebar-item">Informasi Biaya / Tagihan</a>
+                <a href="{{ route('orangtua.profil.index') }}" class="sidebar-item">Edit Profil Saya</a>
             </nav>
         </aside>
 

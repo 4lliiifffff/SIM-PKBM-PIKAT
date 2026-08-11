@@ -1,78 +1,85 @@
-<!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Kartu Pelajar Digital — {{ setting('nama_lembaga', 'SIMPIKAT') }}</title>
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
-</head>
-<body class="bg-mesh antialiased">
-    <div class="layout-admin">
-        {{-- Sidebar Shared --}}
-        @include('komponen.sidebar-admin')
+@extends('layouts.admin')
 
-        <div class="konten-utama">
-            <header class="topbar-admin">
-                <h1 style="font-size:1rem; font-weight:600; color:var(--text-primary);">Penerbitan & QR Validator Kartu Pelajar Digital</h1>
-            </header>
+@section('judul_halaman', 'Kartu Pelajar Digital & Validator QR')
 
-            <main style="flex:1; padding:2rem 1.5rem;">
-                {{-- Form Penerbitan --}}
-                @if($siswaTanpaKartu->count() > 0)
-                    <div class="kartu-shell" style="margin-bottom:1.5rem;">
-                        <div class="kartu-inti" style="padding:1.5rem;">
-                            <h3 style="font-size:1.125rem; font-weight:700; color:var(--text-primary); margin-bottom:1rem;">Terbitkan Kartu Pelajar Baru</h3>
-                            <div style="display:flex; gap:1rem; flex-wrap:wrap; align-items:center;">
-                                @foreach($siswaTanpaKartu as $s)
-                                    <form method="POST" action="{{ route('admin.kartu_pelajar.terbitkan', $s->id) }}">
-                                        @csrf
-                                        <button type="submit" class="btn btn-emerald btn-sm">
-                                            + Terbitkan untuk {{ $s->nama_lengkap }} ({{ $s->nomor_register }})
-                                        </button>
-                                    </form>
-                                @endforeach
-                            </div>
-                        </div>
-                    </div>
-                @endif
+@section('breadcrumb')
+    <nav class="flex items-center gap-1.5 text-sm text-[#787774]">
+        <a href="{{ route('admin.beranda') }}" class="hover:text-[#111111] transition-colors">Admin</a>
+        <span>/</span>
+        <span class="font-semibold text-[#111111]">Kartu Pelajar</span>
+    </nav>
+@endsection
 
-                {{-- Tabel Kartu Diterbitkan --}}
-                <div class="kartu-shell">
-                    <div class="kartu-inti" style="padding:0; overflow:hidden;">
-                        <table style="width:100%; border-collapse:collapse; text-align:left; font-size:0.875rem;">
-                            <thead>
-                                <tr style="background:var(--surface-bg); border-bottom:1px solid var(--border-hairline);">
-                                    <th style="padding:1rem 1.25rem;">Nomor Kartu</th>
-                                    <th style="padding:1rem 1.25rem;">Nama Peserta Didik</th>
-                                    <th style="padding:1rem 1.25rem;">Token QR Hash</th>
-                                    <th style="padding:1rem 1.25rem;">Tanggal Terbit</th>
-                                    <th style="padding:1rem 1.25rem; text-align:right;">Pratinjau QR Validator</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                @forelse($kartu as $k)
-                                    <tr style="border-bottom:1px solid var(--border-hairline);">
-                                        <td style="padding:1rem 1.25rem; font-weight:700; font-family:monospace; color:var(--text-navy);">{{ $k->nomor_kartu }}</td>
-                                        <td style="padding:1rem 1.25rem; font-weight:600; color:var(--text-primary);">{{ $k->pesertaDidik->nama_lengkap ?? '-' }}</td>
-                                        <td style="padding:1rem 1.25rem; font-family:monospace; font-size:0.75rem; color:var(--text-muted);">{{ substr($k->token_qr, 0, 16) }}...</td>
-                                        <td style="padding:1rem 1.25rem;">{{ $k->tanggal_terbit->format('d/m/Y') }}</td>
-                                        <td style="padding:1rem 1.25rem; text-align:right;">
-                                            <a href="{{ route('verifikasi.kartu', $k->token_qr) }}" target="_blank" class="btn btn-kaca btn-sm">Uji QR Validator ↗</a>
-                                        </td>
-                                    </tr>
-                                @empty
-                                    <tr>
-                                        <td colspan="5" style="padding:3rem; text-align:center; color:var(--text-muted);">
-                                            Belum ada Kartu Pelajar Digital yang diterbitkan.
-                                        </td>
-                                    </tr>
-                                @endforelse
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
-            </main>
+@section('konten')
+    {{-- Header Halaman --}}
+    <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-8">
+        <div>
+            <h1 class="text-3xl sm:text-4xl font-serif italic text-[#111111] tracking-tight">
+                Kartu Pelajar Digital & Validator QR
+            </h1>
+            <p class="text-xs sm:text-sm text-[#787774] font-medium mt-1">
+                Penerbitan kartu identitas digital dengan verifikasi QR Code abadi.
+            </p>
+        </div>
+        <div>
+            <a href="{{ route('beranda') }}" target="_blank"
+               class="inline-flex items-center justify-center gap-2 px-4 py-2 bg-transparent hover:bg-[#F5F5F4] border border-[#EAEAEA] rounded-lg text-xs font-semibold uppercase tracking-wider text-[#787774] hover:text-[#111111] transition-all duration-200">
+                Lihat Website →
+            </a>
         </div>
     </div>
-</body>
-</html>
+
+    {{-- Form Penerbitan --}}
+    @if($siswaTanpaKartu->count() > 0)
+        <div class="bg-white rounded-lg border border-[#EAEAEA] p-6 mb-8">
+            <h3 class="font-bold text-[#111111] text-base mb-3">Terbitkan Kartu Pelajar Baru</h3>
+            <div class="flex flex-wrap gap-2">
+                @foreach($siswaTanpaKartu as $s)
+                    <form method="POST" action="{{ route('admin.kartu_pelajar.terbitkan', $s->id) }}" class="inline">
+                        @csrf
+                        <button type="submit" class="px-3.5 py-2 bg-[#EDF3EC] hover:bg-[#D5EAD5] text-[#346538] border border-[#A7F3D0] rounded-lg text-xs font-semibold transition-all duration-200">
+                            + Terbitkan untuk {{ $s->nama_lengkap }} ({{ $s->nomor_register }})
+                        </button>
+                    </form>
+                @endforeach
+            </div>
+        </div>
+    @endif
+
+    {{-- Tabel Kartu Diterbitkan --}}
+    <div class="bg-white rounded-lg border border-[#EAEAEA] overflow-hidden">
+        <div class="overflow-x-auto">
+            <table class="w-full text-left text-sm text-[#787774]">
+                <thead class="bg-[#FBFBFA] text-[10px] font-bold uppercase tracking-wider text-[#787774] border-b border-[#EAEAEA]">
+                    <tr>
+                        <th class="px-6 py-3.5">Nomor Kartu</th>
+                        <th class="px-6 py-3.5">Nama Peserta Didik</th>
+                        <th class="px-6 py-3.5">Token QR Hash</th>
+                        <th class="px-6 py-3.5">Tanggal Terbit</th>
+                        <th class="px-6 py-3.5 text-right">Validator QR</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-[#EAEAEA]">
+                    @forelse($kartu as $k)
+                        <tr class="hover:bg-[#F9F9F8] transition-colors">
+                            <td class="px-6 py-4 font-mono font-semibold text-[#111111] text-xs">{{ $k->nomor_kartu }}</td>
+                            <td class="px-6 py-4 font-semibold text-[#111111]">{{ $k->pesertaDidik->nama_lengkap ?? '-' }}</td>
+                            <td class="px-6 py-4 font-mono text-xs text-[#787774]">{{ substr($k->token_qr, 0, 16) }}...</td>
+                            <td class="px-6 py-4 text-xs font-medium text-[#787774]">{{ $k->tanggal_terbit->format('d/m/Y') }}</td>
+                            <td class="px-6 py-4 text-right">
+                                <a href="{{ route('verifikasi.kartu', $k->token_qr) }}" target="_blank"
+                                   class="inline-flex items-center gap-1 px-3 py-1.5 bg-[#F5F5F4] hover:bg-[#EAEAEA] border border-[#EAEAEA] text-[#787774] hover:text-[#111111] rounded-lg text-xs font-semibold transition-all duration-200">
+                                    Uji Validator QR ↗
+                                </a>
+                            </td>
+                        </tr>
+                    @empty
+                        <tr>
+                            <td colspan="5" class="px-6 py-8 text-center text-[#A09F9C] font-medium">Belum ada kartu pelajar digital diterbitkan.</td>
+                        </tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </div>
+    </div>
+@endsection

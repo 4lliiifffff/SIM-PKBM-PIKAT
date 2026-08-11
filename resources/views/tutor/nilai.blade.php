@@ -21,6 +21,7 @@
                 <a href="{{ route('tutor.jadwal') }}" class="sidebar-item">Jadwal Mengajar</a>
                 <a href="{{ route('tutor.materi') }}" class="sidebar-item">Materi & Modul</a>
                 <a href="{{ route('tutor.nilai') }}" class="sidebar-item aktif">Penilaian Siswa</a>
+                <a href="{{ route('tutor.profil.index') }}" class="sidebar-item">Edit Profil Saya</a>
             </nav>
         </aside>
 

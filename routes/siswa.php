@@ -31,5 +31,18 @@ Route::get('/raport', function () {
 })->name('raport');
 
 Route::get('/kartu', function () {
-    return view('siswa.kartu');
+    $siswa = \App\Models\PesertaDidik::where('pengguna_id', auth()->id())->first();
+    $kartu = $siswa ? $siswa->kartuPelajar : null;
+
+    return view('siswa.kartu', [
+        'siswa' => $siswa,
+        'kartu' => $kartu,
+    ]);
 })->name('kartu');
+
+// Rute Profil
+Route::prefix('profil')->name('profil.')->group(function () {
+    Route::get('/', [\App\Http\Controllers\Admin\ProfilController::class, 'index'])->name('index');
+    Route::put('/', [\App\Http\Controllers\Admin\ProfilController::class, 'perbaruiProfil'])->name('perbarui');
+    Route::put('/password', [\App\Http\Controllers\Admin\ProfilController::class, 'gantiPassword'])->name('ganti-password');
+});

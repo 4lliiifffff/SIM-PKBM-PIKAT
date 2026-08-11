@@ -38,9 +38,9 @@ class InboxPesanAdminController extends Controller
                 $kataKunci = $request->q;
                 $query->where(function ($q) use ($kataKunci) {
                     $q->where('nama_pengirim', 'like', "%{$kataKunci}%")
-                      ->where('nomor_wa', 'like', "%{$kataKunci}%")
-                      ->where('isi_pesan', 'like', "%{$kataKunci}%")
-                      ->where('daerah_asal', 'like', "%{$kataKunci}%");
+                      ->orWhere('nomor_wa', 'like', "%{$kataKunci}%")
+                      ->orWhere('isi_pesan', 'like', "%{$kataKunci}%")
+                      ->orWhere('daerah_asal', 'like', "%{$kataKunci}%");
                 });
             }
 

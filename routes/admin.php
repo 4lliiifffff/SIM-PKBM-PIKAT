@@ -8,6 +8,7 @@ use App\Http\Controllers\Admin\InboxPesanAdminController;
 use App\Http\Controllers\Admin\PengaturanSitusAdminController;
 use App\Http\Controllers\Admin\PostinganAdminController;
 use App\Http\Controllers\Admin\ProgramAdminController;
+use App\Http\Controllers\Admin\ProfilController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -29,7 +30,7 @@ Route::get('/inbox/{pesan}/balas-wa', [InboxPesanAdminController::class, 'balasW
 Route::delete('/inbox/{pesan}',       [InboxPesanAdminController::class, 'hapus'])->name('inbox.hapus');
 
 // CMS Pengaturan Situs
-Route::get('/cms/pengaturan',         [PengaturanSitusAdminController::class, 'index'])->name('cms.pengaturan');
+Route::get('/cms/pengaturan',         [PengaturanSitusAdminController::class, 'index'])->name('cms.pengaturan.index');
 Route::post('/cms/pengaturan',        [PengaturanSitusAdminController::class, 'update'])->name('cms.pengaturan.update');
 
 // CMS Postingan (Berita & Pengumuman)
@@ -71,4 +72,11 @@ Route::get('/akademik',                       [\App\Http\Controllers\Admin\Akade
 // Kartu Pelajar Digital
 Route::get('/kartu-pelajar',                  [\App\Http\Controllers\Admin\KartuPelajarAdminController::class, 'index'])->name('kartu_pelajar.index');
 Route::post('/kartu-pelajar/{siswa}/terbitkan',[\App\Http\Controllers\Admin\KartuPelajarAdminController::class, 'terbitkan'])->name('kartu_pelajar.terbitkan');
+
+// Profil Admin
+Route::prefix('profil')->name('profil.')->group(function () {
+    Route::get('/', [ProfilController::class, 'index'])->name('index');
+    Route::put('/', [ProfilController::class, 'perbaruiProfil'])->name('perbarui');
+    Route::put('/password', [ProfilController::class, 'gantiPassword'])->name('ganti-password');
+});
 

@@ -118,6 +118,7 @@ class PesertaDidikSeeder extends Seeder
                 'status'        => 'aktif',
             ]
         );
+        $siswaUser->assignRole('peserta_didik');
 
         \App\Models\PesertaDidik::firstOrCreate(
             ['nomor_register' => 'REG-2026-0001'],
@@ -281,7 +282,7 @@ class PenggunaSeeder extends Seeder
             Role::firstOrCreate(['name' => $namaPeran, 'guard_name' => 'web']);
         }
 
-        // 2. Buat Pengguna Admin Awal
+        // 2. Account Admin
         $admin = Pengguna::firstOrCreate(
             ['nama_pengguna' => 'admin'],
             [
@@ -292,8 +293,32 @@ class PenggunaSeeder extends Seeder
                 'status'       => 'aktif',
             ]
         );
-
-        // 3. Assign Role Spatie
         $admin->assignRole('admin');
+
+        // 3. Account Tutor
+        $tutor = Pengguna::firstOrCreate(
+            ['nama_pengguna' => 'tutor'],
+            [
+                'nama'         => 'Tutor Pengajar Vokasi',
+                'email'        => 'tutor@simpikat.test',
+                'kata_sandi'   => Hash::make('Tutor@12345'),
+                'peran'        => 'tutor',
+                'status'       => 'aktif',
+            ]
+        );
+        $tutor->assignRole('tutor');
+
+        // 4. Account Orang Tua
+        $orangTua = Pengguna::firstOrCreate(
+            ['nama_pengguna' => 'orangtua'],
+            [
+                'nama'         => 'Orang Tua / Wali Murid',
+                'email'        => 'orangtua@simpikat.test',
+                'kata_sandi'   => Hash::make('Orangtua@12345'),
+                'peran'        => 'orang_tua',
+                'status'       => 'aktif',
+            ]
+        );
+        $orangTua->assignRole('orang_tua');
     }
 }

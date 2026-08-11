@@ -15,6 +15,13 @@
  * 10. Alpine.js Lightweight Reaktivitas (Inline x-data patterns)
  */
 
+/* ============================================================
+   0. ALPINE.JS — Reactive UI Framework (Admin Panel)
+   ============================================================ */
+import Alpine from 'alpinejs';
+window.Alpine = Alpine;
+Alpine.start();
+
 'use strict';
 
 /* ============================================================
@@ -99,7 +106,7 @@
    ============================================================ */
 (function initAdminSidebar() {
     const toggleBtn         = document.getElementById('sidebar-toggle');
-    const sidebar           = document.getElementById('sidebar-admin');
+    const sidebar           = document.getElementById('admin-sidebar');
     const overlayBackdrop   = document.getElementById('sidebar-overlay');
     if (!toggleBtn || !sidebar) return;
 
@@ -610,27 +617,22 @@
 })();
 
 /* ============================================================
-   15. ADMIN SIDEBAR TOGGLE
+   15. ADMIN SIDEBAR RESPONSIVE HANDLER
    ============================================================ */
-(function initAdminSidebarToggle() {
-    const btnToggle = document.getElementById('sidebar-toggle');
-    const sidebar = document.getElementById('admin-sidebar');
-    const overlay = document.getElementById('sidebar-overlay');
-
-    if (!btnToggle || !sidebar) return;
-
-    function toggleSidebar() {
-        sidebar.classList.toggle('terbuka');
-        if (overlay) overlay.classList.toggle('terbuka');
-    }
-
-    btnToggle.addEventListener('click', toggleSidebar);
-    if (overlay) {
-        overlay.addEventListener('click', () => {
-            sidebar.classList.remove('terbuka');
-            overlay.classList.remove('terbuka');
-        });
-    }
+(function initAdminSidebarResponsive() {
+    // Auto-close sidebar on desktop resize
+    let lastW = window.innerWidth;
+    window.addEventListener('resize', () => {
+        const w = window.innerWidth;
+        if (w !== lastW && w >= 1024) {
+            const sidebar = document.getElementById('admin-sidebar');
+            const overlay = document.getElementById('sidebar-overlay');
+            if (sidebar) sidebar.classList.remove('terbuka');
+            if (overlay) { overlay.classList.remove('terbuka'); overlay.style.display = 'none'; }
+            document.body.style.overflow = '';
+        }
+        lastW = w;
+    });
 })();
 
 /* ============================================================

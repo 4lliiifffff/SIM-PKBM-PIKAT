@@ -96,3 +96,5 @@ Route::middleware(['auth', 'role:orang_tua'])
     ->prefix('orang-tua')
     ->name('orangtua.')
     ->group(base_path('routes/orangtua.php'));
+
+

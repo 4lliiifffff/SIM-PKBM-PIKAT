@@ -22,6 +22,7 @@
                 <a href="{{ route('siswa.materi') }}" class="sidebar-item">Modul & Materi</a>
                 <a href="{{ route('siswa.raport') }}" class="sidebar-item">Raport & Hasil Belajar</a>
                 <a href="{{ route('siswa.kartu') }}" class="sidebar-item">Kartu Pelajar Digital</a>
+                <a href="{{ route('siswa.profil.index') }}" class="sidebar-item">Edit Profil Saya</a>
             </nav>
         </aside>
 

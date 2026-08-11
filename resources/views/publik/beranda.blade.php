@@ -8,46 +8,33 @@
 {{-- ================================================================
      HERO SECTION
      ================================================================ --}}
-<section class="hero min-h-[85vh] lg:min-h-[92vh] relative overflow-hidden bg-slate-900 flex items-center justify-center pt-24 pb-16" id="beranda" aria-label="Bagian Utama">
-    {{-- Background Image / Pattern Overlay --}}
-    <div style="position:absolute; inset:0; background: linear-gradient(180deg, rgba(15, 23, 42, 0.7) 0%, rgba(15, 23, 42, 0.96) 85%), radial-gradient(circle at 50% 30%, rgba(30, 58, 138, 0.4) 0%, transparent 65%); z-index:1;"></div>
+<section class="relative overflow-hidden py-24 md:py-32 border-b border-[#EAEAEA]" id="beranda" aria-label="Bagian Utama">
+    {{-- Subtle top glow --}}
+    <div class="absolute inset-0 bg-[radial-gradient(circle_at_50%_-20%,rgba(180,83,9,0.03)_0%,transparent_60%)] z-1 pointer-events-none"></div>
 
-    {{-- Orb Ambient Glows --}}
-    <div class="orb orb-biru"    aria-hidden="true" style="opacity:0.35; z-index:1;"></div>
-    <div class="orb orb-emerald" aria-hidden="true" style="opacity:0.25; z-index:1;"></div>
-    <div class="orb orb-ungu"    aria-hidden="true" style="opacity:0.2; z-index:1;"></div>
-
-    <div class="wadah-sempit" style="position:relative; z-index:2; text-align:center;">
-        {{-- Eyebrow --}}
-        <div class="aniamsi-masuk" style="margin-bottom:1.75rem;">
-            <span class="eyebrow eyebrow-gold">
-                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
-                Resmi & Terakreditasi Kemendikbudristek
-            </span>
-        </div>
-
+    <div class="wadah-sempit relative z-2 text-center">
         {{-- Headline --}}
-        <h1 class="h-display aniamsi-masuk delay-100" style="margin-bottom:1.5rem; text-align:center; color:#FFFFFF; text-shadow: 0 4px 20px rgba(0,0,0,0.5);">
-            <span>{{ Str::before(setting('hero_judul', 'Raih Ijazah Kesetaraan,'), ',') }},</span><br>
-            <span class="gradient-text-gold font-serif" style="font-style:italic; font-weight:400;">{{ Str::after(setting('hero_judul', 'Raih Ijazah Kesetaraan, Buka Pintu Masa Depan'), ', ') }}</span>
+        <h1 class="h-display aniamsi-masuk delay-100 mb-6 text-center text-[#111111] font-extrabold tracking-tighter">
+            <span>{{ Str::before(setting('hero_judul', 'Raih Ijazah Kesetaraan,'), ',') }}</span><br>
+            <span class="font-serif text-[#787774] italic font-normal tracking-normal">{{ Str::after(setting('hero_judul', 'Raih Ijazah Kesetaraan, Buka Pintu Masa Depan'), ', ') }}</span>
         </h1>
 
         {{-- Sub-headline --}}
-        <p class="aniamsi-masuk delay-200" style="font-size:1.125rem; color:rgba(241,245,249,0.9); line-height:1.7; text-align:center; max-width:42rem; margin:0 auto 2.5rem; text-shadow: 0 2px 10px rgba(0,0,0,0.4);">
+        <p class="aniamsi-masuk delay-200 text-[#787774] text-lg leading-relaxed max-w-[38rem] mx-auto mb-10">
             {{ setting('hero_subjudul', 'Program Paket A, B, C, dan Kursus Vokasi tersedia untuk semua usia. Daftar sekarang dan mulai perjalanan belajar Anda bersama kami.') }}
         </p>
 
+
         {{-- CTA Buttons --}}
-        <div class="aniamsi-masuk delay-300" style="display:flex; gap:1rem; justify-content:center; flex-wrap:wrap;">
+        <div class="aniamsi-masuk delay-300 flex flex-wrap gap-3.5 justify-center">
             @php
                 $waPhone   = setting('wa_admin_phone', '6281234567890');
-                $waMessage = urlencode(setting('wa_message_template', 'Halo, saya ingin berkonsultasi tentang program pendidikan PKBM Pintar Berbakat.'));
+                $waMessage = urlencode(setting('wa_message_template', 'Halo Admin PKBM Pintar Berbakat, saya ingin berkonsultasi mengenai program pendidikan.'));
             @endphp
             <a href="https://api.whatsapp.com/send?phone={{ $waPhone }}&text={{ $waMessage }}"
                target="_blank" rel="noopener noreferrer"
-               class="btn btn-emas btn-xl shadow-xl"
+               class="btn btn-primer btn-xl"
                id="hero-cta-wa">
-                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/><path d="M12 0C5.373 0 0 5.373 0 12c0 2.116.553 4.104 1.523 5.825L0 24l6.335-1.652A11.954 11.954 0 0 0 12 24c6.627 0 12-5.373 12-12S18.627 0 12 0zm0 22c-1.893 0-3.668-.516-5.194-1.416l-.372-.22-3.854 1.006 1.03-3.745-.243-.386A9.937 9.937 0 0 1 2 12C2 6.477 6.477 2 12 2s10 4.477 10 10-4.477 10-10 10z"/></svg>
                 {{ setting('hero_teks_cta', 'Konsultasi Gratis via WA') }}
                 <span class="btn-icon-trail" aria-hidden="true">↗</span>
             </a>
@@ -57,18 +44,18 @@
         </div>
 
         {{-- Trust Badges --}}
-        <div class="aniamsi-masuk delay-400" style="display:flex; gap:1.75rem; justify-content:center; flex-wrap:wrap; margin-top:3.5rem;">
-            <div style="display:flex; align-items:center; gap:0.5rem; font-size:0.875rem; color:rgba(241,245,249,0.85);">
-                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5" style="color:#10B981;"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg> Ijazah Diakui Nasional
+        <div class="aniamsi-masuk delay-400 flex flex-wrap gap-7 justify-center mt-16 border-t border-[#EAEAEA] pt-8">
+            <div class="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#787774]">
+                <span class="w-1.5 h-1.5 bg-[#346538] rounded-full"></span> Ijazah Diakui Nasional
             </div>
-            <div style="display:flex; align-items:center; gap:0.5rem; font-size:0.875rem; color:rgba(241,245,249,0.85);">
-                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5" style="color:#10B981;"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg> Jadwal Fleksibel
+            <div class="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#787774]">
+                <span class="w-1.5 h-1.5 bg-[#346538] rounded-full"></span> Jadwal Fleksibel
             </div>
-            <div style="display:flex; align-items:center; gap:0.5rem; font-size:0.875rem; color:rgba(241,245,249,0.85);">
-                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5" style="color:#10B981;"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg> Bisa Sambil Bekerja
+            <div class="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#787774]">
+                <span class="w-1.5 h-1.5 bg-[#346538] rounded-full"></span> Bisa Sambil Bekerja
             </div>
-            <div style="display:flex; align-items:center; gap:0.5rem; font-size:0.875rem; color:rgba(241,245,249,0.85);">
-                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5" style="color:#10B981;"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg> Layanan WNI Luar Negeri
+            <div class="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#787774]">
+                <span class="w-1.5 h-1.5 bg-[#346538] rounded-full"></span> Layanan WNI Luar Negeri
             </div>
         </div>
     </div>
@@ -77,9 +64,9 @@
 {{-- ================================================================
      STATISTIK SECTION
      ================================================================ --}}
-<section class="seksi" aria-label="Statistik Lembaga">
+<section class="py-16 border-b border-[#EAEAEA]" aria-label="Statistik Lembaga">
     <div class="wadah">
-        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(160px, 1fr)); gap:1rem;">
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-6">
             @php
                 $statistik = [
                     ['angka' => 1500, 'suffix' => '+', 'label' => 'Lulusan', 'svg' => '<path stroke-linecap="round" stroke-linejoin="round" d="M12 14l9-5-9-5-9 5 9 5z"/><path stroke-linecap="round" stroke-linejoin="round" d="M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0112 20.055a11.952 11.952 0 01-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z"/>'],
@@ -90,11 +77,11 @@
             @endphp
 
             @foreach($statistik as $i => $stat)
-                <div class="kartu-statistik aniamsi-masuk delay-{{ ($i+1)*100 }}" style="text-align:center; align-items:center;">
-                    <div class="ikon-wrapper" style="margin:0 auto; background:rgba(59,130,246,0.08); color:var(--text-accent);">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75">{!! $stat['svg'] !!}</svg>
+                <div class="kartu-statistik aniamsi-masuk delay-{{ ($i+1)*100 }} text-center items-center">
+                    <div class="ikon-wrapper mx-auto bg-[#F9F9F8] border border-[#EAEAEA] text-[#111111]">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4.5 h-4.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75">{!! $stat['svg'] !!}</svg>
                     </div>
-                    <div class="angka-besar gradient-text-biru"
+                    <div class="angka-besar text-[#111111] font-sans"
                          data-counter="{{ $stat['angka'] }}"
                          data-counter-suffix="{{ $stat['suffix'] }}">
                         0
@@ -106,22 +93,20 @@
     </div>
 </section>
 
-<div class="pemisah wadah"></div>
-
 {{-- ================================================================
      PROGRAM PENDIDIKAN — BENTO GRID
      ================================================================ --}}
-<section class="seksi-lg" id="program" aria-label="Program Pendidikan">
+<section class="py-24 border-b border-[#EAEAEA]" id="program" aria-label="Program Pendidikan">
     <div class="wadah">
         {{-- Header --}}
-        <div style="text-align:center; margin-bottom:4rem;">
-            <div class="aniamsi-masuk" style="margin-bottom:1rem;">
+        <div class="text-center mb-16">
+            <div class="aniamsi-masuk mb-4">
                 <span class="eyebrow eyebrow-emerald">Program Kami</span>
             </div>
-            <h2 class="h-section aniamsi-masuk delay-100">
-                Pilih Program <span class="gradient-text-emerald font-serif" style="font-style:italic; font-weight:400;">Sesuai Kebutuhan</span> Anda
+            <h2 class="h-section aniamsi-masuk delay-100 text-[#111111]">
+                Pilih Program <span class="font-serif text-[#787774] italic font-normal">Sesuai Kebutuhan</span> Anda
             </h2>
-            <p class="aniamsi-masuk delay-200" style="color:var(--text-secondary); max-width:36rem; margin:1rem auto 0; font-size:1rem; line-height:1.7;">
+            <p class="aniamsi-masuk delay-200 text-[#787774] max-w-[32rem] mx-auto mt-4 text-sm leading-relaxed">
                 Empat jalur pendidikan yang dirancang untuk memenuhi beragam kebutuhan masyarakat, dari kesetaraan SD hingga pelatihan vokasi profesional.
             </p>
         </div>
@@ -140,90 +125,79 @@
             @foreach($programPendidikan as $index => $program)
                 @php
                     $spans = ['bento-besar', 'bento-kecil', 'bento-kecil', 'bento-besar'];
-                    $warna = ['var(--color-biru-500)', 'var(--color-emerald-500)', 'var(--color-amber-500)', 'var(--color-rose-500)'];
                     $span  = $spans[$index % 4];
-                    $warn  = $warna[$index % 4];
                 @endphp
-                <article class="{{ $span }} aniamsi-masuk delay-{{ ($index+1)*150 }}">
-                    <div class="kartu-shell" style="height:100%;">
-                        <div class="kartu-inti" style="height:100%; padding:2rem; display:flex; flex-direction:column; gap:1.25rem;">
-                            {{-- Icon / Badge --}}
-                            <div style="display:flex; align-items:flex-start; justify-content:space-between; gap:1rem;">
-                                <div style="width:3rem; height:3rem; border-radius:1rem; background:{{ $warn }}18; border:1px solid {{ $warn }}30; display:flex; align-items:center; justify-content:center; color:{{ $warn }}; flex-shrink:0;">
-                                    <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75">{!! $programIcons[$index % 4] !!}</svg>
-                                </div>
-                                <span class="lencana lencana-emerald" style="font-size:0.6875rem;">
-                                    {{ $program->is_aktif ? 'Buka Pendaftaran' : 'Segera Hadir' }}
-                                </span>
-                            </div>
-
-                            {{-- Content --}}
-                            <div style="flex:1;">
-                                <h3 class="h-card" style="margin-bottom:0.5rem; color:var(--text-primary);">
-                                    {{ $program->judul }}
-                                </h3>
-                                <p style="color:var(--text-secondary); font-size:0.9375rem; line-height:1.6;">
-                                    {{ $program->deskripsi_singkat }}
-                                </p>
-                            </div>
-
-                            {{-- Persyaratan --}}
-                            @if($span === 'bento-besar' && $program->syarat_json)
-                                <ul style="display:flex; flex-direction:column; gap:0.375rem; margin-bottom:0.5rem;">
-                                    @foreach(array_slice($program->syarat_json, 0, 3) as $syarat)
-                                        <li style="display:flex; align-items:flex-start; gap:0.5rem; font-size:0.8125rem; color:var(--text-secondary);">
-                                            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5" style="color:{{ $warn }}; margin-top:0.1rem; flex-shrink:0;"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
-                                            {{ $syarat }}
-                                        </li>
-                                    @endforeach
-                                </ul>
-                            @endif
-
-                            {{-- CTA --}}
-                            <a href="{{ route('program.tampil', $program->slug) }}"
-                               class="btn btn-kaca btn-sm"
-                               style="align-self:flex-start;">
-                                Pelajari Selengkapnya
-                                <span class="btn-icon-trail" aria-hidden="true">→</span>
-                            </a>
+                <article class="{{ $span }} aniamsi-masuk delay-{{ ($index+1)*150 }} kartu p-9 flex flex-col gap-5 justify-between h-full">
+                    {{-- Icon & Status --}}
+                    <div class="flex items-start justify-between gap-4">
+                        <div class="w-10 h-10 rounded-lg bg-[#FBFBFA] border border-[#EAEAEA] flex items-center justify-center color-[#111111] shrink-0">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75">{!! $programIcons[$index % 4] !!}</svg>
                         </div>
+                        <span class="lencana lencana-emerald text-[11px]">
+                            {{ $program->is_aktif ? 'Buka Pendaftaran' : 'Segera Hadir' }}
+                        </span>
                     </div>
+
+                    {{-- Content --}}
+                    <div class="flex-1">
+                        <h3 class="h-card mb-2 text-[#111111]">
+                            {{ $program->judul }}
+                        </h3>
+                        <p class="text-[#787774] text-[15px] leading-relaxed">
+                            {{ $program->deskripsi_singkat }}
+                        </p>
+                    </div>
+
+                    {{-- Persyaratan --}}
+                    @if($span === 'bento-besar' && $program->syarat_json)
+                        <ul class="flex flex-col gap-2 mb-2 list-none">
+                            @foreach(array_slice($program->syarat_json, 0, 3) as $syarat)
+                                <li class="flex items-start gap-2 text-[13px] text-[#787774]">
+                                    <span class="inline-block w-1.5 h-1.5 bg-[#111111] rounded-full mt-1.5 shrink-0"></span>
+                                    {{ $syarat }}
+                                </li>
+                            @endforeach
+                        </ul>
+                    @endif
+
+                    {{-- CTA --}}
+                    <a href="{{ route('program.tampil', $program->slug) }}"
+                       class="btn btn-kaca btn-sm self-start">
+                        Pelajari Selengkapnya →
+                    </a>
                 </article>
             @endforeach
         </div>
 
         {{-- View All --}}
-        <div style="text-align:center; margin-top:3rem;" class="aniamsi-masuk">
+        <div class="text-center mt-14 aniamsi-masuk">
             <a href="{{ route('program.index') }}" class="btn btn-hantu btn-lg">
-                Lihat Semua Program
-                <span class="btn-icon-trail" aria-hidden="true">→</span>
+                Lihat Semua Program →
             </a>
         </div>
     </div>
 </section>
 
-<div class="pemisah wadah"></div>
-
 {{-- ================================================================
      KEUNGGULAN / FITUR
      ================================================================ --}}
-<section class="seksi-lg" id="keunggulan" aria-label="Keunggulan PKBM">
+<section class="py-24 border-b border-[#EAEAEA]" id="keunggulan" aria-label="Keunggulan PKBM">
     <div class="wadah">
-        <div style="display:grid; grid-template-columns:1fr 1fr; gap:5rem; align-items:center;">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-16 items-center">
             {{-- Left: Text --}}
             <div class="animasi-masuk-kiri">
-                <div style="margin-bottom:1rem;">
+                <div class="mb-4">
                     <span class="eyebrow">Mengapa Kami</span>
                 </div>
-                <h2 class="h-section" style="margin-bottom:1.5rem;">
-                    Pendidikan yang <span class="gradient-text-biru font-serif" style="font-style:italic; font-weight:400;">Nyata & Terukur</span>
+                <h2 class="h-section mb-6 text-[#111111]">
+                    Pendidikan yang <span class="font-serif text-[#787774] italic font-normal">Nyata & Terukur</span>
                 </h2>
-                <p style="color:var(--text-secondary); line-height:1.8; margin-bottom:2rem;">
+                <p class="text-[#787774] leading-relaxed mb-10 text-[15px]">
                     Kami bukan sekadar lembaga pendidikan. Kami adalah mitra perjalanan belajar Anda — dengan metodologi yang terbukti, pengajar berpengalaman, dan sistem manajemen digital yang transparan.
                 </p>
 
                 {{-- Feature List --}}
-                <div style="display:flex; flex-direction:column; gap:1rem;">
+                <div class="flex flex-col gap-5">
                     @php
                         $fitur = [
                             ['svg' => '<path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>', 'judul' => 'Kurikulum Terstandar', 'uraian' => 'Mengikuti standar Kemendikbudristek dengan adaptasi kebutuhan lokal.'],
@@ -234,13 +208,13 @@
                     @endphp
 
                     @foreach($fitur as $i => $f)
-                        <div class="aniamsi-masuk delay-{{ $i*100 }}" style="display:flex; gap:1rem; align-items:flex-start;">
-                            <div style="width:2.5rem; height:2.5rem; border-radius:0.75rem; background:rgba(59,130,246,0.1); border:1px solid rgba(59,130,246,0.2); color:var(--text-accent); display:flex; align-items:center; justify-content:center; flex-shrink:0;">
-                                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75">{!! $f['svg'] !!}</svg>
+                        <div class="aniamsi-masuk delay-{{ $i*100 }} flex gap-4 items-start">
+                            <div class="w-9 h-9 rounded-lg bg-[#FBFBFA] border border-[#EAEAEA] text-[#111111] flex items-center justify-center shrink-0">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="w-4.5 h-4.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75">{!! $f['svg'] !!}</svg>
                             </div>
                             <div>
-                                <p style="font-weight:600; color:var(--text-primary); margin-bottom:0.25rem; font-size:0.9375rem;">{{ $f['judul'] }}</p>
-                                <p style="color:var(--text-secondary); font-size:0.875rem; line-height:1.6;">{{ $f['uraian'] }}</p>
+                                <p class="font-semibold text-[#111111] mb-1 text-[15px]">{{ $f['judul'] }}</p>
+                                <p class="text-[#787774] text-sm leading-relaxed">{{ $f['uraian'] }}</p>
                             </div>
                         </div>
                     @endforeach
@@ -249,32 +223,30 @@
 
             {{-- Right: Visual Card --}}
             <div class="animasi-masuk-kanan">
-                <div class="kartu-shell">
-                    <div class="kartu-inti" style="padding:2.5rem;">
-                        <div style="text-align:center; margin-bottom:2rem;">
-                            <div style="width:4rem; height:4rem; margin:0 auto 1rem; border-radius:1rem; background:rgba(59,130,246,0.1); border:1px solid rgba(59,130,246,0.2); display:flex; align-items:center; justify-content:center; color:var(--text-accent);">
-                                <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M16.5 18.75h-9m9 0a3 3 0 013 3h-15a3 3 0 013-3m9 0v-3.375c0-.621-.504-1.125-1.125-1.125h-6.75a1.125 1.125 0 00-1.125 1.125v3.375m9 0h3m-15 0h-3m12-11.25a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
-                            </div>
-                            <p class="eyebrow" style="margin:0 auto 0.75rem; display:inline-flex;">Pencapaian Kami</p>
-                            <h3 class="h-card" style="color:var(--text-primary);">Dipercaya ribuan keluarga Indonesia</h3>
+                <div class="kartu p-12">
+                    <div class="text-center mb-8">
+                        <div class="w-14 h-14 mx-auto mb-4 rounded-lg bg-[#FBFBFA] border border-[#EAEAEA] flex items-center justify-center text-[#111111]">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-7 h-7" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M16.5 18.75h-9m9 0a3 3 0 013 3h-15a3 3 0 013-3m9 0v-3.375c0-.621-.504-1.125-1.125-1.125h-6.75a1.125 1.125 0 00-1.125 1.125v3.375m9 0h3m-15 0h-3m12-11.25a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
                         </div>
+                        <p class="eyebrow mx-auto mb-3 inline-flex">Pencapaian Kami</p>
+                        <h3 class="h-card text-[#111111]">Dipercaya ribuan keluarga Indonesia</h3>
+                    </div>
 
-                        <div style="display:grid; grid-template-columns:1fr 1fr; gap:1rem;">
-                            @php
-                                $pencapaian = [
-                                    ['angka' => '1.500+', 'label' => 'Lulusan Aktif'],
-                                    ['angka' => '98%',    'label' => 'Tingkat Kelulusan'],
-                                    ['angka' => '15+',    'label' => 'Tahun Beroperasi'],
-                                    ['angka' => '12+',    'label' => 'Mitra Lembaga'],
-                                ];
-                            @endphp
-                            @foreach($pencapaian as $p)
-                                <div style="text-align:center; padding:1.25rem; background:rgba(59,130,246,0.05); border:1px solid rgba(59,130,246,0.1); border-radius:1rem;">
-                                    <div style="font-size:1.625rem; font-weight:800; color:var(--text-accent); letter-spacing:-0.03em;">{{ $p['angka'] }}</div>
-                                    <div style="font-size:0.75rem; color:var(--text-muted); margin-top:0.25rem; font-weight:500;">{{ $p['label'] }}</div>
-                                </div>
-                            @endforeach
-                        </div>
+                    <div class="grid grid-cols-2 gap-4">
+                        @php
+                            $pencapaian = [
+                                ['angka' => '1.500+', 'label' => 'Lulusan Akt' . 'if'],
+                                ['angka' => '98%',    'label' => 'Tingkat Kelulusan'],
+                                ['angka' => '15+',    'label' => 'Tahun Beroperasi'],
+                                ['angka' => '12+',    'label' => 'Mitra Lembaga'],
+                            ];
+                        @endphp
+                        @foreach($pencapaian as $p)
+                            <div class="text-center p-5 bg-[#FBFBFA] border border-[#EAEAEA] rounded-lg">
+                                <div class="text-2xl font-extrabold text-[#111111] tracking-tighter">{{ $p['angka'] }}</div>
+                                <div class="text-[11px] text-[#787774] mt-1 font-medium">{{ $p['label'] }}</div>
+                            </div>
+                        @endforeach
                     </div>
                 </div>
             </div>
@@ -282,58 +254,54 @@
     </div>
 </section>
 
-<div class="pemisah wadah"></div>
-
 {{-- ================================================================
      BERITA TERBARU
      ================================================================ --}}
 @if($beritaTerbaru->count() > 0)
-<section class="seksi" id="berita" aria-label="Berita Terbaru">
+<section class="py-24 border-b border-[#EAEAEA]" id="berita" aria-label="Berita Terbaru">
     <div class="wadah">
-        <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:3rem; flex-wrap:wrap; gap:1rem;">
+        <div class="flex items-center justify-between mb-12 flex-wrap gap-4">
             <div>
-                <span class="eyebrow aniamsi-masuk" style="margin-bottom:0.75rem;">Berita & Pengumuman</span>
-                <h2 class="h-section aniamsi-masuk delay-100">Kabar & <span class="gradient-text-biru font-serif" style="font-style:italic; font-weight:400;">Pengumuman</span></h2>
+                <span class="eyebrow aniamsi-masuk mb-3">Berita & Pengumuman</span>
+                <h2 class="h-section aniamsi-masuk delay-100 text-[#111111]">Kabar & <span class="font-serif text-[#787774] italic font-normal">Pengumuman</span></h2>
             </div>
             <a href="{{ route('berita.index') }}" class="btn btn-kaca btn-sm aniamsi-masuk delay-200">
                 Lihat Semua →
             </a>
         </div>
 
-        <div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(300px, 1fr)); gap:1.5rem;">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
             @foreach($beritaTerbaru as $index => $berita)
-                <article class="kartu aniamsi-masuk delay-{{ ($index+1)*150 }}" style="overflow:hidden;">
-                    {{-- Gambar --}}
-                    <div style="width:100%; height:200px; overflow:hidden; background:rgba(59,130,246,0.05);">
-                        <img src="{{ $berita->gambar_url }}"
-                             alt="{{ $berita->judul }}"
-                             loading="lazy"
-                             style="width:100%; height:100%; object-fit:cover; transition:transform 600ms cubic-bezier(0.32,0.72,0,1);"
-                             onmouseover="this.style.transform='scale(1.05)'"
-                             onmouseout="this.style.transform='scale(1)'">
-                    </div>
-                    <div style="padding:1.5rem;">
-                        <div style="display:flex; align-items:center; gap:0.75rem; margin-bottom:0.875rem;">
-                            <span class="lencana lencana-biru" style="font-size:0.6875rem;">{{ $berita->label_kategori }}</span>
-                            <time datetime="{{ $berita->dipublikasikan_pada?->toDateString() }}"
-                                  style="font-size:0.75rem; color:var(--text-muted);">
-                                {{ format_tanggal_pendek($berita->dipublikasikan_pada) }}
-                            </time>
+                <article class="kartu aniamsi-masuk delay-{{ ($index+1)*150 }} overflow-hidden flex flex-col justify-between">
+                    <div>
+                        {{-- Gambar --}}
+                        <div class="w-full h-[200px] overflow-hidden bg-[#FBFBFA] border-b border-[#EAEAEA]">
+                            <img src="{{ $berita->gambar_url }}"
+                                 alt="{{ $berita->judul }}"
+                                 loading="lazy"
+                                 class="w-full h-full object-cover transition-transform duration-300 hover:scale-[1.03]">
                         </div>
-                        <h3 style="font-size:1.0625rem; font-weight:600; color:var(--text-primary); line-height:1.35; margin-bottom:0.75rem;">
-                            <a href="{{ route('berita.tampil', $berita->slug) }}"
-                               style="text-decoration:none; color:inherit; transition:color 200ms ease;"
-                               onmouseover="this.style.color='var(--text-accent)'"
-                               onmouseout="this.style.color='inherit'">
-                                {{ $berita->judul }}
-                            </a>
-                        </h3>
-                        <p style="font-size:0.875rem; color:var(--text-secondary); line-height:1.6; margin-bottom:1.25rem;">
-                            {{ $berita->ringkasan_otomatis }}
-                        </p>
-                        <a href="{{ route('berita.tampil', $berita->slug) }}" style="font-size:0.875rem; font-weight:600; color:var(--text-accent); text-decoration:none; display:inline-flex; align-items:center; gap:0.25rem; transition:gap 200ms ease;"
-                           onmouseover="this.style.gap='0.5rem'"
-                           onmouseout="this.style.gap='0.25rem'">
+                        <div class="p-6">
+                            <div class="flex items-center gap-3 mb-3.5">
+                                <span class="lencana lencana-biru text-[10px]">{{ $berita->label_kategori }}</span>
+                                <time datetime="{{ $berita->dipublikasikan_pada?->toDateString() }}"
+                                      class="text-xs text-[#787774]">
+                                    {{ format_tanggal_pendek($berita->dipublikasikan_pada) }}
+                                </time>
+                            </div>
+                            <h3 class="text-[17px] font-semibold text-[#111111] leading-snug mb-3">
+                                <a href="{{ route('berita.tampil', $berita->slug) }}"
+                                   class="hover:text-[#787774] transition-colors">
+                                    {{ $berita->judul }}
+                                </a>
+                            </h3>
+                            <p class="text-sm text-[#787774] leading-relaxed mb-5">
+                                {{ $berita->ringkasan_otomatis }}
+                            </p>
+                        </div>
+                    </div>
+                    <div class="px-6 pb-6 pt-0">
+                        <a href="{{ route('berita.tampil', $berita->slug) }}" class="text-sm font-semibold text-[#111111] inline-flex items-center gap-1 hover:gap-2 transition-all">
                             Baca Selengkapnya →
                         </a>
                     </div>
@@ -342,40 +310,40 @@
         </div>
     </div>
 </section>
-<div class="pemisah wadah"></div>
 @endif
 
 {{-- ================================================================
      FAQ SECTION
      ================================================================ --}}
 @if($faqs->count() > 0)
-<section class="seksi" id="faq" aria-label="Pertanyaan Umum">
+<section class="py-24 border-b border-[#EAEAEA]" id="faq" aria-label="Pertanyaan Umum">
     <div class="wadah">
-        <div style="max-width:48rem; margin:0 auto;">
+        <div class="max-w-[42rem] mx-auto">
             {{-- Header --}}
-            <div style="text-align:center; margin-bottom:3rem;">
-                <div class="aniamsi-masuk" style="margin-bottom:1rem;">
+            <div class="text-center mb-16">
+                <div class="aniamsi-masuk mb-4">
                     <span class="eyebrow">FAQ</span>
                 </div>
-                <h2 class="h-section aniamsi-masuk delay-100">Pertanyaan <span class="gradient-text-biru font-serif" style="font-style:italic; font-weight:400;">Sering Diajukan</span></h2>
+                <h2 class="h-section aniamsi-masuk delay-100 text-[#111111]">Pertanyaan <span class="font-serif text-[#787774] italic font-normal">Sering Diajukan</span></h2>
             </div>
 
             {{-- FAQ Items --}}
-            <div style="display:flex; flex-direction:column; gap:0.75rem;" data-tab-group="faq-main">
+            <div class="flex flex-col" data-tab-group="faq-main">
                 @foreach($faqs as $index => $faq)
-                    <div class="kartu aniamsi-masuk delay-{{ ($index+1)*100 }}" data-faq-item
-                         style="overflow:hidden;">
+                    <div class="aniamsi-masuk delay-{{ ($index+1)*100 }} border-b border-[#EAEAEA] overflow-hidden" data-faq-item>
                         <button data-faq-tombol
-                                style="width:100%; padding:1.25rem 1.5rem; background:none; border:none; cursor:pointer; display:flex; align-items:center; justify-content:space-between; gap:1rem; text-align:left;"
+                                class="w-full py-6 bg-transparent cursor-pointer flex items-center justify-between gap-4 text-left border-none focus:outline-none"
                                 aria-expanded="false">
-                            <span style="font-size:0.9375rem; font-weight:600; color:var(--text-primary); line-height:1.4;">
+                            <span class="text-[15px] font-semibold text-[#111111] leading-snug">
                                 {{ $faq->pertanyaan }}
                             </span>
-                            <svg data-faq-chevron xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0; color:var(--text-muted); transition:transform 400ms cubic-bezier(0.32,0.72,0,1);" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                            <svg data-faq-chevron xmlns="http://www.w3.org/2000/svg" class="w-4.5 h-4.5 shrink-0 text-[#A09F9C] transition-transform duration-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5" />
+                            </svg>
                         </button>
-                        <div data-faq-jawaban style="padding:0 1.5rem;">
-                            <div style="padding-bottom:1.25rem; border-top:1px solid var(--border-hairline); padding-top:1rem;">
-                                <p style="font-size:0.9375rem; color:var(--text-secondary); line-height:1.7;">
+                        <div data-faq-jawaban class="max-h-0 overflow-hidden">
+                            <div class="pb-6 pt-1">
+                                <p class="text-[15px] text-[#787774] leading-relaxed">
                                     {{ $faq->jawaban }}
                                 </p>
                             </div>
@@ -385,8 +353,8 @@
             </div>
 
             {{-- CTA After FAQ --}}
-            <div style="text-align:center; margin-top:2.5rem;" class="aniamsi-masuk">
-                <p style="color:var(--text-secondary); margin-bottom:1.25rem; font-size:0.9375rem;">
+            <div class="text-center mt-14 aniamsi-masuk">
+                <p class="text-[#787774] mb-5 text-[15px]">
                     Masih ada pertanyaan? Tim kami siap membantu Anda.
                 </p>
                 <a href="{{ route('kontak') }}" class="btn btn-primer btn-lg">
@@ -397,40 +365,33 @@
         </div>
     </div>
 </section>
-<div class="pemisah wadah"></div>
 @endif
 
 {{-- ================================================================
      CTA SECTION
      ================================================================ --}}
-<section class="seksi-xl" aria-label="Ajakan Daftar">
+<section class="py-24" aria-label="Ajakan Daftar">
     <div class="wadah">
-        <div class="kartu-shell aniamsi-masuk">
-            <div class="kartu-inti" style="padding:4rem 3rem; text-align:center; position:relative; overflow:hidden;">
-                {{-- Background glow --}}
-                <div aria-hidden="true" style="position:absolute; inset:0; background:radial-gradient(ellipse 70% 60% at 50% 50%, rgba(59,130,246,0.08) 0%, transparent 70%); pointer-events:none;"></div>
-
-                <div style="position:relative; z-index:1;">
-                    <span class="eyebrow eyebrow-emerald" style="margin-bottom:1.5rem;">Daftar Sekarang</span>
-                    <h2 class="h-section" style="margin-bottom:1.25rem;">
-                        Mulai Perjalanan Belajar Anda<br>
-                        <span class="gradient-text-biru">Hari Ini Juga</span>
-                    </h2>
-                    <p style="color:var(--text-secondary); max-width:32rem; margin:0 auto 2.5rem; font-size:1rem; line-height:1.7;">
-                        Konsultasi gratis dengan tim kami. Kami akan membantu Anda memilih program yang tepat dan menjelaskan alur pendaftaran lengkap.
-                    </p>
-                    <div style="display:flex; gap:1rem; justify-content:center; flex-wrap:wrap;">
-                        <a href="https://api.whatsapp.com/send?phone={{ setting('wa_admin_phone', '6281234567890') }}&text={{ urlencode(setting('wa_message_template', 'Halo, saya ingin mendaftar program pendidikan.')) }}"
-                           target="_blank" rel="noopener noreferrer"
-                           class="btn btn-emerald btn-xl">
-                            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/><path d="M12 0C5.373 0 0 5.373 0 12c0 2.116.553 4.104 1.523 5.825L0 24l6.335-1.652A11.954 11.954 0 0 0 12 24c6.627 0 12-5.373 12-12S18.627 0 12 0zm0 22c-1.893 0-3.668-.516-5.194-1.416l-.372-.22-3.854 1.006 1.03-3.745-.243-.386A9.937 9.937 0 0 1 2 12C2 6.477 6.477 2 12 2s10 4.477 10 10-4.477 10-10 10z"/></svg>
-                            Hubungi via WhatsApp
-                            <span class="btn-icon-trail" aria-hidden="true">↗</span>
-                        </a>
-                        <a href="{{ route('kontak') }}" class="btn btn-kaca btn-xl">
-                            Isi Formulir Online
-                        </a>
-                    </div>
+        <div class="kartu aniamsi-masuk py-20 px-8 text-center relative overflow-hidden">
+            <div class="relative z-2">
+                <span class="eyebrow eyebrow-emerald mb-6">Daftar Sekarang</span>
+                <h2 class="h-section text-[#111111] mb-5 font-extrabold leading-tight">
+                    Mulai Perjalanan Belajar Anda<br>
+                    <span class="font-serif text-[#787774] italic font-normal tracking-tight">Hari Ini Juga</span>
+                </h2>
+                <p class="text-[#787774] max-w-[32rem] mx-auto mb-10 text-[15px] leading-relaxed">
+                    Konsultasi gratis dengan tim kami. Kami akan membantu Anda memilih program yang tepat dan menjelaskan alur pendaftaran lengkap.
+                </p>
+                <div class="flex gap-4 justify-center flex-wrap">
+                    <a href="https://api.whatsapp.com/send?phone={{ setting('wa_admin_phone', '6281234567890') }}&text={{ urlencode(setting('wa_message_template', 'Halo Admin PKBM, saya ingin mendaftar program pendidikan.')) }}"
+                       target="_blank" rel="noopener noreferrer"
+                       class="btn btn-emerald btn-lg">
+                        Hubungi via WhatsApp
+                        <span class="btn-icon-trail" aria-hidden="true">↗</span>
+                    </a>
+                    <a href="{{ route('kontak') }}" class="btn btn-kaca btn-lg">
+                        Isi Formulir Online
+                    </a>
                 </div>
             </div>
         </div>

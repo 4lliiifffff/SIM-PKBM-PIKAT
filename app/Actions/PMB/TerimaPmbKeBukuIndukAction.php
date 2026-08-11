@@ -25,7 +25,7 @@ class TerimaPmbKeBukuIndukAction
             'email'         => $username . '@simpikat.test',
             'kata_sandi'    => Hash::make('password123'),
             'peran'         => 'peserta_didik',
-            'is_aktif'      => true,
+            'status'        => 'aktif',
         ]);
         $pengguna->assignRole('peserta_didik');
 

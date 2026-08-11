@@ -38,20 +38,24 @@
                     <svg class="ikon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
                     Penilaian Siswa
                 </a>
+                <a href="{{ route('tutor.profil.index') }}" class="sidebar-item {{ request()->routeIs('tutor.profil.index') ? 'aktif' : '' }}">
+                    <svg class="ikon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" /></svg>
+                    Edit Profil Saya
+                </a>
             </nav>
 
             {{-- Profil Pengguna --}}
             <div style="padding:1rem 1.25rem; border-top:1px solid var(--border-hairline);">
-                <div style="display:flex; align-items:center; gap:0.75rem;">
+                <a href="{{ route('tutor.profil.index') }}" style="display:flex; align-items:center; gap:0.75rem; text-decoration:none;" class="hover:opacity-80 transition-opacity">
                     <img src="{{ Auth::user()->foto_url }}" alt="{{ Auth::user()->nama }}"
                          style="width:2.25rem; height:2.25rem; border-radius:50%; object-fit:cover; border:1px solid var(--border-card);">
                     <div style="flex:1; min-width:0;">
-                        <p style="font-size:0.875rem; font-weight:600; color:var(--text-primary); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
+                        <p style="font-size:0.875rem; font-weight:600; color:var(--text-primary); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; margin:0;">
                             {{ Auth::user()->nama }}
                         </p>
-                        <p style="font-size:0.75rem; color:var(--text-muted);">{{ Auth::user()->label_peran }}</p>
+                        <p style="font-size:0.75rem; color:var(--text-muted); margin:0;">{{ Auth::user()->label_peran }}</p>
                     </div>
-                </div>
+                </a>
                 <form method="POST" action="{{ route('auth.keluar') }}" style="margin-top:0.75rem;">
                     @csrf
                     <button type="submit" class="sidebar-item" style="color:var(--color-rose-500); width:100%;">
