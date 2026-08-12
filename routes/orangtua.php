@@ -13,9 +13,11 @@ use Illuminate\Support\Facades\Route;
 */
 
 // Beranda / Dashboard Orang Tua
-Route::get('/', function () {
-    return view('orangtua.beranda');
-})->name('beranda');
+Route::get('/', [\App\Http\Controllers\OrangTua\OrangTuaPendaftaranController::class, 'beranda'])->name('beranda');
+
+// Pendaftaran Anak baru oleh Orang Tua
+Route::get('/pendaftaran', [\App\Http\Controllers\OrangTua\OrangTuaPendaftaranController::class, 'index'])->name('pendaftaran');
+Route::post('/pendaftaran', [\App\Http\Controllers\OrangTua\OrangTuaPendaftaranController::class, 'simpan'])->name('pendaftaran.simpan');
 
 // Placeholder Rute Pantau Perkembangan Anak
 Route::get('/perkembangan', function () {

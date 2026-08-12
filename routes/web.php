@@ -42,6 +42,10 @@ Route::group([], function () {
 
     // Public QR Validator Kartu Pelajar Digital
     Route::get('/verifikasi/kartu/{token_qr}', [\App\Http\Controllers\Publik\VerifikasiKartuController::class, 'verifikasi'])->name('verifikasi.kartu');
+
+    // Pendaftaran PMB Publik (Calon Murid)
+    Route::get('/pmb/daftar', [\App\Http\Controllers\Publik\PmbPendaftaranController::class, 'index'])->name('pmb.daftar');
+    Route::post('/pmb/daftar', [\App\Http\Controllers\Publik\PmbPendaftaranController::class, 'simpan'])->name('pmb.daftar.simpan');
 });
 
 /* ============================================================

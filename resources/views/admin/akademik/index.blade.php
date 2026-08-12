@@ -18,7 +18,7 @@
                 Master Data Akademik & Rombel
             </h1>
             <p class="text-xs sm:text-sm text-[#787774] font-medium mt-1">
-                Kelola rombongan belajar, tahun ajaran aktif, dan mata pelajaran kesetaraan.
+                Kelola paket, rombongan belajar, tahun ajaran aktif, dan mata pelajaran kesetaraan.
             </p>
         </div>
         <div>
@@ -29,38 +29,743 @@
         </div>
     </div>
 
-    {{-- Card Rombongan Belajar --}}
-    <div class="bg-white rounded-lg border border-[#EAEAEA] overflow-hidden mb-8">
-        <div class="px-6 py-5 border-b border-[#EAEAEA] flex items-center justify-between">
-            <h3 class="font-bold text-[#111111] text-base">Rombongan Belajar (Rombel) Aktif</h3>
+    @if(session('sukses'))
+        <div class="alert alert-sukses mb-6 flex items-center gap-2 p-4 rounded-2xl bg-[#EDF3EC] border border-[#A7F3D0] text-[#346538] text-sm">
+            <span>✓</span>
+            <p class="font-semibold">{{ session('sukses') }}</p>
         </div>
-        <div class="overflow-x-auto">
-            <table class="w-full text-left text-sm text-[#787774]">
-                <thead class="bg-[#FBFBFA] text-[10px] font-bold uppercase tracking-wider text-[#787774] border-b border-[#EAEAEA]">
-                    <tr>
-                        <th class="px-6 py-3.5">Nama Rombel</th>
-                        <th class="px-6 py-3.5">Program</th>
-                        <th class="px-6 py-3.5">Tingkat</th>
-                        <th class="px-6 py-3.5">Tahun Ajaran</th>
-                    </tr>
-                </thead>
-                <tbody class="divide-y divide-[#EAEAEA]">
-                    @forelse($rombel as $r)
-                        <tr class="hover:bg-[#F9F9F8] transition-colors">
-                            <td class="px-6 py-4 font-semibold text-[#111111]">{{ $r->nama_rombel }}</td>
-                            <td class="px-6 py-4">
-                                <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-[#E1F3FE] text-[#1F6C9F]">{{ $r->program }}</span>
-                            </td>
-                            <td class="px-6 py-4 font-medium text-[#475569]">Kelas {{ $r->tingkat }}</td>
-                            <td class="px-6 py-4 text-xs font-semibold text-[#787774]">{{ $r->tahunAjaran->nama ?? '-' }}</td>
-                        </tr>
-                    @empty
-                        <tr>
-                            <td colspan="4" class="px-6 py-8 text-center text-[#A09F9C] font-medium">Belum ada rombel terdaftar.</td>
-                        </tr>
-                    @endforelse
-                </tbody>
-            </table>
+    @endif
+
+    @if($errors->any())
+        <div class="alert alert-bahaya mb-6 flex flex-col gap-1 p-4 rounded-2xl bg-[#FDF2F2] border border-[#FDE8E8] text-[#9B1C1C] text-sm">
+            @foreach ($errors->all() as $error)
+                <p class="font-semibold">• {{ $error }}</p>
+            @endforeach
         </div>
+    @endif
+
+    {{-- Main Container with AlpineJS state --}}
+    <div x-data="{
+        activeTab: 'paket', // 'paket', 'kelas', 'mapel', 'tahun_ajaran'
+
+        // Filter States
+        activeRombelFilter: 'semua',
+        activeMapelFilter: 'semua',
+
+        // Paket Modal
+        showPaketModal: false,
+        paketMode: 'tambah',
+        paketAction: '{{ route('admin.akademik.paket.tambah') }}',
+        paketJudul: '',
+        paketDeskripsi: '',
+
+        // Rombel Modal
+        showRombelModal: false,
+        rombelMode: 'tambah',
+        rombelAction: '{{ route('admin.akademik.rombel.tambah') }}',
+        namaRombel: '',
+        rombelProgram: '',
+        rombelTingkat: '',
+        rombelTahunAjaran: '',
+        rombelTutor: '',
+
+        // Mapel Modal
+        showMapelModal: false,
+        mapelMode: 'tambah',
+        mapelAction: '{{ route('admin.akademik.mapel.tambah') }}',
+        kodeMapel: '',
+        namaMapel: '',
+        mapelProgram: '',
+        mapelKkm: 75,
+        mapelUrutan: 1,
+
+        // Tahun Ajaran Modal
+        showTaModal: false,
+        taMode: 'tambah',
+        taAction: '{{ route('admin.akademik.tahun_ajaran.tambah') }}',
+        taKode: '',
+        taNama: '',
+        taSemester: 'ganjil',
+        taTanggalMulai: '',
+        taTanggalSelesai: '',
+
+        // Delete Modal
+        showDeleteModal: false,
+        deleteAction: '',
+        deleteMessage: '',
+
+        bukaTambahPaket() {
+            this.paketMode = 'tambah';
+            this.paketAction = '{{ route('admin.akademik.paket.tambah') }}';
+            this.paketJudul = '';
+            this.paketDeskripsi = '';
+            this.showPaketModal = true;
+        },
+        bukaEditPaket(p) {
+            this.paketMode = 'edit';
+            this.paketAction = '/admin/akademik/paket/' + p.id;
+            this.paketJudul = p.judul;
+            this.paketDeskripsi = p.deskripsi_singkat;
+            this.showPaketModal = true;
+        },
+
+        bukaTambahRombel() {
+            this.rombelMode = 'tambah';
+            this.rombelAction = '{{ route('admin.akademik.rombel.tambah') }}';
+            this.namaRombel = '';
+            this.rombelProgram = '';
+            this.rombelTingkat = '';
+            this.rombelTahunAjaran = '{{ $tahunAjaran->first()->id ?? '' }}';
+            this.rombelTutor = '';
+            this.showRombelModal = true;
+        },
+        bukaEditRombel(r) {
+            this.rombelMode = 'edit';
+            this.rombelAction = '/admin/akademik/rombel/' + r.id;
+            this.namaRombel = r.nama_rombel;
+            this.rombelProgram = r.program;
+            this.rombelTingkat = r.tingkat;
+            this.rombelTahunAjaran = r.tahun_ajaran_id;
+            this.rombelTutor = r.tutor_id || '';
+            this.showRombelModal = true;
+        },
+
+        bukaTambahMapel() {
+            this.mapelMode = 'tambah';
+            this.mapelAction = '{{ route('admin.akademik.mapel.tambah') }}';
+            this.kodeMapel = '';
+            this.namaMapel = '';
+            this.mapelProgram = '';
+            this.mapelKkm = 75;
+            this.mapelUrutan = 1;
+            this.showMapelModal = true;
+        },
+        bukaEditMapel(m) {
+            this.mapelMode = 'edit';
+            this.mapelAction = '/admin/akademik/mapel/' + m.id;
+            this.kodeMapel = m.kode_mapel;
+            this.namaMapel = m.nama_mapel;
+            this.mapelProgram = m.program;
+            this.mapelKkm = m.kkm;
+            this.mapelUrutan = m.urutan;
+            this.showMapelModal = true;
+        },
+
+        bukaTambahTa() {
+            this.taMode = 'tambah';
+            this.taAction = '{{ route('admin.akademik.tahun_ajaran.tambah') }}';
+            this.taKode = '';
+            this.taNama = '';
+            this.taSemester = 'ganjil';
+            this.taTanggalMulai = '';
+            this.taTanggalSelesai = '';
+            this.showTaModal = true;
+        },
+        bukaEditTa(t) {
+            this.taMode = 'edit';
+            this.taAction = '/admin/akademik/tahun-ajaran/' + t.id;
+            this.taKode = t.kode;
+            this.taNama = t.nama;
+            this.taSemester = t.semester;
+            this.taTanggalMulai = t.tanggal_mulai ? t.tanggal_mulai.substring(0, 10) : '';
+            this.taTanggalSelesai = t.tanggal_selesai ? t.tanggal_selesai.substring(0, 10) : '';
+            this.showTaModal = true;
+        },
+
+        konfirmasiHapus(actionUrl, message) {
+            this.deleteAction = actionUrl;
+            this.deleteMessage = message;
+            this.showDeleteModal = true;
+        }
+    }">
+
+        {{-- MAIN NAVIGATION TABS --}}
+        <div class="flex items-center gap-1 border-b border-[#EAEAEA] mb-8 overflow-x-auto pb-px">
+            <button @click="activeTab = 'paket'" 
+                    :class="activeTab === 'paket' ? 'border-navy-800 text-navy-800 font-bold' : 'border-transparent text-[#787774] hover:text-[#111111]'"
+                    class="px-5 py-3 text-xs uppercase tracking-wider border-b-2 font-bold transition-all duration-200 whitespace-nowrap">
+                📦 1. Paket & Program
+            </button>
+            <button @click="activeTab = 'kelas'" 
+                    :class="activeTab === 'kelas' ? 'border-navy-800 text-navy-800 font-bold' : 'border-transparent text-[#787774] hover:text-[#111111]'"
+                    class="px-5 py-3 text-xs uppercase tracking-wider border-b-2 font-bold transition-all duration-200 whitespace-nowrap">
+                👥 2. Kelas & Rombel
+            </button>
+            <button @click="activeTab = 'mapel'" 
+                    :class="activeTab === 'mapel' ? 'border-navy-800 text-navy-800 font-bold' : 'border-transparent text-[#787774] hover:text-[#111111]'"
+                    class="px-5 py-3 text-xs uppercase tracking-wider border-b-2 font-bold transition-all duration-200 whitespace-nowrap">
+                📚 3. Mata Pelajaran
+            </button>
+            <button @click="activeTab = 'tahun_ajaran'" 
+                    :class="activeTab === 'tahun_ajaran' ? 'border-navy-800 text-navy-800 font-bold' : 'border-transparent text-[#787774] hover:text-[#111111]'"
+                    class="px-5 py-3 text-xs uppercase tracking-wider border-b-2 font-bold transition-all duration-200 whitespace-nowrap">
+                📅 4. Tahun Ajaran
+            </button>
+        </div>
+
+
+        {{-- ============================================================
+             TAB 1: PAKET & PROGRAM
+             ============================================================ --}}
+        <div x-show="activeTab === 'paket'" x-transition class="space-y-6">
+            <div class="flex items-center justify-between">
+                <h3 class="text-lg font-bold text-[#111111]">Kelola Paket Pendidikan</h3>
+                <button @click="bukaTambahPaket()"
+                        class="inline-flex items-center gap-1.5 px-4 py-2.5 bg-navy-800 hover:bg-navy-700 text-white rounded-xl text-xs font-bold uppercase tracking-wider transition-colors shadow-2xs">
+                    + Tambah Paket
+                </button>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                @forelse($paketList as $p)
+                    <div class="bg-white rounded-2xl border border-[#EAEAEA] p-6 shadow-xs flex flex-col justify-between hover:border-navy-800/30 transition-colors">
+                        <div>
+                            <div class="flex items-start justify-between gap-4 mb-4">
+                                <span class="px-2.5 py-1 rounded-full text-[10px] font-mono font-bold uppercase tracking-wider bg-slate-100 text-slate-800 border border-slate-200">
+                                    {{ $p->kode_program }}
+                                </span>
+                                <div class="flex gap-1.5">
+                                    <button @click="bukaEditPaket({{ $p }})" class="text-xs text-sky-600 hover:underline font-bold uppercase tracking-wider">Edit</button>
+                                    <span class="text-[#EAEAEA]">|</span>
+                                    <button @click="konfirmasiHapus('/admin/akademik/paket/{{ $p->id }}', 'Apakah Anda yakin ingin menghapus paket {{ $p->judul }}?')" class="text-xs text-rose-600 hover:underline font-bold uppercase tracking-wider">Hapus</button>
+                                </div>
+                            </div>
+                            <h4 class="font-bold text-[#111111] text-lg mb-2">{{ $p->judul }}</h4>
+                            <p class="text-xs text-[#787774] leading-relaxed mb-6">{{ $p->deskripsi_singkat }}</p>
+                        </div>
+                        <div class="border-t border-[#EAEAEA] pt-4 mt-auto flex items-center justify-between">
+                            <span class="text-[11px] text-[#A09F9C] font-semibold">
+                                {{ $rombel->where('program', $p->judul)->count() }} Kelas Aktif
+                            </span>
+                            <button @click="activeRombelFilter = '{{ $p->judul }}'; activeTab = 'kelas'"
+                                    class="text-xs font-bold text-navy-800 hover:text-navy-700 uppercase tracking-wider flex items-center gap-1">
+                                Lihat Kelas →
+                            </button>
+                        </div>
+                    </div>
+                @empty
+                    <div class="col-span-2 bg-white rounded-2xl border border-[#EAEAEA] p-12 text-center text-[#A09F9C] font-medium">
+                        Belum ada paket program pendidikan terdaftar.
+                    </div>
+                @endforelse
+            </div>
+        </div>
+
+
+        {{-- ============================================================
+             TAB 2: KELAS & ROMBEL
+             ============================================================ --}}
+        <div x-show="activeTab === 'kelas'" x-transition class="space-y-6">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                <div class="flex items-center gap-1 overflow-x-auto pb-px">
+                    <button @click="activeRombelFilter = 'semua'" 
+                            :class="activeRombelFilter === 'semua' ? 'border-navy-800 text-navy-800 font-bold' : 'border-transparent text-[#787774] hover:text-[#111111]'"
+                            class="px-3.5 py-2 text-[10px] uppercase tracking-wider border-b-2 font-bold transition-all duration-200 whitespace-nowrap">
+                        Semua Paket
+                    </button>
+                    @foreach($paketList as $p)
+                        <button @click="activeRombelFilter = '{{ $p->judul }}'" 
+                                :class="activeRombelFilter === '{{ $p->judul }}' ? 'border-navy-800 text-navy-800 font-bold' : 'border-transparent text-[#787774] hover:text-[#111111]'"
+                                class="px-3.5 py-2 text-[10px] uppercase tracking-wider border-b-2 font-bold transition-all duration-200 whitespace-nowrap">
+                            {{ $p->judul }}
+                        </button>
+                    @endforeach
+                </div>
+                <button @click="bukaTambahRombel()"
+                        class="inline-flex items-center gap-1.5 px-4 py-2.5 bg-navy-800 hover:bg-navy-700 text-white rounded-xl text-xs font-bold uppercase tracking-wider transition-colors shadow-2xs">
+                    + Tambah Rombel
+                </button>
+            </div>
+
+            <div class="bg-white rounded-2xl border border-[#EAEAEA] overflow-hidden shadow-xs">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left text-sm text-[#787774] border-collapse">
+                        <thead class="bg-[#FBFBFA] text-[10px] font-bold uppercase tracking-wider text-[#787774] border-b border-[#EAEAEA]">
+                            <tr>
+                                <th class="px-6 py-3.5">Nama Rombel / Kelas</th>
+                                <th class="px-6 py-3.5">Paket</th>
+                                <th class="px-6 py-3.5">Tingkat</th>
+                                <th class="px-6 py-3.5">Tahun Ajaran / Semester</th>
+                                <th class="px-6 py-3.5 text-center">Mapel</th>
+                                <th class="px-6 py-3.5 text-right">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-[#EAEAEA]">
+                            @forelse($rombel as $r)
+                                <tr x-show="activeRombelFilter === 'semua' || activeRombelFilter === '{{ $r->program }}'"
+                                    class="hover:bg-[#F9F9F8] transition-colors">
+                                    <td class="px-6 py-4">
+                                        <div class="font-semibold text-[#111111]">{{ $r->nama_rombel }}</div>
+                                        <div class="text-[10px] text-[#A09F9C] font-semibold mt-0.5">Wali: {{ $r->waliTutor->nama ?? 'Belum Ditunjuk' }}</div>
+                                    </td>
+                                    <td class="px-6 py-4">
+                                        <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-[#E1F3FE] text-[#1F6C9F]">{{ $r->program }}</span>
+                                    </td>
+                                    <td class="px-6 py-4 font-medium text-[#475569]">Kelas {{ $r->tingkat }}</td>
+                                    <td class="px-6 py-4 text-xs font-semibold text-[#787774]">
+                                        <div>{{ $r->tahunAjaran->nama ?? '-' }}</div>
+                                        <div class="text-[10px] text-[#A09F9C] uppercase font-mono mt-0.5">{{ $r->tahunAjaran->semester ?? '' }}</div>
+                                    </td>
+                                    <td class="px-6 py-4 text-center">
+                                        <span class="inline-flex items-center justify-center bg-[#F1F5F9] text-[#475569] font-bold px-2 py-0.5 rounded-full border border-[#E2E8F0] text-[10px]">{{ $r->mataPelajaran->count() }} Mapel</span>
+                                    </td>
+                                    <td class="px-6 py-4 text-right space-x-1 whitespace-nowrap">
+                                        <a href="{{ route('admin.akademik.rombel.mapel', $r->id) }}"
+                                           class="inline-flex items-center gap-1 px-2.5 py-1.5 bg-[#FBFBFA] hover:bg-[#F5F5F4] text-[#787774] hover:text-[#111111] rounded-lg text-[10px] font-bold uppercase tracking-wider border border-[#EAEAEA] transition-all duration-200">
+                                            ⚙ Mapel
+                                        </a>
+                                        <button @click="bukaEditRombel({{ $r }})"
+                                                class="inline-flex items-center gap-1 px-2.5 py-1.5 bg-sky-50 hover:bg-sky-100 text-sky-700 rounded-lg text-[10px] font-bold uppercase tracking-wider border border-sky-200 transition-all duration-200">
+                                            ✏ Edit
+                                        </button>
+                                        <button @click="konfirmasiHapus('/admin/akademik/rombel/{{ $r->id }}', 'Apakah Anda yakin ingin menghapus rombongan belajar {{ $r->nama_rombel }}?')"
+                                                class="inline-flex items-center gap-1 px-2.5 py-1.5 bg-rose-50 hover:bg-rose-100 text-rose-700 rounded-lg text-[10px] font-bold uppercase tracking-wider border border-rose-200 transition-all duration-200">
+                                            🗑 Hapus
+                                        </button>
+                                    </td>
+                                </tr>
+                            @empty
+                                <tr>
+                                    <td colspan="6" class="px-6 py-8 text-center text-[#A09F9C] font-medium">Belum ada rombel terdaftar.</td>
+                                </tr>
+                            @endforelse
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+
+        {{-- ============================================================
+             TAB 3: MATA PELAJARAN
+             ============================================================ --}}
+        <div x-show="activeTab === 'mapel'" x-transition class="space-y-6">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                <div class="flex items-center gap-1 overflow-x-auto pb-px">
+                    <button @click="activeMapelFilter = 'semua'" 
+                            :class="activeMapelFilter === 'semua' ? 'border-navy-800 text-navy-800 font-bold' : 'border-transparent text-[#787774] hover:text-[#111111]'"
+                            class="px-3.5 py-2 text-[10px] uppercase tracking-wider border-b-2 font-bold transition-all duration-200 whitespace-nowrap">
+                        Semua Paket
+                    </button>
+                    @foreach($paketList as $p)
+                        <button @click="activeMapelFilter = '{{ $p->judul }}'" 
+                                :class="activeMapelFilter === '{{ $p->judul }}' ? 'border-navy-800 text-navy-800 font-bold' : 'border-transparent text-[#787774] hover:text-[#111111]'"
+                                class="px-3.5 py-2 text-[10px] uppercase tracking-wider border-b-2 font-bold transition-all duration-200 whitespace-nowrap">
+                            {{ $p->judul }}
+                        </button>
+                    @endforeach
+                </div>
+                <button @click="bukaTambahMapel()"
+                        class="inline-flex items-center gap-1.5 px-4 py-2.5 bg-navy-800 hover:bg-navy-700 text-white rounded-xl text-xs font-bold uppercase tracking-wider transition-colors shadow-2xs">
+                    + Tambah Mapel
+                </button>
+            </div>
+
+            <div class="bg-white rounded-2xl border border-[#EAEAEA] overflow-hidden shadow-xs">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left text-sm text-[#787774] border-collapse">
+                        <thead class="bg-[#FBFBFA] text-[10px] font-bold uppercase tracking-wider text-[#787774] border-b border-[#EAEAEA]">
+                            <tr>
+                                <th class="px-6 py-3.5">Kode Mapel</th>
+                                <th class="px-6 py-3.5">Nama Mata Pelajaran</th>
+                                <th class="px-6 py-3.5">Paket</th>
+                                <th class="px-6 py-3.5 text-center">KKM</th>
+                                <th class="px-6 py-3.5 text-center">Urutan Tampil</th>
+                                <th class="px-6 py-3.5 text-right">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-[#EAEAEA]">
+                            @forelse($mataPelajaran as $m)
+                                <tr x-show="activeMapelFilter === 'semua' || activeMapelFilter === '{{ $m->program }}'"
+                                    class="hover:bg-[#F9F9F8] transition-colors">
+                                    <td class="px-6 py-4 font-mono font-bold text-[#111111]">{{ $m->kode_mapel }}</td>
+                                    <td class="px-6 py-4 font-semibold text-[#111111]">{{ $m->nama_mapel }}</td>
+                                    <td class="px-6 py-4">
+                                        <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-slate-100 text-slate-800 border border-slate-200">{{ $m->program }}</span>
+                                    </td>
+                                    <td class="px-6 py-4 text-center font-bold text-navy-800">{{ $m->kkm }}</td>
+                                    <td class="px-6 py-4 text-center font-medium">{{ $m->urutan }}</td>
+                                    <td class="px-6 py-4 text-right space-x-1 whitespace-nowrap">
+                                        <button @click="bukaEditMapel({{ $m }})"
+                                                class="inline-flex items-center gap-1 px-2.5 py-1.5 bg-sky-50 hover:bg-sky-100 text-sky-700 rounded-lg text-[10px] font-bold uppercase tracking-wider border border-sky-200 transition-all duration-200">
+                                            ✏ Edit
+                                        </button>
+                                        <button @click="konfirmasiHapus('/admin/akademik/mapel/{{ $m->id }}', 'Apakah Anda yakin ingin menghapus mata pelajaran {{ $m->nama_mapel }}?')"
+                                                class="inline-flex items-center gap-1 px-2.5 py-1.5 bg-rose-50 hover:bg-rose-100 text-rose-700 rounded-lg text-[10px] font-bold uppercase tracking-wider border border-rose-200 transition-all duration-200">
+                                            🗑 Hapus
+                                        </button>
+                                    </td>
+                                </tr>
+                            @empty
+                                <tr>
+                                    <td colspan="6" class="px-6 py-8 text-center text-[#A09F9C] font-medium">Belum ada mata pelajaran terdaftar.</td>
+                                </tr>
+                            @endforelse
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+
+        {{-- ============================================================
+             TAB 4: PENGELOLAAN TAHUN AJARAN
+             ============================================================ --}}
+        <div x-show="activeTab === 'tahun_ajaran'" x-transition class="space-y-6">
+            <div class="flex items-center justify-between">
+                <h3 class="text-lg font-bold text-[#111111]">Tahun Ajaran & Semester Sistem</h3>
+                <button @click="bukaTambahTa()"
+                        class="inline-flex items-center gap-1.5 px-4 py-2.5 bg-navy-800 hover:bg-navy-700 text-white rounded-xl text-xs font-bold uppercase tracking-wider transition-colors shadow-2xs">
+                    + Tambah Tahun Ajaran
+                </button>
+            </div>
+
+            <div class="bg-white rounded-2xl border border-[#EAEAEA] overflow-hidden shadow-xs">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left text-sm text-[#787774] border-collapse">
+                        <thead class="bg-[#FBFBFA] text-[10px] font-bold uppercase tracking-wider text-[#787774] border-b border-[#EAEAEA]">
+                            <tr>
+                                <th class="px-6 py-3.5">Kode TA</th>
+                                <th class="px-6 py-3.5">Nama Tahun Ajaran</th>
+                                <th class="px-6 py-3.5">Semester</th>
+                                <th class="px-6 py-3.5">Rentang Tanggal</th>
+                                <th class="px-6 py-3.5 text-center">Status Aktif</th>
+                                <th class="px-6 py-3.5 text-right">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-[#EAEAEA]">
+                            @forelse($tahunAjaran as $t)
+                                <tr class="hover:bg-[#F9F9F8] transition-colors">
+                                    <td class="px-6 py-4 font-mono font-bold text-[#111111]">{{ $t->kode }}</td>
+                                    <td class="px-6 py-4 font-semibold text-[#111111]">{{ $t->nama }}</td>
+                                    <td class="px-6 py-4 font-medium uppercase text-xs">{{ $t->semester }}</td>
+                                    <td class="px-6 py-4 text-xs">
+                                        {{ $t->tanggal_mulai?->format('d/m/Y') ?? '-' }} s/d {{ $t->tanggal_selesai?->format('d/m/Y') ?? '-' }}
+                                    </td>
+                                    <td class="px-6 py-4 text-center">
+                                        @if($t->is_aktif)
+                                            <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-emerald-50 text-emerald-700 border border-emerald-200">
+                                                Aktif Global
+                                            </span>
+                                        @else
+                                            <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-[#F5F5F4] text-[#A09F9C] border border-[#EAEAEA]">
+                                                Nonaktif
+                                            </span>
+                                        @endif
+                                    </td>
+                                    <td class="px-6 py-4 text-right space-x-1 whitespace-nowrap">
+                                        @if(!$t->is_aktif)
+                                            <form action="{{ route('admin.akademik.tahun_ajaran.aktifkan', $t->id) }}" method="POST" class="inline-block">
+                                                @csrf
+                                                <button type="submit" 
+                                                        class="inline-flex items-center gap-1 px-2.5 py-1.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 rounded-lg text-[10px] font-bold uppercase tracking-wider border border-emerald-200 transition-all duration-200">
+                                                    ✓ Aktifkan
+                                                </button>
+                                            </form>
+                                        @endif
+                                        <button @click="bukaEditTa({{ $t }})"
+                                                class="inline-flex items-center gap-1 px-2.5 py-1.5 bg-sky-50 hover:bg-sky-100 text-sky-700 rounded-lg text-[10px] font-bold uppercase tracking-wider border border-sky-200 transition-all duration-200">
+                                            ✏ Edit
+                                        </button>
+                                        @if(!$t->is_aktif)
+                                            <button @click="konfirmasiHapus('/admin/akademik/tahun-ajaran/{{ $t->id }}', 'Apakah Anda yakin ingin menghapus Tahun Ajaran {{ $t->kode }}?')"
+                                                    class="inline-flex items-center gap-1 px-2.5 py-1.5 bg-rose-50 hover:bg-rose-100 text-rose-700 rounded-lg text-[10px] font-bold uppercase tracking-wider border border-rose-200 transition-all duration-200">
+                                                🗑 Hapus
+                                            </button>
+                                        @endif
+                                    </td>
+                                </tr>
+                            @empty
+                                <tr>
+                                    <td colspan="6" class="px-6 py-8 text-center text-[#A09F9C] font-medium">Belum ada Tahun Ajaran terdaftar.</td>
+                                </tr>
+                            @endforelse
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+
+        {{-- ============================================================
+             MODALS
+             ============================================================ --}}
+
+        {{-- 1. PAKET MODAL --}}
+        <div x-show="showPaketModal" x-transition
+             class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs"
+             style="display: none;" x-cloak>
+            <div class="bg-white rounded-3xl border border-[#EAEAEA] shadow-2xl w-full max-w-lg overflow-hidden" @click.away="showPaketModal = false">
+                <div class="px-6 py-4 border-b border-[#EAEAEA] flex items-center justify-between">
+                    <h3 class="text-sm font-bold uppercase tracking-wider text-[#111111]" x-text="paketMode === 'tambah' ? 'Tambah Paket Baru' : 'Edit Paket Pendidikan'"></h3>
+                    <button type="button" @click="showPaketModal = false" class="text-[#787774] hover:text-[#111111]">✕</button>
+                </div>
+                <form :action="paketAction" method="POST" class="p-6 space-y-4">
+                    @csrf
+                    <template x-if="paketMode === 'edit'">
+                        <input type="hidden" name="_method" value="PUT">
+                    </template>
+
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-[#787774] mb-2">Nama Paket / Program</label>
+                        <input type="text" name="judul" x-model="paketJudul" required placeholder="Contoh: Paket A, Paket B, Paket C, Vokasi"
+                               class="w-full px-4 py-3 border border-[#EAEAEA] rounded-2xl text-sm text-[#111111] bg-white focus:border-navy-800 focus:ring-4 focus:ring-navy-800/5 outline-none transition-all duration-300 font-medium">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-[#787774] mb-2">Deskripsi Singkat</label>
+                        <textarea name="deskripsi_singkat" x-model="paketDeskripsi" required rows="3" placeholder="Tulis deskripsi paket secara singkat..."
+                                  class="w-full px-4 py-3 border border-[#EAEAEA] rounded-2xl text-sm text-[#111111] bg-white focus:border-navy-800 focus:ring-4 focus:ring-navy-800/5 outline-none transition-all duration-300 font-medium resize-none"></textarea>
+                    </div>
+
+                    <div class="pt-4 border-t border-[#EAEAEA] flex gap-3 justify-end">
+                        <button type="button" @click="showPaketModal = false" 
+                                class="px-4 py-2 border border-[#EAEAEA] text-xs uppercase tracking-wider font-bold rounded-xl hover:bg-[#F5F5F4] transition-colors">
+                            Batal
+                        </button>
+                        <button type="submit" 
+                                class="px-5 py-2 bg-navy-800 text-white text-xs uppercase tracking-wider font-bold rounded-xl hover:bg-navy-700 transition-colors">
+                            Simpan Paket
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        {{-- 2. ROMBEL MODAL --}}
+        <div x-show="showRombelModal" x-transition
+             class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs"
+             style="display: none;" x-cloak>
+            <div class="bg-white rounded-3xl border border-[#EAEAEA] shadow-2xl w-full max-w-lg overflow-hidden" @click.away="showRombelModal = false">
+                <div class="px-6 py-4 border-b border-[#EAEAEA] flex items-center justify-between">
+                    <h3 class="text-sm font-bold uppercase tracking-wider text-[#111111]" x-text="rombelMode === 'tambah' ? 'Tambah Rombel Baru' : 'Edit Rombongan Belajar'"></h3>
+                    <button type="button" @click="showRombelModal = false" class="text-[#787774] hover:text-[#111111]">✕</button>
+                </div>
+                <form :action="rombelAction" method="POST" class="p-6 space-y-4">
+                    @csrf
+                    <template x-if="rombelMode === 'edit'">
+                        <input type="hidden" name="_method" value="PUT">
+                    </template>
+
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-[#787774] mb-2">Nama Rombel</label>
+                        <input type="text" name="nama_rombel" x-model="namaRombel" required placeholder="Contoh: Paket C Kelas 10 A"
+                               class="w-full px-4 py-3 border border-[#EAEAEA] rounded-2xl text-sm text-[#111111] bg-white focus:border-navy-800 focus:ring-4 focus:ring-navy-800/5 outline-none transition-all duration-300 font-medium">
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-bold uppercase tracking-wider text-[#787774] mb-2">Paket Program</label>
+                            <select name="program" x-model="rombelProgram" required
+                                    class="w-full px-4 py-3 border border-[#EAEAEA] rounded-2xl text-sm text-[#111111] bg-white focus:border-navy-800 focus:ring-4 focus:ring-navy-800/5 outline-none transition-all duration-300 font-medium">
+                                <option value="">-- Pilih Paket --</option>
+                                @foreach($paketList as $paketItem)
+                                    <option value="{{ $paketItem->judul }}">{{ $paketItem->judul }}</option>
+                                @endforeach
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold uppercase tracking-wider text-[#787774] mb-2">Tingkat Kelas</label>
+                            <input type="text" name="tingkat" x-model="rombelTingkat" required placeholder="Contoh: 10, 11, 12"
+                                   class="w-full px-4 py-3 border border-[#EAEAEA] rounded-2xl text-sm text-[#111111] bg-white focus:border-navy-800 focus:ring-4 focus:ring-navy-800/5 outline-none transition-all duration-300 font-medium">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-bold uppercase tracking-wider text-[#787774] mb-2">Tahun Ajaran</label>
+                            <select name="tahun_ajaran_id" x-model="rombelTahunAjaran" required
+                                    class="w-full px-4 py-3 border border-[#EAEAEA] rounded-2xl text-sm text-[#111111] bg-white focus:border-navy-800 focus:ring-4 focus:ring-navy-800/5 outline-none transition-all duration-300 font-medium">
+                                <option value="">-- Pilih --</option>
+                                @foreach($tahunAjaran as $ta)
+                                    <option value="{{ $ta->id }}">{{ $ta->nama }} - {{ strtoupper($ta->semester) }}</option>
+                                @endforeach
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold uppercase tracking-wider text-[#787774] mb-2">Wali Kelas (Tutor)</label>
+                            <select name="tutor_id" x-model="rombelTutor"
+                                    class="w-full px-4 py-3 border border-[#EAEAEA] rounded-2xl text-sm text-[#111111] bg-white focus:border-navy-800 focus:ring-4 focus:ring-navy-800/5 outline-none transition-all duration-300 font-medium">
+                                <option value="">-- Tanpa Wali Kelas --</option>
+                                @foreach($tutors as $tutor)
+                                    <option value="{{ $tutor->id }}">{{ $tutor->nama }}</option>
+                                @endforeach
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="pt-4 border-t border-[#EAEAEA] flex gap-3 justify-end">
+                        <button type="button" @click="showRombelModal = false" 
+                                class="px-4 py-2 border border-[#EAEAEA] text-xs uppercase tracking-wider font-bold rounded-xl hover:bg-[#F5F5F4] transition-colors">
+                            Batal
+                        </button>
+                        <button type="submit" 
+                                class="px-5 py-2 bg-navy-800 text-white text-xs uppercase tracking-wider font-bold rounded-xl hover:bg-navy-700 transition-colors">
+                            Simpan Rombel
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        {{-- 3. MAPEL MODAL --}}
+        <div x-show="showMapelModal" x-transition
+             class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs"
+             style="display: none;" x-cloak>
+            <div class="bg-white rounded-3xl border border-[#EAEAEA] shadow-2xl w-full max-w-lg overflow-hidden" @click.away="showMapelModal = false">
+                <div class="px-6 py-4 border-b border-[#EAEAEA] flex items-center justify-between">
+                    <h3 class="text-sm font-bold uppercase tracking-wider text-[#111111]" x-text="mapelMode === 'tambah' ? 'Tambah Mapel Baru' : 'Edit Mata Pelajaran'"></h3>
+                    <button type="button" @click="showMapelModal = false" class="text-[#787774] hover:text-[#111111]">✕</button>
+                </div>
+                <form :action="mapelAction" method="POST" class="p-6 space-y-4">
+                    @csrf
+                    <template x-if="mapelMode === 'edit'">
+                        <input type="hidden" name="_method" value="PUT">
+                    </template>
+
+                    <div class="grid grid-cols-3 gap-4">
+                        <div class="col-span-1">
+                            <label class="block text-xs font-bold uppercase tracking-wider text-[#787774] mb-2">Kode Mapel</label>
+                            <input type="text" name="kode_mapel" x-model="kodeMapel" required placeholder="IND-PC"
+                                   class="w-full px-4 py-3 border border-[#EAEAEA] rounded-2xl text-sm text-[#111111] bg-white focus:border-navy-800 focus:ring-4 focus:ring-navy-800/5 outline-none transition-all duration-300 font-medium">
+                        </div>
+                        <div class="col-span-2">
+                            <label class="block text-xs font-bold uppercase tracking-wider text-[#787774] mb-2">Nama Pelajaran</label>
+                            <input type="text" name="nama_mapel" x-model="namaMapel" required placeholder="Bahasa & Sastra Indonesia"
+                                   class="w-full px-4 py-3 border border-[#EAEAEA] rounded-2xl text-sm text-[#111111] bg-white focus:border-navy-800 focus:ring-4 focus:ring-navy-800/5 outline-none transition-all duration-300 font-medium">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-[#787774] mb-2">Paket Kurikulum</label>
+                        <select name="program" x-model="mapelProgram" required
+                                class="w-full px-4 py-3 border border-[#EAEAEA] rounded-2xl text-sm text-[#111111] bg-white focus:border-navy-800 focus:ring-4 focus:ring-navy-800/5 outline-none transition-all duration-300 font-medium">
+                            <option value="">-- Pilih Paket --</option>
+                            @foreach($paketList as $paketItem)
+                                <option value="{{ $paketItem->judul }}">{{ $paketItem->judul }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-bold uppercase tracking-wider text-[#787774] mb-2">KKM Kelulusan</label>
+                            <input type="number" name="kkm" x-model="mapelKkm" required min="0" max="100"
+                                   class="w-full px-4 py-3 border border-[#EAEAEA] rounded-2xl text-sm text-[#111111] bg-white focus:border-navy-800 focus:ring-4 focus:ring-navy-800/5 outline-none transition-all duration-300 font-medium">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold uppercase tracking-wider text-[#787774] mb-2">Urutan Tampil</label>
+                            <input type="number" name="urutan" x-model="mapelUrutan" required min="1"
+                                   class="w-full px-4 py-3 border border-[#EAEAEA] rounded-2xl text-sm text-[#111111] bg-white focus:border-navy-800 focus:ring-4 focus:ring-navy-800/5 outline-none transition-all duration-300 font-medium">
+                        </div>
+                    </div>
+
+                    <div class="pt-4 border-t border-[#EAEAEA] flex gap-3 justify-end">
+                        <button type="button" @click="showMapelModal = false" 
+                                class="px-4 py-2 border border-[#EAEAEA] text-xs uppercase tracking-wider font-bold rounded-xl hover:bg-[#F5F5F4] transition-colors">
+                            Batal
+                        </button>
+                        <button type="submit" 
+                                class="px-5 py-2 bg-navy-800 text-white text-xs uppercase tracking-wider font-bold rounded-xl hover:bg-navy-700 transition-colors">
+                            Simpan Mapel
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        {{-- 4. TAHUN AJARAN MODAL --}}
+        <div x-show="showTaModal" x-transition
+             class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs"
+             style="display: none;" x-cloak>
+            <div class="bg-white rounded-3xl border border-[#EAEAEA] shadow-2xl w-full max-w-lg overflow-hidden" @click.away="showTaModal = false">
+                <div class="px-6 py-4 border-b border-[#EAEAEA] flex items-center justify-between">
+                    <h3 class="text-sm font-bold uppercase tracking-wider text-[#111111]" x-text="taMode === 'tambah' ? 'Tambah Tahun Ajaran Baru' : 'Edit Tahun Ajaran'"></h3>
+                    <button type="button" @click="showTaModal = false" class="text-[#787774] hover:text-[#111111]">✕</button>
+                </div>
+                <form :action="taAction" method="POST" class="p-6 space-y-4">
+                    @csrf
+                    <template x-if="taMode === 'edit'">
+                        <input type="hidden" name="_method" value="PUT">
+                    </template>
+
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-[#787774] mb-2">Kode Tahun Ajaran</label>
+                        <input type="text" name="kode" x-model="taKode" required placeholder="Contoh: 2025/2026-GANJIL"
+                               class="w-full px-4 py-3 border border-[#EAEAEA] rounded-2xl text-sm text-[#111111] bg-white focus:border-navy-800 focus:ring-4 focus:ring-navy-800/5 outline-none transition-all duration-300 font-medium">
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-bold uppercase tracking-wider text-[#787774] mb-2">Nama Tahun Ajaran</label>
+                            <input type="text" name="nama" x-model="taNama" required placeholder="Contoh: 2025/2026"
+                                   class="w-full px-4 py-3 border border-[#EAEAEA] rounded-2xl text-sm text-[#111111] bg-white focus:border-navy-800 focus:ring-4 focus:ring-navy-800/5 outline-none transition-all duration-300 font-medium">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold uppercase tracking-wider text-[#787774] mb-2">Semester</label>
+                            <select name="semester" x-model="taSemester" required
+                                    class="w-full px-4 py-3 border border-[#EAEAEA] rounded-2xl text-sm text-[#111111] bg-white focus:border-navy-800 focus:ring-4 focus:ring-navy-800/5 outline-none transition-all duration-300 font-medium">
+                                <option value="ganjil">GANJIL</option>
+                                <option value="genap">GENAP</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-bold uppercase tracking-wider text-[#787774] mb-2">Tanggal Mulai</label>
+                            <input type="date" name="tanggal_mulai" x-model="taTanggalMulai"
+                                   class="w-full px-4 py-3 border border-[#EAEAEA] rounded-2xl text-sm text-[#111111] bg-white focus:border-navy-800 focus:ring-4 focus:ring-navy-800/5 outline-none transition-all duration-300 font-medium">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold uppercase tracking-wider text-[#787774] mb-2">Tanggal Selesai</label>
+                            <input type="date" name="tanggal_selesai" x-model="taTanggalSelesai"
+                                   class="w-full px-4 py-3 border border-[#EAEAEA] rounded-2xl text-sm text-[#111111] bg-white focus:border-navy-800 focus:ring-4 focus:ring-navy-800/5 outline-none transition-all duration-300 font-medium">
+                        </div>
+                    </div>
+
+                    <div class="pt-4 border-t border-[#EAEAEA] flex gap-3 justify-end">
+                        <button type="button" @click="showTaModal = false" 
+                                class="px-4 py-2 border border-[#EAEAEA] text-xs uppercase tracking-wider font-bold rounded-xl hover:bg-[#F5F5F4] transition-colors">
+                            Batal
+                        </button>
+                        <button type="submit" 
+                                class="px-5 py-2 bg-navy-800 text-white text-xs uppercase tracking-wider font-bold rounded-xl hover:bg-navy-700 transition-colors">
+                            Simpan Tahun Ajaran
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        {{-- 5. DELETE CONFIRMATION MODAL --}}
+        <div x-show="showDeleteModal" x-transition
+             class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs"
+             style="display: none;" x-cloak>
+            <div class="bg-white rounded-3xl border border-[#EAEAEA] shadow-2xl w-full max-w-md overflow-hidden" @click.away="showDeleteModal = false">
+                <div class="px-6 py-4 border-b border-[#EAEAEA] flex items-center justify-between">
+                    <h3 class="text-sm font-bold uppercase tracking-wider text-rose-600">Konfirmasi Hapus Data</h3>
+                    <button type="button" @click="showDeleteModal = false" class="text-[#787774] hover:text-[#111111]">✕</button>
+                </div>
+                <div class="p-6">
+                    <p class="text-sm font-medium text-[#475569] leading-relaxed" x-text="deleteMessage"></p>
+                    <div class="pt-6 mt-6 border-t border-[#EAEAEA] flex gap-3 justify-end">
+                        <button type="button" @click="showDeleteModal = false" 
+                                class="px-4 py-2 border border-[#EAEAEA] text-xs uppercase tracking-wider font-bold rounded-xl hover:bg-[#F5F5F4] transition-colors">
+                            Batal
+                        </button>
+                        <form :action="deleteAction" method="POST">
+                            @csrf
+                            @method('DELETE')
+                            <button type="submit" 
+                                    class="px-5 py-2 bg-rose-600 text-white text-xs uppercase tracking-wider font-bold rounded-xl hover:bg-rose-500 transition-colors">
+                                Ya, Hapus Data
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+
     </div>
 @endsection

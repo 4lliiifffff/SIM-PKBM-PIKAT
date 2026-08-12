@@ -49,6 +49,7 @@ class TerimaPmbKeBukuIndukAction
             'status_siswa'       => 'aktif',
             'is_dikunci'         => true,
             'dikunci_pada'       => now(),
+            'wali_id'            => $pmb->pengguna_id,
         ]);
 
         $pmb->update(['status' => 'diterima']);

@@ -42,10 +42,11 @@
         <a href="{{ route('program.index') }}" class="nav-link-overlay">Program</a>
         <a href="{{ route('berita.index') }}"  class="nav-link-overlay">Berita</a>
         <a href="{{ route('kontak') }}"        class="nav-link-overlay">Kontak</a>
-        <a href="{{ route('auth.masuk') }}"    class="nav-link-overlay">Masuk</a>
+        <a href="{{ route('pmb.daftar') }}"    class="nav-link-overlay">Daftar PMB</a>
+        <a href="{{ route('auth.masuk') }}"    class="nav-link-overlay">Masuk Portal</a>
         <div class="nav-link-overlay" style="transition-delay:380ms; padding-top:1rem;">
-            <a href="{{ route('kontak') }}" class="btn btn-primer btn-lg">
-                Konsultasi via WA
+            <a href="{{ route('pmb.daftar') }}" class="btn btn-primer btn-lg">
+                Daftar Online
                 <span class="btn-icon-trail">↗</span>
             </a>
         </div>

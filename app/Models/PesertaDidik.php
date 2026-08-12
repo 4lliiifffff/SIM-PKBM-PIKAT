@@ -47,6 +47,7 @@ class PesertaDidik extends Model
         'is_dikunci',
         'dikunci_pada',
         'pasfoto_url',
+        'wali_id',
     ];
 
     protected $casts = [
@@ -59,6 +60,11 @@ class PesertaDidik extends Model
     public function pengguna(): BelongsTo
     {
         return $this->belongsTo(Pengguna::class, 'pengguna_id');
+    }
+
+    public function wali(): BelongsTo
+    {
+        return $this->belongsTo(Pengguna::class, 'wali_id');
     }
 
     public function pendaftaranPmb(): BelongsTo

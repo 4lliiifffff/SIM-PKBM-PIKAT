@@ -28,6 +28,7 @@ class PendaftaranPmb extends Model
         'apakah_luar_negeri',
         'catatan_pmb',
         'status',
+        'pengguna_id',
     ];
 
     protected $casts = [
@@ -38,6 +39,11 @@ class PendaftaranPmb extends Model
     public function pesanMasuk(): BelongsTo
     {
         return $this->belongsTo(PesanMasuk::class, 'pesan_masuk_id');
+    }
+
+    public function pengguna(): BelongsTo
+    {
+        return $this->belongsTo(Pengguna::class, 'pengguna_id');
     }
 
     public function pesertaDidik(): HasOne

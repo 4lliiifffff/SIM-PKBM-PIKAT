@@ -1,0 +1,132 @@
+@extends('layouts.admin')
+
+@section('judul_halaman', 'Input Nilai Akhir')
+
+@section('breadcrumb')
+    <nav class="flex items-center gap-1.5 text-sm text-[#787774]">
+        <a href="{{ route('tutor.beranda') }}" class="hover:text-[#111111] transition-colors">Tutor</a>
+        <span>/</span>
+        <a href="{{ route('tutor.nilai') }}" class="hover:text-[#111111] transition-colors">Penilaian</a>
+        <span>/</span>
+        <span class="font-semibold text-[#111111]">Input Nilai</span>
+    </nav>
+@endsection
+
+@section('konten')
+    {{-- Header Halaman --}}
+    <div class="mb-8">
+        <h1 class="text-3xl sm:text-4xl font-serif italic text-[#111111] tracking-tight">
+            Input Nilai Akhir Semester
+        </h1>
+        <p class="text-xs sm:text-sm text-[#787774] font-medium mt-1">
+            Silakan masukkan nilai pengetahuan, keterampilan, predikat sikap, dan deskripsi pencapaian kompetensi siswa.
+        </p>
+    </div>
+
+    {{-- Detail Info Card --}}
+    <div class="grid grid-cols-1 lg:grid-cols-4 gap-6 mb-8">
+        <div class="bg-white rounded-2xl border border-[#EAEAEA] p-5 shadow-xs">
+            <span class="text-[10px] font-bold text-[#A09F9C] uppercase tracking-wider block">Mata Pelajaran</span>
+            <span class="text-sm font-bold text-[#111111] block mt-1">{{ $mapel->nama_mapel }}</span>
+            <span class="text-[10px] text-[#787774] font-mono block mt-0.5">Kode: {{ $mapel->kode_mapel }}</span>
+        </div>
+        <div class="bg-white rounded-2xl border border-[#EAEAEA] p-5 shadow-xs">
+            <span class="text-[10px] font-bold text-[#A09F9C] uppercase tracking-wider block">Rombel / Kelas</span>
+            <span class="text-sm font-bold text-[#111111] block mt-1">{{ $rombel->nama_rombel }}</span>
+            <span class="text-[10px] text-[#787774] font-mono block mt-0.5">Tingkat {{ $rombel->tingkat }}</span>
+        </div>
+        <div class="bg-white rounded-2xl border border-[#EAEAEA] p-5 shadow-xs">
+            <span class="text-[10px] font-bold text-[#A09F9C] uppercase tracking-wider block">KKM Mapel</span>
+            <span class="text-sm font-bold text-navy-800 block mt-1">{{ $mapel->kkm }}</span>
+            <span class="text-[10px] text-[#787774] block mt-0.5">Kriteria Ketuntasan Minimal</span>
+        </div>
+        <div class="bg-white rounded-2xl border border-[#EAEAEA] p-5 shadow-xs">
+            <span class="text-[10px] font-bold text-[#A09F9C] uppercase tracking-wider block">Tahun Ajaran / Semester</span>
+            <span class="text-sm font-bold text-[#111111] block mt-1">{{ $rombel->tahunAjaran->nama ?? '-' }}</span>
+            <span class="text-[10px] text-[#787774] uppercase font-mono block mt-0.5">{{ $rombel->tahunAjaran->semester ?? '' }}</span>
+        </div>
+    </div>
+
+    {{-- Form Penilaian --}}
+    <div class="bg-white rounded-2xl border border-[#EAEAEA] overflow-hidden shadow-xs mb-8">
+        <div class="px-6 py-5 border-b border-[#EAEAEA]">
+            <h3 class="font-bold text-[#111111] text-base">Matriks Nilai Rapor Siswa</h3>
+        </div>
+
+        <form action="{{ route('tutor.nilai.simpan', [$rombel->id, $mapel->id]) }}" method="POST" class="p-6 space-y-6">
+            @csrf
+
+            <div class="overflow-x-auto -mx-6">
+                <table class="w-full text-left text-sm text-[#787774] border-collapse">
+                    <thead class="bg-[#FBFBFA] text-[10px] font-bold uppercase tracking-wider text-[#787774] border-b border-[#EAEAEA]">
+                        <tr>
+                            <th class="px-6 py-3.5 w-64">Siswa</th>
+                            <th class="px-6 py-3.5 w-32">Nilai Pengetahuan</th>
+                            <th class="px-6 py-3.5 w-32">Nilai Keterampilan</th>
+                            <th class="px-6 py-3.5 w-28">Nilai Sikap</th>
+                            <th class="px-6 py-3.5">Deskripsi Capaian Kompetensi</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-[#EAEAEA]">
+                        @forelse($raporSiswa as $rapor)
+                            @php
+                                $nilai = $existingNilai->get($rapor->id);
+                            @endphp
+                            <tr class="hover:bg-[#F9F9F8] transition-colors">
+                                <td class="px-6 py-4">
+                                    <div class="font-semibold text-[#111111]">{{ $rapor->pesertaDidik->nama_lengkap }}</div>
+                                    <div class="text-[10px] text-[#A09F9C] font-mono mt-0.5">NISN: {{ $rapor->pesertaDidik->nisn ?? '-' }}</div>
+                                </td>
+                                <td class="px-6 py-4">
+                                    <input type="number" name="nilai_pengetahuan[{{ $rapor->id }}]" min="0" max="100" required
+                                           value="{{ old('nilai_pengetahuan.'.$rapor->id, $nilai ? $nilai->nilai_pengetahuan : '') }}"
+                                           placeholder="0-100"
+                                           class="w-24 px-3 py-2 border border-[#EAEAEA] rounded-xl text-sm text-[#111111] text-center focus:border-navy-800 focus:ring-4 focus:ring-navy-800/5 outline-none font-medium">
+                                </td>
+                                <td class="px-6 py-4">
+                                    <input type="number" name="nilai_keterampilan[{{ $rapor->id }}]" min="0" max="100" required
+                                           value="{{ old('nilai_keterampilan.'.$rapor->id, $nilai ? $nilai->nilai_keterampilan : '') }}"
+                                           placeholder="0-100"
+                                           class="w-24 px-3 py-2 border border-[#EAEAEA] rounded-xl text-sm text-[#111111] text-center focus:border-navy-800 focus:ring-4 focus:ring-navy-800/5 outline-none font-medium">
+                                </td>
+                                <td class="px-6 py-4">
+                                    <select name="nilai_sikap[{{ $rapor->id }}]" required
+                                            class="w-20 px-2 py-2 border border-[#EAEAEA] rounded-xl text-sm text-[#111111] text-center focus:border-navy-800 focus:ring-4 focus:ring-navy-800/5 outline-none bg-white font-medium">
+                                        <option value="A" {{ old('nilai_sikap.'.$rapor->id, $nilai ? $nilai->nilai_sikap : 'B') == 'A' ? 'selected' : '' }}>A</option>
+                                        <option value="B" {{ old('nilai_sikap.'.$rapor->id, $nilai ? $nilai->nilai_sikap : 'B') == 'B' ? 'selected' : '' }}>B</option>
+                                        <option value="C" {{ old('nilai_sikap.'.$rapor->id, $nilai ? $nilai->nilai_sikap : 'B') == 'C' ? 'selected' : '' }}>C</option>
+                                        <option value="D" {{ old('nilai_sikap.'.$rapor->id, $nilai ? $nilai->nilai_sikap : 'B') == 'D' ? 'selected' : '' }}>D</option>
+                                    </select>
+                                </td>
+                                <td class="px-6 py-4">
+                                    <textarea name="deskripsi_capaian[{{ $rapor->id }}]" rows="1" placeholder="Sangat baik dalam memahami materi..."
+                                              class="w-full px-3 py-2 border border-[#EAEAEA] rounded-xl text-xs text-[#111111] focus:border-navy-800 focus:ring-4 focus:ring-navy-800/5 outline-none resize-y min-h-[38px] font-medium">{{ old('deskripsi_capaian.'.$rapor->id, $nilai ? $nilai->deskripsi_capaian : '') }}</textarea>
+                                </td>
+                            </tr>
+                        @empty
+                            <tr>
+                                <td colspan="5" class="px-6 py-12 text-center text-[#A09F9C] font-medium">
+                                    <div class="w-12 h-12 rounded-full bg-[#F5F5F4] flex items-center justify-center mx-auto mb-3 text-[#787774]">
+                                        👥
+                                    </div>
+                                    Belum ada siswa yang terdaftar di rombongan belajar ini.
+                                </td>
+                            </tr>
+                        @endforelse
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="pt-4 border-t border-[#EAEAEA] flex items-center justify-end gap-3">
+                <a href="{{ route('tutor.nilai') }}" 
+                   class="px-4 py-2 border border-[#EAEAEA] hover:bg-[#F5F5F4] text-xs font-bold uppercase tracking-wider text-[#787774] rounded-xl transition-all duration-200">
+                    Batal
+                </a>
+                <button type="submit" 
+                        class="px-5 py-2.5 bg-navy-800 hover:bg-navy-700 text-white text-xs font-bold uppercase tracking-wider rounded-xl shadow-xs transition-colors">
+                    Simpan Nilai Rapor
+                </button>
+            </div>
+        </form>
+    </div>
+@endsection

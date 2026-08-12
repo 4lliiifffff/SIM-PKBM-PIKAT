@@ -67,7 +67,27 @@ Route::get('/buku-induk/{siswa}',             [\App\Http\Controllers\Admin\BukuI
 Route::post('/buku-induk/{siswa}/inspek',      [\App\Http\Controllers\Admin\BukuIndukAdminController::class, 'inspek'])->name('buku_induk.inspek');
 
 // Akademik & Rombel
-Route::get('/akademik',                       [\App\Http\Controllers\Admin\AkademikAdminController::class, 'index'])->name('akademik.index');
+Route::get('/akademik',                           [\App\Http\Controllers\Admin\AkademikAdminController::class, 'index'])->name('akademik.index');
+Route::get('/akademik/rombel/{rombel}/mapel',     [\App\Http\Controllers\Admin\AkademikAdminController::class, 'manageMapel'])->name('akademik.rombel.mapel');
+Route::post('/akademik/rombel/{rombel}/mapel',    [\App\Http\Controllers\Admin\AkademikAdminController::class, 'saveMapel'])->name('akademik.rombel.mapel.save');
+Route::post('/akademik/rombel',                  [\App\Http\Controllers\Admin\AkademikAdminController::class, 'tambahRombel'])->name('akademik.rombel.tambah');
+Route::put('/akademik/rombel/{rombel}',          [\App\Http\Controllers\Admin\AkademikAdminController::class, 'updateRombel'])->name('akademik.rombel.update');
+Route::delete('/akademik/rombel/{rombel}',       [\App\Http\Controllers\Admin\AkademikAdminController::class, 'hapusRombel'])->name('akademik.rombel.hapus');
+
+Route::post('/akademik/mapel',                   [\App\Http\Controllers\Admin\AkademikAdminController::class, 'tambahMapel'])->name('akademik.mapel.tambah');
+Route::put('/akademik/mapel/{mapel}',            [\App\Http\Controllers\Admin\AkademikAdminController::class, 'updateMapel'])->name('akademik.mapel.update');
+Route::delete('/akademik/mapel/{mapel}',         [\App\Http\Controllers\Admin\AkademikAdminController::class, 'hapusMapel'])->name('akademik.mapel.hapus');
+
+// CRUD Paket (Program Pendidikan)
+Route::post('/akademik/paket',                  [\App\Http\Controllers\Admin\AkademikAdminController::class, 'tambahPaket'])->name('akademik.paket.tambah');
+Route::put('/akademik/paket/{paket}',            [\App\Http\Controllers\Admin\AkademikAdminController::class, 'updatePaket'])->name('akademik.paket.update');
+Route::delete('/akademik/paket/{paket}',         [\App\Http\Controllers\Admin\AkademikAdminController::class, 'hapusPaket'])->name('akademik.paket.hapus');
+
+// CRUD Tahun Ajaran
+Route::post('/akademik/tahun-ajaran',                  [\App\Http\Controllers\Admin\AkademikAdminController::class, 'tambahTahunAjaran'])->name('akademik.tahun_ajaran.tambah');
+Route::put('/akademik/tahun-ajaran/{tahunAjaran}',     [\App\Http\Controllers\Admin\AkademikAdminController::class, 'updateTahunAjaran'])->name('akademik.tahun_ajaran.update');
+Route::delete('/akademik/tahun-ajaran/{tahunAjaran}',  [\App\Http\Controllers\Admin\AkademikAdminController::class, 'hapusTahunAjaran'])->name('akademik.tahun_ajaran.hapus');
+Route::post('/akademik/tahun-ajaran/{tahunAjaran}/aktif', [\App\Http\Controllers\Admin\AkademikAdminController::class, 'aktifkanTahunAjaran'])->name('akademik.tahun_ajaran.aktifkan');
 
 // Kartu Pelajar Digital
 Route::get('/kartu-pelajar',                  [\App\Http\Controllers\Admin\KartuPelajarAdminController::class, 'index'])->name('kartu_pelajar.index');

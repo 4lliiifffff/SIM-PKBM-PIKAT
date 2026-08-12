@@ -37,4 +37,11 @@ class Rombel extends Model
     {
         return $this->hasMany(RaporAkademik::class, 'rombel_id');
     }
+
+    public function mataPelajaran()
+    {
+        return $this->belongsToMany(MataPelajaran::class, 'rombel_mata_pelajaran', 'rombel_id', 'mata_pelajaran_id')
+                    ->withPivot('tutor_id')
+                    ->withTimestamps();
+    }
 }

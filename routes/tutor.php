@@ -26,9 +26,9 @@ Route::get('/materi', function () {
     return view('tutor.materi');
 })->name('materi');
 
-Route::get('/nilai', function () {
-    return view('tutor.nilai');
-})->name('nilai');
+Route::get('/nilai', [\App\Http\Controllers\Tutor\PenilaianTutorController::class, 'index'])->name('nilai');
+Route::get('/nilai/rombel/{rombel}/mapel/{mapel}', [\App\Http\Controllers\Tutor\PenilaianTutorController::class, 'inputNilai'])->name('nilai.input');
+Route::post('/nilai/rombel/{rombel}/mapel/{mapel}', [\App\Http\Controllers\Tutor\PenilaianTutorController::class, 'simpanNilai'])->name('nilai.simpan');
 
 // Rute Profil
 Route::prefix('profil')->name('profil.')->group(function () {

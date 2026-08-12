@@ -8,6 +8,13 @@ use App\Http\Controllers\Controller;
 use App\Models\MataPelajaran;
 use App\Models\Rombel;
 use App\Models\TahunAjaran;
+use App\Models\Pengguna;
+use App\Models\PesertaDidik;
+use App\Models\RaporAkademik;
+use App\Models\ProgramPendidikan;
+use Illuminate\Http\Request;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Support\Str;
 use Illuminate\View\View;
 
 class AkademikAdminController extends Controller
@@ -15,19 +22,295 @@ class AkademikAdminController extends Controller
     public function index(): View
     {
         try {
-            $tahunAjaran   = TahunAjaran::latest()->get();
-            $rombel        = Rombel::with('tahunAjaran', 'waliTutor')->latest()->get();
+            $tahunAjaran   = TahunAjaran::orderBy('is_aktif', 'desc')->latest()->get();
+            $rombel        = Rombel::with('tahunAjaran', 'waliTutor', 'mataPelajaran')->latest()->get();
             $mataPelajaran = MataPelajaran::orderBy('urutan')->get();
+            $tutors        = Pengguna::where('peran', 'tutor')->where('status', 'aktif')->orderBy('nama')->get();
+            $paketList     = ProgramPendidikan::orderBy('urutan')->get();
         } catch (\Throwable $e) {
             $tahunAjaran   = collect();
             $rombel        = collect();
             $mataPelajaran = collect();
+            $tutors        = collect();
+            $paketList     = collect();
         }
 
         return view('admin.akademik.index', [
             'tahunAjaran'   => $tahunAjaran,
             'rombel'        => $rombel,
             'mataPelajaran' => $mataPelajaran,
+            'tutors'        => $tutors,
+            'paketList'     => $paketList,
         ]);
+    }
+
+    public function manageMapel(Rombel $rombel): View
+    {
+        $tutors = Pengguna::where('peran', 'tutor')->where('status', 'aktif')->orderBy('nama')->get();
+        
+        // Ambil mapel yang sesuai dengan program rombel ini
+        $mataPelajaran = MataPelajaran::where('program', $rombel->program)
+            ->orderBy('urutan')
+            ->get();
+
+        // Jika tidak ada mapel dengan program yang sama, tampilkan semua mapel
+        if ($mataPelajaran->isEmpty()) {
+            $mataPelajaran = MataPelajaran::orderBy('urutan')->get();
+        }
+
+        // Ambil ID mapel yang sudah terhubung dengan rombel saat ini beserta tutor_id-nya
+        $mappedMapel = $rombel->mataPelajaran->pluck('pivot.tutor_id', 'id')->toArray();
+
+        return view('admin.akademik.rombel_mapel', [
+            'rombel'        => $rombel,
+            'mataPelajaran' => $mataPelajaran,
+            'tutors'        => $tutors,
+            'mappedMapel'   => $mappedMapel,
+        ]);
+    }
+
+    public function saveMapel(Rombel $rombel, Request $request): RedirectResponse
+    {
+        $syncData = [];
+        if ($request->has('mapel')) {
+            foreach ($request->input('mapel') as $mapelId) {
+                $tutorId = $request->input("tutor_{$mapelId}");
+                $syncData[$mapelId] = ['tutor_id' => $tutorId ?: null];
+            }
+        }
+
+        // Simpan pemetaan mata pelajaran ke database
+        $rombel->mataPelajaran()->sync($syncData);
+
+        // Auto-Enroll Siswa yang sesuai dengan program & tingkat rombel ini
+        // Kita mencocokkan program_pendidikan siswa dengan program Rombel.
+        $students = PesertaDidik::where('program_pendidikan', $rombel->program)
+            ->where('status_siswa', 'aktif')
+            ->get();
+
+        foreach ($students as $student) {
+            RaporAkademik::firstOrCreate([
+                'peserta_didik_id' => $student->id,
+                'tahun_ajaran_id'  => $rombel->tahun_ajaran_id,
+                'rombel_id'        => $rombel->id,
+            ]);
+        }
+
+        return redirect()->route('admin.akademik.index')
+            ->with('sukses', 'Mata pelajaran untuk rombel ' . $rombel->nama_rombel . ' berhasil diperbarui dan siswa berhasil di-enroll.');
+    }
+
+    public function tambahRombel(Request $request): RedirectResponse
+    {
+        $request->validate([
+            'nama_rombel'     => ['required', 'string', 'max:255'],
+            'program'         => ['required', 'string', 'max:255'],
+            'tingkat'         => ['required', 'string', 'max:50'],
+            'tahun_ajaran_id' => ['required', 'exists:tahun_ajaran,id'],
+            'tutor_id'        => ['nullable', 'exists:pengguna,id'],
+        ]);
+
+        Rombel::create([
+            'nama_rombel'     => $request->nama_rombel,
+            'program'         => $request->program,
+            'tingkat'         => $request->tingkat,
+            'tahun_ajaran_id' => $request->tahun_ajaran_id,
+            'tutor_id'        => $request->tutor_id,
+        ]);
+
+        return redirect()->route('admin.akademik.index')
+            ->with('sukses', 'Rombongan Belajar baru berhasil ditambahkan.');
+    }
+
+    public function updateRombel(Request $request, Rombel $rombel): RedirectResponse
+    {
+        $request->validate([
+            'nama_rombel'     => ['required', 'string', 'max:255'],
+            'program'         => ['required', 'string', 'max:255'],
+            'tingkat'         => ['required', 'string', 'max:50'],
+            'tahun_ajaran_id' => ['required', 'exists:tahun_ajaran,id'],
+            'tutor_id'        => ['nullable', 'exists:pengguna,id'],
+        ]);
+
+        $rombel->update([
+            'nama_rombel'     => $request->nama_rombel,
+            'program'         => $request->program,
+            'tingkat'         => $request->tingkat,
+            'tahun_ajaran_id' => $request->tahun_ajaran_id,
+            'tutor_id'        => $request->tutor_id,
+        ]);
+
+        return redirect()->route('admin.akademik.index')
+            ->with('sukses', 'Rombongan Belajar berhasil diperbarui.');
+    }
+
+    public function hapusRombel(Rombel $rombel): RedirectResponse
+    {
+        $rombel->delete();
+
+        return redirect()->route('admin.akademik.index')
+            ->with('sukses', 'Rombongan Belajar berhasil dihapus.');
+    }
+
+    public function tambahMapel(Request $request): RedirectResponse
+    {
+        $request->validate([
+            'kode_mapel' => ['required', 'string', 'max:255', 'unique:mata_pelajaran,kode_mapel'],
+            'nama_mapel' => ['required', 'string', 'max:255'],
+            'program'    => ['required', 'string', 'max:255'],
+            'kkm'        => ['required', 'integer', 'min:0', 'max:100'],
+            'urutan'     => ['required', 'integer'],
+        ]);
+
+        MataPelajaran::create([
+            'kode_mapel' => $request->kode_mapel,
+            'nama_mapel' => $request->nama_mapel,
+            'program'    => $request->program,
+            'kkm'        => $request->kkm,
+            'urutan'     => $request->urutan,
+        ]);
+
+        return redirect()->route('admin.akademik.index')
+            ->with('sukses', 'Mata Pelajaran baru berhasil ditambahkan.');
+    }
+
+    public function updateMapel(Request $request, MataPelajaran $mapel): RedirectResponse
+    {
+        $request->validate([
+            'kode_mapel' => ['required', 'string', 'max:255', 'unique:mata_pelajaran,kode_mapel,' . $mapel->id],
+            'nama_mapel' => ['required', 'string', 'max:255'],
+            'program'    => ['required', 'string', 'max:255'],
+            'kkm'        => ['required', 'integer', 'min:0', 'max:100'],
+            'urutan'     => ['required', 'integer'],
+        ]);
+
+        $mapel->update([
+            'kode_mapel' => $request->kode_mapel,
+            'nama_mapel' => $request->nama_mapel,
+            'program'    => $request->program,
+            'kkm'        => $request->kkm,
+            'urutan'     => $request->urutan,
+        ]);
+
+        return redirect()->route('admin.akademik.index')
+            ->with('sukses', 'Mata Pelajaran berhasil diperbarui.');
+    }
+
+    public function hapusMapel(MataPelajaran $mapel): RedirectResponse
+    {
+        $mapel->delete();
+
+        return redirect()->route('admin.akademik.index')
+            ->with('sukses', 'Mata Pelajaran berhasil dihapus.');
+    }
+
+    public function tambahPaket(Request $request): RedirectResponse
+    {
+        $request->validate([
+            'judul'             => ['required', 'string', 'max:255'],
+            'deskripsi_singkat' => ['required', 'string'],
+        ]);
+
+        ProgramPendidikan::create([
+            'kode_program'      => Str::slug($request->judul, '_'),
+            'judul'             => $request->judul,
+            'slug'              => Str::slug($request->judul),
+            'deskripsi_singkat' => $request->deskripsi_singkat,
+            'deskripsi_lengkap' => $request->deskripsi_singkat,
+            'is_aktif'          => true,
+            'urutan'            => ProgramPendidikan::count() + 1,
+        ]);
+
+        return redirect()->route('admin.akademik.index')
+            ->with('sukses', 'Paket Program Pendidikan baru berhasil ditambahkan.');
+    }
+
+    public function updatePaket(Request $request, ProgramPendidikan $paket): RedirectResponse
+    {
+        $request->validate([
+            'judul'             => ['required', 'string', 'max:255'],
+            'deskripsi_singkat' => ['required', 'string'],
+        ]);
+
+        $paket->update([
+            'judul'             => $request->judul,
+            'deskripsi_singkat' => $request->deskripsi_singkat,
+        ]);
+
+        return redirect()->route('admin.akademik.index')
+            ->with('sukses', 'Paket Program Pendidikan berhasil diperbarui.');
+    }
+
+    public function hapusPaket(ProgramPendidikan $paket): RedirectResponse
+    {
+        $paket->delete();
+
+        return redirect()->route('admin.akademik.index')
+            ->with('sukses', 'Paket Program Pendidikan berhasil dihapus.');
+    }
+
+    public function tambahTahunAjaran(Request $request): RedirectResponse
+    {
+        $request->validate([
+            'kode'            => ['required', 'string', 'max:255', 'unique:tahun_ajaran,kode'],
+            'nama'            => ['required', 'string', 'max:255'],
+            'semester'        => ['required', 'in:ganjil,genap'],
+            'tanggal_mulai'   => ['nullable', 'date'],
+            'tanggal_selesai' => ['nullable', 'date'],
+        ]);
+
+        TahunAjaran::create([
+            'kode'            => $request->kode,
+            'nama'            => $request->nama,
+            'semester'        => $request->semester,
+            'tanggal_mulai'   => $request->tanggal_mulai,
+            'tanggal_selesai' => $request->tanggal_selesai,
+            'is_aktif'        => false,
+        ]);
+
+        return redirect()->route('admin.akademik.index')
+            ->with('sukses', 'Tahun Ajaran baru berhasil ditambahkan.');
+    }
+
+    public function updateTahunAjaran(Request $request, TahunAjaran $tahunAjaran): RedirectResponse
+    {
+        $request->validate([
+            'kode'            => ['required', 'string', 'max:255', 'unique:tahun_ajaran,kode,' . $tahunAjaran->id],
+            'nama'            => ['required', 'string', 'max:255'],
+            'semester'        => ['required', 'in:ganjil,genap'],
+            'tanggal_mulai'   => ['nullable', 'date'],
+            'tanggal_selesai' => ['nullable', 'date'],
+        ]);
+
+        $tahunAjaran->update([
+            'kode'            => $request->kode,
+            'nama'            => $request->nama,
+            'semester'        => $request->semester,
+            'tanggal_mulai'   => $request->tanggal_mulai,
+            'tanggal_selesai' => $request->tanggal_selesai,
+        ]);
+
+        return redirect()->route('admin.akademik.index')
+            ->with('sukses', 'Tahun Ajaran berhasil diperbarui.');
+    }
+
+    public function hapusTahunAjaran(TahunAjaran $tahunAjaran): RedirectResponse
+    {
+        $tahunAjaran->delete();
+
+        return redirect()->route('admin.akademik.index')
+            ->with('sukses', 'Tahun Ajaran berhasil dihapus.');
+    }
+
+    public function aktifkanTahunAjaran(TahunAjaran $tahunAjaran): RedirectResponse
+    {
+        // Nonaktifkan semua Tahun Ajaran lainnya
+        TahunAjaran::where('id', '!=', $tahunAjaran->id)->update(['is_aktif' => false]);
+
+        // Aktifkan Tahun Ajaran terpilih
+        $tahunAjaran->update(['is_aktif' => true]);
+
+        return redirect()->route('admin.akademik.index')
+            ->with('sukses', 'Tahun Ajaran ' . $tahunAjaran->kode . ' berhasil diaktifkan secara global.');
     }
 }

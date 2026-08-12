@@ -27,7 +27,16 @@ Route::get('/materi-modul', function () {
 })->name('materi');
 
 Route::get('/raport', function () {
-    return view('siswa.raport');
+    $siswa = \App\Models\PesertaDidik::where('pengguna_id', auth()->id())->first();
+    $rapor = $siswa ? \App\Models\RaporAkademik::with('rombel', 'tahunAjaran', 'nilaiAkademik.mataPelajaran', 'nilaiAkademik.tutor')
+        ->where('peserta_didik_id', $siswa->id)
+        ->latest()
+        ->first() : null;
+
+    return view('siswa.raport', [
+        'siswa' => $siswa,
+        'rapor' => $rapor,
+    ]);
 })->name('raport');
 
 Route::get('/kartu', function () {

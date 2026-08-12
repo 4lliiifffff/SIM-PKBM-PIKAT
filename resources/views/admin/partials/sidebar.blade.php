@@ -316,6 +316,15 @@
                     <span x-show="!sidebarMinimized" class="ml-3 whitespace-nowrap">Dashboard</span>
                 </a>
 
+                <a href="{{ route('orangtua.pendaftaran') }}" :class="sidebarMinimized ? 'justify-center !px-0' : ''" @class([
+                    'flex items-center px-4 py-2.5 text-xs font-semibold rounded-lg transition-all duration-200 group relative',
+                    'bg-[#F1F1F0] text-[#111111] border-l-2 border-[#111111] font-bold' => request()->routeIs('orangtua.pendaftaran'),
+                    'text-[#787774] hover:bg-[#F5F5F4] hover:text-[#111111]' => !request()->routeIs('orangtua.pendaftaran'),
+                ])>
+                    <div class="flex-shrink-0 w-6 h-6 flex items-center justify-center"><svg class="w-5 h-5 transition-transform duration-300 group-hover:scale-105" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z" /></svg></div>
+                    <span x-show="!sidebarMinimized" class="ml-3 whitespace-nowrap">Daftar Anak Baru</span>
+                </a>
+
                 <h3 x-show="!sidebarMinimized" class="px-4 text-[10px] font-bold text-[#A09F9C] uppercase tracking-[0.2em] mb-2.5 mt-5 flex items-center gap-1.5">
                     Perkembangan Anak
                 </h3>

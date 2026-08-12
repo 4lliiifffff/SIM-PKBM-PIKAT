@@ -13,13 +13,14 @@
         <li><a href="{{ route('program.index') }}" class="nav-link {{ request()->routeIs('program.*') ? 'aktif' : '' }}">Program</a></li>
         <li><a href="{{ route('berita.index') }}"  class="nav-link {{ request()->routeIs('berita.*') ? 'aktif' : '' }}">Berita</a></li>
         <li><a href="{{ route('kontak') }}"        class="nav-link {{ request()->routeIs('kontak') ? 'aktif' : '' }}">Kontak</a></li>
+        <li><a href="{{ route('pmb.daftar') }}"    class="nav-link {{ request()->routeIs('pmb.daftar') ? 'aktif' : '' }}">Daftar PMB</a></li>
     </ul>
 
     {{-- Desktop CTA --}}
     <div class="hidden md:flex items-center gap-2">
-        <a href="{{ route('auth.masuk') }}" class="btn btn-kaca btn-sm">Masuk</a>
-        <a href="{{ route('kontak') }}" class="btn btn-primer btn-sm" id="nav-cta-wa">
-            Konsultasi Gratis
+        <a href="{{ route('auth.masuk') }}" class="btn btn-kaca btn-sm">Masuk Portal</a>
+        <a href="{{ route('pmb.daftar') }}" class="btn btn-primer btn-sm" id="nav-cta-wa">
+            Daftar Online
             <span class="btn-icon-trail" aria-hidden="true">↗</span>
         </a>
     </div>
