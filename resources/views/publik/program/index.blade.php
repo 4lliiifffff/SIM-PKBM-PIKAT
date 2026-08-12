@@ -6,15 +6,12 @@
 @section('konten')
 
 {{-- Header --}}
-<section class="py-20 md:py-24 border-b border-[#EAEAEA] relative overflow-hidden" aria-label="Program Pendidikan">
+<section class="py-12 md:py-16 border-b border-[#EAEAEA] relative overflow-hidden" aria-label="Program Pendidikan">
     <div class="absolute inset-0 bg-[radial-gradient(circle_at_50%_-20%,rgba(5,150,105,0.02)_0%,transparent_60%)] z-1 pointer-events-none"></div>
     <div class="wadah relative z-2">
         <h1 class="h-hero aniamsi-masuk delay-100 text-[#111111] font-extrabold tracking-tight">
             Pilih Program <span class="font-serif text-[#787774] italic font-normal tracking-normal">yang Tepat</span>
         </h1>
-        <p class="aniamsi-masuk delay-200 text-[#787774] text-lg leading-relaxed mt-4 max-w-[40rem]">
-            Empat program pendidikan yang dirancang fleksibel — bisa diikuti sambil bekerja, dari mana saja, termasuk dari luar negeri.
-        </p>
     </div>
 </section>
 

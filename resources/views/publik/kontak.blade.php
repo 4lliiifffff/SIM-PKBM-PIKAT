@@ -6,16 +6,13 @@
 @section('konten')
 
 {{-- Header Section --}}
-<section class="py-20 md:py-24 border-b border-[#EAEAEA] relative overflow-hidden" aria-label="Header Halaman Kontak">
+<section class="py-12 md:py-16 border-b border-[#EAEAEA] relative overflow-hidden" aria-label="Header Halaman Kontak">
     <div class="absolute inset-0 bg-[radial-gradient(circle_at_50%_-20%,rgba(30,58,138,0.02)_0%,transparent_60%)] z-1 pointer-events-none"></div>
     <div class="wadah relative z-2">
         <div class="max-w-[42rem]">
             <h1 class="h-hero aniamsi-masuk delay-100 text-[#111111] font-extrabold tracking-tight">
                 Ada Pertanyaan? <span class="font-serif text-[#787774] italic font-normal tracking-normal">Kami Siap Membantu</span>
             </h1>
-            <p class="aniamsi-masuk delay-200 text-[#787774] text-lg leading-relaxed mt-4">
-                Isi formulir di bawah ini, dan tim kami akan menghubungi Anda melalui WhatsApp dalam waktu singkat. Konsultasi pertama <strong class="text-[#111111] font-semibold">gratis dan tanpa komitmen</strong>.
-            </p>
         </div>
     </div>
 </section>

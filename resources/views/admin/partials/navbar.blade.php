@@ -85,7 +85,8 @@
                                 class="h-9 w-9 rounded-lg object-cover shadow-xs scale-100 group-hover:scale-105 transition-all duration-300 ring-1 ring-[#EAEAEA]">
                         @else
                             <div
-                                class="h-9 w-9 rounded-lg bg-[#111111] text-white flex items-center justify-center font-bold text-xs shadow-xs scale-100 group-hover:scale-105 transition-all duration-300 ring-1 ring-[#EAEAEA]">
+                                class="h-9 w-9 rounded-lg text-white flex items-center justify-center font-bold text-xs shadow-xs scale-100 group-hover:scale-105 transition-all duration-300 ring-1 ring-[#EAEAEA]"
+                                style="background:linear-gradient(135deg, #1B3A78 0%, #E31E24 60%, #F5A017 100%)">
                                 {{ strtoupper(substr(auth()->user()->nama ?? 'A', 0, 1)) }}
                             </div>
                         @endif

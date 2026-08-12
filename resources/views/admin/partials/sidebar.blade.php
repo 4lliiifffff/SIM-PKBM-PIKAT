@@ -12,8 +12,10 @@
 
         <div class="flex items-center gap-3 transition-all duration-300 transform"
             :class="sidebarMinimized ? 'scale-110' : 'scale-100'">
-            <div class="w-9 h-9 rounded-lg flex-shrink-0 flex items-center justify-center bg-[#111111] text-white font-bold text-xs">
-                SP
+            <div class="flex-shrink-0 flex items-center justify-center" style="width:2.25rem; height:2.25rem;">
+                <img src="{{ asset('storage/PKBM Pintar Berbakat.jpg.jpeg') }}"
+                     alt="Logo PKBM"
+                     style="height:2.25rem; width:auto; object-fit:contain;">
             </div>
 
             <div x-show="!sidebarMinimized" x-transition:enter="transition ease-out duration-300 delay-100"

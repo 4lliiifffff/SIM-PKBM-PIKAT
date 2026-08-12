@@ -68,7 +68,7 @@
                 Kata Sandi
             </label>
             <a href="{{ route('auth.lupa-kata-sandi') }}"
-               style="font-size:0.75rem; color:var(--text-accent); text-decoration:none; transition:opacity 200ms ease;"
+               style="font-size:0.75rem; color:#1B3A78; text-decoration:none; font-weight:600; transition:opacity 200ms ease;"
                onmouseover="this.style.opacity='0.7'"
                onmouseout="this.style.opacity='1'">
                 Lupa kata sandi?
@@ -114,7 +114,7 @@
     <p style="font-size:0.8125rem; color:var(--text-muted);">
         Belum memiliki akun?
         <a href="{{ route('kontak') }}"
-           style="color:var(--text-accent); text-decoration:none; font-weight:600;">
+           style="color:#1B3A78; text-decoration:none; font-weight:600;">
             Hubungi Admin →
         </a>
     </p>

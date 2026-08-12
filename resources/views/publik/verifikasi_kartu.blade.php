@@ -5,7 +5,7 @@
 
 @section('konten')
 
-<section class="py-24">
+<section class="py-12 md:py-16">
     <div class="wadah max-w-[32rem] mx-auto text-center">
 
         @if($kartu && $kartu->status === 'aktif')

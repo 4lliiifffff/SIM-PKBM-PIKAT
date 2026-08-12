@@ -6,7 +6,7 @@
 @section('konten')
 
 {{-- Header --}}
-<section class="py-20 md:py-24 border-b border-[#EAEAEA] relative overflow-hidden" aria-label="Detail Program">
+<section class="py-12 md:py-16 border-b border-[#EAEAEA] relative overflow-hidden" aria-label="Detail Program">
     <div class="absolute inset-0 bg-[radial-gradient(circle_at_50%_-20%,rgba(30,58,138,0.02)_0%,transparent_60%)] z-1 pointer-events-none"></div>
     <div class="wadah relative z-2">
         {{-- Breadcrumb --}}
@@ -23,9 +23,6 @@
         <h1 class="h-hero aniamsi-masuk delay-100 text-[#111111] font-extrabold tracking-tight">
             {{ $program->judul }}
         </h1>
-        <p class="aniamsi-masuk delay-200 text-[#787774] text-lg leading-relaxed mt-4 max-w-[42rem]">
-            {{ $program->deskripsi_singkat }}
-        </p>
         <div class="aniamsi-masuk delay-300 flex flex-wrap gap-3.5 mt-8">
             <a href="https://api.whatsapp.com/send?phone={{ setting('wa_admin_phone', '6281234567890') }}&text={{ urlencode('Halo Admin PKBM, saya tertarik mendaftar program ' . $program->judul . ' di PKBM Pintar Berbakat.') }}"
                target="_blank" rel="noopener noreferrer" class="btn btn-primer btn-xl">

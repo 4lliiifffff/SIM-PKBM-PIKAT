@@ -1,13 +1,9 @@
 <nav class="nav-publik" role="navigation" aria-label="Navigasi Utama">
     {{-- Brand / Logo --}}
     <a href="{{ route('beranda') }}" class="nav-logo" aria-label="{{ setting('nama_lembaga', 'PKBM Pintar Berbakat') }}">
-        @if(setting('logo_situs'))
-            <img src="{{ asset('storage/' . setting('logo_situs')) }}"
-                 alt="Logo {{ setting('nama_lembaga') }}"
-                 class="h-8 w-auto object-contain">
-        @else
-            <span class="nav-logo-badge" aria-hidden="true">PB</span>
-        @endif
+        <img src="{{ asset('storage/PKBM Pintar Berbakat.jpg.jpeg') }}"
+             alt="Logo {{ setting('nama_lembaga', 'PKBM Pintar Berbakat') }}"
+             class="h-10 w-auto object-contain">
         <span class="hidden sm:block">{{ setting('nama_lembaga', 'PKBM Pintar Berbakat') }}</span>
     </a>
 

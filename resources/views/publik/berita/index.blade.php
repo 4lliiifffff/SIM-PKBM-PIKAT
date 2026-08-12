@@ -6,7 +6,7 @@
 @section('konten')
 
 {{-- Header --}}
-<section class="py-20 md:py-24 border-b border-[#EAEAEA] relative overflow-hidden" aria-label="Header Berita">
+<section class="py-12 md:py-16 border-b border-[#EAEAEA] relative overflow-hidden" aria-label="Header Berita">
     <div class="absolute inset-0 bg-[radial-gradient(circle_at_50%_-20%,rgba(30,58,138,0.02)_0%,transparent_60%)] z-1 pointer-events-none"></div>
     <div class="wadah relative z-2">
         <h1 class="h-hero aniamsi-masuk delay-100 text-[#111111] font-extrabold tracking-tight">

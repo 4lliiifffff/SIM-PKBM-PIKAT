@@ -25,7 +25,7 @@ Alpine.start();
 'use strict';
 
 /* ============================================================
-   1. INTERSECTION OBSERVER — Scroll Entry Animations
+   1. INTERSECTION OBSERVER — Rich Scroll Animation Engine
    ============================================================ */
 (function initScrollAnimations() {
     const SELECTORS = [
@@ -33,25 +33,69 @@ Alpine.start();
         '.animasi-masuk-kiri',
         '.animasi-masuk-kanan',
         '.animasi-skala-masuk',
+        '.anim-fade-up',
+        '.anim-fade-down',
+        '.anim-fade-left',
+        '.anim-fade-right',
+        '.anim-scale-in',
+        '.anim-blur-up',
+        '.anim-flip',
+        '.anim-slide-reveal',
+        '.anim-bounce',
+        '.anim-wave',
+        '.anim-line-grow',
+        '.stagger-children',
     ];
 
     const toObserve = document.querySelectorAll(SELECTORS.join(','));
     if (!toObserve.length) return;
 
+    // Track scroll direction for smarter reverse-entry effects
+    let lastScrollY = window.scrollY;
+    let scrollDir   = 'down';
+    window.addEventListener('scroll', () => {
+        scrollDir  = window.scrollY > lastScrollY ? 'down' : 'up';
+        lastScrollY = window.scrollY;
+    }, { passive: true });
+
     const observer = new IntersectionObserver((entries) => {
         entries.forEach((entry) => {
             if (entry.isIntersecting) {
-                entry.target.classList.add('terlihat');
-                observer.unobserve(entry.target); // Fire once only
+                const el = entry.target;
+
+                // Stagger containers: trigger child cascade
+                if (el.classList.contains('stagger-children')) {
+                    el.classList.add('terlihat');
+                    observer.unobserve(el);
+                    return;
+                }
+
+                // Normal reveal
+                el.classList.add('terlihat');
+                observer.unobserve(el); // Fire once only
             }
         });
     }, {
-        threshold: 0.08,
-        rootMargin: '0px 0px -48px 0px',
+        threshold: 0.06,
+        rootMargin: '0px 0px -40px 0px',
     });
 
     toObserve.forEach((el) => observer.observe(el));
+
+    // Subtle parallax for hero decorative elements
+    const parallaxEls = document.querySelectorAll('[data-parallax]');
+    if (parallaxEls.length) {
+        window.addEventListener('scroll', () => {
+            const sy = window.scrollY;
+            parallaxEls.forEach((el) => {
+                const speed = parseFloat(el.dataset.parallax) || 0.15;
+                el.style.transform = `translateY(${sy * speed}px)`;
+            });
+        }, { passive: true });
+    }
 })();
+
+
 
 /* ============================================================
    2. FLOATING NAVBAR — Mobile Menu Toggle & Hamburger Morph
@@ -572,6 +616,8 @@ Alpine.start();
                     requestAnimationFrame(animasi);
                 } else {
                     el.textContent = prefix + target.toLocaleString('id-ID') + suffix;
+                    el.classList.add('counter-pop');
+                    setTimeout(() => el.classList.remove('counter-pop'), 450);
                 }
             }
 
@@ -589,6 +635,13 @@ Alpine.start();
 (function initStickyNavbar() {
     const nav = document.querySelector('.nav-publik');
     const backToTopBtn = document.getElementById('back-to-top');
+
+    // Set --navbar-h to actual rendered height so main padding-top is exact
+    function setNavbarHeight() {
+        if (nav) {
+            document.documentElement.style.setProperty('--navbar-h', nav.offsetHeight + 'px');
+        }
+    }
 
     function checkScroll() {
         if (window.scrollY > 25) {
@@ -613,6 +666,8 @@ Alpine.start();
     }
 
     window.addEventListener('scroll', checkScroll, { passive: true });
+    window.addEventListener('resize', setNavbarHeight, { passive: true });
+    setNavbarHeight();
     checkScroll();
 })();
 

@@ -4,11 +4,9 @@
             {{-- Brand Column --}}
             <div>
                 <a href="{{ route('beranda') }}" class="nav-logo" aria-label="{{ setting('nama_lembaga', 'PKBM Pintar Berbakat') }}">
-                    @if(setting('logo_situs'))
-                        <img src="{{ asset('storage/' . setting('logo_situs')) }}" alt="Logo" class="h-8 w-auto">
-                    @else
-                        <span class="nav-logo-badge">PB</span>
-                    @endif
+                    <img src="{{ asset('storage/PKBM Pintar Berbakat.jpg.jpeg') }}"
+                         alt="Logo {{ setting('nama_lembaga', 'PKBM Pintar Berbakat') }}"
+                         class="h-12 w-auto" style="filter: brightness(0) invert(1);">
                     <span style="font-weight:700; font-size:1rem;">{{ setting('nama_lembaga', 'PKBM Pintar Berbakat') }}</span>
                 </a>
                 <p class="footer-brand-desc">

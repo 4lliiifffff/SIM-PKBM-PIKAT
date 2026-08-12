@@ -1,8 +1,8 @@
 /**
  * SIMPIKAT — Sistem Informasi Manajemen PKBM Pintar Berbakat
  * Design System CSS (app.css)
- * Vibe: Institutional Educational Identity — Tut Wuri Navy + Gold Accent + Clean Light Surfaces
- * Tipografi: Plus Jakarta Sans + Instrument Serif (Google Fonts)
+ * Vibe: Logo-Aligned Tricolor Identity — Navy #1B3A78 + Red #E31E24 + Orange #F5A017
+ * Tipografi: Satoshi + Geist + JetBrains Mono
  *
  * ARSITEKTUR DESAIN:
  * 1. Font Loader & Theme Tokens
@@ -40,22 +40,31 @@
     --font-serif:  Georgia, Cambria, "Times New Roman", Times, serif;
     --font-mono:   'JetBrains Mono', ui-monospace, monospace;
 
-    /* Institutional Educational Palette (Redesigned to Besi Nusantara Deep Navy & Slate Blue) */
-    --color-navy-950: #04112e;
-    --color-navy-900: #04112e;
-    --color-navy-800: #082052;
-    --color-navy-700: #0e3077;
-    --color-navy-600: #1946a1;
-    --color-navy-500: #2b4c7e;
-    --color-navy-100: #e8eef8;
-    --color-navy-50:  #f0f4f9;
+    /* PKBM Pintar Berbakat Tricolor Palette — Navy + Red + Orange (Logo-Aligned) */
+    --color-navy-950: #070f2a;
+    --color-navy-900: #0d2045;
+    --color-navy-800: #1B3A78;
+    --color-navy-700: #1F4589;
+    --color-navy-600: #2556A5;
+    --color-navy-500: #3265B8;
+    --color-navy-100: #dce8f7;
+    --color-navy-50:  #eef4fc;
 
-    --color-gold-700: #b45309;
-    --color-gold-600: #d97706;
-    --color-gold-500: #f59e0b;
-    --color-gold-400: #fbbf24;
-    --color-gold-100: #fef3c7;
-    --color-gold-50:  #fffbeb;
+    /* Red — Energi & Aksi (PINTAR) */
+    --color-merah-700: #B01518;
+    --color-merah-600: #C0161B;
+    --color-merah-500: #E31E24;
+    --color-merah-400: #F03840;
+    --color-merah-100: #FDDEDE;
+    --color-merah-50:  #FEF2F2;
+
+    /* Orange/Amber — Kehangatan & Bakat (BERBAKAT) */
+    --color-gold-700: #C07C09;
+    --color-gold-600: #D08A0C;
+    --color-gold-500: #F5A017;
+    --color-gold-400: #F7B23A;
+    --color-gold-100: #FEF0D3;
+    --color-gold-50:  #FFF8EC;
 
     --color-emerald-700: #047857;
     --color-emerald-600: #059669;
@@ -94,8 +103,9 @@
     --shadow-subtle:   0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
     --shadow-card:     0 4px 20px rgba(15, 23, 42, 0.06), 0 1px 3px rgba(15, 23, 42, 0.04);
     --shadow-elevated: 0 12px 40px rgba(15, 23, 42, 0.12), 0 4px 12px rgba(15, 23, 42, 0.06);
-    --shadow-navy:     0 8px 24px rgba(8, 32, 82, 0.35);
-    --shadow-gold:     0 8px 24px rgba(217, 119, 6, 0.2);
+    --shadow-navy:     0 8px 24px rgba(27, 58, 120, 0.35);
+    --shadow-merah:    0 8px 24px rgba(227, 30, 36, 0.28);
+    --shadow-gold:     0 8px 24px rgba(245, 160, 23, 0.25);
 
     /* Animation Durations */
     --duration-fast:   150ms;
@@ -112,27 +122,29 @@
    4. CSS CUSTOM PROPERTIES (Runtime Variables)
    ============================================================ */
 :root {
-    /* Surface Tokens (Minimalist Cool Gray System) */
-    --surface-bg:          #f4f6f9;
+    --navbar-h:            4.5rem;
+    /* Surface Tokens */
+    --surface-bg:          #f4f6fb;
     --surface-card:        #FFFFFF;
-    --surface-card-hover:  #f0f4f9;
-    --surface-overlay:     rgba(4, 17, 46, 0.96);
+    --surface-card-hover:  #eef4fc;
+    --surface-overlay:     rgba(7, 15, 42, 0.96);
     --surface-input:       #FFFFFF;
-    --surface-input-focus: #f4f6f9;
+    --surface-input-focus: #f4f6fb;
 
-    /* Border Tokens (Crisp Thin Borders) */
-    --border-hairline:     #e9ecf2;
-    --border-card:         #e9ecf2;
-    --border-card-hover:   #d1d6e0;
-    --border-input:        #d1d6e0;
-    --border-focus:        #082052;
+    /* Border Tokens */
+    --border-hairline:     #e4ebf5;
+    --border-card:         #e4ebf5;
+    --border-card-hover:   #c8d8ef;
+    --border-input:        #cdd6e4;
+    --border-focus:        #1B3A78;
 
-    /* Text Tokens (Charcoal & Warm Muted Gray) */
-    --text-primary:        #04112e;
-    --text-secondary:      #2c323e;
-    --text-muted:          #5a6270;
-    --text-navy:           #082052;
-    --text-gold:           #f59e0b;
+    /* Text Tokens */
+    --text-primary:        #111827;
+    --text-secondary:      #374151;
+    --text-muted:          #6B7280;
+    --text-navy:           #1B3A78;
+    --text-gold:           #F5A017;
+    --text-merah:          #E31E24;
     --text-emerald:        #10b981;
 
     /* Sidebar & Nav */
@@ -165,10 +177,11 @@ body {
     position: relative;
 }
 
-/* Institutional Soft Radial Background */
+/* Tricolor Soft Radial Background */
 .bg-mesh {
     background:
-        radial-gradient(circle at 50% 0%, rgba(8, 32, 82, 0.03) 0%, transparent 50%),
+        radial-gradient(circle at 50% 0%, rgba(27, 58, 120, 0.04) 0%, transparent 55%),
+        radial-gradient(circle at 90% 80%, rgba(245, 160, 23, 0.025) 0%, transparent 40%),
         var(--surface-bg);
 }
 
@@ -210,14 +223,14 @@ body {
     align-items: center;
     gap: 0.5rem;
     padding: 0.3125rem 0.875rem;
-    background: #EFF6FF;
-    border: 1px solid #BFDBFE;
+    background: #eef4fc;
+    border: 1px solid #b8d0f0;
     border-radius: 99px;
     font-size: 0.75rem;
     font-weight: 700;
     letter-spacing: 0.1em;
     text-transform: uppercase;
-    color: #1E3A8A;
+    color: #1B3A78;
 }
 
 .eyebrow-emerald {
@@ -227,9 +240,15 @@ body {
 }
 
 .eyebrow-gold {
-    background: #FFFBEB;
-    border-color: #FDE68A;
-    color: #B45309;
+    background: #FFF8EC;
+    border-color: #FEF0D3;
+    color: #C07C09;
+}
+
+.eyebrow-merah {
+    background: #FEF2F2;
+    border-color: #FDDEDE;
+    color: #C0161B;
 }
 
 /* Heading Scale */
@@ -272,14 +291,21 @@ body {
 
 /* Gradient Text */
 .gradient-text-navy {
-    background: linear-gradient(135deg, #1E3A8A 0%, #2563EB 100%);
+    background: linear-gradient(135deg, #1B3A78 0%, #2556A5 100%);
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
     background-clip: text;
 }
 
 .gradient-text-gold {
-    background: linear-gradient(135deg, #B45309 0%, #D97706 60%, #F59E0B 100%);
+    background: linear-gradient(135deg, #C07C09 0%, #D08A0C 60%, #F5A017 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+.gradient-text-merah {
+    background: linear-gradient(135deg, #B01518 0%, #E31E24 100%);
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
     background-clip: text;
@@ -326,30 +352,44 @@ body {
 
 /* Primary Navy Button */
 .btn-primer {
-    background: var(--color-navy-800);
+    background: #1B3A78;
     color: #FFFFFF;
-    border-color: var(--color-navy-800);
+    border-color: #1B3A78;
     box-shadow: none;
 }
 .btn-primer:hover {
-    background: var(--color-navy-700);
-    border-color: var(--color-navy-700);
+    background: #1F4589;
+    border-color: #1F4589;
     transform: translateY(-1px);
     box-shadow: var(--shadow-navy);
 }
 
-/* Gold Accent Button (Mapped to Slate Blue) */
+/* Orange/Amber Accent Button — Bakat & Semangat */
 .btn-emas {
-    background: var(--color-navy-500);
+    background: #F5A017;
     color: #FFFFFF;
-    border-color: var(--color-navy-500);
+    border-color: #F5A017;
     box-shadow: none;
 }
 .btn-emas:hover {
-    background: var(--color-navy-600);
-    border-color: var(--color-navy-600);
+    background: #D08A0C;
+    border-color: #D08A0C;
     transform: translateY(-1px);
-    box-shadow: var(--shadow-navy);
+    box-shadow: var(--shadow-gold);
+}
+
+/* Red CTA Button — Energi & Aksi (PINTAR) */
+.btn-merah {
+    background: #E31E24;
+    color: #FFFFFF;
+    border-color: #E31E24;
+    box-shadow: none;
+}
+.btn-merah:hover {
+    background: #C0161B;
+    border-color: #C0161B;
+    transform: translateY(-1px);
+    box-shadow: var(--shadow-merah);
 }
 
 /* Emerald Vocational Button */
@@ -472,9 +512,9 @@ body {
     width: 2.25rem;
     height: 2.25rem;
     border-radius: 4px;
-    background: #EFF6FF;
-    border: 1px solid #BFDBFE;
-    color: #111111;
+    background: #eef4fc;
+    border: 1px solid #b8d0f0;
+    color: #1B3A78;
 }
 .kartu-statistik .angka-besar {
     font-size: 1.875rem;
@@ -682,12 +722,12 @@ select.input-form {
     justify-content: center;
     width: 2.25rem;
     height: 2.25rem;
-    background: var(--color-navy-800);
-    border-radius: 4px;
+    background: linear-gradient(135deg, #1B3A78 0%, #E31E24 60%, #F5A017 100%);
+    border-radius: 5px;
     font-size: 0.8125rem;
     font-weight: 800;
     color: #FFFFFF;
-    box-shadow: none;
+    box-shadow: 0 2px 8px rgba(27, 58, 120, 0.25);
 }
 
 .nav-links {
@@ -714,7 +754,7 @@ select.input-form {
     left: 0;
     width: 0;
     height: 2px;
-    background: var(--color-navy-800);
+    background: #E31E24;
     transition: width 0.3s var(--ease-spring);
     border-radius: 0;
 }
@@ -1012,37 +1052,224 @@ select.input-form {
 }
 
 /* ============================================================
-   17. SCROLL ANIMATION UTILITIES
+   17. SCROLL ANIMATION UTILITIES — Rich Multi-Variant System
    ============================================================ */
-.aniamsi-masuk {
-    opacity: 0;
-    transform: translateY(1.5rem);
-    transition: opacity var(--duration-slow) var(--ease-out-expo),
-                transform var(--duration-slow) var(--ease-out-expo);
+
+/* --- Keyframes --- */
+@keyframes fadeUp {
+    from { opacity: 0; transform: translateY(2rem); }
+    to   { opacity: 1; transform: translateY(0); }
 }
+@keyframes fadeDown {
+    from { opacity: 0; transform: translateY(-1.5rem); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes fadeLeft {
+    from { opacity: 0; transform: translateX(2rem); }
+    to   { opacity: 1; transform: translateX(0); }
+}
+@keyframes fadeRight {
+    from { opacity: 0; transform: translateX(-2rem); }
+    to   { opacity: 1; transform: translateX(0); }
+}
+@keyframes scaleIn {
+    from { opacity: 0; transform: scale(0.88); }
+    to   { opacity: 1; transform: scale(1); }
+}
+@keyframes flipInX {
+    from { opacity: 0; transform: perspective(600px) rotateX(20deg) translateY(1rem); }
+    to   { opacity: 1; transform: perspective(600px) rotateX(0deg)  translateY(0); }
+}
+@keyframes slideReveal {
+    from { opacity: 0; transform: translateY(1rem) scaleY(0.92); transform-origin: top; }
+    to   { opacity: 1; transform: translateY(0)    scaleY(1);    transform-origin: top; }
+}
+@keyframes bouncePop {
+    0%   { opacity: 0; transform: scale(0.7); }
+    60%  { opacity: 1; transform: scale(1.06); }
+    80%  { transform: scale(0.97); }
+    100% { transform: scale(1); }
+}
+@keyframes shimmerSlide {
+    0%   { background-position: -200% center; }
+    100% { background-position: 200% center; }
+}
+@keyframes floatY {
+    0%, 100% { transform: translateY(0px); }
+    50%       { transform: translateY(-8px); }
+}
+@keyframes pulseGlow {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(27, 58, 120, 0); }
+    50%       { box-shadow: 0 0 0 8px rgba(27, 58, 120, 0.08); }
+}
+@keyframes rotateSlow {
+    from { transform: rotate(0deg); }
+    to   { transform: rotate(360deg); }
+}
+@keyframes waveIn {
+    0%   { opacity: 0; transform: translateY(1.5rem) rotate(-2deg); }
+    60%  { transform: translateY(-0.25rem) rotate(0.5deg); }
+    100% { opacity: 1; transform: translateY(0) rotate(0deg); }
+}
+
+/* --- Base hidden state for observer-driven animations --- */
+.aniamsi-masuk,
+.anim-fade-up,
+.anim-fade-down,
+.anim-fade-left,
+.anim-fade-right,
+.anim-scale-in,
+.anim-blur-up,
+.anim-flip,
+.anim-slide-reveal,
+.anim-bounce,
+.anim-wave {
+    opacity: 0;
+    will-change: transform, opacity;
+}
+
+/* --- Default: fade-up --- */
+.aniamsi-masuk {
+    transform: translateY(1.75rem);
+    transition: opacity 0.65s var(--ease-out-expo),
+                transform 0.65s var(--ease-out-expo);
+}
+
+/* --- Direction variants --- */
+.anim-fade-up     { transform: translateY(2rem); transition: opacity 0.6s var(--ease-out-expo), transform 0.6s var(--ease-out-expo); }
+.anim-fade-down   { transform: translateY(-1.5rem); transition: opacity 0.6s var(--ease-out-expo), transform 0.6s var(--ease-out-expo); }
+.anim-fade-left   { transform: translateX(2.5rem); transition: opacity 0.65s var(--ease-out-expo), transform 0.65s var(--ease-out-expo); }
+.anim-fade-right  { transform: translateX(-2.5rem); transition: opacity 0.65s var(--ease-out-expo), transform 0.65s var(--ease-out-expo); }
+
+/* --- Scale & Depth --- */
+.anim-scale-in    { transform: scale(0.88); transition: opacity 0.55s var(--ease-spring), transform 0.55s var(--ease-spring); }
+.anim-blur-up     { transform: translateY(1.25rem); transition: opacity 0.7s ease, transform 0.7s var(--ease-out-expo); }
+.anim-flip        { transform: perspective(700px) rotateX(18deg) translateY(1rem); transition: opacity 0.6s var(--ease-spring), transform 0.6s var(--ease-spring); }
+.anim-slide-reveal{ transform: translateY(1rem) scaleY(0.93); transform-origin: top; transition: opacity 0.55s ease, transform 0.55s var(--ease-spring); }
+.anim-bounce      { transform: scale(0.72); transition: opacity 0.5s var(--ease-spring), transform 0.5s var(--ease-spring); }
+.anim-wave        { transform: translateY(1.5rem) rotate(-1.5deg); transition: opacity 0.65s var(--ease-spring), transform 0.65s var(--ease-spring); }
+
+/* --- Legacy class (keep for existing elements) --- */
+.animasi-masuk-kiri {
+    opacity: 0;
+    transform: translateX(-2.5rem);
+    transition: opacity 0.7s var(--ease-out-expo), transform 0.7s var(--ease-out-expo);
+}
+.animasi-masuk-kanan {
+    opacity: 0;
+    transform: translateX(2.5rem);
+    transition: opacity 0.7s var(--ease-out-expo), transform 0.7s var(--ease-out-expo);
+}
+.animasi-skala-masuk {
+    opacity: 0;
+    transform: scale(0.9);
+    transition: opacity 0.6s var(--ease-spring), transform 0.6s var(--ease-spring);
+}
+
+/* --- Visible state: applied by JS IntersectionObserver --- */
 .terlihat {
     opacity: 1 !important;
     transform: none !important;
 }
 
+/* --- Delay utilities (expanded) --- */
+.delay-50  { transition-delay: 50ms; }
 .delay-100 { transition-delay: 100ms; }
+.delay-150 { transition-delay: 150ms; }
 .delay-200 { transition-delay: 200ms; }
+.delay-250 { transition-delay: 250ms; }
 .delay-300 { transition-delay: 300ms; }
+.delay-350 { transition-delay: 350ms; }
 .delay-400 { transition-delay: 400ms; }
+.delay-450 { transition-delay: 450ms; }
 .delay-500 { transition-delay: 500ms; }
+.delay-600 { transition-delay: 600ms; }
+.delay-700 { transition-delay: 700ms; }
+.delay-800 { transition-delay: 800ms; }
+.delay-900 { transition-delay: 900ms; }
+
+/* --- Continuous / loop animations (non-observer) --- */
+.anim-float  { animation: floatY 4s ease-in-out infinite; }
+.anim-pulse-glow { animation: pulseGlow 2.5s ease-in-out infinite; }
+.anim-spin-slow  { animation: rotateSlow 8s linear infinite; }
+
+/* --- Shimmer text effect --- */
+.anim-shimmer-text {
+    background: linear-gradient(90deg, #1B3A78 25%, #E31E24 50%, #F5A017 75%, #1B3A78 100%);
+    background-size: 200% auto;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    animation: shimmerSlide 4s linear infinite;
+}
+
+/* --- Staggered child auto-delay (JS adds .stagger-children class) --- */
+.stagger-children > * { opacity: 0; transform: translateY(1.25rem); transition: opacity 0.5s var(--ease-out-expo), transform 0.5s var(--ease-out-expo); }
+.stagger-children.terlihat > *:nth-child(1)  { opacity: 1; transform: none; transition-delay: 0ms; }
+.stagger-children.terlihat > *:nth-child(2)  { opacity: 1; transform: none; transition-delay: 80ms; }
+.stagger-children.terlihat > *:nth-child(3)  { opacity: 1; transform: none; transition-delay: 160ms; }
+.stagger-children.terlihat > *:nth-child(4)  { opacity: 1; transform: none; transition-delay: 240ms; }
+.stagger-children.terlihat > *:nth-child(5)  { opacity: 1; transform: none; transition-delay: 320ms; }
+.stagger-children.terlihat > *:nth-child(6)  { opacity: 1; transform: none; transition-delay: 400ms; }
+.stagger-children.terlihat > *:nth-child(n+7){ opacity: 1; transform: none; transition-delay: 480ms; }
+
+/* --- Hero particle dots (decorative) --- */
+.hero-particle {
+    position: absolute;
+    border-radius: 50%;
+    pointer-events: none;
+    opacity: 0;
+    animation: bouncePop 0.8s var(--ease-spring) forwards;
+}
+
+/* --- Section divider accent line animation --- */
+.anim-line-grow {
+    width: 0;
+    height: 2px;
+    background: linear-gradient(90deg, #1B3A78, #E31E24, #F5A017);
+    border-radius: 99px;
+    transition: width 0.9s var(--ease-out-expo);
+}
+.anim-line-grow.terlihat { width: 100%; }
+
+/* --- Card hover lift enhanced --- */
+.kartu:hover,
+.kartu-statistik:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 24px rgba(27, 58, 120, 0.08);
+}
+
+/* --- Number counter pulse on finish --- */
+@keyframes counterPop {
+    0%   { transform: scale(1); }
+    50%  { transform: scale(1.12); }
+    100% { transform: scale(1); }
+}
+.counter-pop { animation: counterPop 0.4s var(--ease-spring); }
 
 /* ============================================================
    18. FOOTER
    ============================================================ */
 .footer {
     --text-primary: #ffffff;
-    --text-secondary: #f4f6f9;
-    --text-muted: #8e9bb0;
-    background: #04112e;
-    color: #f4f6f9;
-    border-top: 1px solid #0e3077;
+    --text-secondary: #d4dff0;
+    --text-muted: #7e95be;
+    background: #0d2045;
+    color: #d4dff0;
+    border-top: 3px solid #E31E24;
     padding: 5rem 0 3rem;
     position: relative;
+}
+
+.footer::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 1px;
+    background: linear-gradient(90deg, #1B3A78, #E31E24, #F5A017, #1B3A78);
+    opacity: 0.5;
 }
 
 .footer .nav-logo {
@@ -1050,7 +1277,7 @@ select.input-form {
 }
 
 .footer .nav-logo-badge {
-    background: #0e3077;
+    background: linear-gradient(135deg, #1B3A78 0%, #E31E24 60%, #F5A017 100%);
 }
 
 .footer-grid {
@@ -1061,7 +1288,7 @@ select.input-form {
 
 .footer-brand-desc {
     font-size: 0.875rem;
-    color: #8e9bb0;
+    color: #7e95be;
     line-height: 1.7;
     max-width: 20rem;
     margin-top: 0.75rem;
@@ -1079,17 +1306,17 @@ select.input-form {
 .footer-link {
     display: block;
     font-size: 0.875rem;
-    color: #8e9bb0;
+    color: #7e95be;
     text-decoration: none;
     padding: 0.375rem 0;
     transition: color var(--duration-fast) var(--ease-smooth);
 }
-.footer-link:hover { color: #527bb5; }
+.footer-link:hover { color: #F5A017; }
 
 .footer-bottom {
     margin-top: 4rem;
     padding-top: 2rem;
-    border-top: 1px solid #0e3077;
+    border-top: 1px solid rgba(27, 58, 120, 0.4);
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -1187,7 +1414,7 @@ select.input-form {
 }
 
 /* ============================================================
-   20. GLOBAL TAILWIND HEX OVERRIDES (To Match Besi Nusantara Theme)
+   20. GLOBAL TAILWIND HEX OVERRIDES — PKBM Pintar Berbakat Theme
    ============================================================ */
 .text-\[\#111111\] {
     color: var(--text-primary) !important;
@@ -1207,3 +1434,25 @@ select.input-form {
 .bg-\[\#FBFBFA\] {
     background-color: var(--surface-bg) !important;
 }
+
+/* ============================================================
+   21. TRICOLOR BRAND UTILITIES
+   ============================================================ */
+
+/* Logo tricolor gradient bar */
+.tricolor-bar {
+    height: 3px;
+    background: linear-gradient(90deg, #1B3A78 0%, #E31E24 50%, #F5A017 100%);
+    border-radius: 99px;
+}
+
+/* Logo Badge Pill */
+.lencana-navy  { background: #eef4fc;  color: #1B3A78; border: 1px solid #b8d0f0; }
+.lencana-merah { background: #FEF2F2;  color: #C0161B; border: 1px solid #FDDEDE; }
+.lencana-jingga { background: #FFF8EC; color: #C07C09; border: 1px solid #FEF0D3; }
+
+/* Filled stat icon colors */
+.ikon-navy   { background: #eef4fc;  border: 1px solid #b8d0f0; color: #1B3A78; }
+.ikon-merah  { background: #FEF2F2;  border: 1px solid #FDDEDE; color: #C0161B; }
+.ikon-jingga { background: #FFF8EC;  border: 1px solid #FEF0D3; color: #C07C09; }
+.ikon-hijau  { background: #ECFDF5;  border: 1px solid #A7F3D0; color: #047857; }
