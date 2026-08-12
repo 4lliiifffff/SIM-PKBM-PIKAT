@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>@yield('judul_halaman', 'Dashboard') — Admin {{ setting('nama_lembaga', 'SIMPIKAT') }}</title>
+    <title>@yield('judul_halaman', 'Dashboard') — {{ ucfirst(str_replace('_', ' ', auth()->user()->peran)) }} | {{ setting('nama_lembaga', 'PKBM Pintar Berbakat') }}</title>
 
     {{-- Favicon --}}
     <link rel="icon" type="image/x-icon" href="{{ asset('favicon.ico') }}">
@@ -38,17 +38,38 @@
           searchQuery: '',
           loaded: false,
           menuItems: [
-              { nama: 'Dashboard Admin', url: '{{ route('admin.beranda') }}', kategori: 'Utama' },
-              { nama: 'Buku Induk Register', url: '{{ route('admin.buku_induk.index') }}', kategori: 'Siswa' },
-              { nama: 'Penerimaan Murid Baru (PMB)', url: '{{ route('admin.pmb.index') }}', kategori: 'Pendaftaran' },
-              { nama: 'Master Data Akademik & Rombel', url: '{{ route('admin.akademik.index') }}', kategori: 'Akademik' },
-              { nama: 'Kartu Pelajar Digital & Validator', url: '{{ route('admin.kartu_pelajar.index') }}', kategori: 'Akademik' },
-              { nama: 'Inbox Pesan Masuk', url: '{{ route('admin.inbox.index') }}', kategori: 'Komunikasi' },
-              { nama: 'Berita & Pengumuman (CMS)', url: '{{ route('admin.cms.postingan.index') }}', kategori: 'CMS Website' },
-              { nama: 'Program Pendidikan (CMS)', url: '{{ route('admin.cms.program.index') }}', kategori: 'CMS Website' },
-              { nama: 'Pertanyaan FAQ (CMS)', url: '{{ route('admin.cms.faq.index') }}', kategori: 'CMS Website' },
-              { nama: 'Pengaturan Website', url: '{{ route('admin.cms.pengaturan.index') }}', kategori: 'Sistem' },
-              { nama: 'Edit Profil Saya', url: '{{ route('admin.profil.index') }}', kategori: 'Pengguna' }
+              @if(auth()->user()->peran === 'admin')
+                  { nama: 'Dashboard Admin', url: '{{ route('admin.beranda') }}', kategori: 'Utama' },
+                  { nama: 'Buku Induk Register', url: '{{ route('admin.buku_induk.index') }}', kategori: 'Siswa' },
+                  { nama: 'Penerimaan Murid Baru (PMB)', url: '{{ route('admin.pmb.index') }}', kategori: 'Pendaftaran' },
+                  { nama: 'Master Data Akademik & Rombel', url: '{{ route('admin.akademik.index') }}', kategori: 'Akademik' },
+                  { nama: 'Kartu Pelajar Digital & Validator', url: '{{ route('admin.kartu_pelajar.index') }}', kategori: 'Akademik' },
+                  { nama: 'Inbox Pesan Masuk', url: '{{ route('admin.inbox.index') }}', kategori: 'Komunikasi' },
+                  { nama: 'Berita & Pengumuman (CMS)', url: '{{ route('admin.cms.postingan.index') }}', kategori: 'CMS Website' },
+                  { nama: 'Program Pendidikan (CMS)', url: '{{ route('admin.cms.program.index') }}', kategori: 'CMS Website' },
+                  { nama: 'Pertanyaan FAQ (CMS)', url: '{{ route('admin.cms.faq.index') }}', kategori: 'CMS Website' },
+                  { nama: 'Pengaturan Website', url: '{{ route('admin.cms.pengaturan.index') }}', kategori: 'Sistem' },
+                  { nama: 'Edit Profil Saya', url: '{{ route('admin.profil.index') }}', kategori: 'Pengguna' }
+              @elseif(auth()->user()->peran === 'tutor')
+                  { nama: 'Dashboard Tutor', url: '{{ route('tutor.beranda') }}', kategori: 'Utama' },
+                  { nama: 'Jadwal Mengajar', url: '{{ route('tutor.jadwal') }}', kategori: 'Pembelajaran' },
+                  { nama: 'Materi & Modul', url: '{{ route('tutor.materi') }}', kategori: 'Pembelajaran' },
+                  { nama: 'Penilaian Siswa', url: '{{ route('tutor.nilai') }}', kategori: 'Pembelajaran' },
+                  { nama: 'Edit Profil Saya', url: '{{ route('tutor.profil.index') }}', kategori: 'Sistem' }
+              @elseif(auth()->user()->peran === 'peserta_didik')
+                  { nama: 'Dashboard Siswa', url: '{{ route('siswa.beranda') }}', kategori: 'Utama' },
+                  { nama: 'Jadwal Belajar', url: '{{ route('siswa.jadwal') }}', kategori: 'Akademik' },
+                  { nama: 'Materi & Modul', url: '{{ route('siswa.materi') }}', kategori: 'Akademik' },
+                  { nama: 'e-Raport', url: '{{ route('siswa.raport') }}', kategori: 'Akademik' },
+                  { nama: 'Kartu Pelajar', url: '{{ route('siswa.kartu') }}', kategori: 'Akademik' },
+                  { nama: 'Edit Profil Saya', url: '{{ route('siswa.profil.index') }}', kategori: 'Sistem' }
+              @elseif(auth()->user()->peran === 'orang_tua')
+                  { nama: 'Dashboard Orang Tua', url: '{{ route('orangtua.beranda') }}', kategori: 'Utama' },
+                  { nama: 'Hasil Belajar Anak', url: '{{ route('orangtua.perkembangan') }}', kategori: 'Perkembangan' },
+                  { nama: 'Kehadiran Anak', url: '{{ route('orangtua.kehadiran') }}', kategori: 'Perkembangan' },
+                  { nama: 'Tagihan Biaya', url: '{{ route('orangtua.tagihan') }}', kategori: 'Perkembangan' },
+                  { nama: 'Edit Profil Saya', url: '{{ route('orangtua.profil.index') }}', kategori: 'Sistem' }
+              @endif
           ],
           get filteredMenuItems() {
               if (!this.searchQuery.trim()) return this.menuItems;

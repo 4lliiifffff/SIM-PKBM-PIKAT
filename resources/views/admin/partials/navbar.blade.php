@@ -49,22 +49,24 @@
             </a>
 
             {{-- Notifikasi Pesan Inbox --}}
-            @php
-                try { $totalPesan = \App\Models\PesanMasuk::where('status', 'belum_dibalas')->count(); } catch(\Throwable $e) { $totalPesan = 0; }
-            @endphp
-            <a href="{{ route('admin.inbox.index') }}"
-                class="relative w-10 h-10 flex items-center justify-center rounded-lg bg-transparent text-[#787774] hover:text-[#111111] transition-all duration-200 border border-[#EAEAEA] hover:bg-[#F5F5F4] active:scale-95">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                        d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
-                </svg>
-                @if($totalPesan > 0)
-                    <span
-                        class="absolute -top-1 -right-1 h-4 min-w-[16px] px-1 bg-[#FDEBEC] text-[#9F2F2D] text-[10px] font-bold rounded-full flex items-center justify-center border border-[#EAEAEA]">
-                        {{ $totalPesan > 9 ? '9+' : $totalPesan }}
-                    </span>
-                @endif
-            </a>
+            @if(auth()->user()->peran === 'admin')
+                @php
+                    try { $totalPesan = \App\Models\PesanMasuk::where('status', 'belum_dibalas')->count(); } catch(\Throwable $e) { $totalPesan = 0; }
+                @endphp
+                <a href="{{ route('admin.inbox.index') }}"
+                    class="relative w-10 h-10 flex items-center justify-center rounded-lg bg-transparent text-[#787774] hover:text-[#111111] transition-all duration-200 border border-[#EAEAEA] hover:bg-[#F5F5F4] active:scale-95">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                    </svg>
+                    @if($totalPesan > 0)
+                        <span
+                            class="absolute -top-1 -right-1 h-4 min-w-[16px] px-1 bg-[#FDEBEC] text-[#9F2F2D] text-[10px] font-bold rounded-full flex items-center justify-center border border-[#EAEAEA]">
+                            {{ $totalPesan > 9 ? '9+' : $totalPesan }}
+                        </span>
+                    @endif
+                </a>
+            @endif
 
             {{-- Profile Dropdown --}}
             <div class="relative" x-data="{ open: false }" @click.outside="open = false" @close.stop="open = false">

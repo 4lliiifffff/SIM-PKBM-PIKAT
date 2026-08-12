@@ -1,14 +1,19 @@
-<!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Kartu Pelajar Digital — Portal Siswa</title>
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
-    
+@extends('layouts.admin')
+
+@section('judul_halaman', 'Kartu Pelajar Digital')
+
+@section('breadcrumb')
+    <nav class="flex items-center gap-1.5 text-sm text-[#787774]">
+        <a href="{{ route('siswa.beranda') }}" class="hover:text-[#111111] transition-colors">Dashboard</a>
+        <span>/</span>
+        <span class="font-medium text-[#111111]">Kartu Pelajar</span>
+    </nav>
+@endsection
+
+@push('head')
     {{-- Client-side PDF generation --}}
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js" integrity="sha512-GsLlZN/3F2ErC5ifS5QtgpiJtWd43JWSuIgh7mbzZ8zBps+dvLusV+eNQATqgA/HdeKFVgA5v3S/cIrLF7QnIg==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
-    
+
     <style>
         /* Card Frame Aspect-Ratio Golden Credit Card Dimensions */
         .preview-wrapper {
@@ -282,81 +287,10 @@
             z-index: 2;
         }
     </style>
-</head>
-<body class="bg-mesh antialiased">
-    <div class="layout-admin">
-        {{-- Sidebar --}}
-        <aside id="sidebar-admin" class="sidebar" aria-label="Navigasi Siswa">
-            <a href="{{ route('siswa.beranda') }}" class="sidebar-brand">
-                <span class="nav-logo-badge" style="width:2.5rem; height:2.5rem; border-radius:0.75rem; background:linear-gradient(135deg, #6366F1, #4F46E5);">PS</span>
-                <div>
-                    <p style="font-size:0.9375rem; font-weight:700; color:var(--text-primary); line-height:1.2;">SIMPIKAT</p>
-                    <p style="font-size:0.75rem; color:var(--text-muted);">Portal Siswa</p>
-                </div>
-            </a>
+@endpush
 
-            <nav class="sidebar-nav">
-                <span class="sidebar-grup-label">Utama</span>
-                <a href="{{ route('siswa.beranda') }}" class="sidebar-item">
-                    <svg class="ikon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
-                    Dashboard
-                </a>
-
-                <span class="sidebar-grup-label">Akademik</span>
-                <a href="{{ route('siswa.jadwal') }}" class="sidebar-item">
-                    <svg class="ikon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0v-7.5A2.25 2.25 0 015.25 9h13.5A2.25 2.25 0 0121 11.25v7.5"/></svg>
-                    Jadwal Belajar
-                </a>
-                <a href="{{ route('siswa.materi') }}" class="sidebar-item">
-                    <svg class="ikon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
-                    Modul & Materi
-                </a>
-                <a href="{{ route('siswa.raport') }}" class="sidebar-item">
-                    <svg class="ikon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M4.26 10.147a60.436 60.436 0 00-.491 6.347A48.627 48.627 0 0112 20.904a48.627 48.627 0 018.232-4.41 60.46 60.46 0 00-.491-6.347m-15.482 0a50.57 50.57 0 00-2.658-.813A59.905 59.905 0 0112 3.493a59.902 59.902 0 0110.399 5.84 51.38 51.38 0 00-2.658.814m-15.482 0A50.697 50.697 0 0112 13.489a50.702 50.702 0 017.74-3.342"/></svg>
-                    Raport & Hasil Belajar
-                </a>
-                <a href="{{ route('siswa.kartu') }}" class="sidebar-item {{ request()->routeIs('siswa.kartu') ? 'aktif' : '' }}">
-                    <svg class="ikon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M15 9h3.75M15 12h3.75M15 15h3.75M4.5 19.5h15a2.25 2.25 0 002.25-2.25V6.75A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25v10.5A2.25 2.25 0 004.5 19.5zm6-10.125a1.875 1.875 0 11-3.75 0 1.875 1.875 0 013.75 0zm1.294 6.336a6.721 6.721 0 01-3.17.789 6.721 6.721 0 01-3.168-.789 3.376 3.376 0 016.338 0z"/></svg>
-                    Kartu Pelajar Digital
-                </a>
-                <a href="{{ route('siswa.profil.index') }}" class="sidebar-item {{ request()->routeIs('siswa.profil.index') ? 'aktif' : '' }}">
-                    <svg class="ikon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" /></svg>
-                    Edit Profil Saya
-                </a>
-            </nav>
-
-            {{-- Profil Pengguna --}}
-            <div style="padding:1rem 1.25rem; border-top:1px solid var(--border-hairline);">
-                <a href="{{ route('siswa.profil.index') }}" style="display:flex; align-items:center; gap:0.75rem; text-decoration:none;" class="hover:opacity-80 transition-opacity">
-                    <img src="{{ Auth::user()->foto_url }}" alt="{{ Auth::user()->nama }}"
-                          style="width:2.25rem; height:2.25rem; border-radius:50%; object-fit:cover; border:1px solid var(--border-card);">
-                    <div style="flex:1; min-width:0;">
-                        <p style="font-size:0.875rem; font-weight:600; color:var(--text-primary); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; margin:0;">
-                            {{ Auth::user()->nama }}
-                        </p>
-                        <p style="font-size:0.75rem; color:var(--text-muted); margin:0;">{{ Auth::user()->label_peran }}</p>
-                    </div>
-                </a>
-                <form method="POST" action="{{ route('auth.keluar') }}" style="margin-top:0.75rem;">
-                    @csrf
-                    <button type="submit" class="sidebar-item" style="color:var(--color-rose-500); width:100%;">
-                        <svg class="ikon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15M12 9l-3 3m0 0l3 3m-3-3h12.75"/></svg>
-                        Keluar
-                    </button>
-                </form>
-            </div>
-        </aside>
-
-        {{-- Konten Utama --}}
-        <div class="konten-utama">
-            <header class="topbar-admin">
-                <div style="flex:1;">
-                    <h1 style="font-size:1rem; font-weight:600; color:var(--text-primary);">Portal Peserta Didik</h1>
-                </div>
-                <a href="{{ route('beranda') }}" target="_blank" class="btn btn-kaca btn-sm">Website →</a>
-            </header>
-
-            <main style="flex:1; padding:2rem 1.5rem; display:flex; flex-direction:column; align-items:center; justify-content:center;">
+@section('konten')
+    <div class="flex flex-col items-center justify-center p-4">
                 
                 @if($kartu && $kartu->status === 'aktif')
                     {{-- Interactive 3D Flip Card --}}
@@ -710,8 +644,5 @@
                     </div>
                 @endif
                 
-            </main>
-        </div>
     </div>
-</body>
-</html>
+@endsection
