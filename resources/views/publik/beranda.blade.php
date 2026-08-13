@@ -376,12 +376,12 @@
      CTA SECTION — Tricolor Brand Close
      ================================================================ --}}
 <section class="py-24 relative overflow-hidden" aria-label="Ajakan Daftar">
-    {{-- Tricolor gradient backdrop --}}
-    <div class="absolute inset-0" style="background: linear-gradient(135deg, #1B3A78 0%, #1B3A78 40%, #C0161B 75%, #D08A0C 100%); opacity: 0.97;"></div>
+    {{-- Elegant deep navy brand gradient backdrop --}}
+    <div class="absolute inset-0" style="background: linear-gradient(135deg, #1B3A78 0%, #0d2045 100%); opacity: 0.98;"></div>
     <div class="absolute inset-0 bg-[radial-gradient(circle_at_70%_50%,rgba(255,255,255,0.06)_0%,transparent_60%)] pointer-events-none"></div>
-    {{-- Animated orbs --}}
-    <div data-parallax="0.05" class="absolute top-10 left-[15%] w-40 h-40 rounded-full bg-white/5 pointer-events-none"></div>
-    <div data-parallax="-0.08" class="absolute bottom-10 right-[12%] w-56 h-56 rounded-full bg-white/5 pointer-events-none"></div>
+    {{-- Elegant soft glowing backdrop blobs --}}
+    <div data-parallax="0.05" class="absolute top-10 left-[15%] w-72 h-72 rounded-full bg-white/[0.03] blur-2xl pointer-events-none"></div>
+    <div data-parallax="-0.08" class="absolute bottom-10 right-[12%] w-96 h-96 rounded-full bg-white/[0.03] blur-3xl pointer-events-none"></div>
     <div class="wadah relative z-10">
         <div class="py-16 px-8 text-center">
             <div class="relative z-2">
@@ -389,7 +389,7 @@
                     Mulai Perjalanan Belajar Anda<br>
                     <span class="font-serif font-normal tracking-tight" style="color:rgba(255,255,255,0.7);">Hari Ini Juga</span>
                 </h2>
-                <p class="anim-fade-up delay-200" style="color:rgba(255,255,255,0.75); max-width:32rem;" class="mx-auto mb-10 text-[15px] leading-relaxed">
+                <p class="anim-fade-up delay-200 mx-auto mb-10 text-[15px] leading-relaxed" style="color:rgba(255,255,255,0.75); max-width:32rem;">
                     Konsultasi gratis dengan tim kami. Kami akan membantu Anda memilih program yang tepat dan menjelaskan alur pendaftaran lengkap.
                 </p>
                 <div class="flex gap-4 justify-center flex-wrap stagger-children delay-300">
