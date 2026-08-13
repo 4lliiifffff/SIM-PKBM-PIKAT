@@ -14,11 +14,17 @@
                     <svg xmlns="http://www.w3.org/2000/svg" class="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
                 </div>
 
-                <span class="eyebrow eyebrow-emerald mb-3">Sistem Validasi Resmi PKBM</span>
                 <h1 class="text-2xl font-extrabold text-[#111111] mb-2 tracking-tight">KARTU VALID & SAH</h1>
                 <p class="text-[#787774] text-[15px] mb-8 leading-relaxed">Identitas warga belajar ini terdaftar secara resmi pada basis data Buku Induk Register Abadi {{ setting('nama_lembaga', 'PKBM Pintar Berbakat') }}.</p>
 
                 <div class="bg-[#FBFBFA] border border-[#EAEAEA] rounded-lg p-6 text-left flex flex-col gap-3.5">
+                    @if($kartu->pesertaDidik && $kartu->pesertaDidik->pasfoto_url)
+                        <div class="flex justify-center mb-3">
+                            <div class="w-20 h-26 rounded border border-[#EAEAEA] p-0.5 bg-white shadow-xs flex-shrink-0">
+                                <img src="{{ asset('storage/' . $kartu->pesertaDidik->pasfoto_url) }}" alt="Pasfoto" class="w-full h-full object-cover rounded-xs">
+                            </div>
+                        </div>
+                    @endif
                     <div class="flex justify-between border-b border-[#EAEAEA] pb-3 items-center">
                         <span class="text-[10px] font-bold text-[#A09F9C] tracking-widest uppercase">Nomor Kartu</span>
                         <span class="text-sm font-bold font-mono text-[#111111]">{{ $kartu->nomor_kartu }}</span>

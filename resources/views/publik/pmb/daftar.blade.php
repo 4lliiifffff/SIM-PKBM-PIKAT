@@ -10,7 +10,6 @@
     <div class="wadah relative z-2 max-w-2xl mx-auto">
         {{-- Header Section --}}
         <div class="text-center mb-12">
-            <span class="eyebrow eyebrow-emerald">Penerimaan Murid Baru (PMB)</span>
             <h1 class="text-4xl sm:text-5xl font-serif italic text-[#111111] mt-2 tracking-tight">
                 Formulir Pendaftaran
             </h1>

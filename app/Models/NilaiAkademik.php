@@ -23,6 +23,8 @@ class NilaiAkademik extends Model
         'nilai_keterampilan',
         'predikat_keterampilan',
         'nilai_sikap',
+        'sikap_dalam_mapel',
+        'sikap_antar_mapel',
         'deskripsi_capaian',
     ];
 

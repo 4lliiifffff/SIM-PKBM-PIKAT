@@ -10,16 +10,27 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="bg-mesh antialiased">
-    {{-- Tricolor Brand Bar --}}
-    <div style="position:fixed; top:0; left:0; right:0; height:3px; background:linear-gradient(90deg, #1B3A78 0%, #E31E24 50%, #F5A017 100%); z-index:100;"></div>
-
-    {{-- Back to Home --}}
-    <a href="{{ route('beranda') }}"
-       style="position:fixed; top:1.25rem; left:1.5rem; z-index:50; display:flex; align-items:center; gap:0.5rem; font-size:0.875rem; color:var(--text-secondary); text-decoration:none; padding:0.5rem 1rem; background:var(--surface-card); border:1px solid var(--border-hairline); border-radius:6px; transition:all 200ms ease;"
-       onmouseover="this.style.color='var(--text-primary)'; this.style.background='var(--surface-card-hover)';"
-       onmouseout="this.style.color='var(--text-secondary)'; this.style.background='var(--surface-card)';">
-        ← Kembali ke Beranda
-    </a>
+    <style>
+        .link-kembali-beranda {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.375rem;
+            font-size: 0.8125rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            text-decoration: none;
+            transition: all 0.2s ease;
+        }
+        .link-kembali-beranda:hover {
+            color: var(--text-primary);
+        }
+        .link-kembali-beranda svg {
+            transition: transform 0.2s ease;
+        }
+        .link-kembali-beranda:hover svg {
+            transform: translateX(-3px);
+        }
+    </style>
 
     <div class="halaman-auth">
         {{-- Auth Card --}}
@@ -35,8 +46,16 @@
             </div>
 
             {{-- Card --}}
-            <div class="kartu-auth-inner" style="border-top: 3px solid #1B3A78;">
+            <div class="kartu-auth-inner shadow-xs">
                 @yield('konten-auth')
+            </div>
+
+            {{-- Back to Home --}}
+            <div style="text-align:center; margin-top:1.5rem;">
+                <a href="{{ route('beranda') }}" class="link-kembali-beranda">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5" style="width:14px; height:14px;"><path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18"/></svg>
+                    Kembali ke Beranda
+                </a>
             </div>
         </div>
     </div>

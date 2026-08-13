@@ -120,7 +120,7 @@ class PesertaDidikSeeder extends Seeder
         );
         $siswaUser->assignRole('peserta_didik');
 
-        \App\Models\PesertaDidik::firstOrCreate(
+        $siswa = \App\Models\PesertaDidik::firstOrCreate(
             ['nomor_register' => 'REG-2026-0001'],
             [
                 'pengguna_id'        => $siswaUser->id,
@@ -136,6 +136,7 @@ class PesertaDidikSeeder extends Seeder
                 'alamat_lengkap'     => 'Jl. Merdeka No. 10, Kel. Gambir, Kec. Gambir, Jakarta Pusat, DKI Jakarta',
                 'program_pendidikan' => 'Paket C',
                 'status_siswa'       => 'aktif',
+                'pasfoto_url'        => 'pasfoto/e4324bfd-a499-4093-ad73-f3fcccccc6ed.webp',
             ]
         );
     }

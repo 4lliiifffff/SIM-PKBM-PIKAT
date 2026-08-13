@@ -62,9 +62,27 @@ Route::get('/inbox-alias',[InboxPesanAdminController::class, 'index'])->name('in
 // PMB & Buku Induk Register Abadi
 Route::get('/pmb',                            [\App\Http\Controllers\Admin\PmbAdminController::class, 'index'])->name('pmb.index');
 Route::post('/pmb/{pmb}/terima',              [\App\Http\Controllers\Admin\PmbAdminController::class, 'terima'])->name('pmb.terima');
-Route::get('/buku-induk',                     [\App\Http\Controllers\Admin\BukuIndukAdminController::class, 'index'])->name('buku_induk.index');
-Route::get('/buku-induk/{siswa}',             [\App\Http\Controllers\Admin\BukuIndukAdminController::class, 'tampil'])->name('buku_induk.tampil');
-Route::post('/buku-induk/{siswa}/inspek',      [\App\Http\Controllers\Admin\BukuIndukAdminController::class, 'inspek'])->name('buku_induk.inspek');
+
+Route::prefix('buku-induk')->name('buku_induk.')->group(function () {
+    Route::get('/',                     [\App\Http\Controllers\Admin\BukuIndukAdminController::class, 'index'])->name('index');
+    Route::get('/buat',                 [\App\Http\Controllers\Admin\BukuIndukAdminController::class, 'buat'])->name('buat');
+    Route::post('/',                    [\App\Http\Controllers\Admin\BukuIndukAdminController::class, 'simpan'])->name('simpan');
+    Route::get('/{siswa}',              [\App\Http\Controllers\Admin\BukuIndukAdminController::class, 'tampil'])->name('tampil');
+    Route::get('/{siswa}/edit',         [\App\Http\Controllers\Admin\BukuIndukAdminController::class, 'edit'])->name('edit');
+    Route::put('/{siswa}',              [\App\Http\Controllers\Admin\BukuIndukAdminController::class, 'update'])->name('update');
+    Route::delete('/{siswa}',           [\App\Http\Controllers\Admin\BukuIndukAdminController::class, 'hapus'])->name('hapus');
+    Route::post('/{siswa}/inspek',      [\App\Http\Controllers\Admin\BukuIndukAdminController::class, 'inspek'])->name('inspek');
+    Route::post('/{siswa}/kunci',       [\App\Http\Controllers\Admin\BukuIndukAdminController::class, 'toggleKunci'])->name('kunci');
+
+    // Rapor Akademik / Data Nilai Siswa
+    Route::get('/{siswa}/rapor',                   [\App\Http\Controllers\Admin\BukuIndukAdminController::class, 'indexRapor'])->name('rapor.index');
+    Route::get('/{siswa}/rapor/buat',              [\App\Http\Controllers\Admin\BukuIndukAdminController::class, 'buatRapor'])->name('rapor.buat');
+    Route::post('/{siswa}/rapor',                  [\App\Http\Controllers\Admin\BukuIndukAdminController::class, 'simpanRapor'])->name('rapor.simpan');
+    Route::get('/{siswa}/rapor/{rapor}',           [\App\Http\Controllers\Admin\BukuIndukAdminController::class, 'tampilRapor'])->name('rapor.tampil');
+    Route::get('/{siswa}/rapor/{rapor}/edit',      [\App\Http\Controllers\Admin\BukuIndukAdminController::class, 'editRapor'])->name('rapor.edit');
+    Route::put('/{siswa}/rapor/{rapor}',           [\App\Http\Controllers\Admin\BukuIndukAdminController::class, 'updateRapor'])->name('rapor.update');
+    Route::delete('/{siswa}/rapor/{rapor}',        [\App\Http\Controllers\Admin\BukuIndukAdminController::class, 'hapusRapor'])->name('rapor.hapus');
+});
 
 // Akademik & Rombel
 Route::get('/akademik',                           [\App\Http\Controllers\Admin\AkademikAdminController::class, 'index'])->name('akademik.index');

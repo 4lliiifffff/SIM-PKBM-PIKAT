@@ -59,7 +59,7 @@
 
         /* Header Style matching reference */
         .card-header-bar {
-            background-color: #003E5B;
+            background-color: #1B3A78;
             padding: 8px 16px;
             color: #FFFFFF;
             display: flex;
@@ -70,19 +70,20 @@
         }
 
         .header-logo-shield {
-            width: 32px;
-            height: 32px;
+            width: 38px;
+            height: 38px;
             border-radius: 50%;
             background-color: #FFFFFF;
             display: flex;
             align-items: center;
             justify-content: center;
             box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            overflow: hidden;
         }
 
         /* Footer Style matching reference */
         .card-footer-bar {
-            background-color: #003E5B;
+            background-color: #1B3A78;
             height: 12%;
             position: relative;
             display: flex;
@@ -90,31 +91,6 @@
             justify-content: flex-end;
             padding-right: 16px;
             color: #FFFFFF;
-        }
-
-        /* Yellow Accent Polygon on bottom left */
-        .card-footer-bar::before {
-            content: '';
-            position: absolute;
-            left: 0;
-            bottom: 0;
-            top: 0;
-            width: 45%;
-            background-color: #EAB308; /* Yellow/Gold accent */
-            clip-path: polygon(0 0, 85% 0, 100% 100%, 0 100%);
-            z-index: 1;
-        }
-
-        .card-footer-bar::after {
-            content: '';
-            position: absolute;
-            left: 0;
-            bottom: 0;
-            top: 0;
-            width: 42%;
-            background-color: #002D42; /* Deep Blue polygon */
-            clip-path: polygon(0 0, 88% 0, 100% 100%, 0 100%);
-            z-index: 2;
         }
 
         .footer-text-link {
@@ -133,7 +109,7 @@
             gap: 16px;
             align-items: center;
             position: relative;
-            background-image: radial-gradient(rgba(0, 62, 91, 0.02) 1px, transparent 0);
+            background-image: radial-gradient(rgba(27, 58, 120, 0.02) 1px, transparent 0);
             background-size: 8px 8px;
             overflow: hidden;
         }
@@ -147,7 +123,7 @@
         .card-front-title {
             font-size: 14px;
             font-weight: 900;
-            color: #003E5B;
+            color: #1B3A78;
             text-transform: uppercase;
             margin-bottom: 6px;
             letter-spacing: 0.5px;
@@ -169,13 +145,13 @@
         .card-info-label {
             width: 70px;
             font-weight: bold;
-            color: #003E5B;
+            color: #1B3A78;
         }
 
         .card-info-sep {
             width: 8px;
             font-weight: bold;
-            color: #003E5B;
+            color: #1B3A78;
         }
 
         .card-info-value {
@@ -186,7 +162,7 @@
         .card-terms-title {
             font-size: 10px;
             font-weight: 900;
-            color: #003E5B;
+            color: #1B3A78;
             text-transform: uppercase;
             margin-bottom: 4px;
             letter-spacing: 0.2px;
@@ -209,11 +185,16 @@
         #pdf-print-container {
             width: 85.6mm;
             position: relative;
+            margin: 0;
+            padding: 0;
+            font-family: 'Satoshi', 'Geist', ui-sans-serif, system-ui, sans-serif;
         }
 
         .print-card-face {
-            width: 85.6mm;
-            height: 53.98mm;
+            width: 85.2mm;
+            height: 53.58mm;
+            margin: 0;
+            padding: 0;
             background-color: #F8FAFC;
             border-radius: 3.5mm;
             border: 0.25mm solid #CBD5E1;
@@ -227,7 +208,7 @@
 
         /* Custom print template sizes */
         .print-header {
-            background-color: #003E5B;
+            background-color: #1B3A78;
             padding: 1.5mm 3.5mm;
             color: #FFFFFF;
             display: flex;
@@ -245,6 +226,8 @@
             align-items: center;
             box-sizing: border-box;
             overflow: hidden;
+            background-image: radial-gradient(rgba(27, 58, 120, 0.02) 0.2mm, transparent 0);
+            background-size: 1.8mm 1.8mm;
         }
 
         .print-card-face-back .print-body {
@@ -252,7 +235,7 @@
         }
 
         .print-footer {
-            background-color: #003E5B;
+            background-color: #1B3A78;
             height: 12%;
             position: relative;
             display: flex;
@@ -261,30 +244,6 @@
             padding-right: 4mm;
             color: #FFFFFF;
             box-sizing: border-box;
-        }
-
-        .print-footer::before {
-            content: '';
-            position: absolute;
-            left: 0;
-            bottom: 0;
-            top: 0;
-            width: 45%;
-            background-color: #EAB308;
-            clip-path: polygon(0 0, 85% 0, 100% 100%, 0 100%);
-            z-index: 1;
-        }
-
-        .print-footer::after {
-            content: '';
-            position: absolute;
-            left: 0;
-            bottom: 0;
-            top: 0;
-            width: 42%;
-            background-color: #002D42;
-            clip-path: polygon(0 0, 88% 0, 100% 100%, 0 100%);
-            z-index: 2;
         }
     </style>
 @endpush
@@ -304,30 +263,23 @@
                                 {{-- Header --}}
                                 <header class="card-header-bar">
                                     <div class="header-logo-shield">
-                                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="#003E5B" class="w-5 h-5">
-                                            <path d="M12 2L1 8l11 6 9-4.91v7.66h2V8L12 2zM4.14 11.23L12 15.5l7.86-4.27v3.02L12 18.5l-7.86-4.25v-3.02z"/>
-                                        </svg>
+                                        <img src="{{ asset('storage/PKBM Pintar Berbakat.jpg.jpeg') }}" alt="Logo PKBM" class="w-full h-full object-cover">
                                     </div>
-                                    <div class="text-center flex-1 pr-6 leading-tight">
-                                        <p class="text-[7px] font-bold tracking-wider uppercase text-slate-300">KEMENTERIAN PENDIDIKAN, KEBUDAYAAN, RISET, DAN TEKNOLOGI</p>
-                                        <h2 class="text-[11px] font-black uppercase text-white tracking-wide mt-0.5">{{ setting('nama_lembaga', 'PKBM Pintar Berbakat') }}</h2>
-                                        <p class="text-[6px] text-slate-200 tracking-wide mt-0.5">{{ setting('alamat_lembaga', 'Jl. Pendidikan No. 1, Kota Jakarta Pusat') }}</p>
+                                    <div class="text-center flex-1 px-3 leading-tight">
+                                        <h2 class="text-[9.5px] font-black uppercase text-white tracking-wide mt-0.5">{{ setting('nama_lembaga', 'PKBM Pintar Berbakat') }}</h2>
+                                        <p class="text-[5.5px] text-slate-200 tracking-wide mt-0.5">{{ setting('alamat_lembaga', 'Jl. Pendidikan No. 1, Kota Jakarta Pusat') }} | Telp: {{ setting('telepon_lembaga', '(021) 1234-5678') }}</p>
                                     </div>
-                                    <div class="header-logo-shield">
-                                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="#003E5B" class="w-5 h-5">
-                                            <path d="M12 2L1 8l11 6 9-4.91v7.66h2V8L12 2zM4.14 11.23L12 15.5l7.86-4.27v3.02L12 18.5l-7.86-4.25v-3.02z"/>
-                                        </svg>
-                                    </div>
+                                    <div class="w-[38px]"></div>
                                 </header>
                                 
                                 {{-- Body --}}
                                 <div class="card-body-section">
                                     {{-- Photo --}}
-                                    <div class="w-[95px] h-[125px] rounded border border-[#003E5B] overflow-hidden bg-slate-200 shrink-0 flex items-center justify-center">
+                                    <div class="w-[95px] h-[125px] rounded border border-[#1B3A78] overflow-hidden bg-slate-200 shrink-0 flex items-center justify-center">
                                         @if($siswa->pasfoto_url)
                                             <img src="{{ asset('storage/' . $siswa->pasfoto_url) }}" alt="Foto Siswa" class="w-full h-full object-cover">
                                         @else
-                                            <div class="w-full h-full bg-gradient-to-br from-[#003E5B] to-[#002D42] text-white flex flex-col items-center justify-center font-extrabold tracking-wider select-none">
+                                            <div class="w-full h-full bg-[#1B3A78] text-white flex flex-col items-center justify-center font-extrabold tracking-wider select-none">
                                                 <span class="text-3xl font-mono uppercase">{{ mb_substr($siswa->nama_lengkap, 0, 2, 'UTF-8') }}</span>
                                                 <span class="text-[8px] opacity-75 font-sans mt-1 uppercase">SIMPIKAT</span>
                                             </div>
@@ -364,16 +316,9 @@
                                             <tr>
                                                 <td class="card-info-label">Alamat</td>
                                                 <td class="card-info-sep">:</td>
-                                                <td class="card-info-value font-medium text-slate-600 leading-snug line-clamp-2">{{ Str::limit($siswa->alamat_lengkap, 60) }}</td>
+                                                <td class="card-info-value font-medium text-slate-600 leading-tight">{{ $siswa->alamat_lengkap }}</td>
                                             </tr>
                                         </table>
-                                        
-                                        {{-- Barcode vector graphic --}}
-                                        <div class="mt-2 w-[140px] h-5 flex items-center">
-                                            <svg viewBox="0 0 100 20" class="w-full h-full" preserveAspectRatio="none" aria-hidden="true">
-                                                <path d="M0 0h2v20H0zm3 0h1v20H3zm2 0h3v20H5zm5 0h1v20h-1zm2 0h2v20h-2zm4 0h4v20h-4zm5 0h1v20h-1zm2 0h2v20h-2zm3 0h1v20h-1zm3 0h3v20h-3zm4 0h1v20h-1zm2 0h2v20h-2zm4 0h4v20h-4zm5 0h1v20h-1zm2 0h2v20h-2zm3 0h1v20h-1zm3 0h3v20h-3zm4 0h1v20h-1zm2 0h2v20h-2zm4 0h4v20h-4zm5 0h1v20h-1zm2 0h2v20h-2zm3 0h1v20h-1" fill="#003E5B" />
-                                            </svg>
-                                        </div>
                                     </div>
                                 </div>
                                 
@@ -390,20 +335,13 @@
                                 {{-- Header --}}
                                 <header class="card-header-bar">
                                     <div class="header-logo-shield">
-                                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="#003E5B" class="w-5 h-5">
-                                            <path d="M12 2L1 8l11 6 9-4.91v7.66h2V8L12 2zM4.14 11.23L12 15.5l7.86-4.27v3.02L12 18.5l-7.86-4.25v-3.02z"/>
-                                        </svg>
+                                        <img src="{{ asset('storage/PKBM Pintar Berbakat.jpg.jpeg') }}" alt="Logo PKBM" class="w-full h-full object-cover">
                                     </div>
-                                    <div class="text-center flex-1 pr-6 leading-tight">
-                                        <p class="text-[7px] font-bold tracking-wider uppercase text-slate-300">KEMENTERIAN PENDIDIKAN, KEBUDAYAAN, RISET, DAN TEKNOLOGI</p>
-                                        <h2 class="text-[11px] font-black uppercase text-white tracking-wide mt-0.5">{{ setting('nama_lembaga', 'PKBM Pintar Berbakat') }}</h2>
-                                        <p class="text-[6px] text-slate-200 tracking-wide mt-0.5">{{ setting('alamat_lembaga', 'Jl. Pendidikan No. 1, Kota Jakarta Pusat') }}</p>
+                                    <div class="text-center flex-1 px-3 leading-tight">
+                                        <h2 class="text-[9.5px] font-black uppercase text-white tracking-wide mt-0.5">{{ setting('nama_lembaga', 'PKBM Pintar Berbakat') }}</h2>
+                                        <p class="text-[5.5px] text-slate-200 tracking-wide mt-0.5">{{ setting('alamat_lembaga', 'Jl. Pendidikan No. 1, Kota Jakarta Pusat') }} | Telp: {{ setting('telepon_lembaga', '(021) 1234-5678') }}</p>
                                     </div>
-                                    <div class="header-logo-shield">
-                                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="#003E5B" class="w-5 h-5">
-                                            <path d="M12 2L1 8l11 6 9-4.91v7.66h2V8L12 2zM4.14 11.23L12 15.5l7.86-4.27v3.02L12 18.5l-7.86-4.25v-3.02z"/>
-                                        </svg>
-                                    </div>
+                                    <div class="w-[38px]"></div>
                                 </header>
                                 
                                 {{-- Body --}}
@@ -420,7 +358,7 @@
                                     {{-- QR Code frame --}}
                                     <div class="shrink-0 text-center flex flex-col items-center gap-1 self-center">
                                         <div class="bg-white p-1 rounded border border-slate-200">
-                                            <img src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&color=003e5b&data={{ urlencode(route('verifikasi.kartu', $kartu->token_qr)) }}" 
+                                            <img src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&color=1b3a78&data={{ urlencode(route('verifikasi.kartu', $kartu->token_qr)) }}" 
                                                  alt="QR Validator" class="w-16 h-16 block object-contain" crossorigin="anonymous">
                                         </div>
                                         <p class="text-[5.5px] text-slate-500 font-bold uppercase tracking-wider font-mono">SCAN VALIDATOR QR</p>
@@ -436,129 +374,107 @@
                         </div>
                     </div>
 
-                    {{-- Dynamic PDF Export Container (Wrapped in invisible zero-size container to maintain non-zero layout bounds) --}}
-                    <div style="position: absolute; width: 0; height: 0; overflow: hidden; pointer-events: none; opacity: 0; top: 0; left: 0;">
+                    {{-- Dynamic PDF Export Container (Positioned off-screen so html2canvas renders correctly and fully opaque to preserve ClearType/font-smoothing) --}}
+                    <div style="position: absolute; left: -9999px; top: -9999px; pointer-events: none; width: 85.6mm;">
                         <div id="pdf-print-container">
                         {{-- Front --}}
                         <div class="print-card-face" id="print-front">
                             <header class="print-header">
-                                <div style="width: 6mm; height: 6mm; border-radius: 50%; background-color: #FFFFFF; display: flex; align-items: center; justify-content: center;">
-                                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="#003E5B" style="width: 4.5mm; height: 4.5mm;">
-                                        <path d="M12 2L1 8l11 6 9-4.91v7.66h2V8L12 2zM4.14 11.23L12 15.5l7.86-4.27v3.02L12 18.5l-7.86-4.25v-3.02z"/>
-                                    </svg>
+                                <div style="width: 8.5mm; height: 8.5mm; border-radius: 50%; background-color: #FFFFFF; display: flex; align-items: center; justify-content: center; overflow: hidden;">
+                                    <img src="{{ asset('storage/PKBM Pintar Berbakat.jpg.jpeg') }}" alt="Logo" style="width: 100%; height: 100%; object-fit: cover;">
                                 </div>
-                                <div style="text-align: center; flex: 1; padding-right: 4mm; line-height: 1.1;">
-                                    <p style="font-size: 1.4mm; font-weight: bold; margin: 0; text-transform: uppercase; color: #CBD5E1; letter-spacing: 0.05mm;">KEMENTERIAN PENDIDIKAN, KEBUDAYAAN, RISET, DAN TEKNOLOGI</p>
-                                    <h2 style="font-size: 2.2mm; font-weight: 900; margin: 0.1mm 0 0 0; text-transform: uppercase; color: #FFFFFF; letter-spacing: 0.05mm;">{{ setting('nama_lembaga', 'PKBM Pintar Berbakat') }}</h2>
-                                    <p style="font-size: 1.3mm; margin: 0.1mm 0 0 0; color: #E2E8F0; letter-spacing: 0.02mm;">{{ setting('alamat_lembaga', 'Jl. Pendidikan No. 1, Kota Jakarta Pusat') }}</p>
+                                <div style="text-align: center; flex: 1; padding: 0 3mm; line-height: 1.1;">
+                                    <h2 style="font-size: 1.8mm; font-weight: 900; margin: 0.1mm 0 0 0; text-transform: uppercase; color: #FFFFFF; letter-spacing: 0.03mm;">{{ setting('nama_lembaga', 'PKBM Pintar Berbakat') }}</h2>
+                                    <p style="font-size: 1.0mm; margin: 0.1mm 0 0 0; color: #E2E8F0; letter-spacing: 0.01mm;">{{ setting('alamat_lembaga', 'Jl. Pendidikan No. 1, Kota Jakarta Pusat') }} | Telp: {{ setting('telepon_lembaga', '(021) 1234-5678') }}</p>
                                 </div>
-                                <div style="width: 6mm; height: 6mm; border-radius: 50%; background-color: #FFFFFF; display: flex; align-items: center; justify-content: center;">
-                                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="#003E5B" style="width: 4.5mm; height: 4.5mm;">
-                                        <path d="M12 2L1 8l11 6 9-4.91v7.66h2V8L12 2zM4.14 11.23L12 15.5l7.86-4.27v3.02L12 18.5l-7.86-4.25v-3.02z"/>
-                                    </svg>
-                                </div>
+                                <div style="width: 8.5mm; height: 8.5mm;"></div>
                             </header>
                             
                             <div class="print-body" style="align-items: center;">
-                                <div style="width: 20mm; height: 26mm; border-radius: 1.2mm; border: 0.4mm solid #003E5B; overflow: hidden; background: linear-gradient(135deg, #003E5B, #002D42); flex-shrink: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;">
+                                <div style="width: 20mm; height: 26mm; border-radius: 1.2mm; border: 0.25mm solid #1B3A78; overflow: hidden; background-color: #F1F5F9; flex-shrink: 0; display: flex; align-items: center; justify-content: center; box-sizing: border-box;">
                                     @if($siswa->pasfoto_url)
                                         <img src="{{ asset('storage/' . $siswa->pasfoto_url) }}" style="width: 100%; height: 100%; object-fit: cover;">
                                     @else
-                                        <div style="color: #FFFFFF; font-weight: 900; font-family: monospace; font-size: 7.5mm; text-transform: uppercase; line-height: 1;">{{ mb_substr($siswa->nama_lengkap, 0, 2, 'UTF-8') }}</div>
-                                        <div style="color: #FFFFFF; font-size: 1.6mm; font-family: sans-serif; opacity: 0.75; letter-spacing: 0.1mm; margin-top: 1mm; text-transform: uppercase;">SIMPIKAT</div>
+                                        <div style="width: 100%; height: 100%; background-color: #1B3A78; color: #FFFFFF; display: flex; flex-direction: column; align-items: center; justify-content: center; font-weight: 900; text-transform: uppercase;">
+                                            <span style="font-size: 6.5mm; line-height: 1;">{{ mb_substr($siswa->nama_lengkap, 0, 2, 'UTF-8') }}</span>
+                                            <span style="font-size: 1.6mm; opacity: 0.75; margin-top: 1mm; letter-spacing: 0.1mm;">SIMPIKAT</span>
+                                        </div>
                                     @endif
                                 </div>
                                 <div style="flex: 1; display: flex; flex-direction: column; justify-content: space-between; height: 26mm;">
-                                    <h3 style="font-size: 2.7mm; font-weight: 900; color: #003E5B; margin: 0 0 1mm 0; letter-spacing: 0.15mm; text-transform: uppercase;">KARTU PELAJAR SISWA</h3>
+                                    <h3 style="font-size: 2.7mm; font-weight: 900; color: #1B3A78; margin: 0 0 1.2mm 0; letter-spacing: 0.15mm; text-transform: uppercase;">KARTU PELAJAR SISWA</h3>
                                     
                                     <table style="width: 100%; text-align: left; font-size: 1.8mm; line-height: 1.35; border-collapse: collapse; margin-bottom: 0.5mm;">
                                         <tr style="vertical-align: top;">
-                                            <td style="width: 14mm; font-weight: bold; color: #003E5B;">Nama Lengkap</td>
-                                            <td style="width: 2mm; font-weight: bold; color: #003E5B;">:</td>
-                                            <td style="font-weight: 900; color: #1E293B; text-transform: uppercase;">{{ $siswa->nama_lengkap }}</td>
+                                            <td style="width: 14mm; font-weight: bold; color: #1B3A78;">Nama Lengkap</td>
+                                            <td style="width: 2mm; font-weight: bold; color: #1B3A78;">:</td>
+                                            <td style="font-weight: 800; color: #1E293B; text-transform: uppercase;">{{ $siswa->nama_lengkap }}</td>
                                         </tr>
                                         <tr style="vertical-align: top;">
-                                            <td style="font-weight: bold; color: #003E5B;">NISN</td>
-                                            <td style="font-weight: bold; color: #003E5B;">:</td>
-                                            <td style="font-weight: bold; font-family: monospace; color: #1E293B;">{{ $siswa->nisn ?? '0012345678' }}</td>
+                                            <td style="font-weight: bold; color: #1B3A78;">NISN</td>
+                                            <td style="font-weight: bold; color: #1B3A78;">:</td>
+                                            <td style="font-weight: 800; color: #1E293B;">{{ $siswa->nisn ?? '0012345678' }}</td>
                                         </tr>
                                         <tr style="vertical-align: top;">
-                                            <td style="font-weight: bold; color: #003E5B;">T.T.L</td>
-                                            <td style="font-weight: bold; color: #003E5B;">:</td>
-                                            <td style="font-weight: 600; color: #1E293B;">{{ $siswa->tempat_lahir ?? 'Jakarta' }}, {{ $siswa->tanggal_lahir?->format('d F Y') ?? '12 Mei 2008' }}</td>
+                                            <td style="font-weight: bold; color: #1B3A78;">T.T.L</td>
+                                            <td style="font-weight: bold; color: #1B3A78;">:</td>
+                                            <td style="font-weight: 800; color: #1E293B;">{{ $siswa->tempat_lahir ?? 'Jakarta' }}, {{ $siswa->tanggal_lahir?->format('d F Y') ?? '12 Mei 2008' }}</td>
                                         </tr>
                                         <tr style="vertical-align: top;">
-                                            <td style="font-weight: bold; color: #003E5B;">Kelas</td>
-                                            <td style="font-weight: bold; color: #003E5B;">:</td>
-                                            <td style="font-weight: 600; color: #1E293B;">{{ $siswa->program_pendidikan }}</td>
+                                            <td style="font-weight: bold; color: #1B3A78;">Kelas</td>
+                                            <td style="font-weight: bold; color: #1B3A78;">:</td>
+                                            <td style="font-weight: 800; color: #1E293B;">{{ $siswa->program_pendidikan }}</td>
                                         </tr>
                                         <tr style="vertical-align: top;">
-                                            <td style="font-weight: bold; color: #003E5B;">Alamat</td>
-                                            <td style="font-weight: bold; color: #003E5B;">:</td>
-                                            <td style="color: #475569; font-size: 1.6mm; line-height: 1.2;">{{ Str::limit($siswa->alamat_lengkap, 60) }}</td>
+                                            <td style="font-weight: bold; color: #1B3A78;">Alamat</td>
+                                            <td style="font-weight: bold; color: #1B3A78;">:</td>
+                                            <td style="color: #475569; font-weight: 500; font-size: 1.5mm; line-height: 1.15;">{{ $siswa->alamat_lengkap }}</td>
                                         </tr>
                                     </table>
-                                    
-                                    {{-- Barcode --}}
-                                    <div style="width: 32mm; height: 4mm;">
-                                        <svg viewBox="0 0 100 20" style="width: 100%; height: 100%;" preserveAspectRatio="none">
-                                            <path d="M0 0h2v20H0zm3 0h1v20H3zm2 0h3v20H5zm5 0h1v20h-1zm2 0h2v20h-2zm4 0h4v20h-4zm5 0h1v20h-1zm2 0h2v20h-2zm3 0h1v20h-1zm3 0h3v20h-3zm4 0h1v20h-1zm2 0h2v20h-2zm4 0h4v20h-4zm5 0h1v20h-1zm2 0h2v20h-2zm3 0h1v20h-1zm3 0h3v20h-3zm4 0h1v20h-1zm2 0h2v20h-2zm4 0h4v20h-4zm5 0h1v20h-1zm2 0h2v20h-2zm3 0h1v20h-1" fill="#003E5B" />
-                                        </svg>
-                                    </div>
                                 </div>
                             </div>
                             
                             <footer class="print-footer">
-                                <span style="font-size: 1.6mm; font-weight: 500; z-index: 3;">Register Buku Induk Abadi | {{ request()->getHost() }}</span>
+                                <span style="font-size: 1.6mm; font-weight: 500;">Register Buku Induk Abadi | {{ request()->getHost() }}</span>
                             </footer>
                         </div>
                         
-                        {{-- Page break for next card face --}}
-                        <div style="page-break-after: always;"></div>
-                        
                         {{-- Back --}}
-                        <div class="print-card-face print-card-face-back" id="print-back">
-                            <header class="print-header">
-                                <div style="width: 6mm; height: 6mm; border-radius: 50%; background-color: #FFFFFF; display: flex; align-items: center; justify-content: center;">
-                                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="#003E5B" style="width: 4.5mm; height: 4.5mm;">
-                                        <path d="M12 2L1 8l11 6 9-4.91v7.66h2V8L12 2zM4.14 11.23L12 15.5l7.86-4.27v3.02L12 18.5l-7.86-4.25v-3.02z"/>
-                                    </svg>
-                                </div>
-                                <div style="text-align: center; flex: 1; padding-right: 4mm; line-height: 1.1;">
-                                    <p style="font-size: 1.4mm; font-weight: bold; margin: 0; text-transform: uppercase; color: #CBD5E1; letter-spacing: 0.05mm;">KEMENTERIAN PENDIDIKAN, KEBUDAYAAN, RISET, DAN TEKNOLOGI</p>
-                                    <h2 style="font-size: 2.2mm; font-weight: 900; margin: 0.1mm 0 0 0; text-transform: uppercase; color: #FFFFFF; letter-spacing: 0.05mm;">{{ setting('nama_lembaga', 'PKBM Pintar Berbakat') }}</h2>
-                                    <p style="font-size: 1.3mm; margin: 0.1mm 0 0 0; color: #E2E8F0; letter-spacing: 0.02mm;">{{ setting('alamat_lembaga', 'Jl. Pendidikan No. 1, Kota Jakarta Pusat') }}</p>
-                                </div>
-                                <div style="width: 6mm; height: 6mm; border-radius: 50%; background-color: #FFFFFF; display: flex; align-items: center; justify-content: center;">
-                                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="#003E5B" style="width: 4.5mm; height: 4.5mm;">
-                                        <path d="M12 2L1 8l11 6 9-4.91v7.66h2V8L12 2zM4.14 11.23L12 15.5l7.86-4.27v3.02L12 18.5l-7.86-4.25v-3.02z"/>
-                                    </svg>
-                                </div>
-                            </header>
-                            
-                            <div class="print-body" style="padding: 3mm 4mm;">
-                                <div style="flex: 1; display: flex; flex-direction: column; justify-content: space-between; height: 26mm;">
-                                    <div>
-                                        <h3 style="font-size: 2.2mm; font-weight: 900; color: #003E5B; margin: 0 0 1.5mm 0; letter-spacing: 0.05mm; text-transform: uppercase;">SYARAT DAN KETENTUAN</h3>
-                                        <ul style="font-size: 1.55mm; color: #475569; padding-left: 3mm; margin: 0; line-height: 1.35; list-style-type: disc;">
-                                            <li style="margin-bottom: 0.8mm;">Kartu ini merupakan identitas resmi pemegang kartu selama menjadi siswa aktif dan tidak dapat dipindahtangankan kepada pihak lain.</li>
-                                            <li style="margin-bottom: 0.8mm;">Pemegang kartu wajib membawa dan menunjukkan kartu ini saat menggunakan fasilitas sekolah atau mengikuti kegiatan resmi kependidikan.</li>
-                                            <li style="margin-bottom: 0;">Apabila kartu ini hilang atau rusak, pemegang kartu segera melapor ke bagian tata usaha, dan bagi yang menemukan harap mengembalikan ke alamat sekolah yang tertera.</li>
-                                        </ul>
-                                    </div>
-                                </div>
-                                <div style="width: 20mm; text-align: center; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1mm;">
-                                    <div style="background-color: #FFFFFF; padding: 1.2mm; border-radius: 1.5mm; border: 0.25mm solid #CBD5E1; display: inline-block;">
-                                        <img src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&color=003e5b&data={{ urlencode(route('verifikasi.kartu', $kartu->token_qr)) }}" 
-                                             style="width: 15mm; height: 15mm; display: block;" crossorigin="anonymous">
-                                    </div>
-                                    <p style="font-size: 1.3mm; font-weight: bold; margin: 0; color: #64748B; font-family: monospace; text-transform: uppercase;">SCAN VALIDATOR QR</p>
+                        <div class="print-card-face print-card-face-back" id="print-back" style="page-break-before: always;">
+                             <header class="print-header">
+                                  <div style="width: 8.5mm; height: 8.5mm; border-radius: 50%; background-color: #FFFFFF; display: flex; align-items: center; justify-content: center; overflow: hidden;">
+                                      <img src="{{ asset('storage/PKBM Pintar Berbakat.jpg.jpeg') }}" alt="Logo" style="width: 100%; height: 100%; object-fit: cover;">
+                                  </div>
+                                  <div style="text-align: center; flex: 1; padding: 0 3mm; line-height: 1.1;">
+                                      <h2 style="font-size: 1.8mm; font-weight: 900; margin: 0.1mm 0 0 0; text-transform: uppercase; color: #FFFFFF; letter-spacing: 0.03mm;">{{ setting('nama_lembaga', 'PKBM Pintar Berbakat') }}</h2>
+                                      <p style="font-size: 1.0mm; margin: 0.1mm 0 0 0; color: #E2E8F0; letter-spacing: 0.01mm;">{{ setting('alamat_lembaga', 'Jl. Pendidikan No. 1, Kota Jakarta Pusat') }} | Telp: {{ setting('telepon_lembaga', '(021) 1234-5678') }}</p>
+                                  </div>
+                                  <div style="width: 8.5mm; height: 8.5mm;"></div>
+                             </header>
+                             
+                             <div class="print-body" style="padding: 3mm 4mm;">
+                                 <div style="flex: 1; display: flex; flex-direction: column; justify-content: space-between; height: 26mm;">
+                                     <div>
+                                         <h3 style="font-size: 2.2mm; font-weight: 900; color: #1B3A78; margin: 0 0 1.5mm 0; letter-spacing: 0.05mm; text-transform: uppercase;">SYARAT DAN KETENTUAN</h3>
+                                         <ul style="font-size: 1.55mm; color: #475569; padding-left: 3mm; margin: 0; line-height: 1.35; list-style-type: disc;">
+                                             <li style="margin-bottom: 0.8mm;">Kartu ini merupakan identitas resmi pemegang kartu selama menjadi siswa aktif dan tidak dapat dipindahtangankan kepada pihak lain.</li>
+                                             <li style="margin-bottom: 0.8mm;">Pemegang kartu wajib membawa dan menunjukkan kartu ini saat menggunakan fasilitas sekolah atau mengikuti kegiatan resmi kependidikan.</li>
+                                             <li style="margin-bottom: 0;">Apabila kartu ini hilang atau rusak, pemegang kartu segera melapor ke bagian tata usaha, dan bagi yang menemukan harap mengembalikan ke alamat sekolah yang tertera.</li>
+                                         </ul>
+                                     </div>
+                                 </div>
+                                 <div style="width: 20mm; text-align: center; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1mm;">
+                                     <div style="background-color: #FFFFFF; padding: 1.2mm; border-radius: 1.5mm; border: 0.25mm solid #CBD5E1; display: inline-block;">
+                                         <img src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&color=1b3a78&data={{ urlencode(route('verifikasi.kartu', $kartu->token_qr)) }}" 
+                                              style="width: 15mm; height: 15mm; display: block;" crossorigin="anonymous">
+                                     </div>
+                                     <p style="font-size: 1.3mm; font-weight: bold; margin: 0; color: #64748B; font-family: monospace; text-transform: uppercase;">SCAN VALIDATOR QR</p>
                                 </div>
                             </div>
                             
                             <footer class="print-footer">
-                                <span style="font-size: 1.6mm; font-weight: 500; z-index: 3;">Register Buku Induk Abadi | {{ request()->getHost() }}</span>
-                            </footer>
+                                 <span style="font-size: 1.6mm; font-weight: 500;">Register Buku Induk Abadi | {{ request()->getHost() }}</span>
+                             </footer>
                         </div>
                     </div>
                     </div>
@@ -603,9 +519,15 @@
                                     margin:       0,
                                     filename:     "kartu_pelajar_{{ Str::slug($siswa->nama_lengkap, '_') }}.pdf",
                                     image:        { type: 'jpeg', quality: 0.98 },
-                                    html2canvas:  { scale: 3, useCORS: true, letterRendering: true },
+                                    html2canvas:  { 
+                                        scale: 3, 
+                                        useCORS: true, 
+                                        letterRendering: true,
+                                        scrollX: 0,
+                                        scrollY: 0
+                                    },
                                     jsPDF:        { unit: 'mm', format: [85.6, 53.98], orientation: 'landscape' },
-                                    pagebreak:    { mode: ['avoid-all', 'css'] }
+                                    pagebreak:    { mode: 'before', before: '#print-back' }
                                 };
 
                                 // Load print element

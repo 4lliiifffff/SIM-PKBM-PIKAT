@@ -1,0 +1,434 @@
+@extends('layouts.admin')
+
+@section('judul_halaman', 'Input Nilai Rapor — ' . $siswa->nama_lengkap)
+
+@section('breadcrumb')
+    <nav class="flex items-center gap-1.5 text-sm text-[#787774]">
+        <a href="{{ route('admin.beranda') }}" class="hover:text-[#111111] transition-colors">Admin</a>
+        <span>/</span>
+        <a href="{{ route('admin.buku_induk.index') }}" class="hover:text-[#111111] transition-colors">Buku Induk</a>
+        <span>/</span>
+        <a href="{{ route('admin.buku_induk.tampil', $siswa->id) }}?tab=rapor" class="hover:text-[#111111] transition-colors">{{ $siswa->nama_lengkap }}</a>
+        <span>/</span>
+        <span class="font-semibold text-[#111111]">Input Rapor</span>
+    </nav>
+@endsection
+
+@section('konten')
+    <div class="max-w-5xl mx-auto" x-data="{ tab: 'nilai' }">
+        {{-- Header --}}
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-8">
+            <div>
+                <h1 class="text-2xl sm:text-3xl font-serif italic text-[#111111] tracking-tight">
+                    Input & Edit Nilai Rapor
+                </h1>
+                <p class="text-xs sm:text-sm text-[#787774] font-medium mt-1">
+                    Isi nilai akademis, ekstrakurikuler, kehadiran, dan keputusan kenaikan kelas untuk <span class="font-semibold text-[#111111]">{{ $siswa->nama_lengkap }}</span>.
+                </p>
+                <div class="mt-2 text-xs text-[#787774]">
+                    T.A: <span class="font-semibold text-[#111111]">{{ $rapor->tahunAjaran->nama }} ({{ ucfirst($rapor->tahunAjaran->semester) }})</span> | Kelas: <span class="font-semibold text-[#111111]">{{ $rapor->rombel->nama_rombel }}</span>
+                </div>
+            </div>
+            <a href="{{ route('admin.buku_induk.tampil', $siswa->id) }}?tab=rapor"
+               class="inline-flex items-center justify-center gap-2 px-3.5 py-2 bg-white hover:bg-[#F5F5F4] border border-[#EAEAEA] rounded-lg text-xs font-semibold uppercase tracking-wider text-[#787774] hover:text-[#111111] transition-all duration-200">
+                ← Detail Siswa
+            </a>
+        </div>
+
+        {{-- Form --}}
+        <form method="POST" action="{{ route('admin.buku_induk.rapor.update', [$siswa->id, $rapor->id]) }}" class="space-y-6">
+            @csrf
+            @method('PUT')
+
+            {{-- Tab --}}
+            <div class="flex border-b border-[#EAEAEA] gap-2 mb-6">
+                <button type="button" @click="tab = 'nilai'" :class="tab === 'nilai' ? 'border-[#111111] text-[#111111]' : 'border-transparent text-[#787774] hover:text-[#111111]'"
+                        class="px-4 py-2 text-xs font-bold uppercase tracking-wider border-b-2 transition-all">
+                    1. Nilai Mapel & Sikap
+                </button>
+                <button type="button" @click="tab = 'ekskul'" :class="tab === 'ekskul' ? 'border-[#111111] text-[#111111]' : 'border-transparent text-[#787774] hover:text-[#111111]'"
+                        class="px-4 py-2 text-xs font-bold uppercase tracking-wider border-b-2 transition-all">
+                    2. Ekskul & Prestasi
+                </button>
+                <button type="button" @click="tab = 'perilaku'" :class="tab === 'perilaku' ? 'border-[#111111] text-[#111111]' : 'border-transparent text-[#787774] hover:text-[#111111]'"
+                        class="px-4 py-2 text-xs font-bold uppercase tracking-wider border-b-2 transition-all">
+                    3. Sikap & Absensi
+                </button>
+                <button type="button" @click="tab = 'kenaikan'" :class="tab === 'kenaikan' ? 'border-[#111111] text-[#111111]' : 'border-transparent text-[#787774] hover:text-[#111111]'"
+                        class="px-4 py-2 text-xs font-bold uppercase tracking-wider border-b-2 transition-all">
+                    4. Kenaikan & Terbit
+                </button>
+            </div>
+
+            {{-- TAB 1: NILAI MAPEL & SIKAP --}}
+            <div x-show="tab === 'nilai'" class="bg-white rounded-xl border border-[#EAEAEA] overflow-hidden shadow-2xs" x-cloak>
+                <div class="px-6 py-4 bg-[#FBFBFA] border-b border-[#EAEAEA]">
+                    <h3 class="text-xs font-bold text-[#111111] uppercase tracking-wider">Laporan Capaian Nilai Akademik</h3>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left text-xs text-[#787774] border-collapse">
+                        <thead class="bg-[#FBFBFA] text-[10px] font-bold uppercase tracking-wider text-[#787774] border-b border-[#EAEAEA]">
+                            <tr>
+                                <th class="px-5 py-3 w-60">Mata Pelajaran & Tutor</th>
+                                <th class="px-5 py-3 text-center w-16">KKM</th>
+                                <th class="px-5 py-3 text-center w-24">Pengetahuan (Angka)</th>
+                                <th class="px-5 py-3 text-center w-24">Keterampilan (Angka)</th>
+                                <th class="px-5 py-3 text-center w-36">Sikap KI-1 & KI-2 (Dalam / Antar)</th>
+                                <th class="px-5 py-3">Deskripsi Capaian</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-[#EAEAEA]">
+                            @php
+                                $nilaiMapped = $rapor->nilaiAkademik->keyBy('mata_pelajaran_id');
+                            @endphp
+                            @forelse($rapor->rombel->mataPelajaran as $mapel)
+                                @php
+                                    $n = $nilaiMapped->get($mapel->id);
+                                @endphp
+                                <tr class="hover:bg-[#F9F9F8] transition-colors" x-data="{
+                                    kkm: {{ $mapel->kkm }},
+                                    pScore: {{ $n ? $n->nilai_pengetahuan : 0 }},
+                                    kScore: {{ $n ? $n->nilai_keterampilan : 0 }},
+                                    get pPred() {
+                                        if (this.pScore >= 90) return 'A';
+                                        if (this.pScore >= this.kkm) return 'B';
+                                        if (this.pScore >= 60) return 'C';
+                                        return 'D';
+                                    },
+                                    get kPred() {
+                                        if (this.kScore >= 90) return 'A';
+                                        if (this.kScore >= this.kkm) return 'B';
+                                        if (this.kScore >= 60) return 'C';
+                                        return 'D';
+                                    }
+                                }">
+                                    <td class="px-5 py-4">
+                                        <div class="font-bold text-[#111111]">{{ $mapel->nama_mapel }}</div>
+                                        <div class="text-[10px] font-mono text-[#A09F9C] mt-0.5">{{ $mapel->kode_mapel }}</div>
+                                        <div class="mt-2">
+                                            <label class="block text-[9px] font-bold text-[#A09F9C] uppercase tracking-wider mb-0.5">Tutor Pengampu</label>
+                                            <select name="nilai[{{ $mapel->id }}][tutor_id]" class="px-2 py-1 text-[10px] border border-[#EAEAEA] rounded bg-white focus:outline-none">
+                                                <option value="">Pilih Tutor</option>
+                                                @foreach($tutors as $t)
+                                                    <option value="{{ $t->id }}" {{ ($n && $n->tutor_id == $t->id) || ($mapel->pivot->tutor_id == $t->id) ? 'selected' : '' }}>
+                                                        {{ $t->nama }}
+                                                    </option>
+                                                @endforeach
+                                            </select>
+                                        </div>
+                                    </td>
+                                    <td class="px-5 py-4 text-center font-bold text-[#111111] bg-[#FBFBFA]/50">
+                                        {{ $mapel->kkm }}
+                                    </td>
+                                    <td class="px-5 py-4 text-center">
+                                        <input type="number" name="nilai[{{ $mapel->id }}][pengetahuan]" x-model.number="pScore" min="0" max="100" required
+                                               class="w-16 px-2 py-1 text-center font-bold border border-[#EAEAEA] rounded focus:outline-none focus:border-[#111111]">
+                                        <div class="text-[9px] font-bold uppercase tracking-wider mt-1 text-[#787774]">
+                                            Predikat: <span class="text-[#111111]" x-text="pPred"></span>
+                                        </div>
+                                    </td>
+                                    <td class="px-5 py-4 text-center">
+                                        <input type="number" name="nilai[{{ $mapel->id }}][keterampilan]" x-model.number="kScore" min="0" max="100" required
+                                               class="w-16 px-2 py-1 text-center font-bold border border-[#EAEAEA] rounded focus:outline-none focus:border-[#111111]">
+                                        <div class="text-[9px] font-bold uppercase tracking-wider mt-1 text-[#787774]">
+                                            Predikat: <span class="text-[#111111]" x-text="kPred"></span>
+                                        </div>
+                                    </td>
+                                    <td class="px-5 py-4 text-center">
+                                        <div class="flex items-center justify-center gap-1.5">
+                                            <select name="nilai[{{ $mapel->id }}][sikap_dalam_mapel]" class="px-2 py-1 border border-[#EAEAEA] rounded text-[10px] bg-white focus:outline-none">
+                                                <option value="SB" {{ $n && $n->sikap_dalam_mapel == 'SB' ? 'selected' : '' }}>SB</option>
+                                                <option value="B" {{ ($n && $n->sikap_dalam_mapel == 'B') || !$n ? 'selected' : '' }}>B</option>
+                                                <option value="C" {{ $n && $n->sikap_dalam_mapel == 'C' ? 'selected' : '' }}>C</option>
+                                                <option value="K" {{ $n && $n->sikap_dalam_mapel == 'K' ? 'selected' : '' }}>K</option>
+                                            </select>
+                                            <span class="text-[#A09F9C]">/</span>
+                                            <select name="nilai[{{ $mapel->id }}][sikap_antar_mapel]" class="px-2 py-1 border border-[#EAEAEA] rounded text-[10px] bg-white focus:outline-none">
+                                                <option value="SB" {{ $n && $n->sikap_antar_mapel == 'SB' ? 'selected' : '' }}>SB</option>
+                                                <option value="B" {{ ($n && $n->sikap_antar_mapel == 'B') || !$n ? 'selected' : '' }}>B</option>
+                                                <option value="C" {{ $n && $n->sikap_antar_mapel == 'C' ? 'selected' : '' }}>C</option>
+                                                <option value="K" {{ $n && $n->sikap_antar_mapel == 'K' ? 'selected' : '' }}>K</option>
+                                            </select>
+                                        </div>
+                                        <div class="text-[8px] font-bold text-[#A09F9C] uppercase tracking-wider mt-1">Dalam / Antar Mapel</div>
+                                    </td>
+                                    <td class="px-5 py-4">
+                                        <textarea name="nilai[{{ $mapel->id }}][deskripsi_capaian]" rows="2" placeholder="Tulis catatan perkembangan materi..."
+                                                  class="w-full p-2 border border-[#EAEAEA] rounded text-[10px] bg-white focus:outline-none resize-none">{{ $n ? $n->deskripsi_capaian : 'Menunjukkan pemahaman yang baik.' }}</textarea>
+                                    </td>
+                                </tr>
+                            @empty
+                                <tr>
+                                    <td colspan="6" class="px-5 py-6 text-center text-[#A09F9C] font-semibold">Tidak ada mata pelajaran yang di-enroll pada kelas/rombel ini.</td>
+                                </tr>
+                            @endforelse
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            {{-- TAB 2: EKSKUL & PRESTASI --}}
+            <div x-show="tab === 'ekskul'" class="space-y-6" x-cloak>
+                {{-- Ekstrakurikuler --}}
+                <div class="bg-white rounded-xl border border-[#EAEAEA] p-6 shadow-2xs">
+                    <div class="flex items-center justify-between border-b border-[#EAEAEA] pb-3 mb-4">
+                        <h3 class="text-xs font-bold text-[#111111] uppercase tracking-wider">Kegiatan Ekstrakurikuler</h3>
+                        <button type="button" onclick="tambahBarisEkskul()" class="text-xs font-bold text-emerald-600 hover:text-emerald-700">
+                            + Tambah Kegiatan
+                        </button>
+                    </div>
+
+                    <div id="wrapper-ekskul" class="space-y-3">
+                        @if($rapor->ekstrakurikuler && is_array($rapor->ekstrakurikuler))
+                            @foreach($rapor->ekstrakurikuler as $idx => $ek)
+                                <div class="flex items-center gap-3 baris-ekskul border border-[#EAEAEA] p-3 rounded-lg bg-[#FBFBFA]">
+                                    <div class="flex-1 grid grid-cols-1 sm:grid-cols-3 gap-2">
+                                        <input type="text" name="ekskul_nama[]" value="{{ $ek['nama'] ?? '' }}" placeholder="Nama Ekstrakurikuler" class="w-full px-2.5 py-1.5 text-xs border border-[#EAEAEA] rounded-md focus:outline-none bg-white">
+                                        <select name="ekskul_nilai[]" class="w-full px-2.5 py-1.5 text-xs border border-[#EAEAEA] rounded-md focus:outline-none bg-white">
+                                            <option value="A" {{ ($ek['nilai'] ?? '') == 'A' ? 'selected' : '' }}>Sangat Baik (A)</option>
+                                            <option value="B" {{ ($ek['nilai'] ?? '') == 'B' ? 'selected' : '' }}>Baik (B)</option>
+                                            <option value="C" {{ ($ek['nilai'] ?? '') == 'C' ? 'selected' : '' }}>Cukup (C)</option>
+                                            <option value="D" {{ ($ek['nilai'] ?? '') == 'D' ? 'selected' : '' }}>Kurang (D)</option>
+                                        </select>
+                                        <input type="text" name="ekskul_keterangan[]" value="{{ $ek['keterangan'] ?? '' }}" placeholder="Keterangan / Keterlibatan" class="w-full px-2.5 py-1.5 text-xs border border-[#EAEAEA] rounded-md focus:outline-none bg-white">
+                                    </div>
+                                    <button type="button" onclick="hapusBarisEkskul(this)" class="text-rose-500 hover:text-rose-700 text-sm font-bold px-2">✕</button>
+                                </div>
+                            @endforeach
+                        @else
+                            <div class="flex items-center gap-3 baris-ekskul border border-[#EAEAEA] p-3 rounded-lg bg-[#FBFBFA]">
+                                <div class="flex-1 grid grid-cols-1 sm:grid-cols-3 gap-2">
+                                    <input type="text" name="ekskul_nama[]" placeholder="Nama Ekstrakurikuler" class="w-full px-2.5 py-1.5 text-xs border border-[#EAEAEA] rounded-md focus:outline-none bg-white">
+                                    <select name="ekskul_nilai[]" class="w-full px-2.5 py-1.5 text-xs border border-[#EAEAEA] rounded-md focus:outline-none bg-white">
+                                        <option value="A">Sangat Baik (A)</option>
+                                        <option value="B" selected>Baik (B)</option>
+                                        <option value="C">Cukup (C)</option>
+                                        <option value="D">Kurang (D)</option>
+                                    </select>
+                                    <input type="text" name="ekskul_keterangan[]" placeholder="Keterangan / Keterlibatan" class="w-full px-2.5 py-1.5 text-xs border border-[#EAEAEA] rounded-md focus:outline-none bg-white">
+                                </div>
+                                <button type="button" onclick="hapusBarisEkskul(this)" class="text-rose-500 hover:text-rose-700 text-sm font-bold px-2">✕</button>
+                            </div>
+                        @endif
+                    </div>
+                </div>
+
+                {{-- Prestasi Rapor --}}
+                <div class="bg-white rounded-xl border border-[#EAEAEA] p-6 shadow-2xs">
+                    <div class="flex items-center justify-between border-b border-[#EAEAEA] pb-3 mb-4">
+                        <h3 class="text-xs font-bold text-[#111111] uppercase tracking-wider">Prestasi Yang Pernah Diraih (Semester Ini)</h3>
+                        <button type="button" onclick="tambahBarisPrestasiRapor()" class="text-xs font-bold text-emerald-600 hover:text-emerald-700">
+                            + Tambah Prestasi
+                        </button>
+                    </div>
+
+                    <div id="wrapper-prestasi-rapor" class="space-y-3">
+                        @if($rapor->prestasi && is_array($rapor->prestasi))
+                            @foreach($rapor->prestasi as $idx => $pr)
+                                <div class="flex items-center gap-3 baris-prestasi border border-[#EAEAEA] p-3 rounded-lg bg-[#FBFBFA]">
+                                    <div class="flex-1 grid grid-cols-1 sm:grid-cols-3 gap-2">
+                                        <input type="text" name="prestasi_nama[]" value="{{ $pr['nama'] ?? '' }}" placeholder="Nama / Bidang Prestasi" class="w-full px-2.5 py-1.5 text-xs border border-[#EAEAEA] rounded-md focus:outline-none bg-white">
+                                        <input type="text" name="prestasi_nilai[]" value="{{ $pr['nilai'] ?? '' }}" placeholder="Peringkat / Nilai (Juara 1, dll)" class="w-full px-2.5 py-1.5 text-xs border border-[#EAEAEA] rounded-md focus:outline-none bg-white">
+                                        <input type="text" name="prestasi_keterangan[]" value="{{ $pr['keterangan'] ?? '' }}" placeholder="Keterangan / Tingkat" class="w-full px-2.5 py-1.5 text-xs border border-[#EAEAEA] rounded-md focus:outline-none bg-white">
+                                    </div>
+                                    <button type="button" onclick="hapusBarisPrestasiRapor(this)" class="text-rose-500 hover:text-rose-700 text-sm font-bold px-2">✕</button>
+                                </div>
+                            @endforeach
+                        @else
+                            <div class="flex items-center gap-3 baris-prestasi border border-[#EAEAEA] p-3 rounded-lg bg-[#FBFBFA]">
+                                <div class="flex-1 grid grid-cols-1 sm:grid-cols-3 gap-2">
+                                    <input type="text" name="prestasi_nama[]" placeholder="Nama / Bidang Prestasi" class="w-full px-2.5 py-1.5 text-xs border border-[#EAEAEA] rounded-md focus:outline-none bg-white">
+                                    <input type="text" name="prestasi_nilai[]" placeholder="Peringkat / Nilai (Juara 1, dll)" class="w-full px-2.5 py-1.5 text-xs border border-[#EAEAEA] rounded-md focus:outline-none bg-white">
+                                    <input type="text" name="prestasi_keterangan[]" placeholder="Keterangan / Tingkat" class="w-full px-2.5 py-1.5 text-xs border border-[#EAEAEA] rounded-md focus:outline-none bg-white">
+                                </div>
+                                <button type="button" onclick="hapusBarisPrestasiRapor(this)" class="text-rose-500 hover:text-rose-700 text-sm font-bold px-2">✕</button>
+                            </div>
+                        @endif
+                    </div>
+                </div>
+            </div>
+
+            {{-- TAB 3: PERILAKU & ABSENSI --}}
+            <div x-show="tab === 'perilaku'" class="grid grid-cols-1 md:grid-cols-2 gap-6" x-cloak>
+                {{-- Akhlak dan Keterampilan --}}
+                <div class="bg-white rounded-xl border border-[#EAEAEA] p-6 shadow-2xs space-y-4">
+                    <h3 class="text-xs font-bold text-[#111111] uppercase tracking-wider border-b border-[#EAEAEA] pb-3 mb-2">
+                        Catatan Akhlak & Keterampilan Non-Akademik
+                    </h3>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-[#787774] mb-1">Akhlak (Nilai)</label>
+                        <select name="akhlak_nilai" class="w-full px-3 py-2 text-xs border border-[#EAEAEA] rounded-lg bg-[#FBFBFA] focus:outline-none">
+                            <option value="SB" {{ $rapor->akhlak_nilai == 'SB' ? 'selected' : '' }}>Sangat Baik (SB)</option>
+                            <option value="B" {{ $rapor->akhlak_nilai == 'B' || !$rapor->akhlak_nilai ? 'selected' : '' }}>Baik (B)</option>
+                            <option value="C" {{ $rapor->akhlak_nilai == 'C' ? 'selected' : '' }}>Cukup (C)</option>
+                            <option value="K" {{ $rapor->akhlak_nilai == 'K' ? 'selected' : '' }}>Kurang (K)</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-[#787774] mb-1">Akhlak (Keterangan)</label>
+                        <textarea name="akhlak_keterangan" rows="2" class="w-full px-3 py-2 text-xs border border-[#EAEAEA] rounded-lg bg-[#FBFBFA] focus:outline-none resize-none">{{ $rapor->akhlak_keterangan ?? 'Menunjukkan budi pekerti dan keteladanan yang baik.' }}</textarea>
+                    </div>
+
+                    <div class="pt-4 border-t border-[#EAEAEA]">
+                        <label class="block text-xs font-semibold text-[#787774] mb-1">Keterampilan Mandiri (Nilai)</label>
+                        <select name="keterampilan_nilai" class="w-full px-3 py-2 text-xs border border-[#EAEAEA] rounded-lg bg-[#FBFBFA] focus:outline-none">
+                            <option value="SB" {{ $rapor->keterampilan_nilai == 'SB' ? 'selected' : '' }}>Sangat Baik (SB)</option>
+                            <option value="B" {{ $rapor->keterampilan_nilai == 'B' || !$rapor->keterampilan_nilai ? 'selected' : '' }}>Baik (B)</option>
+                            <option value="C" {{ $rapor->keterampilan_nilai == 'C' ? 'selected' : '' }}>Cukup (C)</option>
+                            <option value="K" {{ $rapor->keterampilan_nilai == 'K' ? 'selected' : '' }}>Kurang (K)</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-[#787774] mb-1">Keterampilan Mandiri (Keterangan)</label>
+                        <textarea name="keterampilan_keterangan" rows="2" class="w-full px-3 py-2 text-xs border border-[#EAEAEA] rounded-lg bg-[#FBFBFA] focus:outline-none resize-none">{{ $rapor->keterampilan_keterangan ?? 'Sangat kreatif dan berpartisipasi aktif dalam kegiatan sosial.' }}</textarea>
+                    </div>
+                </div>
+
+                {{-- Absensi & Catatan Wali --}}
+                <div class="bg-white rounded-xl border border-[#EAEAEA] p-6 shadow-2xs space-y-4">
+                    <h3 class="text-xs font-bold text-[#111111] uppercase tracking-wider border-b border-[#EAEAEA] pb-3 mb-2">
+                        Rekapitulasi Kehadiran & Catatan
+                    </h3>
+
+                    <div class="grid grid-cols-3 gap-3">
+                        <div>
+                            <label class="block text-[10px] font-bold text-[#787774] uppercase tracking-wider mb-1">Sakit (Hari)</label>
+                            <input type="number" name="sakit" value="{{ old('sakit', $rapor->sakit) }}" required min="0"
+                                   class="w-full px-3 py-2 text-xs border border-[#EAEAEA] rounded-lg bg-[#FBFBFA] focus:outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-bold text-[#787774] uppercase tracking-wider mb-1">Izin (Hari)</label>
+                            <input type="number" name="izin" value="{{ old('izin', $rapor->izin) }}" required min="0"
+                                   class="w-full px-3 py-2 text-xs border border-[#EAEAEA] rounded-lg bg-[#FBFBFA] focus:outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-bold text-[#787774] uppercase tracking-wider mb-1">Alpa (Hari)</label>
+                            <input type="number" name="alpa" value="{{ old('alpa', $rapor->alpa) }}" required min="0"
+                                   class="w-full px-3 py-2 text-xs border border-[#EAEAEA] rounded-lg bg-[#FBFBFA] focus:outline-none">
+                        </div>
+                        <input type="hidden" name="hadir" value="0">
+                    </div>
+
+                    <div class="pt-4 border-t border-[#EAEAEA]">
+                        <label class="block text-xs font-semibold text-[#787774] mb-1">Catatan Wali Kelas</label>
+                        <textarea name="catatan_wali" rows="4" placeholder="Tulis pesan penyemangat belajar untuk siswa..."
+                                  class="w-full px-3 py-2 text-xs border border-[#EAEAEA] rounded-lg bg-[#FBFBFA] focus:outline-none resize-none">{{ $rapor->catatan_wali ?? 'Pertahankan prestasi belajar Anda. Terus giat belajar dan berkarya.' }}</textarea>
+                    </div>
+                </div>
+            </div>
+
+            {{-- TAB 4: KENAIKAN & TERBIT --}}
+            <div x-show="tab === 'kenaikan'" class="bg-white rounded-xl border border-[#EAEAEA] p-6 shadow-2xs space-y-6" x-cloak>
+                <div>
+                    <h3 class="text-xs font-bold text-[#111111] uppercase tracking-wider border-b border-[#EAEAEA] pb-3 mb-4">
+                        Keputusan Kenaikan Kelas / Kelulusan
+                    </h3>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-semibold text-[#787774] mb-1.5">Keputusan Hasil Belajar</label>
+                            <select name="kenaikan_keputusan" class="w-full px-3 py-2.5 text-xs border border-[#EAEAEA] rounded-lg bg-[#FBFBFA] focus:outline-none">
+                                <option value="" {{ $rapor->kenaikan_keputusan == '' ? 'selected' : '' }}>Belum Diputuskan</option>
+                                <option value="Naik ke Kelas" {{ $rapor->kenaikan_keputusan == 'Naik ke Kelas' ? 'selected' : '' }}>Naik ke Kelas</option>
+                                <option value="Tinggal di Kelas" {{ $rapor->kenaikan_keputusan == 'Tinggal di Kelas' ? 'selected' : '' }}>Tinggal di Kelas</option>
+                                <option value="Lulus" {{ $rapor->kenaikan_keputusan == 'Lulus' ? 'selected' : '' }}>Lulus Dari Lembaga</option>
+                                <option value="Belum Lulus" {{ $rapor->kenaikan_keputusan == 'Belum Lulus' ? 'selected' : '' }}>Belum Lulus</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-[#787774] mb-1.5">Kelas / Rombel Tujuan (Bila naik/tinggal)</label>
+                            <input type="text" name="kenaikan_kelas_tujuan" value="{{ old('kenaikan_kelas_tujuan', $rapor->kenaikan_kelas_tujuan) }}" placeholder="Contoh: XI (Sebelas)"
+                                   class="w-full px-3 py-2.5 text-xs border border-[#EAEAEA] rounded-lg bg-[#FBFBFA] focus:outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-[#787774] mb-1.5">Tanggal Penetapan Keputusan</label>
+                            <input type="date" name="kenaikan_tanggal" value="{{ old('kenaikan_tanggal', $rapor->kenaikan_tanggal ? $rapor->kenaikan_tanggal->toDateString() : '') }}"
+                                   class="w-full px-3 py-2.5 text-xs border border-[#EAEAEA] rounded-lg bg-[#FBFBFA] focus:outline-none">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="pt-6 border-t border-[#EAEAEA] space-y-4">
+                    <h3 class="text-xs font-bold text-[#111111] uppercase tracking-wider">
+                        Penerbitan Digital (Portal Siswa)
+                    </h3>
+                    <div class="flex items-start gap-3">
+                        <input type="checkbox" name="is_terbit" id="is_terbit" {{ $rapor->is_terbit ? 'checked' : '' }}
+                               class="mt-1 w-4 h-4 text-[#111111] border-[#EAEAEA] rounded focus:ring-[#111111]">
+                        <div>
+                            <label for="is_terbit" class="block text-xs font-bold text-[#111111]">Terbitkan Rapor Secara Online</label>
+                            <p class="text-[10px] text-[#787774]">Jika dicentang, siswa dan orang tua dapat langsung melihat dan mengunduh e-Raport dari akun portal mereka.</p>
+                        </div>
+                    </div>
+
+                    <div class="w-full sm:w-1/2">
+                        <label class="block text-xs font-semibold text-[#787774] mb-1.5">Tanggal Terbit Raport</label>
+                        <input type="date" name="tanggal_terbit" value="{{ old('tanggal_terbit', $rapor->tanggal_terbit ? $rapor->tanggal_terbit->toDateString() : date('Y-m-d')) }}"
+                               class="w-full px-3 py-2.5 text-xs border border-[#EAEAEA] rounded-lg bg-[#FBFBFA] focus:outline-none">
+                    </div>
+                </div>
+            </div>
+
+            {{-- Submit --}}
+            <div class="flex justify-end gap-3 border-t border-[#EAEAEA] pt-6">
+                <a href="{{ route('admin.buku_induk.rapor.tampil', [$siswa->id, $rapor->id]) }}" class="px-4 py-2 border border-[#EAEAEA] rounded-lg text-xs font-bold uppercase tracking-wider text-[#787774] hover:bg-[#F5F5F4] transition-colors">
+                    Batalkan
+                </a>
+                <button type="submit" class="px-6 py-2 bg-[#111111] hover:bg-[#222222] text-white rounded-lg text-xs font-semibold uppercase tracking-wider transition-colors shadow-2xs">
+                    Simpan Nilai Rapor
+                </button>
+            </div>
+        </form>
+    </div>
+
+    @push('scripts')
+        <script>
+            function tambahBarisEkskul() {
+                const wrapper = document.getElementById('wrapper-ekskul');
+                const row = document.createElement('div');
+                row.className = 'flex items-center gap-3 baris-ekskul border border-[#EAEAEA] p-3 rounded-lg bg-[#FBFBFA]';
+                row.innerHTML = `
+                    <div class="flex-1 grid grid-cols-1 sm:grid-cols-3 gap-2">
+                        <input type="text" name="ekskul_nama[]" placeholder="Nama Ekstrakurikuler" class="w-full px-2.5 py-1.5 text-xs border border-[#EAEAEA] rounded-md focus:outline-none bg-white">
+                        <select name="ekskul_nilai[]" class="w-full px-2.5 py-1.5 text-xs border border-[#EAEAEA] rounded-md focus:outline-none bg-white">
+                            <option value="A">Sangat Baik (A)</option>
+                            <option value="B" selected>Baik (B)</option>
+                            <option value="C">Cukup (C)</option>
+                            <option value="D">Kurang (D)</option>
+                        </select>
+                        <input type="text" name="ekskul_keterangan[]" placeholder="Keterangan / Keterlibatan" class="w-full px-2.5 py-1.5 text-xs border border-[#EAEAEA] rounded-md focus:outline-none bg-white">
+                    </div>
+                    <button type="button" onclick="hapusBarisEkskul(this)" class="text-rose-500 hover:text-rose-700 text-sm font-bold px-2">✕</button>
+                `;
+                wrapper.appendChild(row);
+            }
+
+            function hapusBarisEkskul(button) {
+                const row = button.closest('.baris-ekskul');
+                row.remove();
+            }
+
+            function tambahBarisPrestasiRapor() {
+                const wrapper = document.getElementById('wrapper-prestasi-rapor');
+                const row = document.createElement('div');
+                row.className = 'flex items-center gap-3 baris-prestasi border border-[#EAEAEA] p-3 rounded-lg bg-[#FBFBFA]';
+                row.innerHTML = `
+                    <div class="flex-1 grid grid-cols-1 sm:grid-cols-3 gap-2">
+                        <input type="text" name="prestasi_nama[]" placeholder="Nama / Bidang Prestasi" class="w-full px-2.5 py-1.5 text-xs border border-[#EAEAEA] rounded-md focus:outline-none bg-white">
+                        <input type="text" name="prestasi_nilai[]" placeholder="Peringkat / Nilai (Juara 1, dll)" class="w-full px-2.5 py-1.5 text-xs border border-[#EAEAEA] rounded-md focus:outline-none bg-white">
+                        <input type="text" name="prestasi_keterangan[]" placeholder="Keterangan / Tingkat" class="w-full px-2.5 py-1.5 text-xs border border-[#EAEAEA] rounded-md focus:outline-none bg-white">
+                    </div>
+                    <button type="button" onclick="hapusBarisPrestasiRapor(this)" class="text-rose-500 hover:text-rose-700 text-sm font-bold px-2">✕</button>
+                `;
+                wrapper.appendChild(row);
+            }
+
+            function hapusBarisPrestasiRapor(button) {
+                const row = button.closest('.baris-prestasi');
+                row.remove();
+            }
+        </script>
+    @endpush
+@endsection

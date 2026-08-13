@@ -15,10 +15,6 @@
 
 
     <div class="wadah-sempit relative z-2 text-center">
-        {{-- Eyebrow badge --}}
-        <div class="anim-fade-down delay-50 inline-flex mb-6">
-            <span class="eyebrow eyebrow-emerald">✦ Program Kesetaraan Resmi Kemendikbudristek</span>
-        </div>
 
         {{-- Headline --}}
         <h1 class="h-display anim-fade-up delay-100 mb-6 text-center text-[#111111] font-extrabold tracking-tighter">
@@ -106,9 +102,6 @@
     <div class="wadah">
         {{-- Header --}}
         <div class="text-center mb-16">
-            <div class="anim-fade-down mb-4">
-                <span class="eyebrow eyebrow-emerald">Program Kami</span>
-            </div>
             <h2 class="h-section anim-fade-up delay-100 text-[#111111]">
                 Pilih Program <span class="font-serif text-[#787774] italic font-normal">Sesuai Kebutuhan</span> Anda
             </h2>
@@ -199,9 +192,6 @@
         <div class="grid grid-cols-1 md:grid-cols-2 gap-16 items-center">
             {{-- Left: Text --}}
             <div class="animasi-masuk-kiri">
-                <div class="mb-4">
-                    <span class="eyebrow">Mengapa Kami</span>
-                </div>
                 <h2 class="h-section mb-6 text-[#111111]">
                     Pendidikan yang <span class="font-serif text-[#787774] italic font-normal">Nyata & Terukur</span>
                 </h2>
@@ -244,7 +234,6 @@
                         <div class="w-14 h-14 mx-auto mb-4 rounded-lg bg-[#FBFBFA] border border-[#EAEAEA] flex items-center justify-center text-[#111111]">
                             <svg xmlns="http://www.w3.org/2000/svg" class="w-7 h-7" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M16.5 18.75h-9m9 0a3 3 0 013 3h-15a3 3 0 013-3m9 0v-3.375c0-.621-.504-1.125-1.125-1.125h-6.75a1.125 1.125 0 00-1.125 1.125v3.375m9 0h3m-15 0h-3m12-11.25a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
                         </div>
-                        <p class="eyebrow mx-auto mb-3 inline-flex">Pencapaian Kami</p>
                         <h3 class="h-card text-[#111111]">Dipercaya ribuan keluarga Indonesia</h3>
                     </div>
 
@@ -278,7 +267,6 @@
     <div class="wadah">
         <div class="flex items-center justify-between mb-12 flex-wrap gap-4">
             <div>
-                <span class="eyebrow anim-fade-down mb-3">Berita &amp; Pengumuman</span>
                 <h2 class="h-section anim-fade-up delay-100 text-[#111111]">Kabar &amp; <span class="font-serif text-[#787774] italic font-normal">Pengumuman</span></h2>
             </div>
             <a href="{{ route('berita.index') }}" class="btn btn-kaca btn-sm anim-fade-left delay-200">
@@ -341,9 +329,6 @@
         <div class="max-w-[42rem] mx-auto">
             {{-- Header --}}
             <div class="text-center mb-16">
-                <div class="anim-bounce mb-4">
-                    <span class="eyebrow">FAQ</span>
-                </div>
                 <h2 class="h-section anim-fade-up delay-100 text-[#111111]">Pertanyaan <span class="font-serif text-[#787774] italic font-normal">Sering Diajukan</span></h2>
             </div>
 
@@ -400,9 +385,6 @@
     <div class="wadah relative z-10">
         <div class="py-16 px-8 text-center">
             <div class="relative z-2">
-                <div class="anim-fade-down inline-flex mb-6">
-                    <span class="eyebrow eyebrow-merah" style="background:rgba(255,255,255,0.12); border-color:rgba(255,255,255,0.2); color:#fff;">Daftar Sekarang</span>
-                </div>
                 <h2 class="h-section anim-fade-up delay-100 text-white mb-5 font-extrabold leading-tight" style="letter-spacing:-0.025em;">
                     Mulai Perjalanan Belajar Anda<br>
                     <span class="font-serif font-normal tracking-tight" style="color:rgba(255,255,255,0.7);">Hari Ini Juga</span>

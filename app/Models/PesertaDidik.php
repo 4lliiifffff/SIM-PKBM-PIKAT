@@ -24,38 +24,138 @@ class PesertaDidik extends Model
         'nisn',
         'nik',
         'nama_lengkap',
+        'nama_panggilan',
         'jenis_kelamin',
         'tempat_lahir',
         'tanggal_lahir',
         'agama',
         'kewarganegaraan',
+        'anak_keberapa',
+        'jumlah_saudara_kandung',
+        'jumlah_saudara_tiri',
+        'jumlah_saudara_angkat',
+        'status_yatim',
+        'bahasa_harian',
         'nomor_wa',
         'email',
         'alamat_lengkap',
+        'tinggal_dengan',
+        'jarak_sekolah',
         'daerah_asal',
         'apakah_luar_negeri',
         'negara_domisili',
         'program_pendidikan',
         'tingkat_kelas',
+
+        // Kesehatan
+        'golongan_darah',
+        'penyakit_diderita',
+        'kelainan_jasmani',
+        'tinggi_badan',
+        'berat_badan',
+
+        // Pendidikan Sebelumnya
+        'pendidikan_sebelumnya_lulusan',
+        'pendidikan_sebelumnya_tanggal_sttb',
+        'pendidikan_sebelumnya_nomor_sttb',
+        'pendidikan_sebelumnya_lama_belajar',
+        'pindahan_dari_sekolah',
+        'pindahan_alasan',
+        'diterima_di_tingkat',
+        'diterima_di_kelompok',
+        'diterima_di_jurusan',
+        'diterima_di_tanggal',
+
+        // Ayah
         'nama_ayah',
+        'tempat_lahir_ayah',
+        'tanggal_lahir_ayah',
+        'agama_ayah',
+        'kewarganegaraan_ayah',
+        'pendidikan_ayah',
         'pekerjaan_ayah',
+        'penghasilan_ayah',
+        'alamat_ayah',
+        'telepon_ayah',
+        'status_hidup_ayah',
+
+        // Ibu
         'nama_ibu',
+        'tempat_lahir_ibu',
+        'tanggal_lahir_ibu',
+        'agama_ibu',
+        'kewarganegaraan_ibu',
+        'pendidikan_ibu',
         'pekerjaan_ibu',
+        'penghasilan_ibu',
+        'alamat_ibu',
+        'telepon_ibu',
+        'status_hidup_ibu',
+
+        // Wali
         'nama_wali',
+        'tempat_lahir_wali',
+        'tanggal_lahir_wali',
+        'agama_wali',
+        'kewarganegaraan_wali',
+        'pendidikan_wali',
+        'pekerjaan_wali',
+        'penghasilan_wali',
+        'alamat_wali',
+        'telepon_wali',
         'nomor_wa_orangtua',
+        'wali_id',
+
+        // Hobi
+        'hobi_kesenian',
+        'hobi_olahraga',
+        'hobi_organisasi',
+        'hobi_lainnya',
+
+        // Perkembangan & Akhir Pendidikan
+        'perkembangan_beasiswa',
+        'meninggalkan_sekolah_tanggal',
+        'meninggalkan_sekolah_alasan',
+        'akhir_pendidikan_tamat',
+        'akhir_pendidikan_nomor_sttb',
+
+        // Selesai Pendidikan
+        'selesai_melanjutkan_di',
+        'selesai_bekerja_tanggal',
+        'selesai_bekerja_perusahaan',
+        'selesai_bekerja_penghasilan',
+
+        // Prestasi & Lain-lain
+        'catatan_prestasi',
         'status_siswa',
         'is_dikunci',
         'dikunci_pada',
         'pasfoto_url',
-        'wali_id',
+        'lain_lain',
     ];
 
     protected $casts = [
         'tanggal_lahir' => 'date',
+        'pendidikan_sebelumnya_tanggal_sttb' => 'date',
+        'diterima_di_tanggal' => 'date',
+        'tanggal_lahir_ayah' => 'date',
+        'tanggal_lahir_ibu' => 'date',
+        'tanggal_lahir_wali' => 'date',
+        'meninggalkan_sekolah_tanggal' => 'date',
+        'selesai_bekerja_tanggal' => 'date',
         'dikunci_pada' => 'datetime',
         'apakah_luar_negeri' => 'boolean',
         'is_dikunci' => 'boolean',
+        'catatan_prestasi' => 'array',
     ];
+
+    protected static function booted(): void
+    {
+        static::created(function (self $siswa) {
+            $service = new \App\Services\LayananTokenQr();
+            $service->terbitkanKartu($siswa);
+        });
+    }
 
     public function pengguna(): BelongsTo
     {

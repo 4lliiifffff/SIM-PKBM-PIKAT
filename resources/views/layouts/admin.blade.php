@@ -29,6 +29,7 @@
     </style>
 
     @stack('styles')
+    @stack('head')
 </head>
 <body class="font-sans antialiased bg-[var(--surface-bg)] text-[var(--text-primary)]"
       x-data="{

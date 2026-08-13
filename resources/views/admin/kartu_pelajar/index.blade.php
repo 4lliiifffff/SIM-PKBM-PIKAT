@@ -63,7 +63,18 @@
                     @forelse($kartu as $k)
                         <tr class="hover:bg-[#F9F9F8] transition-colors">
                             <td class="px-6 py-4 font-mono font-semibold text-[#111111] text-xs">{{ $k->nomor_kartu }}</td>
-                            <td class="px-6 py-4 font-semibold text-[#111111]">{{ $k->pesertaDidik->nama_lengkap ?? '-' }}</td>
+                            <td class="px-6 py-4">
+                                <div class="flex items-center gap-2.5">
+                                    @if($k->pesertaDidik && $k->pesertaDidik->pasfoto_url)
+                                        <img src="{{ asset('storage/' . $k->pesertaDidik->pasfoto_url) }}" alt="Pasfoto" class="w-8 h-8 object-cover rounded-full border border-[#EAEAEA] flex-shrink-0 shadow-3xs">
+                                    @else
+                                        <div class="w-8 h-8 rounded-full border border-[#EAEAEA] bg-[#F5F5F4] flex items-center justify-center text-xs flex-shrink-0 text-slate-400">
+                                            👤
+                                        </div>
+                                    @endif
+                                    <span class="font-semibold text-[#111111]">{{ $k->pesertaDidik->nama_lengkap ?? '-' }}</span>
+                                </div>
+                            </td>
                             <td class="px-6 py-4 font-mono text-xs text-[#787774]">{{ substr($k->token_qr, 0, 16) }}...</td>
                             <td class="px-6 py-4 text-xs font-medium text-[#787774]">{{ $k->tanggal_terbit->format('d/m/Y') }}</td>
                             <td class="px-6 py-4 text-right">

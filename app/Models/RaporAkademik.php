@@ -23,8 +23,17 @@ class RaporAkademik extends Model
         'izin',
         'sakit',
         'alpa',
+        'ekstrakurikuler',
+        'prestasi',
+        'akhlak_nilai',
+        'akhlak_keterangan',
+        'keterampilan_nilai',
+        'keterampilan_keterangan',
         'catatan_wali',
         'keputusan_akhir',
+        'kenaikan_keputusan',
+        'kenaikan_kelas_tujuan',
+        'kenaikan_tanggal',
         'is_terbit',
         'tanggal_terbit',
     ];
@@ -32,6 +41,9 @@ class RaporAkademik extends Model
     protected $casts = [
         'is_terbit' => 'boolean',
         'tanggal_terbit' => 'date',
+        'kenaikan_tanggal' => 'date',
+        'ekstrakurikuler' => 'array',
+        'prestasi' => 'array',
     ];
 
     public function pesertaDidik(): BelongsTo
