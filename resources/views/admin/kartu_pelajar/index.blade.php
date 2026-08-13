@@ -46,6 +46,15 @@
         </div>
     @endif
 
+    {{-- Filter & Pencarian Kartu Pelajar --}}
+    @include('komponen.search-filter', [
+        'actionUrl' => route('admin.kartu_pelajar.index'),
+        'nilaiCari' => $cari,
+        'labelCari' => 'Cari nama, nomor register, atau nomor kartu...',
+        'totalHasil' => $kartu->total(),
+        'filterAktif' => !empty($cari),
+    ])
+
     {{-- Tabel Kartu Diterbitkan --}}
     <div class="bg-white rounded-lg border border-[#EAEAEA] overflow-hidden">
         <div class="overflow-x-auto">
@@ -86,11 +95,16 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="5" class="px-6 py-8 text-center text-[#A09F9C] font-medium">Belum ada kartu pelajar digital diterbitkan.</td>
+                            <td colspan="5" class="px-6 py-8 text-center text-[#A09F9C] font-medium">Tidak ada kartu pelajar digital yang cocok.</td>
                         </tr>
                     @endforelse
                 </tbody>
             </table>
         </div>
+        @if($kartu->hasPages())
+            <div class="px-6 py-4 border-t border-[#EAEAEA] bg-[#FBFBFA]">
+                {{ $kartu->links() }}
+            </div>
+        @endif
     </div>
 @endsection

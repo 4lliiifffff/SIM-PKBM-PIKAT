@@ -34,36 +34,25 @@
     </div>
 
     {{-- Filter & Pencarian --}}
-    <div class="bg-white rounded-xl border border-[#EAEAEA] p-4 mb-6">
-        <form method="GET" action="{{ route('admin.buku_induk.index') }}" class="flex flex-col sm:flex-row items-center gap-4">
-            <div class="w-full sm:w-1/3">
-                <label class="block text-[9px] font-bold text-[#A09F9C] uppercase tracking-wider mb-1">Cari Nama / No. Register / NISN</label>
-                <input type="text" name="q" value="{{ request('q') }}" placeholder="Ketik kata kunci..."
-                       class="w-full px-3 py-2 text-xs border border-[#EAEAEA] rounded-lg bg-[#FBFBFA] focus:outline-none focus:border-[#111111]">
-            </div>
-            <div class="w-full sm:w-1/3">
-                <label class="block text-[9px] font-bold text-[#A09F9C] uppercase tracking-wider mb-1">Program Pendidikan</label>
-                <select name="program" class="w-full px-3 py-2 text-xs border border-[#EAEAEA] rounded-lg bg-[#FBFBFA] focus:outline-none focus:border-[#111111]">
-                    <option value="">Semua Program</option>
-                    @foreach($programList as $prog)
-                        <option value="{{ $prog->judul }}" {{ request('program') === $prog->judul ? 'selected' : '' }}>
-                            {{ $prog->judul }}
-                        </option>
-                    @endforeach
-                </select>
-            </div>
-            <div class="w-full sm:w-1/3 flex items-end gap-2 pt-4 sm:pt-0">
-                <button type="submit" class="w-full py-2 bg-[#F5F5F4] hover:bg-[#EAEAEA] text-[#111111] font-semibold rounded-lg text-xs transition-colors">
-                    Terapkan Filter
-                </button>
-                @if(request()->has('q') || request()->has('program'))
-                    <a href="{{ route('admin.buku_induk.index') }}" class="px-3 py-2 bg-rose-50 text-rose-600 rounded-lg text-xs font-semibold hover:bg-rose-100 transition-colors">
-                        Reset
-                    </a>
-                @endif
-            </div>
-        </form>
-    </div>
+    @php
+        $opsiProgram = [];
+        foreach($programList as $prog) {
+            $opsiProgram[$prog->judul] = $prog->judul;
+        }
+    @endphp
+
+    @include('komponen.search-filter', [
+        'actionUrl' => route('admin.buku_induk.index'),
+        'nameCari' => 'q',
+        'nilaiCari' => request('q'),
+        'nilaiKategori' => request('program'),
+        'nameKategori' => 'program',
+        'labelCari' => 'Cari Nama, No. Register, atau NISN...',
+        'opsiKategori' => $opsiProgram,
+        'labelKategori' => 'Semua Program',
+        'totalHasil' => $pesertaDidik->total(),
+        'filterAktif' => (request('q') !== null && request('q') !== '') || (request('program') !== null && request('program') !== ''),
+    ])
 
     {{-- Tabel Buku Induk --}}
     <div class="bg-white rounded-lg border border-[#EAEAEA] overflow-hidden">

@@ -29,9 +29,15 @@
     @endif
 
     {{-- Daftar Tugas Mengajar --}}
-    <div class="bg-white rounded-2xl border border-[#EAEAEA] overflow-hidden shadow-xs">
-        <div class="px-6 py-5 border-b border-[#EAEAEA]">
+    <div x-data="{ nilaiSearch: '' }" class="bg-white rounded-2xl border border-[#EAEAEA] overflow-hidden shadow-xs">
+        <div class="px-6 py-5 border-b border-[#EAEAEA] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
             <h3 class="font-bold text-[#111111] text-base">Jadwal & Tugas Mengajar Anda</h3>
+            <div class="relative w-full sm:max-w-xs">
+                <span class="absolute inset-y-0 left-3 flex items-center pointer-events-none text-slate-400">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+                </span>
+                <input type="text" x-model="nilaiSearch" placeholder="Cari rombel atau mapel..." class="w-full pl-9 pr-4 py-2 text-xs border border-[#EAEAEA] rounded-lg bg-white text-[#111111] focus:outline-none focus:border-[#111111] focus:ring-1 focus:ring-[#111111] placeholder-[#A09F9C]">
+            </div>
         </div>
         <div class="overflow-x-auto">
             <table class="w-full text-left text-sm text-[#787774] border-collapse">
@@ -45,7 +51,8 @@
                 </thead>
                 <tbody class="divide-y divide-[#EAEAEA]">
                     @forelse($tugasMengajar as $t)
-                        <tr class="hover:bg-[#F9F9F8] transition-colors">
+                        <tr x-show="'{{ strtolower($t->nama_rombel) }} {{ strtolower($t->nama_mapel) }} {{ strtolower($t->kode_mapel) }}'.includes(nilaiSearch.toLowerCase())"
+                            class="hover:bg-[#F9F9F8] transition-colors">
                             <td class="px-6 py-4">
                                 <div class="font-semibold text-[#111111]">{{ $t->nama_rombel }}</div>
                                 <div class="text-[10px] text-[#A09F9C] font-mono mt-0.5">Tingkat {{ $t->tingkat }} · {{ $t->program }}</div>

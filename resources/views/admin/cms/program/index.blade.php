@@ -50,6 +50,15 @@
         </form>
     </div>
 
+    {{-- Pencarian Program --}}
+    @include('komponen.search-filter', [
+        'actionUrl' => route('admin.cms.program.index'),
+        'nilaiCari' => $cari,
+        'labelCari' => 'Cari judul atau deskripsi program...',
+        'totalHasil' => count($program),
+        'filterAktif' => !empty($cari),
+    ])
+
     {{-- Tabel Program --}}
     <div class="bg-white rounded-lg border border-[#EAEAEA] overflow-hidden">
         <div class="overflow-x-auto">

@@ -48,6 +48,15 @@
         </form>
     </div>
 
+    {{-- Pencarian FAQ --}}
+    @include('komponen.search-filter', [
+        'actionUrl' => route('admin.cms.faq.index'),
+        'nilaiCari' => $cari,
+        'labelCari' => 'Cari pertanyaan atau jawaban FAQ...',
+        'totalHasil' => count($faq),
+        'filterAktif' => !empty($cari),
+    ])
+
     {{-- Daftar FAQ --}}
     <div class="bg-white rounded-lg border border-[#EAEAEA] p-6">
         <div class="space-y-4">

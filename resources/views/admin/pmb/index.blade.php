@@ -49,6 +49,24 @@
         </div>
     </div>
 
+    {{-- Filter & Pencarian PMB --}}
+    @include('komponen.search-filter', [
+        'actionUrl' => route('admin.pmb.index'),
+        'nameCari' => 'q',
+        'nilaiCari' => request('q'),
+        'nilaiKategori' => request('status'),
+        'nameKategori' => 'status',
+        'labelCari' => 'Cari Nama, No. Pendaftaran, atau WA...',
+        'opsiKategori' => [
+            'baru' => 'Baru',
+            'diproses' => 'Sedang Diproses',
+            'diterima' => 'Diterima',
+        ],
+        'labelKategori' => 'Semua Status',
+        'totalHasil' => $pendaftarPmb->total(),
+        'filterAktif' => (request('q') !== null && request('q') !== '') || (request('status') !== null && request('status') !== ''),
+    ])
+
     {{-- Tabel PMB --}}
     <div class="bg-white rounded-lg border border-[#EAEAEA] overflow-hidden">
         <div class="overflow-x-auto">

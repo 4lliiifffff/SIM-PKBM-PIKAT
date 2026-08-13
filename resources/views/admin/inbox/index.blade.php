@@ -29,38 +29,23 @@
         </div>
     </div>
 
-    {{-- Filter & Search Header --}}
-    <div class="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-4 mb-6">
-        <div class="flex items-center gap-2 flex-wrap">
-            <a href="{{ route('admin.inbox.index') }}"
-               class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-all border {{ !request('status') ? 'bg-[#F1F1F0] border-[#D5D5D5] text-[#111111]' : 'bg-transparent border-[#EAEAEA] text-[#787774] hover:bg-[#F5F5F4] hover:text-[#111111]' }}">
-                Semua ({{ $jumlahStat['semua'] }})
-            </a>
-            <a href="{{ route('admin.inbox.index', ['status' => 'belum_dibalas']) }}"
-               class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-all border {{ request('status') === 'belum_dibalas' ? 'bg-[#F1F1F0] border-[#D5D5D5] text-[#111111]' : 'bg-transparent border-[#EAEAEA] text-[#787774] hover:bg-[#F5F5F4] hover:text-[#111111]' }}">
-                Belum Dibalas ({{ $jumlahStat['belum_dibalas'] }})
-            </a>
-            <a href="{{ route('admin.inbox.index', ['status' => 'sudah_dibalas']) }}"
-               class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-all border {{ request('status') === 'sudah_dibalas' ? 'bg-[#F1F1F0] border-[#D5D5D5] text-[#111111]' : 'bg-transparent border-[#EAEAEA] text-[#787774] hover:bg-[#F5F5F4] hover:text-[#111111]' }}">
-                Sudah Dibalas ({{ $jumlahStat['sudah_dibalas'] }})
-            </a>
-            <a href="{{ route('admin.inbox.index', ['status' => 'diarsipkan']) }}"
-               class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-all border {{ request('status') === 'diarsipkan' ? 'bg-[#F1F1F0] border-[#D5D5D5] text-[#111111]' : 'bg-transparent border-[#EAEAEA] text-[#787774] hover:bg-[#F5F5F4] hover:text-[#111111]' }}">
-                Diarsipkan ({{ $jumlahStat['diarsipkan'] }})
-            </a>
-        </div>
-
-        <form method="GET" action="{{ route('admin.inbox.index') }}" class="flex items-center gap-2">
-            @if(request('status'))
-                <input type="hidden" name="status" value="{{ request('status') }}">
-            @endif
-            <input type="text" name="q" value="{{ request('q') }}" placeholder="Cari pesan/nama/no WA..."
-                   class="px-3 py-1.5 text-xs border border-[#EAEAEA] rounded-lg bg-white text-[#111111] focus:outline-none focus:border-[#111111] focus:ring-1 focus:ring-[#111111] w-full sm:w-64 placeholder-[#A09F9C]">
-            <button type="submit" class="px-4 py-1.5 bg-[#111111] hover:bg-[#333333] text-white rounded-lg text-xs font-semibold transition-colors">
-                Cari
-            </button>
-        </form>
-    </div>
+    {{-- Filter & Pencarian Inbox --}}
+    @include('komponen.search-filter', [
+        'actionUrl' => route('admin.inbox.index'),
+        'nameCari' => 'q',
+        'nilaiCari' => request('q'),
+        'nilaiKategori' => request('status'),
+        'nameKategori' => 'status',
+        'labelCari' => 'Cari nama, nomor WA, isi pesan...',
+        'opsiKategori' => [
+            'belum_dibalas' => 'Belum Dibalas',
+            'sudah_dibalas' => 'Sudah Dibalas',
+            'diarsipkan' => 'Diarsipkan',
+        ],
+        'labelKategori' => 'Semua Status',
+        'totalHasil' => $pesanMasuk->total(),
+        'filterAktif' => (request('q') !== null && request('q') !== '') || (request('status') !== null && request('status') !== ''),
+    ])
 
     {{-- Tabel Pesan Masuk --}}
     <div class="bg-white rounded-lg border border-[#EAEAEA] overflow-hidden">

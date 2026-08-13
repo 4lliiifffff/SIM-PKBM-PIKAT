@@ -29,6 +29,23 @@
         </div>
     </div>
 
+    {{-- Filter & Pencarian --}}
+    @include('komponen.search-filter', [
+        'actionUrl' => route('admin.cms.postingan.index'),
+        'nilaiCari' => $cari,
+        'nilaiKategori' => $kategori,
+        'nameKategori' => 'kategori',
+        'labelCari' => 'Cari judul atau konten berita...',
+        'opsiKategori' => [
+            'berita' => 'Berita',
+            'pengumuman' => 'Pengumuman',
+            'artikel' => 'Artikel',
+        ],
+        'labelKategori' => 'Semua Kategori',
+        'totalHasil' => $postingan->total(),
+        'filterAktif' => !empty($cari) || !empty($kategori),
+    ])
+
     {{-- Tabel Postingan --}}
     <div class="bg-white rounded-lg border border-[#EAEAEA] overflow-hidden">
         <div class="overflow-x-auto">
@@ -58,7 +75,7 @@
                             <td class="px-6 py-4">
                                 <span class="lencana lencana-emerald">Terbit</span>
                             </td>
-                            <td class="px-6 py-4 text-xs font-medium text-[#787774] font-mono">{{ $p->created_at->format('d/m/Y') }}</td>
+                            <td class="px-6 py-4 text-xs font-medium text-[#787774] font-mono">{{ $p->dipublikasikan_pada ? $p->dipublikasikan_pada->format('d/m/Y') : $p->created_at->format('d/m/Y') }}</td>
                             <td class="px-6 py-4 text-right">
                                 <div class="inline-flex items-center gap-2">
                                     <a href="{{ route('admin.cms.postingan.edit', $p->id) }}"
@@ -77,11 +94,16 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="5" class="px-6 py-8 text-center text-[#A09F9C] font-medium">Belum ada postingan berita.</td>
+                            <td colspan="5" class="px-6 py-8 text-center text-[#A09F9C] font-medium">Tidak ada postingan berita yang cocok.</td>
                         </tr>
                     @endforelse
                 </tbody>
             </table>
         </div>
+        @if($postingan->hasPages())
+            <div class="px-6 py-4 border-t border-[#EAEAEA] bg-[#FBFBFA]">
+                {{ $postingan->links() }}
+            </div>
+        @endif
     </div>
 @endsection

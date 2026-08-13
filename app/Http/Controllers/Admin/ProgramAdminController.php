@@ -13,15 +13,27 @@ use Illuminate\View\View;
 
 class ProgramAdminController extends Controller
 {
-    public function index(): View
+    public function index(Request $request): View
     {
         try {
-            $program = ProgramPendidikan::orderBy('urutan')->get();
+            $cari = $request->input('cari');
+
+            $query = ProgramPendidikan::orderBy('urutan');
+
+            if ($cari) {
+                $query->where(function ($q) use ($cari) {
+                    $q->where('judul', 'like', "%{$cari}%")
+                      ->orWhere('deskripsi_singkat', 'like', "%{$cari}%");
+                });
+            }
+
+            $program = $query->get();
         } catch (\Throwable $e) {
             $program = collect();
+            $cari = null;
         }
 
-        return view('admin.cms.program.index', compact('program'));
+        return view('admin.cms.program.index', compact('program', 'cari'));
     }
 
     public function simpan(Request $request): RedirectResponse

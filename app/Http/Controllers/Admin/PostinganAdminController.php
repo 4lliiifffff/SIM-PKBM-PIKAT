@@ -14,15 +14,33 @@ use Illuminate\View\View;
 
 class PostinganAdminController extends Controller
 {
-    public function index(): View
+    public function index(Request $request): View
     {
         try {
-            $postingan = Postingan::latest()->paginate(15);
+            $cari = $request->input('cari');
+            $kategori = $request->input('kategori');
+
+            $query = Postingan::latest();
+
+            if ($cari) {
+                $query->where(function ($q) use ($cari) {
+                    $q->where('judul', 'like', "%{$cari}%")
+                      ->orWhere('konten', 'like', "%{$cari}%");
+                });
+            }
+
+            if ($kategori) {
+                $query->where('kategori', $kategori);
+            }
+
+            $postingan = $query->paginate(15)->withQueryString();
         } catch (\Throwable $e) {
             $postingan = new \Illuminate\Pagination\LengthAwarePaginator([], 0, 15);
+            $cari = null;
+            $kategori = null;
         }
 
-        return view('admin.cms.postingan.index', compact('postingan'));
+        return view('admin.cms.postingan.index', compact('postingan', 'cari', 'kategori'));
     }
 
     public function buat(): View

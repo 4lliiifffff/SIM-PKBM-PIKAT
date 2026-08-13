@@ -12,15 +12,27 @@ use Illuminate\View\View;
 
 class FaqAdminController extends Controller
 {
-    public function index(): View
+    public function index(Request $request): View
     {
         try {
-            $faq = Faq::orderBy('urutan')->get();
+            $cari = $request->input('cari');
+
+            $query = Faq::orderBy('urutan');
+
+            if ($cari) {
+                $query->where(function ($q) use ($cari) {
+                    $q->where('pertanyaan', 'like', "%{$cari}%")
+                      ->orWhere('jawaban', 'like', "%{$cari}%");
+                });
+            }
+
+            $faq = $query->get();
         } catch (\Throwable $e) {
             $faq = collect();
+            $cari = null;
         }
 
-        return view('admin.cms.faq.index', compact('faq'));
+        return view('admin.cms.faq.index', compact('faq', 'cari'));
     }
 
     public function simpan(Request $request): RedirectResponse

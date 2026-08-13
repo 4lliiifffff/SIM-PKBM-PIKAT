@@ -11,21 +11,39 @@ use App\Services\LayananTokenQr;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\View\View;
 
+use Illuminate\Http\Request;
+
 class KartuPelajarAdminController extends Controller
 {
-    public function index(): View
+    public function index(Request $request): View
     {
         try {
-            $kartu = KartuPelajarDigital::with('pesertaDidik')->latest()->paginate(15);
+            $cari = $request->input('cari');
+
+            $query = KartuPelajarDigital::with('pesertaDidik')->latest();
+
+            if ($cari) {
+                $query->where(function ($q) use ($cari) {
+                    $q->where('nomor_kartu', 'like', "%{$cari}%")
+                      ->orWhereHas('pesertaDidik', function ($sq) use ($cari) {
+                          $sq->where('nama_lengkap', 'like', "%{$cari}%")
+                             ->orWhere('nomor_register', 'like', "%{$cari}%");
+                      });
+                });
+            }
+
+            $kartu = $query->paginate(15)->withQueryString();
             $siswaTanpaKartu = PesertaDidik::doesntHave('kartuPelajar')->get();
         } catch (\Throwable $e) {
             $kartu = new \Illuminate\Pagination\LengthAwarePaginator([], 0, 15);
             $siswaTanpaKartu = collect();
+            $cari = null;
         }
 
         return view('admin.kartu_pelajar.index', [
-            'kartu' => $kartu,
+            'kartu'           => $kartu,
             'siswaTanpaKartu' => $siswaTanpaKartu,
+            'cari'            => $cari,
         ]);
     }
 
