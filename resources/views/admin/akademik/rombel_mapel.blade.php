@@ -4,7 +4,7 @@
 
 @section('breadcrumb')
     <nav class="flex items-center gap-1.5 text-sm text-[#787774]">
-        <a href="{{ route('admin.beranda') }}" class="hover:text-[#111111] transition-colors">Admin</a>
+        <a href="{{ route('admin.dashboard') }}" class="hover:text-[#111111] transition-colors">Admin</a>
         <span>/</span>
         <a href="{{ route('admin.akademik.index') }}" class="hover:text-[#111111] transition-colors">Akademik & Rombel</a>
         <span>/</span>

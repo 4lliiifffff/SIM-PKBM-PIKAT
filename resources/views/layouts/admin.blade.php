@@ -19,14 +19,7 @@
     {{-- Tailwind CSS + App CSS --}}
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 
-    <style>
-        [x-cloak] { display: none !important; }
-        /* Sidebar scrollbar */
-        .sidebar-scroll::-webkit-scrollbar { width: 5px; }
-        .sidebar-scroll::-webkit-scrollbar-track { background: transparent; }
-        .sidebar-scroll::-webkit-scrollbar-thumb { background: #334155; border-radius: 10px; }
-        .sidebar-scroll::-webkit-scrollbar-thumb:hover { background: #475569; }
-    </style>
+
 
     @stack('styles')
     @stack('head')
@@ -40,7 +33,7 @@
           loaded: false,
           menuItems: [
               @if(auth()->user()->peran === 'admin')
-                  { nama: 'Dashboard Admin', url: '{{ route('admin.beranda') }}', kategori: 'Utama' },
+                  { nama: 'Dashboard Admin', url: '{{ route('admin.dashboard') }}', kategori: 'Utama' },
                   { nama: 'Buku Induk Register', url: '{{ route('admin.buku_induk.index') }}', kategori: 'Siswa' },
                   { nama: 'Penerimaan Murid Baru (PMB)', url: '{{ route('admin.pmb.index') }}', kategori: 'Pendaftaran' },
                   { nama: 'Master Data Akademik & Rombel', url: '{{ route('admin.akademik.index') }}', kategori: 'Akademik' },
@@ -52,20 +45,20 @@
                   { nama: 'Pengaturan Website', url: '{{ route('admin.cms.pengaturan.index') }}', kategori: 'Sistem' },
                   { nama: 'Edit Profil Saya', url: '{{ route('admin.profil.index') }}', kategori: 'Pengguna' }
               @elseif(auth()->user()->peran === 'tutor')
-                  { nama: 'Dashboard Tutor', url: '{{ route('tutor.beranda') }}', kategori: 'Utama' },
+                  { nama: 'Dashboard Tutor', url: '{{ route('tutor.dashboard') }}', kategori: 'Utama' },
                   { nama: 'Jadwal Mengajar', url: '{{ route('tutor.jadwal') }}', kategori: 'Pembelajaran' },
                   { nama: 'Materi & Modul', url: '{{ route('tutor.materi') }}', kategori: 'Pembelajaran' },
                   { nama: 'Penilaian Siswa', url: '{{ route('tutor.nilai') }}', kategori: 'Pembelajaran' },
                   { nama: 'Edit Profil Saya', url: '{{ route('tutor.profil.index') }}', kategori: 'Sistem' }
               @elseif(auth()->user()->peran === 'peserta_didik')
-                  { nama: 'Dashboard Siswa', url: '{{ route('siswa.beranda') }}', kategori: 'Utama' },
+                  { nama: 'Dashboard Siswa', url: '{{ route('siswa.dashboard') }}', kategori: 'Utama' },
                   { nama: 'Jadwal Belajar', url: '{{ route('siswa.jadwal') }}', kategori: 'Akademik' },
                   { nama: 'Materi & Modul', url: '{{ route('siswa.materi') }}', kategori: 'Akademik' },
                   { nama: 'e-Raport', url: '{{ route('siswa.raport') }}', kategori: 'Akademik' },
                   { nama: 'Kartu Pelajar', url: '{{ route('siswa.kartu') }}', kategori: 'Akademik' },
                   { nama: 'Edit Profil Saya', url: '{{ route('siswa.profil.index') }}', kategori: 'Sistem' }
               @elseif(auth()->user()->peran === 'orang_tua')
-                  { nama: 'Dashboard Orang Tua', url: '{{ route('orangtua.beranda') }}', kategori: 'Utama' },
+                  { nama: 'Dashboard Orang Tua', url: '{{ route('orangtua.dashboard') }}', kategori: 'Utama' },
                   { nama: 'Hasil Belajar Anak', url: '{{ route('orangtua.perkembangan') }}', kategori: 'Perkembangan' },
                   { nama: 'Kehadiran Anak', url: '{{ route('orangtua.kehadiran') }}', kategori: 'Perkembangan' },
                   { nama: 'Tagihan Biaya', url: '{{ route('orangtua.tagihan') }}', kategori: 'Perkembangan' },
@@ -236,7 +229,7 @@
             </div>
 
             <div class="px-6 py-2.5 bg-slate-50 border-t border-slate-100 text-[10px] text-slate-400 flex items-center justify-between font-medium">
-                <span>Pencarian Cepat System SIMPIKAT</span>
+                <span>Pencarian Cepat Sistem SIMPIKAT</span>
                 <span>Shortcut <kbd class="px-1.5 py-0.5 bg-white border rounded text-[9px] font-mono">Ctrl + K</kbd></span>
             </div>
         </div>

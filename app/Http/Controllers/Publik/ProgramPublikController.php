@@ -6,6 +6,7 @@ namespace App\Http\Controllers\Publik;
 
 use App\Http\Controllers\Controller;
 use App\Models\ProgramPendidikan;
+use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 /**
@@ -16,10 +17,20 @@ class ProgramPublikController extends Controller
     /**
      * Daftar semua program pendidikan aktif.
      */
-    public function index(): View
+    public function index(Request $request): View
     {
-        $program = ProgramPendidikan::aktif()->get();
-        return view('publik.program.index', compact('program'));
+        $cari = $request->get('cari');
+
+        $program = ProgramPendidikan::aktif()
+            ->when($cari, function($q) use ($cari) {
+                $q->where(function($sub) use ($cari) {
+                    $sub->where('nama_program', 'like', "%{$cari}%")
+                        ->orWhere('deskripsi', 'like', "%{$cari}%");
+                });
+            })
+            ->get();
+
+        return view('publik.program.index', compact('program', 'cari'));
     }
 
     /**

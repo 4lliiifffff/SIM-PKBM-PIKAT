@@ -13,9 +13,9 @@ use App\Models\ProgramPendidikan;
 use Illuminate\View\View;
 
 /**
- * Controller Beranda / Dashboard Utama Admin.
+ * Controller Dashboard Utama Admin.
  */
-class BerandaAdminController extends Controller
+class DashboardAdminController extends Controller
 {
     /**
      * Tampilkan halaman dashboard utama admin dengan statistik realtime.
@@ -47,6 +47,6 @@ class BerandaAdminController extends Controller
             $pesanTerbaru = collect();
         }
 
-        return view('admin.beranda', compact('statistik', 'pesanTerbaru'));
+        return view('admin.dashboard', compact('statistik', 'pesanTerbaru'));
     }
 }

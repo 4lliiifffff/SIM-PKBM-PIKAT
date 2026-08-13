@@ -14,8 +14,8 @@ use Illuminate\Support\Facades\Route;
 
 // Beranda / Dashboard Peserta Didik
 Route::get('/', function () {
-    return view('siswa.beranda');
-})->name('beranda');
+    return view('siswa.dashboard');
+})->name('dashboard');
 
 // Placeholder Rute Belajar & Presensi
 Route::get('/jadwal-belajar', function () {

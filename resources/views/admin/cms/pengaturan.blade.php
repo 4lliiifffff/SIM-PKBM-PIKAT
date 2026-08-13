@@ -4,7 +4,7 @@
 
 @section('breadcrumb')
     <nav class="flex items-center gap-1.5 text-sm text-[#787774]">
-        <a href="{{ route('admin.beranda') }}" class="hover:text-[#111111] transition-colors">Admin</a>
+        <a href="{{ route('admin.dashboard') }}" class="hover:text-[#111111] transition-colors">Admin</a>
         <span>/</span>
         <span class="font-semibold text-[#111111]">Pengaturan</span>
     </nav>
@@ -29,7 +29,7 @@
         </div>
     </div>
 
-    <form method="POST" action="{{ route('admin.cms.pengaturan.update') }}">
+    <form method="POST" action="{{ route('admin.cms.pengaturan.update') }}" enctype="multipart/form-data">
         @csrf
 
         {{-- Informasi Lembaga & Kontak --}}
@@ -80,35 +80,67 @@
             </div>
         </div>
 
-        {{-- Hero Section --}}
+        {{-- Hero Section & Slideshow --}}
         <div class="bg-white rounded-lg border border-[#EAEAEA] p-6 mb-8">
             <h2 class="font-bold text-[#111111] text-base mb-4 flex items-center gap-2">
                 <svg class="w-5 h-5 text-[#787774]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>
                 </svg>
-                Hero Section Halaman Depan
+                Hero Section & Slideshow Carousel
             </h2>
 
-            <div class="space-y-4">
-                <div>
-                    <label class="block text-[10px] font-bold text-[#787774] uppercase tracking-wider mb-1.5">Judul Utama Hero</label>
-                    <input type="text" name="hero_judul" value="{{ setting('hero_judul') }}" class="w-full px-3 py-2 text-xs border border-[#EAEAEA] rounded-lg bg-white text-[#111111] focus:outline-none focus:border-[#111111] focus:ring-1 focus:ring-[#111111]">
-                </div>
-
-                <div>
-                    <label class="block text-[10px] font-bold text-[#787774] uppercase tracking-wider mb-1.5">Sub-Judul Deskripsi Hero</label>
-                    <textarea name="hero_subjudul" rows="3" class="w-full px-3 py-2 text-xs border border-[#EAEAEA] rounded-lg bg-white text-[#111111] focus:outline-none focus:border-[#111111] focus:ring-1 focus:ring-[#111111] resize-none">{{ setting('hero_subjudul') }}</textarea>
-                </div>
-
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="space-y-6">
+                {{-- CTA Button Settings --}}
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 border-b border-[#EAEAEA] pb-5">
                     <div>
-                        <label class="block text-[10px] font-bold text-[#787774] uppercase tracking-wider mb-1.5">Teks Tombol CTA Utama</label>
+                        <label class="block text-[10px] font-bold text-[#787774] uppercase tracking-wider mb-1.5">Teks Tombol CTA Utama (WhatsApp)</label>
                         <input type="text" name="hero_teks_cta" value="{{ setting('hero_teks_cta') }}" class="w-full px-3 py-2 text-xs border border-[#EAEAEA] rounded-lg bg-white text-[#111111] focus:outline-none focus:border-[#111111] focus:ring-1 focus:ring-[#111111]">
                     </div>
                     <div>
-                        <label class="block text-[10px] font-bold text-[#787774] uppercase tracking-wider mb-1.5">Teks Tombol CTA Sekunder</label>
+                        <label class="block text-[10px] font-bold text-[#787774] uppercase tracking-wider mb-1.5">Teks Tombol CTA Sekunder (Program)</label>
                         <input type="text" name="hero_teks_cta2" value="{{ setting('hero_teks_cta2') }}" class="w-full px-3 py-2 text-xs border border-[#EAEAEA] rounded-lg bg-white text-[#111111] focus:outline-none focus:border-[#111111] focus:ring-1 focus:ring-[#111111]">
                     </div>
+                </div>
+
+                {{-- Banners Container --}}
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    @for($i = 1; $i <= 3; $i++)
+                        <div class="p-4 border border-[#EAEAEA] rounded-xl bg-[#FBFBFA]">
+                            <h3 class="font-bold text-xs text-[#111111] uppercase tracking-wider mb-3 pb-1 border-b border-[#EAEAEA] flex justify-between items-center">
+                                <span>Slide {{ $i }}</span>
+                                @if(setting("hero_banner_$i"))
+                                    <span class="text-[9px] bg-emerald-100 text-emerald-700 px-1.5 py-0.5 rounded font-black">Aktif</span>
+                                @else
+                                    <span class="text-[9px] bg-[#F1F1F0] text-[#787774] px-1.5 py-0.5 rounded font-black">Bawaan</span>
+                                @endif
+                            </h3>
+
+                            <div class="space-y-3.5">
+                                {{-- Preview & Upload Gambar --}}
+                                <div>
+                                    <label class="block text-[9px] font-bold text-[#787774] uppercase tracking-wider mb-1">Foto Slide {{ $i }}</label>
+                                    @if(setting("hero_banner_$i"))
+                                        <div class="mb-2 relative rounded-lg overflow-hidden border border-[#EAEAEA] h-24 bg-slate-900">
+                                            <img src="{{ setting("hero_banner_$i") }}" class="w-full h-full object-cover opacity-60">
+                                        </div>
+                                    @endif
+                                    <input type="file" name="hero_banner_{{ $i }}" accept="image/*" class="w-full text-[11px] text-slate-500 file:mr-3 file:py-1 file:px-2.5 file:rounded-md file:border-0 file:text-[10px] file:font-semibold file:bg-slate-100 file:text-slate-700 hover:file:bg-slate-200">
+                                </div>
+
+                                {{-- Judul --}}
+                                <div>
+                                    <label class="block text-[9px] font-bold text-[#787774] uppercase tracking-wider mb-1">Judul Slide {{ $i }}</label>
+                                    <input type="text" name="hero_banner_judul_{{ $i }}" value="{{ setting("hero_banner_judul_$i") }}" placeholder="Gunakan tanda koma (,) untuk membagi baris" class="w-full px-2.5 py-1.5 text-xs border border-[#EAEAEA] rounded-lg bg-white text-[#111111] focus:outline-none focus:border-[#111111] focus:ring-1 focus:ring-[#111111]">
+                                </div>
+
+                                {{-- Deskripsi --}}
+                                <div>
+                                    <label class="block text-[9px] font-bold text-[#787774] uppercase tracking-wider mb-1">Deskripsi Slide {{ $i }}</label>
+                                    <textarea name="hero_banner_deskripsi_{{ $i }}" rows="3" class="w-full px-2.5 py-1.5 text-xs border border-[#EAEAEA] rounded-lg bg-white text-[#111111] focus:outline-none focus:border-[#111111] focus:ring-1 focus:ring-[#111111] resize-none">{{ setting("hero_banner_deskripsi_$i") }}</textarea>
+                                </div>
+                            </div>
+                        </div>
+                    @endfor
                 </div>
             </div>
         </div>

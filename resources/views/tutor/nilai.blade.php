@@ -4,7 +4,7 @@
 
 @section('breadcrumb')
     <nav class="flex items-center gap-1.5 text-sm text-[#787774]">
-        <a href="{{ route('tutor.beranda') }}" class="hover:text-[#111111] transition-colors">Tutor</a>
+        <a href="{{ route('tutor.dashboard') }}" class="hover:text-[#111111] transition-colors">Tutor</a>
         <span>/</span>
         <span class="font-semibold text-[#111111]">Penilaian Siswa</span>
     </nav>

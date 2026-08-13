@@ -13,7 +13,7 @@ use Illuminate\Support\Facades\Route;
 */
 
 // Beranda / Dashboard Orang Tua
-Route::get('/', [\App\Http\Controllers\OrangTua\OrangTuaPendaftaranController::class, 'beranda'])->name('beranda');
+Route::get('/', [\App\Http\Controllers\OrangTua\OrangTuaPendaftaranController::class, 'dashboard'])->name('dashboard');
 
 // Pendaftaran Anak baru oleh Orang Tua
 Route::get('/pendaftaran', [\App\Http\Controllers\OrangTua\OrangTuaPendaftaranController::class, 'index'])->name('pendaftaran');

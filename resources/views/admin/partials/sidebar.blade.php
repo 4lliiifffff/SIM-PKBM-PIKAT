@@ -49,10 +49,10 @@
                 <h3 x-show="!sidebarMinimized" class="px-4 text-[10px] font-bold text-[#A09F9C] uppercase tracking-[0.2em] mb-2.5 mt-2 flex items-center gap-1.5">
                     Utama
                 </h3>
-                <a href="{{ route('admin.beranda') }}" :class="sidebarMinimized ? 'justify-center !px-0' : ''" @class([
+                <a href="{{ route('admin.dashboard') }}" :class="sidebarMinimized ? 'justify-center !px-0' : ''" @class([
                     'flex items-center px-4 py-2.5 text-xs font-semibold rounded-lg transition-all duration-200 group relative',
-                    'bg-[#F1F1F0] text-[#111111] border-l-2 border-[#111111] font-bold' => request()->routeIs('admin.beranda'),
-                    'text-[#787774] hover:bg-[#F5F5F4] hover:text-[#111111]' => !request()->routeIs('admin.beranda'),
+                    'bg-[#F1F1F0] text-[#111111] border-l-2 border-[#111111] font-bold' => request()->routeIs('admin.dashboard'),
+                    'text-[#787774] hover:bg-[#F5F5F4] hover:text-[#111111]' => !request()->routeIs('admin.dashboard'),
                 ])>
                     <div class="flex-shrink-0 w-6 h-6 flex items-center justify-center"><svg class="w-5 h-5 transition-transform duration-300 group-hover:scale-105" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" /></svg></div>
                     <span x-show="!sidebarMinimized" class="ml-3 whitespace-nowrap">Dashboard</span>
@@ -187,10 +187,10 @@
                 <h3 x-show="!sidebarMinimized" class="px-4 text-[10px] font-bold text-[#A09F9C] uppercase tracking-[0.2em] mb-2.5 mt-2 flex items-center gap-1.5">
                     Utama
                 </h3>
-                <a href="{{ route('tutor.beranda') }}" :class="sidebarMinimized ? 'justify-center !px-0' : ''" @class([
+                <a href="{{ route('tutor.dashboard') }}" :class="sidebarMinimized ? 'justify-center !px-0' : ''" @class([
                     'flex items-center px-4 py-2.5 text-xs font-semibold rounded-lg transition-all duration-200 group relative',
-                    'bg-[#F1F1F0] text-[#111111] border-l-2 border-[#111111] font-bold' => request()->routeIs('tutor.beranda'),
-                    'text-[#787774] hover:bg-[#F5F5F4] hover:text-[#111111]' => !request()->routeIs('tutor.beranda'),
+                    'bg-[#F1F1F0] text-[#111111] border-l-2 border-[#111111] font-bold' => request()->routeIs('tutor.dashboard'),
+                    'text-[#787774] hover:bg-[#F5F5F4] hover:text-[#111111]' => !request()->routeIs('tutor.dashboard'),
                 ])>
                     <div class="flex-shrink-0 w-6 h-6 flex items-center justify-center"><svg class="w-5 h-5 transition-transform duration-300 group-hover:scale-105" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" /></svg></div>
                     <span x-show="!sidebarMinimized" class="ml-3 whitespace-nowrap">Dashboard</span>
@@ -243,10 +243,10 @@
                 <h3 x-show="!sidebarMinimized" class="px-4 text-[10px] font-bold text-[#A09F9C] uppercase tracking-[0.2em] mb-2.5 mt-2 flex items-center gap-1.5">
                     Utama
                 </h3>
-                <a href="{{ route('siswa.beranda') }}" :class="sidebarMinimized ? 'justify-center !px-0' : ''" @class([
+                <a href="{{ route('siswa.dashboard') }}" :class="sidebarMinimized ? 'justify-center !px-0' : ''" @class([
                     'flex items-center px-4 py-2.5 text-xs font-semibold rounded-lg transition-all duration-200 group relative',
-                    'bg-[#F1F1F0] text-[#111111] border-l-2 border-[#111111] font-bold' => request()->routeIs('siswa.beranda'),
-                    'text-[#787774] hover:bg-[#F5F5F4] hover:text-[#111111]' => !request()->routeIs('siswa.beranda'),
+                    'bg-[#F1F1F0] text-[#111111] border-l-2 border-[#111111] font-bold' => request()->routeIs('siswa.dashboard'),
+                    'text-[#787774] hover:bg-[#F5F5F4] hover:text-[#111111]' => !request()->routeIs('siswa.dashboard'),
                 ])>
                     <div class="flex-shrink-0 w-6 h-6 flex items-center justify-center"><svg class="w-5 h-5 transition-transform duration-300 group-hover:scale-105" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" /></svg></div>
                     <span x-show="!sidebarMinimized" class="ml-3 whitespace-nowrap">Dashboard</span>
@@ -307,10 +307,10 @@
                 <h3 x-show="!sidebarMinimized" class="px-4 text-[10px] font-bold text-[#A09F9C] uppercase tracking-[0.2em] mb-2.5 mt-2 flex items-center gap-1.5">
                     Utama
                 </h3>
-                <a href="{{ route('orangtua.beranda') }}" :class="sidebarMinimized ? 'justify-center !px-0' : ''" @class([
+                <a href="{{ route('orangtua.dashboard') }}" :class="sidebarMinimized ? 'justify-center !px-0' : ''" @class([
                     'flex items-center px-4 py-2.5 text-xs font-semibold rounded-lg transition-all duration-200 group relative',
-                    'bg-[#F1F1F0] text-[#111111] border-l-2 border-[#111111] font-bold' => request()->routeIs('orangtua.beranda'),
-                    'text-[#787774] hover:bg-[#F5F5F4] hover:text-[#111111]' => !request()->routeIs('orangtua.beranda'),
+                    'bg-[#F1F1F0] text-[#111111] border-l-2 border-[#111111] font-bold' => request()->routeIs('orangtua.dashboard'),
+                    'text-[#787774] hover:bg-[#F5F5F4] hover:text-[#111111]' => !request()->routeIs('orangtua.dashboard'),
                 ])>
                     <div class="flex-shrink-0 w-6 h-6 flex items-center justify-center"><svg class="w-5 h-5 transition-transform duration-300 group-hover:scale-105" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" /></svg></div>
                     <span x-show="!sidebarMinimized" class="ml-3 whitespace-nowrap">Dashboard</span>

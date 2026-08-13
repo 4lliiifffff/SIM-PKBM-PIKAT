@@ -101,19 +101,19 @@ class MasukController extends Controller
     private function getDashboardUrl($pengguna): string
     {
         if ($pengguna->isAdmin()) {
-            return route('admin.beranda');
+            return route('admin.dashboard');
         }
 
         if ($pengguna->isTutor()) {
-            return route('tutor.beranda');
+            return route('tutor.dashboard');
         }
 
         if ($pengguna->isPesertaDidik()) {
-            return route('siswa.beranda');
+            return route('siswa.dashboard');
         }
 
         if ($pengguna->hasRole('orang_tua') || $pengguna->peran === 'orang_tua') {
-            return route('orangtua.beranda');
+            return route('orangtua.dashboard');
         }
 
         return route('beranda');

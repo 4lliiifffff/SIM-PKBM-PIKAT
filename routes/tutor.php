@@ -14,8 +14,8 @@ use Illuminate\Support\Facades\Route;
 
 // Beranda / Dashboard Tutor
 Route::get('/', function () {
-    return view('tutor.beranda');
-})->name('beranda');
+    return view('tutor.dashboard');
+})->name('dashboard');
 
 // Rute Mengajar & Jadwal
 Route::get('/jadwal', function () {

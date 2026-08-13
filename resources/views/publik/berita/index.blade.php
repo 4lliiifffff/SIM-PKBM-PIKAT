@@ -18,24 +18,40 @@
 <section class="py-16" aria-label="Daftar Berita">
     <div class="wadah">
 
-        {{-- Filter Kategori --}}
-        <div class="flex gap-2 flex-wrap mb-12 aniamsi-masuk" role="group" aria-label="Filter kategori">
-            <a href="{{ route('berita.index') }}"
-               class="btn {{ !$kategori ? 'btn-primer' : 'btn-kaca' }} btn-sm text-decoration-none">
-                Semua
-            </a>
-            <a href="{{ route('berita.index', ['kategori' => 'berita']) }}"
-               class="btn {{ $kategori === 'berita' ? 'btn-primer' : 'btn-kaca' }} btn-sm text-decoration-none">
-                Berita
-            </a>
-            <a href="{{ route('berita.index', ['kategori' => 'pengumuman']) }}"
-               class="btn {{ $kategori === 'pengumuman' ? 'btn-primer' : 'btn-kaca' }} btn-sm text-decoration-none">
-                Pengumuman
-            </a>
-            <a href="{{ route('berita.index', ['kategori' => 'artikel']) }}"
-               class="btn {{ $kategori === 'artikel' ? 'btn-primer' : 'btn-kaca' }} btn-sm text-decoration-none">
-                Artikel
-            </a>
+        {{-- Filter Kategori & Pencarian --}}
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-6 mb-12 aniamsi-masuk">
+            <div class="flex gap-2 flex-wrap" role="group" aria-label="Filter kategori">
+                <a href="{{ route('berita.index', array_filter(['cari' => $cari])) }}"
+                   class="btn {{ !$kategori ? 'btn-primer' : 'btn-kaca' }} btn-sm text-decoration-none">
+                    Semua
+                </a>
+                <a href="{{ route('berita.index', array_filter(['kategori' => 'berita', 'cari' => $cari])) }}"
+                   class="btn {{ $kategori === 'berita' ? 'btn-primer' : 'btn-kaca' }} btn-sm text-decoration-none">
+                    Berita
+                </a>
+                <a href="{{ route('berita.index', array_filter(['kategori' => 'pengumuman', 'cari' => $cari])) }}"
+                   class="btn {{ $kategori === 'pengumuman' ? 'btn-primer' : 'btn-kaca' }} btn-sm text-decoration-none">
+                    Pengumuman
+                </a>
+                <a href="{{ route('berita.index', array_filter(['kategori' => 'artikel', 'cari' => $cari])) }}"
+                   class="btn {{ $kategori === 'artikel' ? 'btn-primer' : 'btn-kaca' }} btn-sm text-decoration-none">
+                    Artikel
+                </a>
+            </div>
+
+            {{-- Form Pencarian --}}
+            <form action="{{ route('berita.index') }}" method="GET" class="relative max-w-xs w-full">
+                @if($kategori)
+                    <input type="hidden" name="kategori" value="{{ $kategori }}">
+                @endif
+                <input type="text" name="cari" value="{{ $cari }}" placeholder="Cari berita..." class="w-full px-3.5 py-2 pl-9 text-xs border border-[#EAEAEA] rounded-lg bg-white text-[#111111] focus:outline-none focus:border-[#1B3A78] focus:ring-1 focus:ring-[#1B3A78]">
+                <span class="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+                </span>
+                @if($cari)
+                    <a href="{{ route('berita.index', array_filter(['kategori' => $kategori])) }}" class="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-[#787774] hover:text-[#111111] font-bold">✕</a>
+                @endif
+            </form>
         </div>
 
         {{-- Grid Postingan --}}

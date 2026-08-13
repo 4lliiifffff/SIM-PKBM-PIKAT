@@ -20,14 +20,23 @@ class BeritaPublikController extends Controller
     public function index(Request $request): View
     {
         $kategori = $request->get('kategori');
+        $cari = $request->get('cari');
 
         $postingan = Postingan::terbit()
             ->with('penulis')
             ->when($kategori, fn($q) => $q->kategori($kategori))
+            ->when($cari, function($q) use ($cari) {
+                $q->where(function($sub) use ($cari) {
+                    $sub->where('judul', 'like', "%{$cari}%")
+                        ->orWhere('konten', 'like', "%{$cari}%")
+                        ->orWhere('ringkasan', 'like', "%{$cari}%");
+                });
+            })
             ->orderByDesc('dipublikasikan_pada')
-            ->paginate(9);
+            ->paginate(9)
+            ->withQueryString();
 
-        return view('publik.berita.index', compact('postingan', 'kategori'));
+        return view('publik.berita.index', compact('postingan', 'kategori', 'cari'));
     }
 
     /**

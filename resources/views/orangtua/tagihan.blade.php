@@ -4,7 +4,7 @@
 
 @section('breadcrumb')
     <nav class="flex items-center gap-1.5 text-sm text-[#787774]">
-        <a href="{{ route('orangtua.beranda') }}" class="hover:text-[#111111] transition-colors">Dashboard</a>
+        <a href="{{ route('orangtua.dashboard') }}" class="hover:text-[#111111] transition-colors">Dashboard</a>
         <span>/</span>
         <span class="font-medium text-[#111111]">Tagihan</span>
     </nav>

@@ -31,7 +31,7 @@
     {{-- Additional Head --}}
     @stack('head')
 </head>
-<body class="bg-mesh antialiased">
+<body class="bg-mesh antialiased {{ request()->routeIs('beranda') ? 'halaman-beranda' : '' }}">
 
     {{-- ===== FLOATING NAVBAR ===== --}}
     @include('komponen.navbar-publik')
@@ -53,7 +53,7 @@
     </div>
 
     {{-- ===== HALAMAN UTAMA ===== --}}
-    <main id="main-content" role="main" style="padding-top: var(--navbar-h);">
+    <main id="main-content" role="main" @unless(request()->routeIs('beranda')) style="padding-top: var(--navbar-h);" @endunless>
         @if (session('sukses'))
             <div class="fixed top-24 right-4 z-50 max-w-sm w-full" data-notifikasi-auto>
                 <div class="notifikasi notifikasi-sukses shadow-elevated">
@@ -100,6 +100,9 @@
             </svg>
         </a>
     @endif
+
+    {{-- ===== MODAL PENCARIAN GLOBAL ===== --}}
+    @include('publik.components._modal_pencarian')
 
     {{-- ===== SCRIPTS ===== --}}
     @stack('scripts')

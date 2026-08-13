@@ -5,59 +5,144 @@
 
 @section('konten')
 
+@php
+    $slides = [];
+    $defaultImages = [
+        1 => 'https://images.unsplash.com/photo-1523050854058-8df90110c9f1?q=80&w=1200&auto=format&fit=crop',
+        2 => 'https://images.unsplash.com/photo-1522202176988-66273c2fd55f?q=80&w=1200&auto=format&fit=crop',
+        3 => 'https://images.unsplash.com/photo-1516321318423-f06f85e504b3?q=80&w=1200&auto=format&fit=crop',
+    ];
+
+    for($i = 1; $i <= 3; $i++) {
+        $img = setting("hero_banner_$i");
+        $judul = setting("hero_banner_judul_$i");
+        $deskripsi = setting("hero_banner_deskripsi_$i");
+
+        if ($img || $judul || $deskripsi) {
+            $slides[] = [
+                'gambar' => $img ?: $defaultImages[$i],
+                'judul' => $judul ?: ($i === 1 ? setting('hero_judul', 'Raih Ijazah Kesetaraan, Buka Pintu Masa Depan') : 'Belajar Tanpa Batas, Raih Impian Anda'),
+                'deskripsi' => $deskripsi ?: ($i === 1 ? setting('hero_subjudul', 'Program Paket A, B, C, dan Kursus Vokasi tersedia untuk semua usia.') : 'Pusat Kegiatan Belajar Masyarakat terakreditasi resmi nasional.'),
+            ];
+        }
+    }
+
+    if (empty($slides)) {
+        for($i = 1; $i <= 3; $i++) {
+            $slides[] = [
+                'gambar' => $defaultImages[$i],
+                'judul' => $i === 1 ? setting('hero_judul', 'Raih Ijazah Kesetaraan, Buka Pintu Masa Depan') : ($i === 2 ? 'Waktu Belajar Fleksibel, Bisa Sambil Kerja' : 'Pendidikan Berkualitas, Terjangkau & Resmi'),
+                'deskripsi' => $i === 1 ? setting('hero_subjudul', 'Program Paket A, B, C, dan Kursus Vokasi tersedia untuk semua usia.') : ($i === 2 ? 'Sistem belajar mandiri dan tutorial terpadu untuk warga belajar produktif.' : 'Membantu Anda mendapatkan ijazah negara resmi yang diakui secara nasional.'),
+            ];
+        }
+    }
+@endphp
+
 {{-- ================================================================
-     HERO SECTION
+     HERO SLIDESHOW SECTION
      ================================================================ --}}
-<section class="relative overflow-hidden py-14 md:py-20 border-b border-[#e4ebf5]" id="beranda" aria-label="Bagian Utama">
-    {{-- Tricolor radial glow --}}
-    <div class="absolute inset-0 bg-[radial-gradient(circle_at_50%_-20%,rgba(27,58,120,0.05)_0%,transparent_60%)] z-1 pointer-events-none"></div>
-    <div class="absolute top-0 right-0 w-1/3 h-full bg-[radial-gradient(circle_at_80%_30%,rgba(245,160,23,0.03)_0%,transparent_60%)] z-1 pointer-events-none"></div>
+<section class="relative overflow-hidden w-full bg-slate-950 h-screen h-[100svh] min-h-[500px] border-b border-[#e4ebf5]" 
+         x-data="{
+             slideAktif: 0,
+             total: {{ count($slides) }},
+             lanjut() { this.slideAktif = (this.slideAktif + 1) % this.total },
+             kembali() { this.slideAktif = (this.slideAktif - 1 + this.total) % this.total },
+             mulaiTimer() { 
+                 if (this.total > 1) {
+                     setInterval(() => this.lanjut(), 6500); 
+                 }
+             }
+         }" 
+         x-init="mulaiTimer()" 
+         id="beranda" 
+         aria-label="Bagian Utama">
+    
+    {{-- Container slider --}}
+    <div class="h-full flex transition-transform duration-700 ease-in-out"
+         :style="'width: ' + (total * 100) + '%; transform: translateX(-' + (slideAktif * (100 / total)) + '%)'">
+         
+         @foreach($slides as $slide)
+             <div class="h-full relative flex-shrink-0" :style="'width: ' + (100 / total) + '%'">
+                 {{-- Gambar Background (Opacity Rendah) --}}
+                 <img src="{{ $slide['gambar'] }}" alt="{{ $slide['judul'] }}"
+                      class="absolute inset-0 h-full w-full object-cover object-center opacity-30" loading="eager" decoding="async">
+                 
+                 {{-- Gradient Overlay Gelap (Premium Navy-Black) --}}
+                 <div class="absolute inset-0 bg-gradient-to-b from-[#020617]/85 via-[#0B1530]/65 to-[#020617]/95 z-1"></div>
 
+                 {{-- Konten Utama Banner --}}
+                 <div class="absolute inset-0 flex items-center justify-center z-10 px-6 sm:px-8">
+                     <div class="max-w-4xl text-center flex flex-col items-center">
+                         
+                         {{-- Judul Banner --}}
+                         <h1 class="text-3xl sm:text-5xl lg:text-6xl font-extrabold text-white leading-tight tracking-tight mb-6 drop-shadow-md">
+                             <span>{{ Str::before($slide['judul'], ',') }}</span>
+                             @if(Str::contains($slide['judul'], ','))
+                                 <br>
+                                 <span class="font-serif text-[#F5A017] italic font-normal tracking-normal">{{ Str::after($slide['judul'], ',') }}</span>
+                             @endif
+                         </h1>
 
-    <div class="wadah-sempit relative z-2 text-center">
+                         {{-- Deskripsi Banner --}}
+                         <p class="text-xs sm:text-base lg:text-lg text-slate-200 mb-8 max-w-2xl leading-relaxed drop-shadow-sm">
+                             {{ $slide['deskripsi'] }}
+                         </p>
 
-        {{-- Headline --}}
-        <h1 class="h-display anim-fade-up delay-100 mb-6 text-center text-[#111111] font-extrabold tracking-tighter">
-            <span>{{ Str::before(setting('hero_judul', 'Raih Ijazah Kesetaraan,'), ',') }}</span><br>
-            <span class="font-serif text-[#787774] italic font-normal tracking-normal">{{ Str::after(setting('hero_judul', 'Raih Ijazah Kesetaraan, Buka Pintu Masa Depan'), ', ') }}</span>
-        </h1>
-
-
-
-        {{-- CTA Buttons --}}
-        <div class="anim-scale-in delay-300 flex flex-wrap gap-3.5 justify-center">
-            @php
-                $waPhone   = setting('wa_admin_phone', '6281234567890');
-                $waMessage = urlencode(setting('wa_message_template', 'Halo Admin PKBM Pintar Berbakat, saya ingin berkonsultasi mengenai program pendidikan.'));
-            @endphp
-            <a href="https://api.whatsapp.com/send?phone={{ $waPhone }}&text={{ $waMessage }}"
-               target="_blank" rel="noopener noreferrer"
-               class="btn btn-merah btn-xl"
-               id="hero-cta-wa">
-                {{ setting('hero_teks_cta', 'Konsultasi Gratis via WA') }}
-                <span class="btn-icon-trail" aria-hidden="true">↗</span>
-            </a>
-            <a href="{{ route('program.index') }}" class="btn btn-kaca btn-xl">
-                {{ setting('hero_teks_cta2', 'Pelajari Program Kami') }}
-            </a>
-        </div>
-
-        {{-- Trust Badges --}}
-        <div class="anim-wave delay-500 flex flex-wrap gap-7 justify-center mt-16 border-t border-[#e4ebf5] pt-8 stagger-children">
-            <div class="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#787774]">
-                <span class="w-1.5 h-1.5 rounded-full" style="background:#F5A017"></span> Ijazah Diakui Nasional
-            </div>
-            <div class="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#787774]">
-                <span class="w-1.5 h-1.5 rounded-full" style="background:#1B3A78"></span> Jadwal Fleksibel
-            </div>
-            <div class="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#787774]">
-                <span class="w-1.5 h-1.5 rounded-full" style="background:#F5A017"></span> Bisa Sambil Bekerja
-            </div>
-            <div class="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#787774]">
-                <span class="w-1.5 h-1.5 rounded-full" style="background:#1B3A78"></span> Layanan WNI Luar Negeri
-            </div>
-        </div>
+                         {{-- CTA Buttons --}}
+                         <div class="flex flex-wrap gap-3.5 justify-center">
+                             @php
+                                 $waPhone   = setting('wa_admin_phone', '6281234567890');
+                                 $waMessage = urlencode(setting('wa_message_template', 'Halo Admin PKBM Pintar Berbakat, saya ingin berkonsultasi mengenai program pendidikan.'));
+                             @endphp
+                             <a href="https://api.whatsapp.com/send?phone={{ $waPhone }}&text={{ $waMessage }}"
+                                target="_blank" rel="noopener noreferrer"
+                                class="btn btn-merah btn-xl shadow-lg active:scale-95 transition-transform"
+                                id="hero-cta-wa">
+                                 {{ setting('hero_teks_cta', 'Konsultasi Gratis via WA') }}
+                                 <span class="btn-icon-trail" aria-hidden="true">↗</span>
+                             </a>
+                             <a href="{{ route('program.index') }}" class="btn btn-kaca btn-xl border border-white/20 text-white hover:bg-white/10 active:scale-95 transition-transform">
+                                 {{ setting('hero_teks_cta2', 'Pelajari Program Kami') }}
+                             </a>
+                         </div>
+                     </div>
+                 </div>
+             </div>
+         @endforeach
     </div>
+
+    {{-- Kontrol Navigasi Panah --}}
+    <template x-if="total > 1">
+        <div>
+            <button @click="kembali()"
+                    class="absolute left-4 top-1/2 -translate-y-1/2 z-20 w-11 h-11 rounded-full bg-white/10 hover:bg-white/25 border border-white/15 text-white flex items-center justify-center transition-all duration-200 active:scale-90 backdrop-blur-xs cursor-pointer"
+                    aria-label="Slide sebelumnya">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M15 19l-7-7 7-7" />
+                </svg>
+            </button>
+            <button @click="lanjut()"
+                    class="absolute right-4 top-1/2 -translate-y-1/2 z-20 w-11 h-11 rounded-full bg-white/10 hover:bg-white/25 border border-white/15 text-white flex items-center justify-center transition-all duration-200 active:scale-90 backdrop-blur-xs cursor-pointer"
+                    aria-label="Slide berikutnya">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7" />
+                </svg>
+            </button>
+        </div>
+    </template>
+
+    {{-- Bullet Dots Indicator --}}
+    <template x-if="total > 1">
+        <div class="absolute bottom-6 left-0 right-0 flex justify-center gap-2 z-20">
+            <template x-for="i in total" :key="i">
+                <button @click="slideAktif = i - 1" 
+                        class="h-2 rounded-full transition-all duration-300 cursor-pointer"
+                        :class="slideAktif === i - 1 ? 'w-8 bg-[#F5A017]' : 'w-2.5 bg-white/40'"
+                        :aria-label="'Pindah ke slide ' + i">
+                </button>
+            </template>
+        </div>
+    </template>
 </section>
 
 {{-- ================================================================

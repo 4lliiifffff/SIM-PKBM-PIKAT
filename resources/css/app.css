@@ -167,6 +167,7 @@ html {
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
+    overflow-x: hidden;
 }
 
 body {
@@ -793,11 +794,11 @@ select.input-form {
     right: 0;
     z-index: 100;
     width: 100%;
-    background: rgba(251, 251, 250, 0.85);
+    background: rgba(255, 255, 255, 0.95);
     backdrop-filter: blur(12px);
     -webkit-backdrop-filter: blur(12px);
     border-bottom: 1px solid #EAEAEA;
-    box-shadow: none;
+    box-shadow: 0 4px 20px rgba(15, 23, 42, 0.04);
 
     padding: 1rem 2rem;
     display: flex;
@@ -806,10 +807,52 @@ select.input-form {
     transition: all 0.3s var(--ease-spring);
 }
 
-.nav-publik.nav-scrolled {
-    background: rgba(255, 255, 255, 0.95);
+/* Homepage transparent navbar at the top */
+.halaman-beranda .nav-publik {
+    background: transparent;
+    border-bottom: none;
     box-shadow: none;
-    border-bottom-color: #EAEAEA;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+}
+
+.halaman-beranda .nav-publik:not(.nav-scrolled) .nav-logo {
+    color: #ffffff;
+}
+
+.halaman-beranda .nav-publik:not(.nav-scrolled) .nav-link {
+    color: rgba(255, 255, 255, 0.85);
+}
+
+.halaman-beranda .nav-publik:not(.nav-scrolled) .nav-link:hover {
+    color: #ffffff;
+}
+
+.halaman-beranda .nav-publik:not(.nav-scrolled) .nav-link.aktif {
+    color: #F5A017;
+}
+
+.halaman-beranda .nav-publik:not(.nav-scrolled) .nav-hamburger span {
+    background-color: #ffffff;
+}
+
+.halaman-beranda .nav-publik:not(.nav-scrolled) .nav-search-btn {
+    color: rgba(255, 255, 255, 0.85);
+}
+
+.halaman-beranda .nav-publik:not(.nav-scrolled) .nav-search-btn:hover {
+    color: #ffffff;
+    background-color: rgba(255, 255, 255, 0.1);
+}
+
+/* Scrolled state on homepage OR scrolled state generally */
+.nav-publik.nav-scrolled,
+.halaman-beranda .nav-publik.nav-scrolled {
+    background: rgba(255, 255, 255, 0.95) !important;
+    backdrop-filter: blur(12px) !important;
+    -webkit-backdrop-filter: blur(12px) !important;
+    border-bottom: 1px solid #EAEAEA !important;
+    box-shadow: 0 4px 20px rgba(15, 23, 42, 0.04) !important;
     padding-top: 0.75rem;
     padding-bottom: 0.75rem;
 }
@@ -935,7 +978,8 @@ select.input-form {
     backdrop-filter: blur(24px);
     flex-direction: column;
     align-items: center;
-    justify-content: center;
+    justify-content: flex-start;
+    overflow-y: auto;
     gap: 1rem;
     padding: 6rem 2rem 3rem;
     opacity: 0;
@@ -945,6 +989,21 @@ select.input-form {
 .nav-overlay-mobile.terbuka {
     display: flex;
     opacity: 1;
+}
+
+/* Navbar overrides when mobile overlay is active (hamburger is .terbuka) */
+.nav-publik:has(#nav-hamburger.terbuka) {
+    background: transparent !important;
+    border-bottom-color: transparent !important;
+    box-shadow: none !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+}
+.nav-publik:has(#nav-hamburger.terbuka) .nav-logo {
+    color: #ffffff !important;
+}
+.nav-publik:has(#nav-hamburger.terbuka) .nav-hamburger span {
+    background: #ffffff !important;
 }
 
 .nav-overlay-mobile .nav-link-overlay {
@@ -1840,8 +1899,9 @@ select.input-form {
 
 @media (max-width: 400px) {
     .nav-publik {
-        width: calc(100% - 1rem);
+        width: 100%;
         padding-left: 1rem;
+        padding-right: 1rem;
     }
 
     .wadah,
@@ -1980,4 +2040,418 @@ select.input-form {
     background: #ECFDF5;
     border: 1px solid #A7F3D0;
     color: #047857;
+}
+
+/* ============================================================
+   22. MIGRATED VIEW-SPECIFIC STYLES
+   ============================================================ */
+
+/* --- x-cloak and Sidebar Scrollbar (from layouts/admin.blade.php) --- */
+[x-cloak] { display: none !important; }
+.sidebar-scroll::-webkit-scrollbar { width: 5px; }
+.sidebar-scroll::-webkit-scrollbar-track { background: transparent; }
+.sidebar-scroll::-webkit-scrollbar-thumb { background: #334155; border-radius: 10px; }
+.sidebar-scroll::-webkit-scrollbar-thumb:hover { background: #475569; }
+
+/* --- Login Page Styles (from auth/masuk.blade.php) --- */
+.kartu-auth-inner {
+    background: #ffffff !important;
+    border: 1px solid #eaeaea !important;
+    border-radius: 16px !important;
+    padding: 2.75rem 2.25rem !important;
+    box-shadow: 0 20px 40px -15px rgba(0, 0, 0, 0.05), 0 1px 3px rgba(0, 0, 0, 0.01) !important;
+}
+
+.login-heading {
+    font-family: Georgia, serif;
+    font-style: italic;
+    font-size: 1.625rem;
+    font-weight: 700;
+    color: #111111;
+    letter-spacing: -0.01em;
+    margin-bottom: 0.375rem;
+}
+
+.login-subheading {
+    font-size: 0.8125rem;
+    font-weight: 500;
+    color: #787774;
+}
+
+.btn-login {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    width: 100%;
+    padding: 0.75rem 1.25rem;
+    background: #1b3a78;
+    color: #ffffff;
+    border: 1px solid #1b3a78;
+    border-radius: 8px;
+    font-size: 0.875rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.btn-login:hover {
+    background: #152e60;
+    border-color: #152e60;
+    transform: translateY(-0.5px);
+    box-shadow: 0 4px 12px rgba(27, 58, 120, 0.12);
+}
+
+.btn-login:active {
+    transform: translateY(0);
+}
+
+.btn-toggle-pw {
+    position: absolute;
+    right: 0.875rem;
+    top: 50%;
+    transform: translateY(-50%);
+    background: none;
+    border: none;
+    padding: 0.25rem;
+    cursor: pointer;
+    color: #94a3b8;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: color 0.15s ease;
+    z-index: 10;
+}
+
+.btn-toggle-pw:hover {
+    color: #475569;
+}
+
+@media (max-width: 640px) {
+    .kartu-auth-inner {
+        padding: 2rem 1.5rem !important;
+        border-radius: 12px !important;
+    }
+    .login-heading {
+        font-size: 1.375rem;
+    }
+}
+
+/* --- Back to Home Responsive (from layouts/auth.blade.php) --- */
+.link-kembali-beranda {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--text-secondary);
+    text-decoration: none;
+    transition: all 0.2s ease;
+}
+.link-kembali-beranda:hover {
+    color: var(--text-primary);
+}
+.link-kembali-beranda svg {
+    transition: transform 0.2s ease;
+}
+.link-kembali-beranda:hover svg {
+    transform: translateX(-3px);
+}
+
+/* --- Student Card Face / Preview & Print CSS (from siswa/kartu.blade.php) --- */
+.preview-wrapper {
+    perspective: 1500px;
+    width: 100%;
+    max-width: 600px;
+    margin: 0 auto;
+}
+
+.card-rotator {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 1.586;
+    transition: transform 0.8s cubic-bezier(0.19, 1, 0.22, 1);
+    transform-style: preserve-3d;
+    cursor: pointer;
+}
+
+.card-rotator.flipped {
+    transform: rotateY(180deg);
+}
+
+.card-face-layout {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    backface-visibility: hidden;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 15px 35px -5px rgba(0, 0, 0, 0.12);
+    background-color: #F8FAFC;
+    border: 1px solid #E2E8F0;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+
+.card-face-back {
+    transform: rotateY(180deg);
+}
+
+.card-header-bar {
+    background-color: #1B3A78;
+    padding: 8px 16px;
+    color: #FFFFFF;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 2px solid #E2E8F0;
+    height: 24%;
+}
+
+.header-logo-shield {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background-color: #FFFFFF;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    overflow: hidden;
+}
+
+.card-footer-bar {
+    background-color: #1B3A78;
+    height: 12%;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    padding-right: 16px;
+    color: #FFFFFF;
+}
+
+.footer-text-link {
+    position: relative;
+    z-index: 3;
+    font-size: 8.5px;
+    font-weight: 500;
+    letter-spacing: 0.02em;
+}
+
+.card-body-section {
+    flex: 1;
+    padding: 12px 18px;
+    display: flex;
+    gap: 16px;
+    align-items: center;
+    position: relative;
+    background-image: radial-gradient(rgba(27, 58, 120, 0.02) 1px, transparent 0);
+    background-size: 8px 8px;
+    overflow: hidden;
+}
+
+.card-face-back .card-body-section {
+    align-items: flex-start;
+}
+
+.card-front-title {
+    font-size: 14px;
+    font-weight: 900;
+    color: #1B3A78;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+    letter-spacing: 0.5px;
+}
+
+.card-info-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 8.5px;
+    line-height: 1.25;
+    text-align: left;
+}
+
+.card-info-table td {
+    padding: 1.5px 0;
+    vertical-align: top;
+}
+
+.card-info-label {
+    width: 70px;
+    font-weight: bold;
+    color: #1B3A78;
+}
+
+.card-info-sep {
+    width: 8px;
+    font-weight: bold;
+    color: #1B3A78;
+}
+
+.card-info-value {
+    font-weight: 800;
+    color: #1E293B;
+}
+
+.card-terms-title {
+    font-size: 10px;
+    font-weight: 900;
+    color: #1B3A78;
+    text-transform: uppercase;
+    margin-bottom: 4px;
+    letter-spacing: 0.2px;
+}
+
+.card-terms-list {
+    font-size: 7.2px;
+    line-height: 9.5px;
+    color: #475569;
+    list-style-type: disc;
+    padding-left: 12px;
+    margin: 0;
+}
+
+.card-terms-list li {
+    margin-bottom: 3.5px;
+}
+
+#pdf-print-container {
+    width: 85.6mm;
+    position: relative;
+    margin: 0;
+    padding: 0;
+    font-family: 'Satoshi', 'Geist', ui-sans-serif, system-ui, sans-serif;
+}
+
+.print-card-face {
+    width: 85.2mm;
+    height: 53.58mm;
+    margin: 0;
+    padding: 0;
+    background-color: #F8FAFC;
+    border-radius: 3.5mm;
+    border: 0.25mm solid #CBD5E1;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    position: relative;
+    box-sizing: border-box;
+}
+
+.print-header {
+    background-color: #1B3A78;
+    padding: 1.5mm 3.5mm;
+    color: #FFFFFF;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 24%;
+    box-sizing: border-box;
+}
+
+.print-body {
+    flex: 1;
+    padding: 2.2mm 3.5mm;
+    display: flex;
+    gap: 3mm;
+    align-items: center;
+    box-sizing: border-box;
+    overflow: hidden;
+    background-image: radial-gradient(rgba(27, 58, 120, 0.02) 0.2mm, transparent 0);
+    background-size: 1.8mm 1.8mm;
+}
+
+.print-card-face-back .print-body {
+    align-items: flex-start;
+}
+
+.print-footer {
+    background-color: #1B3A78;
+    height: 12%;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    padding-right: 4mm;
+    color: #FFFFFF;
+    box-sizing: border-box;
+}
+
+/* --- Global Print Styles (from siswa/raport.blade.php & admin/buku_induk/rapor_tampil.blade.php) --- */
+@media print {
+    body {
+        background: #FFFFFF !important;
+        color: #000000 !important;
+    }
+    .no-print, aside, header, .sidebar, .topbar-admin {
+        display: none !important;
+    }
+    .konten-utama, main {
+        padding: 0 !important;
+        margin: 0 !important;
+        width: 100% !important;
+    }
+    .bg-white {
+        border: none !important;
+        box-shadow: none !important;
+        padding: 0 !important;
+        margin-bottom: 2rem !important;
+    }
+    #rapor-cetak {
+        border: none !important;
+        box-shadow: none !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        max-width: 100% !important;
+        width: 100% !important;
+    }
+    table {
+        border: 1px solid #CBD5E1 !important;
+    }
+    th, td {
+        border-bottom: 1px solid #CBD5E1 !important;
+        border-right: 1px solid #CBD5E1 !important;
+    }
+    th {
+        background-color: #F1F5F9 !important;
+        color: #000000 !important;
+    }
+}
+
+/* --- News Post prose-konten CSS (from publik/berita/tampil.blade.php) --- */
+.prose-konten h1, .prose-konten h2, .prose-konten h3 {
+    color: #111111;
+    font-weight: 700;
+    letter-spacing: -0.015em;
+    line-height: 1.3;
+    margin-top: 2rem;
+    margin-bottom: 0.875rem;
+}
+.prose-konten h2 { font-size: 1.375rem; }
+.prose-konten h3 { font-size: 1.125rem; }
+.prose-konten p  { margin-bottom: 1.25rem; }
+.prose-konten a  { color: #111111; text-decoration: underline; text-underline-offset: 3px; }
+.prose-konten ul, .prose-konten ol { padding-left: 1.5rem; margin-bottom: 1.25rem; }
+.prose-konten li { margin-bottom: 0.375rem; }
+.prose-konten strong { color: #111111; font-weight: 600; }
+.prose-konten img { border-radius: 6px; max-width: 100%; border: 1px solid #EAEAEA; margin: 1.5rem 0; }
+.prose-konten blockquote {
+    border-left: 3px solid #EAEAEA;
+    padding-left: 1.25rem;
+    margin: 1.5rem 0;
+    color: #787774;
+    font-style: italic;
+}
+.prose-konten code {
+    background: #FBFBFA;
+    border: 1px solid #EAEAEA;
+    border-radius: 4px;
+    padding: 0.125rem 0.375rem;
+    font-size: 0.875em;
+    font-family: var(--font-mono);
+    color: #111111;
 }

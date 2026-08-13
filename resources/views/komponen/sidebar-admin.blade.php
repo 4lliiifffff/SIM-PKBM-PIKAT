@@ -1,7 +1,7 @@
 <aside class="sidebar" id="admin-sidebar" role="navigation" aria-label="Navigasi Admin">
     {{-- Header Sidebar / Brand --}}
     <div style="padding:1.5rem 1.25rem 1rem; border-bottom:1px solid var(--border-hairline);">
-        <a href="{{ route('admin.beranda') }}" class="nav-logo">
+        <a href="{{ route('admin.dashboard') }}" class="nav-logo">
             <span class="nav-logo-badge" style="background:#1E3A8A; color:#FFFFFF;">PB</span>
             <div>
                 <span style="font-weight:800; font-size:0.9375rem; color:var(--text-primary); display:block; line-height:1.2;">SIMPIKAT Admin</span>
@@ -15,7 +15,7 @@
 
         {{-- Grup: Utama --}}
         <span class="sidebar-grup-label" style="font-size:0.6875rem; font-weight:700; color:var(--text-muted); text-transform:uppercase; letter-spacing:0.12em; padding:0.75rem 0.75rem 0.375rem;">Utama</span>
-        <a href="{{ route('admin.beranda') }}" class="sidebar-item {{ request()->routeIs('admin.beranda') ? 'aktif' : '' }}">
+        <a href="{{ route('admin.dashboard') }}" class="sidebar-item {{ request()->routeIs('admin.dashboard') ? 'aktif' : '' }}">
             <svg class="ikon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
             Dashboard
         </a>

@@ -4,7 +4,7 @@
 
 @section('breadcrumb')
     <nav class="flex items-center gap-1.5 text-sm text-[#787774]">
-        <a href="{{ route('orangtua.beranda') }}" class="hover:text-[#111111] transition-colors">Dashboard</a>
+        <a href="{{ route('orangtua.dashboard') }}" class="hover:text-[#111111] transition-colors">Dashboard</a>
         <span>/</span>
         <span class="font-medium text-[#111111]">Profil Saya</span>
     </nav>
@@ -212,7 +212,7 @@
 
                     <div>
                         <label class="block text-xs font-bold uppercase tracking-wider text-[#787774]">Kata Sandi Lama</label>
-                        <input type="password" name="password_lama" required placeholder="Password lama"
+                        <input type="password" name="password_lama" required placeholder="Kata sandi lama"
                                class="w-full px-4 py-3 border border-[#EAEAEA] rounded-2xl text-sm text-[#111111] bg-white focus:border-navy-800 focus:ring-4 focus:ring-navy-800/5 outline-none transition-all duration-300 font-medium mt-2">
                     </div>
 
@@ -224,7 +224,7 @@
 
                     <div>
                         <label class="block text-xs font-bold uppercase tracking-wider text-[#787774]">Konfirmasi Kata Sandi Baru</label>
-                        <input type="password" name="password_confirmation" required placeholder="Ulangi password baru"
+                        <input type="password" name="password_confirmation" required placeholder="Ulangi kata sandi baru"
                                class="w-full px-4 py-3 border border-[#EAEAEA] rounded-2xl text-sm text-[#111111] bg-white focus:border-navy-800 focus:ring-4 focus:ring-navy-800/5 outline-none transition-all duration-300 font-medium mt-2">
                     </div>
 

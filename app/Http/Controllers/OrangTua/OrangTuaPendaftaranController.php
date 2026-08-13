@@ -15,13 +15,13 @@ use Illuminate\View\View;
 
 class OrangTuaPendaftaranController extends Controller
 {
-    public function beranda(): View
+    public function dashboard(): View
     {
         $anakList = PesertaDidik::with('rombel')
             ->where('wali_id', Auth::id())
             ->get();
 
-        return view('orangtua.beranda', compact('anakList'));
+        return view('orangtua.dashboard', compact('anakList'));
     }
 
     public function index(): View

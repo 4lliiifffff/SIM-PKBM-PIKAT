@@ -4,7 +4,7 @@
 
 @section('breadcrumb')
     <nav class="flex items-center gap-1.5 text-sm text-[#787774]">
-        <a href="{{ route('admin.beranda') }}" class="hover:text-[#111111] transition-colors">Dashboard</a>
+        <a href="{{ route('admin.dashboard') }}" class="hover:text-[#111111] transition-colors">Dashboard</a>
         <span>/</span>
         <span class="font-medium text-[#111111]">Profil Saya</span>
     </nav>
@@ -231,7 +231,7 @@
                         <label for="password_lama" class="block text-xs font-bold uppercase tracking-wider text-[#787774]">Kata Sandi Lama <span class="text-rose-500">*</span></label>
                         <input type="password" name="password_lama" id="password_lama" required
                             class="w-full px-4 py-3 border border-[#EAEAEA] rounded-2xl text-sm text-[#111111] bg-white focus:border-navy-800 focus:ring-4 focus:ring-navy-800/5 outline-none transition-all duration-300 font-medium mt-2"
-                            placeholder="Masukkan password lama">
+                            placeholder="Masukkan kata sandi lama">
                         @error('password_lama')
                         <p class="text-xs text-rose-500 font-bold mt-1.5">{{ $message }}</p> @enderror
                     </div>
@@ -251,7 +251,7 @@
                         <label for="password_confirmation" class="block text-xs font-bold uppercase tracking-wider text-[#787774]">Konfirmasi Kata Sandi Baru <span class="text-rose-500">*</span></label>
                         <input type="password" name="password_confirmation" id="password_confirmation" required
                             class="w-full px-4 py-3 border border-[#EAEAEA] rounded-2xl text-sm text-[#111111] bg-white focus:border-navy-800 focus:ring-4 focus:ring-navy-800/5 outline-none transition-all duration-300 font-medium mt-2"
-                            placeholder="Ulangi password baru">
+                            placeholder="Ulangi kata sandi baru">
                     </div>
 
                     {{-- Buttons --}}

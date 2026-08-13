@@ -10,27 +10,7 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="bg-mesh antialiased">
-    <style>
-        .link-kembali-beranda {
-            display: inline-flex;
-            align-items: center;
-            gap: 0.375rem;
-            font-size: 0.8125rem;
-            font-weight: 600;
-            color: var(--text-secondary);
-            text-decoration: none;
-            transition: all 0.2s ease;
-        }
-        .link-kembali-beranda:hover {
-            color: var(--text-primary);
-        }
-        .link-kembali-beranda svg {
-            transition: transform 0.2s ease;
-        }
-        .link-kembali-beranda:hover svg {
-            transform: translateX(-3px);
-        }
-    </style>
+
 
     <div class="halaman-auth">
         {{-- Auth Card --}}

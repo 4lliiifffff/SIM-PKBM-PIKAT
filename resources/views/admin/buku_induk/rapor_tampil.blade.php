@@ -4,7 +4,7 @@
 
 @section('breadcrumb')
     <nav class="flex items-center gap-1.5 text-sm text-[#787774]">
-        <a href="{{ route('admin.beranda') }}" class="hover:text-[#111111] transition-colors">Admin</a>
+        <a href="{{ route('admin.dashboard') }}" class="hover:text-[#111111] transition-colors">Admin</a>
         <span>/</span>
         <a href="{{ route('admin.buku_induk.index') }}" class="hover:text-[#111111] transition-colors">Buku Induk</a>
         <span>/</span>
@@ -273,40 +273,5 @@
         </div>
     </div>
 
-    {{-- Print Layout CSS --}}
-    <style>
-        @media print {
-            body {
-                background: #FFFFFF !important;
-                color: #000000 !important;
-                font-size: 11px !important;
-            }
-            .no-print, aside, header, .sidebar, .topbar-admin {
-                display: none !important;
-            }
-            main {
-                padding: 0 !important;
-                margin: 0 !important;
-            }
-            #rapor-cetak {
-                border: none !important;
-                box-shadow: none !important;
-                padding: 0 !important;
-                margin: 0 !important;
-                max-w-full: 100% !important;
-                width: 100% !important;
-            }
-            table {
-                border: 1px solid #000000 !important;
-            }
-            th, td {
-                border-bottom: 1px solid #000000 !important;
-                border-right: 1px solid #000000 !important;
-            }
-            th {
-                background-color: #F1F5F9 !important;
-                color: #000000 !important;
-            }
-        }
-    </style>
+
 @endsection

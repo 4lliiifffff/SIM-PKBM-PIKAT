@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-use App\Http\Controllers\Admin\BerandaAdminController;
+use App\Http\Controllers\Admin\DashboardAdminController;
 use App\Http\Controllers\Admin\FaqAdminController;
 use App\Http\Controllers\Admin\InboxPesanAdminController;
 use App\Http\Controllers\Admin\PengaturanSitusAdminController;
@@ -20,7 +20,7 @@ use Illuminate\Support\Facades\Route;
 */
 
 // Beranda / Dashboard Admin
-Route::get('/', BerandaAdminController::class)->name('beranda');
+Route::get('/', DashboardAdminController::class)->name('dashboard');
 
 // Inbox Pesan Masuk
 Route::get('/inbox',                  [InboxPesanAdminController::class, 'index'])->name('inbox.index');

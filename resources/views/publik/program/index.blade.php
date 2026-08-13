@@ -17,6 +17,19 @@
 
 <section class="py-16" aria-label="Daftar Program">
     <div class="wadah">
+        {{-- Pencarian Program --}}
+        <div class="flex justify-end mb-12 aniamsi-masuk">
+            <form action="{{ route('program.index') }}" method="GET" class="relative max-w-xs w-full">
+                <input type="text" name="cari" value="{{ $cari ?? '' }}" placeholder="Cari program..." class="w-full px-3.5 py-2 pl-9 text-xs border border-[#EAEAEA] rounded-lg bg-white text-[#111111] focus:outline-none focus:border-[#1B3A78] focus:ring-1 focus:ring-[#1B3A78]">
+                <span class="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+                </span>
+                @if(!empty($cari))
+                    <a href="{{ route('program.index') }}" class="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-[#787774] hover:text-[#111111] font-bold">✕</a>
+                @endif
+            </form>
+        </div>
+
         @php
             $programIcons = [
                 '<path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>',
@@ -26,49 +39,63 @@
             ];
         @endphp
 
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-            @foreach($program as $index => $p)
-                <article class="kartu aniamsi-masuk delay-{{ ($index+1)*150 }} p-9 flex flex-col gap-6 justify-between h-full">
-                    {{-- Icon --}}
-                    <div class="w-10 h-10 rounded-lg bg-[#FBFBFA] border border-[#EAEAEA] flex items-center justify-center text-[#111111] shrink-0">
-                        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75">{!! $programIcons[$index % 4] !!}</svg>
-                    </div>
+        @if(count($program) > 0)
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                @foreach($program as $index => $p)
+                    <article class="kartu aniamsi-masuk delay-{{ ($index+1)*150 }} p-9 flex flex-col gap-6 justify-between h-full">
+                        {{-- Icon --}}
+                        <div class="w-10 h-10 rounded-lg bg-[#FBFBFA] border border-[#EAEAEA] flex items-center justify-center text-[#111111] shrink-0">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75">{!! $programIcons[$index % 4] !!}</svg>
+                        </div>
 
-                    {{-- Content --}}
-                    <div class="flex-1 mt-2">
-                        <div class="flex items-center justify-between gap-4 mb-2.5">
-                            <h2 class="h-card text-[#111111]">{{ $p->judul }}</h2>
-                            @if($p->is_aktif)
-                                <span class="lencana lencana-emerald text-[10px] shrink-0">Buka</span>
-                            @else
-                                <span class="lencana lencana-abu text-[10px] shrink-0">Segera</span>
+                        {{-- Content --}}
+                        <div class="flex-1 mt-2">
+                            <div class="flex items-center justify-between gap-4 mb-2.5">
+                                <h2 class="h-card text-[#111111]">{{ $p->judul }}</h2>
+                                @if($p->is_aktif)
+                                    <span class="lencana lencana-emerald text-[10px] shrink-0">Buka</span>
+                                @else
+                                    <span class="lencana lencana-abu text-[10px] shrink-0">Segera</span>
+                                @endif
+                            </div>
+                            <p class="text-[#787774] text-[14px] leading-relaxed">
+                                {{ $p->deskripsi_singkat }}
+                            </p>
+
+                            {{-- Syarat Singkat --}}
+                            @if($p->syarat_json)
+                                <ul class="mt-5 flex flex-col gap-2 list-none">
+                                    @foreach(array_slice($p->syarat_json, 0, 2) as $syarat)
+                                        <li class="flex items-start gap-2 text-xs text-[#787774]">
+                                            <span class="inline-block w-1.5 h-1.5 bg-[#111111] rounded-full mt-1.5 shrink-0"></span>
+                                            {{ $syarat }}
+                                        </li>
+                                    @endforeach
+                                </ul>
                             @endif
                         </div>
-                        <p class="text-[#787774] text-[14px] leading-relaxed">
-                            {{ $p->deskripsi_singkat }}
-                        </p>
 
-                        {{-- Syarat Singkat --}}
-                        @if($p->syarat_json)
-                            <ul class="mt-5 flex flex-col gap-2 list-none">
-                                @foreach(array_slice($p->syarat_json, 0, 2) as $syarat)
-                                    <li class="flex items-start gap-2 text-xs text-[#787774]">
-                                        <span class="inline-block w-1.5 h-1.5 bg-[#111111] rounded-full mt-1.5 shrink-0"></span>
-                                        {{ $syarat }}
-                                    </li>
-                                @endforeach
-                            </ul>
-                        @endif
-                    </div>
-
-                    {{-- CTA --}}
-                    <a href="{{ route('program.tampil', $p->slug) }}"
-                       class="btn btn-kaca btn-sm self-start">
-                        Pelajari Selengkapnya →
-                    </a>
-                </article>
-            @endforeach
-        </div>
+                        {{-- CTA --}}
+                        <a href="{{ route('program.tampil', $p->slug) }}"
+                           class="btn btn-kaca btn-sm self-start">
+                            Pelajari Selengkapnya →
+                        </a>
+                    </article>
+                @endforeach
+            </div>
+        @else
+            {{-- Empty State --}}
+            <div class="text-center py-20 px-6 aniamsi-masuk w-full">
+                <div class="w-14 h-14 mx-auto mb-5 rounded-lg bg-[#FBFBFA] border border-[#EAEAEA] flex items-center justify-center text-[#A09F9C]">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" /></svg>
+                </div>
+                <h2 class="text-lg font-semibold text-[#111111] mb-2">Program Tidak Ditemukan</h2>
+                <p class="text-xs text-[#787774] mb-6 max-w-[24rem] mx-auto leading-relaxed">
+                    Tidak ada program pendidikan yang cocok dengan kata kunci pencarian Anda. Coba gunakan kata kunci lain.
+                </p>
+                <a href="{{ route('program.index') }}" class="btn btn-kaca btn-sm">Lihat Semua Program</a>
+            </div>
+        @endif
 
         {{-- CTA Banner --}}
         <div class="kartu aniamsi-masuk mt-16 p-12 bg-[radial-gradient(ellipse_at_top_right,rgba(16,185,129,0.01),rgba(59,130,246,0.01))]">

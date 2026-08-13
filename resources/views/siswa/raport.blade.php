@@ -4,7 +4,7 @@
 
 @section('breadcrumb')
     <nav class="flex items-center gap-1.5 text-sm text-[#787774]">
-        <a href="{{ route('siswa.beranda') }}" class="hover:text-[#111111] transition-colors">Dashboard</a>
+        <a href="{{ route('siswa.dashboard') }}" class="hover:text-[#111111] transition-colors">Dashboard</a>
         <span>/</span>
         <span class="font-medium text-[#111111]">e-Raport</span>
     </nav>
@@ -40,7 +40,7 @@
             <p class="text-xs text-[#787774] leading-relaxed mb-6">
                 Rapor digital hasil belajar Anda belum diterbitkan atau Anda belum terdaftar di Rombongan Belajar aktif semester ini. Silakan hubungi wali kelas Anda untuk info lebih lanjut.
             </p>
-            <a href="{{ route('siswa.beranda') }}" class="btn btn-kaca btn-md w-full justify-center">
+            <a href="{{ route('siswa.dashboard') }}" class="btn btn-kaca btn-md w-full justify-center">
                 Kembali ke Dashboard
             </a>
         </div>
@@ -325,39 +325,6 @@
             @endif
         </div>
 
-        {{-- Print styles stylesheet (only active when printing) --}}
-        <style>
-            @media print {
-                body {
-                    background: #FFFFFF !important;
-                    color: #000000 !important;
-                }
-                .no-print, aside, header, .sidebar, .topbar-admin {
-                    display: none !important;
-                }
-                .konten-utama {
-                    padding: 0 !important;
-                    margin: 0 !important;
-                    width: 100% !important;
-                }
-                .bg-white {
-                    border: none !important;
-                    box-shadow: none !important;
-                    padding: 0 !important;
-                    margin-bottom: 2rem !important;
-                }
-                table {
-                    border: 1px solid #CBD5E1 !important;
-                }
-                th, td {
-                    border-bottom: 1px solid #CBD5E1 !important;
-                    border-right: 1px solid #CBD5E1 !important;
-                }
-                th {
-                    background-color: #F1F5F9 !important;
-                    color: #000000 !important;
-                }
-            }
-        </style>
+
     @endif
 @endsection

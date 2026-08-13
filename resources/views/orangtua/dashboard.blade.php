@@ -13,20 +13,20 @@
     <div class="kartu-shell mb-8">
         <div class="kartu bg-white border border-[#EAEAEA] p-8 rounded-3xl shadow-xs flex flex-col md:flex-row md:items-center md:justify-between gap-6" 
              style="background: linear-gradient(135deg, rgba(30,58,138,0.02) 0%, transparent 60%);">
-            <div>
-                <h2 class="text-2xl font-bold text-[#111111] mb-2">
-                    Selamat Datang, {{ Auth::user()->nama }}!
-                </h2>
-                <p class="text-[#787774] text-sm leading-relaxed max-w-lg font-medium">
-                    Pantau perkembangan akademis, absensi, dan laporan e-Raport putra/putri Anda secara langsung dari portal orang tua.
-                </p>
-            </div>
-            <div>
-                <a href="{{ route('orangtua.pendaftaran') }}" 
-                   class="inline-flex items-center gap-1.5 px-4 py-2.5 bg-navy-800 hover:bg-navy-700 text-white rounded-xl text-xs font-bold uppercase tracking-wider transition-colors shadow-2xs">
-                    + Daftarkan Anak Baru
-                </a>
-            </div>
+             <div>
+                 <h2 class="text-2xl font-bold text-[#111111] mb-2">
+                     Selamat Datang, {{ Auth::user()->nama }}!
+                 </h2>
+                 <p class="text-[#787774] text-sm leading-relaxed max-w-lg font-medium">
+                     Pantau perkembangan akademis, absensi, dan laporan e-Raport putra/putri Anda secara langsung dari portal orang tua.
+                 </p>
+             </div>
+             <div>
+                 <a href="{{ route('orangtua.pendaftaran') }}" 
+                    class="inline-flex items-center gap-1.5 px-4 py-2.5 bg-navy-800 hover:bg-navy-700 text-white rounded-xl text-xs font-bold uppercase tracking-wider transition-colors shadow-2xs">
+                     + Daftarkan Anak Baru
+                 </a>
+             </div>
         </div>
     </div>
 

@@ -141,40 +141,7 @@
 
 @push('head')
 {{-- Prose Styling untuk konten HTML editor --}}
-<style>
-.prose-konten h1, .prose-konten h2, .prose-konten h3 {
-    color: #111111;
-    font-weight: 700;
-    letter-spacing: -0.015em;
-    line-height: 1.3;
-    margin-top: 2rem;
-    margin-bottom: 0.875rem;
-}
-.prose-konten h2 { font-size: 1.375rem; }
-.prose-konten h3 { font-size: 1.125rem; }
-.prose-konten p  { margin-bottom: 1.25rem; }
-.prose-konten a  { color: #111111; text-decoration: underline; text-underline-offset: 3px; }
-.prose-konten ul, .prose-konten ol { padding-left: 1.5rem; margin-bottom: 1.25rem; }
-.prose-konten li { margin-bottom: 0.375rem; }
-.prose-konten strong { color: #111111; font-weight: 600; }
-.prose-konten img { border-radius: 6px; max-width: 100%; border: 1px solid #EAEAEA; margin: 1.5rem 0; }
-.prose-konten blockquote {
-    border-left: 3px solid #EAEAEA;
-    padding-left: 1.25rem;
-    margin: 1.5rem 0;
-    color: #787774;
-    font-style: italic;
-}
-.prose-konten code {
-    background: #FBFBFA;
-    border: 1px solid #EAEAEA;
-    border-radius: 4px;
-    padding: 0.125rem 0.375rem;
-    font-size: 0.875em;
-    font-family: var(--font-mono);
-    color: #111111;
-}
-</style>
+
 @endpush
 
 @endsection

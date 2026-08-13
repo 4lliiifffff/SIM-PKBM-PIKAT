@@ -23,6 +23,7 @@ Route::group([], function () {
 
     // Beranda / Landing Page
     Route::get('/', [BerandaController::class, 'index'])->name('beranda');
+    Route::get('/autocomplete', [BerandaController::class, 'autocomplete'])->name('autocomplete');
 
     // Program Pendidikan
     Route::prefix('program')->name('program.')->group(function () {
