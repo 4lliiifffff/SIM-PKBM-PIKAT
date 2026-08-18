@@ -109,14 +109,13 @@
                     </div>
 
                     @php
-                        $profilRoute = 'admin.profil.index';
-                        if (auth()->user()->isTutor()) {
-                            $profilRoute = 'tutor.profil.index';
-                        } elseif (auth()->user()->isPesertaDidik()) {
-                            $profilRoute = 'siswa.profil.index';
-                        } elseif (auth()->user()->hasRole('orang_tua') || auth()->user()->peran === 'orang_tua') {
-                            $profilRoute = 'orangtua.profil.index';
-                        }
+                        $peranPengguna = auth()->user()->peran ?? 'admin';
+                        $profilRoute = match ($peranPengguna) {
+                            'tutor'         => 'tutor.profil.index',
+                            'peserta_didik' => 'siswa.profil.index',
+                            'orang_tua'     => 'orangtua.profil.index',
+                            default         => 'admin.profil.index',
+                        };
                     @endphp
                     <a href="{{ route($profilRoute) }}"
                         class="flex items-center gap-3 w-full px-3.5 py-2.5 rounded-lg text-xs font-medium text-[#787774] hover:bg-[#F5F5F4] hover:text-[#111111] transition-all group/item">

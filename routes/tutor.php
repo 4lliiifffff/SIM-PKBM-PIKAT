@@ -17,15 +17,7 @@ Route::get('/', function () {
     return view('tutor.dashboard');
 })->name('dashboard');
 
-// Rute Mengajar & Jadwal
-Route::get('/jadwal', function () {
-    return view('tutor.jadwal');
-})->name('jadwal');
-
-Route::get('/materi', function () {
-    return view('tutor.materi');
-})->name('materi');
-
+// Rute Penilaian Nilai Akhir Siswa per Semester
 Route::get('/nilai', [\App\Http\Controllers\Tutor\PenilaianTutorController::class, 'index'])->name('nilai');
 Route::get('/nilai/rombel/{rombel}/mapel/{mapel}', [\App\Http\Controllers\Tutor\PenilaianTutorController::class, 'inputNilai'])->name('nilai.input');
 Route::post('/nilai/rombel/{rombel}/mapel/{mapel}', [\App\Http\Controllers\Tutor\PenilaianTutorController::class, 'simpanNilai'])->name('nilai.simpan');

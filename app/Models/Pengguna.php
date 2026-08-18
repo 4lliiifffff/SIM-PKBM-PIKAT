@@ -108,7 +108,7 @@ class Pengguna extends Authenticatable
      */
     public function isAdmin(): bool
     {
-        return $this->hasRole('admin') || $this->peran === 'admin';
+        return $this->peran === 'admin' || $this->hasRole('admin');
     }
 
     /**
@@ -116,7 +116,7 @@ class Pengguna extends Authenticatable
      */
     public function isTutor(): bool
     {
-        return $this->hasRole('tutor') || $this->peran === 'tutor';
+        return $this->peran === 'tutor' || $this->hasRole('tutor');
     }
 
     /**
@@ -124,7 +124,15 @@ class Pengguna extends Authenticatable
      */
     public function isPesertaDidik(): bool
     {
-        return $this->hasRole('peserta_didik') || $this->peran === 'peserta_didik';
+        return $this->peran === 'peserta_didik' || $this->hasRole('peserta_didik');
+    }
+
+    /**
+     * Cek apakah pengguna adalah Orang Tua / Wali.
+     */
+    public function isOrangTua(): bool
+    {
+        return $this->peran === 'orang_tua' || $this->hasRole('orang_tua');
     }
 
     /**

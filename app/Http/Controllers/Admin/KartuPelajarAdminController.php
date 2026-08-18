@@ -53,4 +53,33 @@ class KartuPelajarAdminController extends Controller
 
         return back()->with('sukses', "Kartu Pelajar Digital berhasil diterbitkan untuk {$siswa->nama_lengkap} (Nomor: {$kartu->nomor_kartu}).");
     }
+
+    /**
+     * Tampilkan semua kartu pelajar dalam layout grid A4 untuk cetak massal.
+     */
+    public function cetakMassal(): View
+    {
+        $kartu = KartuPelajarDigital::with('pesertaDidik')
+            ->whereHas('pesertaDidik')
+            ->orderBy('nomor_kartu')
+            ->get();
+
+        return view('admin.kartu_pelajar.cetak_massal', compact('kartu'));
+    }
+
+    /**
+     * Terbitkan kartu untuk semua siswa yang belum memiliki kartu sekaligus.
+     */
+    public function terbitkanMassal(LayananTokenQr $service): RedirectResponse
+    {
+        $siswaTanpaKartu = PesertaDidik::doesntHave('kartuPelajar')->get();
+        $jumlah = 0;
+
+        foreach ($siswaTanpaKartu as $siswa) {
+            $service->terbitkanKartu($siswa);
+            $jumlah++;
+        }
+
+        return back()->with('sukses', "Berhasil menerbitkan {$jumlah} Kartu Pelajar Digital sekaligus.");
+    }
 }

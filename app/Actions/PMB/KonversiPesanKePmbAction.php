@@ -29,7 +29,7 @@ class KonversiPesanKePmbAction
             'status'             => 'diproses',
         ]);
 
-        $pesan->update(['status' => 'sudah_dibalas']);
+        $pesan->update(['status' => 'dikonversi_pmb']);
 
         LogAudit::catat(
             tindakan: 'konversi_pesan_ke_pmb',

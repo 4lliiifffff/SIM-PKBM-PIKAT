@@ -651,10 +651,10 @@ Alpine.start();
         }
 
         if (backToTopBtn) {
-            if (window.scrollY > 300) {
-                backToTopBtn.style.display = 'flex';
+            if (window.scrollY > 400) {
+                backToTopBtn.classList.add('tampil');
             } else {
-                backToTopBtn.style.display = 'none';
+                backToTopBtn.classList.remove('tampil');
             }
         }
     }

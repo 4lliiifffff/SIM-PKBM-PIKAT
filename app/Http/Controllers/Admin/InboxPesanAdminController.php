@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Admin;
 
+use App\Actions\PMB\KonversiPesanKePmbAction;
 use App\Http\Controllers\Controller;
 use App\Models\PesanMasuk;
 use Illuminate\Http\RedirectResponse;
@@ -113,5 +114,26 @@ class InboxPesanAdminController extends Controller
         return redirect()
             ->route('admin.inbox.index')
             ->with('sukses', 'Pesan masuk berhasil dihapus.');
+    }
+
+    /**
+     * Konversi pesan masuk menjadi data Pendaftaran PMB.
+     * Hanya berlaku untuk kategori 'calon_siswa' dan 'orang_tua'.
+     */
+    public function konversiKePmb(PesanMasuk $pesan, KonversiPesanKePmbAction $action): RedirectResponse
+    {
+        if (!in_array($pesan->kategori, ['calon_siswa', 'orang_tua'], true)) {
+            return back()->with('error', 'Konversi ke PMB hanya tersedia untuk pesan dari Calon Warga Belajar atau Orang Tua / Wali.');
+        }
+
+        if ($pesan->status === 'dikonversi_pmb') {
+            return back()->with('error', 'Pesan ini sudah pernah dikonversi ke PMB sebelumnya.');
+        }
+
+        $pmb = $action->eksekusi($pesan);
+
+        return redirect()
+            ->route('admin.pmb.index')
+            ->with('sukses', "Pesan dari {$pesan->nama_pengirim} berhasil dikonversi ke Pendaftaran PMB dengan No. Pendaftaran: {$pmb->nomor_pendaftaran}.");
     }
 }

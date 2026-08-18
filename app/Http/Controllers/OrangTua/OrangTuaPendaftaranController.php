@@ -17,7 +17,7 @@ class OrangTuaPendaftaranController extends Controller
 {
     public function dashboard(): View
     {
-        $anakList = PesertaDidik::with('rombel')
+        $anakList = PesertaDidik::with(['rombel', 'dokumen'])
             ->where('wali_id', Auth::id())
             ->get();
 
@@ -67,5 +67,52 @@ class OrangTuaPendaftaranController extends Controller
 
         return redirect()->route('orangtua.pendaftaran')
             ->with('sukses', 'Pendaftaran anak Anda berhasil dikirim dengan Nomor: ' . $nomorPendaftaran . '.');
+    }
+
+    public function unggahDokumen(Request $request, PesertaDidik $siswa): RedirectResponse
+    {
+        $request->validate([
+            'jenis_dokumen' => ['required', 'string', 'in:kk,akte_kelahiran,ijazah_terakhir,lainnya'],
+            'berkas'        => ['required', 'file', 'mimes:jpg,jpeg,png,pdf,docx', 'max:5120'],
+        ]);
+
+        // Pastikan siswa ini memang anak dari orang tua yang login
+        if ($siswa->wali_id !== Auth::id()) {
+            abort(403, 'Akses tidak sah.');
+        }
+
+        $file = $request->file('berkas');
+        $namaBerkas = $file->getClientOriginalName();
+        $format = $file->getClientOriginalExtension();
+        
+        // Simpan file ke storage public
+        $path = $file->store('dokumen_siswa', 'public');
+
+        \App\Models\DokumenPesertaDidik::create([
+            'peserta_didik_id' => $siswa->id,
+            'jenis_dokumen'    => $request->jenis_dokumen,
+            'nama_berkas'      => $namaBerkas,
+            'path_berkas'      => $path,
+            'format_berkas'    => $format,
+        ]);
+
+        return back()->with('sukses', 'Dokumen ' . strtoupper(str_replace('_', ' ', $request->jenis_dokumen)) . ' berhasil diunggah.');
+    }
+
+    public function hapusDokumen(\App\Models\DokumenPesertaDidik $dokumen): RedirectResponse
+    {
+        // Pastikan dokumen milik siswa yang diwalikan oleh orang tua yang login
+        if ($dokumen->pesertaDidik->wali_id !== Auth::id()) {
+            abort(403, 'Akses tidak sah.');
+        }
+
+        // Hapus file fisik
+        if ($dokumen->path_berkas && \Illuminate\Support\Facades\Storage::disk('public')->exists($dokumen->path_berkas)) {
+            \Illuminate\Support\Facades\Storage::disk('public')->delete($dokumen->path_berkas);
+        }
+
+        $dokumen->delete();
+
+        return back()->with('sukses', 'Dokumen berhasil dihapus.');
     }
 }

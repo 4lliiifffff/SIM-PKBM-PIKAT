@@ -17,14 +17,7 @@ Route::get('/', function () {
     return view('siswa.dashboard');
 })->name('dashboard');
 
-// Placeholder Rute Belajar & Presensi
-Route::get('/jadwal-belajar', function () {
-    return view('siswa.jadwal');
-})->name('jadwal');
-
-Route::get('/materi-modul', function () {
-    return view('siswa.materi');
-})->name('materi');
+// Rute e-Raport & Kartu Pelajar
 
 Route::get('/raport', function () {
     $siswa = \App\Models\PesertaDidik::where('pengguna_id', auth()->id())->first();

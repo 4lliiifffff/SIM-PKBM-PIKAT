@@ -95,7 +95,7 @@
                     'text-[#787774] hover:bg-[#F5F5F4] hover:text-[#111111]' => !request()->routeIs('admin.kartu_pelajar.*'),
                 ])>
                     <div class="flex-shrink-0 w-6 h-6 flex items-center justify-center"><svg class="w-5 h-5 transition-transform duration-300 group-hover:scale-105" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V8a2 2 0 00-2-2h-5m-4 0V5a2 2 0 012-2h2a2 2 0 012 2v1m-6 0h6" /></svg></div>
-                    <span x-show="!sidebarMinimized" class="ml-3 whitespace-nowrap">Kartu Pelajar & QR</span>
+                    <span x-show="!sidebarMinimized" class="ml-3 whitespace-nowrap">Kartu Pelajar</span>
                 </a>
 
                 <h3 x-show="!sidebarMinimized" class="px-4 text-[10px] font-bold text-[#A09F9C] uppercase tracking-[0.2em] mb-2.5 mt-5 flex items-center gap-1.5">
@@ -199,22 +199,6 @@
                 <h3 x-show="!sidebarMinimized" class="px-4 text-[10px] font-bold text-[#A09F9C] uppercase tracking-[0.2em] mb-2.5 mt-5 flex items-center gap-1.5">
                     Pembelajaran
                 </h3>
-                <a href="{{ route('tutor.jadwal') }}" :class="sidebarMinimized ? 'justify-center !px-0' : ''" @class([
-                    'flex items-center px-4 py-2.5 text-xs font-semibold rounded-lg transition-all duration-200 group relative',
-                    'bg-[#F1F1F0] text-[#111111] border-l-2 border-[#111111] font-bold' => request()->routeIs('tutor.jadwal'),
-                    'text-[#787774] hover:bg-[#F5F5F4] hover:text-[#111111]' => !request()->routeIs('tutor.jadwal'),
-                ])>
-                    <div class="flex-shrink-0 w-6 h-6 flex items-center justify-center"><svg class="w-5 h-5 transition-transform duration-300 group-hover:scale-105" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0v-7.5A2.25 2.25 0 015.25 9h13.5A2.25 2.25 0 0121 11.25v7.5" /></svg></div>
-                    <span x-show="!sidebarMinimized" class="ml-3 whitespace-nowrap">Jadwal Mengajar</span>
-                </a>
-                <a href="{{ route('tutor.materi') }}" :class="sidebarMinimized ? 'justify-center !px-0' : ''" @class([
-                    'flex items-center px-4 py-2.5 text-xs font-semibold rounded-lg transition-all duration-200 group relative',
-                    'bg-[#F1F1F0] text-[#111111] border-l-2 border-[#111111] font-bold' => request()->routeIs('tutor.materi'),
-                    'text-[#787774] hover:bg-[#F5F5F4] hover:text-[#111111]' => !request()->routeIs('tutor.materi'),
-                ])>
-                    <div class="flex-shrink-0 w-6 h-6 flex items-center justify-center"><svg class="w-5 h-5 transition-transform duration-300 group-hover:scale-105" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" /></svg></div>
-                    <span x-show="!sidebarMinimized" class="ml-3 whitespace-nowrap">Materi & Modul</span>
-                </a>
                 <a href="{{ route('tutor.nilai') }}" :class="sidebarMinimized ? 'justify-center !px-0' : ''" @class([
                     'flex items-center px-4 py-2.5 text-xs font-semibold rounded-lg transition-all duration-200 group relative',
                     'bg-[#F1F1F0] text-[#111111] border-l-2 border-[#111111] font-bold' => request()->routeIs('tutor.nilai'),
@@ -255,22 +239,6 @@
                 <h3 x-show="!sidebarMinimized" class="px-4 text-[10px] font-bold text-[#A09F9C] uppercase tracking-[0.2em] mb-2.5 mt-5 flex items-center gap-1.5">
                     Akademik
                 </h3>
-                <a href="{{ route('siswa.jadwal') }}" :class="sidebarMinimized ? 'justify-center !px-0' : ''" @class([
-                    'flex items-center px-4 py-2.5 text-xs font-semibold rounded-lg transition-all duration-200 group relative',
-                    'bg-[#F1F1F0] text-[#111111] border-l-2 border-[#111111] font-bold' => request()->routeIs('siswa.jadwal'),
-                    'text-[#787774] hover:bg-[#F5F5F4] hover:text-[#111111]' => !request()->routeIs('siswa.jadwal'),
-                ])>
-                    <div class="flex-shrink-0 w-6 h-6 flex items-center justify-center"><svg class="w-5 h-5 transition-transform duration-300 group-hover:scale-105" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0v-7.5A2.25 2.25 0 015.25 9h13.5A2.25 2.25 0 0121 11.25v7.5" /></svg></div>
-                    <span x-show="!sidebarMinimized" class="ml-3 whitespace-nowrap">Jadwal Belajar</span>
-                </a>
-                <a href="{{ route('siswa.materi') }}" :class="sidebarMinimized ? 'justify-center !px-0' : ''" @class([
-                    'flex items-center px-4 py-2.5 text-xs font-semibold rounded-lg transition-all duration-200 group relative',
-                    'bg-[#F1F1F0] text-[#111111] border-l-2 border-[#111111] font-bold' => request()->routeIs('siswa.materi'),
-                    'text-[#787774] hover:bg-[#F5F5F4] hover:text-[#111111]' => !request()->routeIs('siswa.materi'),
-                ])>
-                    <div class="flex-shrink-0 w-6 h-6 flex items-center justify-center"><svg class="w-5 h-5 transition-transform duration-300 group-hover:scale-105" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" /></svg></div>
-                    <span x-show="!sidebarMinimized" class="ml-3 whitespace-nowrap">Materi & Modul</span>
-                </a>
                 <a href="{{ route('siswa.raport') }}" :class="sidebarMinimized ? 'justify-center !px-0' : ''" @class([
                     'flex items-center px-4 py-2.5 text-xs font-semibold rounded-lg transition-all duration-200 group relative',
                     'bg-[#F1F1F0] text-[#111111] border-l-2 border-[#111111] font-bold' => request()->routeIs('siswa.raport'),
@@ -343,14 +311,6 @@
                 ])>
                     <div class="flex-shrink-0 w-6 h-6 flex items-center justify-center"><svg class="w-5 h-5 transition-transform duration-300 group-hover:scale-105" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" /></svg></div>
                     <span x-show="!sidebarMinimized" class="ml-3 whitespace-nowrap">Kehadiran Anak</span>
-                </a>
-                <a href="{{ route('orangtua.tagihan') }}" :class="sidebarMinimized ? 'justify-center !px-0' : ''" @class([
-                    'flex items-center px-4 py-2.5 text-xs font-semibold rounded-lg transition-all duration-200 group relative',
-                    'bg-[#F1F1F0] text-[#111111] border-l-2 border-[#111111] font-bold' => request()->routeIs('orangtua.tagihan'),
-                    'text-[#787774] hover:bg-[#F5F5F4] hover:text-[#111111]' => !request()->routeIs('orangtua.tagihan'),
-                ])>
-                    <div class="flex-shrink-0 w-6 h-6 flex items-center justify-center"><svg class="w-5 h-5 transition-transform duration-300 group-hover:scale-105" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg></div>
-                    <span x-show="!sidebarMinimized" class="ml-3 whitespace-nowrap">Tagihan Biaya</span>
                 </a>
 
                 <h3 x-show="!sidebarMinimized" class="px-4 text-[10px] font-bold text-[#A09F9C] uppercase tracking-[0.2em] mb-2.5 mt-5 flex items-center gap-1.5">

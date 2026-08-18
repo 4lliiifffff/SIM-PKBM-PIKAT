@@ -37,7 +37,7 @@
                   { nama: 'Buku Induk Register', url: '{{ route('admin.buku_induk.index') }}', kategori: 'Siswa' },
                   { nama: 'Penerimaan Murid Baru (PMB)', url: '{{ route('admin.pmb.index') }}', kategori: 'Pendaftaran' },
                   { nama: 'Master Data Akademik & Rombel', url: '{{ route('admin.akademik.index') }}', kategori: 'Akademik' },
-                  { nama: 'Kartu Pelajar Digital & Validator', url: '{{ route('admin.kartu_pelajar.index') }}', kategori: 'Akademik' },
+                  { nama: 'Kartu Pelajar Digital', url: '{{ route('admin.kartu_pelajar.index') }}', kategori: 'Akademik' },
                   { nama: 'Inbox Pesan Masuk', url: '{{ route('admin.inbox.index') }}', kategori: 'Komunikasi' },
                   { nama: 'Berita & Pengumuman (CMS)', url: '{{ route('admin.cms.postingan.index') }}', kategori: 'CMS Website' },
                   { nama: 'Program Pendidikan (CMS)', url: '{{ route('admin.cms.program.index') }}', kategori: 'CMS Website' },
@@ -46,14 +46,10 @@
                   { nama: 'Edit Profil Saya', url: '{{ route('admin.profil.index') }}', kategori: 'Pengguna' }
               @elseif(auth()->user()->peran === 'tutor')
                   { nama: 'Dashboard Tutor', url: '{{ route('tutor.dashboard') }}', kategori: 'Utama' },
-                  { nama: 'Jadwal Mengajar', url: '{{ route('tutor.jadwal') }}', kategori: 'Pembelajaran' },
-                  { nama: 'Materi & Modul', url: '{{ route('tutor.materi') }}', kategori: 'Pembelajaran' },
                   { nama: 'Penilaian Siswa', url: '{{ route('tutor.nilai') }}', kategori: 'Pembelajaran' },
                   { nama: 'Edit Profil Saya', url: '{{ route('tutor.profil.index') }}', kategori: 'Sistem' }
               @elseif(auth()->user()->peran === 'peserta_didik')
                   { nama: 'Dashboard Siswa', url: '{{ route('siswa.dashboard') }}', kategori: 'Utama' },
-                  { nama: 'Jadwal Belajar', url: '{{ route('siswa.jadwal') }}', kategori: 'Akademik' },
-                  { nama: 'Materi & Modul', url: '{{ route('siswa.materi') }}', kategori: 'Akademik' },
                   { nama: 'e-Raport', url: '{{ route('siswa.raport') }}', kategori: 'Akademik' },
                   { nama: 'Kartu Pelajar', url: '{{ route('siswa.kartu') }}', kategori: 'Akademik' },
                   { nama: 'Edit Profil Saya', url: '{{ route('siswa.profil.index') }}', kategori: 'Sistem' }
@@ -61,7 +57,6 @@
                   { nama: 'Dashboard Orang Tua', url: '{{ route('orangtua.dashboard') }}', kategori: 'Utama' },
                   { nama: 'Hasil Belajar Anak', url: '{{ route('orangtua.perkembangan') }}', kategori: 'Perkembangan' },
                   { nama: 'Kehadiran Anak', url: '{{ route('orangtua.kehadiran') }}', kategori: 'Perkembangan' },
-                  { nama: 'Tagihan Biaya', url: '{{ route('orangtua.tagihan') }}', kategori: 'Perkembangan' },
                   { nama: 'Edit Profil Saya', url: '{{ route('orangtua.profil.index') }}', kategori: 'Sistem' }
               @endif
           ],

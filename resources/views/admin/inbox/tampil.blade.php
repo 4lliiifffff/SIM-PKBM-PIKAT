@@ -122,6 +122,40 @@
                 </div>
             </div>
 
+            {{-- Konversi ke PMB --}}
+            @if(in_array($pesan->kategori, ['calon_siswa', 'orang_tua']))
+            <div class="bg-white rounded-lg border border-[#EAEAEA] overflow-hidden">
+                <div class="px-6 py-5 border-b border-[#EAEAEA] bg-[#FAFDF9]">
+                    <h3 class="font-bold text-[#346538] text-base">Konversi ke PMB</h3>
+                    <p class="text-[10px] text-[#787774] mt-0.5">Buat data Pendaftaran PMB otomatis dari pesan ini.</p>
+                </div>
+                <div class="p-6">
+                    @if($pesan->status === 'dikonversi_pmb')
+                        <div class="flex items-center gap-2 p-3 bg-[#EDF3EC] border border-[#A7F3D0] rounded-lg">
+                            <span class="text-sm">✅</span>
+                            <p class="text-xs text-[#346538] font-semibold">Pesan ini sudah dikonversi ke PMB.</p>
+                        </div>
+                    @else
+                        <p class="text-xs text-[#787774] mb-4 leading-relaxed">
+                            Data berikut akan disalin ke formulir Pendaftaran PMB:<br>
+                            <strong class="text-[#111111]">Nama:</strong> {{ $pesan->nama_pengirim }}<br>
+                            <strong class="text-[#111111]">No. WA:</strong> {{ $pesan->nomor_wa }}<br>
+                            @if($pesan->tujuan_program)<strong class="text-[#111111]">Program:</strong> {{ $pesan->tujuan_program }}<br>@endif
+                            @if($pesan->daerah_asal)<strong class="text-[#111111]">Daerah:</strong> {{ $pesan->daerah_asal }}@endif
+                        </p>
+                        <form method="POST" action="{{ route('admin.inbox.konversi_pmb', $pesan->id) }}"
+                              onsubmit="return confirm('Konversi pesan ini menjadi data Pendaftaran PMB?')">
+                            @csrf
+                            <button type="submit"
+                                    class="w-full px-4 py-2 bg-[#EDF3EC] hover:bg-[#D5EAD5] text-[#346538] border border-[#A7F3D0] rounded-lg text-xs font-semibold uppercase tracking-wider transition-all duration-200">
+                                ✦ Konversi ke PMB
+                            </button>
+                        </form>
+                    @endif
+                </div>
+            </div>
+            @endif
+
             {{-- Hapus Pesan --}}
             <div class="bg-white rounded-lg border border-[#FDEBEC] overflow-hidden">
                 <div class="px-6 py-5 border-b border-[#FDEBEC] bg-[#FFF8F8]">
@@ -141,4 +175,5 @@
             </div>
         </div>
     </div>
+
 @endsection

@@ -14,6 +14,53 @@
 
 @section('konten')
     <div x-data="{ tab: '{{ request('tab', 'buku_induk') }}' }">
+        {{-- Flash Info Kredensial Baru Diterbitkan --}}
+        @if(session('kredensial_dibuat'))
+            @php $kred = session('kredensial_dibuat'); @endphp
+            <div class="mb-6 p-6 rounded-2xl bg-white border border-[#EAEAEA] shadow-sm flex flex-col md:flex-row md:items-center md:justify-between gap-6"
+                 style="background: linear-gradient(135deg, rgba(16,185,129,0.06) 0%, transparent 80%);">
+                <div class="space-y-2">
+                    <div class="flex items-center gap-2">
+                        <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                        <h3 class="text-sm font-bold text-[#111111] uppercase tracking-wider">
+                            Akun SIMPIKAT Otomatis Diterbitkan
+                        </h3>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
+                        <div class="p-3 rounded-xl bg-[#FBFBFA] border border-[#EAEAEA]">
+                            <p class="font-bold text-[#111111] mb-1">🎓 Akun Peserta Didik</p>
+                            <p class="text-[#787774]">Username: <span class="font-mono font-bold text-[#111111]">{{ $kred['siswa']['username'] }}</span></p>
+                            <p class="text-[#787774]">Password: <span class="font-mono font-bold text-[#111111]">{{ $kred['siswa']['password'] }}</span></p>
+                        </div>
+                        @if(!empty($kred['wali']))
+                            <div class="p-3 rounded-xl bg-[#FBFBFA] border border-[#EAEAEA]">
+                                <p class="font-bold text-[#111111] mb-1">👨‍👩‍👧 Akun Orang Tua / Wali</p>
+                                <p class="text-[#787774]">Username: <span class="font-mono font-bold text-[#111111]">{{ $kred['wali']['username'] }}</span></p>
+                                @if(isset($kred['wali']['password']))
+                                    <p class="text-[#787774]">Password: <span class="font-mono font-bold text-[#111111]">{{ $kred['wali']['password'] }}</span></p>
+                                @endif
+                                <p class="text-[10px] text-emerald-600 font-semibold mt-0.5">{{ $kred['wali']['tipe'] ?? 'Tertaut ke Murid' }}</p>
+                            </div>
+                        @endif
+                    </div>
+                </div>
+                <div>
+                    @php
+                        $pesanWa = "Halo! Berikut informasi akun login resmi SIMPIKAT PKBM Pintar Berbakat:\n\n"
+                            . "🎓 *AKUN SISWA*\nNama: {$kred['siswa']['nama']}\nUsername: {$kred['siswa']['username']}\nPassword: {$kred['siswa']['password']}\nPortal: " . url('/portal/masuk');
+                        if (!empty($kred['wali']) && isset($kred['wali']['password'])) {
+                            $pesanWa .= "\n\n👨‍👩‍👧 *AKUN ORANG TUA / WALI*\nUsername: {$kred['wali']['username']}\nPassword: {$kred['wali']['password']}\nPortal: " . url('/portal/masuk');
+                        }
+                    @endphp
+                    <button type="button"
+                            onclick="navigator.clipboard.writeText(`{{ addslashes($pesanWa) }}`).then(() => alert('Teks informasi akun berhasil disalin ke clipboard! Siap dikirim ke WhatsApp orang tua/siswa.'))"
+                            class="inline-flex items-center gap-2 px-4 py-2.5 bg-emerald-700 hover:bg-emerald-800 text-white rounded-xl text-xs font-bold uppercase tracking-wider transition-colors shadow-2xs">
+                        📋 Salin Info Akun ke WA
+                    </button>
+                </div>
+            </div>
+        @endif
+
         {{-- Header Halaman --}}
         <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-8">
             <div class="flex items-center gap-4">

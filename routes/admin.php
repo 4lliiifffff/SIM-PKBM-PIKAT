@@ -26,8 +26,9 @@ Route::get('/', DashboardAdminController::class)->name('dashboard');
 Route::get('/inbox',                  [InboxPesanAdminController::class, 'index'])->name('inbox.index');
 Route::get('/inbox/{pesan}',          [InboxPesanAdminController::class, 'tampil'])->name('inbox.tampil');
 Route::patch('/inbox/{pesan}/status', [InboxPesanAdminController::class, 'updateStatus'])->name('inbox.status');
-Route::get('/inbox/{pesan}/balas-wa', [InboxPesanAdminController::class, 'balasWa'])->name('inbox.balas_wa');
-Route::delete('/inbox/{pesan}',       [InboxPesanAdminController::class, 'hapus'])->name('inbox.hapus');
+Route::get('/inbox/{pesan}/balas-wa',       [InboxPesanAdminController::class, 'balasWa'])->name('inbox.balas_wa');
+Route::post('/inbox/{pesan}/konversi-pmb', [InboxPesanAdminController::class, 'konversiKePmb'])->name('inbox.konversi_pmb');
+Route::delete('/inbox/{pesan}',            [InboxPesanAdminController::class, 'hapus'])->name('inbox.hapus');
 
 // CMS Pengaturan Situs
 Route::get('/cms/pengaturan',         [PengaturanSitusAdminController::class, 'index'])->name('cms.pengaturan.index');
@@ -108,8 +109,10 @@ Route::delete('/akademik/tahun-ajaran/{tahunAjaran}',  [\App\Http\Controllers\Ad
 Route::post('/akademik/tahun-ajaran/{tahunAjaran}/aktif', [\App\Http\Controllers\Admin\AkademikAdminController::class, 'aktifkanTahunAjaran'])->name('akademik.tahun_ajaran.aktifkan');
 
 // Kartu Pelajar Digital
-Route::get('/kartu-pelajar',                  [\App\Http\Controllers\Admin\KartuPelajarAdminController::class, 'index'])->name('kartu_pelajar.index');
-Route::post('/kartu-pelajar/{siswa}/terbitkan',[\App\Http\Controllers\Admin\KartuPelajarAdminController::class, 'terbitkan'])->name('kartu_pelajar.terbitkan');
+Route::get('/kartu-pelajar',                   [\App\Http\Controllers\Admin\KartuPelajarAdminController::class, 'index'])->name('kartu_pelajar.index');
+Route::post('/kartu-pelajar/{siswa}/terbitkan', [\App\Http\Controllers\Admin\KartuPelajarAdminController::class, 'terbitkan'])->name('kartu_pelajar.terbitkan');
+Route::get('/kartu-pelajar/cetak-massal',       [\App\Http\Controllers\Admin\KartuPelajarAdminController::class, 'cetakMassal'])->name('kartu_pelajar.cetak_massal');
+Route::post('/kartu-pelajar/terbitkan-massal',  [\App\Http\Controllers\Admin\KartuPelajarAdminController::class, 'terbitkanMassal'])->name('kartu_pelajar.terbitkan_massal');
 
 // Profil Admin
 Route::prefix('profil')->name('profil.')->group(function () {

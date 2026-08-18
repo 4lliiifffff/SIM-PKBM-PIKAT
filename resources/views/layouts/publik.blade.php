@@ -81,8 +81,8 @@
     @include('komponen.footer-publik')
 
     {{-- ===== FLOATING BUTTONS (BesiNusantara Style) ===== --}}
-    <button id="back-to-top" class="back-to-top" aria-label="Kembali ke atas" style="display:none;">
-        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+    <button id="back-to-top" class="back-to-top" aria-label="Kembali ke atas">
+        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
             <path stroke-linecap="round" stroke-linejoin="round" d="M5 10l7-7m0 0l7 7m-7-7v18" />
         </svg>
     </button>
@@ -100,9 +100,6 @@
             </svg>
         </a>
     @endif
-
-    {{-- ===== MODAL PENCARIAN GLOBAL ===== --}}
-    @include('publik.components._modal_pencarian')
 
     {{-- ===== SCRIPTS ===== --}}
     @stack('scripts')

@@ -149,6 +149,15 @@ class BukuIndukAdminController extends Controller
                 baru: $siswa->toArray()
             );
 
+            session()->flash('kredensial_dibuat', [
+                'siswa' => [
+                    'nama'     => $siswa->nama_lengkap,
+                    'username' => $pengguna->nama_pengguna,
+                    'password' => $request->kata_sandi ?: 'password123',
+                ],
+                'wali' => null,
+            ]);
+
             DB::commit();
 
             return redirect()->route('admin.buku_induk.tampil', $siswa->id)

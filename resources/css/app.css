@@ -1912,52 +1912,80 @@ select.input-form {
 }
 
 /* Floating Action Buttons */
+
+/* ── Back to Top ── */
 .back-to-top {
     position: fixed;
-    bottom: 2rem;
-    right: 2rem;
+    bottom: 1.75rem;
+    right: 5.75rem;
     z-index: 90;
     width: 2.75rem;
     height: 2.75rem;
-    background: #FFFFFF;
-    color: #111111;
-    border: 1px solid #EAEAEA;
-    border-radius: 6px;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-    transition: all 0.2s ease;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.02);
-}
-
-.back-to-top:hover {
-    background: #FBFBFA;
-    transform: translateY(-2px);
-    border-color: #D5D5D5;
-}
-
-.whatsapp-float {
-    position: fixed;
-    bottom: 2rem;
-    right: 5.5rem;
-    z-index: 90;
-    width: 2.75rem;
-    height: 2.75rem;
-    background: #FFFFFF;
-    color: #346538;
-    border: 1px solid #EAEAEA;
-    border-radius: 6px;
+    border-radius: 9999px;
+    background: #1B3A78;
+    color: #ffffff;
+    border: none;
     display: flex;
     align-items: center;
     justify-content: center;
-    transition: all 0.2s ease;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.02);
+    cursor: pointer;
+    box-shadow: 0 4px 16px rgba(27, 58, 120, 0.35);
+    opacity: 0;
+    transform: translateY(1rem);
+    pointer-events: none;
+    transition: opacity 0.3s ease, transform 0.3s ease, background 0.2s ease, box-shadow 0.2s ease;
+}
+
+.back-to-top.tampil {
+    opacity: 1;
+    transform: translateY(0);
+    pointer-events: all;
+}
+
+.back-to-top:hover {
+    background: #2A5298;
+    transform: translateY(-3px);
+    box-shadow: 0 6px 20px rgba(27, 58, 120, 0.45);
+}
+
+/* ── WhatsApp Float ── */
+.whatsapp-float {
+    position: fixed;
+    bottom: 1.75rem;
+    right: 1.75rem;
+    z-index: 90;
+    width: 3.25rem;
+    height: 3.25rem;
+    border-radius: 9999px;
+    background: #25d366;
+    color: #ffffff;
+    border: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 4px 20px rgba(37, 211, 102, 0.45);
+    transition: background 0.25s ease, transform 0.25s ease, box-shadow 0.25s ease;
+    animation: pulse-wa 2.5s ease-in-out infinite;
 }
 
 .whatsapp-float:hover {
-    background: #EDF3EC;
-    transform: translateY(-2px);
-    border-color: #A7F3D0;
+    background: #1ebe5d;
+    transform: scale(1.1);
+    box-shadow: 0 6px 28px rgba(37, 211, 102, 0.55);
+    animation: none;
+}
+
+@keyframes pulse-wa {
+    0%, 100% {
+        box-shadow:
+            0 4px 20px rgba(37, 211, 102, 0.4),
+            0 0 0 0 rgba(37, 211, 102, 0.35);
+    }
+    50% {
+        box-shadow:
+            0 4px 20px rgba(37, 211, 102, 0.4),
+            0 0 0 12px rgba(37, 211, 102, 0);
+    }
 }
 
 /* ============================================================

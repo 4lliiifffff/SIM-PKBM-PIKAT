@@ -58,7 +58,7 @@
                 </div>
 
                 <h1 class="text-xl font-extrabold text-[#111111] mb-2 tracking-tight">KARTU TIDAK VALID</h1>
-                <p class="text-[#787774] text-[15px] mb-8 leading-relaxed">Kode verifikasi QR yang Anda pindaikan tidak terdaftar atau telah dicabut dari sistem resmi {{ setting('nama_lembaga', 'PKBM Pintar Berbakat') }}.</p>
+                <p class="text-[#787774] text-[15px] mb-8 leading-relaxed">Kode identitas kartu yang Anda pindaikan tidak terdaftar atau telah dicabut dari sistem resmi {{ setting('nama_lembaga', 'PKBM Pintar Berbakat') }}.</p>
 
                 <a href="{{ route('beranda') }}" class="btn btn-kaca btn-lg w-full justify-center">
                     ← Kembali ke Beranda
