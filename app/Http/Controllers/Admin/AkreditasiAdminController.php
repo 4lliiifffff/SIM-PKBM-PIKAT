@@ -494,7 +494,7 @@ class AkreditasiAdminController extends Controller
             'nama_mitra'      => ['required', 'string', 'max:255'],
             'jenis_kerjasama' => ['nullable', 'string', 'max:255'],
             'tanggal_mou'     => ['nullable', 'date'],
-            'tanggal_berakhir'=> ['nullable', 'date', 'after:tanggal_mou'],
+            'tanggal_berakhir'=> ['nullable', 'date', 'after_or_equal:tanggal_mou'],
             'status'          => ['required', 'in:aktif,berakhir,proses'],
             'keterangan'      => ['nullable', 'string'],
         ]);
@@ -517,7 +517,7 @@ class AkreditasiAdminController extends Controller
             'nama_mitra'       => ['required', 'string', 'max:255'],
             'jenis_kerjasama'  => ['nullable', 'string', 'max:255'],
             'tanggal_mou'      => ['nullable', 'date'],
-            'tanggal_berakhir' => ['nullable', 'date'],
+            'tanggal_berakhir' => ['nullable', 'date', 'after_or_equal:tanggal_mou'],
             'status'           => ['required', 'in:aktif,berakhir,proses'],
             'keterangan'       => ['nullable', 'string'],
         ]);

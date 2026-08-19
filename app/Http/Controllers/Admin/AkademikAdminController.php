@@ -256,7 +256,7 @@ class AkademikAdminController extends Controller
             'nama'            => ['required', 'string', 'max:255'],
             'semester'        => ['required', 'in:ganjil,genap'],
             'tanggal_mulai'   => ['nullable', 'date'],
-            'tanggal_selesai' => ['nullable', 'date'],
+            'tanggal_selesai' => ['nullable', 'date', 'after_or_equal:tanggal_mulai'],
         ]);
 
         TahunAjaran::create([
@@ -279,7 +279,7 @@ class AkademikAdminController extends Controller
             'nama'            => ['required', 'string', 'max:255'],
             'semester'        => ['required', 'in:ganjil,genap'],
             'tanggal_mulai'   => ['nullable', 'date'],
-            'tanggal_selesai' => ['nullable', 'date'],
+            'tanggal_selesai' => ['nullable', 'date', 'after_or_equal:tanggal_mulai'],
         ]);
 
         $tahunAjaran->update([

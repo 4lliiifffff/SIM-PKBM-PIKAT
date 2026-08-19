@@ -190,7 +190,7 @@ class KeuanganAdminController extends Controller
         $validated = $request->validate([
             'judul_laporan'     => ['required', 'string', 'max:255'],
             'periode_mulai'     => ['required', 'date'],
-            'periode_selesai'   => ['required', 'date'],
+            'periode_selesai'   => ['required', 'date', 'after_or_equal:periode_mulai'],
             'total_pemasukan'   => ['nullable', 'integer', 'min:0'],
             'total_pengeluaran' => ['nullable', 'integer', 'min:0'],
             'saldo_akhir'       => ['nullable', 'integer'],

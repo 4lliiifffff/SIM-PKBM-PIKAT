@@ -53,7 +53,7 @@ class KurikulumAdminController extends Controller
             'persen_teori'          => ['nullable', 'integer', 'min:0', 'max:100'],
             'persen_praktik'        => ['nullable', 'integer', 'min:0', 'max:100'],
             'tanggal_penetapan'     => ['nullable', 'date'],
-            'tanggal_revisi'        => ['nullable', 'date'],
+            'tanggal_revisi'        => ['nullable', 'date', 'after_or_equal:tanggal_penetapan'],
             'is_aktif'              => ['nullable', 'boolean'],
         ]);
 
@@ -80,7 +80,7 @@ class KurikulumAdminController extends Controller
             'persen_teori'          => ['nullable', 'integer', 'min:0', 'max:100'],
             'persen_praktik'        => ['nullable', 'integer', 'min:0', 'max:100'],
             'tanggal_penetapan'     => ['nullable', 'date'],
-            'tanggal_revisi'        => ['nullable', 'date'],
+            'tanggal_revisi'        => ['nullable', 'date', 'after_or_equal:tanggal_penetapan'],
             'is_aktif'              => ['nullable', 'boolean'],
         ]);
 
@@ -269,7 +269,7 @@ class KurikulumAdminController extends Controller
             'tahun_ajaran_id' => ['required', 'exists:tahun_ajaran,id'],
             'nama_kegiatan'   => ['required', 'string', 'max:255'],
             'tanggal_mulai'   => ['required', 'date'],
-            'tanggal_selesai' => ['nullable', 'date'],
+            'tanggal_selesai' => ['nullable', 'date', 'after_or_equal:tanggal_mulai'],
             'jenis'           => ['required', 'in:libur,ujian,kegiatan,pembelajaran,lainnya'],
             'keterangan'      => ['nullable', 'string'],
         ]);

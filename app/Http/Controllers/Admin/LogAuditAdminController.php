@@ -21,6 +21,11 @@ class LogAuditAdminController extends Controller
      */
     public function index(Request $request): View
     {
+        $request->validate([
+            'tanggal_mulai'   => ['nullable', 'date'],
+            'tanggal_selesai' => ['nullable', 'date', 'after_or_equal:tanggal_mulai'],
+        ]);
+
         $query = LogAudit::with('pengguna')->latest('id');
 
         if ($request->filled('modul')) {

@@ -236,6 +236,50 @@
         </div>
     </div>
 
+    {{-- Global Auto-Validation for Date Ranges --}}
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const syncDatePairs = [
+                { start: 'tanggal_mulai', end: 'tanggal_selesai' },
+                { start: 'tanggal_mou', end: 'tanggal_berakhir' },
+                { start: 'periode_mulai', end: 'periode_selesai' },
+                { start: 'tanggal_penetapan', end: 'tanggal_revisi' }
+            ];
+
+            const attachDateRangeSync = (container) => {
+                syncDatePairs.forEach(pair => {
+                    const startInputs = container.querySelectorAll(`input[name="${pair.start}"], input[id*="${pair.start}"]`);
+                    startInputs.forEach(startInput => {
+                        const form = startInput.closest('form') || container;
+                        const endInput = form.querySelector(`input[name="${pair.end}"], input[id*="${pair.end}"]`);
+                        if (startInput && endInput) {
+                            const sync = () => {
+                                if (startInput.value) {
+                                    endInput.min = startInput.value;
+                                    if (endInput.value && endInput.value < startInput.value) {
+                                        endInput.value = startInput.value;
+                                    }
+                                } else {
+                                    endInput.removeAttribute('min');
+                                }
+                            };
+                            startInput.addEventListener('change', sync);
+                            startInput.addEventListener('input', sync);
+                            sync();
+                        }
+                    });
+                });
+            };
+
+            attachDateRangeSync(document);
+
+            document.querySelectorAll('dialog, div[x-data]').forEach(el => {
+                const observer = new MutationObserver(() => attachDateRangeSync(el));
+                observer.observe(el, { attributes: true, attributeFilter: ['open', 'class', 'style'] });
+            });
+        });
+    </script>
+
     @stack('scripts')
 </body>
 </html>

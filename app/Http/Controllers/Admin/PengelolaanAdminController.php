@@ -189,7 +189,7 @@ class PengelolaanAdminController extends Controller
             'nama_kegiatan'    => ['required', 'string', 'max:255'],
             'jenis_kegiatan'   => ['nullable', 'string', 'max:255'],
             'tanggal_mulai'    => ['required', 'date'],
-            'tanggal_selesai'  => ['nullable', 'date'],
+            'tanggal_selesai'  => ['nullable', 'date', 'after_or_equal:tanggal_mulai'],
             'penanggung_jawab' => ['nullable', 'string', 'max:255'],
             'lokasi'           => ['nullable', 'string', 'max:255'],
             'keterangan'       => ['nullable', 'string'],
