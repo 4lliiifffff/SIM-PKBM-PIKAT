@@ -39,15 +39,24 @@ class ProgramPendidikan extends Model
         'gambar_sampul',
         'is_aktif',
         'urutan',
+        'skl',
+        'capaian_pembelajaran',
+        'jenis_program',
     ];
 
     protected function casts(): array
     {
         return [
-            'syarat_json' => 'array',
-            'is_aktif'    => 'boolean',
-            'urutan'      => 'integer',
+            'syarat_json'          => 'array',
+            'capaian_pembelajaran' => 'array',
+            'is_aktif'             => 'boolean',
+            'urutan'               => 'integer',
         ];
+    }
+
+    public function getNamaAttribute(): string
+    {
+        return $this->judul ?? '';
     }
 
     protected static function booted(): void

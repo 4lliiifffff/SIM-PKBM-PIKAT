@@ -121,3 +121,156 @@ Route::prefix('profil')->name('profil.')->group(function () {
     Route::put('/password', [ProfilController::class, 'gantiPassword'])->name('ganti-password');
 });
 
+/* ============================================================
+   RUTE KHUSUS SUPER ADMINISTRATOR (KONTROL SISTEM)
+   Middleware: role:super_admin
+   ============================================================ */
+Route::middleware(['role:super_admin'])->group(function () {
+
+    // Manajemen Pengguna
+    Route::prefix('pengguna')->name('pengguna.')->group(function () {
+        Route::get('/',                                [\App\Http\Controllers\Admin\PenggunaAdminController::class, 'index'])->name('index');
+        Route::get('/buat',                            [\App\Http\Controllers\Admin\PenggunaAdminController::class, 'buat'])->name('buat');
+        Route::post('/',                               [\App\Http\Controllers\Admin\PenggunaAdminController::class, 'simpan'])->name('simpan');
+        Route::get('/{pengguna}/edit',                 [\App\Http\Controllers\Admin\PenggunaAdminController::class, 'edit'])->name('edit');
+        Route::put('/{pengguna}',                      [\App\Http\Controllers\Admin\PenggunaAdminController::class, 'update'])->name('update');
+        Route::delete('/{pengguna}',                   [\App\Http\Controllers\Admin\PenggunaAdminController::class, 'hapus'])->name('hapus');
+        Route::put('/{pengguna}/ganti-password',       [\App\Http\Controllers\Admin\PenggunaAdminController::class, 'gantiPassword'])->name('ganti_password');
+        Route::patch('/{pengguna}/toggle-status',      [\App\Http\Controllers\Admin\PenggunaAdminController::class, 'toggleStatus'])->name('toggle_status');
+    });
+
+    // Log Audit Aktivitas Sistem
+    Route::prefix('log-audit')->name('log_audit.')->group(function () {
+        Route::get('/',         [\App\Http\Controllers\Admin\LogAuditAdminController::class, 'index'])->name('index');
+        Route::post('/bersihkan', [\App\Http\Controllers\Admin\LogAuditAdminController::class, 'bersihkan'])->name('bersihkan');
+    });
+
+    // Status & Pemeliharaan Sistem
+    Route::prefix('sistem')->name('sistem.')->group(function () {
+        Route::get('/status',          [\App\Http\Controllers\Admin\StatusSistemAdminController::class, 'index'])->name('status');
+        Route::post('/bersihkan-cache', [\App\Http\Controllers\Admin\StatusSistemAdminController::class, 'bersihkanCache'])->name('bersihkan_cache');
+    });
+});
+
+// ============================================================
+// MODUL AKREDITASI BAN-PNF (72 Butir)
+// ============================================================
+use App\Http\Controllers\Admin\AkreditasiAdminController;
+use App\Http\Controllers\Admin\KurikulumAdminController;
+use App\Http\Controllers\Admin\SarprasAdminController;
+use App\Http\Controllers\Admin\PengelolaanAdminController;
+use App\Http\Controllers\Admin\KeuanganAdminController;
+
+Route::prefix('akreditasi')->name('akreditasi.')->group(function () {
+
+    // Fase H: Dashboard Progress 72 Butir
+    Route::get('/', [AkreditasiAdminController::class, 'dashboard'])->name('dashboard');
+
+    // Upload dokumen bukti fisik (lintas butir)
+    Route::post('/dokumen/upload', [AkreditasiAdminController::class, 'uploadDokumen'])->name('dokumen.upload');
+
+    // Fase A: Profil Pimpinan (Butir 30, 31)
+    Route::get('/profil-pimpinan',                        [AkreditasiAdminController::class, 'profilPimpinan'])->name('profil_pimpinan');
+    Route::post('/profil-pimpinan',                       [AkreditasiAdminController::class, 'simpanProfilPimpinan'])->name('profil_pimpinan.simpan');
+    Route::put('/profil-pimpinan/{profilPimpinan}',       [AkreditasiAdminController::class, 'updateProfilPimpinan'])->name('profil_pimpinan.update');
+    Route::delete('/profil-pimpinan/{profilPimpinan}',    [AkreditasiAdminController::class, 'hapusProfilPimpinan'])->name('profil_pimpinan.hapus');
+
+    // Fase A: Struktur Organisasi (Butir 45, 46)
+    Route::get('/struktur-organisasi',                       [AkreditasiAdminController::class, 'strukturOrganisasi'])->name('struktur_organisasi');
+    Route::post('/struktur-organisasi',                      [AkreditasiAdminController::class, 'simpanStrukturOrganisasi'])->name('struktur_organisasi.simpan');
+    Route::put('/struktur-organisasi/{strukturOrganisasi}',  [AkreditasiAdminController::class, 'updateStrukturOrganisasi'])->name('struktur_organisasi.update');
+    Route::delete('/struktur-organisasi/{strukturOrganisasi}',[AkreditasiAdminController::class, 'hapusStrukturOrganisasi'])->name('struktur_organisasi.hapus');
+
+    // Fase A: Forum Masyarakat (Butir 32, 33)
+    Route::get('/forum-masyarakat',                    [AkreditasiAdminController::class, 'forumMasyarakat'])->name('forum_masyarakat');
+    Route::post('/forum-masyarakat',                   [AkreditasiAdminController::class, 'simpanForumMasyarakat'])->name('forum_masyarakat.simpan');
+    Route::put('/forum-masyarakat/{forumMasyarakat}',   [AkreditasiAdminController::class, 'updateForumMasyarakat'])->name('forum_masyarakat.update');
+    Route::delete('/forum-masyarakat/{forumMasyarakat}',[AkreditasiAdminController::class, 'hapusForumMasyarakat'])->name('forum_masyarakat.hapus');
+
+    // Fase A: Mitra Kerjasama (Butir 47)
+    Route::get('/mitra-kerjasama',                        [AkreditasiAdminController::class, 'mitraKerjasama'])->name('mitra_kerjasama');
+    Route::post('/mitra-kerjasama',                       [AkreditasiAdminController::class, 'simpanMitraKerjasama'])->name('mitra_kerjasama.simpan');
+    Route::put('/mitra-kerjasama/{mitraKerjasama}',       [AkreditasiAdminController::class, 'updateMitraKerjasama'])->name('mitra_kerjasama.update');
+    Route::delete('/mitra-kerjasama/{mitraKerjasama}',    [AkreditasiAdminController::class, 'hapusMitraKerjasama'])->name('mitra_kerjasama.hapus');
+
+    // Fase B: Kurikulum, Silabus, RPP, Kalender, Desa Binaan (Butir 1-15)
+    Route::get('/kurikulum',                             [KurikulumAdminController::class, 'index'])->name('kurikulum.index');
+    Route::post('/kurikulum',                            [KurikulumAdminController::class, 'simpanKurikulum'])->name('kurikulum.simpan');
+    Route::put('/kurikulum/{kurikulumProgram}',          [KurikulumAdminController::class, 'updateKurikulum'])->name('kurikulum.update');
+    Route::delete('/kurikulum/{kurikulumProgram}',       [KurikulumAdminController::class, 'hapusKurikulum'])->name('kurikulum.hapus');
+    Route::put('/kurikulum/skl/{programPendidikan}',     [KurikulumAdminController::class, 'updateSklProgram'])->name('kurikulum.skl.update');
+
+    Route::post('/silabus',                              [KurikulumAdminController::class, 'simpanSilabus'])->name('silabus.simpan');
+    Route::put('/silabus/{silabus}',                     [KurikulumAdminController::class, 'updateSilabus'])->name('silabus.update');
+    Route::delete('/silabus/{silabus}',                  [KurikulumAdminController::class, 'hapusSilabus'])->name('silabus.hapus');
+
+    Route::post('/rpp',                                  [KurikulumAdminController::class, 'simpanRpp'])->name('rpp.simpan');
+    Route::put('/rpp/{rencanaPembelajaran}',             [KurikulumAdminController::class, 'updateRpp'])->name('rpp.update');
+    Route::delete('/rpp/{rencanaPembelajaran}',           [KurikulumAdminController::class, 'hapusRpp'])->name('rpp.hapus');
+
+    Route::post('/kalender',                             [KurikulumAdminController::class, 'simpanKalender'])->name('kalender.simpan');
+    Route::put('/kalender/{kalenderPendidikan}',         [KurikulumAdminController::class, 'updateKalender'])->name('kalender.update');
+    Route::delete('/kalender/{kalenderPendidikan}',      [KurikulumAdminController::class, 'hapusKalender'])->name('kalender.hapus');
+
+    Route::post('/desa-binaan',                          [KurikulumAdminController::class, 'simpanDesaBinaan'])->name('desa_binaan.simpan');
+    Route::put('/desa-binaan/{desaBinaan}',              [KurikulumAdminController::class, 'updateDesaBinaan'])->name('desa_binaan.update');
+    Route::delete('/desa-binaan/{desaBinaan}',           [KurikulumAdminController::class, 'hapusDesaBinaan'])->name('desa_binaan.hapus');
+
+    // Fase D: Sarana & Prasarana (Butir 24-29)
+    Route::get('/sarpras',                               [SarprasAdminController::class, 'index'])->name('sarpras.index');
+    Route::post('/sarpras/inventaris',                   [SarprasAdminController::class, 'simpanInventaris'])->name('sarpras.inventaris.simpan');
+    Route::put('/sarpras/inventaris/{inventarisPeralatan}', [SarprasAdminController::class, 'updateInventaris'])->name('sarpras.inventaris.update');
+    Route::delete('/sarpras/inventaris/{inventarisPeralatan}', [SarprasAdminController::class, 'hapusInventaris'])->name('sarpras.inventaris.hapus');
+
+    Route::post('/sarpras/bahan-ajar',                   [SarprasAdminController::class, 'simpanBahanAjar'])->name('sarpras.bahan_ajar.simpan');
+    Route::put('/sarpras/bahan-ajar/{bahanAjar}',        [SarprasAdminController::class, 'updateBahanAjar'])->name('sarpras.bahan_ajar.update');
+    Route::delete('/sarpras/bahan-ajar/{bahanAjar}',     [SarprasAdminController::class, 'hapusBahanAjar'])->name('sarpras.bahan_ajar.hapus');
+
+    Route::post('/sarpras/ruangan',                      [SarprasAdminController::class, 'simpanRuangan'])->name('sarpras.ruangan.simpan');
+    Route::put('/sarpras/ruangan/{ruangan}',             [SarprasAdminController::class, 'updateRuangan'])->name('sarpras.ruangan.update');
+    Route::delete('/sarpras/ruangan/{ruangan}',          [SarprasAdminController::class, 'hapusRuangan'])->name('sarpras.ruangan.hapus');
+
+    Route::post('/sarpras/gedung',                       [SarprasAdminController::class, 'simpanGedung'])->name('sarpras.gedung.simpan');
+    Route::put('/sarpras/gedung/{kepemilikanGedung}',    [SarprasAdminController::class, 'updateGedung'])->name('sarpras.gedung.update');
+    Route::delete('/sarpras/gedung/{kepemilikanGedung}', [SarprasAdminController::class, 'hapusGedung'])->name('sarpras.gedung.hapus');
+
+    // Fase E: Pengelolaan Lanjutan (Butir 37-54)
+    Route::get('/pengelolaan',                            [PengelolaanAdminController::class, 'index'])->name('pengelolaan.index');
+    Route::post('/pengelolaan/rencana-kerja',             [PengelolaanAdminController::class, 'simpanRencanaKerja'])->name('pengelolaan.rencana_kerja.simpan');
+    Route::put('/pengelolaan/rencana-kerja/{rencanaKerja}', [PengelolaanAdminController::class, 'updateRencanaKerja'])->name('pengelolaan.rencana_kerja.update');
+    Route::delete('/pengelolaan/rencana-kerja/{rencanaKerja}', [PengelolaanAdminController::class, 'hapusRencanaKerja'])->name('pengelolaan.rencana_kerja.hapus');
+
+    Route::post('/pengelolaan/ikbm',                     [PengelolaanAdminController::class, 'simpanIkbm'])->name('pengelolaan.ikbm.simpan');
+    Route::put('/pengelolaan/ikbm/{identifikasiKebutuhanBelajar}', [PengelolaanAdminController::class, 'updateIkbm'])->name('pengelolaan.ikbm.update');
+    Route::delete('/pengelolaan/ikbm/{identifikasiKebutuhanBelajar}', [PengelolaanAdminController::class, 'hapusIkbm'])->name('pengelolaan.ikbm.hapus');
+
+    Route::post('/pengelolaan/jadwal',                   [PengelolaanAdminController::class, 'simpanJadwal'])->name('pengelolaan.jadwal.simpan');
+    Route::put('/pengelolaan/jadwal/{jadwalKegiatan}',    [PengelolaanAdminController::class, 'updateJadwal'])->name('pengelolaan.jadwal.update');
+    Route::delete('/pengelolaan/jadwal/{jadwalKegiatan}', [PengelolaanAdminController::class, 'hapusJadwal'])->name('pengelolaan.jadwal.hapus');
+
+    Route::post('/pengelolaan/monev',                    [PengelolaanAdminController::class, 'simpanMonev'])->name('pengelolaan.monev.simpan');
+    Route::put('/pengelolaan/monev/{monevInternal}',     [PengelolaanAdminController::class, 'updateMonev'])->name('pengelolaan.monev.update');
+    Route::delete('/pengelolaan/monev/{monevInternal}',  [PengelolaanAdminController::class, 'hapusMonev'])->name('pengelolaan.monev.hapus');
+
+    // Fase F: Keuangan (Butir 55-62) + Fase G: Penghargaan & UN (Butir 65,69-72)
+    Route::get('/keuangan',                              [KeuanganAdminController::class, 'index'])->name('keuangan.index');
+    Route::post('/keuangan/sumber-dana',                 [KeuanganAdminController::class, 'simpanSumberDana'])->name('keuangan.sumber_dana.simpan');
+    Route::put('/keuangan/sumber-dana/{sumberDana}',     [KeuanganAdminController::class, 'updateSumberDana'])->name('keuangan.sumber_dana.update');
+    Route::delete('/keuangan/sumber-dana/{sumberDana}',  [KeuanganAdminController::class, 'hapusSumberDana'])->name('keuangan.sumber_dana.hapus');
+
+    Route::post('/keuangan/buku-kas',                    [KeuanganAdminController::class, 'simpanBukuKas'])->name('keuangan.buku_kas.simpan');
+    Route::put('/keuangan/buku-kas/{bukuKas}',           [KeuanganAdminController::class, 'updateBukuKas'])->name('keuangan.buku_kas.update');
+    Route::delete('/keuangan/buku-kas/{bukuKas}',        [KeuanganAdminController::class, 'hapusBukuKas'])->name('keuangan.buku_kas.hapus');
+
+    Route::post('/keuangan/laporan',                     [KeuanganAdminController::class, 'simpanLaporan'])->name('keuangan.laporan.simpan');
+    Route::put('/keuangan/laporan/{laporanKeuangan}',    [KeuanganAdminController::class, 'updateLaporan'])->name('keuangan.laporan.update');
+    Route::delete('/keuangan/laporan/{laporanKeuangan}', [KeuanganAdminController::class, 'hapusLaporan'])->name('keuangan.laporan.hapus');
+
+    Route::post('/keuangan/penghargaan',                 [KeuanganAdminController::class, 'simpanPenghargaan'])->name('keuangan.penghargaan.simpan');
+    Route::put('/keuangan/penghargaan/{penghargaan}',    [KeuanganAdminController::class, 'updatePenghargaan'])->name('keuangan.penghargaan.update');
+    Route::delete('/keuangan/penghargaan/{penghargaan}', [KeuanganAdminController::class, 'hapusPenghargaan'])->name('keuangan.penghargaan.hapus');
+
+    Route::post('/keuangan/ujian-nasional',              [KeuanganAdminController::class, 'simpanUjianNasional'])->name('keuangan.ujian_nasional.simpan');
+    Route::put('/keuangan/ujian-nasional/{keikutsertaanUjianNasional}', [KeuanganAdminController::class, 'updateUjianNasional'])->name('keuangan.ujian_nasional.update');
+    Route::delete('/keuangan/ujian-nasional/{keikutsertaanUjianNasional}', [KeuanganAdminController::class, 'hapusUjianNasional'])->name('keuangan.ujian_nasional.hapus');
+});

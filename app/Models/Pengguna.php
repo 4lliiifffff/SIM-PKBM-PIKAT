@@ -43,6 +43,14 @@ class Pengguna extends Authenticatable
         'peran',
         'status',
         'foto',
+        'pendidikan_terakhir',
+        'gelar_akademik',
+        'institusi_pendidikan',
+        'tahun_lulus_pendidikan',
+        'nomor_nuptk',
+        'pengalaman_tahun',
+        'riwayat_sertifikasi',
+        'riwayat_diklat',
     ];
 
     /**
@@ -60,6 +68,10 @@ class Pengguna extends Authenticatable
     {
         return [
             'email_terverifikasi_pada' => 'datetime',
+            'riwayat_sertifikasi'      => 'array',
+            'riwayat_diklat'           => 'array',
+            'pengalaman_tahun'         => 'integer',
+            'tahun_lulus_pendidikan'   => 'integer',
         ];
     }
 
@@ -104,11 +116,20 @@ class Pengguna extends Authenticatable
     // =========================================================
 
     /**
+     * Cek apakah pengguna adalah Super Admin.
+     */
+    public function isSuperAdmin(): bool
+    {
+        return $this->peran === 'super_admin' || $this->hasRole('super_admin');
+    }
+
+    /**
      * Cek apakah pengguna adalah Admin (menggunakan Spatie role atau kolom peran).
+     * Super Admin juga memiliki hak akses Admin.
      */
     public function isAdmin(): bool
     {
-        return $this->peran === 'admin' || $this->hasRole('admin');
+        return $this->isSuperAdmin() || $this->peran === 'admin' || $this->hasRole('admin');
     }
 
     /**
@@ -162,6 +183,7 @@ class Pengguna extends Authenticatable
     public function getLabelPeranAttribute(): string
     {
         return match ($this->peran) {
+            'super_admin'   => 'Super Administrator',
             'admin'         => 'Administrator',
             'tutor'         => 'Tutor / Pengajar',
             'peserta_didik' => 'Peserta Didik',

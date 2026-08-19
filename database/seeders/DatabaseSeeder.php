@@ -27,6 +27,7 @@ class DatabaseSeeder extends Seeder
             MataPelajaranSeeder::class,
             RombelSeeder::class,
             PesertaDidikSeeder::class,
+            AkreditasiSeeder::class,
         ]);
     }
 }
@@ -278,12 +279,25 @@ class PenggunaSeeder extends Seeder
     public function run(): void
     {
         // 1. Buat Spatie Roles
-        $peranDaftar = ['admin', 'tutor', 'peserta_didik', 'orang_tua'];
+        $peranDaftar = ['super_admin', 'admin', 'tutor', 'peserta_didik', 'orang_tua'];
         foreach ($peranDaftar as $namaPeran) {
             Role::firstOrCreate(['name' => $namaPeran, 'guard_name' => 'web']);
         }
 
-        // 2. Account Admin
+        // 2. Account Super Admin
+        $superAdmin = Pengguna::firstOrCreate(
+            ['nama_pengguna' => 'superadmin'],
+            [
+                'nama'         => 'Super Administrator SIMPIKAT',
+                'email'        => 'superadmin@simpikat.test',
+                'kata_sandi'   => Hash::make('SuperAdmin@12345'),
+                'peran'        => 'super_admin',
+                'status'       => 'aktif',
+            ]
+        );
+        $superAdmin->assignRole('super_admin');
+
+        // 3. Account Admin
         $admin = Pengguna::firstOrCreate(
             ['nama_pengguna' => 'admin'],
             [
@@ -296,7 +310,7 @@ class PenggunaSeeder extends Seeder
         );
         $admin->assignRole('admin');
 
-        // 3. Account Tutor
+        // 4. Account Tutor
         $tutor = Pengguna::firstOrCreate(
             ['nama_pengguna' => 'tutor'],
             [
@@ -309,7 +323,7 @@ class PenggunaSeeder extends Seeder
         );
         $tutor->assignRole('tutor');
 
-        // 4. Account Orang Tua
+        // 5. Account Orang Tua
         $orangTua = Pengguna::firstOrCreate(
             ['nama_pengguna' => 'orangtua'],
             [

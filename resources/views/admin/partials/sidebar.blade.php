@@ -43,9 +43,9 @@
         <nav class="px-4 space-y-1">
 
             {{-- ============================================================
-                 ROLE: ADMINISTRATOR
+                 ROLE: ADMINISTRATOR & SUPER ADMINISTRATOR
                  ============================================================ --}}
-            @if(auth()->user()->peran === 'admin')
+            @if(auth()->user()->isAdmin())
                 <h3 x-show="!sidebarMinimized" class="px-4 text-[10px] font-bold text-[#A09F9C] uppercase tracking-[0.2em] mb-2.5 mt-2 flex items-center gap-1.5">
                     Utama
                 </h3>
@@ -57,6 +57,37 @@
                     <div class="flex-shrink-0 w-6 h-6 flex items-center justify-center"><svg class="w-5 h-5 transition-transform duration-300 group-hover:scale-105" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" /></svg></div>
                     <span x-show="!sidebarMinimized" class="ml-3 whitespace-nowrap">Dashboard</span>
                 </a>
+
+                @if(auth()->user()->isSuperAdmin())
+                    <h3 x-show="!sidebarMinimized" class="px-4 text-[10px] font-bold text-[#6D28D9] uppercase tracking-[0.2em] mb-2.5 mt-5 flex items-center gap-1.5">
+                        <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" /></svg>
+                        Kontrol Sistem
+                    </h3>
+                    <a href="{{ route('admin.pengguna.index') }}" :class="sidebarMinimized ? 'justify-center !px-0' : ''" @class([
+                        'flex items-center px-4 py-2.5 text-xs font-semibold rounded-lg transition-all duration-200 group relative',
+                        'bg-[#EDE9FE] text-[#6D28D9] border-l-2 border-[#6D28D9] font-bold' => request()->routeIs('admin.pengguna.*'),
+                        'text-[#787774] hover:bg-[#F5F5F4] hover:text-[#111111]' => !request()->routeIs('admin.pengguna.*'),
+                    ])>
+                        <div class="flex-shrink-0 w-6 h-6 flex items-center justify-center"><svg class="w-5 h-5 transition-transform duration-300 group-hover:scale-105" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" /></svg></div>
+                        <span x-show="!sidebarMinimized" class="ml-3 whitespace-nowrap">Manajemen Pengguna</span>
+                    </a>
+                    <a href="{{ route('admin.log_audit.index') }}" :class="sidebarMinimized ? 'justify-center !px-0' : ''" @class([
+                        'flex items-center px-4 py-2.5 text-xs font-semibold rounded-lg transition-all duration-200 group relative',
+                        'bg-[#EDE9FE] text-[#6D28D9] border-l-2 border-[#6D28D9] font-bold' => request()->routeIs('admin.log_audit.*'),
+                        'text-[#787774] hover:bg-[#F5F5F4] hover:text-[#111111]' => !request()->routeIs('admin.log_audit.*'),
+                    ])>
+                        <div class="flex-shrink-0 w-6 h-6 flex items-center justify-center"><svg class="w-5 h-5 transition-transform duration-300 group-hover:scale-105" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" /></svg></div>
+                        <span x-show="!sidebarMinimized" class="ml-3 whitespace-nowrap">Log Audit Aktivitas</span>
+                    </a>
+                    <a href="{{ route('admin.sistem.status') }}" :class="sidebarMinimized ? 'justify-center !px-0' : ''" @class([
+                        'flex items-center px-4 py-2.5 text-xs font-semibold rounded-lg transition-all duration-200 group relative',
+                        'bg-[#EDE9FE] text-[#6D28D9] border-l-2 border-[#6D28D9] font-bold' => request()->routeIs('admin.sistem.*'),
+                        'text-[#787774] hover:bg-[#F5F5F4] hover:text-[#111111]' => !request()->routeIs('admin.sistem.*'),
+                    ])>
+                        <div class="flex-shrink-0 w-6 h-6 flex items-center justify-center"><svg class="w-5 h-5 transition-transform duration-300 group-hover:scale-105" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" /></svg></div>
+                        <span x-show="!sidebarMinimized" class="ml-3 whitespace-nowrap">Status & Cache Sistem</span>
+                    </a>
+                @endif
 
                 <h3 x-show="!sidebarMinimized" class="px-4 text-[10px] font-bold text-[#A09F9C] uppercase tracking-[0.2em] mb-2.5 mt-5 flex items-center gap-1.5">
                     Kesiswaan & PMB
@@ -109,6 +140,64 @@
                     <div class="flex-shrink-0 w-6 h-6 flex items-center justify-center"><svg class="w-5 h-5 transition-transform duration-300 group-hover:scale-105" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5m0 0h4m-4 0V11m0 0h4" /></svg></div>
                     <span x-show="!sidebarMinimized" class="ml-3 whitespace-nowrap">Rombel & Mapel</span>
                 </a>
+
+                {{-- ============================================================
+                     MENU AKREDITASI BAN-PNF
+                     ============================================================ --}}
+                <h3 x-show="!sidebarMinimized" class="px-4 text-[10px] font-bold text-[#956400] uppercase tracking-[0.2em] mb-2.5 mt-5 flex items-center gap-1.5">
+                    <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z"/>
+                    </svg>
+                    Akreditasi BAN-PNF
+                </h3>
+                <a href="{{ route('admin.akreditasi.dashboard') }}" :class="sidebarMinimized ? 'justify-center !px-0' : ''" @class([
+                    'flex items-center px-4 py-2.5 text-xs font-semibold rounded-lg transition-all duration-200 group relative',
+                    'bg-[#FBF3DB] text-[#956400] border-l-2 border-[#956400] font-bold' => request()->routeIs('admin.akreditasi.*'),
+                    'text-[#787774] hover:bg-[#F5F5F4] hover:text-[#111111]' => !request()->routeIs('admin.akreditasi.*'),
+                ])>
+                    <div class="flex-shrink-0 w-6 h-6 flex items-center justify-center">
+                        <svg class="w-5 h-5 transition-transform duration-300 group-hover:scale-105" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z"/>
+                        </svg>
+                    </div>
+                    <span x-show="!sidebarMinimized" class="ml-3 whitespace-nowrap flex-1 flex items-center justify-between">
+                        Progress 72 Butir
+                        @php
+                            try {
+                                $totalButirSidebar = 72;
+                                $butirTerpenuhi = \App\Models\ProgramPendidikan::whereNotNull('skl')->exists() ? 1 : 0;
+                            } catch(\Throwable $e) { $butirTerpenuhi = 0; $totalButirSidebar = 72; }
+                        @endphp
+                    </span>
+                </a>
+                @if(request()->routeIs('admin.akreditasi.*'))
+                    <div class="ml-6 space-y-0.5 mt-0.5" x-show="!sidebarMinimized">
+                        <a href="{{ route('admin.akreditasi.profil_pimpinan') }}" class="flex items-center px-3 py-1.5 text-[11px] text-[#787774] hover:text-[#111111] rounded-lg hover:bg-[#F5F5F4] transition-colors font-medium">
+                            → Profil Pimpinan
+                        </a>
+                        <a href="{{ route('admin.akreditasi.struktur_organisasi') }}" class="flex items-center px-3 py-1.5 text-[11px] text-[#787774] hover:text-[#111111] rounded-lg hover:bg-[#F5F5F4] transition-colors font-medium">
+                            → Struktur Org.
+                        </a>
+                        <a href="{{ route('admin.akreditasi.forum_masyarakat') }}" class="flex items-center px-3 py-1.5 text-[11px] text-[#787774] hover:text-[#111111] rounded-lg hover:bg-[#F5F5F4] transition-colors font-medium">
+                            → Forum Masyarakat
+                        </a>
+                        <a href="{{ route('admin.akreditasi.mitra_kerjasama') }}" class="flex items-center px-3 py-1.5 text-[11px] text-[#787774] hover:text-[#111111] rounded-lg hover:bg-[#F5F5F4] transition-colors font-medium">
+                            → Mitra Kerjasama
+                        </a>
+                        <a href="{{ route('admin.akreditasi.kurikulum.index') }}" class="flex items-center px-3 py-1.5 text-[11px] text-[#787774] hover:text-[#111111] rounded-lg hover:bg-[#F5F5F4] transition-colors font-medium">
+                            → Kurikulum & RPP
+                        </a>
+                        <a href="{{ route('admin.akreditasi.sarpras.index') }}" class="flex items-center px-3 py-1.5 text-[11px] text-[#787774] hover:text-[#111111] rounded-lg hover:bg-[#F5F5F4] transition-colors font-medium">
+                            → Sarpras
+                        </a>
+                        <a href="{{ route('admin.akreditasi.pengelolaan.index') }}" class="flex items-center px-3 py-1.5 text-[11px] text-[#787774] hover:text-[#111111] rounded-lg hover:bg-[#F5F5F4] transition-colors font-medium">
+                            → Pengelolaan
+                        </a>
+                        <a href="{{ route('admin.akreditasi.keuangan.index') }}" class="flex items-center px-3 py-1.5 text-[11px] text-[#787774] hover:text-[#111111] rounded-lg hover:bg-[#F5F5F4] transition-colors font-medium">
+                            → Keuangan & Penghargaan
+                        </a>
+                    </div>
+                @endif
 
                 <h3 x-show="!sidebarMinimized" class="px-4 text-[10px] font-bold text-[#A09F9C] uppercase tracking-[0.2em] mb-2.5 mt-5 flex items-center gap-1.5">
                     Komunikasi

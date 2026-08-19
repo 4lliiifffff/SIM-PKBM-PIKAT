@@ -32,8 +32,14 @@
           searchQuery: '',
           loaded: false,
           menuItems: [
-              @if(auth()->user()->peran === 'admin')
+              @if(auth()->user()->isAdmin())
                   { nama: 'Dashboard Admin', url: '{{ route('admin.dashboard') }}', kategori: 'Utama' },
+                  @if(auth()->user()->isSuperAdmin())
+                      { nama: 'Manajemen Pengguna (User Management)', url: '{{ route('admin.pengguna.index') }}', kategori: 'Super Admin' },
+                      { nama: 'Tambah Pengguna Baru', url: '{{ route('admin.pengguna.buat') }}', kategori: 'Super Admin' },
+                      { nama: 'Log Audit Aktivitas Sistem', url: '{{ route('admin.log_audit.index') }}', kategori: 'Super Admin' },
+                      { nama: 'Status & Pemeliharaan Cache Sistem', url: '{{ route('admin.sistem.status') }}', kategori: 'Super Admin' },
+                  @endif
                   { nama: 'Buku Induk Register', url: '{{ route('admin.buku_induk.index') }}', kategori: 'Siswa' },
                   { nama: 'Penerimaan Murid Baru (PMB)', url: '{{ route('admin.pmb.index') }}', kategori: 'Pendaftaran' },
                   { nama: 'Master Data Akademik & Rombel', url: '{{ route('admin.akademik.index') }}', kategori: 'Akademik' },

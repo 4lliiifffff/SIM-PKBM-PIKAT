@@ -22,6 +22,11 @@ class MataPelajaran extends Model
         'urutan',
     ];
 
+    public function getNamaAttribute(): string
+    {
+        return $this->nama_mapel ?? '';
+    }
+
     public function nilaiAkademik(): HasMany
     {
         return $this->hasMany(NilaiAkademik::class, 'mata_pelajaran_id');

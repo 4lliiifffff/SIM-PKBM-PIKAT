@@ -21,7 +21,13 @@ class Rombel extends Model
         'nama_rombel',
         'program',
         'tingkat',
+        'pola_kelas',
     ];
+
+    public function getNamaAttribute(): string
+    {
+        return $this->nama_rombel ?? '';
+    }
 
     public function tahunAjaran(): BelongsTo
     {

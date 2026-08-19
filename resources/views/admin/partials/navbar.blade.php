@@ -49,7 +49,7 @@
             </a>
 
             {{-- Notifikasi Pesan Inbox --}}
-            @if(auth()->user()->peran === 'admin')
+            @if(auth()->user()->isAdmin())
                 @php
                     try { $totalPesan = \App\Models\PesanMasuk::where('status', 'belum_dibalas')->count(); } catch(\Throwable $e) { $totalPesan = 0; }
                 @endphp
@@ -76,10 +76,15 @@
                             class="text-xs font-semibold text-[#111111] group-hover:text-[#111111] transition-colors leading-none mb-1">
                             {{ auth()->user()->nama ?? 'Administrator' }}
                         </p>
-                        <span
-                            class="inline-block px-2 py-0.5 bg-[#F1F1F0] text-[#475569] text-[10px] font-bold uppercase tracking-wider rounded border border-[#EAEAEA]">
-                            {{ auth()->user()->label_peran ?? 'Admin' }}
-                        </span>
+                        @if(auth()->user()->isSuperAdmin())
+                            <span class="inline-block px-2 py-0.5 bg-[#EDE9FE] text-[#6D28D9] text-[10px] font-bold uppercase tracking-wider rounded border border-[#DDD6FE]">
+                                Super Admin
+                            </span>
+                        @else
+                            <span class="inline-block px-2 py-0.5 bg-[#F1F1F0] text-[#475569] text-[10px] font-bold uppercase tracking-wider rounded border border-[#EAEAEA]">
+                                {{ auth()->user()->label_peran ?? 'Admin' }}
+                            </span>
+                        @endif
                     </div>
                     <div class="relative">
                         @if(auth()->check() && auth()->user()->foto_url)

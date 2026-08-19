@@ -82,7 +82,7 @@ Route::post('/lupa-kata-sandi', function () {
 /* ============================================================
    RUTE MODULAR PERAN (ROLES)
    ============================================================ */
-Route::middleware(['auth', 'role:admin'])
+Route::middleware(['auth', 'role:super_admin|admin'])
     ->prefix('admin')
     ->name('admin.')
     ->group(base_path('routes/admin.php'));
