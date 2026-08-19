@@ -145,59 +145,92 @@
                      MENU AKREDITASI BAN-PNF
                      ============================================================ --}}
                 <h3 x-show="!sidebarMinimized" class="px-4 text-[10px] font-bold text-[#956400] uppercase tracking-[0.2em] mb-2.5 mt-5 flex items-center gap-1.5">
-                    <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <svg class="w-3 h-3 text-[#956400]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z"/>
                     </svg>
-                    Akreditasi BAN-PNF
+                    Akreditasi BAN-PDM
                 </h3>
                 <a href="{{ route('admin.akreditasi.dashboard') }}" :class="sidebarMinimized ? 'justify-center !px-0' : ''" @class([
                     'flex items-center px-4 py-2.5 text-xs font-semibold rounded-lg transition-all duration-200 group relative',
-                    'bg-[#FBF3DB] text-[#956400] border-l-2 border-[#956400] font-bold' => request()->routeIs('admin.akreditasi.*'),
-                    'text-[#787774] hover:bg-[#F5F5F4] hover:text-[#111111]' => !request()->routeIs('admin.akreditasi.*'),
+                    'bg-[#FBF3DB] text-[#956400] border-l-2 border-[#956400] font-bold' => request()->routeIs('admin.akreditasi.dashboard'),
+                    'text-[#787774] hover:bg-[#F5F5F4] hover:text-[#111111]' => !request()->routeIs('admin.akreditasi.dashboard'),
                 ])>
                     <div class="flex-shrink-0 w-6 h-6 flex items-center justify-center">
                         <svg class="w-5 h-5 transition-transform duration-300 group-hover:scale-105" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z"/>
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
                         </svg>
                     </div>
                     <span x-show="!sidebarMinimized" class="ml-3 whitespace-nowrap flex-1 flex items-center justify-between">
-                        Progress 72 Butir
-                        @php
-                            try {
-                                $totalButirSidebar = 72;
-                                $butirTerpenuhi = \App\Models\ProgramPendidikan::whereNotNull('skl')->exists() ? 1 : 0;
-                            } catch(\Throwable $e) { $butirTerpenuhi = 0; $totalButirSidebar = 72; }
-                        @endphp
+                        Kesiapan 8 Standar SNP
                     </span>
                 </a>
-                @if(request()->routeIs('admin.akreditasi.*'))
-                    <div class="ml-6 space-y-0.5 mt-0.5" x-show="!sidebarMinimized">
-                        <a href="{{ route('admin.akreditasi.profil_pimpinan') }}" class="flex items-center px-3 py-1.5 text-[11px] text-[#787774] hover:text-[#111111] rounded-lg hover:bg-[#F5F5F4] transition-colors font-medium">
-                            → Profil Pimpinan
-                        </a>
-                        <a href="{{ route('admin.akreditasi.struktur_organisasi') }}" class="flex items-center px-3 py-1.5 text-[11px] text-[#787774] hover:text-[#111111] rounded-lg hover:bg-[#F5F5F4] transition-colors font-medium">
-                            → Struktur Org.
-                        </a>
-                        <a href="{{ route('admin.akreditasi.forum_masyarakat') }}" class="flex items-center px-3 py-1.5 text-[11px] text-[#787774] hover:text-[#111111] rounded-lg hover:bg-[#F5F5F4] transition-colors font-medium">
-                            → Forum Masyarakat
-                        </a>
-                        <a href="{{ route('admin.akreditasi.mitra_kerjasama') }}" class="flex items-center px-3 py-1.5 text-[11px] text-[#787774] hover:text-[#111111] rounded-lg hover:bg-[#F5F5F4] transition-colors font-medium">
-                            → Mitra Kerjasama
-                        </a>
-                        <a href="{{ route('admin.akreditasi.kurikulum.index') }}" class="flex items-center px-3 py-1.5 text-[11px] text-[#787774] hover:text-[#111111] rounded-lg hover:bg-[#F5F5F4] transition-colors font-medium">
-                            → Kurikulum & RPP
-                        </a>
-                        <a href="{{ route('admin.akreditasi.sarpras.index') }}" class="flex items-center px-3 py-1.5 text-[11px] text-[#787774] hover:text-[#111111] rounded-lg hover:bg-[#F5F5F4] transition-colors font-medium">
-                            → Sarpras
-                        </a>
-                        <a href="{{ route('admin.akreditasi.pengelolaan.index') }}" class="flex items-center px-3 py-1.5 text-[11px] text-[#787774] hover:text-[#111111] rounded-lg hover:bg-[#F5F5F4] transition-colors font-medium">
-                            → Pengelolaan
-                        </a>
-                        <a href="{{ route('admin.akreditasi.keuangan.index') }}" class="flex items-center px-3 py-1.5 text-[11px] text-[#787774] hover:text-[#111111] rounded-lg hover:bg-[#F5F5F4] transition-colors font-medium">
-                            → Keuangan & Penghargaan
-                        </a>
-                    </div>
-                @endif
+                
+                <div class="ml-3 pl-3 border-l border-slate-200 space-y-1 mt-1" x-show="!sidebarMinimized">
+                    <a href="{{ route('admin.akreditasi.kurikulum.index') }}" @class([
+                        'flex items-center gap-2 px-2.5 py-1.5 text-[11px] rounded-md transition-colors font-medium',
+                        'bg-amber-50 text-amber-900 font-bold' => request()->routeIs('admin.akreditasi.kurikulum.*'),
+                        'text-[#787774] hover:bg-[#F5F5F4] hover:text-[#111111]' => !request()->routeIs('admin.akreditasi.kurikulum.*'),
+                    ])>
+                        <svg class="w-3.5 h-3.5 flex-shrink-0 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+                        <span>Kurikulum & RPP (Std 1-3)</span>
+                    </a>
+                    <a href="{{ route('admin.akreditasi.sarpras.index') }}" @class([
+                        'flex items-center gap-2 px-2.5 py-1.5 text-[11px] rounded-md transition-colors font-medium',
+                        'bg-amber-50 text-amber-900 font-bold' => request()->routeIs('admin.akreditasi.sarpras.*'),
+                        'text-[#787774] hover:bg-[#F5F5F4] hover:text-[#111111]' => !request()->routeIs('admin.akreditasi.sarpras.*'),
+                    ])>
+                        <svg class="w-3.5 h-3.5 flex-shrink-0 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5m0 0h4m-4 0V11m0 0h4"/></svg>
+                        <span>Sarana & Prasarana (Std 5)</span>
+                    </a>
+                    <a href="{{ route('admin.akreditasi.pengelolaan.index') }}" @class([
+                        'flex items-center gap-2 px-2.5 py-1.5 text-[11px] rounded-md transition-colors font-medium',
+                        'bg-amber-50 text-amber-900 font-bold' => request()->routeIs('admin.akreditasi.pengelolaan.*'),
+                        'text-[#787774] hover:bg-[#F5F5F4] hover:text-[#111111]' => !request()->routeIs('admin.akreditasi.pengelolaan.*'),
+                    ])>
+                        <svg class="w-3.5 h-3.5 flex-shrink-0 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg>
+                        <span>Pengelolaan Lembaga (Std 6)</span>
+                    </a>
+                    <a href="{{ route('admin.akreditasi.keuangan.index') }}" @class([
+                        'flex items-center gap-2 px-2.5 py-1.5 text-[11px] rounded-md transition-colors font-medium',
+                        'bg-amber-50 text-amber-900 font-bold' => request()->routeIs('admin.akreditasi.keuangan.*'),
+                        'text-[#787774] hover:bg-[#F5F5F4] hover:text-[#111111]' => !request()->routeIs('admin.akreditasi.keuangan.*'),
+                    ])>
+                        <svg class="w-3.5 h-3.5 flex-shrink-0 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                        <span>Keuangan & Penilaian (Std 7-8)</span>
+                    </a>
+                    <a href="{{ route('admin.akreditasi.profil_pimpinan') }}" @class([
+                        'flex items-center gap-2 px-2.5 py-1.5 text-[11px] rounded-md transition-colors font-medium',
+                        'bg-amber-50 text-amber-900 font-bold' => request()->routeIs('admin.akreditasi.profil_pimpinan*'),
+                        'text-[#787774] hover:bg-[#F5F5F4] hover:text-[#111111]' => !request()->routeIs('admin.akreditasi.profil_pimpinan*'),
+                    ])>
+                        <svg class="w-3.5 h-3.5 flex-shrink-0 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
+                        <span>Profil Pimpinan (Std 4 & 6)</span>
+                    </a>
+                    <a href="{{ route('admin.akreditasi.struktur_organisasi') }}" @class([
+                        'flex items-center gap-2 px-2.5 py-1.5 text-[11px] rounded-md transition-colors font-medium',
+                        'bg-amber-50 text-amber-900 font-bold' => request()->routeIs('admin.akreditasi.struktur_organisasi*'),
+                        'text-[#787774] hover:bg-[#F5F5F4] hover:text-[#111111]' => !request()->routeIs('admin.akreditasi.struktur_organisasi*'),
+                    ])>
+                        <svg class="w-3.5 h-3.5 flex-shrink-0 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></svg>
+                        <span>Struktur Organisasi (Std 6)</span>
+                    </a>
+                    <a href="{{ route('admin.akreditasi.forum_masyarakat') }}" @class([
+                        'flex items-center gap-2 px-2.5 py-1.5 text-[11px] rounded-md transition-colors font-medium',
+                        'bg-amber-50 text-amber-900 font-bold' => request()->routeIs('admin.akreditasi.forum_masyarakat*'),
+                        'text-[#787774] hover:bg-[#F5F5F4] hover:text-[#111111]' => !request()->routeIs('admin.akreditasi.forum_masyarakat*'),
+                    ])>
+                        <svg class="w-3.5 h-3.5 flex-shrink-0 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
+                        <span>Forum Masyarakat (Std 6)</span>
+                    </a>
+                    <a href="{{ route('admin.akreditasi.mitra_kerjasama') }}" @class([
+                        'flex items-center gap-2 px-2.5 py-1.5 text-[11px] rounded-md transition-colors font-medium',
+                        'bg-amber-50 text-amber-900 font-bold' => request()->routeIs('admin.akreditasi.mitra_kerjasama*'),
+                        'text-[#787774] hover:bg-[#F5F5F4] hover:text-[#111111]' => !request()->routeIs('admin.akreditasi.mitra_kerjasama*'),
+                    ])>
+                        <svg class="w-3.5 h-3.5 flex-shrink-0 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+                        <span>Mitra Kerjasama / MoU (Std 6)</span>
+                    </a>
+                </div>
 
                 <h3 x-show="!sidebarMinimized" class="px-4 text-[10px] font-bold text-[#A09F9C] uppercase tracking-[0.2em] mb-2.5 mt-5 flex items-center gap-1.5">
                     Komunikasi

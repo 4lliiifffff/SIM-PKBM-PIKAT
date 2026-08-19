@@ -19,6 +19,67 @@
     </div>
 
     <div x-data="{ tab: 'kurikulum' }" class="space-y-6">
+        {{-- Status Kepatuhan & Checklist Standar 1, 2, & 3 --}}
+        @php
+            $cekKurikulum = [
+                ['nama' => 'SKL Capaian Lulusan', 'status' => \App\Models\ProgramPendidikan::whereNotNull('skl')->exists() && \App\Models\ProgramPendidikan::whereNotNull('capaian_pembelajaran')->exists(), 'tab' => 'skl'],
+                ['nama' => 'Kurikulum Program', 'status' => \App\Models\KurikulumProgram::exists(), 'tab' => 'kurikulum'],
+                ['nama' => 'Regulasi Acuan Kurikulum', 'status' => \App\Models\KurikulumProgram::whereNotNull('acuan_regulasi')->exists(), 'tab' => 'kurikulum'],
+                ['nama' => 'Peninjauan / Revisi Berkala', 'status' => \App\Models\KurikulumProgram::whereNotNull('tanggal_revisi')->exists(), 'tab' => 'kurikulum'],
+                ['nama' => 'Alokasi Jam Belajar & Teori/Praktik', 'status' => \App\Models\KurikulumProgram::where('jam_tatap_muka', '>', 0)->exists(), 'tab' => 'kurikulum'],
+                ['nama' => 'Kalender Pendidikan Aktif', 'status' => \App\Models\KalenderPendidikan::exists(), 'tab' => 'kalender'],
+                ['nama' => 'Desa Binaan Lembaga', 'status' => \App\Models\DesaBinaan::exists(), 'tab' => 'desa'],
+                ['nama' => 'Silabus Pembelajaran', 'status' => \App\Models\Silabus::exists(), 'tab' => 'silabus'],
+                ['nama' => 'Modul Ajar / RPP Lengkap', 'status' => \App\Models\RencanaPembelajaran::exists(), 'tab' => 'rpp'],
+                ['nama' => 'Metode Pembelajaran Interaktif', 'status' => \App\Models\RencanaPembelajaran::whereNotNull('metode_pembelajaran')->exists(), 'tab' => 'rpp'],
+            ];
+            $totalCekKurikulum = count($cekKurikulum);
+            $terpenuhiCekKurikulum = collect($cekKurikulum)->where('status', true)->count();
+            $persenCekKurikulum = round(($terpenuhiCekKurikulum / $totalCekKurikulum) * 100);
+        @endphp
+
+        <div class="bg-white border border-[#EAEAEA] rounded-2xl p-5 shadow-xs">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4 pb-3 border-b border-slate-100">
+                <div>
+                    <h3 class="font-bold text-sm text-slate-900 flex items-center gap-2">
+                        <span class="w-2 h-2 rounded-full {{ $persenCekKurikulum === 100 ? 'bg-emerald-500' : 'bg-amber-500 animate-pulse' }}"></span>
+                        Checklist Kepatuhan Dokumen Standar 1, 2, & 3
+                    </h3>
+                    <p class="text-xs text-slate-500 mt-0.5">Pemantauan kelengkapan SKL, regulasi kurikulum, modul ajar RPP, kalender, dan desa binaan</p>
+                </div>
+                <div class="flex items-center gap-2">
+                    <span class="text-xs font-mono font-bold px-3 py-1 rounded-full {{ $persenCekKurikulum >= 90 ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-amber-50 text-amber-700 border border-amber-200' }}">
+                        {{ $terpenuhiCekKurikulum }}/{{ $totalCekKurikulum }} Terpenuhi ({{ $persenCekKurikulum }}%)
+                    </span>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5">
+                @foreach($cekKurikulum as $item)
+                    <div @click="tab = '{{ $item['tab'] }}'" class="cursor-pointer p-2.5 rounded-xl border {{ $item['status'] ? 'border-emerald-100 bg-emerald-50/40 hover:bg-emerald-50' : 'border-amber-200 bg-amber-50/80 hover:bg-amber-100' }} transition-all flex items-start gap-2">
+                        <div class="mt-0.5">
+                            @if($item['status'])
+                                <svg class="w-4 h-4 text-emerald-600 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/>
+                                </svg>
+                            @else
+                                <svg class="w-4 h-4 text-amber-600 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
+                                </svg>
+                            @endif
+                        </div>
+                        <div class="min-w-0 flex-1">
+                            <div class="text-[11px] font-bold {{ $item['status'] ? 'text-slate-800' : 'text-amber-900 font-extrabold' }} truncate leading-tight">
+                                {{ $item['nama'] }}
+                            </div>
+                            <div class="text-[10px] {{ $item['status'] ? 'text-emerald-700 font-semibold' : 'text-amber-700 font-bold underline' }} mt-0.5">
+                                {{ $item['status'] ? '✓ Lengkap' : '⚠ Belum Ada' }}
+                            </div>
+                        </div>
+                    </div>
+                @endforeach
+            </div>
+        </div>
         {{-- Navigation Tabs --}}
         <div class="flex border-b border-[#EAEAEA] gap-2 overflow-x-auto pb-px">
             <button @click="tab = 'kurikulum'" :class="tab === 'kurikulum' ? 'border-[#111111] text-[#111111] font-bold' : 'border-transparent text-[#787774] hover:text-[#111111]'"
@@ -361,6 +422,10 @@
                     </div>
                 </div>
                 <div>
+                    <label class="text-[10px] font-bold text-[#787774] uppercase">Tanggal Peninjauan / Revisi Berkala (Butir 7)</label>
+                    <input type="date" name="tanggal_revisi" value="{{ date('Y-m-d') }}" class="mt-1 w-full border border-[#EAEAEA] rounded-lg px-3 py-1.5 text-xs">
+                </div>
+                <div>
                     <label class="text-[10px] font-bold text-[#787774] uppercase">Dokumen Struktur Kurikulum (PDF)</label>
                     <input type="file" name="dokumen" accept=".pdf,.doc,.docx" class="mt-1 w-full text-xs text-[#787774]">
                 </div>
@@ -417,6 +482,10 @@
                         <label class="text-[10px] font-bold text-[#787774] uppercase">Proporsi Praktik (%)</label>
                         <input type="number" id="edit-k-praktik" name="persen_praktik" min="0" max="100" class="mt-1 w-full border border-[#EAEAEA] rounded-lg px-3 py-1.5 text-xs">
                     </div>
+                </div>
+                <div>
+                    <label class="text-[10px] font-bold text-[#787774] uppercase">Tanggal Peninjauan / Revisi Berkala (Butir 7)</label>
+                    <input type="date" id="edit-k-revisi" name="tanggal_revisi" class="mt-1 w-full border border-[#EAEAEA] rounded-lg px-3 py-1.5 text-xs">
                 </div>
                 <div>
                     <label class="text-[10px] font-bold text-[#787774] uppercase">Ganti Dokumen (PDF)</label>
@@ -525,6 +594,11 @@
                     <input type="text" name="judul_rpp" required placeholder="RPP Pertemuan 1 - Konsep Dasar..." class="mt-1 w-full border border-[#EAEAEA] rounded-lg px-3 py-2 text-xs">
                 </div>
                 <div>
+                    <label class="text-[10px] font-bold text-[#787774] uppercase">Metode Pembelajaran Interaktif (Butir 15)</label>
+                    <input type="text" name="metode_pembelajaran" placeholder="Contoh: Ceramah Interaktif, Diskusi Terbimbing, Praktik Langsung" class="mt-1 w-full border border-[#EAEAEA] rounded-lg px-3 py-2 text-xs">
+                    <span class="text-[10px] text-slate-400">Pisahkan dengan koma</span>
+                </div>
+                <div>
                     <label class="text-[10px] font-bold text-[#787774] uppercase">Dokumen RPP (PDF)</label>
                     <input type="file" name="dokumen" accept=".pdf,.doc,.docx" class="mt-1 w-full text-xs text-[#787774]">
                 </div>
@@ -561,6 +635,11 @@
                 <div>
                     <label class="text-[10px] font-bold text-[#787774] uppercase">Judul RPP / Pertemuan *</label>
                     <input type="text" id="edit-r-judul" name="judul_rpp" required class="mt-1 w-full border border-[#EAEAEA] rounded-lg px-3 py-2 text-xs">
+                </div>
+                <div>
+                    <label class="text-[10px] font-bold text-[#787774] uppercase">Metode Pembelajaran Interaktif (Butir 15)</label>
+                    <input type="text" id="edit-r-metode" name="metode_pembelajaran" placeholder="Contoh: Ceramah Interaktif, Diskusi, Praktik" class="mt-1 w-full border border-[#EAEAEA] rounded-lg px-3 py-2 text-xs">
+                    <span class="text-[10px] text-slate-400">Pisahkan dengan koma</span>
                 </div>
                 <div>
                     <label class="text-[10px] font-bold text-[#787774] uppercase">Ganti Dokumen RPP (PDF)</label>
@@ -756,6 +835,7 @@
             document.getElementById('edit-k-man').value = data.jam_mandiri || 0;
             document.getElementById('edit-k-teori').value = data.persen_teori || 60;
             document.getElementById('edit-k-praktik').value = data.persen_praktik || 40;
+            document.getElementById('edit-k-revisi').value = data.tanggal_revisi ? data.tanggal_revisi.substring(0, 10) : '';
             document.getElementById('modal-edit-kurikulum').showModal();
         }
 
@@ -772,6 +852,7 @@
             document.getElementById('edit-r-ta').value = data.tahun_ajaran_id || '';
             document.getElementById('edit-r-mapel').value = data.mata_pelajaran_id || '';
             document.getElementById('edit-r-judul').value = data.judul_rpp || '';
+            document.getElementById('edit-r-metode').value = Array.isArray(data.metode_pembelajaran) ? data.metode_pembelajaran.join(', ') : (data.metode_pembelajaran || '');
             document.getElementById('modal-edit-rpp').showModal();
         }
 

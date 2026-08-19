@@ -179,11 +179,15 @@ class KurikulumAdminController extends Controller
             'judul_rpp'           => ['required', 'string', 'max:255'],
             'tujuan_pembelajaran' => ['nullable', 'string'],
             'materi_pokok'        => ['nullable', 'string'],
-            'metode_pembelajaran' => ['nullable', 'array'],
+            'metode_pembelajaran' => ['nullable'],
             'alokasi_waktu'       => ['nullable', 'integer', 'min:1'],
             'langkah_pembelajaran'=> ['nullable', 'string'],
             'penilaian'           => ['nullable', 'string'],
         ]);
+
+        if (!empty($validated['metode_pembelajaran']) && is_string($validated['metode_pembelajaran'])) {
+            $validated['metode_pembelajaran'] = array_filter(array_map('trim', explode(',', $validated['metode_pembelajaran'])));
+        }
 
         $validated['tutor_id'] = auth()->id();
 
@@ -207,11 +211,15 @@ class KurikulumAdminController extends Controller
             'judul_rpp'           => ['required', 'string', 'max:255'],
             'tujuan_pembelajaran' => ['nullable', 'string'],
             'materi_pokok'        => ['nullable', 'string'],
-            'metode_pembelajaran' => ['nullable', 'array'],
+            'metode_pembelajaran' => ['nullable'],
             'alokasi_waktu'       => ['nullable', 'integer', 'min:1'],
             'langkah_pembelajaran'=> ['nullable', 'string'],
             'penilaian'           => ['nullable', 'string'],
         ]);
+
+        if (!empty($validated['metode_pembelajaran']) && is_string($validated['metode_pembelajaran'])) {
+            $validated['metode_pembelajaran'] = array_filter(array_map('trim', explode(',', $validated['metode_pembelajaran'])));
+        }
 
         if ($request->hasFile('dokumen')) {
             if ($rencanaPembelajaran->dokumen_url) {

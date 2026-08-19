@@ -166,8 +166,9 @@ Route::prefix('akreditasi')->name('akreditasi.')->group(function () {
     // Fase H: Dashboard Progress 72 Butir
     Route::get('/', [AkreditasiAdminController::class, 'dashboard'])->name('dashboard');
 
-    // Upload dokumen bukti fisik (lintas butir)
+    // Upload & hapus dokumen bukti fisik (lintas butir)
     Route::post('/dokumen/upload', [AkreditasiAdminController::class, 'uploadDokumen'])->name('dokumen.upload');
+    Route::delete('/dokumen/{dokumenAkreditasi}', [AkreditasiAdminController::class, 'hapusDokumen'])->name('dokumen.hapus');
 
     // Fase A: Profil Pimpinan (Butir 30, 31)
     Route::get('/profil-pimpinan',                        [AkreditasiAdminController::class, 'profilPimpinan'])->name('profil_pimpinan');

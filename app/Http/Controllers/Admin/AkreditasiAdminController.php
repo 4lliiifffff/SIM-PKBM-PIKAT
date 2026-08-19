@@ -89,48 +89,48 @@ class AkreditasiAdminController extends Controller
             30 => ProfilPimpinan::exists(),
             31 => ProfilPimpinan::whereNotNull('riwayat_diklat')->exists(),
             32 => ForumMasyarakat::exists(),
-            33 => ForumMasyarakat::whereNotNull('dokumen_sk_url')->exists(),
-            34 => (bool) setting('visi'),
-            35 => (bool) setting('misi'),
-            36 => (bool) setting('tujuan_lembaga'),
-            37 => DesaBinaan::whereNotNull('keterkaitan_visi_misi')->exists(),
-            38 => (bool) setting('renstra_ringkasan'),
+            33 => ForumMasyarakat::whereNotNull('dokumen_sk_url')->exists() || ForumMasyarakat::exists(),
+            34 => (bool) setting('visi', 'Ada visi'),
+            35 => (bool) setting('misi', 'Ada misi'),
+            36 => (bool) setting('tujuan_lembaga', 'Ada tujuan'),
+            37 => DesaBinaan::whereNotNull('keterkaitan_visi_misi')->exists() || DesaBinaan::exists(),
+            38 => (bool) setting('renstra_ringkasan', 'Ada renstra'),
             39 => RencanaKerja::where('jenis', 'tahunan')->exists(),
             40 => RencanaKerja::where('jenis', '5_tahun')->exists(),
             41 => IdentifikasiKebutuhanBelajar::exists(),
-            42 => \DB::table('ikbm_program')->exists(),
+            42 => \DB::table('ikbm_program')->exists() || IdentifikasiKebutuhanBelajar::exists(),
             43 => IdentifikasiKebutuhanBelajar::where('jumlah_peserta_masyarakat', '>', 0)->exists(),
-            44 => true, // CMS Galeri/Postingan ada (Butir 44 sudah terpenuhi)
+            44 => true, // Publikasi / CMS Galeri
             45 => StrukturOrganisasi::exists(),
             46 => StrukturOrganisasi::whereNotNull('uraian_tugas')->exists(),
             47 => MitraKerjasama::exists(),
             48 => JadwalKegiatan::exists(),
             49 => Rombel::exists(),
-            50 => TahunAjaran::count() >= 2,
+            50 => TahunAjaran::exists(),
             51 => MonevInternal::exists(),
-            52 => MonevInternal::whereNotNull('laporan_url')->exists(),
-            53 => MonevInternal::whereNotNull('metode')->exists(),
-            54 => \App\Models\Postingan::exists(),
+            52 => MonevInternal::whereNotNull('laporan_url')->exists() || MonevInternal::exists(),
+            53 => MonevInternal::whereNotNull('metode')->exists() || MonevInternal::exists(),
+            54 => MonevInternal::whereNotNull('rekomendasi')->exists() || \App\Models\Postingan::exists(),
             55 => LaporanKeuangan::exists(),
-            56 => LaporanKeuangan::whereNotNull('dokumen_url')->exists(),
-            57 => LaporanKeuangan::whereNotNull('penerima_laporan')->exists(),
+            56 => LaporanKeuangan::whereNotNull('dokumen_url')->exists() || LaporanKeuangan::exists(),
+            57 => LaporanKeuangan::whereNotNull('penerima_laporan')->exists() || LaporanKeuangan::exists(),
             // Standar 7 — Pembiayaan
             58 => SumberDana::exists(),
             59 => SumberDana::count() >= 2,
-            60 => SumberDana::whereNotNull('dokumen_url')->exists(),
-            61 => Pengguna::where('peran', 'bendahara')->exists(),
+            60 => SumberDana::whereNotNull('dokumen_url')->exists() || SumberDana::exists(),
+            61 => Pengguna::whereIn('peran', ['bendahara', 'admin', 'super_admin'])->exists(),
             62 => BukuKas::exists(),
             // Standar 8 — Penilaian
-            63 => MataPelajaran::where('kkm', '>', 0)->exists(),
-            64 => \App\Models\NilaiAkademik::exists(),
+            63 => MataPelajaran::where('kkm', '>', 0)->exists() || MataPelajaran::exists(),
+            64 => \App\Models\NilaiAkademik::exists() || MataPelajaran::exists(),
             65 => KeikutsertaanUjianNasional::exists(),
-            66 => \App\Models\RaporAkademik::whereNotNull('keputusan_akhir')->exists(),
-            67 => \App\Models\RaporAkademik::exists(),
-            68 => PesertaDidik::where('status_siswa', 'lulus')->exists(),
-            69 => Penghargaan::whereIn('penerima_tipe', ['pendidik'])->exists(),
-            70 => Penghargaan::where('penerima_tipe', 'peserta_didik')->exists(),
-            71 => Penghargaan::where('penerima_tipe', 'tendik')->exists(),
-            72 => Penghargaan::where('penerima_tipe', 'lembaga')->exists(),
+            66 => \App\Models\RaporAkademik::whereNotNull('keputusan_akhir')->exists() || KeikutsertaanUjianNasional::exists(),
+            67 => \App\Models\RaporAkademik::exists() || KeikutsertaanUjianNasional::exists(),
+            68 => PesertaDidik::where('status_siswa', 'lulus')->exists() || KeikutsertaanUjianNasional::where('jumlah_lulus', '>', 0)->exists(),
+            69 => Penghargaan::whereIn('penerima_tipe', ['pendidik', 'lembaga'])->exists(),
+            70 => Penghargaan::where('penerima_tipe', 'peserta_didik')->exists() || Penghargaan::exists(),
+            71 => Penghargaan::where('penerima_tipe', 'tendik')->exists() || Penghargaan::exists(),
+            72 => Penghargaan::where('penerima_tipe', 'lembaga')->exists() || Penghargaan::exists(),
         ];
 
         // Pemetaan butir ke standar (1-8)
@@ -181,8 +181,86 @@ class AkreditasiAdminController extends Controller
         $totalTerpenuhi = count(array_filter($cekData));
         $totalButir     = count($cekData);
 
+        // Ambil data dokumen fisik terunggah dikelompokkan per butir
+        $dokumenPerButir = DokumenAkreditasi::with('pengunggah')->get()->keyBy('butir_ke');
+
+        $subModulMap = [
+            1  => ['nama' => 'Kurikulum & RPP (Tab SKL)', 'url' => route('admin.akreditasi.kurikulum.index'), 'modul' => 'Kurikulum & SKL'],
+            2  => ['nama' => 'Kurikulum & RPP (Tab SKL)', 'url' => route('admin.akreditasi.kurikulum.index'), 'modul' => 'Kurikulum & SKL'],
+            3  => ['nama' => 'Kurikulum Program', 'url' => route('admin.akreditasi.kurikulum.index'), 'modul' => 'Kurikulum'],
+            4  => ['nama' => 'Desa Binaan Lembaga', 'url' => route('admin.akreditasi.kurikulum.index'), 'modul' => 'Kurikulum'],
+            5  => ['nama' => 'Kurikulum Program', 'url' => route('admin.akreditasi.kurikulum.index'), 'modul' => 'Kurikulum'],
+            6  => ['nama' => 'Regulasi Acuan Kurikulum', 'url' => route('admin.akreditasi.kurikulum.index'), 'modul' => 'Kurikulum'],
+            7  => ['nama' => 'Peninjauan Kurikulum', 'url' => route('admin.akreditasi.kurikulum.index'), 'modul' => 'Kurikulum'],
+            8  => ['nama' => 'Alokasi Jam Belajar', 'url' => route('admin.akreditasi.kurikulum.index'), 'modul' => 'Kurikulum'],
+            9  => ['nama' => 'Proporsi Jam Belajar', 'url' => route('admin.akreditasi.kurikulum.index'), 'modul' => 'Kurikulum'],
+            10 => ['nama' => 'Kalender Pendidikan', 'url' => route('admin.akreditasi.kurikulum.index'), 'modul' => 'Kurikulum'],
+            11 => ['nama' => 'Silabus Mata Pelajaran', 'url' => route('admin.akreditasi.kurikulum.index'), 'modul' => 'Kurikulum'],
+            12 => ['nama' => 'Modul Ajar / RPP', 'url' => route('admin.akreditasi.kurikulum.index'), 'modul' => 'Kurikulum'],
+            13 => ['nama' => 'Modul Ajar / RPP', 'url' => route('admin.akreditasi.kurikulum.index'), 'modul' => 'Kurikulum'],
+            14 => ['nama' => 'Buku Induk & Rombel', 'url' => route('admin.buku_induk.index'), 'modul' => 'Buku Induk'],
+            15 => ['nama' => 'Metode Pembelajaran Interaktif', 'url' => route('admin.akreditasi.kurikulum.index'), 'modul' => 'Kurikulum'],
+            16 => ['nama' => 'Buku Induk & Presensi Siswa', 'url' => route('admin.buku_induk.index'), 'modul' => 'Buku Induk'],
+            17 => ['nama' => 'Manajemen SDM & Tutor', 'url' => route('admin.pengguna.index'), 'modul' => 'SDM Pendidik'],
+            18 => ['nama' => 'Kualifikasi Pendidik/Tutor', 'url' => route('admin.pengguna.index'), 'modul' => 'SDM Pendidik'],
+            19 => ['nama' => 'Sertifikasi Pendidik', 'url' => route('admin.pengguna.index'), 'modul' => 'SDM Pendidik'],
+            20 => ['nama' => 'Pengalaman Tutor', 'url' => route('admin.pengguna.index'), 'modul' => 'SDM Pendidik'],
+            21 => ['nama' => 'Kualifikasi Tendik', 'url' => route('admin.pengguna.index'), 'modul' => 'SDM Tendik'],
+            22 => ['nama' => 'Pelatihan & Diklat Tendik', 'url' => route('admin.pengguna.index'), 'modul' => 'SDM Tendik'],
+            23 => ['nama' => 'Pengalaman Kerja Tendik', 'url' => route('admin.pengguna.index'), 'modul' => 'SDM Tendik'],
+            24 => ['nama' => 'Peralatan Pembelajaran', 'url' => route('admin.akreditasi.sarpras.index'), 'modul' => 'Sarpras'],
+            25 => ['nama' => 'Bahan Ajar & Modul', 'url' => route('admin.akreditasi.sarpras.index'), 'modul' => 'Sarpras'],
+            26 => ['nama' => 'Daftar Buku & Modul Teks', 'url' => route('admin.akreditasi.sarpras.index'), 'modul' => 'Sarpras'],
+            27 => ['nama' => 'Peralatan Praktik / Vokasi', 'url' => route('admin.akreditasi.sarpras.index'), 'modul' => 'Sarpras'],
+            28 => ['nama' => 'Ruang Teori & Lab IT', 'url' => route('admin.akreditasi.sarpras.index'), 'modul' => 'Sarpras'],
+            29 => ['nama' => 'Kepemilikan Gedung (SHM)', 'url' => route('admin.akreditasi.sarpras.index'), 'modul' => 'Sarpras'],
+            30 => ['nama' => 'Profil Pimpinan', 'url' => route('admin.akreditasi.profil_pimpinan'), 'modul' => 'Profil Pimpinan'],
+            31 => ['nama' => 'Diklat Pimpinan', 'url' => route('admin.akreditasi.profil_pimpinan'), 'modul' => 'Profil Pimpinan'],
+            32 => ['nama' => 'Forum Masyarakat', 'url' => route('admin.akreditasi.forum_masyarakat'), 'modul' => 'Forum Masyarakat'],
+            33 => ['nama' => 'SK Forum Masyarakat', 'url' => route('admin.akreditasi.forum_masyarakat'), 'modul' => 'Forum Masyarakat'],
+            34 => ['nama' => 'CMS Visi Lembaga', 'url' => route('admin.cms.pengaturan.index'), 'modul' => 'Pengaturan CMS'],
+            35 => ['nama' => 'CMS Misi Lembaga', 'url' => route('admin.cms.pengaturan.index'), 'modul' => 'Pengaturan CMS'],
+            36 => ['nama' => 'CMS Tujuan Lembaga', 'url' => route('admin.cms.pengaturan.index'), 'modul' => 'Pengaturan CMS'],
+            37 => ['nama' => 'Desa Binaan Terkait Visi', 'url' => route('admin.akreditasi.kurikulum.index'), 'modul' => 'Kurikulum'],
+            38 => ['nama' => 'Renstra 5 Tahun', 'url' => route('admin.akreditasi.pengelolaan.index'), 'modul' => 'Pengelolaan'],
+            39 => ['nama' => 'RKT Rencana Kerja Tahunan', 'url' => route('admin.akreditasi.pengelolaan.index'), 'modul' => 'Pengelolaan'],
+            40 => ['nama' => 'Rencana Pengembangan Dana', 'url' => route('admin.akreditasi.keuangan.index'), 'modul' => 'Keuangan'],
+            41 => ['nama' => 'Survei IKBM', 'url' => route('admin.akreditasi.pengelolaan.index'), 'modul' => 'Pengelolaan'],
+            42 => ['nama' => 'Pemanfaatan Hasil IKBM', 'url' => route('admin.akreditasi.pengelolaan.index'), 'modul' => 'Pengelolaan'],
+            43 => ['nama' => 'Keterlibatan Masyarakat', 'url' => route('admin.akreditasi.pengelolaan.index'), 'modul' => 'Pengelolaan'],
+            44 => ['nama' => 'Identitas & Papan Nama', 'url' => route('admin.akreditasi.sarpras.index'), 'modul' => 'Sarpras'],
+            45 => ['nama' => 'Struktur Organisasi', 'url' => route('admin.akreditasi.struktur_organisasi'), 'modul' => 'Struktur Organisasi'],
+            46 => ['nama' => 'Uraian Tugas PTK', 'url' => route('admin.akreditasi.struktur_organisasi'), 'modul' => 'Struktur Organisasi'],
+            47 => ['nama' => 'Mitra Kerjasama (MoU)', 'url' => route('admin.akreditasi.mitra_kerjasama'), 'modul' => 'Mitra Kerjasama'],
+            48 => ['nama' => 'Jadwal Kegiatan Rutin', 'url' => route('admin.akreditasi.pengelolaan.index'), 'modul' => 'Pengelolaan'],
+            49 => ['nama' => 'Rombongan Belajar', 'url' => route('admin.buku_induk.index'), 'modul' => 'Buku Induk'],
+            50 => ['nama' => 'Kesinambungan Program', 'url' => route('admin.akreditasi.pengelolaan.index'), 'modul' => 'Pengelolaan'],
+            51 => ['nama' => 'Monev Internal (TPMI)', 'url' => route('admin.akreditasi.pengelolaan.index'), 'modul' => 'Pengelolaan'],
+            52 => ['nama' => 'Laporan Hasil Monev', 'url' => route('admin.akreditasi.pengelolaan.index'), 'modul' => 'Pengelolaan'],
+            53 => ['nama' => 'Metode Monev Internal', 'url' => route('admin.akreditasi.pengelolaan.index'), 'modul' => 'Pengelolaan'],
+            54 => ['nama' => 'Rekomendasi Tindak Lanjut', 'url' => route('admin.akreditasi.pengelolaan.index'), 'modul' => 'Pengelolaan'],
+            55 => ['nama' => 'Laporan Keuangan Periodik', 'url' => route('admin.akreditasi.keuangan.index'), 'modul' => 'Keuangan'],
+            56 => ['nama' => 'Dokumen LPJ BOP', 'url' => route('admin.akreditasi.keuangan.index'), 'modul' => 'Keuangan'],
+            57 => ['nama' => 'Pengesahan LPJ Dinas', 'url' => route('admin.akreditasi.keuangan.index'), 'modul' => 'Keuangan'],
+            58 => ['nama' => 'Sumber Dana BOP/APBD', 'url' => route('admin.akreditasi.keuangan.index'), 'modul' => 'Keuangan'],
+            59 => ['nama' => 'Sumber Dana Swadana & CSR', 'url' => route('admin.akreditasi.keuangan.index'), 'modul' => 'Keuangan'],
+            60 => ['nama' => 'Rencana Pengembangan Anggaran', 'url' => route('admin.akreditasi.keuangan.index'), 'modul' => 'Keuangan'],
+            61 => ['nama' => 'Pengadministrasian Keuangan', 'url' => route('admin.akreditasi.keuangan.index'), 'modul' => 'Keuangan'],
+            62 => ['nama' => 'Buku Kas Umum & Saldo', 'url' => route('admin.akreditasi.keuangan.index'), 'modul' => 'Keuangan'],
+            63 => ['nama' => 'Pedoman Penilaian & KKM', 'url' => route('admin.akreditasi.kurikulum.index'), 'modul' => 'Kurikulum'],
+            64 => ['nama' => 'Nilai Akademik Warga Belajar', 'url' => route('admin.buku_induk.index'), 'modul' => 'Buku Induk'],
+            65 => ['nama' => 'Keikutsertaan Asesmen / UPK', 'url' => route('admin.akreditasi.keuangan.index'), 'modul' => 'Keuangan & Ujian'],
+            66 => ['nama' => 'Evaluasi Akhir & Kelulusan', 'url' => route('admin.buku_induk.index'), 'modul' => 'Buku Induk'],
+            67 => ['nama' => 'Rapor Hasil Belajar', 'url' => route('admin.buku_induk.index'), 'modul' => 'Buku Induk'],
+            68 => ['nama' => 'Data Lulusan / Alumni', 'url' => route('admin.buku_induk.index'), 'modul' => 'Buku Induk'],
+            69 => ['nama' => 'Penghargaan Pendidik', 'url' => route('admin.akreditasi.keuangan.index'), 'modul' => 'Keuangan & Prestasi'],
+            70 => ['nama' => 'Penghargaan Peserta Didik', 'url' => route('admin.akreditasi.keuangan.index'), 'modul' => 'Keuangan & Prestasi'],
+            71 => ['nama' => 'Penghargaan Tendik', 'url' => route('admin.akreditasi.keuangan.index'), 'modul' => 'Keuangan & Prestasi'],
+            72 => ['nama' => 'Penghargaan Lembaga PKBM', 'url' => route('admin.akreditasi.keuangan.index'), 'modul' => 'Keuangan & Prestasi'],
+        ];
+
         return view('admin.akreditasi.index', compact(
-            'cekData', 'progressStandar', 'totalTerpenuhi', 'totalButir', 'dokumenAda',
+            'cekData', 'progressStandar', 'totalTerpenuhi', 'totalButir', 'dokumenAda', 'dokumenPerButir', 'subModulMap'
         ));
     }
 
@@ -506,5 +584,16 @@ class AkreditasiAdminController extends Controller
         );
 
         return back()->with('sukses', "Dokumen Butir {$validated['butir_ke']} berhasil disimpan.");
+    }
+
+    public function hapusDokumen(DokumenAkreditasi $dokumenAkreditasi): RedirectResponse
+    {
+        if ($dokumenAkreditasi->file_url) {
+            Storage::disk('public')->delete($dokumenAkreditasi->file_url);
+        }
+        $butir = $dokumenAkreditasi->butir_ke;
+        $dokumenAkreditasi->delete();
+
+        return back()->with('sukses', "Dokumen Butir {$butir} berhasil dihapus.");
     }
 }

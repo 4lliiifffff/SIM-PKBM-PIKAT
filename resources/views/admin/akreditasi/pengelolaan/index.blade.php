@@ -19,6 +19,63 @@
     </div>
 
     <div x-data="{ tab: 'rencana' }" class="space-y-6">
+        {{-- Status Kepatuhan & Checklist Standar 6 (Pengelolaan) --}}
+        @php
+            $cekPengelolaan = [
+                ['nama' => 'RKT Rencana Kerja Tahunan', 'status' => \App\Models\RencanaKerja::where('jenis', 'tahunan')->exists(), 'tab' => 'rencana'],
+                ['nama' => 'Renstra Rencana Strategis 5 Tahun', 'status' => \App\Models\RencanaKerja::where('jenis', '5_tahun')->exists(), 'tab' => 'rencana'],
+                ['nama' => 'Identifikasi Kebutuhan Belajar (IKBM)', 'status' => \App\Models\IdentifikasiKebutuhanBelajar::exists(), 'tab' => 'ikbm'],
+                ['nama' => 'Jadwal Operasional Kegiatan', 'status' => \App\Models\JadwalKegiatan::exists(), 'tab' => 'jadwal'],
+                ['nama' => 'Instrumen Monev Internal', 'status' => \App\Models\MonevInternal::exists(), 'tab' => 'monev'],
+                ['nama' => 'Laporan Hasil & Rekomendasi Monev', 'status' => \App\Models\MonevInternal::whereNotNull('rekomendasi')->exists(), 'tab' => 'monev'],
+            ];
+            $totalCekPengelolaan = count($cekPengelolaan);
+            $terpenuhiCekPengelolaan = collect($cekPengelolaan)->where('status', true)->count();
+            $persenCekPengelolaan = round(($terpenuhiCekPengelolaan / $totalCekPengelolaan) * 100);
+        @endphp
+
+        <div class="bg-white border border-[#EAEAEA] rounded-2xl p-5 shadow-xs">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4 pb-3 border-b border-slate-100">
+                <div>
+                    <h3 class="font-bold text-sm text-slate-900 flex items-center gap-2">
+                        <span class="w-2 h-2 rounded-full {{ $persenCekPengelolaan === 100 ? 'bg-emerald-500' : 'bg-amber-500 animate-pulse' }}"></span>
+                        Checklist Kepatuhan Standar 6 (Pengelolaan Lembaga)
+                    </h3>
+                    <p class="text-xs text-slate-500 mt-0.5">Pemantauan RKT tahunan, renstra 5 tahun, survei IKBM, jadwal program, dan monev internal</p>
+                </div>
+                <div class="flex items-center gap-2">
+                    <span class="text-xs font-mono font-bold px-3 py-1 rounded-full {{ $persenCekPengelolaan >= 90 ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-amber-50 text-amber-700 border border-amber-200' }}">
+                        {{ $terpenuhiCekPengelolaan }}/{{ $totalCekPengelolaan }} Terpenuhi ({{ $persenCekPengelolaan }}%)
+                    </span>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
+                @foreach($cekPengelolaan as $item)
+                    <div @click="tab = '{{ $item['tab'] }}'" class="cursor-pointer p-2.5 rounded-xl border {{ $item['status'] ? 'border-emerald-100 bg-emerald-50/40 hover:bg-emerald-50' : 'border-amber-200 bg-amber-50/80 hover:bg-amber-100' }} transition-all flex items-start gap-2">
+                        <div class="mt-0.5">
+                            @if($item['status'])
+                                <svg class="w-4 h-4 text-emerald-600 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/>
+                                </svg>
+                            @else
+                                <svg class="w-4 h-4 text-amber-600 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
+                                </svg>
+                            @endif
+                        </div>
+                        <div class="min-w-0 flex-1">
+                            <div class="text-[11px] font-bold {{ $item['status'] ? 'text-slate-800' : 'text-amber-900 font-extrabold' }} truncate leading-tight">
+                                {{ $item['nama'] }}
+                            </div>
+                            <div class="text-[10px] {{ $item['status'] ? 'text-emerald-700 font-semibold' : 'text-amber-700 font-bold underline' }} mt-0.5">
+                                {{ $item['status'] ? '✓ Lengkap' : '⚠ Belum Ada' }}
+                            </div>
+                        </div>
+                    </div>
+                @endforeach
+            </div>
+        </div>
         {{-- Tabs --}}
         <div class="flex border-b border-[#EAEAEA] gap-2 overflow-x-auto pb-px">
             <button @click="tab = 'rencana'" :class="tab === 'rencana' ? 'border-[#111111] text-[#111111] font-bold' : 'border-transparent text-[#787774] hover:text-[#111111]'"

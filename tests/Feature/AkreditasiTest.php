@@ -58,11 +58,19 @@ class AkreditasiTest extends TestCase
         ]);
     }
 
+    public function test_dashboard_utama_admin_dapat_diakses(): void
+    {
+        $response = $this->actingAs($this->admin)->get(route('admin.dashboard'));
+        $response->assertStatus(200);
+        $response->assertSee('Kepatuhan 8 Standar SNP');
+        $response->assertSee('chartStandarAkreditasi');
+    }
+
     public function test_dashboard_akreditasi_dapat_diakses(): void
     {
         $response = $this->actingAs($this->admin)->get(route('admin.akreditasi.dashboard'));
         $response->assertStatus(200);
-        $response->assertSee('Dashboard Akreditasi');
+        $response->assertSee('Kesiapan 8 Standar Akreditasi');
     }
 
     public function test_halaman_profil_pimpinan_dapat_diakses(): void

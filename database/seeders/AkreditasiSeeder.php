@@ -45,22 +45,32 @@ class AkreditasiSeeder extends Seeder
         // =========================================================================
         // 1. STANDAR 1: STANDAR KOMPETENSI LULUSAN (SKL) — BUTIR 1–2
         // =========================================================================
+        $capaianUmum = [
+            'Fase A: Menguasai literasi baca tulis dan dasar numerasi kontekstual',
+            'Fase B: Mampu berkomunikasi efektif dan berpikir kritis dalam kehidupan bermasyarakat',
+            'Fase C: Memiliki keterampilan vokasional terapan dan kesiapan kerja/kuliah mandiri',
+        ];
+
         $programSkl = [
             'paket_a' => [
-                'jenis_program' => 'kesetaraan',
-                'skl' => 'Lulusan memiliki kompetensi sikap spiritual dan sosial yang beriman, bertakwa, berakhlak mulia, berilmu, mandiri, kritis, kreatif, dan memiliki pengetahuan faktual serta konseptual dasar setara Sekolah Dasar.',
+                'jenis_program'        => 'kesetaraan',
+                'skl'                  => 'Lulusan memiliki kompetensi sikap spiritual dan sosial yang beriman, bertakwa, berakhlak mulia, berilmu, mandiri, kritis, kreatif, dan memiliki pengetahuan faktual serta konseptual dasar setara Sekolah Dasar.',
+                'capaian_pembelajaran' => $capaianUmum,
             ],
             'paket_b' => [
-                'jenis_program' => 'kesetaraan',
-                'skl' => 'Lulusan menguasai pengetahuan faktual, konseptual, dan prosedural dalam ilmu pengetahuan, teknologi, seni, dan budaya serta memiliki keterampilan berpikir kritis, mandiri, dan komunikatif setara SMP.',
+                'jenis_program'        => 'kesetaraan',
+                'skl'                  => 'Lulusan menguasai pengetahuan faktual, konseptual, dan prosedural dalam ilmu pengetahuan, teknologi, seni, dan budaya serta memiliki keterampilan berpikir kritis, mandiri, dan komunikatif setara SMP.',
+                'capaian_pembelajaran' => $capaianUmum,
             ],
             'paket_c' => [
-                'jenis_program' => 'kesetaraan',
-                'skl' => 'Lulusan berwawasan kebangsaan, memiliki keterampilan abad 21 (kritis, kreatif, kolaboratif, komunikatif), siap bersaing memasuki perguruan tinggi negeri/swasta atau bekerja mandiri sesuai kompetensi vokasional setara SMA/SMK.',
+                'jenis_program'        => 'kesetaraan',
+                'skl'                  => 'Lulusan berwawasan kebangsaan, memiliki keterampilan abad 21 (kritis, kreatif, kolaboratif, komunikatif), siap bersaing memasuki perguruan tinggi negeri/swasta atau bekerja mandiri sesuai kompetensi vokasional setara SMA/SMK.',
+                'capaian_pembelajaran' => $capaianUmum,
             ],
             'vokasi' => [
-                'jenis_program' => 'kursus',
-                'skl' => 'Peserta kursus menguasai kompetensi terapan bersertifikat industri pada bidang teknologi digital, desain grafis, dan kewirausahaan dengan standar KKNI Level 2-3.',
+                'jenis_program'        => 'kursus',
+                'skl'                  => 'Peserta kursus menguasai kompetensi terapan bersertifikat industri pada bidang teknologi digital, desain grafis, dan kewirausahaan dengan standar KKNI Level 2-3.',
+                'capaian_pembelajaran' => $capaianUmum,
             ],
         ];
 
@@ -76,12 +86,13 @@ class AkreditasiSeeder extends Seeder
         $programPaketC = ProgramPendidikan::where('kode_program', 'paket_c')->first();
         $programVokasi = ProgramPendidikan::where('kode_program', 'vokasi')->first();
 
-        // Kurikulum Program
+        // Kurikulum Program (Butir 5-9)
         $kurikulums = [
             [
                 'program_pendidikan_id' => $programPaketA?->id,
                 'nama_kurikulum'        => 'Kurikulum Merdeka Paket A (Fase A-C)',
                 'acuan_regulasi'        => 'Permendikbudristek No. 12 Tahun 2024 tentang Kurikulum PNF',
+                'tanggal_revisi'        => '2025-06-20',
                 'jam_tatap_muka'        => 720,
                 'jam_tutorial'          => 360,
                 'jam_mandiri'           => 180,
@@ -92,6 +103,7 @@ class AkreditasiSeeder extends Seeder
                 'program_pendidikan_id' => $programPaketB?->id,
                 'nama_kurikulum'        => 'Kurikulum Merdeka Paket B (Fase D)',
                 'acuan_regulasi'        => 'Permendikbudristek No. 12 Tahun 2024 & BSKAP No. 032/H/KR/2024',
+                'tanggal_revisi'        => '2025-06-20',
                 'jam_tatap_muka'        => 840,
                 'jam_tutorial'          => 420,
                 'jam_mandiri'           => 210,
@@ -102,6 +114,7 @@ class AkreditasiSeeder extends Seeder
                 'program_pendidikan_id' => $programPaketC?->id,
                 'nama_kurikulum'        => 'Kurikulum Merdeka Paket C (Fase E-F)',
                 'acuan_regulasi'        => 'Permendikbudristek No. 12 Tahun 2024 & Standar Kompetensi BAN-PNF',
+                'tanggal_revisi'        => '2025-06-20',
                 'jam_tatap_muka'        => 960,
                 'jam_tutorial'          => 480,
                 'jam_mandiri'           => 240,
@@ -112,6 +125,7 @@ class AkreditasiSeeder extends Seeder
                 'program_pendidikan_id' => $programVokasi?->id,
                 'nama_kurikulum'        => 'Kurikulum Berbasis Kompetensi (KBK) Vokasi Digital',
                 'acuan_regulasi'        => 'SKKNI No. 321 Tahun 2020 Bidang Desain & IT',
+                'tanggal_revisi'        => '2025-06-20',
                 'jam_tatap_muka'        => 120,
                 'jam_tutorial'          => 60,
                 'jam_mandiri'           => 60,
@@ -122,7 +136,7 @@ class AkreditasiSeeder extends Seeder
 
         foreach ($kurikulums as $k) {
             if ($k['program_pendidikan_id']) {
-                KurikulumProgram::firstOrCreate(
+                KurikulumProgram::updateOrCreate(
                     ['program_pendidikan_id' => $k['program_pendidikan_id']],
                     $k
                 );
@@ -195,7 +209,7 @@ class AkreditasiSeeder extends Seeder
             );
 
             if ($ta) {
-                RencanaPembelajaran::firstOrCreate(
+                RencanaPembelajaran::updateOrCreate(
                     ['mata_pelajaran_id' => $mp->id, 'tahun_ajaran_id' => $ta->id],
                     [
                         'mata_pelajaran_id'   => $mp->id,
@@ -204,10 +218,78 @@ class AkreditasiSeeder extends Seeder
                         'rombel_id'           => $rombelC?->id,
                         'judul_rpp'           => 'Modul Ajar / RPP ' . $mp->nama . ' Pertemuan 1-16',
                         'tujuan_pembelajaran' => 'Warga belajar mampu menguasai capaian pembelajaran dengan metode saintifik dan project-based learning.',
+                        'metode_pembelajaran' => ['Ceramah Interaktif', 'Diskusi Terbimbing', 'Praktik Terapan', 'Project-Based Learning'],
                         'alokasi_waktu'       => 2,
                     ]
                 );
             }
+        }
+
+        // Presensi Pendidik & Rapor (Butir 16, 17, 64, 66, 67)
+        if ($tutorUser && $rombelC && $mapels->first()) {
+            \App\Models\PresensiPendidik::firstOrCreate(
+                ['tutor_id' => $tutorUser->id, 'rombel_id' => $rombelC->id, 'mata_pelajaran_id' => $mapels->first()->id, 'tanggal' => date('Y-m-d')],
+                [
+                    'tutor_id'          => $tutorUser->id,
+                    'rombel_id'         => $rombelC->id,
+                    'mata_pelajaran_id' => $mapels->first()->id,
+                    'tanggal'           => date('Y-m-d'),
+                    'status'            => 'hadir',
+                    'keterangan'        => 'Melaksanakan pembelajaran tatap muka dan tutorial terstruktur.',
+                ]
+            );
+        }
+
+        $sampleSiswa = \App\Models\PesertaDidik::first();
+        if ($sampleSiswa && $ta && $rombelC) {
+            $sampleSiswa->update(['status_siswa' => 'lulus']);
+
+            $rapor = \App\Models\RaporAkademik::firstOrCreate(
+                ['peserta_didik_id' => $sampleSiswa->id, 'tahun_ajaran_id' => $ta->id],
+                [
+                    'peserta_didik_id' => $sampleSiswa->id,
+                    'tahun_ajaran_id'  => $ta->id,
+                    'rombel_id'        => $rombelC->id,
+                    'hadir'            => 96,
+                    'izin'             => 2,
+                    'sakit'            => 2,
+                    'alpa'             => 0,
+                    'keputusan_akhir'  => 'LULUS',
+                    'is_terbit'        => true,
+                    'tanggal_terbit'   => date('Y-m-d'),
+                    'catatan_wali'     => 'Menunjukkan dedikasi dan prestasi belajar yang sangat baik.',
+                ]
+            );
+
+            if ($mapels->first() && $tutorUser) {
+                \App\Models\NilaiAkademik::firstOrCreate(
+                    ['rapor_akademik_id' => $rapor->id, 'mata_pelajaran_id' => $mapels->first()->id],
+                    [
+                        'rapor_akademik_id'     => $rapor->id,
+                        'mata_pelajaran_id'     => $mapels->first()->id,
+                        'tutor_id'              => $tutorUser->id,
+                        'nilai_pengetahuan'     => 88,
+                        'predikat_pengetahuan'  => 'A',
+                        'nilai_keterampilan'    => 90,
+                        'predikat_keterampilan' => 'A',
+                        'nilai_sikap'           => 'Sangat Baik',
+                        'deskripsi_capaian'     => 'Sangat terampil dalam memecahkan studi kasus kontekstual.',
+                    ]
+                );
+            }
+        }
+
+        // Update Kualifikasi Admin / Super Admin (Butir 21-23)
+        $admins = Pengguna::whereIn('peran', ['admin', 'super_admin'])->get();
+        foreach ($admins as $adm) {
+            $adm->update([
+                'pendidikan_terakhir'    => 'S1',
+                'gelar_akademik'         => 'S.Kom.',
+                'institusi_pendidikan'   => 'Universitas Indonesia',
+                'tahun_lulus_pendidikan' => 2020,
+                'pengalaman_tahun'       => 5,
+                'riwayat_diklat'         => ['Diklat Tata Kelola Lembaga PNF', 'Bimtek Akreditasi SNP'],
+            ]);
         }
 
         // =========================================================================
@@ -671,7 +753,42 @@ class AkreditasiSeeder extends Seeder
             }
         }
 
-        // Update Pengaturan Situs Akreditasi
+        // Penghargaan Tendik (Butir 71)
+        Penghargaan::firstOrCreate(
+            ['nama_penghargaan' => 'Tenaga Administrasi PNF Teladan Tingkat Kota'],
+            [
+                'penerima_tipe'    => 'tendik',
+                'nama_penerima'    => 'Natasya Dwi Putri',
+                'nama_penghargaan' => 'Tenaga Administrasi PNF Teladan Tingkat Kota',
+                'pemberi'          => 'Suku Dinas Pendidikan Jakarta Pusat',
+                'tingkat'          => 'lokal',
+                'tahun'            => 2024,
+                'tanggal'          => '2024-11-20',
+                'keterangan'       => 'Dedikasi dalam tata kelola administrasi dan digitalisasi arsip SIMPIKAT.',
+            ]
+        );
+
+        // Update Pengaturan Situs Akreditasi (Visi, Misi, Tujuan, Renstra)
+        PengaturanSitus::updateOrCreate(
+            ['kunci' => 'visi'],
+            [
+                'nilai' => 'Menjadi pusat kegiatan belajar masyarakat yang unggul, adaptif, berkarakter, dan berdaya saing global melalui pendidikan kesetaraan dan vokasi berbasis teknologi.',
+                'grup'  => 'akreditasi',
+                'label' => 'Visi Lembaga',
+                'tipe'  => 'textarea',
+            ]
+        );
+
+        PengaturanSitus::updateOrCreate(
+            ['kunci' => 'misi'],
+            [
+                'nilai' => "1. Menyelenggarakan pendidikan kesetaraan Paket A, B, dan C yang bermutu dan fleksibel.\n2. Mengembangkan keterampilan vokasional dan kewirausahaan yang relevan dengan kebutuhan dunia kerja.\n3. Menerapkan digitalisasi manajemen dan pembelajaran inklusif bagi seluruh lapisan masyarakat.",
+                'grup'  => 'akreditasi',
+                'label' => 'Misi Lembaga',
+                'tipe'  => 'textarea',
+            ]
+        );
+
         PengaturanSitus::updateOrCreate(
             ['kunci' => 'tujuan_lembaga'],
             [
