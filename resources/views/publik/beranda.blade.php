@@ -156,7 +156,7 @@
             @php
                 $statistik = [
                     ['angka' => 1500, 'suffix' => '+', 'label' => 'Lulusan', 'svg' => '<path stroke-linecap="round" stroke-linejoin="round" d="M12 14l9-5-9-5-9 5 9 5z"/><path stroke-linecap="round" stroke-linejoin="round" d="M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0112 20.055a11.952 11.952 0 01-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z"/>'],
-                    ['angka' => 4,    'suffix' => '',  'label' => 'Program Pendidikan', 'svg' => '<path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>'],
+                    ['angka' => $programPendidikan->count() ?: 4, 'suffix' => '', 'label' => 'Program Pendidikan', 'svg' => '<path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>'],
                     ['angka' => 15,   'suffix' => '+', 'label' => 'Tahun Pengalaman', 'svg' => '<path stroke-linecap="round" stroke-linejoin="round" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z"/>'],
                     ['angka' => 98,   'suffix' => '%', 'label' => 'Tingkat Kelulusan', 'svg' => '<path stroke-linecap="round" stroke-linejoin="round" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/>'],
                 ];
@@ -181,8 +181,9 @@
 
 
 {{-- ================================================================
-     PROGRAM PENDIDIKAN — BENTO GRID
+     PROGRAM PENDIDIKAN — DYNAMIC ADAPTIVE GRID
      ================================================================ --}}
+@if($programPendidikan->count() > 0)
 <section class="py-24 border-b border-surface-border" id="program" aria-label="Program Pendidikan">
     <div class="wadah">
         {{-- Header --}}
@@ -191,36 +192,46 @@
                 Pilih Program <span class="font-serif text-muted-600 italic font-normal">Sesuai Kebutuhan</span> Anda
             </h2>
             <p class="anim-fade-up delay-200 text-muted-600 max-w-[32rem] mx-auto mt-4 text-sm leading-relaxed">
-                Empat jalur pendidikan yang dirancang untuk memenuhi beragam kebutuhan masyarakat, dari kesetaraan SD hingga pelatihan vokasi profesional.
+                Jalur pendidikan fleksibel dan resmi yang dirancang untuk memenuhi beragam kebutuhan masyarakat dari kesetaraan hingga pelatihan vokasi.
             </p>
         </div>
 
-        {{-- Bento Grid --}}
-        <div class="grid-bento">
-            @php
-                $programIcons = [
-                    '<path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>',
-                    '<path stroke-linecap="round" stroke-linejoin="round" d="M12 14l9-5-9-5-9 5 9 5z M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0112 20.055a11.952 11.952 0 01-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z M12 14v6.5"/>',
-                    '<path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z"/>',
-                    '<path stroke-linecap="round" stroke-linejoin="round" d="M11.42 15.17L17.25 21A2.652 2.652 0 0021 17.25l-5.877-5.877M11.42 15.17l2.496-3.03c.317-.384.74-.626 1.208-.766M11.42 15.17l-4.655 5.653a2.548 2.548 0 11-3.586-3.586l5.654-4.654m0 0l3.03-2.496c.385-.317.627-.74.767-1.208M9.833 9.833l5.877-5.877a2.652 2.652 0 013.75 3.75l-5.877 5.877"/>'
-                ];
-            @endphp
+        @php
+            $countProg = $programPendidikan->count();
+            if ($countProg === 1) {
+                $gridClass = 'max-w-xl mx-auto';
+            } elseif ($countProg === 2) {
+                $gridClass = 'grid grid-cols-1 md:grid-cols-2 max-w-4xl mx-auto gap-8';
+            } elseif ($countProg === 3) {
+                $gridClass = 'grid grid-cols-1 md:grid-cols-3 gap-8';
+            } elseif ($countProg === 4) {
+                $gridClass = 'grid-bento';
+            } else {
+                $gridClass = 'grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8';
+            }
 
+            $programIcons = [
+                '<path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>',
+                '<path stroke-linecap="round" stroke-linejoin="round" d="M12 14l9-5-9-5-9 5 9 5z M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0112 20.055a11.952 11.952 0 01-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z M12 14v6.5"/>',
+                '<path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z"/>',
+                '<path stroke-linecap="round" stroke-linejoin="round" d="M11.42 15.17L17.25 21A2.652 2.652 0 0021 17.25l-5.877-5.877M11.42 15.17l2.496-3.03c.317-.384.74-.626 1.208-.766M11.42 15.17l-4.655 5.653a2.548 2.548 0 11-3.586-3.586l5.654-4.654m0 0l3.03-2.496c.385-.317.627-.74.767-1.208M9.833 9.833l5.877-5.877a2.652 2.652 0 013.75 3.75l-5.877 5.877"/>'
+            ];
+            $ikonKelas = ['ikon-navy', 'ikon-merah', 'ikon-jingga', 'ikon-hijau'];
+        @endphp
+
+        {{-- Adaptive Grid Container --}}
+        <div class="{{ $gridClass }}">
             @foreach($programPendidikan as $index => $program)
                 @php
-                    $spans    = ['bento-besar', 'bento-kecil', 'bento-kecil', 'bento-besar'];
-                    $span     = $spans[$index % 4];
-                    // Variasi animasi per kartu untuk kesan tidak monoton
+                    $isBentoBesar = ($countProg === 4 && ($index === 0 || $index === 3));
+                    $span = $countProg === 4 ? ($isBentoBesar ? 'bento-besar' : 'bento-kecil') : '';
                     $animKartu = ['anim-flip', 'anim-scale-in', 'anim-fade-right', 'anim-flip'];
-                    $anim      = $animKartu[$index % 4];
-                    $delay     = ($index + 1) * 120;
+                    $anim = $animKartu[$index % 4];
+                    $delay = ($index + 1) * 120;
                 @endphp
                 <article class="{{ $span }} {{ $anim }} delay-{{ $delay }} kartu p-9 flex flex-col gap-5 justify-between h-full">
                     {{-- Icon & Status --}}
                     <div class="flex items-start justify-between gap-4">
-                        @php
-                            $ikonKelas = ['ikon-navy', 'ikon-merah', 'ikon-jingga', 'ikon-hijau'];
-                        @endphp
                         <div class="w-10 h-10 rounded-lg {{ $ikonKelas[$index % 4] }} flex items-center justify-center shrink-0">
                             <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75">{!! $programIcons[$index % 4] !!}</svg>
                         </div>
@@ -239,8 +250,8 @@
                         </p>
                     </div>
 
-                    {{-- Persyaratan --}}
-                    @if($span === 'bento-besar' && $program->syarat_json)
+                    {{-- Persyaratan (Tampil jika layout mendukung) --}}
+                    @if(($isBentoBesar || $countProg <= 3) && $program->syarat_json)
                         <ul class="flex flex-col gap-2 mb-2 list-none">
                             @foreach(array_slice($program->syarat_json, 0, 3) as $syarat)
                                 <li class="flex items-start gap-2 text-[13px] text-muted-600">
@@ -268,6 +279,7 @@
         </div>
     </div>
 </section>
+@endif
 
 {{-- ================================================================
      KEUNGGULAN / FITUR

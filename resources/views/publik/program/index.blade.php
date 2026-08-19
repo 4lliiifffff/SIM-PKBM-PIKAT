@@ -40,7 +40,19 @@
         @endphp
 
         @if(count($program) > 0)
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+            @php
+                $countP = count($program);
+                if ($countP === 1) {
+                    $pGridClass = 'max-w-xl mx-auto';
+                } elseif ($countP === 2) {
+                    $pGridClass = 'grid grid-cols-1 md:grid-cols-2 max-w-4xl mx-auto gap-8';
+                } elseif ($countP === 3) {
+                    $pGridClass = 'grid grid-cols-1 md:grid-cols-3 gap-8';
+                } else {
+                    $pGridClass = 'grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6';
+                }
+            @endphp
+            <div class="{{ $pGridClass }}">
                 @foreach($program as $index => $p)
                     <article class="kartu aniamsi-masuk delay-{{ ($index+1)*150 }} p-9 flex flex-col gap-6 justify-between h-full">
                         {{-- Icon --}}

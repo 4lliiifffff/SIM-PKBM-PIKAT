@@ -56,7 +56,17 @@
 
         {{-- Grid Postingan --}}
         @if($postingan->count() > 0)
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            @php
+                $countPost = $postingan->count();
+                if ($countPost === 1) {
+                    $postGridClass = 'max-w-xl mx-auto';
+                } elseif ($countPost === 2) {
+                    $postGridClass = 'grid grid-cols-1 md:grid-cols-2 max-w-4xl mx-auto gap-8';
+                } else {
+                    $postGridClass = 'grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6';
+                }
+            @endphp
+            <div class="{{ $postGridClass }}">
                 @foreach($postingan as $index => $post)
                     <article class="kartu aniamsi-masuk delay-{{ ($index % 6 + 1) * 100 }} overflow-hidden flex flex-col justify-between">
                         <div>
