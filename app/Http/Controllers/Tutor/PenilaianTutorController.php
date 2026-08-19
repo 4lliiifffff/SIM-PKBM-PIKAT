@@ -20,12 +20,15 @@ class PenilaianTutorController extends Controller
     {
         $user = auth()->user();
 
-        // Ambil daftar kelas dan mapel yang diajar oleh tutor ini
+        // Ambil daftar kelas dan mapel yang diajar oleh tutor ini atau rombel yang diwalikan
         $tugasMengajar = DB::table('rombel_mata_pelajaran')
             ->join('rombel', 'rombel.id', '=', 'rombel_mata_pelajaran.rombel_id')
             ->join('mata_pelajaran', 'mata_pelajaran.id', '=', 'rombel_mata_pelajaran.mata_pelajaran_id')
             ->join('tahun_ajaran', 'tahun_ajaran.id', '=', 'rombel.tahun_ajaran_id')
-            ->where('rombel_mata_pelajaran.tutor_id', $user->id)
+            ->where(function ($q) use ($user) {
+                $q->where('rombel_mata_pelajaran.tutor_id', $user->id)
+                  ->orWhere('rombel.tutor_id', $user->id);
+            })
             ->select(
                 'rombel.id as rombel_id',
                 'rombel.nama_rombel',
@@ -38,6 +41,7 @@ class PenilaianTutorController extends Controller
                 'mata_pelajaran.kode_mapel',
                 'mata_pelajaran.kkm'
             )
+            ->distinct()
             ->get();
 
         return view('tutor.nilai', [
@@ -47,11 +51,19 @@ class PenilaianTutorController extends Controller
 
     public function inputNilai(Rombel $rombel, MataPelajaran $mapel): View
     {
-        // Cek penugasan tutor
+        // Cek penugasan tutor atau wali rombel
         $isAssigned = DB::table('rombel_mata_pelajaran')
             ->where('rombel_id', $rombel->id)
             ->where('mata_pelajaran_id', $mapel->id)
-            ->where('tutor_id', auth()->id())
+            ->where(function ($q) {
+                $q->where('tutor_id', auth()->id())
+                  ->orWhereExists(function ($sub) {
+                      $sub->select(DB::raw(1))
+                          ->from('rombel')
+                          ->whereColumn('rombel.id', 'rombel_mata_pelajaran.rombel_id')
+                          ->where('rombel.tutor_id', auth()->id());
+                  });
+            })
             ->exists();
 
         if (!$isAssigned) {
@@ -83,7 +95,15 @@ class PenilaianTutorController extends Controller
         $isAssigned = DB::table('rombel_mata_pelajaran')
             ->where('rombel_id', $rombel->id)
             ->where('mata_pelajaran_id', $mapel->id)
-            ->where('tutor_id', auth()->id())
+            ->where(function ($q) {
+                $q->where('tutor_id', auth()->id())
+                  ->orWhereExists(function ($sub) {
+                      $sub->select(DB::raw(1))
+                          ->from('rombel')
+                          ->whereColumn('rombel.id', 'rombel_mata_pelajaran.rombel_id')
+                          ->where('rombel.tutor_id', auth()->id());
+                  });
+            })
             ->exists();
 
         if (!$isAssigned) {

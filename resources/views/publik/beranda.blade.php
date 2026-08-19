@@ -345,6 +345,73 @@
 </section>
 
 {{-- ================================================================
+     VISI, MISI & TUJUAN LEMBAGA SECTION
+     ================================================================ --}}
+<section class="py-24 border-b border-surface-border bg-surface-subtle" id="visi-misi" aria-label="Visi dan Misi Lembaga">
+    <div class="wadah">
+        <div class="text-center mb-16">
+            <h2 class="h-section anim-fade-up text-ink-900">
+                Visi & Misi <span class="font-serif text-muted-600 italic font-normal">Lembaga</span>
+            </h2>
+            <p class="anim-fade-up delay-100 text-muted-600 max-w-[34rem] mx-auto mt-4 text-sm leading-relaxed">
+                Komitmen dan arah strategis PKBM Pintar Berbakat dalam menghadirkan pendidikan nonformal yang inklusif dan berdaya saing.
+            </p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            {{-- Kartu Visi --}}
+            <div class="kartu p-8 flex flex-col justify-between h-full border-t-4 border-t-navy-800">
+                <div>
+                    <div class="w-12 h-12 rounded-xl bg-navy-50 text-navy-800 flex items-center justify-center mb-6">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
+                        </svg>
+                    </div>
+                    <span class="text-[10px] font-bold text-muted-400 uppercase tracking-widest block mb-1">Arah Masa Depan</span>
+                    <h3 class="h-card text-ink-900 mb-4">Visi Lembaga</h3>
+                    <p class="text-muted-600 text-sm leading-relaxed font-medium">
+                        {{ setting('visi', 'Menjadi pusat kegiatan belajar masyarakat yang unggul, adaptif, berkarakter, dan berdaya saing global melalui pendidikan kesetaraan dan vokasi berbasis teknologi.') }}
+                    </p>
+                </div>
+            </div>
+
+            {{-- Kartu Misi --}}
+            <div class="kartu p-8 flex flex-col justify-between h-full border-t-4 border-t-gold-500">
+                <div>
+                    <div class="w-12 h-12 rounded-xl bg-amber-50 text-gold-600 flex items-center justify-center mb-6">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"></path>
+                        </svg>
+                    </div>
+                    <span class="text-[10px] font-bold text-muted-400 uppercase tracking-widest block mb-1">Langkah Strategis</span>
+                    <h3 class="h-card text-ink-900 mb-4">Misi Lembaga</h3>
+                    <div class="text-muted-600 text-sm leading-relaxed space-y-2 font-medium">
+                        {!! nl2br(e(setting('misi', "1. Menyelenggarakan pendidikan kesetaraan Paket A, B, dan C yang bermutu dan fleksibel.\n2. Mengembangkan keterampilan vokasional dan kewirausahaan yang relevan dengan dunia kerja.\n3. Menerapkan digitalisasi manajemen dan pembelajaran inklusif bagi seluruh lapisan masyarakat."))) !!}
+                    </div>
+                </div>
+            </div>
+
+            {{-- Kartu Tujuan --}}
+            <div class="kartu p-8 flex flex-col justify-between h-full border-t-4 border-t-emerald-600">
+                <div>
+                    <div class="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center mb-6">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+                        </svg>
+                    </div>
+                    <span class="text-[10px] font-bold text-muted-400 uppercase tracking-widest block mb-1">Capaian Lembaga</span>
+                    <h3 class="h-card text-ink-900 mb-4">Tujuan Pendidikan</h3>
+                    <p class="text-muted-600 text-sm leading-relaxed font-medium">
+                        {{ setting('tujuan_lembaga', 'Mewujudkan layanan pendidikan nonformal yang berkualitas, inklusif, dan berorientasi pada kemandirian wirausaha serta keberlanjutan masa depan warga belajar.') }}
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+{{-- ================================================================
      BERITA TERBARU
      ================================================================ --}}
 @if($beritaTerbaru->count() > 0)

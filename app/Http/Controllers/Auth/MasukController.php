@@ -100,7 +100,7 @@ class MasukController extends Controller
      */
     private function getDashboardUrl($pengguna): string
     {
-        if ($pengguna->isAdmin()) {
+        if ($pengguna->isSuperAdmin() || $pengguna->isAdmin()) {
             return route('admin.dashboard');
         }
 
@@ -112,7 +112,7 @@ class MasukController extends Controller
             return route('siswa.dashboard');
         }
 
-        if ($pengguna->hasRole('orang_tua') || $pengguna->peran === 'orang_tua') {
+        if ($pengguna->isOrangTua()) {
             return route('orangtua.dashboard');
         }
 

@@ -553,7 +553,7 @@ class BukuIndukSeeder extends Seeder
                     [
                         'nama'       => $item['nama_lengkap'],
                         'email'      => $item['email'],
-                        'kata_sandi' => Hash::make('Siswa@12345'),
+                        'kata_sandi' => Hash::make('12345678'),
                         'peran'      => 'peserta_didik',
                         'status'     => $item['status_siswa'] === 'aktif' ? 'aktif' : 'nonaktif',
                     ]

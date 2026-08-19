@@ -250,15 +250,21 @@
                     {{-- Actions Controls --}}
                     <div class="card-controls mt-8 flex flex-col items-center gap-4 w-full max-w-[600px]">
                         <div class="flex items-center gap-2">
-                            <button id="btn-card-rotate" class="btn btn-kaca btn-md">
-                                🔄 Putar Kartu
+                            <button id="btn-card-rotate" class="btn-secondary">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+                                </svg>
+                                <span>Putar Kartu</span>
                             </button>
-                            <button id="btn-download-pdf" class="btn btn-primer btn-md">
-                                📥 Unduh PDF Kartu
+                            <button id="btn-download-pdf" class="btn-primary">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path>
+                                </svg>
+                                <span>Unduh PDF Kartu</span>
                             </button>
                         </div>
                         <p class="info-note text-xs text-muted-600 text-center leading-relaxed">
-                            💡 <strong>Petunjuk:</strong> Ketuk kartu di atas atau klik tombol <em>Putar Kartu</em> untuk membalik sisi kartu. Klik <em>Unduh PDF Kartu</em> untuk mengunduh PDF depan-belakang dengan ukuran credit card standar (85.6 x 53.98 mm) to print or save.
+                            <strong>Petunjuk:</strong> Ketuk kartu di atas atau klik tombol <em>Putar Kartu</em> untuk membalik sisi kartu. Klik <em>Unduh PDF Kartu</em> untuk mengunduh dokumen kartu pelajar standar ID-1 (85.6 x 53.98 mm).
                         </p>
                     </div>
 
@@ -303,7 +309,7 @@
                                 
                                 // Show loading feedback
                                 const originalText = btnPdf.innerHTML;
-                                btnPdf.innerHTML = "⌛ Sedang Membuat PDF...";
+                                btnPdf.innerHTML = "<span>Sedang Membuat PDF...</span>";
                                 btnPdf.disabled = true;
 
                                 html2pdf().set(opt).from(element).save().then(() => {
@@ -320,7 +326,7 @@
                     </script>
                 @else
                     {{-- Warning if not issued yet --}}
-                    <div class="kartu p-10 max-w-[28rem] text-center">
+                    <div class="bg-white rounded-2xl border border-surface-border p-10 max-w-[28rem] text-center shadow-xs">
                         <div class="w-16 h-16 rounded-full bg-status-warning-bg text-status-warning border border-status-warning-border flex items-center justify-center mx-auto mb-6">
                             <svg xmlns="http://www.w3.org/2000/svg" class="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z"/></svg>
                         </div>
@@ -328,8 +334,8 @@
                         <p class="text-xs text-muted-600 leading-relaxed mb-6">
                             Kartu pelajar digital Anda belum diterbitkan oleh bagian administrasi. Silakan hubungi admin PKBM Pintar Berbakat untuk meminta penerbitan kartu identitas resmi Anda.
                         </p>
-                        <a href="{{ route('siswa.dashboard') }}" class="btn btn-kaca btn-md w-full justify-center">
-                            Kembali ke Dashboard
+                        <a href="{{ route('siswa.dashboard') }}" class="btn-secondary w-full justify-center">
+                            <span>Kembali ke Dashboard</span>
                         </a>
                     </div>
                 @endif

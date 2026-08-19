@@ -105,8 +105,11 @@
                                   class="w-full px-3 py-2.5 border border-surface-border rounded-xl text-xs text-ink-900 focus:border-navy-800 focus:ring-4 focus:ring-navy-800/5 outline-none font-medium resize-none">{{ old('catatan_pmb') }}</textarea>
                     </div>
 
-                    <button type="submit" class="w-full py-2.5 bg-navy-800 hover:bg-navy-700 text-white font-bold uppercase tracking-wider text-[10px] rounded-xl transition-colors shadow-2xs">
-                        Kirim Pendaftaran Anak
+                    <button type="submit" class="btn-primary w-full justify-center">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
+                        </svg>
+                        <span>Kirim Pendaftaran Anak</span>
                     </button>
                 </form>
             </div>
@@ -136,7 +139,7 @@
                                     <td class="px-6 py-4 font-semibold text-ink-900">{{ $pmb->nama_lengkap }}</td>
                                     <td class="px-6 py-4 text-xs font-semibold">{{ $pmb->tujuan_program }}</td>
                                     <td class="px-6 py-4 text-xs">
-                                        {{ $pmb->created_at->format('d/m/Y') }}
+                                        {{ $pmb->created_at->translatedFormat('d F Y') }}
                                     </td>
                                     <td class="px-6 py-4 text-center">
                                         @if($pmb->status == 'baru')

@@ -22,9 +22,11 @@
                  </p>
              </div>
              <div>
-                 <a href="{{ route('orangtua.pendaftaran') }}" 
-                    class="inline-flex items-center gap-1.5 px-4 py-2.5 bg-navy-800 hover:bg-navy-700 text-white rounded-xl text-xs font-bold uppercase tracking-wider transition-colors shadow-2xs">
-                     + Daftarkan Anak Baru
+                 <a href="{{ route('orangtua.pendaftaran') }}" class="btn-primary">
+                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
+                     </svg>
+                     <span>Daftarkan Anak Baru</span>
                  </a>
              </div>
         </div>
@@ -57,20 +59,24 @@
                             </span>
                             
                             <div class="flex gap-2">
-                                <button @click="showDocs = !showDocs" type="button"
-                                        class="px-3 py-1.5 border border-surface-border hover:bg-surface-muted text-[10px] font-bold uppercase tracking-wider text-muted-600 rounded-lg transition-colors">
-                                    📂 Dokumen ({{ $anak->dokumen->count() }})
+                                <button @click="showDocs = !showDocs" type="button" class="btn-secondary text-xs">
+                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z"></path>
+                                    </svg>
+                                    <span>Dokumen ({{ $anak->dokumen->count() }})</span>
                                 </button>
-                                <a href="{{ route('orangtua.perkembangan') }}"
-                                   class="px-3 py-1.5 border border-surface-border hover:bg-surface-muted text-[10px] font-bold uppercase tracking-wider text-muted-600 rounded-lg transition-colors">
-                                    📊 Laporan
+                                <a href="{{ route('orangtua.perkembangan', ['anak_id' => $anak->id]) }}" class="btn-secondary text-xs">
+                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
+                                    </svg>
+                                    <span>Rapor</span>
                                 </a>
                             </div>
                         </div>
 
                         {{-- Pengelola Dokumen Collapsible --}}
                         <div x-show="showDocs" x-collapse x-cloak class="mt-4 pt-4 border-t border-surface-alt space-y-4">
-                            <h5 class="text-[10px] font-bold text-ink-900 uppercase tracking-wider">Dokumen Buku Induk / Akademik</h5>
+                            <h5 class="text-[10px] font-bold text-ink-900 uppercase tracking-wider">Dokumen Buku Induk / Persyaratan</h5>
                             
                             {{-- Daftar Dokumen --}}
                             @if($anak->dokumen->count() > 0)
@@ -88,8 +94,11 @@
                                             <form action="{{ route('orangtua.dokumen.hapus', $dok->id) }}" method="POST" onsubmit="return confirm('Apakah Anda yakin ingin menghapus dokumen ini?')">
                                                 @csrf
                                                 @method('DELETE')
-                                                <button type="submit" class="text-rose-600 hover:text-rose-800 text-xs p-1">
-                                                    🗑️ Hapus
+                                                <button type="submit" class="btn-action-delete text-xs">
+                                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+                                                    </svg>
+                                                    <span>Hapus</span>
                                                 </button>
                                             </form>
                                         </div>
@@ -115,8 +124,11 @@
                                     <label class="block text-[9px] font-bold text-muted-600 uppercase tracking-wider mb-1">File Berkas (PDF, JPG, PNG)</label>
                                     <input type="file" name="berkas" required class="w-full text-xs text-muted-600 file:mr-2 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:text-[10px] file:font-semibold file:bg-ink-900 file:text-white hover:file:bg-black cursor-pointer">
                                 </div>
-                                <button type="submit" class="w-full py-2 bg-navy-800 hover:bg-navy-700 text-white font-bold uppercase tracking-wider text-[9px] rounded-lg transition-colors">
-                                    Unggah Dokumen Baru
+                                <button type="submit" class="btn-primary w-full justify-center">
+                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path>
+                                    </svg>
+                                    <span>Unggah Dokumen</span>
                                 </button>
                             </form>
                         </div>
@@ -124,8 +136,10 @@
                 </div>
             @empty
                 <div class="col-span-2 bg-white rounded-2xl border border-surface-border p-12 text-center text-muted-400 font-medium">
-                    <div class="w-12 h-12 rounded-full bg-surface-muted flex items-center justify-center mx-auto mb-3 text-muted-600">
-                        👥
+                    <div class="w-12 h-12 rounded-full bg-surface-muted flex items-center justify-center mx-auto mb-3 text-muted-400">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"></path>
+                        </svg>
                     </div>
                     Belum ada anak aktif yang terhubung dengan akun Anda. Silakan lakukan pendaftaran anak baru terlebih dahulu.
                 </div>

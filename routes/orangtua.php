@@ -19,14 +19,9 @@ Route::get('/', [\App\Http\Controllers\OrangTua\OrangTuaPendaftaranController::c
 Route::get('/pendaftaran', [\App\Http\Controllers\OrangTua\OrangTuaPendaftaranController::class, 'index'])->name('pendaftaran');
 Route::post('/pendaftaran', [\App\Http\Controllers\OrangTua\OrangTuaPendaftaranController::class, 'simpan'])->name('pendaftaran.simpan');
 
-// Rute Pantau Perkembangan Anak
-Route::get('/perkembangan', function () {
-    return view('orangtua.perkembangan');
-})->name('perkembangan');
-
-Route::get('/kehadiran', function () {
-    return view('orangtua.kehadiran');
-})->name('kehadiran');
+// Rute Pantau Perkembangan Anak & Kehadiran
+Route::get('/perkembangan', [\App\Http\Controllers\OrangTua\OrangTuaPendaftaranController::class, 'perkembangan'])->name('perkembangan');
+Route::get('/kehadiran', [\App\Http\Controllers\OrangTua\OrangTuaPendaftaranController::class, 'kehadiran'])->name('kehadiran');
 
 // Rute Kelola Dokumen Anak
 Route::post('/dokumen/unggah/{siswa}', [\App\Http\Controllers\OrangTua\OrangTuaPendaftaranController::class, 'unggahDokumen'])->name('dokumen.unggah');

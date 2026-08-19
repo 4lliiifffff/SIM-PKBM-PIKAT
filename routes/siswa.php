@@ -14,7 +14,16 @@ use Illuminate\Support\Facades\Route;
 
 // Beranda / Dashboard Peserta Didik
 Route::get('/', function () {
-    return view('siswa.dashboard');
+    $siswa = \App\Models\PesertaDidik::where('pengguna_id', auth()->id())->first();
+    $raporTerbaru = $siswa ? \App\Models\RaporAkademik::with(['rombel', 'tahunAjaran'])
+        ->where('peserta_didik_id', $siswa->id)
+        ->latest()
+        ->first() : null;
+
+    return view('siswa.dashboard', [
+        'siswa'        => $siswa,
+        'raporTerbaru' => $raporTerbaru,
+    ]);
 })->name('dashboard');
 
 // Rute e-Raport & Kartu Pelajar
@@ -34,7 +43,10 @@ Route::get('/raport', function () {
 
 Route::get('/kartu', function () {
     $siswa = \App\Models\PesertaDidik::where('pengguna_id', auth()->id())->first();
-    $kartu = $siswa ? $siswa->kartuPelajar : null;
+    $kartu = null;
+    if ($siswa) {
+        $kartu = $siswa->kartuPelajar ?? (new \App\Services\LayananTokenQr())->terbitkanKartu($siswa);
+    }
 
     return view('siswa.kartu', [
         'siswa' => $siswa,

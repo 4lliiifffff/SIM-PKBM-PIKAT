@@ -66,17 +66,21 @@
                                 <div class="text-[10px] text-muted-400 uppercase font-mono mt-0.5">{{ $t->tahun_ajaran_semester }}</div>
                             </td>
                             <td class="px-6 py-4 text-right">
-                                <a href="{{ route('tutor.nilai.input', [$t->rombel_id, $t->mapel_id]) }}"
-                                   class="inline-flex items-center gap-1.5 px-3.5 py-2 bg-navy-800 hover:bg-navy-700 text-white rounded-xl text-xs font-bold uppercase tracking-wider transition-colors shadow-2xs">
-                                    ✍ Beri Nilai Akhir
+                                <a href="{{ route('tutor.nilai.input', [$t->rombel_id, $t->mapel_id]) }}" class="btn-action-edit">
+                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
+                                    </svg>
+                                    <span>Beri Nilai</span>
                                 </a>
                             </td>
                         </tr>
                     @empty
                         <tr>
                             <td colspan="4" class="px-6 py-12 text-center text-muted-400 font-medium">
-                                <div class="w-12 h-12 rounded-full bg-surface-muted flex items-center justify-center mx-auto mb-3 text-muted-600">
-                                    📅
+                                <div class="w-12 h-12 rounded-full bg-surface-muted flex items-center justify-center mx-auto mb-3 text-muted-400">
+                                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                                    </svg>
                                 </div>
                                 Belum ada mata pelajaran rombel yang ditugaskan kepada Anda semester ini.
                             </td>

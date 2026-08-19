@@ -69,6 +69,48 @@ class OrangTuaPendaftaranController extends Controller
             ->with('sukses', 'Pendaftaran anak Anda berhasil dikirim dengan Nomor: ' . $nomorPendaftaran . '.');
     }
 
+    public function perkembangan(Request $request): View
+    {
+        $anakList = PesertaDidik::with(['rombel', 'rapor.tahunAjaran', 'rapor.nilaiAkademik.mataPelajaran'])
+            ->where('wali_id', Auth::id())
+            ->get();
+
+        $selectedAnakId = $request->query('anak_id', $anakList->first()?->id);
+        $selectedAnak = $anakList->firstWhere('id', (int)$selectedAnakId) ?? $anakList->first();
+        
+        $raporTerbaru = null;
+        if ($selectedAnak) {
+            $raporTerbaru = $selectedAnak->rapor()
+                ->with(['tahunAjaran', 'rombel', 'nilaiAkademik.mataPelajaran', 'nilaiAkademik.tutor'])
+                ->latest()
+                ->first();
+        }
+
+        return view('orangtua.perkembangan', [
+            'anakList'     => $anakList,
+            'selectedAnak' => $selectedAnak,
+            'rapor'        => $raporTerbaru,
+        ]);
+    }
+
+    public function kehadiran(Request $request): View
+    {
+        $anakList = PesertaDidik::with(['rombel', 'rapor.tahunAjaran'])
+            ->where('wali_id', Auth::id())
+            ->get();
+
+        $selectedAnakId = $request->query('anak_id', $anakList->first()?->id);
+        $selectedAnak = $anakList->firstWhere('id', (int)$selectedAnakId) ?? $anakList->first();
+
+        $raporList = $selectedAnak ? $selectedAnak->rapor()->with('tahunAjaran')->latest()->get() : collect();
+
+        return view('orangtua.kehadiran', [
+            'anakList'     => $anakList,
+            'selectedAnak' => $selectedAnak,
+            'raporList'    => $raporList,
+        ]);
+    }
+
     public function unggahDokumen(Request $request, PesertaDidik $siswa): RedirectResponse
     {
         $request->validate([

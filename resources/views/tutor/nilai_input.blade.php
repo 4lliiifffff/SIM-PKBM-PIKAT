@@ -113,8 +113,10 @@
                         @empty
                             <tr>
                                 <td colspan="5" class="px-6 py-12 text-center text-muted-400 font-medium">
-                                    <div class="w-12 h-12 rounded-full bg-surface-muted flex items-center justify-center mx-auto mb-3 text-muted-600">
-                                        👥
+                                    <div class="w-12 h-12 rounded-full bg-surface-muted flex items-center justify-center mx-auto mb-3 text-muted-400">
+                                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"></path>
+                                        </svg>
                                     </div>
                                     Belum ada siswa yang terdaftar di rombongan belajar ini.
                                 </td>
@@ -125,13 +127,14 @@
             </div>
 
             <div class="pt-4 border-t border-surface-border flex items-center justify-end gap-3">
-                <a href="{{ route('tutor.nilai') }}" 
-                   class="px-4 py-2 border border-surface-border hover:bg-surface-muted text-xs font-bold uppercase tracking-wider text-muted-600 rounded-xl transition-all duration-200">
-                    Batal
+                <a href="{{ route('tutor.nilai') }}" class="btn-secondary">
+                    <span>Batal</span>
                 </a>
-                <button type="submit" 
-                        class="px-5 py-2.5 bg-navy-800 hover:bg-navy-700 text-white text-xs font-bold uppercase tracking-wider rounded-xl shadow-xs transition-colors">
-                    Simpan Nilai Rapor
+                <button type="submit" class="btn-primary">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                    </svg>
+                    <span>Simpan Nilai Rapor</span>
                 </button>
             </div>
         </form>

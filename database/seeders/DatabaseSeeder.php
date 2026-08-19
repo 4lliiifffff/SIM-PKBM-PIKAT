@@ -124,7 +124,7 @@ class PesertaDidikSeeder extends Seeder
             [
                 'nama'          => 'Budi Santoso',
                 'nama_pengguna' => 'budisantoso',
-                'kata_sandi'    => \Illuminate\Support\Facades\Hash::make('Siswa@12345'),
+                'kata_sandi'    => \Illuminate\Support\Facades\Hash::make('12345678'),
                 'peran'         => 'peserta_didik',
                 'status'        => 'aktif',
             ]
@@ -300,7 +300,7 @@ class PenggunaSeeder extends Seeder
             [
                 'nama'         => 'Super Administrator SIMPIKAT',
                 'email'        => 'superadmin@simpikat.test',
-                'kata_sandi'   => Hash::make('SuperAdmin@12345'),
+                'kata_sandi'   => Hash::make('12345'),
                 'peran'        => 'super_admin',
                 'status'       => 'aktif',
             ]
@@ -313,7 +313,7 @@ class PenggunaSeeder extends Seeder
             [
                 'nama'         => 'Administrator SIMPIKAT',
                 'email'        => 'admin@simpikat.test',
-                'kata_sandi'   => Hash::make('Admin@12345'),
+                'kata_sandi'   => Hash::make('12345678'),
                 'peran'        => 'admin',
                 'status'       => 'aktif',
             ]
@@ -326,7 +326,7 @@ class PenggunaSeeder extends Seeder
             [
                 'nama'         => 'Tutor Pengajar Vokasi',
                 'email'        => 'tutor@simpikat.test',
-                'kata_sandi'   => Hash::make('Tutor@12345'),
+                'kata_sandi'   => Hash::make('12345678'),
                 'peran'        => 'tutor',
                 'status'       => 'aktif',
             ]
@@ -339,7 +339,7 @@ class PenggunaSeeder extends Seeder
             [
                 'nama'         => 'Orang Tua / Wali Murid',
                 'email'        => 'orangtua@simpikat.test',
-                'kata_sandi'   => Hash::make('Orangtua@12345'),
+                'kata_sandi'   => Hash::make('12345678'),
                 'peran'        => 'orang_tua',
                 'status'       => 'aktif',
             ]

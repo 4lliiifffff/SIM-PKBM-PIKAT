@@ -18,6 +18,7 @@ class PesertaDidik extends Model
 
     protected $fillable = [
         'pengguna_id',
+        'wali_id',
         'pendaftaran_pmb_id',
         'nomor_register',
         'nomor_induk',
@@ -165,6 +166,18 @@ class PesertaDidik extends Model
     public function wali(): BelongsTo
     {
         return $this->belongsTo(Pengguna::class, 'wali_id');
+    }
+
+    public function rombel()
+    {
+        return $this->hasOneThrough(
+            Rombel::class,
+            RaporAkademik::class,
+            'peserta_didik_id', // Foreign key on rapor_akademik table...
+            'id',               // Foreign key on rombel table...
+            'id',               // Local key on peserta_didik table...
+            'rombel_id'         // Local key on rapor_akademik table...
+        );
     }
 
     public function pendaftaranPmb(): BelongsTo
