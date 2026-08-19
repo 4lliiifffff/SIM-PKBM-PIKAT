@@ -241,12 +241,12 @@
 {{-- Action Bar --}}
 <div class="action-bar">
     <div>
-        <h2>🖨 Cetak Massal Kartu Pelajar</h2>
+        <h2>Cetak Massal Kartu Pelajar</h2>
         <p>{{ $kartu->count() }} kartu siap dicetak · Layout 2 kolom, kertas A4</p>
     </div>
     <div style="display:flex;gap:.75rem;align-items:center;">
         <a href="{{ route('admin.kartu_pelajar.index') }}" class="btn-back">← Kembali</a>
-        <button onclick="window.print()" class="btn-print">🖨 Cetak Sekarang</button>
+        <button onclick="window.print()" class="btn-print">Cetak Sekarang</button>
     </div>
 </div>
 
@@ -256,7 +256,7 @@
     @if($kartu->isEmpty())
         <div class="a4-page">
             <div class="empty-state">
-                <p style="font-size:2rem;margin-bottom:1rem">📭</p>
+                <p style="font-size:2rem;margin-bottom:1rem"></p>
                 <p style="font-weight:700;font-size:1rem;color:#111">Belum ada kartu pelajar yang diterbitkan.</p>
                 <p style="margin-top:.5rem">Terbitkan kartu terlebih dahulu dari halaman Kartu Pelajar.</p>
             </div>
@@ -282,7 +282,7 @@
                         @if(file_exists(storage_path('app/public/' . $logoPath)))
                             <img src="{{ asset('storage/' . $logoPath) }}" alt="Logo">
                         @else
-                            <div class="kartu-logo-ph">🏫</div>
+                            <div class="kartu-logo-ph">PKBM</div>
                         @endif
                     </div>
                     <div class="kartu-inst">

@@ -27,11 +27,11 @@
                 Kelola seluruh akun pengguna, hak akses peran, status aktif, dan pengaturan kata sandi.
             </p>
         </div>
-        <div class="flex items-center gap-3">
-            <a href="{{ route('admin.pengguna.buat') }}"
-               class="inline-flex items-center gap-2 px-4 py-2.5 bg-ink-900 hover:bg-ink-800 text-white rounded-lg text-xs font-semibold shadow-xs transition-all">
+        <div>
+            <a href="{{ route('admin.pengguna.buat') }}" 
+               class="btn-primary">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z" />
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
                 </svg>
                 <span>Tambah Pengguna</span>
             </a>
@@ -206,39 +206,46 @@
 
                             {{-- Tombol Aksi --}}
                             <td class="px-6 py-4 text-right">
-                                <div class="inline-flex items-center gap-1.5">
-                                    {{-- Tombol Reset Password --}}
-                                    <button @click="modalPasswordOpen = true; targetUser = { id: {{ $user->id }}, nama: '{{ addslashes($user->nama) }}', username: '{{ $user->nama_pengguna }}' }"
-                                            type="button"
-                                            class="p-1.5 text-muted-600 hover:text-ink-900 hover:bg-surface-muted rounded-md transition-colors"
-                                            title="Reset Kata Sandi">
-                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z" />
-                                        </svg>
-                                    </button>
+                                @if($user->isSuperAdmin() && !auth()->user()->isSuperAdmin())
+                                    <span class="text-[10px] text-muted-400 italic">Terkunci (Super Admin)</span>
+                                @else
+                                    <div class="inline-flex items-center gap-1.5">
+                                        {{-- Tombol Reset Password --}}
+                                        <button @click="modalPasswordOpen = true; targetUser = { id: {{ $user->id }}, nama: '{{ addslashes($user->nama) }}', username: '{{ $user->nama_pengguna }}' }"
+                                                type="button"
+                                                class="btn-action-edit"
+                                                title="Reset Kata Sandi">
+                                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z" />
+                                            </svg>
+                                            <span>Reset</span>
+                                        </button>
 
-                                    {{-- Tombol Edit --}}
-                                    <a href="{{ route('admin.pengguna.edit', $user) }}"
-                                       class="p-1.5 text-muted-600 hover:text-ink-900 hover:bg-surface-muted rounded-md transition-colors"
-                                       title="Edit Akun">
-                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
-                                        </svg>
-                                    </a>
+                                        {{-- Tombol Edit --}}
+                                        <a href="{{ route('admin.pengguna.edit', $user) }}"
+                                           class="btn-action-edit"
+                                           title="Edit Akun">
+                                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                                            </svg>
+                                            <span>Edit</span>
+                                        </a>
 
-                                    {{-- Tombol Hapus --}}
-                                    @if($user->id !== auth()->id())
-                                        <form method="POST" action="{{ route('admin.pengguna.hapus', $user) }}" onsubmit="return confirm('Apakah Anda yakin ingin menghapus akun {{ $user->nama }}? Tindakan ini tidak dapat dibatalkan.');" class="inline">
-                                            @csrf
-                                            @method('DELETE')
-                                            <button type="submit" class="p-1.5 text-muted-600 hover:text-red-800 hover:bg-status-danger-bg rounded-md transition-colors" title="Hapus Akun">
-                                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-                                                </svg>
-                                            </button>
-                                        </form>
-                                    @endif
-                                </div>
+                                        {{-- Tombol Hapus --}}
+                                        @if($user->id !== auth()->id())
+                                            <form method="POST" action="{{ route('admin.pengguna.hapus', $user) }}" onsubmit="return confirm('Apakah Anda yakin ingin menghapus akun {{ $user->nama }}? Tindakan ini tidak dapat dibatalkan.');" class="inline">
+                                                @csrf
+                                                @method('DELETE')
+                                                <button type="submit" class="btn-action-delete" title="Hapus Akun">
+                                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                                                    </svg>
+                                                    <span>Hapus</span>
+                                                </button>
+                                            </form>
+                                        @endif
+                                    </div>
+                                @endif
                             </td>
                         </tr>
                     @empty
@@ -262,7 +269,7 @@
         {{-- Modal Reset Password --}}
         <div x-show="modalPasswordOpen"
              x-cloak
-             class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs"
+             class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50"
              x-transition:enter="transition ease-out duration-200"
              x-transition:enter-start="opacity-0"
              x-transition:enter-end="opacity-100"

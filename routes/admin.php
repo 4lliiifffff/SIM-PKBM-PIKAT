@@ -121,23 +121,23 @@ Route::prefix('profil')->name('profil.')->group(function () {
     Route::put('/password', [ProfilController::class, 'gantiPassword'])->name('ganti-password');
 });
 
+// Manajemen Pengguna & SDM (Akses: Super Admin & Admin)
+Route::prefix('pengguna')->name('pengguna.')->group(function () {
+    Route::get('/',                                [\App\Http\Controllers\Admin\PenggunaAdminController::class, 'index'])->name('index');
+    Route::get('/buat',                            [\App\Http\Controllers\Admin\PenggunaAdminController::class, 'buat'])->name('buat');
+    Route::post('/',                               [\App\Http\Controllers\Admin\PenggunaAdminController::class, 'simpan'])->name('simpan');
+    Route::get('/{pengguna}/edit',                 [\App\Http\Controllers\Admin\PenggunaAdminController::class, 'edit'])->name('edit');
+    Route::put('/{pengguna}',                      [\App\Http\Controllers\Admin\PenggunaAdminController::class, 'update'])->name('update');
+    Route::delete('/{pengguna}',                   [\App\Http\Controllers\Admin\PenggunaAdminController::class, 'hapus'])->name('hapus');
+    Route::put('/{pengguna}/ganti-password',       [\App\Http\Controllers\Admin\PenggunaAdminController::class, 'gantiPassword'])->name('ganti_password');
+    Route::patch('/{pengguna}/toggle-status',      [\App\Http\Controllers\Admin\PenggunaAdminController::class, 'toggleStatus'])->name('toggle_status');
+});
+
 /* ============================================================
    RUTE KHUSUS SUPER ADMINISTRATOR (KONTROL SISTEM)
    Middleware: role:super_admin
    ============================================================ */
 Route::middleware(['role:super_admin'])->group(function () {
-
-    // Manajemen Pengguna
-    Route::prefix('pengguna')->name('pengguna.')->group(function () {
-        Route::get('/',                                [\App\Http\Controllers\Admin\PenggunaAdminController::class, 'index'])->name('index');
-        Route::get('/buat',                            [\App\Http\Controllers\Admin\PenggunaAdminController::class, 'buat'])->name('buat');
-        Route::post('/',                               [\App\Http\Controllers\Admin\PenggunaAdminController::class, 'simpan'])->name('simpan');
-        Route::get('/{pengguna}/edit',                 [\App\Http\Controllers\Admin\PenggunaAdminController::class, 'edit'])->name('edit');
-        Route::put('/{pengguna}',                      [\App\Http\Controllers\Admin\PenggunaAdminController::class, 'update'])->name('update');
-        Route::delete('/{pengguna}',                   [\App\Http\Controllers\Admin\PenggunaAdminController::class, 'hapus'])->name('hapus');
-        Route::put('/{pengguna}/ganti-password',       [\App\Http\Controllers\Admin\PenggunaAdminController::class, 'gantiPassword'])->name('ganti_password');
-        Route::patch('/{pengguna}/toggle-status',      [\App\Http\Controllers\Admin\PenggunaAdminController::class, 'toggleStatus'])->name('toggle_status');
-    });
 
     // Log Audit Aktivitas Sistem
     Route::prefix('log-audit')->name('log_audit.')->group(function () {

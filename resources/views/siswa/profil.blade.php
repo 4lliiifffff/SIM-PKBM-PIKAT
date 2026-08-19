@@ -150,7 +150,7 @@
 
                         <!-- Crop Modal -->
                         <div x-show="showModal" x-transition
-                            class="fixed inset-0 z-[999] flex items-center justify-center p-4 bg-black/85 backdrop-blur-xs"
+                            class="fixed inset-0 z-[999] flex items-center justify-center p-4 bg-black/85"
                             style="display: none;" x-cloak @click.stop>
                             <div class="bg-white rounded-3xl border border-surface-border shadow-2xl w-full max-w-lg flex flex-col max-h-[90vh]">
                                 <div class="px-6 py-4 border-b border-surface-border flex items-center justify-between">

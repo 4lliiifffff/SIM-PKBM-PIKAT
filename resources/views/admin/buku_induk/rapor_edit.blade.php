@@ -80,10 +80,18 @@
                         <tbody class="divide-y divide-surface-border">
                             @php
                                 $nilaiMapped = $rapor->nilaiAkademik->keyBy('mata_pelajaran_id');
+                                $daftarMapel = $rapor->rombel ? $rapor->rombel->mataPelajaran : collect();
+                                if ($daftarMapel->isEmpty()) {
+                                    $daftarMapel = \App\Models\MataPelajaran::where('program', $rapor->rombel?->program)->orderBy('urutan')->get();
+                                    if ($daftarMapel->isEmpty()) {
+                                        $daftarMapel = \App\Models\MataPelajaran::orderBy('urutan')->get();
+                                    }
+                                }
                             @endphp
-                            @forelse($rapor->rombel->mataPelajaran as $mapel)
+                            @forelse($daftarMapel as $mapel)
                                 @php
                                     $n = $nilaiMapped->get($mapel->id);
+                                    $tutorTerpilihId = $n?->tutor_id ?? ($mapel->pivot?->tutor_id ?? $rapor->rombel?->tutor_id);
                                 @endphp
                                 <tr class="hover:bg-surface-subtle transition-colors" x-data="{
                                     kkm: {{ $mapel->kkm }},
@@ -110,7 +118,7 @@
                                             <select name="nilai[{{ $mapel->id }}][tutor_id]" class="px-2 py-1 text-[10px] border border-surface-border rounded bg-white focus:outline-none">
                                                 <option value="">Pilih Tutor</option>
                                                 @foreach($tutors as $t)
-                                                    <option value="{{ $t->id }}" {{ ($n && $n->tutor_id == $t->id) || ($mapel->pivot->tutor_id == $t->id) ? 'selected' : '' }}>
+                                                    <option value="{{ $t->id }}" {{ $tutorTerpilihId == $t->id ? 'selected' : '' }}>
                                                         {{ $t->nama }}
                                                     </option>
                                                 @endforeach

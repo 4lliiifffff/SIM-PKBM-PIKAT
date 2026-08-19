@@ -119,9 +119,11 @@
                         Hak Akses Peran (Role) <span class="text-red-500">*</span>
                     </label>
                     <select name="peran" id="peran" required class="w-full px-3.5 py-2.5 text-xs rounded-lg border border-surface-border focus:outline-none focus:border-ink-900 bg-surface-base">
-                        <option value="super_admin" {{ old('peran', $pengguna->peran) === 'super_admin' ? 'selected' : '' }}>
-                            Super Administrator (Akses Penuh & Kontrol Sistem)
-                        </option>
+                        @if(auth()->user()->isSuperAdmin())
+                            <option value="super_admin" {{ old('peran', $pengguna->peran) === 'super_admin' ? 'selected' : '' }}>
+                                Super Administrator (Akses Penuh & Kontrol Sistem)
+                            </option>
+                        @endif
                         <option value="admin" {{ old('peran', $pengguna->peran) === 'admin' ? 'selected' : '' }}>
                             Administrator (Tata Usaha & Kesiswaan)
                         </option>

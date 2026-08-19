@@ -523,6 +523,24 @@ class BukuIndukAdminController extends Controller
     public function editRapor(PesertaDidik $siswa, RaporAkademik $rapor): View
     {
         $rapor->load(['tahunAjaran', 'rombel.mataPelajaran', 'nilaiAkademik.mataPelajaran']);
+
+        // Auto-enroll fallback jika rombel belum memiliki mapel terhubung
+        if ($rapor->rombel && $rapor->rombel->mataPelajaran->isEmpty()) {
+            $mapelToEnroll = MataPelajaran::where('program', $rapor->rombel->program)->get();
+            if ($mapelToEnroll->isEmpty()) {
+                $mapelToEnroll = MataPelajaran::orderBy('urutan')->get();
+            }
+            if ($mapelToEnroll->isNotEmpty()) {
+                $syncData = [];
+                $tutorDefault = Pengguna::where('peran', 'tutor')->where('status', 'aktif')->first();
+                foreach ($mapelToEnroll as $m) {
+                    $syncData[$m->id] = ['tutor_id' => $rapor->rombel->tutor_id ?? $tutorDefault?->id];
+                }
+                $rapor->rombel->mataPelajaran()->sync($syncData);
+                $rapor->load('rombel.mataPelajaran');
+            }
+        }
+
         $tutors = Pengguna::where('peran', 'tutor')->where('status', 'aktif')->orderBy('nama')->get();
 
         return view('admin.buku_induk.rapor_edit', [

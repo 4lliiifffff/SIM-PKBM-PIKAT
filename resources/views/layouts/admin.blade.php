@@ -179,7 +179,7 @@
     {{-- Command Palette Modal (Ctrl + K) --}}
     <div x-show="commandPaletteOpen" x-cloak
          @click.self="commandPaletteOpen = false"
-         class="fixed inset-0 z-[100] flex items-start justify-center pt-16 sm:pt-24 px-4 bg-black/75"
+         class="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/70"
          x-transition:enter="transition ease-out duration-200"
          x-transition:enter-start="opacity-0"
          x-transition:enter-end="opacity-100"

@@ -69,9 +69,31 @@ class SuperAdminTest extends TestCase
         $response->assertSee('Super Admin Test');
     }
 
-    public function test_admin_biasa_tidak_bisa_mengakses_manajemen_pengguna(): void
+    public function test_admin_dapat_mengakses_manajemen_pengguna_sdm(): void
     {
         $response = $this->actingAs($this->adminBiasa)->get('/admin/pengguna');
+
+        $response->assertStatus(200);
+        $response->assertSee('Manajemen Pengguna');
+    }
+
+    public function test_tutor_tidak_bisa_mengakses_manajemen_pengguna(): void
+    {
+        $response = $this->actingAs($this->tutor)->get('/admin/pengguna');
+
+        $response->assertStatus(403);
+    }
+
+    public function test_admin_biasa_tidak_bisa_mengakses_log_audit(): void
+    {
+        $response = $this->actingAs($this->adminBiasa)->get('/admin/log-audit');
+
+        $response->assertStatus(403);
+    }
+
+    public function test_admin_biasa_tidak_bisa_mengakses_status_sistem(): void
+    {
+        $response = $this->actingAs($this->adminBiasa)->get('/admin/sistem/status');
 
         $response->assertStatus(403);
     }

@@ -144,7 +144,7 @@
                             x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100"
                             x-transition:leave="transition ease-in duration-200" x-transition:leave-start="opacity-100"
                             x-transition:leave-end="opacity-0"
-                            class="fixed inset-0 z-[999] flex items-center justify-center p-4 bg-black/80 backdrop-blur-xs"
+                            class="fixed inset-0 z-[999] flex items-center justify-center p-4 bg-black/80"
                             style="display: none;" x-cloak @click.stop>
 
                             <div class="bg-white rounded-3xl border border-surface-border shadow-2xl w-full max-w-lg flex flex-col max-h-[90vh]"

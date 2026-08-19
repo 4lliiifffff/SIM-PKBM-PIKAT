@@ -27,6 +27,7 @@ class DatabaseSeeder extends Seeder
             MataPelajaranSeeder::class,
             RombelSeeder::class,
             PesertaDidikSeeder::class,
+            BukuIndukSeeder::class,
             AkreditasiSeeder::class,
         ]);
     }
@@ -93,11 +94,20 @@ class RombelSeeder extends Seeder
             ['nama_rombel' => 'Paket C — Kelas 12 SMA', 'program' => 'Paket C', 'tingkat' => '12'],
         ];
 
+        $mapels = \App\Models\MataPelajaran::all();
         foreach ($rombels as $r) {
-            \App\Models\Rombel::firstOrCreate(
+            $rombel = \App\Models\Rombel::firstOrCreate(
                 ['nama_rombel' => $r['nama_rombel'], 'tahun_ajaran_id' => $ta->id],
                 array_merge($r, ['tahun_ajaran_id' => $ta->id, 'tutor_id' => $tutor?->id])
             );
+
+            if ($mapels->isNotEmpty()) {
+                $syncData = [];
+                foreach ($mapels as $m) {
+                    $syncData[$m->id] = ['tutor_id' => $tutor?->id];
+                }
+                $rombel->mataPelajaran()->sync($syncData);
+            }
         }
     }
 }

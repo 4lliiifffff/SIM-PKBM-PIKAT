@@ -94,7 +94,7 @@
      @buka-modal-pencarian.window="buka = true; cariQuery = ''; suggestions = [];"
      @keydown.escape.window="tutupModal()"
      x-show="buka" 
-     class="fixed inset-0 z-[99999] flex items-start justify-center pt-20 px-4 sm:px-6"
+     class="fixed inset-0 z-[99999] flex items-center justify-center p-4 sm:p-6"
      style="display: none;" 
      x-cloak>
     
@@ -106,7 +106,7 @@
          x-transition:leave="transition ease-in duration-200" 
          x-transition:leave-start="opacity-100"
          x-transition:leave-end="opacity-0" 
-         class="absolute inset-0 bg-slate-950/75 backdrop-blur-sm" 
+         class="absolute inset-0 bg-slate-950/75" 
          @click="tutupModal()">
     </div>
 

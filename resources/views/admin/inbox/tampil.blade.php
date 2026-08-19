@@ -132,7 +132,7 @@
                 <div class="p-6">
                     @if($pesan->status === 'dikonversi_pmb')
                         <div class="flex items-center gap-2 p-3 bg-status-success-bg border border-status-success-border rounded-lg">
-                            <span class="text-sm">✅</span>
+                            <span class="text-sm"><svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg></span>
                             <p class="text-xs text-status-success font-semibold">Pesan ini sudah dikonversi ke PMB.</p>
                         </div>
                     @else
@@ -148,7 +148,7 @@
                             @csrf
                             <button type="submit"
                                     class="w-full px-4 py-2 bg-status-success-bg hover:bg-emerald-200 text-status-success border border-status-success-border rounded-lg text-xs font-semibold uppercase tracking-wider transition-all duration-200">
-                                ✦ Konversi ke PMB
+                                Konversi ke PMB
                             </button>
                         </form>
                     @endif

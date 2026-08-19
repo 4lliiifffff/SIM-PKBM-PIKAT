@@ -94,6 +94,11 @@ class PenggunaAdminController extends Controller
             'kata_sandi.min'       => 'Kata sandi minimal 6 karakter.',
         ]);
 
+        // Cegah admin biasa membuat akun dengan peran Super Admin
+        if ($validasi['peran'] === 'super_admin' && !auth()->user()->isSuperAdmin()) {
+            return back()->withInput()->with('error', 'Hanya Super Admin yang berwenang membuat akun dengan peran Super Administrator.');
+        }
+
         $data = [
             'nama'          => $validasi['nama'],
             'nama_pengguna' => $validasi['nama_pengguna'],
@@ -149,6 +154,11 @@ class PenggunaAdminController extends Controller
             'foto'          => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
         ]);
 
+        // Cegah admin biasa mengubah akun Super Admin atau memberikan peran Super Admin
+        if (($pengguna->isSuperAdmin() || $validasi['peran'] === 'super_admin') && !auth()->user()->isSuperAdmin()) {
+            return back()->withInput()->with('error', 'Hanya Super Admin yang berwenang mengelola akun atau memberikan peran Super Administrator.');
+        }
+
         // Cegah downgrade peran akun sendiri jika sedang login sebagai Super Admin tunggal
         if ($pengguna->id === auth()->id() && $validasi['peran'] !== 'super_admin') {
             $totalSuperAdmin = Pengguna::where('peran', 'super_admin')->count();
@@ -192,10 +202,14 @@ class PenggunaAdminController extends Controller
     }
 
     /**
-     * Reset kata sandi pengguna secara langsung oleh Super Admin.
+     * Reset kata sandi pengguna secara langsung oleh Super Admin / Admin.
      */
     public function gantiPassword(Request $request, Pengguna $pengguna): RedirectResponse
     {
+        if ($pengguna->isSuperAdmin() && !auth()->user()->isSuperAdmin()) {
+            return back()->with('error', 'Hanya Super Admin yang berwenang mereset kata sandi akun Super Administrator.');
+        }
+
         $request->validate([
             'kata_sandi_baru' => ['required', 'string', Password::min(6)],
         ], [
@@ -225,6 +239,10 @@ class PenggunaAdminController extends Controller
     {
         if ($pengguna->id === auth()->id()) {
             return back()->with('error', 'Anda tidak dapat mengubah status akun Anda sendiri.');
+        }
+
+        if ($pengguna->isSuperAdmin() && !auth()->user()->isSuperAdmin()) {
+            return back()->with('error', 'Hanya Super Admin yang berwenang mengubah status akun Super Administrator.');
         }
 
         $statusBaru = match ($pengguna->status) {
@@ -257,6 +275,10 @@ class PenggunaAdminController extends Controller
         }
 
         if ($pengguna->isSuperAdmin()) {
+            if (!auth()->user()->isSuperAdmin()) {
+                return back()->with('error', 'Hanya Super Admin yang berwenang menghapus akun Super Administrator.');
+            }
+
             $totalSuperAdmin = Pengguna::where('peran', 'super_admin')->count();
             if ($totalSuperAdmin <= 1) {
                 return back()->with('error', 'Tidak dapat menghapus Super Admin terakhir pada sistem.');

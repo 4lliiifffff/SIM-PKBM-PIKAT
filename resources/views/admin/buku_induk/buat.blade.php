@@ -204,7 +204,7 @@
             
             // Append Cropper HTML Modal to body
             const modalHtml = `
-            <div id="cropper-modal" class="fixed inset-0 z-[999] hidden flex items-center justify-center bg-black/60 backdrop-blur-xs p-4">
+            <div id="cropper-modal" class="fixed inset-0 z-[999] hidden flex items-center justify-center bg-black/60 p-4">
                 <div class="bg-white rounded-2xl max-w-md w-full overflow-hidden shadow-2xl flex flex-col">
                     <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
                         <h3 class="font-bold text-sm text-slate-800 uppercase tracking-wider">Potong Pasfoto (Rasio 3:4)</h3>
@@ -217,8 +217,8 @@
                     </div>
                     <div class="px-6 py-4 border-t border-slate-100 flex items-center justify-between gap-4">
                         <div class="flex gap-2">
-                            <button type="button" id="crop-rotate-left" class="p-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-xs font-semibold">🔄 Putar</button>
-                            <button type="button" id="crop-rotate-right" class="p-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-xs font-semibold">🔄 Putar</button>
+                            <button type="button" id="crop-rotate-left" class="p-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-xs font-semibold">Putar</button>
+                            <button type="button" id="crop-rotate-right" class="p-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-xs font-semibold">Putar</button>
                         </div>
                         <div class="flex gap-2">
                             <button type="button" id="crop-cancel-btn" class="px-4 py-2 border border-slate-200 text-slate-500 hover:bg-slate-50 rounded-lg text-xs font-semibold uppercase tracking-wider">Batal</button>

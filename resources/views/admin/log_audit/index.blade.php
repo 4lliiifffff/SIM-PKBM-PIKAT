@@ -197,7 +197,7 @@
         {{-- Modal Payload Inspector --}}
         <div x-show="modalPayload"
              x-cloak
-             class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs"
+             class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50"
              x-transition:enter="transition ease-out duration-200"
              x-transition:enter-start="opacity-0"
              x-transition:enter-end="opacity-100"
