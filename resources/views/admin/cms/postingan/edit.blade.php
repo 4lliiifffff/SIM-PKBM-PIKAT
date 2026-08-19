@@ -3,12 +3,12 @@
 @section('judul_halaman', 'Edit Berita — ' . $postingan->judul)
 
 @section('breadcrumb')
-    <nav class="flex items-center gap-1.5 text-sm text-[#787774]">
-        <a href="{{ route('admin.dashboard') }}" class="hover:text-[#111111] transition-colors">Admin</a>
+    <nav class="flex items-center gap-1.5 text-sm text-muted-600">
+        <a href="{{ route('admin.dashboard') }}" class="hover:text-ink-900 transition-colors">Admin</a>
         <span>/</span>
-        <a href="{{ route('admin.cms.postingan.index') }}" class="hover:text-[#111111] transition-colors">CMS Berita</a>
+        <a href="{{ route('admin.cms.postingan.index') }}" class="hover:text-ink-900 transition-colors">CMS Berita</a>
         <span>/</span>
-        <span class="font-semibold text-[#111111]">Edit Berita</span>
+        <span class="font-semibold text-ink-900">Edit Berita</span>
     </nav>
 @endsection
 
@@ -16,10 +16,10 @@
     {{-- Header Halaman --}}
     <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-8">
         <div>
-            <h1 class="text-3xl sm:text-4xl font-serif italic text-[#111111] tracking-tight">
+            <h1 class="text-3xl sm:text-4xl font-serif italic text-ink-900 tracking-tight">
                 Edit Berita / Pengumuman
             </h1>
-            <p class="text-xs sm:text-sm text-[#787774] font-medium mt-1">
+            <p class="text-xs sm:text-sm text-muted-600 font-medium mt-1">
                 Perbarui postingan {{ $postingan->judul }}.
             </p>
         </div>
@@ -31,7 +31,7 @@
         </div>
     </div>
 
-    <div class="bg-white rounded-lg border border-[#EAEAEA] p-6">
+    <div class="bg-white rounded-lg border border-surface-border p-6">
         <form method="POST" action="{{ route('admin.cms.postingan.update', $postingan->id) }}" enctype="multipart/form-data">
             @csrf @method('PUT')
             <div class="mb-5">
@@ -55,7 +55,7 @@
 
             <div class="mb-6">
                 <label class="label-form">Gambar Sampul (Kosongkan jika tidak diubah)</label>
-                <input type="file" name="gambar" class="w-full text-xs text-[#787774] file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border file:border-[#EAEAEA] file:bg-[#FBFBFA] file:text-[#111111] file:text-xs file:font-semibold hover:file:bg-[#F5F5F4] file:cursor-pointer" accept="image/*">
+                <input type="file" name="gambar" class="w-full text-xs text-muted-600 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border file:border-surface-border file:bg-surface-base file:text-ink-900 file:text-xs file:font-semibold hover:file:bg-surface-muted file:cursor-pointer" accept="image/*">
             </div>
 
             <button type="submit" class="btn btn-primer btn-md">

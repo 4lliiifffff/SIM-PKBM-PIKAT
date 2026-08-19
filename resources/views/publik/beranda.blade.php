@@ -41,7 +41,7 @@
 {{-- ================================================================
      HERO SLIDESHOW SECTION
      ================================================================ --}}
-<section class="relative overflow-hidden w-full bg-slate-950 h-screen h-[100svh] min-h-[500px] border-b border-[#e4ebf5]" 
+<section class="relative overflow-hidden w-full bg-slate-950 h-screen h-[100svh] min-h-[500px] border-b border-navy-100" 
          x-data="{
              slideAktif: 0,
              total: {{ count($slides) }},
@@ -68,7 +68,7 @@
                       class="absolute inset-0 h-full w-full object-cover object-center opacity-30" loading="eager" decoding="async">
                  
                  {{-- Gradient Overlay Gelap (Premium Navy-Black) --}}
-                 <div class="absolute inset-0 bg-gradient-to-b from-[#020617]/85 via-[#0B1530]/65 to-[#020617]/95 z-1"></div>
+                 <div class="absolute inset-0 bg-gradient-to-b from-slate-950/85 via-navy-950/65 to-slate-950/95 z-1"></div>
 
                  {{-- Konten Utama Banner --}}
                  <div class="absolute inset-0 flex items-center justify-center z-10 px-6 sm:px-8">
@@ -79,7 +79,7 @@
                              <span>{{ Str::before($slide['judul'], ',') }}</span>
                              @if(Str::contains($slide['judul'], ','))
                                  <br>
-                                 <span class="font-serif text-[#F5A017] italic font-normal tracking-normal">{{ Str::after($slide['judul'], ',') }}</span>
+                                 <span class="font-serif text-gold-500 italic font-normal tracking-normal">{{ Str::after($slide['judul'], ',') }}</span>
                              @endif
                          </h1>
 
@@ -137,7 +137,7 @@
             <template x-for="i in total" :key="i">
                 <button @click="slideAktif = i - 1" 
                         class="h-2 rounded-full transition-all duration-300 cursor-pointer"
-                        :class="slideAktif === i - 1 ? 'w-8 bg-[#F5A017]' : 'w-2.5 bg-white/40'"
+                        :class="slideAktif === i - 1 ? 'w-8 bg-gold-500' : 'w-2.5 bg-white/40'"
                         :aria-label="'Pindah ke slide ' + i">
                 </button>
             </template>
@@ -148,7 +148,7 @@
 {{-- ================================================================
      STATISTIK SECTION
      ================================================================ --}}
-<section class="py-16 border-b border-[#EAEAEA]" aria-label="Statistik Lembaga">
+<section class="py-16 border-b border-surface-border" aria-label="Statistik Lembaga">
     <div class="wadah">
         {{-- Accent line --}}
         <div class="anim-line-grow mx-auto max-w-[3rem] mb-10"></div>
@@ -164,10 +164,10 @@
 
             @foreach($statistik as $i => $stat)
                 <div class="kartu-statistik text-center items-center">
-                    <div class="ikon-wrapper mx-auto bg-[#F9F9F8] border border-[#EAEAEA] text-[#111111]">
+                    <div class="ikon-wrapper mx-auto bg-surface-subtle border border-surface-border text-ink-900">
                         <svg xmlns="http://www.w3.org/2000/svg" class="w-4.5 h-4.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75">{!! $stat['svg'] !!}</svg>
                     </div>
-                    <div class="angka-besar text-[#111111] font-sans"
+                    <div class="angka-besar text-ink-900 font-sans"
                          data-counter="{{ $stat['angka'] }}"
                          data-counter-suffix="{{ $stat['suffix'] }}">
                         0
@@ -183,14 +183,14 @@
 {{-- ================================================================
      PROGRAM PENDIDIKAN — BENTO GRID
      ================================================================ --}}
-<section class="py-24 border-b border-[#EAEAEA]" id="program" aria-label="Program Pendidikan">
+<section class="py-24 border-b border-surface-border" id="program" aria-label="Program Pendidikan">
     <div class="wadah">
         {{-- Header --}}
         <div class="text-center mb-16">
-            <h2 class="h-section anim-fade-up delay-100 text-[#111111]">
-                Pilih Program <span class="font-serif text-[#787774] italic font-normal">Sesuai Kebutuhan</span> Anda
+            <h2 class="h-section anim-fade-up delay-100 text-ink-900">
+                Pilih Program <span class="font-serif text-muted-600 italic font-normal">Sesuai Kebutuhan</span> Anda
             </h2>
-            <p class="anim-fade-up delay-200 text-[#787774] max-w-[32rem] mx-auto mt-4 text-sm leading-relaxed">
+            <p class="anim-fade-up delay-200 text-muted-600 max-w-[32rem] mx-auto mt-4 text-sm leading-relaxed">
                 Empat jalur pendidikan yang dirancang untuk memenuhi beragam kebutuhan masyarakat, dari kesetaraan SD hingga pelatihan vokasi profesional.
             </p>
         </div>
@@ -231,10 +231,10 @@
 
                     {{-- Content --}}
                     <div class="flex-1">
-                        <h3 class="h-card mb-2 text-[#111111]">
+                        <h3 class="h-card mb-2 text-ink-900">
                             {{ $program->judul }}
                         </h3>
-                        <p class="text-[#787774] text-[15px] leading-relaxed">
+                        <p class="text-muted-600 text-[15px] leading-relaxed">
                             {{ $program->deskripsi_singkat }}
                         </p>
                     </div>
@@ -243,8 +243,8 @@
                     @if($span === 'bento-besar' && $program->syarat_json)
                         <ul class="flex flex-col gap-2 mb-2 list-none">
                             @foreach(array_slice($program->syarat_json, 0, 3) as $syarat)
-                                <li class="flex items-start gap-2 text-[13px] text-[#787774]">
-                                    <span class="inline-block w-1.5 h-1.5 bg-[#111111] rounded-full mt-1.5 shrink-0"></span>
+                                <li class="flex items-start gap-2 text-[13px] text-muted-600">
+                                    <span class="inline-block w-1.5 h-1.5 bg-ink-900 rounded-full mt-1.5 shrink-0"></span>
                                     {{ $syarat }}
                                 </li>
                             @endforeach
@@ -272,15 +272,15 @@
 {{-- ================================================================
      KEUNGGULAN / FITUR
      ================================================================ --}}
-<section class="py-24 border-b border-[#EAEAEA]" id="keunggulan" aria-label="Keunggulan PKBM">
+<section class="py-24 border-b border-surface-border" id="keunggulan" aria-label="Keunggulan PKBM">
     <div class="wadah">
         <div class="grid grid-cols-1 md:grid-cols-2 gap-16 items-center">
             {{-- Left: Text --}}
             <div class="animasi-masuk-kiri">
-                <h2 class="h-section mb-6 text-[#111111]">
-                    Pendidikan yang <span class="font-serif text-[#787774] italic font-normal">Nyata & Terukur</span>
+                <h2 class="h-section mb-6 text-ink-900">
+                    Pendidikan yang <span class="font-serif text-muted-600 italic font-normal">Nyata & Terukur</span>
                 </h2>
-                <p class="text-[#787774] leading-relaxed mb-10 text-[15px]">
+                <p class="text-muted-600 leading-relaxed mb-10 text-[15px]">
                     Kami bukan sekadar lembaga pendidikan. Kami adalah mitra perjalanan belajar Anda — dengan metodologi yang terbukti, pengajar berpengalaman, dan sistem manajemen digital yang transparan.
                 </p>
 
@@ -304,8 +304,8 @@
                                     <svg xmlns="http://www.w3.org/2000/svg" class="w-4.5 h-4.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75">{!! $f['svg'] !!}</svg>
                                 </div>
                                 <div>
-                                    <p class="font-semibold text-[#111111] mb-1 text-[15px]">{{ $f['judul'] }}</p>
-                                    <p class="text-[#787774] text-sm leading-relaxed">{{ $f['uraian'] }}</p>
+                                    <p class="font-semibold text-ink-900 mb-1 text-[15px]">{{ $f['judul'] }}</p>
+                                    <p class="text-muted-600 text-sm leading-relaxed">{{ $f['uraian'] }}</p>
                                 </div>
                             </div>
                         @endforeach
@@ -316,10 +316,10 @@
             <div class="animasi-masuk-kanan">
                 <div class="kartu p-12">
                     <div class="text-center mb-8">
-                        <div class="w-14 h-14 mx-auto mb-4 rounded-lg bg-[#FBFBFA] border border-[#EAEAEA] flex items-center justify-center text-[#111111]">
+                        <div class="w-14 h-14 mx-auto mb-4 rounded-lg bg-surface-base border border-surface-border flex items-center justify-center text-ink-900">
                             <svg xmlns="http://www.w3.org/2000/svg" class="w-7 h-7" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M16.5 18.75h-9m9 0a3 3 0 013 3h-15a3 3 0 013-3m9 0v-3.375c0-.621-.504-1.125-1.125-1.125h-6.75a1.125 1.125 0 00-1.125 1.125v3.375m9 0h3m-15 0h-3m12-11.25a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
                         </div>
-                        <h3 class="h-card text-[#111111]">Dipercaya ribuan keluarga Indonesia</h3>
+                        <h3 class="h-card text-ink-900">Dipercaya ribuan keluarga Indonesia</h3>
                     </div>
 
                     <div class="grid grid-cols-2 gap-4">
@@ -332,9 +332,9 @@
                             ];
                         @endphp
                         @foreach($pencapaian as $p)
-                            <div class="text-center p-5 bg-[#FBFBFA] border border-[#EAEAEA] rounded-lg">
-                                <div class="text-2xl font-extrabold text-[#111111] tracking-tighter">{{ $p['angka'] }}</div>
-                                <div class="text-[11px] text-[#787774] mt-1 font-medium">{{ $p['label'] }}</div>
+                            <div class="text-center p-5 bg-surface-base border border-surface-border rounded-lg">
+                                <div class="text-2xl font-extrabold text-ink-900 tracking-tighter">{{ $p['angka'] }}</div>
+                                <div class="text-[11px] text-muted-600 mt-1 font-medium">{{ $p['label'] }}</div>
                             </div>
                         @endforeach
                     </div>
@@ -348,11 +348,11 @@
      BERITA TERBARU
      ================================================================ --}}
 @if($beritaTerbaru->count() > 0)
-<section class="py-24 border-b border-[#EAEAEA]" id="berita" aria-label="Berita Terbaru">
+<section class="py-24 border-b border-surface-border" id="berita" aria-label="Berita Terbaru">
     <div class="wadah">
         <div class="flex items-center justify-between mb-12 flex-wrap gap-4">
             <div>
-                <h2 class="h-section anim-fade-up delay-100 text-[#111111]">Kabar &amp; <span class="font-serif text-[#787774] italic font-normal">Pengumuman</span></h2>
+                <h2 class="h-section anim-fade-up delay-100 text-ink-900">Kabar &amp; <span class="font-serif text-muted-600 italic font-normal">Pengumuman</span></h2>
             </div>
             <a href="{{ route('berita.index') }}" class="btn btn-kaca btn-sm anim-fade-left delay-200">
                 Lihat Semua →
@@ -368,7 +368,7 @@
                 <article class="kartu {{ $beritaAnim[$index % 3] }} delay-{{ $beritaDelay[$index % 3] }} overflow-hidden flex flex-col justify-between">
                     <div>
                         {{-- Gambar --}}
-                        <div class="w-full h-[200px] overflow-hidden bg-[#FBFBFA] border-b border-[#EAEAEA]">
+                        <div class="w-full h-[200px] overflow-hidden bg-surface-base border-b border-surface-border">
                             <img src="{{ $berita->gambar_url }}"
                                  alt="{{ $berita->judul }}"
                                  loading="lazy"
@@ -378,23 +378,23 @@
                             <div class="flex items-center gap-3 mb-3.5">
                                 <span class="lencana lencana-biru text-[10px]">{{ $berita->label_kategori }}</span>
                                 <time datetime="{{ $berita->dipublikasikan_pada?->toDateString() }}"
-                                      class="text-xs text-[#787774]">
+                                      class="text-xs text-muted-600">
                                     {{ format_tanggal_pendek($berita->dipublikasikan_pada) }}
                                 </time>
                             </div>
-                            <h3 class="text-[17px] font-semibold text-[#111111] leading-snug mb-3">
+                            <h3 class="text-[17px] font-semibold text-ink-900 leading-snug mb-3">
                                 <a href="{{ route('berita.tampil', $berita->slug) }}"
-                                   class="hover:text-[#787774] transition-colors">
+                                   class="hover:text-muted-600 transition-colors">
                                     {{ $berita->judul }}
                                 </a>
                             </h3>
-                            <p class="text-sm text-[#787774] leading-relaxed mb-5">
+                            <p class="text-sm text-muted-600 leading-relaxed mb-5">
                                 {{ $berita->ringkasan_otomatis }}
                             </p>
                         </div>
                     </div>
                     <div class="px-6 pb-6 pt-0">
-                        <a href="{{ route('berita.tampil', $berita->slug) }}" class="text-sm font-semibold text-[#111111] inline-flex items-center gap-1 hover:gap-2 transition-all">
+                        <a href="{{ route('berita.tampil', $berita->slug) }}" class="text-sm font-semibold text-ink-900 inline-flex items-center gap-1 hover:gap-2 transition-all">
                             Baca Selengkapnya →
                         </a>
                     </div>
@@ -409,31 +409,31 @@
      FAQ SECTION
      ================================================================ --}}
 @if($faqs->count() > 0)
-<section class="py-24 border-b border-[#EAEAEA]" id="faq" aria-label="Pertanyaan Umum">
+<section class="py-24 border-b border-surface-border" id="faq" aria-label="Pertanyaan Umum">
     <div class="wadah">
         <div class="max-w-[42rem] mx-auto">
             {{-- Header --}}
             <div class="text-center mb-16">
-                <h2 class="h-section anim-fade-up delay-100 text-[#111111]">Pertanyaan <span class="font-serif text-[#787774] italic font-normal">Sering Diajukan</span></h2>
+                <h2 class="h-section anim-fade-up delay-100 text-ink-900">Pertanyaan <span class="font-serif text-muted-600 italic font-normal">Sering Diajukan</span></h2>
             </div>
 
             {{-- FAQ Items --}}
             <div class="flex flex-col stagger-children" data-tab-group="faq-main">
                 @foreach($faqs as $index => $faq)
-                    <div class="border-b border-[#EAEAEA] overflow-hidden" data-faq-item>
+                    <div class="border-b border-surface-border overflow-hidden" data-faq-item>
                         <button data-faq-tombol
                                 class="w-full py-6 bg-transparent cursor-pointer flex items-center justify-between gap-4 text-left border-none focus:outline-none"
                                 aria-expanded="false">
-                            <span class="text-[15px] font-semibold text-[#111111] leading-snug">
+                            <span class="text-[15px] font-semibold text-ink-900 leading-snug">
                                 {{ $faq->pertanyaan }}
                             </span>
-                            <svg data-faq-chevron xmlns="http://www.w3.org/2000/svg" class="w-4.5 h-4.5 shrink-0 text-[#A09F9C] transition-transform duration-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                            <svg data-faq-chevron xmlns="http://www.w3.org/2000/svg" class="w-4.5 h-4.5 shrink-0 text-muted-400 transition-transform duration-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5" />
                             </svg>
                         </button>
                         <div data-faq-jawaban class="max-h-0 overflow-hidden">
                             <div class="pb-6 pt-1">
-                                <p class="text-[15px] text-[#787774] leading-relaxed">
+                                <p class="text-[15px] text-muted-600 leading-relaxed">
                                     {{ $faq->jawaban }}
                                 </p>
                             </div>
@@ -444,7 +444,7 @@
 
             {{-- CTA After FAQ --}}
             <div class="text-center mt-14 anim-scale-in delay-200">
-                <p class="text-[#787774] mb-5 text-[15px]">
+                <p class="text-muted-600 mb-5 text-[15px]">
                     Masih ada pertanyaan? Tim kami siap membantu Anda.
                 </p>
                 <a href="{{ route('kontak') }}" class="btn btn-primer btn-lg">

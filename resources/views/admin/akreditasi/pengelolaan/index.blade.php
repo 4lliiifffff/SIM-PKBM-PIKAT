@@ -3,18 +3,18 @@
 @section('judul_halaman', 'Pengelolaan Lembaga')
 
 @section('breadcrumb')
-    <nav class="flex items-center gap-1.5 text-sm text-[#787774]">
-        <a href="{{ route('admin.akreditasi.dashboard') }}" class="hover:text-[#111111]">Akreditasi</a>
+    <nav class="flex items-center gap-1.5 text-sm text-muted-600">
+        <a href="{{ route('admin.akreditasi.dashboard') }}" class="hover:text-ink-900">Akreditasi</a>
         <span>/</span>
-        <span class="font-medium text-[#111111]">Pengelolaan Lembaga</span>
+        <span class="font-medium text-ink-900">Pengelolaan Lembaga</span>
     </nav>
 @endsection
 
 @section('konten')
     <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-6">
         <div>
-            <h1 class="text-2xl font-serif italic text-[#111111]">Pengelolaan Lembaga</h1>
-            <p class="text-xs text-[#787774] mt-1">Standar 6 BAN-PNF (Butir 37–54: Rencana Kerja, IKBM, Jadwal Kegiatan, & Monev Internal)</p>
+            <h1 class="text-2xl font-serif italic text-ink-900">Pengelolaan Lembaga</h1>
+            <p class="text-xs text-muted-600 mt-1">Standar 6 BAN-PNF (Butir 37–54: Rencana Kerja, IKBM, Jadwal Kegiatan, & Monev Internal)</p>
         </div>
     </div>
 
@@ -34,7 +34,7 @@
             $persenCekPengelolaan = round(($terpenuhiCekPengelolaan / $totalCekPengelolaan) * 100);
         @endphp
 
-        <div class="bg-white border border-[#EAEAEA] rounded-2xl p-5 shadow-xs">
+        <div class="bg-white border border-surface-border rounded-2xl p-5 shadow-xs">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4 pb-3 border-b border-slate-100">
                 <div>
                     <h3 class="font-bold text-sm text-slate-900 flex items-center gap-2">
@@ -77,20 +77,20 @@
             </div>
         </div>
         {{-- Tabs --}}
-        <div class="flex border-b border-[#EAEAEA] gap-2 overflow-x-auto pb-px">
-            <button @click="tab = 'rencana'" :class="tab === 'rencana' ? 'border-[#111111] text-[#111111] font-bold' : 'border-transparent text-[#787774] hover:text-[#111111]'"
+        <div class="flex border-b border-surface-border gap-2 overflow-x-auto pb-px">
+            <button @click="tab = 'rencana'" :class="tab === 'rencana' ? 'border-ink-900 text-ink-900 font-bold' : 'border-transparent text-muted-600 hover:text-ink-900'"
                 class="px-4 py-2.5 text-xs border-b-2 transition-colors whitespace-nowrap">
                 Rencana Kerja Tahunan & 5-Tahunan (Butir 38, 39)
             </button>
-            <button @click="tab = 'ikbm'" :class="tab === 'ikbm' ? 'border-[#111111] text-[#111111] font-bold' : 'border-transparent text-[#787774] hover:text-[#111111]'"
+            <button @click="tab = 'ikbm'" :class="tab === 'ikbm' ? 'border-ink-900 text-ink-900 font-bold' : 'border-transparent text-muted-600 hover:text-ink-900'"
                 class="px-4 py-2.5 text-xs border-b-2 transition-colors whitespace-nowrap">
                 Identifikasi Kebutuhan Belajar / IKBM (Butir 40, 41)
             </button>
-            <button @click="tab = 'jadwal'" :class="tab === 'jadwal' ? 'border-[#111111] text-[#111111] font-bold' : 'border-transparent text-[#787774] hover:text-[#111111]'"
+            <button @click="tab = 'jadwal'" :class="tab === 'jadwal' ? 'border-ink-900 text-ink-900 font-bold' : 'border-transparent text-muted-600 hover:text-ink-900'"
                 class="px-4 py-2.5 text-xs border-b-2 transition-colors whitespace-nowrap">
                 Jadwal & Pelaksanaan Kegiatan (Butir 49)
             </button>
-            <button @click="tab = 'monev'" :class="tab === 'monev' ? 'border-[#111111] text-[#111111] font-bold' : 'border-transparent text-[#787774] hover:text-[#111111]'"
+            <button @click="tab = 'monev'" :class="tab === 'monev' ? 'border-ink-900 text-ink-900 font-bold' : 'border-transparent text-muted-600 hover:text-ink-900'"
                 class="px-4 py-2.5 text-xs border-b-2 transition-colors whitespace-nowrap">
                 Monitoring & Evaluasi Internal (Butir 51-54)
             </button>
@@ -99,38 +99,38 @@
         {{-- TAB 1: RENCANA KERJA --}}
         <div x-show="tab === 'rencana'" class="space-y-4">
             <div class="flex justify-between items-center">
-                <span class="text-xs text-[#787774]">Dokumen Rencana Kerja Tahunan (RKT) dan Rencana Kerja 5 Tahunan (Renstra)</span>
+                <span class="text-xs text-muted-600">Dokumen Rencana Kerja Tahunan (RKT) dan Rencana Kerja 5 Tahunan (Renstra)</span>
                 <button onclick="document.getElementById('modal-rencana').showModal()"
-                    class="px-3 py-1.5 bg-[#111111] text-white text-xs font-bold rounded-lg hover:bg-[#333333]">
+                    class="px-3 py-1.5 bg-ink-900 text-white text-xs font-bold rounded-lg hover:bg-ink-700">
                     + Tambah Rencana Kerja
                 </button>
             </div>
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                 @forelse($rencanaKerja as $rk)
-                    <div class="bg-white border border-[#EAEAEA] rounded-lg p-5">
+                    <div class="bg-white border border-surface-border rounded-lg p-5">
                         <div class="flex items-center justify-between mb-2">
-                            <span class="px-2 py-0.5 rounded text-[10px] font-bold {{ $rk->jenis === 'tahunan' ? 'bg-[#E1F3FE] text-[#1F6C9F]' : 'bg-[#EDE9FE] text-[#6D28D9]' }}">
+                            <span class="px-2 py-0.5 rounded text-[10px] font-bold {{ $rk->jenis === 'tahunan' ? 'bg-status-info-bg text-status-info' : 'bg-status-purple-bg text-status-purple' }}">
                                 {{ $rk->jenis === 'tahunan' ? 'Rencana Tahunan (RKT)' : 'Renstra 5 Tahunan' }}
                             </span>
-                            <span class="font-mono text-xs font-bold text-[#111111]">{{ $rk->tahun }}</span>
+                            <span class="font-mono text-xs font-bold text-ink-900">{{ $rk->tahun }}</span>
                         </div>
-                        <h3 class="font-bold text-sm text-[#111111] mb-2">{{ $rk->judul }}</h3>
+                        <h3 class="font-bold text-sm text-ink-900 mb-2">{{ $rk->judul }}</h3>
                         @if($rk->anggaran_total)
-                            <div class="text-xs text-[#787774] mb-3">Estimasi Anggaran: <span class="font-mono font-bold text-[#111111]">Rp {{ number_format($rk->anggaran_total, 0, ',', '.') }}</span></div>
+                            <div class="text-xs text-muted-600 mb-3">Estimasi Anggaran: <span class="font-mono font-bold text-ink-900">Rp {{ number_format($rk->anggaran_total, 0, ',', '.') }}</span></div>
                         @endif
                         <div class="flex gap-2">
-                            <button onclick="editRencana({{ $rk->toJson() }})" class="flex-1 text-center text-xs font-bold text-[#787774] border border-[#EAEAEA] rounded-lg py-1.5 hover:bg-[#F5F5F4]">Edit</button>
+                            <button onclick="editRencana({{ $rk->toJson() }})" class="flex-1 text-center text-xs font-bold text-muted-600 border border-surface-border rounded-lg py-1.5 hover:bg-surface-muted">Edit</button>
                             @if($rk->dokumen_url)
-                                <a href="{{ asset('storage/'.$rk->dokumen_url) }}" target="_blank" class="flex-1 text-center text-xs font-bold text-[#1F6C9F] border border-[#BFDBFE] rounded-lg py-1.5 hover:bg-[#EFF6FF]">Dokumen</a>
+                                <a href="{{ asset('storage/'.$rk->dokumen_url) }}" target="_blank" class="flex-1 text-center text-xs font-bold text-status-info border border-blue-200 rounded-lg py-1.5 hover:bg-blue-50">Dokumen</a>
                             @endif
                             <form action="{{ route('admin.akreditasi.pengelolaan.rencana_kerja.hapus', $rk) }}" method="POST" class="flex-1" onsubmit="return confirm('Hapus rencana kerja ini?')">
                                 @csrf @method('DELETE')
-                                <button type="submit" class="w-full text-xs font-bold text-[#C0392B] border border-[#FECACA] rounded-lg py-1.5 hover:bg-[#FEE2E2]">Hapus</button>
+                                <button type="submit" class="w-full text-xs font-bold text-status-danger border border-status-danger-border rounded-lg py-1.5 hover:bg-status-danger-bg">Hapus</button>
                             </form>
                         </div>
                     </div>
                 @empty
-                    <div class="col-span-full bg-white border border-dashed border-[#EAEAEA] rounded-lg p-8 text-center text-xs text-[#A09F9C]">
+                    <div class="col-span-full bg-white border border-dashed border-surface-border rounded-lg p-8 text-center text-xs text-muted-400">
                         Belum ada dokumen rencana kerja.
                     </div>
                 @endforelse
@@ -140,51 +140,51 @@
         {{-- TAB 2: IKBM --}}
         <div x-show="tab === 'ikbm'" class="space-y-4">
             <div class="flex justify-between items-center">
-                <span class="text-xs text-[#787774]">Dokumen Identifikasi Kebutuhan Belajar Masyarakat beserta tindak lanjut penetapan program</span>
+                <span class="text-xs text-muted-600">Dokumen Identifikasi Kebutuhan Belajar Masyarakat beserta tindak lanjut penetapan program</span>
                 <button onclick="document.getElementById('modal-ikbm').showModal()"
-                    class="px-3 py-1.5 bg-[#111111] text-white text-xs font-bold rounded-lg hover:bg-[#333333]">
+                    class="px-3 py-1.5 bg-ink-900 text-white text-xs font-bold rounded-lg hover:bg-ink-700">
                     + Tambah Kegiatan IKBM
                 </button>
             </div>
-            <div class="bg-white border border-[#EAEAEA] rounded-lg overflow-hidden">
+            <div class="bg-white border border-surface-border rounded-lg overflow-hidden">
                 <table class="w-full text-sm">
-                    <thead class="bg-[#F9F9F8] border-b border-[#EAEAEA]">
+                    <thead class="bg-surface-subtle border-b border-surface-border">
                         <tr>
-                            <th class="text-left px-4 py-3 text-[10px] font-bold uppercase text-[#787774]">Tanggal</th>
-                            <th class="text-left px-4 py-3 text-[10px] font-bold uppercase text-[#787774]">Wilayah & Metode</th>
-                            <th class="text-left px-4 py-3 text-[10px] font-bold uppercase text-[#787774]">Hasil Identifikasi</th>
-                            <th class="text-center px-4 py-3 text-[10px] font-bold uppercase text-[#787774]">Peserta</th>
-                            <th class="text-left px-4 py-3 text-[10px] font-bold uppercase text-[#787774]">Bukti</th>
+                            <th class="text-left px-4 py-3 text-[10px] font-bold uppercase text-muted-600">Tanggal</th>
+                            <th class="text-left px-4 py-3 text-[10px] font-bold uppercase text-muted-600">Wilayah & Metode</th>
+                            <th class="text-left px-4 py-3 text-[10px] font-bold uppercase text-muted-600">Hasil Identifikasi</th>
+                            <th class="text-center px-4 py-3 text-[10px] font-bold uppercase text-muted-600">Peserta</th>
+                            <th class="text-left px-4 py-3 text-[10px] font-bold uppercase text-muted-600">Bukti</th>
                             <th class="px-4 py-3"></th>
                         </tr>
                     </thead>
-                    <tbody class="divide-y divide-[#F1F1F0]">
+                    <tbody class="divide-y divide-surface-alt">
                         @forelse($ikbm as $item)
-                            <tr class="hover:bg-[#FBFBFA]">
-                                <td class="px-4 py-3 font-mono text-xs text-[#111111]">{{ $item->tanggal_pelaksanaan->format('d/m/Y') }}</td>
+                            <tr class="hover:bg-surface-base">
+                                <td class="px-4 py-3 font-mono text-xs text-ink-900">{{ $item->tanggal_pelaksanaan->format('d/m/Y') }}</td>
                                 <td class="px-4 py-3">
-                                    <div class="font-semibold text-[#111111]">{{ $item->wilayah ?? 'Lingkungan PKBM' }}</div>
-                                    <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-[#F1F1F0] text-[#787774]">{{ ucfirst($item->metode) }}</span>
+                                    <div class="font-semibold text-ink-900">{{ $item->wilayah ?? 'Lingkungan PKBM' }}</div>
+                                    <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-surface-alt text-muted-600">{{ ucfirst($item->metode) }}</span>
                                 </td>
-                                <td class="px-4 py-3 text-xs text-[#787774] max-w-xs truncate">{{ $item->hasil_identifikasi ?? '—' }}</td>
+                                <td class="px-4 py-3 text-xs text-muted-600 max-w-xs truncate">{{ $item->hasil_identifikasi ?? '—' }}</td>
                                 <td class="px-4 py-3 text-center font-mono text-xs">{{ $item->jumlah_peserta_masyarakat ?? '-' }} orang</td>
                                 <td class="px-4 py-3">
                                     @if($item->dokumen_url)
-                                        <a href="{{ asset('storage/'.$item->dokumen_url) }}" target="_blank" class="text-xs text-[#1F6C9F] hover:underline">Unduh</a>
+                                        <a href="{{ asset('storage/'.$item->dokumen_url) }}" target="_blank" class="text-xs text-status-info hover:underline">Unduh</a>
                                     @else
-                                        <span class="text-xs text-[#A09F9C]">—</span>
+                                        <span class="text-xs text-muted-400">—</span>
                                     @endif
                                 </td>
                                 <td class="px-4 py-3 text-right flex items-center justify-end gap-2">
-                                    <button onclick="editIkbm({{ $item->toJson() }})" class="text-xs font-bold text-[#787774] hover:text-[#111111]">Edit</button>
+                                    <button onclick="editIkbm({{ $item->toJson() }})" class="text-xs font-bold text-muted-600 hover:text-ink-900">Edit</button>
                                     <form action="{{ route('admin.akreditasi.pengelolaan.ikbm.hapus', $item) }}" method="POST" onsubmit="return confirm('Hapus data IKBM ini?')">
                                         @csrf @method('DELETE')
-                                        <button type="submit" class="text-xs font-bold text-[#C0392B] hover:underline">Hapus</button>
+                                        <button type="submit" class="text-xs font-bold text-status-danger hover:underline">Hapus</button>
                                     </form>
                                 </td>
                             </tr>
                         @empty
-                            <tr><td colspan="6" class="px-4 py-8 text-center text-xs text-[#A09F9C]">Belum ada kegiatan IKBM.</td></tr>
+                            <tr><td colspan="6" class="px-4 py-8 text-center text-xs text-muted-400">Belum ada kegiatan IKBM.</td></tr>
                         @endforelse
                     </tbody>
                 </table>
@@ -195,46 +195,46 @@
         {{-- TAB 3: JADWAL KEGIATAN --}}
         <div x-show="tab === 'jadwal'" class="space-y-4">
             <div class="flex justify-between items-center">
-                <span class="text-xs text-[#787774]">Jadwal dan dokumentasi kegiatan pembelajaran dan non-pembelajaran</span>
+                <span class="text-xs text-muted-600">Jadwal dan dokumentasi kegiatan pembelajaran dan non-pembelajaran</span>
                 <button onclick="document.getElementById('modal-jadwal').showModal()"
-                    class="px-3 py-1.5 bg-[#111111] text-white text-xs font-bold rounded-lg hover:bg-[#333333]">
+                    class="px-3 py-1.5 bg-ink-900 text-white text-xs font-bold rounded-lg hover:bg-ink-700">
                     + Tambah Jadwal Kegiatan
                 </button>
             </div>
-            <div class="bg-white border border-[#EAEAEA] rounded-lg overflow-hidden">
+            <div class="bg-white border border-surface-border rounded-lg overflow-hidden">
                 <table class="w-full text-sm">
-                    <thead class="bg-[#F9F9F8] border-b border-[#EAEAEA]">
+                    <thead class="bg-surface-subtle border-b border-surface-border">
                         <tr>
-                            <th class="text-left px-4 py-3 text-[10px] font-bold uppercase text-[#787774]">Waktu Pelaksanaan</th>
-                            <th class="text-left px-4 py-3 text-[10px] font-bold uppercase text-[#787774]">Nama Kegiatan</th>
-                            <th class="text-left px-4 py-3 text-[10px] font-bold uppercase text-[#787774]">PJ & Lokasi</th>
-                            <th class="text-left px-4 py-3 text-[10px] font-bold uppercase text-[#787774]">Dokumentasi</th>
+                            <th class="text-left px-4 py-3 text-[10px] font-bold uppercase text-muted-600">Waktu Pelaksanaan</th>
+                            <th class="text-left px-4 py-3 text-[10px] font-bold uppercase text-muted-600">Nama Kegiatan</th>
+                            <th class="text-left px-4 py-3 text-[10px] font-bold uppercase text-muted-600">PJ & Lokasi</th>
+                            <th class="text-left px-4 py-3 text-[10px] font-bold uppercase text-muted-600">Dokumentasi</th>
                             <th class="px-4 py-3"></th>
                         </tr>
                     </thead>
-                    <tbody class="divide-y divide-[#F1F1F0]">
+                    <tbody class="divide-y divide-surface-alt">
                         @forelse($jadwal as $jdw)
-                            <tr class="hover:bg-[#FBFBFA]">
-                                <td class="px-4 py-3 font-mono text-xs text-[#111111]">{{ $jdw->tanggal_mulai->format('d/m/Y') }} {{ $jdw->tanggal_selesai ? '— ' . $jdw->tanggal_selesai->format('d/m/Y') : '' }}</td>
-                                <td class="px-4 py-3 font-semibold text-[#111111]">{{ $jdw->nama_kegiatan }}</td>
-                                <td class="px-4 py-3 text-xs text-[#787774]">{{ $jdw->penanggung_jawab ?? '—' }} ({{ $jdw->lokasi ?? 'PKBM' }})</td>
+                            <tr class="hover:bg-surface-base">
+                                <td class="px-4 py-3 font-mono text-xs text-ink-900">{{ $jdw->tanggal_mulai->format('d/m/Y') }} {{ $jdw->tanggal_selesai ? '— ' . $jdw->tanggal_selesai->format('d/m/Y') : '' }}</td>
+                                <td class="px-4 py-3 font-semibold text-ink-900">{{ $jdw->nama_kegiatan }}</td>
+                                <td class="px-4 py-3 text-xs text-muted-600">{{ $jdw->penanggung_jawab ?? '—' }} ({{ $jdw->lokasi ?? 'PKBM' }})</td>
                                 <td class="px-4 py-3">
                                     @if($jdw->dokumentasi_url)
-                                        <a href="{{ asset('storage/'.$jdw->dokumentasi_url) }}" target="_blank" class="text-xs text-[#1F6C9F] hover:underline">Lihat</a>
+                                        <a href="{{ asset('storage/'.$jdw->dokumentasi_url) }}" target="_blank" class="text-xs text-status-info hover:underline">Lihat</a>
                                     @else
-                                        <span class="text-xs text-[#A09F9C]">—</span>
+                                        <span class="text-xs text-muted-400">—</span>
                                     @endif
                                 </td>
                                 <td class="px-4 py-3 text-right flex items-center justify-end gap-2">
-                                    <button onclick="editJadwal({{ $jdw->toJson() }})" class="text-xs font-bold text-[#787774] hover:text-[#111111]">Edit</button>
+                                    <button onclick="editJadwal({{ $jdw->toJson() }})" class="text-xs font-bold text-muted-600 hover:text-ink-900">Edit</button>
                                     <form action="{{ route('admin.akreditasi.pengelolaan.jadwal.hapus', $jdw) }}" method="POST" onsubmit="return confirm('Hapus jadwal kegiatan ini?')">
                                         @csrf @method('DELETE')
-                                        <button type="submit" class="text-xs font-bold text-[#C0392B] hover:underline">Hapus</button>
+                                        <button type="submit" class="text-xs font-bold text-status-danger hover:underline">Hapus</button>
                                     </form>
                                 </td>
                             </tr>
                         @empty
-                            <tr><td colspan="5" class="px-4 py-8 text-center text-xs text-[#A09F9C]">Belum ada jadwal kegiatan.</td></tr>
+                            <tr><td colspan="5" class="px-4 py-8 text-center text-xs text-muted-400">Belum ada jadwal kegiatan.</td></tr>
                         @endforelse
                     </tbody>
                 </table>
@@ -245,45 +245,45 @@
         {{-- TAB 4: MONEV INTERNAL --}}
         <div x-show="tab === 'monev'" class="space-y-4">
             <div class="flex justify-between items-center">
-                <span class="text-xs text-[#787774]">Dokumen Monev Internal, instrumen, temuan, dan tindak lanjut</span>
+                <span class="text-xs text-muted-600">Dokumen Monev Internal, instrumen, temuan, dan tindak lanjut</span>
                 <button onclick="document.getElementById('modal-monev').showModal()"
-                    class="px-3 py-1.5 bg-[#111111] text-white text-xs font-bold rounded-lg hover:bg-[#333333]">
+                    class="px-3 py-1.5 bg-ink-900 text-white text-xs font-bold rounded-lg hover:bg-ink-700">
                     + Tambah Laporan Monev
                 </button>
             </div>
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                 @forelse($monev as $mnv)
-                    <div class="bg-white border border-[#EAEAEA] rounded-lg p-5">
+                    <div class="bg-white border border-surface-border rounded-lg p-5">
                         <div class="flex items-center justify-between mb-2">
-                            <span class="font-mono text-xs font-bold text-[#111111]">{{ $mnv->tanggal->format('d M Y') }}</span>
-                            <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-[#F1F1F0] text-[#787774]">{{ ucfirst($mnv->metode) }}</span>
+                            <span class="font-mono text-xs font-bold text-ink-900">{{ $mnv->tanggal->translatedFormat('d M Y') }}</span>
+                            <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-surface-alt text-muted-600">{{ ucfirst($mnv->metode) }}</span>
                         </div>
-                        <div class="text-xs text-[#787774] mb-2"><span class="font-semibold text-[#111111]">Petugas:</span> {{ $mnv->petugas_monev ?? 'Tim Penjamin Mutu' }}</div>
+                        <div class="text-xs text-muted-600 mb-2"><span class="font-semibold text-ink-900">Petugas:</span> {{ $mnv->petugas_monev ?? 'Tim Penjamin Mutu' }}</div>
                         @if($mnv->temuan)
-                            <div class="bg-[#FBFBFA] border border-[#EAEAEA] rounded p-2 text-xs text-[#111111] mb-2">
-                                <div class="font-bold text-[10px] uppercase text-[#787774]">Temuan:</div>
+                            <div class="bg-surface-base border border-surface-border rounded p-2 text-xs text-ink-900 mb-2">
+                                <div class="font-bold text-[10px] uppercase text-muted-600">Temuan:</div>
                                 {{ $mnv->temuan }}
                             </div>
                         @endif
                         @if($mnv->rekomendasi)
-                            <div class="bg-[#EDF3EC] rounded p-2 text-xs text-[#346538] mb-3">
+                            <div class="bg-status-success-bg rounded p-2 text-xs text-status-success mb-3">
                                 <div class="font-bold text-[10px] uppercase">Rekomendasi:</div>
                                 {{ $mnv->rekomendasi }}
                             </div>
                         @endif
                         <div class="flex gap-2">
-                            <button onclick="editMonev({{ $mnv->toJson() }})" class="flex-1 text-center text-xs font-bold text-[#787774] border border-[#EAEAEA] rounded-lg py-1.5 hover:bg-[#F5F5F4]">Edit</button>
+                            <button onclick="editMonev({{ $mnv->toJson() }})" class="flex-1 text-center text-xs font-bold text-muted-600 border border-surface-border rounded-lg py-1.5 hover:bg-surface-muted">Edit</button>
                             @if($mnv->laporan_url)
-                                <a href="{{ asset('storage/'.$mnv->laporan_url) }}" target="_blank" class="flex-1 text-center text-xs font-bold text-[#1F6C9F] border border-[#BFDBFE] rounded-lg py-1.5 hover:bg-[#EFF6FF]">Laporan</a>
+                                <a href="{{ asset('storage/'.$mnv->laporan_url) }}" target="_blank" class="flex-1 text-center text-xs font-bold text-status-info border border-blue-200 rounded-lg py-1.5 hover:bg-blue-50">Laporan</a>
                             @endif
                             <form action="{{ route('admin.akreditasi.pengelolaan.monev.hapus', $mnv) }}" method="POST" class="flex-1" onsubmit="return confirm('Hapus laporan monev ini?')">
                                 @csrf @method('DELETE')
-                                <button type="submit" class="w-full text-xs font-bold text-[#C0392B] border border-[#FECACA] rounded-lg py-1.5 hover:bg-[#FEE2E2]">Hapus</button>
+                                <button type="submit" class="w-full text-xs font-bold text-status-danger border border-status-danger-border rounded-lg py-1.5 hover:bg-status-danger-bg">Hapus</button>
                             </form>
                         </div>
                     </div>
                 @empty
-                    <div class="col-span-full bg-white border border-dashed border-[#EAEAEA] rounded-lg p-8 text-center text-xs text-[#A09F9C]">
+                    <div class="col-span-full bg-white border border-dashed border-surface-border rounded-lg p-8 text-center text-xs text-muted-400">
                         Belum ada data monitoring dan evaluasi internal.
                     </div>
                 @endforelse
@@ -292,97 +292,97 @@
     </div>
 
     {{-- MODAL TAMBAH RENCANA --}}
-    <dialog id="modal-rencana" class="rounded-xl shadow-2xl border border-[#EAEAEA] p-0 backdrop:bg-black/30 max-w-md w-full">
+    <dialog id="modal-rencana" class="rounded-xl shadow-2xl border border-surface-border p-0 backdrop:bg-black/30 max-w-md w-full">
         <div class="p-6">
-            <h3 class="font-bold text-[#111111] mb-4">Tambah Rencana Kerja</h3>
+            <h3 class="font-bold text-ink-900 mb-4">Tambah Rencana Kerja</h3>
             <form action="{{ route('admin.akreditasi.pengelolaan.rencana_kerja.simpan') }}" method="POST" enctype="multipart/form-data" class="space-y-3">
                 @csrf
                 <div>
-                    <label class="text-[10px] font-bold text-[#787774] uppercase">Jenis Rencana Kerja *</label>
-                    <select name="jenis" class="mt-1 w-full border border-[#EAEAEA] rounded-lg px-3 py-1.5 text-xs">
+                    <label class="text-[10px] font-bold text-muted-600 uppercase">Jenis Rencana Kerja *</label>
+                    <select name="jenis" class="mt-1 w-full border border-surface-border rounded-lg px-3 py-1.5 text-xs">
                         <option value="tahunan">Rencana Kerja Tahunan (RKT - Butir 38)</option>
                         <option value="5_tahun">Rencana Strategis 5 Tahunan (Renstra - Butir 39)</option>
                     </select>
                 </div>
                 <div>
-                    <label class="text-[10px] font-bold text-[#787774] uppercase">Tahun *</label>
-                    <input type="number" name="tahun" value="{{ date('Y') }}" required class="mt-1 w-full border border-[#EAEAEA] rounded-lg px-3 py-1.5 text-xs">
+                    <label class="text-[10px] font-bold text-muted-600 uppercase">Tahun *</label>
+                    <input type="number" name="tahun" value="{{ date('Y') }}" required class="mt-1 w-full border border-surface-border rounded-lg px-3 py-1.5 text-xs">
                 </div>
                 <div>
-                    <label class="text-[10px] font-bold text-[#787774] uppercase">Judul Dokumen *</label>
-                    <input type="text" name="judul" required placeholder="Rencana Kerja Tahunan 2026/2027" class="mt-1 w-full border border-[#EAEAEA] rounded-lg px-3 py-2 text-xs">
+                    <label class="text-[10px] font-bold text-muted-600 uppercase">Judul Dokumen *</label>
+                    <input type="text" name="judul" required placeholder="Rencana Kerja Tahunan 2026/2027" class="mt-1 w-full border border-surface-border rounded-lg px-3 py-2 text-xs">
                 </div>
                 <div>
-                    <label class="text-[10px] font-bold text-[#787774] uppercase">Total Anggaran (Rp)</label>
-                    <input type="number" name="anggaran_total" placeholder="150000000" class="mt-1 w-full border border-[#EAEAEA] rounded-lg px-3 py-1.5 text-xs">
+                    <label class="text-[10px] font-bold text-muted-600 uppercase">Total Anggaran (Rp)</label>
+                    <input type="number" name="anggaran_total" placeholder="150000000" class="mt-1 w-full border border-surface-border rounded-lg px-3 py-1.5 text-xs">
                 </div>
                 <div>
-                    <label class="text-[10px] font-bold text-[#787774] uppercase">Dokumen Rencana Kerja (PDF)</label>
-                    <input type="file" name="dokumen" accept=".pdf,.doc,.docx" class="mt-1 w-full text-xs text-[#787774]">
+                    <label class="text-[10px] font-bold text-muted-600 uppercase">Dokumen Rencana Kerja (PDF)</label>
+                    <input type="file" name="dokumen" accept=".pdf,.doc,.docx" class="mt-1 w-full text-xs text-muted-600">
                 </div>
                 <div class="flex gap-3 pt-2">
-                    <button type="submit" class="flex-1 bg-[#111111] text-white text-xs font-bold py-2 rounded-lg hover:bg-[#333333]">Simpan</button>
-                    <button type="button" onclick="document.getElementById('modal-rencana').close()" class="px-4 py-2 border border-[#EAEAEA] text-xs font-semibold text-[#787774] rounded-lg">Batal</button>
+                    <button type="submit" class="flex-1 bg-ink-900 text-white text-xs font-bold py-2 rounded-lg hover:bg-ink-700">Simpan</button>
+                    <button type="button" onclick="document.getElementById('modal-rencana').close()" class="px-4 py-2 border border-surface-border text-xs font-semibold text-muted-600 rounded-lg">Batal</button>
                 </div>
             </form>
         </div>
     </dialog>
 
     {{-- MODAL EDIT RENCANA --}}
-    <dialog id="modal-edit-rencana" class="rounded-xl shadow-2xl border border-[#EAEAEA] p-0 backdrop:bg-black/30 max-w-md w-full">
+    <dialog id="modal-edit-rencana" class="rounded-xl shadow-2xl border border-surface-border p-0 backdrop:bg-black/30 max-w-md w-full">
         <div class="p-6">
-            <h3 class="font-bold text-[#111111] mb-4">Edit Rencana Kerja</h3>
+            <h3 class="font-bold text-ink-900 mb-4">Edit Rencana Kerja</h3>
             <form id="form-edit-rencana" method="POST" enctype="multipart/form-data" class="space-y-3">
                 @csrf @method('PUT')
                 <div>
-                    <label class="text-[10px] font-bold text-[#787774] uppercase">Jenis Rencana Kerja *</label>
-                    <select id="edit-rk-jenis" name="jenis" class="mt-1 w-full border border-[#EAEAEA] rounded-lg px-3 py-1.5 text-xs">
+                    <label class="text-[10px] font-bold text-muted-600 uppercase">Jenis Rencana Kerja *</label>
+                    <select id="edit-rk-jenis" name="jenis" class="mt-1 w-full border border-surface-border rounded-lg px-3 py-1.5 text-xs">
                         <option value="tahunan">Rencana Kerja Tahunan (RKT - Butir 38)</option>
                         <option value="5_tahun">Rencana Strategis 5 Tahunan (Renstra - Butir 39)</option>
                     </select>
                 </div>
                 <div>
-                    <label class="text-[10px] font-bold text-[#787774] uppercase">Tahun *</label>
-                    <input type="number" id="edit-rk-tahun" name="tahun" required class="mt-1 w-full border border-[#EAEAEA] rounded-lg px-3 py-1.5 text-xs">
+                    <label class="text-[10px] font-bold text-muted-600 uppercase">Tahun *</label>
+                    <input type="number" id="edit-rk-tahun" name="tahun" required class="mt-1 w-full border border-surface-border rounded-lg px-3 py-1.5 text-xs">
                 </div>
                 <div>
-                    <label class="text-[10px] font-bold text-[#787774] uppercase">Judul Dokumen *</label>
-                    <input type="text" id="edit-rk-judul" name="judul" required class="mt-1 w-full border border-[#EAEAEA] rounded-lg px-3 py-2 text-xs">
+                    <label class="text-[10px] font-bold text-muted-600 uppercase">Judul Dokumen *</label>
+                    <input type="text" id="edit-rk-judul" name="judul" required class="mt-1 w-full border border-surface-border rounded-lg px-3 py-2 text-xs">
                 </div>
                 <div>
-                    <label class="text-[10px] font-bold text-[#787774] uppercase">Total Anggaran (Rp)</label>
-                    <input type="number" id="edit-rk-anggaran" name="anggaran_total" class="mt-1 w-full border border-[#EAEAEA] rounded-lg px-3 py-1.5 text-xs">
+                    <label class="text-[10px] font-bold text-muted-600 uppercase">Total Anggaran (Rp)</label>
+                    <input type="number" id="edit-rk-anggaran" name="anggaran_total" class="mt-1 w-full border border-surface-border rounded-lg px-3 py-1.5 text-xs">
                 </div>
                 <div>
-                    <label class="text-[10px] font-bold text-[#787774] uppercase">Ganti Dokumen (PDF)</label>
-                    <input type="file" name="dokumen" accept=".pdf,.doc,.docx" class="mt-1 w-full text-xs text-[#787774]">
+                    <label class="text-[10px] font-bold text-muted-600 uppercase">Ganti Dokumen (PDF)</label>
+                    <input type="file" name="dokumen" accept=".pdf,.doc,.docx" class="mt-1 w-full text-xs text-muted-600">
                 </div>
                 <div class="flex gap-3 pt-2">
-                    <button type="submit" class="flex-1 bg-[#111111] text-white text-xs font-bold py-2 rounded-lg hover:bg-[#333333]">Perbarui</button>
-                    <button type="button" onclick="document.getElementById('modal-edit-rencana').close()" class="px-4 py-2 border border-[#EAEAEA] text-xs font-semibold text-[#787774] rounded-lg">Batal</button>
+                    <button type="submit" class="flex-1 bg-ink-900 text-white text-xs font-bold py-2 rounded-lg hover:bg-ink-700">Perbarui</button>
+                    <button type="button" onclick="document.getElementById('modal-edit-rencana').close()" class="px-4 py-2 border border-surface-border text-xs font-semibold text-muted-600 rounded-lg">Batal</button>
                 </div>
             </form>
         </div>
     </dialog>
 
     {{-- MODAL TAMBAH IKBM --}}
-    <dialog id="modal-ikbm" class="rounded-xl shadow-2xl border border-[#EAEAEA] p-0 backdrop:bg-black/30 max-w-md w-full">
+    <dialog id="modal-ikbm" class="rounded-xl shadow-2xl border border-surface-border p-0 backdrop:bg-black/30 max-w-md w-full">
         <div class="p-6">
-            <h3 class="font-bold text-[#111111] mb-4">Tambah Kegiatan IKBM</h3>
+            <h3 class="font-bold text-ink-900 mb-4">Tambah Kegiatan IKBM</h3>
             <form action="{{ route('admin.akreditasi.pengelolaan.ikbm.simpan') }}" method="POST" enctype="multipart/form-data" class="space-y-3">
                 @csrf
                 <div>
-                    <label class="text-[10px] font-bold text-[#787774] uppercase">Tanggal Pelaksanaan *</label>
-                    <input type="date" name="tanggal_pelaksanaan" required class="mt-1 w-full border border-[#EAEAEA] rounded-lg px-3 py-1.5 text-xs">
+                    <label class="text-[10px] font-bold text-muted-600 uppercase">Tanggal Pelaksanaan *</label>
+                    <input type="date" name="tanggal_pelaksanaan" required class="mt-1 w-full border border-surface-border rounded-lg px-3 py-1.5 text-xs">
                 </div>
                 <div class="grid grid-cols-2 gap-2">
                     <div>
-                        <label class="text-[10px] font-bold text-[#787774] uppercase">Wilayah Sasaran</label>
-                        <input type="text" name="wilayah" placeholder="Desa X..." class="mt-1 w-full border border-[#EAEAEA] rounded-lg px-3 py-1.5 text-xs">
+                        <label class="text-[10px] font-bold text-muted-600 uppercase">Wilayah Sasaran</label>
+                        <input type="text" name="wilayah" placeholder="Desa X..." class="mt-1 w-full border border-surface-border rounded-lg px-3 py-1.5 text-xs">
                     </div>
                     <div>
-                        <label class="text-[10px] font-bold text-[#787774] uppercase">Metode *</label>
-                        <select name="metode" class="mt-1 w-full border border-[#EAEAEA] rounded-lg px-3 py-1.5 text-xs">
+                        <label class="text-[10px] font-bold text-muted-600 uppercase">Metode *</label>
+                        <select name="metode" class="mt-1 w-full border border-surface-border rounded-lg px-3 py-1.5 text-xs">
                             <option value="survei">Survei Angket</option>
                             <option value="wawancara">Wawancara</option>
                             <option value="fgd">FGD Tokoh Warga</option>
@@ -392,43 +392,43 @@
                     </div>
                 </div>
                 <div>
-                    <label class="text-[10px] font-bold text-[#787774] uppercase">Jumlah Peserta Warga</label>
-                    <input type="number" name="jumlah_peserta_masyarakat" placeholder="50" class="mt-1 w-full border border-[#EAEAEA] rounded-lg px-3 py-1.5 text-xs">
+                    <label class="text-[10px] font-bold text-muted-600 uppercase">Jumlah Peserta Warga</label>
+                    <input type="number" name="jumlah_peserta_masyarakat" placeholder="50" class="mt-1 w-full border border-surface-border rounded-lg px-3 py-1.5 text-xs">
                 </div>
                 <div>
-                    <label class="text-[10px] font-bold text-[#787774] uppercase">Hasil Identifikasi & Kebutuhan (Butir 40)</label>
-                    <textarea name="hasil_identifikasi" rows="2" class="mt-1 w-full border border-[#EAEAEA] rounded-lg px-3 py-2 text-xs focus:outline-none focus:border-[#111111]"></textarea>
+                    <label class="text-[10px] font-bold text-muted-600 uppercase">Hasil Identifikasi & Kebutuhan (Butir 40)</label>
+                    <textarea name="hasil_identifikasi" rows="2" class="mt-1 w-full border border-surface-border rounded-lg px-3 py-2 text-xs focus:outline-none focus:border-ink-900"></textarea>
                 </div>
                 <div>
-                    <label class="text-[10px] font-bold text-[#787774] uppercase">Dokumen Laporan IKBM (PDF)</label>
-                    <input type="file" name="dokumen" accept=".pdf,.doc,.docx" class="mt-1 w-full text-xs text-[#787774]">
+                    <label class="text-[10px] font-bold text-muted-600 uppercase">Dokumen Laporan IKBM (PDF)</label>
+                    <input type="file" name="dokumen" accept=".pdf,.doc,.docx" class="mt-1 w-full text-xs text-muted-600">
                 </div>
                 <div class="flex gap-3 pt-2">
-                    <button type="submit" class="flex-1 bg-[#111111] text-white text-xs font-bold py-2 rounded-lg hover:bg-[#333333]">Simpan</button>
-                    <button type="button" onclick="document.getElementById('modal-ikbm').close()" class="px-4 py-2 border border-[#EAEAEA] text-xs font-semibold text-[#787774] rounded-lg">Batal</button>
+                    <button type="submit" class="flex-1 bg-ink-900 text-white text-xs font-bold py-2 rounded-lg hover:bg-ink-700">Simpan</button>
+                    <button type="button" onclick="document.getElementById('modal-ikbm').close()" class="px-4 py-2 border border-surface-border text-xs font-semibold text-muted-600 rounded-lg">Batal</button>
                 </div>
             </form>
         </div>
     </dialog>
 
     {{-- MODAL EDIT IKBM --}}
-    <dialog id="modal-edit-ikbm" class="rounded-xl shadow-2xl border border-[#EAEAEA] p-0 backdrop:bg-black/30 max-w-md w-full">
+    <dialog id="modal-edit-ikbm" class="rounded-xl shadow-2xl border border-surface-border p-0 backdrop:bg-black/30 max-w-md w-full">
         <div class="p-6">
-            <h3 class="font-bold text-[#111111] mb-4">Edit Kegiatan IKBM</h3>
+            <h3 class="font-bold text-ink-900 mb-4">Edit Kegiatan IKBM</h3>
             <form id="form-edit-ikbm" method="POST" enctype="multipart/form-data" class="space-y-3">
                 @csrf @method('PUT')
                 <div>
-                    <label class="text-[10px] font-bold text-[#787774] uppercase">Tanggal Pelaksanaan *</label>
-                    <input type="date" id="edit-ikbm-tgl" name="tanggal_pelaksanaan" required class="mt-1 w-full border border-[#EAEAEA] rounded-lg px-3 py-1.5 text-xs">
+                    <label class="text-[10px] font-bold text-muted-600 uppercase">Tanggal Pelaksanaan *</label>
+                    <input type="date" id="edit-ikbm-tgl" name="tanggal_pelaksanaan" required class="mt-1 w-full border border-surface-border rounded-lg px-3 py-1.5 text-xs">
                 </div>
                 <div class="grid grid-cols-2 gap-2">
                     <div>
-                        <label class="text-[10px] font-bold text-[#787774] uppercase">Wilayah Sasaran</label>
-                        <input type="text" id="edit-ikbm-wilayah" name="wilayah" class="mt-1 w-full border border-[#EAEAEA] rounded-lg px-3 py-1.5 text-xs">
+                        <label class="text-[10px] font-bold text-muted-600 uppercase">Wilayah Sasaran</label>
+                        <input type="text" id="edit-ikbm-wilayah" name="wilayah" class="mt-1 w-full border border-surface-border rounded-lg px-3 py-1.5 text-xs">
                     </div>
                     <div>
-                        <label class="text-[10px] font-bold text-[#787774] uppercase">Metode *</label>
-                        <select id="edit-ikbm-metode" name="metode" class="mt-1 w-full border border-[#EAEAEA] rounded-lg px-3 py-1.5 text-xs">
+                        <label class="text-[10px] font-bold text-muted-600 uppercase">Metode *</label>
+                        <select id="edit-ikbm-metode" name="metode" class="mt-1 w-full border border-surface-border rounded-lg px-3 py-1.5 text-xs">
                             <option value="survei">Survei Angket</option>
                             <option value="wawancara">Wawancara</option>
                             <option value="fgd">FGD Tokoh Warga</option>
@@ -438,118 +438,118 @@
                     </div>
                 </div>
                 <div>
-                    <label class="text-[10px] font-bold text-[#787774] uppercase">Jumlah Peserta Warga</label>
-                    <input type="number" id="edit-ikbm-peserta" name="jumlah_peserta_masyarakat" class="mt-1 w-full border border-[#EAEAEA] rounded-lg px-3 py-1.5 text-xs">
+                    <label class="text-[10px] font-bold text-muted-600 uppercase">Jumlah Peserta Warga</label>
+                    <input type="number" id="edit-ikbm-peserta" name="jumlah_peserta_masyarakat" class="mt-1 w-full border border-surface-border rounded-lg px-3 py-1.5 text-xs">
                 </div>
                 <div>
-                    <label class="text-[10px] font-bold text-[#787774] uppercase">Hasil Identifikasi & Kebutuhan (Butir 40)</label>
-                    <textarea id="edit-ikbm-hasil" name="hasil_identifikasi" rows="2" class="mt-1 w-full border border-[#EAEAEA] rounded-lg px-3 py-2 text-xs focus:outline-none focus:border-[#111111]"></textarea>
+                    <label class="text-[10px] font-bold text-muted-600 uppercase">Hasil Identifikasi & Kebutuhan (Butir 40)</label>
+                    <textarea id="edit-ikbm-hasil" name="hasil_identifikasi" rows="2" class="mt-1 w-full border border-surface-border rounded-lg px-3 py-2 text-xs focus:outline-none focus:border-ink-900"></textarea>
                 </div>
                 <div>
-                    <label class="text-[10px] font-bold text-[#787774] uppercase">Ganti Dokumen (PDF)</label>
-                    <input type="file" name="dokumen" accept=".pdf,.doc,.docx" class="mt-1 w-full text-xs text-[#787774]">
+                    <label class="text-[10px] font-bold text-muted-600 uppercase">Ganti Dokumen (PDF)</label>
+                    <input type="file" name="dokumen" accept=".pdf,.doc,.docx" class="mt-1 w-full text-xs text-muted-600">
                 </div>
                 <div class="flex gap-3 pt-2">
-                    <button type="submit" class="flex-1 bg-[#111111] text-white text-xs font-bold py-2 rounded-lg hover:bg-[#333333]">Perbarui</button>
-                    <button type="button" onclick="document.getElementById('modal-edit-ikbm').close()" class="px-4 py-2 border border-[#EAEAEA] text-xs font-semibold text-[#787774] rounded-lg">Batal</button>
+                    <button type="submit" class="flex-1 bg-ink-900 text-white text-xs font-bold py-2 rounded-lg hover:bg-ink-700">Perbarui</button>
+                    <button type="button" onclick="document.getElementById('modal-edit-ikbm').close()" class="px-4 py-2 border border-surface-border text-xs font-semibold text-muted-600 rounded-lg">Batal</button>
                 </div>
             </form>
         </div>
     </dialog>
 
     {{-- MODAL TAMBAH JADWAL --}}
-    <dialog id="modal-jadwal" class="rounded-xl shadow-2xl border border-[#EAEAEA] p-0 backdrop:bg-black/30 max-w-md w-full">
+    <dialog id="modal-jadwal" class="rounded-xl shadow-2xl border border-surface-border p-0 backdrop:bg-black/30 max-w-md w-full">
         <div class="p-6">
-            <h3 class="font-bold text-[#111111] mb-4">Tambah Jadwal Kegiatan</h3>
+            <h3 class="font-bold text-ink-900 mb-4">Tambah Jadwal Kegiatan</h3>
             <form action="{{ route('admin.akreditasi.pengelolaan.jadwal.simpan') }}" method="POST" enctype="multipart/form-data" class="space-y-3">
                 @csrf
                 <div>
-                    <label class="text-[10px] font-bold text-[#787774] uppercase">Nama Kegiatan *</label>
-                    <input type="text" name="nama_kegiatan" required class="mt-1 w-full border border-[#EAEAEA] rounded-lg px-3 py-2 text-xs">
+                    <label class="text-[10px] font-bold text-muted-600 uppercase">Nama Kegiatan *</label>
+                    <input type="text" name="nama_kegiatan" required class="mt-1 w-full border border-surface-border rounded-lg px-3 py-2 text-xs">
                 </div>
                 <div class="grid grid-cols-2 gap-2">
                     <div>
-                        <label class="text-[10px] font-bold text-[#787774] uppercase">Tanggal Mulai *</label>
-                        <input type="date" name="tanggal_mulai" required class="mt-1 w-full border border-[#EAEAEA] rounded-lg px-3 py-1.5 text-xs">
+                        <label class="text-[10px] font-bold text-muted-600 uppercase">Tanggal Mulai *</label>
+                        <input type="date" name="tanggal_mulai" required class="mt-1 w-full border border-surface-border rounded-lg px-3 py-1.5 text-xs">
                     </div>
                     <div>
-                        <label class="text-[10px] font-bold text-[#787774] uppercase">Tanggal Selesai</label>
-                        <input type="date" name="tanggal_selesai" class="mt-1 w-full border border-[#EAEAEA] rounded-lg px-3 py-1.5 text-xs">
+                        <label class="text-[10px] font-bold text-muted-600 uppercase">Tanggal Selesai</label>
+                        <input type="date" name="tanggal_selesai" class="mt-1 w-full border border-surface-border rounded-lg px-3 py-1.5 text-xs">
                     </div>
                 </div>
                 <div class="grid grid-cols-2 gap-2">
                     <div>
-                        <label class="text-[10px] font-bold text-[#787774] uppercase">Penanggung Jawab</label>
-                        <input type="text" name="penanggung_jawab" class="mt-1 w-full border border-[#EAEAEA] rounded-lg px-3 py-1.5 text-xs">
+                        <label class="text-[10px] font-bold text-muted-600 uppercase">Penanggung Jawab</label>
+                        <input type="text" name="penanggung_jawab" class="mt-1 w-full border border-surface-border rounded-lg px-3 py-1.5 text-xs">
                     </div>
                     <div>
-                        <label class="text-[10px] font-bold text-[#787774] uppercase">Lokasi</label>
-                        <input type="text" name="lokasi" class="mt-1 w-full border border-[#EAEAEA] rounded-lg px-3 py-1.5 text-xs">
+                        <label class="text-[10px] font-bold text-muted-600 uppercase">Lokasi</label>
+                        <input type="text" name="lokasi" class="mt-1 w-full border border-surface-border rounded-lg px-3 py-1.5 text-xs">
                     </div>
                 </div>
                 <div>
-                    <label class="text-[10px] font-bold text-[#787774] uppercase">Dokumentasi / Foto Kegiatan</label>
-                    <input type="file" name="dokumentasi" accept="image/*,.pdf" class="mt-1 w-full text-xs text-[#787774]">
+                    <label class="text-[10px] font-bold text-muted-600 uppercase">Dokumentasi / Foto Kegiatan</label>
+                    <input type="file" name="dokumentasi" accept="image/*,.pdf" class="mt-1 w-full text-xs text-muted-600">
                 </div>
                 <div class="flex gap-3 pt-2">
-                    <button type="submit" class="flex-1 bg-[#111111] text-white text-xs font-bold py-2 rounded-lg hover:bg-[#333333]">Simpan</button>
-                    <button type="button" onclick="document.getElementById('modal-jadwal').close()" class="px-4 py-2 border border-[#EAEAEA] text-xs font-semibold text-[#787774] rounded-lg">Batal</button>
+                    <button type="submit" class="flex-1 bg-ink-900 text-white text-xs font-bold py-2 rounded-lg hover:bg-ink-700">Simpan</button>
+                    <button type="button" onclick="document.getElementById('modal-jadwal').close()" class="px-4 py-2 border border-surface-border text-xs font-semibold text-muted-600 rounded-lg">Batal</button>
                 </div>
             </form>
         </div>
     </dialog>
 
     {{-- MODAL EDIT JADWAL --}}
-    <dialog id="modal-edit-jadwal" class="rounded-xl shadow-2xl border border-[#EAEAEA] p-0 backdrop:bg-black/30 max-w-md w-full">
+    <dialog id="modal-edit-jadwal" class="rounded-xl shadow-2xl border border-surface-border p-0 backdrop:bg-black/30 max-w-md w-full">
         <div class="p-6">
-            <h3 class="font-bold text-[#111111] mb-4">Edit Jadwal Kegiatan</h3>
+            <h3 class="font-bold text-ink-900 mb-4">Edit Jadwal Kegiatan</h3>
             <form id="form-edit-jadwal" method="POST" enctype="multipart/form-data" class="space-y-3">
                 @csrf @method('PUT')
                 <div>
-                    <label class="text-[10px] font-bold text-[#787774] uppercase">Nama Kegiatan *</label>
-                    <input type="text" id="edit-jdw-nama" name="nama_kegiatan" required class="mt-1 w-full border border-[#EAEAEA] rounded-lg px-3 py-2 text-xs">
+                    <label class="text-[10px] font-bold text-muted-600 uppercase">Nama Kegiatan *</label>
+                    <input type="text" id="edit-jdw-nama" name="nama_kegiatan" required class="mt-1 w-full border border-surface-border rounded-lg px-3 py-2 text-xs">
                 </div>
                 <div class="grid grid-cols-2 gap-2">
                     <div>
-                        <label class="text-[10px] font-bold text-[#787774] uppercase">Tanggal Mulai *</label>
-                        <input type="date" id="edit-jdw-mulai" name="tanggal_mulai" required class="mt-1 w-full border border-[#EAEAEA] rounded-lg px-3 py-1.5 text-xs">
+                        <label class="text-[10px] font-bold text-muted-600 uppercase">Tanggal Mulai *</label>
+                        <input type="date" id="edit-jdw-mulai" name="tanggal_mulai" required class="mt-1 w-full border border-surface-border rounded-lg px-3 py-1.5 text-xs">
                     </div>
                     <div>
-                        <label class="text-[10px] font-bold text-[#787774] uppercase">Tanggal Selesai</label>
-                        <input type="date" id="edit-jdw-selesai" name="tanggal_selesai" class="mt-1 w-full border border-[#EAEAEA] rounded-lg px-3 py-1.5 text-xs">
+                        <label class="text-[10px] font-bold text-muted-600 uppercase">Tanggal Selesai</label>
+                        <input type="date" id="edit-jdw-selesai" name="tanggal_selesai" class="mt-1 w-full border border-surface-border rounded-lg px-3 py-1.5 text-xs">
                     </div>
                 </div>
                 <div class="grid grid-cols-2 gap-2">
                     <div>
-                        <label class="text-[10px] font-bold text-[#787774] uppercase">Penanggung Jawab</label>
-                        <input type="text" id="edit-jdw-pj" name="penanggung_jawab" class="mt-1 w-full border border-[#EAEAEA] rounded-lg px-3 py-1.5 text-xs">
+                        <label class="text-[10px] font-bold text-muted-600 uppercase">Penanggung Jawab</label>
+                        <input type="text" id="edit-jdw-pj" name="penanggung_jawab" class="mt-1 w-full border border-surface-border rounded-lg px-3 py-1.5 text-xs">
                     </div>
                     <div>
-                        <label class="text-[10px] font-bold text-[#787774] uppercase">Lokasi</label>
-                        <input type="text" id="edit-jdw-lokasi" name="lokasi" class="mt-1 w-full border border-[#EAEAEA] rounded-lg px-3 py-1.5 text-xs">
+                        <label class="text-[10px] font-bold text-muted-600 uppercase">Lokasi</label>
+                        <input type="text" id="edit-jdw-lokasi" name="lokasi" class="mt-1 w-full border border-surface-border rounded-lg px-3 py-1.5 text-xs">
                     </div>
                 </div>
                 <div>
-                    <label class="text-[10px] font-bold text-[#787774] uppercase">Ganti Dokumentasi / Foto</label>
-                    <input type="file" name="dokumentasi" accept="image/*,.pdf" class="mt-1 w-full text-xs text-[#787774]">
+                    <label class="text-[10px] font-bold text-muted-600 uppercase">Ganti Dokumentasi / Foto</label>
+                    <input type="file" name="dokumentasi" accept="image/*,.pdf" class="mt-1 w-full text-xs text-muted-600">
                 </div>
                 <div class="flex gap-3 pt-2">
-                    <button type="submit" class="flex-1 bg-[#111111] text-white text-xs font-bold py-2 rounded-lg hover:bg-[#333333]">Perbarui</button>
-                    <button type="button" onclick="document.getElementById('modal-edit-jadwal').close()" class="px-4 py-2 border border-[#EAEAEA] text-xs font-semibold text-[#787774] rounded-lg">Batal</button>
+                    <button type="submit" class="flex-1 bg-ink-900 text-white text-xs font-bold py-2 rounded-lg hover:bg-ink-700">Perbarui</button>
+                    <button type="button" onclick="document.getElementById('modal-edit-jadwal').close()" class="px-4 py-2 border border-surface-border text-xs font-semibold text-muted-600 rounded-lg">Batal</button>
                 </div>
             </form>
         </div>
     </dialog>
 
     {{-- MODAL TAMBAH MONEV --}}
-    <dialog id="modal-monev" class="rounded-xl shadow-2xl border border-[#EAEAEA] p-0 backdrop:bg-black/30 max-w-md w-full">
+    <dialog id="modal-monev" class="rounded-xl shadow-2xl border border-surface-border p-0 backdrop:bg-black/30 max-w-md w-full">
         <div class="p-6">
-            <h3 class="font-bold text-[#111111] mb-4">Tambah Laporan Monev Internal</h3>
+            <h3 class="font-bold text-ink-900 mb-4">Tambah Laporan Monev Internal</h3>
             <form action="{{ route('admin.akreditasi.pengelolaan.monev.simpan') }}" method="POST" enctype="multipart/form-data" class="space-y-3">
                 @csrf
                 <div>
-                    <label class="text-[10px] font-bold text-[#787774] uppercase">Tahun Ajaran</label>
-                    <select name="tahun_ajaran_id" class="mt-1 w-full border border-[#EAEAEA] rounded-lg px-3 py-1.5 text-xs">
+                    <label class="text-[10px] font-bold text-muted-600 uppercase">Tahun Ajaran</label>
+                    <select name="tahun_ajaran_id" class="mt-1 w-full border border-surface-border rounded-lg px-3 py-1.5 text-xs">
                         @foreach($tahunAjaran as $ta)
                             <option value="{{ $ta->id }}">{{ $ta->nama }}</option>
                         @endforeach
@@ -557,12 +557,12 @@
                 </div>
                 <div class="grid grid-cols-2 gap-2">
                     <div>
-                        <label class="text-[10px] font-bold text-[#787774] uppercase">Tanggal Monev *</label>
-                        <input type="date" name="tanggal" required class="mt-1 w-full border border-[#EAEAEA] rounded-lg px-3 py-1.5 text-xs">
+                        <label class="text-[10px] font-bold text-muted-600 uppercase">Tanggal Monev *</label>
+                        <input type="date" name="tanggal" required class="mt-1 w-full border border-surface-border rounded-lg px-3 py-1.5 text-xs">
                     </div>
                     <div>
-                        <label class="text-[10px] font-bold text-[#787774] uppercase">Metode *</label>
-                        <select name="metode" class="mt-1 w-full border border-[#EAEAEA] rounded-lg px-3 py-1.5 text-xs">
+                        <label class="text-[10px] font-bold text-muted-600 uppercase">Metode *</label>
+                        <select name="metode" class="mt-1 w-full border border-surface-border rounded-lg px-3 py-1.5 text-xs">
                             <option value="kunjungan">Kunjungan Kelas</option>
                             <option value="laporan">Telaah Laporan</option>
                             <option value="diskusi">Diskusi / Rapat Evaluasi</option>
@@ -572,38 +572,38 @@
                     </div>
                 </div>
                 <div>
-                    <label class="text-[10px] font-bold text-[#787774] uppercase">Petugas Monev</label>
-                    <input type="text" name="petugas_monev" placeholder="Nama petugas / tim monev" class="mt-1 w-full border border-[#EAEAEA] rounded-lg px-3 py-1.5 text-xs">
+                    <label class="text-[10px] font-bold text-muted-600 uppercase">Petugas Monev</label>
+                    <input type="text" name="petugas_monev" placeholder="Nama petugas / tim monev" class="mt-1 w-full border border-surface-border rounded-lg px-3 py-1.5 text-xs">
                 </div>
                 <div>
-                    <label class="text-[10px] font-bold text-[#787774] uppercase">Temuan Monev (Butir 53)</label>
-                    <textarea name="temuan" rows="2" class="mt-1 w-full border border-[#EAEAEA] rounded-lg px-3 py-2 text-xs focus:outline-none focus:border-[#111111]"></textarea>
+                    <label class="text-[10px] font-bold text-muted-600 uppercase">Temuan Monev (Butir 53)</label>
+                    <textarea name="temuan" rows="2" class="mt-1 w-full border border-surface-border rounded-lg px-3 py-2 text-xs focus:outline-none focus:border-ink-900"></textarea>
                 </div>
                 <div>
-                    <label class="text-[10px] font-bold text-[#787774] uppercase">Rekomendasi / Tindak Lanjut (Butir 54)</label>
-                    <textarea name="rekomendasi" rows="2" class="mt-1 w-full border border-[#EAEAEA] rounded-lg px-3 py-2 text-xs focus:outline-none focus:border-[#111111]"></textarea>
+                    <label class="text-[10px] font-bold text-muted-600 uppercase">Rekomendasi / Tindak Lanjut (Butir 54)</label>
+                    <textarea name="rekomendasi" rows="2" class="mt-1 w-full border border-surface-border rounded-lg px-3 py-2 text-xs focus:outline-none focus:border-ink-900"></textarea>
                 </div>
                 <div>
-                    <label class="text-[10px] font-bold text-[#787774] uppercase">Upload Laporan Monev (PDF)</label>
-                    <input type="file" name="laporan" accept=".pdf,.doc,.docx" class="mt-1 w-full text-xs text-[#787774]">
+                    <label class="text-[10px] font-bold text-muted-600 uppercase">Upload Laporan Monev (PDF)</label>
+                    <input type="file" name="laporan" accept=".pdf,.doc,.docx" class="mt-1 w-full text-xs text-muted-600">
                 </div>
                 <div class="flex gap-3 pt-2">
-                    <button type="submit" class="flex-1 bg-[#111111] text-white text-xs font-bold py-2 rounded-lg hover:bg-[#333333]">Simpan</button>
-                    <button type="button" onclick="document.getElementById('modal-monev').close()" class="px-4 py-2 border border-[#EAEAEA] text-xs font-semibold text-[#787774] rounded-lg">Batal</button>
+                    <button type="submit" class="flex-1 bg-ink-900 text-white text-xs font-bold py-2 rounded-lg hover:bg-ink-700">Simpan</button>
+                    <button type="button" onclick="document.getElementById('modal-monev').close()" class="px-4 py-2 border border-surface-border text-xs font-semibold text-muted-600 rounded-lg">Batal</button>
                 </div>
             </form>
         </div>
     </dialog>
 
     {{-- MODAL EDIT MONEV --}}
-    <dialog id="modal-edit-monev" class="rounded-xl shadow-2xl border border-[#EAEAEA] p-0 backdrop:bg-black/30 max-w-md w-full">
+    <dialog id="modal-edit-monev" class="rounded-xl shadow-2xl border border-surface-border p-0 backdrop:bg-black/30 max-w-md w-full">
         <div class="p-6">
-            <h3 class="font-bold text-[#111111] mb-4">Edit Laporan Monev Internal</h3>
+            <h3 class="font-bold text-ink-900 mb-4">Edit Laporan Monev Internal</h3>
             <form id="form-edit-monev" method="POST" enctype="multipart/form-data" class="space-y-3">
                 @csrf @method('PUT')
                 <div>
-                    <label class="text-[10px] font-bold text-[#787774] uppercase">Tahun Ajaran</label>
-                    <select id="edit-mnv-ta" name="tahun_ajaran_id" class="mt-1 w-full border border-[#EAEAEA] rounded-lg px-3 py-1.5 text-xs">
+                    <label class="text-[10px] font-bold text-muted-600 uppercase">Tahun Ajaran</label>
+                    <select id="edit-mnv-ta" name="tahun_ajaran_id" class="mt-1 w-full border border-surface-border rounded-lg px-3 py-1.5 text-xs">
                         @foreach($tahunAjaran as $ta)
                             <option value="{{ $ta->id }}">{{ $ta->nama }}</option>
                         @endforeach
@@ -611,12 +611,12 @@
                 </div>
                 <div class="grid grid-cols-2 gap-2">
                     <div>
-                        <label class="text-[10px] font-bold text-[#787774] uppercase">Tanggal Monev *</label>
-                        <input type="date" id="edit-mnv-tgl" name="tanggal" required class="mt-1 w-full border border-[#EAEAEA] rounded-lg px-3 py-1.5 text-xs">
+                        <label class="text-[10px] font-bold text-muted-600 uppercase">Tanggal Monev *</label>
+                        <input type="date" id="edit-mnv-tgl" name="tanggal" required class="mt-1 w-full border border-surface-border rounded-lg px-3 py-1.5 text-xs">
                     </div>
                     <div>
-                        <label class="text-[10px] font-bold text-[#787774] uppercase">Metode *</label>
-                        <select id="edit-mnv-metode" name="metode" class="mt-1 w-full border border-[#EAEAEA] rounded-lg px-3 py-1.5 text-xs">
+                        <label class="text-[10px] font-bold text-muted-600 uppercase">Metode *</label>
+                        <select id="edit-mnv-metode" name="metode" class="mt-1 w-full border border-surface-border rounded-lg px-3 py-1.5 text-xs">
                             <option value="kunjungan">Kunjungan Kelas</option>
                             <option value="laporan">Telaah Laporan</option>
                             <option value="diskusi">Diskusi / Rapat Evaluasi</option>
@@ -626,24 +626,24 @@
                     </div>
                 </div>
                 <div>
-                    <label class="text-[10px] font-bold text-[#787774] uppercase">Petugas Monev</label>
-                    <input type="text" id="edit-mnv-petugas" name="petugas_monev" class="mt-1 w-full border border-[#EAEAEA] rounded-lg px-3 py-1.5 text-xs">
+                    <label class="text-[10px] font-bold text-muted-600 uppercase">Petugas Monev</label>
+                    <input type="text" id="edit-mnv-petugas" name="petugas_monev" class="mt-1 w-full border border-surface-border rounded-lg px-3 py-1.5 text-xs">
                 </div>
                 <div>
-                    <label class="text-[10px] font-bold text-[#787774] uppercase">Temuan Monev (Butir 53)</label>
-                    <textarea id="edit-mnv-temuan" name="temuan" rows="2" class="mt-1 w-full border border-[#EAEAEA] rounded-lg px-3 py-2 text-xs focus:outline-none focus:border-[#111111]"></textarea>
+                    <label class="text-[10px] font-bold text-muted-600 uppercase">Temuan Monev (Butir 53)</label>
+                    <textarea id="edit-mnv-temuan" name="temuan" rows="2" class="mt-1 w-full border border-surface-border rounded-lg px-3 py-2 text-xs focus:outline-none focus:border-ink-900"></textarea>
                 </div>
                 <div>
-                    <label class="text-[10px] font-bold text-[#787774] uppercase">Rekomendasi / Tindak Lanjut (Butir 54)</label>
-                    <textarea id="edit-mnv-rekomendasi" name="rekomendasi" rows="2" class="mt-1 w-full border border-[#EAEAEA] rounded-lg px-3 py-2 text-xs focus:outline-none focus:border-[#111111]"></textarea>
+                    <label class="text-[10px] font-bold text-muted-600 uppercase">Rekomendasi / Tindak Lanjut (Butir 54)</label>
+                    <textarea id="edit-mnv-rekomendasi" name="rekomendasi" rows="2" class="mt-1 w-full border border-surface-border rounded-lg px-3 py-2 text-xs focus:outline-none focus:border-ink-900"></textarea>
                 </div>
                 <div>
-                    <label class="text-[10px] font-bold text-[#787774] uppercase">Ganti Laporan (PDF)</label>
-                    <input type="file" name="laporan" accept=".pdf,.doc,.docx" class="mt-1 w-full text-xs text-[#787774]">
+                    <label class="text-[10px] font-bold text-muted-600 uppercase">Ganti Laporan (PDF)</label>
+                    <input type="file" name="laporan" accept=".pdf,.doc,.docx" class="mt-1 w-full text-xs text-muted-600">
                 </div>
                 <div class="flex gap-3 pt-2">
-                    <button type="submit" class="flex-1 bg-[#111111] text-white text-xs font-bold py-2 rounded-lg hover:bg-[#333333]">Perbarui</button>
-                    <button type="button" onclick="document.getElementById('modal-edit-monev').close()" class="px-4 py-2 border border-[#EAEAEA] text-xs font-semibold text-[#787774] rounded-lg">Batal</button>
+                    <button type="submit" class="flex-1 bg-ink-900 text-white text-xs font-bold py-2 rounded-lg hover:bg-ink-700">Perbarui</button>
+                    <button type="button" onclick="document.getElementById('modal-edit-monev').close()" class="px-4 py-2 border border-surface-border text-xs font-semibold text-muted-600 rounded-lg">Batal</button>
                 </div>
             </form>
         </div>
@@ -651,7 +651,7 @@
 
     @if(session('sukses'))
         <div x-data="{ tampil: true }" x-show="tampil" x-init="setTimeout(() => tampil = false, 4000)"
-             class="fixed bottom-6 right-6 z-50 bg-[#111111] text-white text-sm font-semibold px-5 py-3 rounded-lg shadow-xl">
+             class="fixed bottom-6 right-6 z-50 bg-ink-900 text-white text-sm font-semibold px-5 py-3 rounded-lg shadow-xl">
             ✓ {{ session('sukses') }}
         </div>
     @endif

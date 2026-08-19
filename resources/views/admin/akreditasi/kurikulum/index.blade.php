@@ -3,18 +3,18 @@
 @section('judul_halaman', 'Kurikulum & Pembelajaran')
 
 @section('breadcrumb')
-    <nav class="flex items-center gap-1.5 text-sm text-[#787774]">
-        <a href="{{ route('admin.akreditasi.dashboard') }}" class="hover:text-[#111111]">Akreditasi</a>
+    <nav class="flex items-center gap-1.5 text-sm text-muted-600">
+        <a href="{{ route('admin.akreditasi.dashboard') }}" class="hover:text-ink-900">Akreditasi</a>
         <span>/</span>
-        <span class="font-medium text-[#111111]">Kurikulum & Pembelajaran</span>
+        <span class="font-medium text-ink-900">Kurikulum & Pembelajaran</span>
     </nav>
 @endsection
 
 @section('konten')
     <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-6">
         <div>
-            <h1 class="text-2xl font-serif italic text-[#111111]">Kurikulum & Pembelajaran</h1>
-            <p class="text-xs text-[#787774] mt-1">Standar 1, 2, & 3 BAN-PNF (Butir 1–15: SKL, Kurikulum, Kalender, Silabus, RPP, Desa Binaan)</p>
+            <h1 class="text-2xl font-serif italic text-ink-900">Kurikulum & Pembelajaran</h1>
+            <p class="text-xs text-muted-600 mt-1">Standar 1, 2, & 3 BAN-PNF (Butir 1–15: SKL, Kurikulum, Kalender, Silabus, RPP, Desa Binaan)</p>
         </div>
     </div>
 
@@ -38,7 +38,7 @@
             $persenCekKurikulum = round(($terpenuhiCekKurikulum / $totalCekKurikulum) * 100);
         @endphp
 
-        <div class="bg-white border border-[#EAEAEA] rounded-2xl p-5 shadow-xs">
+        <div class="bg-white border border-surface-border rounded-2xl p-5 shadow-xs">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4 pb-3 border-b border-slate-100">
                 <div>
                     <h3 class="font-bold text-sm text-slate-900 flex items-center gap-2">
@@ -81,28 +81,28 @@
             </div>
         </div>
         {{-- Navigation Tabs --}}
-        <div class="flex border-b border-[#EAEAEA] gap-2 overflow-x-auto pb-px">
-            <button @click="tab = 'kurikulum'" :class="tab === 'kurikulum' ? 'border-[#111111] text-[#111111] font-bold' : 'border-transparent text-[#787774] hover:text-[#111111]'"
+        <div class="flex border-b border-surface-border gap-2 overflow-x-auto pb-px">
+            <button @click="tab = 'kurikulum'" :class="tab === 'kurikulum' ? 'border-ink-900 text-ink-900 font-bold' : 'border-transparent text-muted-600 hover:text-ink-900'"
                 class="px-4 py-2.5 text-xs border-b-2 transition-colors whitespace-nowrap">
                 Kurikulum Program (Butir 5-9)
             </button>
-            <button @click="tab = 'skl'" :class="tab === 'skl' ? 'border-[#111111] text-[#111111] font-bold' : 'border-transparent text-[#787774] hover:text-[#111111]'"
+            <button @click="tab = 'skl'" :class="tab === 'skl' ? 'border-ink-900 text-ink-900 font-bold' : 'border-transparent text-muted-600 hover:text-ink-900'"
                 class="px-4 py-2.5 text-xs border-b-2 transition-colors whitespace-nowrap">
                 SKL & Capaian (Butir 1-3)
             </button>
-            <button @click="tab = 'silabus'" :class="tab === 'silabus' ? 'border-[#111111] text-[#111111] font-bold' : 'border-transparent text-[#787774] hover:text-[#111111]'"
+            <button @click="tab = 'silabus'" :class="tab === 'silabus' ? 'border-ink-900 text-ink-900 font-bold' : 'border-transparent text-muted-600 hover:text-ink-900'"
                 class="px-4 py-2.5 text-xs border-b-2 transition-colors whitespace-nowrap">
                 Silabus (Butir 11)
             </button>
-            <button @click="tab = 'rpp'" :class="tab === 'rpp' ? 'border-[#111111] text-[#111111] font-bold' : 'border-transparent text-[#787774] hover:text-[#111111]'"
+            <button @click="tab = 'rpp'" :class="tab === 'rpp' ? 'border-ink-900 text-ink-900 font-bold' : 'border-transparent text-muted-600 hover:text-ink-900'"
                 class="px-4 py-2.5 text-xs border-b-2 transition-colors whitespace-nowrap">
                 RPP (Butir 12-15)
             </button>
-            <button @click="tab = 'kalender'" :class="tab === 'kalender' ? 'border-[#111111] text-[#111111] font-bold' : 'border-transparent text-[#787774] hover:text-[#111111]'"
+            <button @click="tab = 'kalender'" :class="tab === 'kalender' ? 'border-ink-900 text-ink-900 font-bold' : 'border-transparent text-muted-600 hover:text-ink-900'"
                 class="px-4 py-2.5 text-xs border-b-2 transition-colors whitespace-nowrap">
                 Kalender Pendidikan (Butir 10)
             </button>
-            <button @click="tab = 'desa'" :class="tab === 'desa' ? 'border-[#111111] text-[#111111] font-bold' : 'border-transparent text-[#787774] hover:text-[#111111]'"
+            <button @click="tab = 'desa'" :class="tab === 'desa' ? 'border-ink-900 text-ink-900 font-bold' : 'border-transparent text-muted-600 hover:text-ink-900'"
                 class="px-4 py-2.5 text-xs border-b-2 transition-colors whitespace-nowrap">
                 Desa Binaan (Butir 4)
             </button>
@@ -111,50 +111,50 @@
         {{-- TAB 1: KURIKULUM PROGRAM --}}
         <div x-show="tab === 'kurikulum'" class="space-y-4">
             <div class="flex justify-between items-center">
-                <span class="text-xs text-[#787774]">Daftar kurikulum per program layanan beserta jam & proporsi teori-praktik</span>
+                <span class="text-xs text-muted-600">Daftar kurikulum per program layanan beserta jam & proporsi teori-praktik</span>
                 <button onclick="document.getElementById('modal-kurikulum').showModal()"
-                    class="px-3 py-1.5 bg-[#111111] text-white text-xs font-bold rounded-lg hover:bg-[#333333]">
+                    class="px-3 py-1.5 bg-ink-900 text-white text-xs font-bold rounded-lg hover:bg-ink-700">
                     + Tambah Kurikulum
                 </button>
             </div>
-            <div class="bg-white border border-[#EAEAEA] rounded-lg overflow-hidden">
+            <div class="bg-white border border-surface-border rounded-lg overflow-hidden">
                 <table class="w-full text-sm">
-                    <thead class="bg-[#F9F9F8] border-b border-[#EAEAEA]">
+                    <thead class="bg-surface-subtle border-b border-surface-border">
                         <tr>
-                            <th class="text-left px-4 py-3 text-[10px] font-bold uppercase text-[#787774]">Program</th>
-                            <th class="text-left px-4 py-3 text-[10px] font-bold uppercase text-[#787774]">Nama Kurikulum</th>
-                            <th class="text-left px-4 py-3 text-[10px] font-bold uppercase text-[#787774]">Acuan Regulasi</th>
-                            <th class="text-center px-4 py-3 text-[10px] font-bold uppercase text-[#787774]">Jam (TM/Tut/Man)</th>
-                            <th class="text-center px-4 py-3 text-[10px] font-bold uppercase text-[#787774]">Teori / Praktik</th>
-                            <th class="text-left px-4 py-3 text-[10px] font-bold uppercase text-[#787774]">Dokumen</th>
+                            <th class="text-left px-4 py-3 text-[10px] font-bold uppercase text-muted-600">Program</th>
+                            <th class="text-left px-4 py-3 text-[10px] font-bold uppercase text-muted-600">Nama Kurikulum</th>
+                            <th class="text-left px-4 py-3 text-[10px] font-bold uppercase text-muted-600">Acuan Regulasi</th>
+                            <th class="text-center px-4 py-3 text-[10px] font-bold uppercase text-muted-600">Jam (TM/Tut/Man)</th>
+                            <th class="text-center px-4 py-3 text-[10px] font-bold uppercase text-muted-600">Teori / Praktik</th>
+                            <th class="text-left px-4 py-3 text-[10px] font-bold uppercase text-muted-600">Dokumen</th>
                             <th class="px-4 py-3"></th>
                         </tr>
                     </thead>
-                    <tbody class="divide-y divide-[#F1F1F0]">
+                    <tbody class="divide-y divide-surface-alt">
                         @forelse($kurikulum as $k)
-                            <tr class="hover:bg-[#FBFBFA]">
-                                <td class="px-4 py-3 font-semibold text-[#111111]">{{ $k->programPendidikan->nama ?? '—' }}</td>
-                                <td class="px-4 py-3 text-[#111111]">{{ $k->nama_kurikulum }}</td>
-                                <td class="px-4 py-3 text-xs text-[#787774]">{{ $k->acuan_regulasi ?? '—' }}</td>
-                                <td class="px-4 py-3 text-center text-xs font-mono text-[#111111]">{{ $k->jam_tatap_muka }} / {{ $k->jam_tutorial }} / {{ $k->jam_mandiri }}</td>
-                                <td class="px-4 py-3 text-center text-xs font-semibold text-[#111111]">{{ $k->persen_teori }}% / {{ $k->persen_praktik }}%</td>
+                            <tr class="hover:bg-surface-base">
+                                <td class="px-4 py-3 font-semibold text-ink-900">{{ $k->programPendidikan->nama ?? '—' }}</td>
+                                <td class="px-4 py-3 text-ink-900">{{ $k->nama_kurikulum }}</td>
+                                <td class="px-4 py-3 text-xs text-muted-600">{{ $k->acuan_regulasi ?? '—' }}</td>
+                                <td class="px-4 py-3 text-center text-xs font-mono text-ink-900">{{ $k->jam_tatap_muka }} / {{ $k->jam_tutorial }} / {{ $k->jam_mandiri }}</td>
+                                <td class="px-4 py-3 text-center text-xs font-semibold text-ink-900">{{ $k->persen_teori }}% / {{ $k->persen_praktik }}%</td>
                                 <td class="px-4 py-3">
                                     @if($k->dokumen_url)
-                                        <a href="{{ asset('storage/'.$k->dokumen_url) }}" target="_blank" class="text-xs text-[#1F6C9F] hover:underline">Unduh</a>
+                                        <a href="{{ asset('storage/'.$k->dokumen_url) }}" target="_blank" class="text-xs text-status-info hover:underline">Unduh</a>
                                     @else
-                                        <span class="text-xs text-[#A09F9C]">—</span>
+                                        <span class="text-xs text-muted-400">—</span>
                                     @endif
                                 </td>
                                 <td class="px-4 py-3 text-right flex items-center justify-end gap-2">
-                                    <button onclick="editKurikulum({{ $k->toJson() }})" class="text-xs font-bold text-[#787774] hover:text-[#111111]">Edit</button>
+                                    <button onclick="editKurikulum({{ $k->toJson() }})" class="text-xs font-bold text-muted-600 hover:text-ink-900">Edit</button>
                                     <form action="{{ route('admin.akreditasi.kurikulum.hapus', $k) }}" method="POST" onsubmit="return confirm('Hapus kurikulum ini?')">
                                         @csrf @method('DELETE')
-                                        <button type="submit" class="text-xs font-bold text-[#C0392B] hover:underline">Hapus</button>
+                                        <button type="submit" class="text-xs font-bold text-status-danger hover:underline">Hapus</button>
                                     </form>
                                 </td>
                             </tr>
                         @empty
-                            <tr><td colspan="7" class="px-4 py-8 text-center text-xs text-[#A09F9C]">Belum ada kurikulum.</td></tr>
+                            <tr><td colspan="7" class="px-4 py-8 text-center text-xs text-muted-400">Belum ada kurikulum.</td></tr>
                         @endforelse
                     </tbody>
                 </table>
@@ -163,30 +163,30 @@
 
         {{-- TAB 2: SKL & CAPAIAN --}}
         <div x-show="tab === 'skl'" class="space-y-4">
-            <span class="text-xs text-[#787774]">Standar Kompetensi Lulusan (SKL) dan Capaian Pembelajaran per Program Layanan</span>
+            <span class="text-xs text-muted-600">Standar Kompetensi Lulusan (SKL) dan Capaian Pembelajaran per Program Layanan</span>
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                 @foreach($program as $p)
-                    <div class="bg-white border border-[#EAEAEA] rounded-lg p-5">
+                    <div class="bg-white border border-surface-border rounded-lg p-5">
                         <div class="flex items-center justify-between mb-3">
-                            <h3 class="font-bold text-sm text-[#111111]">{{ $p->nama }}</h3>
-                            <span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase bg-[#F1F1F0] text-[#787774]">{{ $p->jenis_program ?? 'kesetaraan' }}</span>
+                            <h3 class="font-bold text-sm text-ink-900">{{ $p->nama }}</h3>
+                            <span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase bg-surface-alt text-muted-600">{{ $p->jenis_program ?? 'kesetaraan' }}</span>
                         </div>
                         <form action="{{ route('admin.akreditasi.kurikulum.skl.update', $p) }}" method="POST" class="space-y-3">
                             @csrf @method('PUT')
                             <div>
-                                <label class="text-[10px] font-bold text-[#787774] uppercase">Jenis Program</label>
-                                <select name="jenis_program" class="mt-1 w-full border border-[#EAEAEA] rounded-lg px-3 py-1.5 text-xs">
+                                <label class="text-[10px] font-bold text-muted-600 uppercase">Jenis Program</label>
+                                <select name="jenis_program" class="mt-1 w-full border border-surface-border rounded-lg px-3 py-1.5 text-xs">
                                     @foreach(['kesetaraan','kursus','keaksaraan','paud','life_skill','tbm','lainnya'] as $j)
                                         <option value="{{ $j }}" @selected(($p->jenis_program ?? 'kesetaraan') === $j)>{{ ucfirst(str_replace('_', ' ', $j)) }}</option>
                                     @endforeach
                                 </select>
                             </div>
                             <div>
-                                <label class="text-[10px] font-bold text-[#787774] uppercase">Rumusan SKL (Butir 1-2)</label>
+                                <label class="text-[10px] font-bold text-muted-600 uppercase">Rumusan SKL (Butir 1-2)</label>
                                 <textarea name="skl" rows="3" placeholder="Deskripsikan Standar Kompetensi Lulusan..."
-                                    class="mt-1 w-full border border-[#EAEAEA] rounded-lg px-3 py-2 text-xs focus:outline-none focus:border-[#111111]">{{ $p->skl }}</textarea>
+                                    class="mt-1 w-full border border-surface-border rounded-lg px-3 py-2 text-xs focus:outline-none focus:border-ink-900">{{ $p->skl }}</textarea>
                             </div>
-                            <button type="submit" class="w-full bg-[#111111] text-white text-xs font-bold py-2 rounded-lg hover:bg-[#333333]">Simpan SKL</button>
+                            <button type="submit" class="w-full bg-ink-900 text-white text-xs font-bold py-2 rounded-lg hover:bg-ink-700">Simpan SKL</button>
                         </form>
                     </div>
                 @endforeach
@@ -196,46 +196,46 @@
         {{-- TAB 3: SILABUS --}}
         <div x-show="tab === 'silabus'" class="space-y-4">
             <div class="flex justify-between items-center">
-                <span class="text-xs text-[#787774]">Dokumen silabus mata pelajaran (Butir 11)</span>
+                <span class="text-xs text-muted-600">Dokumen silabus mata pelajaran (Butir 11)</span>
                 <button onclick="document.getElementById('modal-silabus').showModal()"
-                    class="px-3 py-1.5 bg-[#111111] text-white text-xs font-bold rounded-lg hover:bg-[#333333]">
+                    class="px-3 py-1.5 bg-ink-900 text-white text-xs font-bold rounded-lg hover:bg-ink-700">
                     + Tambah Silabus
                 </button>
             </div>
-            <div class="bg-white border border-[#EAEAEA] rounded-lg overflow-hidden">
+            <div class="bg-white border border-surface-border rounded-lg overflow-hidden">
                 <table class="w-full text-sm">
-                    <thead class="bg-[#F9F9F8] border-b border-[#EAEAEA]">
+                    <thead class="bg-surface-subtle border-b border-surface-border">
                         <tr>
-                            <th class="text-left px-4 py-3 text-[10px] font-bold uppercase text-[#787774]">Mata Pelajaran</th>
-                            <th class="text-left px-4 py-3 text-[10px] font-bold uppercase text-[#787774]">Judul Silabus</th>
-                            <th class="text-center px-4 py-3 text-[10px] font-bold uppercase text-[#787774]">Alokasi (Jam)</th>
-                            <th class="text-left px-4 py-3 text-[10px] font-bold uppercase text-[#787774]">Dokumen</th>
+                            <th class="text-left px-4 py-3 text-[10px] font-bold uppercase text-muted-600">Mata Pelajaran</th>
+                            <th class="text-left px-4 py-3 text-[10px] font-bold uppercase text-muted-600">Judul Silabus</th>
+                            <th class="text-center px-4 py-3 text-[10px] font-bold uppercase text-muted-600">Alokasi (Jam)</th>
+                            <th class="text-left px-4 py-3 text-[10px] font-bold uppercase text-muted-600">Dokumen</th>
                             <th class="px-4 py-3"></th>
                         </tr>
                     </thead>
-                    <tbody class="divide-y divide-[#F1F1F0]">
+                    <tbody class="divide-y divide-surface-alt">
                         @forelse($silabus as $s)
-                            <tr class="hover:bg-[#FBFBFA]">
-                                <td class="px-4 py-3 font-semibold text-[#111111]">{{ $s->mataPelajaran->nama ?? '—' }}</td>
-                                <td class="px-4 py-3 text-[#111111]">{{ $s->judul_silabus }}</td>
+                            <tr class="hover:bg-surface-base">
+                                <td class="px-4 py-3 font-semibold text-ink-900">{{ $s->mataPelajaran->nama ?? '—' }}</td>
+                                <td class="px-4 py-3 text-ink-900">{{ $s->judul_silabus }}</td>
                                 <td class="px-4 py-3 text-center font-mono text-xs">{{ $s->alokasi_waktu }} jam</td>
                                 <td class="px-4 py-3">
                                     @if($s->dokumen_url)
-                                        <a href="{{ asset('storage/'.$s->dokumen_url) }}" target="_blank" class="text-xs text-[#1F6C9F] hover:underline">Unduh</a>
+                                        <a href="{{ asset('storage/'.$s->dokumen_url) }}" target="_blank" class="text-xs text-status-info hover:underline">Unduh</a>
                                     @else
-                                        <span class="text-xs text-[#A09F9C]">—</span>
+                                        <span class="text-xs text-muted-400">—</span>
                                     @endif
                                 </td>
                                 <td class="px-4 py-3 text-right flex items-center justify-end gap-2">
-                                    <button onclick="editSilabus({{ $s->toJson() }})" class="text-xs font-bold text-[#787774] hover:text-[#111111]">Edit</button>
+                                    <button onclick="editSilabus({{ $s->toJson() }})" class="text-xs font-bold text-muted-600 hover:text-ink-900">Edit</button>
                                     <form action="{{ route('admin.akreditasi.silabus.hapus', $s) }}" method="POST" onsubmit="return confirm('Hapus silabus?')">
                                         @csrf @method('DELETE')
-                                        <button type="submit" class="text-xs font-bold text-[#C0392B] hover:underline">Hapus</button>
+                                        <button type="submit" class="text-xs font-bold text-status-danger hover:underline">Hapus</button>
                                     </form>
                                 </td>
                             </tr>
                         @empty
-                            <tr><td colspan="5" class="px-4 py-8 text-center text-xs text-[#A09F9C]">Belum ada silabus.</td></tr>
+                            <tr><td colspan="5" class="px-4 py-8 text-center text-xs text-muted-400">Belum ada silabus.</td></tr>
                         @endforelse
                     </tbody>
                 </table>
@@ -246,46 +246,46 @@
         {{-- TAB 4: RPP --}}
         <div x-show="tab === 'rpp'" class="space-y-4">
             <div class="flex justify-between items-center">
-                <span class="text-xs text-[#787774]">Rencana Pelaksanaan Pembelajaran (Butir 12, 13, 15)</span>
+                <span class="text-xs text-muted-600">Rencana Pelaksanaan Pembelajaran (Butir 12, 13, 15)</span>
                 <button onclick="document.getElementById('modal-rpp').showModal()"
-                    class="px-3 py-1.5 bg-[#111111] text-white text-xs font-bold rounded-lg hover:bg-[#333333]">
+                    class="px-3 py-1.5 bg-ink-900 text-white text-xs font-bold rounded-lg hover:bg-ink-700">
                     + Tambah RPP
                 </button>
             </div>
-            <div class="bg-white border border-[#EAEAEA] rounded-lg overflow-hidden">
+            <div class="bg-white border border-surface-border rounded-lg overflow-hidden">
                 <table class="w-full text-sm">
-                    <thead class="bg-[#F9F9F8] border-b border-[#EAEAEA]">
+                    <thead class="bg-surface-subtle border-b border-surface-border">
                         <tr>
-                            <th class="text-left px-4 py-3 text-[10px] font-bold uppercase text-[#787774]">Judul RPP</th>
-                            <th class="text-left px-4 py-3 text-[10px] font-bold uppercase text-[#787774]">Mapel</th>
-                            <th class="text-left px-4 py-3 text-[10px] font-bold uppercase text-[#787774]">Tutor / Rombel</th>
-                            <th class="text-left px-4 py-3 text-[10px] font-bold uppercase text-[#787774]">Dokumen</th>
+                            <th class="text-left px-4 py-3 text-[10px] font-bold uppercase text-muted-600">Judul RPP</th>
+                            <th class="text-left px-4 py-3 text-[10px] font-bold uppercase text-muted-600">Mapel</th>
+                            <th class="text-left px-4 py-3 text-[10px] font-bold uppercase text-muted-600">Tutor / Rombel</th>
+                            <th class="text-left px-4 py-3 text-[10px] font-bold uppercase text-muted-600">Dokumen</th>
                             <th class="px-4 py-3"></th>
                         </tr>
                     </thead>
-                    <tbody class="divide-y divide-[#F1F1F0]">
+                    <tbody class="divide-y divide-surface-alt">
                         @forelse($rpp as $r)
-                            <tr class="hover:bg-[#FBFBFA]">
-                                <td class="px-4 py-3 font-semibold text-[#111111]">{{ $r->judul_rpp }}</td>
-                                <td class="px-4 py-3 text-[#787774]">{{ $r->mataPelajaran->nama ?? '—' }}</td>
-                                <td class="px-4 py-3 text-xs text-[#787774]">{{ $r->tutor->nama ?? 'Admin' }} | {{ $r->rombel->nama ?? 'Umum' }}</td>
+                            <tr class="hover:bg-surface-base">
+                                <td class="px-4 py-3 font-semibold text-ink-900">{{ $r->judul_rpp }}</td>
+                                <td class="px-4 py-3 text-muted-600">{{ $r->mataPelajaran->nama ?? '—' }}</td>
+                                <td class="px-4 py-3 text-xs text-muted-600">{{ $r->tutor->nama ?? 'Admin' }} | {{ $r->rombel->nama ?? 'Umum' }}</td>
                                 <td class="px-4 py-3">
                                     @if($r->dokumen_url)
-                                        <a href="{{ asset('storage/'.$r->dokumen_url) }}" target="_blank" class="text-xs text-[#1F6C9F] hover:underline">Unduh</a>
+                                        <a href="{{ asset('storage/'.$r->dokumen_url) }}" target="_blank" class="text-xs text-status-info hover:underline">Unduh</a>
                                     @else
-                                        <span class="text-xs text-[#A09F9C]">—</span>
+                                        <span class="text-xs text-muted-400">—</span>
                                     @endif
                                 </td>
                                 <td class="px-4 py-3 text-right flex items-center justify-end gap-2">
-                                    <button onclick="editRpp({{ $r->toJson() }})" class="text-xs font-bold text-[#787774] hover:text-[#111111]">Edit</button>
+                                    <button onclick="editRpp({{ $r->toJson() }})" class="text-xs font-bold text-muted-600 hover:text-ink-900">Edit</button>
                                     <form action="{{ route('admin.akreditasi.rpp.hapus', $r) }}" method="POST" onsubmit="return confirm('Hapus RPP?')">
                                         @csrf @method('DELETE')
-                                        <button type="submit" class="text-xs font-bold text-[#C0392B] hover:underline">Hapus</button>
+                                        <button type="submit" class="text-xs font-bold text-status-danger hover:underline">Hapus</button>
                                     </form>
                                 </td>
                             </tr>
                         @empty
-                            <tr><td colspan="5" class="px-4 py-8 text-center text-xs text-[#A09F9C]">Belum ada RPP.</td></tr>
+                            <tr><td colspan="5" class="px-4 py-8 text-center text-xs text-muted-400">Belum ada RPP.</td></tr>
                         @endforelse
                     </tbody>
                 </table>
@@ -296,42 +296,42 @@
         {{-- TAB 5: KALENDER --}}
         <div x-show="tab === 'kalender'" class="space-y-4">
             <div class="flex justify-between items-center">
-                <span class="text-xs text-[#787774]">Kalender Pendidikan Akademik (Butir 10)</span>
+                <span class="text-xs text-muted-600">Kalender Pendidikan Akademik (Butir 10)</span>
                 <button onclick="document.getElementById('modal-kalender').showModal()"
-                    class="px-3 py-1.5 bg-[#111111] text-white text-xs font-bold rounded-lg hover:bg-[#333333]">
+                    class="px-3 py-1.5 bg-ink-900 text-white text-xs font-bold rounded-lg hover:bg-ink-700">
                     + Tambah Agenda
                 </button>
             </div>
-            <div class="bg-white border border-[#EAEAEA] rounded-lg overflow-hidden">
+            <div class="bg-white border border-surface-border rounded-lg overflow-hidden">
                 <table class="w-full text-sm">
-                    <thead class="bg-[#F9F9F8] border-b border-[#EAEAEA]">
+                    <thead class="bg-surface-subtle border-b border-surface-border">
                         <tr>
-                            <th class="text-left px-4 py-3 text-[10px] font-bold uppercase text-[#787774]">Tanggal</th>
-                            <th class="text-left px-4 py-3 text-[10px] font-bold uppercase text-[#787774]">Kegiatan</th>
-                            <th class="text-left px-4 py-3 text-[10px] font-bold uppercase text-[#787774]">Jenis</th>
-                            <th class="text-left px-4 py-3 text-[10px] font-bold uppercase text-[#787774]">Tahun Ajaran</th>
+                            <th class="text-left px-4 py-3 text-[10px] font-bold uppercase text-muted-600">Tanggal</th>
+                            <th class="text-left px-4 py-3 text-[10px] font-bold uppercase text-muted-600">Kegiatan</th>
+                            <th class="text-left px-4 py-3 text-[10px] font-bold uppercase text-muted-600">Jenis</th>
+                            <th class="text-left px-4 py-3 text-[10px] font-bold uppercase text-muted-600">Tahun Ajaran</th>
                             <th class="px-4 py-3"></th>
                         </tr>
                     </thead>
-                    <tbody class="divide-y divide-[#F1F1F0]">
+                    <tbody class="divide-y divide-surface-alt">
                         @forelse($kalender as $kal)
-                            <tr class="hover:bg-[#FBFBFA]">
-                                <td class="px-4 py-3 font-mono text-xs text-[#111111]">{{ $kal->tanggal_mulai->format('d/m/Y') }} {{ $kal->tanggal_selesai ? '— ' . $kal->tanggal_selesai->format('d/m/Y') : '' }}</td>
-                                <td class="px-4 py-3 font-semibold text-[#111111]">{{ $kal->nama_kegiatan }}</td>
+                            <tr class="hover:bg-surface-base">
+                                <td class="px-4 py-3 font-mono text-xs text-ink-900">{{ $kal->tanggal_mulai->format('d/m/Y') }} {{ $kal->tanggal_selesai ? '— ' . $kal->tanggal_selesai->format('d/m/Y') : '' }}</td>
+                                <td class="px-4 py-3 font-semibold text-ink-900">{{ $kal->nama_kegiatan }}</td>
                                 <td class="px-4 py-3">
-                                    <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-[#F1F1F0] text-[#787774]">{{ ucfirst($kal->jenis) }}</span>
+                                    <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-surface-alt text-muted-600">{{ ucfirst($kal->jenis) }}</span>
                                 </td>
-                                <td class="px-4 py-3 text-xs text-[#787774]">{{ $kal->tahunAjaran->nama ?? '—' }}</td>
+                                <td class="px-4 py-3 text-xs text-muted-600">{{ $kal->tahunAjaran->nama ?? '—' }}</td>
                                 <td class="px-4 py-3 text-right flex items-center justify-end gap-2">
-                                    <button onclick="editKalender({{ $kal->toJson() }})" class="text-xs font-bold text-[#787774] hover:text-[#111111]">Edit</button>
+                                    <button onclick="editKalender({{ $kal->toJson() }})" class="text-xs font-bold text-muted-600 hover:text-ink-900">Edit</button>
                                     <form action="{{ route('admin.akreditasi.kalender.hapus', $kal) }}" method="POST" onsubmit="return confirm('Hapus kegiatan ini?')">
                                         @csrf @method('DELETE')
-                                        <button type="submit" class="text-xs font-bold text-[#C0392B] hover:underline">Hapus</button>
+                                        <button type="submit" class="text-xs font-bold text-status-danger hover:underline">Hapus</button>
                                     </form>
                                 </td>
                             </tr>
                         @empty
-                            <tr><td colspan="5" class="px-4 py-8 text-center text-xs text-[#A09F9C]">Belum ada kalender pendidikan.</td></tr>
+                            <tr><td colspan="5" class="px-4 py-8 text-center text-xs text-muted-400">Belum ada kalender pendidikan.</td></tr>
                         @endforelse
                     </tbody>
                 </table>
@@ -341,33 +341,33 @@
         {{-- TAB 6: DESA BINAAN --}}
         <div x-show="tab === 'desa'" class="space-y-4">
             <div class="flex justify-between items-center">
-                <span class="text-xs text-[#787774]">Kepemilikan / Keberadaan Desa Binaan (Butir 4 & 37)</span>
+                <span class="text-xs text-muted-600">Kepemilikan / Keberadaan Desa Binaan (Butir 4 & 37)</span>
                 <button onclick="document.getElementById('modal-desa').showModal()"
-                    class="px-3 py-1.5 bg-[#111111] text-white text-xs font-bold rounded-lg hover:bg-[#333333]">
+                    class="px-3 py-1.5 bg-ink-900 text-white text-xs font-bold rounded-lg hover:bg-ink-700">
                     + Tambah Desa Binaan
                 </button>
             </div>
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                 @forelse($desaBinaan as $d)
-                    <div class="bg-white border border-[#EAEAEA] rounded-lg p-5">
+                    <div class="bg-white border border-surface-border rounded-lg p-5">
                         <div class="flex items-center justify-between mb-2">
-                            <h3 class="font-bold text-sm text-[#111111]">{{ $d->nama_desa }}</h3>
-                            <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-[#EDF3EC] text-[#346538]">Aktif</span>
+                            <h3 class="font-bold text-sm text-ink-900">{{ $d->nama_desa }}</h3>
+                            <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-status-success-bg text-status-success">Aktif</span>
                         </div>
-                        <div class="text-xs text-[#787774] mb-3">{{ $d->kecamatan }}, {{ $d->kabupaten }}, {{ $d->provinsi }}</div>
+                        <div class="text-xs text-muted-600 mb-3">{{ $d->kecamatan }}, {{ $d->kabupaten }}, {{ $d->provinsi }}</div>
                         @if($d->keterkaitan_visi_misi)
-                            <p class="text-[11px] text-[#A09F9C] mb-4 line-clamp-3"><span class="font-semibold text-[#111111]">Keterkaitan Visi-Misi:</span> {{ $d->keterkaitan_visi_misi }}</p>
+                            <p class="text-[11px] text-muted-400 mb-4 line-clamp-3"><span class="font-semibold text-ink-900">Keterkaitan Visi-Misi:</span> {{ $d->keterkaitan_visi_misi }}</p>
                         @endif
                         <div class="flex gap-2">
-                            <button onclick="editDesa({{ $d->toJson() }})" class="flex-1 text-center text-xs font-bold text-[#787774] border border-[#EAEAEA] rounded-lg py-1.5 hover:bg-[#F5F5F4]">Edit</button>
+                            <button onclick="editDesa({{ $d->toJson() }})" class="flex-1 text-center text-xs font-bold text-muted-600 border border-surface-border rounded-lg py-1.5 hover:bg-surface-muted">Edit</button>
                             <form action="{{ route('admin.akreditasi.desa_binaan.hapus', $d) }}" method="POST" class="flex-1" onsubmit="return confirm('Hapus desa binaan?')">
                                 @csrf @method('DELETE')
-                                <button type="submit" class="w-full text-xs font-bold text-[#C0392B] border border-[#FECACA] rounded-lg py-1.5 hover:bg-[#FEE2E2]">Hapus</button>
+                                <button type="submit" class="w-full text-xs font-bold text-status-danger border border-status-danger-border rounded-lg py-1.5 hover:bg-status-danger-bg">Hapus</button>
                             </form>
                         </div>
                     </div>
                 @empty
-                    <div class="col-span-full bg-white border border-dashed border-[#EAEAEA] rounded-lg p-8 text-center text-xs text-[#A09F9C]">
+                    <div class="col-span-full bg-white border border-dashed border-surface-border rounded-lg p-8 text-center text-xs text-muted-400">
                         Belum ada desa binaan terdaftar.
                     </div>
                 @endforelse
@@ -376,314 +376,314 @@
     </div>
 
     {{-- MODAL TAMBAH KURIKULUM --}}
-    <dialog id="modal-kurikulum" class="rounded-xl shadow-2xl border border-[#EAEAEA] p-0 backdrop:bg-black/30 max-w-lg w-full">
+    <dialog id="modal-kurikulum" class="rounded-xl shadow-2xl border border-surface-border p-0 backdrop:bg-black/30 max-w-lg w-full">
         <div class="p-6">
-            <h3 class="font-bold text-[#111111] mb-4">Tambah Kurikulum Program</h3>
+            <h3 class="font-bold text-ink-900 mb-4">Tambah Kurikulum Program</h3>
             <form action="{{ route('admin.akreditasi.kurikulum.simpan') }}" method="POST" enctype="multipart/form-data" class="space-y-3">
                 @csrf
                 <div>
-                    <label class="text-[10px] font-bold text-[#787774] uppercase">Program Pendidikan *</label>
-                    <select name="program_pendidikan_id" required class="mt-1 w-full border border-[#EAEAEA] rounded-lg px-3 py-2 text-xs">
+                    <label class="text-[10px] font-bold text-muted-600 uppercase">Program Pendidikan *</label>
+                    <select name="program_pendidikan_id" required class="mt-1 w-full border border-surface-border rounded-lg px-3 py-2 text-xs">
                         @foreach($program as $pr)
                             <option value="{{ $pr->id }}">{{ $pr->nama }}</option>
                         @endforeach
                     </select>
                 </div>
                 <div>
-                    <label class="text-[10px] font-bold text-[#787774] uppercase">Nama Kurikulum *</label>
-                    <input type="text" name="nama_kurikulum" placeholder="Kurikulum Merdeka Paket C..." required class="mt-1 w-full border border-[#EAEAEA] rounded-lg px-3 py-2 text-xs">
+                    <label class="text-[10px] font-bold text-muted-600 uppercase">Nama Kurikulum *</label>
+                    <input type="text" name="nama_kurikulum" placeholder="Kurikulum Merdeka Paket C..." required class="mt-1 w-full border border-surface-border rounded-lg px-3 py-2 text-xs">
                 </div>
                 <div>
-                    <label class="text-[10px] font-bold text-[#787774] uppercase">Acuan Regulasi (Butir 6)</label>
-                    <input type="text" name="acuan_regulasi" placeholder="Permendikbudristek No. X..." class="mt-1 w-full border border-[#EAEAEA] rounded-lg px-3 py-2 text-xs">
+                    <label class="text-[10px] font-bold text-muted-600 uppercase">Acuan Regulasi (Butir 6)</label>
+                    <input type="text" name="acuan_regulasi" placeholder="Permendikbudristek No. X..." class="mt-1 w-full border border-surface-border rounded-lg px-3 py-2 text-xs">
                 </div>
                 <div class="grid grid-cols-3 gap-2">
                     <div>
-                        <label class="text-[10px] font-bold text-[#787774] uppercase">Tatap Muka (Jam)</label>
-                        <input type="number" name="jam_tatap_muka" value="0" min="0" class="mt-1 w-full border border-[#EAEAEA] rounded-lg px-3 py-1.5 text-xs">
+                        <label class="text-[10px] font-bold text-muted-600 uppercase">Tatap Muka (Jam)</label>
+                        <input type="number" name="jam_tatap_muka" value="0" min="0" class="mt-1 w-full border border-surface-border rounded-lg px-3 py-1.5 text-xs">
                     </div>
                     <div>
-                        <label class="text-[10px] font-bold text-[#787774] uppercase">Tutorial (Jam)</label>
-                        <input type="number" name="jam_tutorial" value="0" min="0" class="mt-1 w-full border border-[#EAEAEA] rounded-lg px-3 py-1.5 text-xs">
+                        <label class="text-[10px] font-bold text-muted-600 uppercase">Tutorial (Jam)</label>
+                        <input type="number" name="jam_tutorial" value="0" min="0" class="mt-1 w-full border border-surface-border rounded-lg px-3 py-1.5 text-xs">
                     </div>
                     <div>
-                        <label class="text-[10px] font-bold text-[#787774] uppercase">Mandiri (Jam)</label>
-                        <input type="number" name="jam_mandiri" value="0" min="0" class="mt-1 w-full border border-[#EAEAEA] rounded-lg px-3 py-1.5 text-xs">
+                        <label class="text-[10px] font-bold text-muted-600 uppercase">Mandiri (Jam)</label>
+                        <input type="number" name="jam_mandiri" value="0" min="0" class="mt-1 w-full border border-surface-border rounded-lg px-3 py-1.5 text-xs">
                     </div>
                 </div>
                 <div class="grid grid-cols-2 gap-2">
                     <div>
-                        <label class="text-[10px] font-bold text-[#787774] uppercase">Proporsi Teori (%)</label>
-                        <input type="number" name="persen_teori" value="60" min="0" max="100" class="mt-1 w-full border border-[#EAEAEA] rounded-lg px-3 py-1.5 text-xs">
+                        <label class="text-[10px] font-bold text-muted-600 uppercase">Proporsi Teori (%)</label>
+                        <input type="number" name="persen_teori" value="60" min="0" max="100" class="mt-1 w-full border border-surface-border rounded-lg px-3 py-1.5 text-xs">
                     </div>
                     <div>
-                        <label class="text-[10px] font-bold text-[#787774] uppercase">Proporsi Praktik (%)</label>
-                        <input type="number" name="persen_praktik" value="40" min="0" max="100" class="mt-1 w-full border border-[#EAEAEA] rounded-lg px-3 py-1.5 text-xs">
+                        <label class="text-[10px] font-bold text-muted-600 uppercase">Proporsi Praktik (%)</label>
+                        <input type="number" name="persen_praktik" value="40" min="0" max="100" class="mt-1 w-full border border-surface-border rounded-lg px-3 py-1.5 text-xs">
                     </div>
                 </div>
                 <div>
-                    <label class="text-[10px] font-bold text-[#787774] uppercase">Tanggal Peninjauan / Revisi Berkala (Butir 7)</label>
-                    <input type="date" name="tanggal_revisi" value="{{ date('Y-m-d') }}" class="mt-1 w-full border border-[#EAEAEA] rounded-lg px-3 py-1.5 text-xs">
+                    <label class="text-[10px] font-bold text-muted-600 uppercase">Tanggal Peninjauan / Revisi Berkala (Butir 7)</label>
+                    <input type="date" name="tanggal_revisi" value="{{ date('Y-m-d') }}" class="mt-1 w-full border border-surface-border rounded-lg px-3 py-1.5 text-xs">
                 </div>
                 <div>
-                    <label class="text-[10px] font-bold text-[#787774] uppercase">Dokumen Struktur Kurikulum (PDF)</label>
-                    <input type="file" name="dokumen" accept=".pdf,.doc,.docx" class="mt-1 w-full text-xs text-[#787774]">
+                    <label class="text-[10px] font-bold text-muted-600 uppercase">Dokumen Struktur Kurikulum (PDF)</label>
+                    <input type="file" name="dokumen" accept=".pdf,.doc,.docx" class="mt-1 w-full text-xs text-muted-600">
                 </div>
                 <div class="flex gap-3 pt-2">
-                    <button type="submit" class="flex-1 bg-[#111111] text-white text-xs font-bold py-2 rounded-lg hover:bg-[#333333]">Simpan</button>
-                    <button type="button" onclick="document.getElementById('modal-kurikulum').close()" class="px-4 py-2 border border-[#EAEAEA] text-xs font-semibold text-[#787774] rounded-lg">Batal</button>
+                    <button type="submit" class="flex-1 bg-ink-900 text-white text-xs font-bold py-2 rounded-lg hover:bg-ink-700">Simpan</button>
+                    <button type="button" onclick="document.getElementById('modal-kurikulum').close()" class="px-4 py-2 border border-surface-border text-xs font-semibold text-muted-600 rounded-lg">Batal</button>
                 </div>
             </form>
         </div>
     </dialog>
 
     {{-- MODAL EDIT KURIKULUM --}}
-    <dialog id="modal-edit-kurikulum" class="rounded-xl shadow-2xl border border-[#EAEAEA] p-0 backdrop:bg-black/30 max-w-lg w-full">
+    <dialog id="modal-edit-kurikulum" class="rounded-xl shadow-2xl border border-surface-border p-0 backdrop:bg-black/30 max-w-lg w-full">
         <div class="p-6">
-            <h3 class="font-bold text-[#111111] mb-4">Edit Kurikulum Program</h3>
+            <h3 class="font-bold text-ink-900 mb-4">Edit Kurikulum Program</h3>
             <form id="form-edit-kurikulum" method="POST" enctype="multipart/form-data" class="space-y-3">
                 @csrf @method('PUT')
                 <div>
-                    <label class="text-[10px] font-bold text-[#787774] uppercase">Program Pendidikan *</label>
-                    <select id="edit-k-program" name="program_pendidikan_id" required class="mt-1 w-full border border-[#EAEAEA] rounded-lg px-3 py-2 text-xs">
+                    <label class="text-[10px] font-bold text-muted-600 uppercase">Program Pendidikan *</label>
+                    <select id="edit-k-program" name="program_pendidikan_id" required class="mt-1 w-full border border-surface-border rounded-lg px-3 py-2 text-xs">
                         @foreach($program as $pr)
                             <option value="{{ $pr->id }}">{{ $pr->nama }}</option>
                         @endforeach
                     </select>
                 </div>
                 <div>
-                    <label class="text-[10px] font-bold text-[#787774] uppercase">Nama Kurikulum *</label>
-                    <input type="text" id="edit-k-nama" name="nama_kurikulum" required class="mt-1 w-full border border-[#EAEAEA] rounded-lg px-3 py-2 text-xs">
+                    <label class="text-[10px] font-bold text-muted-600 uppercase">Nama Kurikulum *</label>
+                    <input type="text" id="edit-k-nama" name="nama_kurikulum" required class="mt-1 w-full border border-surface-border rounded-lg px-3 py-2 text-xs">
                 </div>
                 <div>
-                    <label class="text-[10px] font-bold text-[#787774] uppercase">Acuan Regulasi (Butir 6)</label>
-                    <input type="text" id="edit-k-acuan" name="acuan_regulasi" class="mt-1 w-full border border-[#EAEAEA] rounded-lg px-3 py-2 text-xs">
+                    <label class="text-[10px] font-bold text-muted-600 uppercase">Acuan Regulasi (Butir 6)</label>
+                    <input type="text" id="edit-k-acuan" name="acuan_regulasi" class="mt-1 w-full border border-surface-border rounded-lg px-3 py-2 text-xs">
                 </div>
                 <div class="grid grid-cols-3 gap-2">
                     <div>
-                        <label class="text-[10px] font-bold text-[#787774] uppercase">Tatap Muka (Jam)</label>
-                        <input type="number" id="edit-k-tm" name="jam_tatap_muka" min="0" class="mt-1 w-full border border-[#EAEAEA] rounded-lg px-3 py-1.5 text-xs">
+                        <label class="text-[10px] font-bold text-muted-600 uppercase">Tatap Muka (Jam)</label>
+                        <input type="number" id="edit-k-tm" name="jam_tatap_muka" min="0" class="mt-1 w-full border border-surface-border rounded-lg px-3 py-1.5 text-xs">
                     </div>
                     <div>
-                        <label class="text-[10px] font-bold text-[#787774] uppercase">Tutorial (Jam)</label>
-                        <input type="number" id="edit-k-tut" name="jam_tutorial" min="0" class="mt-1 w-full border border-[#EAEAEA] rounded-lg px-3 py-1.5 text-xs">
+                        <label class="text-[10px] font-bold text-muted-600 uppercase">Tutorial (Jam)</label>
+                        <input type="number" id="edit-k-tut" name="jam_tutorial" min="0" class="mt-1 w-full border border-surface-border rounded-lg px-3 py-1.5 text-xs">
                     </div>
                     <div>
-                        <label class="text-[10px] font-bold text-[#787774] uppercase">Mandiri (Jam)</label>
-                        <input type="number" id="edit-k-man" name="jam_mandiri" min="0" class="mt-1 w-full border border-[#EAEAEA] rounded-lg px-3 py-1.5 text-xs">
+                        <label class="text-[10px] font-bold text-muted-600 uppercase">Mandiri (Jam)</label>
+                        <input type="number" id="edit-k-man" name="jam_mandiri" min="0" class="mt-1 w-full border border-surface-border rounded-lg px-3 py-1.5 text-xs">
                     </div>
                 </div>
                 <div class="grid grid-cols-2 gap-2">
                     <div>
-                        <label class="text-[10px] font-bold text-[#787774] uppercase">Proporsi Teori (%)</label>
-                        <input type="number" id="edit-k-teori" name="persen_teori" min="0" max="100" class="mt-1 w-full border border-[#EAEAEA] rounded-lg px-3 py-1.5 text-xs">
+                        <label class="text-[10px] font-bold text-muted-600 uppercase">Proporsi Teori (%)</label>
+                        <input type="number" id="edit-k-teori" name="persen_teori" min="0" max="100" class="mt-1 w-full border border-surface-border rounded-lg px-3 py-1.5 text-xs">
                     </div>
                     <div>
-                        <label class="text-[10px] font-bold text-[#787774] uppercase">Proporsi Praktik (%)</label>
-                        <input type="number" id="edit-k-praktik" name="persen_praktik" min="0" max="100" class="mt-1 w-full border border-[#EAEAEA] rounded-lg px-3 py-1.5 text-xs">
+                        <label class="text-[10px] font-bold text-muted-600 uppercase">Proporsi Praktik (%)</label>
+                        <input type="number" id="edit-k-praktik" name="persen_praktik" min="0" max="100" class="mt-1 w-full border border-surface-border rounded-lg px-3 py-1.5 text-xs">
                     </div>
                 </div>
                 <div>
-                    <label class="text-[10px] font-bold text-[#787774] uppercase">Tanggal Peninjauan / Revisi Berkala (Butir 7)</label>
-                    <input type="date" id="edit-k-revisi" name="tanggal_revisi" class="mt-1 w-full border border-[#EAEAEA] rounded-lg px-3 py-1.5 text-xs">
+                    <label class="text-[10px] font-bold text-muted-600 uppercase">Tanggal Peninjauan / Revisi Berkala (Butir 7)</label>
+                    <input type="date" id="edit-k-revisi" name="tanggal_revisi" class="mt-1 w-full border border-surface-border rounded-lg px-3 py-1.5 text-xs">
                 </div>
                 <div>
-                    <label class="text-[10px] font-bold text-[#787774] uppercase">Ganti Dokumen (PDF)</label>
-                    <input type="file" name="dokumen" accept=".pdf,.doc,.docx" class="mt-1 w-full text-xs text-[#787774]">
+                    <label class="text-[10px] font-bold text-muted-600 uppercase">Ganti Dokumen (PDF)</label>
+                    <input type="file" name="dokumen" accept=".pdf,.doc,.docx" class="mt-1 w-full text-xs text-muted-600">
                 </div>
                 <div class="flex gap-3 pt-2">
-                    <button type="submit" class="flex-1 bg-[#111111] text-white text-xs font-bold py-2 rounded-lg hover:bg-[#333333]">Perbarui</button>
-                    <button type="button" onclick="document.getElementById('modal-edit-kurikulum').close()" class="px-4 py-2 border border-[#EAEAEA] text-xs font-semibold text-[#787774] rounded-lg">Batal</button>
+                    <button type="submit" class="flex-1 bg-ink-900 text-white text-xs font-bold py-2 rounded-lg hover:bg-ink-700">Perbarui</button>
+                    <button type="button" onclick="document.getElementById('modal-edit-kurikulum').close()" class="px-4 py-2 border border-surface-border text-xs font-semibold text-muted-600 rounded-lg">Batal</button>
                 </div>
             </form>
         </div>
     </dialog>
 
     {{-- MODAL TAMBAH SILABUS --}}
-    <dialog id="modal-silabus" class="rounded-xl shadow-2xl border border-[#EAEAEA] p-0 backdrop:bg-black/30 max-w-md w-full">
+    <dialog id="modal-silabus" class="rounded-xl shadow-2xl border border-surface-border p-0 backdrop:bg-black/30 max-w-md w-full">
         <div class="p-6">
-            <h3 class="font-bold text-[#111111] mb-4">Tambah Silabus</h3>
+            <h3 class="font-bold text-ink-900 mb-4">Tambah Silabus</h3>
             <form action="{{ route('admin.akreditasi.silabus.simpan') }}" method="POST" enctype="multipart/form-data" class="space-y-3">
                 @csrf
                 <div>
-                    <label class="text-[10px] font-bold text-[#787774] uppercase">Mata Pelajaran *</label>
-                    <select name="mata_pelajaran_id" required class="mt-1 w-full border border-[#EAEAEA] rounded-lg px-3 py-2 text-xs">
+                    <label class="text-[10px] font-bold text-muted-600 uppercase">Mata Pelajaran *</label>
+                    <select name="mata_pelajaran_id" required class="mt-1 w-full border border-surface-border rounded-lg px-3 py-2 text-xs">
                         @foreach($mataPelajaran as $mp)
                             <option value="{{ $mp->id }}">{{ $mp->nama }}</option>
                         @endforeach
                     </select>
                 </div>
                 <div>
-                    <label class="text-[10px] font-bold text-[#787774] uppercase">Judul Silabus *</label>
-                    <input type="text" name="judul_silabus" required class="mt-1 w-full border border-[#EAEAEA] rounded-lg px-3 py-2 text-xs">
+                    <label class="text-[10px] font-bold text-muted-600 uppercase">Judul Silabus *</label>
+                    <input type="text" name="judul_silabus" required class="mt-1 w-full border border-surface-border rounded-lg px-3 py-2 text-xs">
                 </div>
                 <div>
-                    <label class="text-[10px] font-bold text-[#787774] uppercase">Alokasi Waktu (Jam)</label>
-                    <input type="number" name="alokasi_waktu" value="36" min="1" class="mt-1 w-full border border-[#EAEAEA] rounded-lg px-3 py-2 text-xs">
+                    <label class="text-[10px] font-bold text-muted-600 uppercase">Alokasi Waktu (Jam)</label>
+                    <input type="number" name="alokasi_waktu" value="36" min="1" class="mt-1 w-full border border-surface-border rounded-lg px-3 py-2 text-xs">
                 </div>
                 <div>
-                    <label class="text-[10px] font-bold text-[#787774] uppercase">Dokumen Silabus (PDF)</label>
-                    <input type="file" name="dokumen" accept=".pdf,.doc,.docx" class="mt-1 w-full text-xs text-[#787774]">
+                    <label class="text-[10px] font-bold text-muted-600 uppercase">Dokumen Silabus (PDF)</label>
+                    <input type="file" name="dokumen" accept=".pdf,.doc,.docx" class="mt-1 w-full text-xs text-muted-600">
                 </div>
                 <div class="flex gap-3 pt-2">
-                    <button type="submit" class="flex-1 bg-[#111111] text-white text-xs font-bold py-2 rounded-lg hover:bg-[#333333]">Simpan</button>
-                    <button type="button" onclick="document.getElementById('modal-silabus').close()" class="px-4 py-2 border border-[#EAEAEA] text-xs font-semibold text-[#787774] rounded-lg">Batal</button>
+                    <button type="submit" class="flex-1 bg-ink-900 text-white text-xs font-bold py-2 rounded-lg hover:bg-ink-700">Simpan</button>
+                    <button type="button" onclick="document.getElementById('modal-silabus').close()" class="px-4 py-2 border border-surface-border text-xs font-semibold text-muted-600 rounded-lg">Batal</button>
                 </div>
             </form>
         </div>
     </dialog>
 
     {{-- MODAL EDIT SILABUS --}}
-    <dialog id="modal-edit-silabus" class="rounded-xl shadow-2xl border border-[#EAEAEA] p-0 backdrop:bg-black/30 max-w-md w-full">
+    <dialog id="modal-edit-silabus" class="rounded-xl shadow-2xl border border-surface-border p-0 backdrop:bg-black/30 max-w-md w-full">
         <div class="p-6">
-            <h3 class="font-bold text-[#111111] mb-4">Edit Silabus</h3>
+            <h3 class="font-bold text-ink-900 mb-4">Edit Silabus</h3>
             <form id="form-edit-silabus" method="POST" enctype="multipart/form-data" class="space-y-3">
                 @csrf @method('PUT')
                 <div>
-                    <label class="text-[10px] font-bold text-[#787774] uppercase">Mata Pelajaran *</label>
-                    <select id="edit-s-mapel" name="mata_pelajaran_id" required class="mt-1 w-full border border-[#EAEAEA] rounded-lg px-3 py-2 text-xs">
+                    <label class="text-[10px] font-bold text-muted-600 uppercase">Mata Pelajaran *</label>
+                    <select id="edit-s-mapel" name="mata_pelajaran_id" required class="mt-1 w-full border border-surface-border rounded-lg px-3 py-2 text-xs">
                         @foreach($mataPelajaran as $mp)
                             <option value="{{ $mp->id }}">{{ $mp->nama }}</option>
                         @endforeach
                     </select>
                 </div>
                 <div>
-                    <label class="text-[10px] font-bold text-[#787774] uppercase">Judul Silabus *</label>
-                    <input type="text" id="edit-s-judul" name="judul_silabus" required class="mt-1 w-full border border-[#EAEAEA] rounded-lg px-3 py-2 text-xs">
+                    <label class="text-[10px] font-bold text-muted-600 uppercase">Judul Silabus *</label>
+                    <input type="text" id="edit-s-judul" name="judul_silabus" required class="mt-1 w-full border border-surface-border rounded-lg px-3 py-2 text-xs">
                 </div>
                 <div>
-                    <label class="text-[10px] font-bold text-[#787774] uppercase">Alokasi Waktu (Jam)</label>
-                    <input type="number" id="edit-s-alokasi" name="alokasi_waktu" min="1" class="mt-1 w-full border border-[#EAEAEA] rounded-lg px-3 py-2 text-xs">
+                    <label class="text-[10px] font-bold text-muted-600 uppercase">Alokasi Waktu (Jam)</label>
+                    <input type="number" id="edit-s-alokasi" name="alokasi_waktu" min="1" class="mt-1 w-full border border-surface-border rounded-lg px-3 py-2 text-xs">
                 </div>
                 <div>
-                    <label class="text-[10px] font-bold text-[#787774] uppercase">Ganti Dokumen Silabus (PDF)</label>
-                    <input type="file" name="dokumen" accept=".pdf,.doc,.docx" class="mt-1 w-full text-xs text-[#787774]">
+                    <label class="text-[10px] font-bold text-muted-600 uppercase">Ganti Dokumen Silabus (PDF)</label>
+                    <input type="file" name="dokumen" accept=".pdf,.doc,.docx" class="mt-1 w-full text-xs text-muted-600">
                 </div>
                 <div class="flex gap-3 pt-2">
-                    <button type="submit" class="flex-1 bg-[#111111] text-white text-xs font-bold py-2 rounded-lg hover:bg-[#333333]">Perbarui</button>
-                    <button type="button" onclick="document.getElementById('modal-edit-silabus').close()" class="px-4 py-2 border border-[#EAEAEA] text-xs font-semibold text-[#787774] rounded-lg">Batal</button>
+                    <button type="submit" class="flex-1 bg-ink-900 text-white text-xs font-bold py-2 rounded-lg hover:bg-ink-700">Perbarui</button>
+                    <button type="button" onclick="document.getElementById('modal-edit-silabus').close()" class="px-4 py-2 border border-surface-border text-xs font-semibold text-muted-600 rounded-lg">Batal</button>
                 </div>
             </form>
         </div>
     </dialog>
 
     {{-- MODAL TAMBAH RPP --}}
-    <dialog id="modal-rpp" class="rounded-xl shadow-2xl border border-[#EAEAEA] p-0 backdrop:bg-black/30 max-w-md w-full">
+    <dialog id="modal-rpp" class="rounded-xl shadow-2xl border border-surface-border p-0 backdrop:bg-black/30 max-w-md w-full">
         <div class="p-6">
-            <h3 class="font-bold text-[#111111] mb-4">Tambah RPP</h3>
+            <h3 class="font-bold text-ink-900 mb-4">Tambah RPP</h3>
             <form action="{{ route('admin.akreditasi.rpp.simpan') }}" method="POST" enctype="multipart/form-data" class="space-y-3">
                 @csrf
                 <div>
-                    <label class="text-[10px] font-bold text-[#787774] uppercase">Tahun Ajaran *</label>
-                    <select name="tahun_ajaran_id" required class="mt-1 w-full border border-[#EAEAEA] rounded-lg px-3 py-2 text-xs">
+                    <label class="text-[10px] font-bold text-muted-600 uppercase">Tahun Ajaran *</label>
+                    <select name="tahun_ajaran_id" required class="mt-1 w-full border border-surface-border rounded-lg px-3 py-2 text-xs">
                         @foreach($tahunAjaran as $ta)
                             <option value="{{ $ta->id }}">{{ $ta->nama }}</option>
                         @endforeach
                     </select>
                 </div>
                 <div>
-                    <label class="text-[10px] font-bold text-[#787774] uppercase">Mata Pelajaran *</label>
-                    <select name="mata_pelajaran_id" required class="mt-1 w-full border border-[#EAEAEA] rounded-lg px-3 py-2 text-xs">
+                    <label class="text-[10px] font-bold text-muted-600 uppercase">Mata Pelajaran *</label>
+                    <select name="mata_pelajaran_id" required class="mt-1 w-full border border-surface-border rounded-lg px-3 py-2 text-xs">
                         @foreach($mataPelajaran as $mp)
                             <option value="{{ $mp->id }}">{{ $mp->nama }}</option>
                         @endforeach
                     </select>
                 </div>
                 <div>
-                    <label class="text-[10px] font-bold text-[#787774] uppercase">Judul RPP / Pertemuan *</label>
-                    <input type="text" name="judul_rpp" required placeholder="RPP Pertemuan 1 - Konsep Dasar..." class="mt-1 w-full border border-[#EAEAEA] rounded-lg px-3 py-2 text-xs">
+                    <label class="text-[10px] font-bold text-muted-600 uppercase">Judul RPP / Pertemuan *</label>
+                    <input type="text" name="judul_rpp" required placeholder="RPP Pertemuan 1 - Konsep Dasar..." class="mt-1 w-full border border-surface-border rounded-lg px-3 py-2 text-xs">
                 </div>
                 <div>
-                    <label class="text-[10px] font-bold text-[#787774] uppercase">Metode Pembelajaran Interaktif (Butir 15)</label>
-                    <input type="text" name="metode_pembelajaran" placeholder="Contoh: Ceramah Interaktif, Diskusi Terbimbing, Praktik Langsung" class="mt-1 w-full border border-[#EAEAEA] rounded-lg px-3 py-2 text-xs">
+                    <label class="text-[10px] font-bold text-muted-600 uppercase">Metode Pembelajaran Interaktif (Butir 15)</label>
+                    <input type="text" name="metode_pembelajaran" placeholder="Contoh: Ceramah Interaktif, Diskusi Terbimbing, Praktik Langsung" class="mt-1 w-full border border-surface-border rounded-lg px-3 py-2 text-xs">
                     <span class="text-[10px] text-slate-400">Pisahkan dengan koma</span>
                 </div>
                 <div>
-                    <label class="text-[10px] font-bold text-[#787774] uppercase">Dokumen RPP (PDF)</label>
-                    <input type="file" name="dokumen" accept=".pdf,.doc,.docx" class="mt-1 w-full text-xs text-[#787774]">
+                    <label class="text-[10px] font-bold text-muted-600 uppercase">Dokumen RPP (PDF)</label>
+                    <input type="file" name="dokumen" accept=".pdf,.doc,.docx" class="mt-1 w-full text-xs text-muted-600">
                 </div>
                 <div class="flex gap-3 pt-2">
-                    <button type="submit" class="flex-1 bg-[#111111] text-white text-xs font-bold py-2 rounded-lg hover:bg-[#333333]">Simpan</button>
-                    <button type="button" onclick="document.getElementById('modal-rpp').close()" class="px-4 py-2 border border-[#EAEAEA] text-xs font-semibold text-[#787774] rounded-lg">Batal</button>
+                    <button type="submit" class="flex-1 bg-ink-900 text-white text-xs font-bold py-2 rounded-lg hover:bg-ink-700">Simpan</button>
+                    <button type="button" onclick="document.getElementById('modal-rpp').close()" class="px-4 py-2 border border-surface-border text-xs font-semibold text-muted-600 rounded-lg">Batal</button>
                 </div>
             </form>
         </div>
     </dialog>
 
     {{-- MODAL EDIT RPP --}}
-    <dialog id="modal-edit-rpp" class="rounded-xl shadow-2xl border border-[#EAEAEA] p-0 backdrop:bg-black/30 max-w-md w-full">
+    <dialog id="modal-edit-rpp" class="rounded-xl shadow-2xl border border-surface-border p-0 backdrop:bg-black/30 max-w-md w-full">
         <div class="p-6">
-            <h3 class="font-bold text-[#111111] mb-4">Edit RPP</h3>
+            <h3 class="font-bold text-ink-900 mb-4">Edit RPP</h3>
             <form id="form-edit-rpp" method="POST" enctype="multipart/form-data" class="space-y-3">
                 @csrf @method('PUT')
                 <div>
-                    <label class="text-[10px] font-bold text-[#787774] uppercase">Tahun Ajaran *</label>
-                    <select id="edit-r-ta" name="tahun_ajaran_id" required class="mt-1 w-full border border-[#EAEAEA] rounded-lg px-3 py-2 text-xs">
+                    <label class="text-[10px] font-bold text-muted-600 uppercase">Tahun Ajaran *</label>
+                    <select id="edit-r-ta" name="tahun_ajaran_id" required class="mt-1 w-full border border-surface-border rounded-lg px-3 py-2 text-xs">
                         @foreach($tahunAjaran as $ta)
                             <option value="{{ $ta->id }}">{{ $ta->nama }}</option>
                         @endforeach
                     </select>
                 </div>
                 <div>
-                    <label class="text-[10px] font-bold text-[#787774] uppercase">Mata Pelajaran *</label>
-                    <select id="edit-r-mapel" name="mata_pelajaran_id" required class="mt-1 w-full border border-[#EAEAEA] rounded-lg px-3 py-2 text-xs">
+                    <label class="text-[10px] font-bold text-muted-600 uppercase">Mata Pelajaran *</label>
+                    <select id="edit-r-mapel" name="mata_pelajaran_id" required class="mt-1 w-full border border-surface-border rounded-lg px-3 py-2 text-xs">
                         @foreach($mataPelajaran as $mp)
                             <option value="{{ $mp->id }}">{{ $mp->nama }}</option>
                         @endforeach
                     </select>
                 </div>
                 <div>
-                    <label class="text-[10px] font-bold text-[#787774] uppercase">Judul RPP / Pertemuan *</label>
-                    <input type="text" id="edit-r-judul" name="judul_rpp" required class="mt-1 w-full border border-[#EAEAEA] rounded-lg px-3 py-2 text-xs">
+                    <label class="text-[10px] font-bold text-muted-600 uppercase">Judul RPP / Pertemuan *</label>
+                    <input type="text" id="edit-r-judul" name="judul_rpp" required class="mt-1 w-full border border-surface-border rounded-lg px-3 py-2 text-xs">
                 </div>
                 <div>
-                    <label class="text-[10px] font-bold text-[#787774] uppercase">Metode Pembelajaran Interaktif (Butir 15)</label>
-                    <input type="text" id="edit-r-metode" name="metode_pembelajaran" placeholder="Contoh: Ceramah Interaktif, Diskusi, Praktik" class="mt-1 w-full border border-[#EAEAEA] rounded-lg px-3 py-2 text-xs">
+                    <label class="text-[10px] font-bold text-muted-600 uppercase">Metode Pembelajaran Interaktif (Butir 15)</label>
+                    <input type="text" id="edit-r-metode" name="metode_pembelajaran" placeholder="Contoh: Ceramah Interaktif, Diskusi, Praktik" class="mt-1 w-full border border-surface-border rounded-lg px-3 py-2 text-xs">
                     <span class="text-[10px] text-slate-400">Pisahkan dengan koma</span>
                 </div>
                 <div>
-                    <label class="text-[10px] font-bold text-[#787774] uppercase">Ganti Dokumen RPP (PDF)</label>
-                    <input type="file" name="dokumen" accept=".pdf,.doc,.docx" class="mt-1 w-full text-xs text-[#787774]">
+                    <label class="text-[10px] font-bold text-muted-600 uppercase">Ganti Dokumen RPP (PDF)</label>
+                    <input type="file" name="dokumen" accept=".pdf,.doc,.docx" class="mt-1 w-full text-xs text-muted-600">
                 </div>
                 <div class="flex gap-3 pt-2">
-                    <button type="submit" class="flex-1 bg-[#111111] text-white text-xs font-bold py-2 rounded-lg hover:bg-[#333333]">Perbarui</button>
-                    <button type="button" onclick="document.getElementById('modal-edit-rpp').close()" class="px-4 py-2 border border-[#EAEAEA] text-xs font-semibold text-[#787774] rounded-lg">Batal</button>
+                    <button type="submit" class="flex-1 bg-ink-900 text-white text-xs font-bold py-2 rounded-lg hover:bg-ink-700">Perbarui</button>
+                    <button type="button" onclick="document.getElementById('modal-edit-rpp').close()" class="px-4 py-2 border border-surface-border text-xs font-semibold text-muted-600 rounded-lg">Batal</button>
                 </div>
             </form>
         </div>
     </dialog>
 
     {{-- MODAL TAMBAH KALENDER --}}
-    <dialog id="modal-kalender" class="rounded-xl shadow-2xl border border-[#EAEAEA] p-0 backdrop:bg-black/30 max-w-md w-full">
+    <dialog id="modal-kalender" class="rounded-xl shadow-2xl border border-surface-border p-0 backdrop:bg-black/30 max-w-md w-full">
         <div class="p-6">
-            <h3 class="font-bold text-[#111111] mb-4">Tambah Agenda Kalender Pendidikan</h3>
+            <h3 class="font-bold text-ink-900 mb-4">Tambah Agenda Kalender Pendidikan</h3>
             <form action="{{ route('admin.akreditasi.kalender.simpan') }}" method="POST" class="space-y-3">
                 @csrf
                 <div>
-                    <label class="text-[10px] font-bold text-[#787774] uppercase">Tahun Ajaran *</label>
-                    <select name="tahun_ajaran_id" required class="mt-1 w-full border border-[#EAEAEA] rounded-lg px-3 py-2 text-xs">
+                    <label class="text-[10px] font-bold text-muted-600 uppercase">Tahun Ajaran *</label>
+                    <select name="tahun_ajaran_id" required class="mt-1 w-full border border-surface-border rounded-lg px-3 py-2 text-xs">
                         @foreach($tahunAjaran as $ta)
                             <option value="{{ $ta->id }}">{{ $ta->nama }}</option>
                         @endforeach
                     </select>
                 </div>
                 <div>
-                    <label class="text-[10px] font-bold text-[#787774] uppercase">Nama Kegiatan *</label>
-                    <input type="text" name="nama_kegiatan" required class="mt-1 w-full border border-[#EAEAEA] rounded-lg px-3 py-2 text-xs">
+                    <label class="text-[10px] font-bold text-muted-600 uppercase">Nama Kegiatan *</label>
+                    <input type="text" name="nama_kegiatan" required class="mt-1 w-full border border-surface-border rounded-lg px-3 py-2 text-xs">
                 </div>
                 <div class="grid grid-cols-2 gap-2">
                     <div>
-                        <label class="text-[10px] font-bold text-[#787774] uppercase">Tanggal Mulai *</label>
-                        <input type="date" name="tanggal_mulai" required class="mt-1 w-full border border-[#EAEAEA] rounded-lg px-3 py-2 text-xs">
+                        <label class="text-[10px] font-bold text-muted-600 uppercase">Tanggal Mulai *</label>
+                        <input type="date" name="tanggal_mulai" required class="mt-1 w-full border border-surface-border rounded-lg px-3 py-2 text-xs">
                     </div>
                     <div>
-                        <label class="text-[10px] font-bold text-[#787774] uppercase">Tanggal Selesai</label>
-                        <input type="date" name="tanggal_selesai" class="mt-1 w-full border border-[#EAEAEA] rounded-lg px-3 py-2 text-xs">
+                        <label class="text-[10px] font-bold text-muted-600 uppercase">Tanggal Selesai</label>
+                        <input type="date" name="tanggal_selesai" class="mt-1 w-full border border-surface-border rounded-lg px-3 py-2 text-xs">
                     </div>
                 </div>
                 <div>
-                    <label class="text-[10px] font-bold text-[#787774] uppercase">Jenis Agenda</label>
-                    <select name="jenis" class="mt-1 w-full border border-[#EAEAEA] rounded-lg px-3 py-2 text-xs">
+                    <label class="text-[10px] font-bold text-muted-600 uppercase">Jenis Agenda</label>
+                    <select name="jenis" class="mt-1 w-full border border-surface-border rounded-lg px-3 py-2 text-xs">
                         <option value="kegiatan">Kegiatan Akademik</option>
                         <option value="pembelajaran">Pembelajaran Efektif</option>
                         <option value="ujian">Ujian / Asesmen</option>
@@ -692,44 +692,44 @@
                     </select>
                 </div>
                 <div class="flex gap-3 pt-2">
-                    <button type="submit" class="flex-1 bg-[#111111] text-white text-xs font-bold py-2 rounded-lg hover:bg-[#333333]">Simpan</button>
-                    <button type="button" onclick="document.getElementById('modal-kalender').close()" class="px-4 py-2 border border-[#EAEAEA] text-xs font-semibold text-[#787774] rounded-lg">Batal</button>
+                    <button type="submit" class="flex-1 bg-ink-900 text-white text-xs font-bold py-2 rounded-lg hover:bg-ink-700">Simpan</button>
+                    <button type="button" onclick="document.getElementById('modal-kalender').close()" class="px-4 py-2 border border-surface-border text-xs font-semibold text-muted-600 rounded-lg">Batal</button>
                 </div>
             </form>
         </div>
     </dialog>
 
     {{-- MODAL EDIT KALENDER --}}
-    <dialog id="modal-edit-kalender" class="rounded-xl shadow-2xl border border-[#EAEAEA] p-0 backdrop:bg-black/30 max-w-md w-full">
+    <dialog id="modal-edit-kalender" class="rounded-xl shadow-2xl border border-surface-border p-0 backdrop:bg-black/30 max-w-md w-full">
         <div class="p-6">
-            <h3 class="font-bold text-[#111111] mb-4">Edit Agenda Kalender</h3>
+            <h3 class="font-bold text-ink-900 mb-4">Edit Agenda Kalender</h3>
             <form id="form-edit-kalender" method="POST" class="space-y-3">
                 @csrf @method('PUT')
                 <div>
-                    <label class="text-[10px] font-bold text-[#787774] uppercase">Tahun Ajaran *</label>
-                    <select id="edit-kal-ta" name="tahun_ajaran_id" required class="mt-1 w-full border border-[#EAEAEA] rounded-lg px-3 py-2 text-xs">
+                    <label class="text-[10px] font-bold text-muted-600 uppercase">Tahun Ajaran *</label>
+                    <select id="edit-kal-ta" name="tahun_ajaran_id" required class="mt-1 w-full border border-surface-border rounded-lg px-3 py-2 text-xs">
                         @foreach($tahunAjaran as $ta)
                             <option value="{{ $ta->id }}">{{ $ta->nama }}</option>
                         @endforeach
                     </select>
                 </div>
                 <div>
-                    <label class="text-[10px] font-bold text-[#787774] uppercase">Nama Kegiatan *</label>
-                    <input type="text" id="edit-kal-nama" name="nama_kegiatan" required class="mt-1 w-full border border-[#EAEAEA] rounded-lg px-3 py-2 text-xs">
+                    <label class="text-[10px] font-bold text-muted-600 uppercase">Nama Kegiatan *</label>
+                    <input type="text" id="edit-kal-nama" name="nama_kegiatan" required class="mt-1 w-full border border-surface-border rounded-lg px-3 py-2 text-xs">
                 </div>
                 <div class="grid grid-cols-2 gap-2">
                     <div>
-                        <label class="text-[10px] font-bold text-[#787774] uppercase">Tanggal Mulai *</label>
-                        <input type="date" id="edit-kal-mulai" name="tanggal_mulai" required class="mt-1 w-full border border-[#EAEAEA] rounded-lg px-3 py-2 text-xs">
+                        <label class="text-[10px] font-bold text-muted-600 uppercase">Tanggal Mulai *</label>
+                        <input type="date" id="edit-kal-mulai" name="tanggal_mulai" required class="mt-1 w-full border border-surface-border rounded-lg px-3 py-2 text-xs">
                     </div>
                     <div>
-                        <label class="text-[10px] font-bold text-[#787774] uppercase">Tanggal Selesai</label>
-                        <input type="date" id="edit-kal-selesai" name="tanggal_selesai" class="mt-1 w-full border border-[#EAEAEA] rounded-lg px-3 py-2 text-xs">
+                        <label class="text-[10px] font-bold text-muted-600 uppercase">Tanggal Selesai</label>
+                        <input type="date" id="edit-kal-selesai" name="tanggal_selesai" class="mt-1 w-full border border-surface-border rounded-lg px-3 py-2 text-xs">
                     </div>
                 </div>
                 <div>
-                    <label class="text-[10px] font-bold text-[#787774] uppercase">Jenis Agenda</label>
-                    <select id="edit-kal-jenis" name="jenis" class="mt-1 w-full border border-[#EAEAEA] rounded-lg px-3 py-2 text-xs">
+                    <label class="text-[10px] font-bold text-muted-600 uppercase">Jenis Agenda</label>
+                    <select id="edit-kal-jenis" name="jenis" class="mt-1 w-full border border-surface-border rounded-lg px-3 py-2 text-xs">
                         <option value="kegiatan">Kegiatan Akademik</option>
                         <option value="pembelajaran">Pembelajaran Efektif</option>
                         <option value="ujian">Ujian / Asesmen</option>
@@ -738,80 +738,80 @@
                     </select>
                 </div>
                 <div class="flex gap-3 pt-2">
-                    <button type="submit" class="flex-1 bg-[#111111] text-white text-xs font-bold py-2 rounded-lg hover:bg-[#333333]">Perbarui</button>
-                    <button type="button" onclick="document.getElementById('modal-edit-kalender').close()" class="px-4 py-2 border border-[#EAEAEA] text-xs font-semibold text-[#787774] rounded-lg">Batal</button>
+                    <button type="submit" class="flex-1 bg-ink-900 text-white text-xs font-bold py-2 rounded-lg hover:bg-ink-700">Perbarui</button>
+                    <button type="button" onclick="document.getElementById('modal-edit-kalender').close()" class="px-4 py-2 border border-surface-border text-xs font-semibold text-muted-600 rounded-lg">Batal</button>
                 </div>
             </form>
         </div>
     </dialog>
 
     {{-- MODAL TAMBAH DESA BINAAN --}}
-    <dialog id="modal-desa" class="rounded-xl shadow-2xl border border-[#EAEAEA] p-0 backdrop:bg-black/30 max-w-md w-full">
+    <dialog id="modal-desa" class="rounded-xl shadow-2xl border border-surface-border p-0 backdrop:bg-black/30 max-w-md w-full">
         <div class="p-6">
-            <h3 class="font-bold text-[#111111] mb-4">Tambah Desa Binaan</h3>
+            <h3 class="font-bold text-ink-900 mb-4">Tambah Desa Binaan</h3>
             <form action="{{ route('admin.akreditasi.desa_binaan.simpan') }}" method="POST" class="space-y-3">
                 @csrf
                 <div>
-                    <label class="text-[10px] font-bold text-[#787774] uppercase">Nama Desa *</label>
-                    <input type="text" name="nama_desa" required class="mt-1 w-full border border-[#EAEAEA] rounded-lg px-3 py-2 text-xs">
+                    <label class="text-[10px] font-bold text-muted-600 uppercase">Nama Desa *</label>
+                    <input type="text" name="nama_desa" required class="mt-1 w-full border border-surface-border rounded-lg px-3 py-2 text-xs">
                 </div>
                 <div class="grid grid-cols-3 gap-2">
                     <div>
-                        <label class="text-[10px] font-bold text-[#787774] uppercase">Kecamatan</label>
-                        <input type="text" name="kecamatan" class="mt-1 w-full border border-[#EAEAEA] rounded-lg px-3 py-1.5 text-xs">
+                        <label class="text-[10px] font-bold text-muted-600 uppercase">Kecamatan</label>
+                        <input type="text" name="kecamatan" class="mt-1 w-full border border-surface-border rounded-lg px-3 py-1.5 text-xs">
                     </div>
                     <div>
-                        <label class="text-[10px] font-bold text-[#787774] uppercase">Kabupaten</label>
-                        <input type="text" name="kabupaten" class="mt-1 w-full border border-[#EAEAEA] rounded-lg px-3 py-1.5 text-xs">
+                        <label class="text-[10px] font-bold text-muted-600 uppercase">Kabupaten</label>
+                        <input type="text" name="kabupaten" class="mt-1 w-full border border-surface-border rounded-lg px-3 py-1.5 text-xs">
                     </div>
                     <div>
-                        <label class="text-[10px] font-bold text-[#787774] uppercase">Provinsi</label>
-                        <input type="text" name="provinsi" class="mt-1 w-full border border-[#EAEAEA] rounded-lg px-3 py-1.5 text-xs">
+                        <label class="text-[10px] font-bold text-muted-600 uppercase">Provinsi</label>
+                        <input type="text" name="provinsi" class="mt-1 w-full border border-surface-border rounded-lg px-3 py-1.5 text-xs">
                     </div>
                 </div>
                 <div>
-                    <label class="text-[10px] font-bold text-[#787774] uppercase">Keterkaitan dengan Visi Misi Lembaga (Butir 37)</label>
-                    <textarea name="keterkaitan_visi_misi" rows="3" class="mt-1 w-full border border-[#EAEAEA] rounded-lg px-3 py-2 text-xs focus:outline-none focus:border-[#111111]"></textarea>
+                    <label class="text-[10px] font-bold text-muted-600 uppercase">Keterkaitan dengan Visi Misi Lembaga (Butir 37)</label>
+                    <textarea name="keterkaitan_visi_misi" rows="3" class="mt-1 w-full border border-surface-border rounded-lg px-3 py-2 text-xs focus:outline-none focus:border-ink-900"></textarea>
                 </div>
                 <div class="flex gap-3 pt-2">
-                    <button type="submit" class="flex-1 bg-[#111111] text-white text-xs font-bold py-2 rounded-lg hover:bg-[#333333]">Simpan</button>
-                    <button type="button" onclick="document.getElementById('modal-desa').close()" class="px-4 py-2 border border-[#EAEAEA] text-xs font-semibold text-[#787774] rounded-lg">Batal</button>
+                    <button type="submit" class="flex-1 bg-ink-900 text-white text-xs font-bold py-2 rounded-lg hover:bg-ink-700">Simpan</button>
+                    <button type="button" onclick="document.getElementById('modal-desa').close()" class="px-4 py-2 border border-surface-border text-xs font-semibold text-muted-600 rounded-lg">Batal</button>
                 </div>
             </form>
         </div>
     </dialog>
 
     {{-- MODAL EDIT DESA BINAAN --}}
-    <dialog id="modal-edit-desa" class="rounded-xl shadow-2xl border border-[#EAEAEA] p-0 backdrop:bg-black/30 max-w-md w-full">
+    <dialog id="modal-edit-desa" class="rounded-xl shadow-2xl border border-surface-border p-0 backdrop:bg-black/30 max-w-md w-full">
         <div class="p-6">
-            <h3 class="font-bold text-[#111111] mb-4">Edit Desa Binaan</h3>
+            <h3 class="font-bold text-ink-900 mb-4">Edit Desa Binaan</h3>
             <form id="form-edit-desa" method="POST" class="space-y-3">
                 @csrf @method('PUT')
                 <div>
-                    <label class="text-[10px] font-bold text-[#787774] uppercase">Nama Desa *</label>
-                    <input type="text" id="edit-d-nama" name="nama_desa" required class="mt-1 w-full border border-[#EAEAEA] rounded-lg px-3 py-2 text-xs">
+                    <label class="text-[10px] font-bold text-muted-600 uppercase">Nama Desa *</label>
+                    <input type="text" id="edit-d-nama" name="nama_desa" required class="mt-1 w-full border border-surface-border rounded-lg px-3 py-2 text-xs">
                 </div>
                 <div class="grid grid-cols-3 gap-2">
                     <div>
-                        <label class="text-[10px] font-bold text-[#787774] uppercase">Kecamatan</label>
-                        <input type="text" id="edit-d-kec" name="kecamatan" class="mt-1 w-full border border-[#EAEAEA] rounded-lg px-3 py-1.5 text-xs">
+                        <label class="text-[10px] font-bold text-muted-600 uppercase">Kecamatan</label>
+                        <input type="text" id="edit-d-kec" name="kecamatan" class="mt-1 w-full border border-surface-border rounded-lg px-3 py-1.5 text-xs">
                     </div>
                     <div>
-                        <label class="text-[10px] font-bold text-[#787774] uppercase">Kabupaten</label>
-                        <input type="text" id="edit-d-kab" name="kabupaten" class="mt-1 w-full border border-[#EAEAEA] rounded-lg px-3 py-1.5 text-xs">
+                        <label class="text-[10px] font-bold text-muted-600 uppercase">Kabupaten</label>
+                        <input type="text" id="edit-d-kab" name="kabupaten" class="mt-1 w-full border border-surface-border rounded-lg px-3 py-1.5 text-xs">
                     </div>
                     <div>
-                        <label class="text-[10px] font-bold text-[#787774] uppercase">Provinsi</label>
-                        <input type="text" id="edit-d-prov" name="provinsi" class="mt-1 w-full border border-[#EAEAEA] rounded-lg px-3 py-1.5 text-xs">
+                        <label class="text-[10px] font-bold text-muted-600 uppercase">Provinsi</label>
+                        <input type="text" id="edit-d-prov" name="provinsi" class="mt-1 w-full border border-surface-border rounded-lg px-3 py-1.5 text-xs">
                     </div>
                 </div>
                 <div>
-                    <label class="text-[10px] font-bold text-[#787774] uppercase">Keterkaitan dengan Visi Misi Lembaga (Butir 37)</label>
-                    <textarea id="edit-d-visi" name="keterkaitan_visi_misi" rows="3" class="mt-1 w-full border border-[#EAEAEA] rounded-lg px-3 py-2 text-xs focus:outline-none focus:border-[#111111]"></textarea>
+                    <label class="text-[10px] font-bold text-muted-600 uppercase">Keterkaitan dengan Visi Misi Lembaga (Butir 37)</label>
+                    <textarea id="edit-d-visi" name="keterkaitan_visi_misi" rows="3" class="mt-1 w-full border border-surface-border rounded-lg px-3 py-2 text-xs focus:outline-none focus:border-ink-900"></textarea>
                 </div>
                 <div class="flex gap-3 pt-2">
-                    <button type="submit" class="flex-1 bg-[#111111] text-white text-xs font-bold py-2 rounded-lg hover:bg-[#333333]">Perbarui</button>
-                    <button type="button" onclick="document.getElementById('modal-edit-desa').close()" class="px-4 py-2 border border-[#EAEAEA] text-xs font-semibold text-[#787774] rounded-lg">Batal</button>
+                    <button type="submit" class="flex-1 bg-ink-900 text-white text-xs font-bold py-2 rounded-lg hover:bg-ink-700">Perbarui</button>
+                    <button type="button" onclick="document.getElementById('modal-edit-desa').close()" class="px-4 py-2 border border-surface-border text-xs font-semibold text-muted-600 rounded-lg">Batal</button>
                 </div>
             </form>
         </div>
@@ -819,7 +819,7 @@
 
     @if(session('sukses'))
         <div x-data="{ tampil: true }" x-show="tampil" x-init="setTimeout(() => tampil = false, 4000)"
-             class="fixed bottom-6 right-6 z-50 bg-[#111111] text-white text-sm font-semibold px-5 py-3 rounded-lg shadow-xl">
+             class="fixed bottom-6 right-6 z-50 bg-ink-900 text-white text-sm font-semibold px-5 py-3 rounded-lg shadow-xl">
             ✓ {{ session('sukses') }}
         </div>
     @endif

@@ -3,10 +3,10 @@
 @section('judul_halaman', 'Kartu Pelajar Digital')
 
 @section('breadcrumb')
-    <nav class="flex items-center gap-1.5 text-sm text-[#787774]">
-        <a href="{{ route('siswa.dashboard') }}" class="hover:text-[#111111] transition-colors">Dashboard</a>
+    <nav class="flex items-center gap-1.5 text-sm text-muted-600">
+        <a href="{{ route('siswa.dashboard') }}" class="hover:text-ink-900 transition-colors">Dashboard</a>
         <span>/</span>
-        <span class="font-medium text-[#111111]">Kartu Pelajar</span>
+        <span class="font-medium text-ink-900">Kartu Pelajar</span>
     </nav>
 @endsection
 
@@ -44,11 +44,11 @@
                                 {{-- Body --}}
                                 <div class="card-body-section">
                                     {{-- Photo --}}
-                                    <div class="w-[95px] h-[125px] rounded border border-[#1B3A78] overflow-hidden bg-slate-200 shrink-0 flex items-center justify-center">
+                                    <div class="w-[95px] h-[125px] rounded border border-navy-800 overflow-hidden bg-slate-200 shrink-0 flex items-center justify-center">
                                         @if($siswa->pasfoto_url)
                                             <img src="{{ asset('storage/' . $siswa->pasfoto_url) }}" alt="Foto Siswa" class="w-full h-full object-cover">
                                         @else
-                                            <div class="w-full h-full bg-[#1B3A78] text-white flex flex-col items-center justify-center font-extrabold tracking-wider select-none">
+                                            <div class="w-full h-full bg-navy-800 text-white flex flex-col items-center justify-center font-extrabold tracking-wider select-none">
                                                 <span class="text-3xl font-mono uppercase">{{ mb_substr($siswa->nama_lengkap, 0, 2, 'UTF-8') }}</span>
                                                 <span class="text-[8px] opacity-75 font-sans mt-1 uppercase">SIMPIKAT</span>
                                             </div>
@@ -74,7 +74,7 @@
                                                 <td class="card-info-label">T.T.L</td>
                                                 <td class="card-info-sep">:</td>
                                                 <td class="card-info-value font-semibold">
-                                                    {{ $siswa->tempat_lahir ?? 'Jakarta' }}, {{ $siswa->tanggal_lahir?->format('d F Y') ?? '12 Mei 2008' }}
+                                                    {{ $siswa->tempat_lahir ?? 'Jakarta' }}, {{ $siswa->tanggal_lahir?->translatedFormat('d F Y') ?? '12 Mei 2008' }}
                                                 </td>
                                             </tr>
                                             <tr>
@@ -126,10 +126,10 @@
                                     
                                     {{-- Official Seal & Badge frame --}}
                                     <div class="shrink-0 text-center flex flex-col items-center justify-center gap-1 self-center w-24 p-2 bg-slate-50/80 rounded-xl border border-slate-200/80">
-                                        <div class="w-10 h-10 rounded-full border-2 border-dashed border-[#1B3A78] flex items-center justify-center text-[#1B3A78] mb-0.5">
+                                        <div class="w-10 h-10 rounded-full border-2 border-dashed border-navy-800 flex items-center justify-center text-navy-800 mb-0.5">
                                             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
                                         </div>
-                                        <p class="text-[6px] text-[#1B3A78] font-black uppercase tracking-wider leading-tight">DOKUMEN RESMI</p>
+                                        <p class="text-[6px] text-navy-800 font-black uppercase tracking-wider leading-tight">DOKUMEN RESMI</p>
                                         <p class="text-[5px] text-slate-500 font-bold uppercase tracking-wider font-mono">TERVALIDASI</p>
                                     </div>
                                 </div>
@@ -187,7 +187,7 @@
                                         <tr style="vertical-align: top;">
                                             <td style="font-weight: bold; color: #1B3A78;">T.T.L</td>
                                             <td style="font-weight: bold; color: #1B3A78;">:</td>
-                                            <td style="font-weight: 800; color: #1E293B;">{{ $siswa->tempat_lahir ?? 'Jakarta' }}, {{ $siswa->tanggal_lahir?->format('d F Y') ?? '12 Mei 2008' }}</td>
+                                            <td style="font-weight: 800; color: #1E293B;">{{ $siswa->tempat_lahir ?? 'Jakarta' }}, {{ $siswa->tanggal_lahir?->translatedFormat('d F Y') ?? '12 Mei 2008' }}</td>
                                         </tr>
                                         <tr style="vertical-align: top;">
                                             <td style="font-weight: bold; color: #1B3A78;">Kelas</td>
@@ -257,7 +257,7 @@
                                 📥 Unduh PDF Kartu
                             </button>
                         </div>
-                        <p class="info-note text-xs text-[#787774] text-center leading-relaxed">
+                        <p class="info-note text-xs text-muted-600 text-center leading-relaxed">
                             💡 <strong>Petunjuk:</strong> Ketuk kartu di atas atau klik tombol <em>Putar Kartu</em> untuk membalik sisi kartu. Klik <em>Unduh PDF Kartu</em> untuk mengunduh PDF depan-belakang dengan ukuran credit card standar (85.6 x 53.98 mm) to print or save.
                         </p>
                     </div>
@@ -321,11 +321,11 @@
                 @else
                     {{-- Warning if not issued yet --}}
                     <div class="kartu p-10 max-w-[28rem] text-center">
-                        <div class="w-16 h-16 rounded-full bg-[#FBF3DB] text-[#D97706] border border-[#FDE68A] flex items-center justify-center mx-auto mb-6">
+                        <div class="w-16 h-16 rounded-full bg-status-warning-bg text-status-warning border border-status-warning-border flex items-center justify-center mx-auto mb-6">
                             <svg xmlns="http://www.w3.org/2000/svg" class="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z"/></svg>
                         </div>
-                        <h2 class="text-lg font-bold text-[#111111] mb-2">Kartu Belum Diterbitkan</h2>
-                        <p class="text-xs text-[#787774] leading-relaxed mb-6">
+                        <h2 class="text-lg font-bold text-ink-900 mb-2">Kartu Belum Diterbitkan</h2>
+                        <p class="text-xs text-muted-600 leading-relaxed mb-6">
                             Kartu pelajar digital Anda belum diterbitkan oleh bagian administrasi. Silakan hubungi admin PKBM Pintar Berbakat untuk meminta penerbitan kartu identitas resmi Anda.
                         </p>
                         <a href="{{ route('siswa.dashboard') }}" class="btn btn-kaca btn-md w-full justify-center">

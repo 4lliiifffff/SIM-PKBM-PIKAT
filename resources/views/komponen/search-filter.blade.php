@@ -11,7 +11,7 @@
     'filterAktif' => false,
 ])
 
-<div class="bg-white rounded-lg border border-[#EAEAEA] p-5 mb-6">
+<div class="bg-white rounded-lg border border-surface-border p-5 mb-6">
     <form method="GET" action="{{ $actionUrl }}" class="flex flex-col sm:flex-row gap-4 items-center flex-wrap">
 
         {{-- Kotak Pencarian --}}
@@ -26,14 +26,14 @@
                    name="{{ $nameCari }}"
                    value="{{ $nilaiCari }}"
                    placeholder="{{ $labelCari }}"
-                   class="w-full pl-9 pr-4 py-2 text-xs border border-[#EAEAEA] rounded-lg bg-white text-[#111111] focus:outline-none focus:border-[#111111] focus:ring-1 focus:ring-[#111111] placeholder-slate-400">
+                   class="w-full pl-9 pr-4 py-2 text-xs border border-surface-border rounded-lg bg-white text-ink-900 focus:outline-none focus:border-ink-900 focus:ring-1 focus:ring-ink-900 placeholder-slate-400">
         </div>
 
         {{-- Dropdown Filter Kategori --}}
         @if(!empty($opsiKategori))
             <div class="w-full sm:w-56">
                 <select name="{{ $nameKategori }}"
-                        class="w-full py-2 px-3 text-xs border border-[#EAEAEA] rounded-lg bg-white text-[#111111] focus:outline-none focus:border-[#111111]">
+                        class="w-full py-2 px-3 text-xs border border-surface-border rounded-lg bg-white text-ink-900 focus:outline-none focus:border-ink-900">
                     <option value="">{{ $labelKategori }}</option>
                     @foreach($opsiKategori as $id => $nama)
                         <option value="{{ $id }}" {{ (string) $nilaiKategori === (string) $id ? 'selected' : '' }}>
@@ -47,7 +47,7 @@
         {{-- Tombol Aksi --}}
         <div class="w-full sm:w-auto flex items-center gap-2">
             <button type="submit"
-                    class="px-5 py-2 bg-[#111111] hover:bg-[#333333] text-white text-xs font-semibold uppercase tracking-wider rounded-lg transition-colors flex items-center justify-center gap-1.5 cursor-pointer">
+                    class="px-5 py-2 bg-ink-900 hover:bg-ink-700 text-white text-xs font-semibold uppercase tracking-wider rounded-lg transition-colors flex items-center justify-center gap-1.5 cursor-pointer">
                 <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"
                           d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
@@ -71,7 +71,7 @@
 
     {{-- Indikator Filter Aktif + Total Hasil --}}
     @if($filterAktif)
-        <div class="mt-3 pt-3 border-t border-[#EAEAEA] flex items-center gap-2 flex-wrap">
+        <div class="mt-3 pt-3 border-t border-surface-border flex items-center gap-2 flex-wrap">
             <span class="inline-flex items-center gap-1 px-2.5 py-0.5 bg-amber-50 border border-amber-200 text-amber-700 rounded text-[10px] font-bold uppercase tracking-wider">
                 <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -80,8 +80,8 @@
                 Filter Aktif
             </span>
             @if($totalHasil !== null)
-                <span class="text-xs text-[#787774]">
-                    Menampilkan <strong class="text-[#111111]">{{ number_format($totalHasil) }}</strong> hasil
+                <span class="text-xs text-muted-600">
+                    Menampilkan <strong class="text-ink-900">{{ number_format($totalHasil) }}</strong> hasil
                 </span>
             @endif
         </div>

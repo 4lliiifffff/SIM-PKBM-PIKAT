@@ -216,10 +216,10 @@
                     <a :href="item.url"
                        class="flex items-center justify-between px-4 py-3 rounded-2xl hover:bg-slate-100 group transition-all">
                         <div>
-                            <p class="text-xs font-bold text-slate-800 group-hover:text-[#1E3A8A] transition-colors" x-text="item.nama"></p>
+                            <p class="text-xs font-bold text-slate-800 group-hover:text-navy-900 transition-colors" x-text="item.nama"></p>
                             <p class="text-[10px] font-medium text-slate-400" x-text="item.kategori"></p>
                         </div>
-                        <span class="text-[10px] font-black text-slate-400 group-hover:text-[#1E3A8A] tracking-widest uppercase opacity-0 group-hover:opacity-100 transition-opacity">
+                        <span class="text-[10px] font-black text-slate-400 group-hover:text-navy-900 tracking-widest uppercase opacity-0 group-hover:opacity-100 transition-opacity">
                             Buka →
                         </span>
                     </a>

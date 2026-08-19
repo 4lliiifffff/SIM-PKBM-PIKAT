@@ -3,10 +3,10 @@
 @section('judul_halaman', 'Kesiapan 8 Standar Akreditasi BAN-PDM')
 
 @section('breadcrumb')
-    <nav class="flex items-center gap-1.5 text-sm text-[#787774]">
+    <nav class="flex items-center gap-1.5 text-sm text-muted-600">
         <span>Utama</span>
         <span>/</span>
-        <span class="font-medium text-[#111111]">Akreditasi BAN-PDM</span>
+        <span class="font-medium text-ink-900">Akreditasi BAN-PDM</span>
     </nav>
 @endsection
 
@@ -14,37 +14,37 @@
     {{-- Header --}}
     <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-8">
         <div>
-            <h1 class="text-3xl font-serif italic text-[#111111] tracking-tight">Kesiapan 8 Standar Akreditasi</h1>
-            <p class="text-xs text-[#787774] font-medium mt-1">Pemantauan Kepatuhan 8 Standar Nasional Pendidikan (SNP) BAN-PDM & Repositori Bukti Fisik</p>
+            <h1 class="text-3xl font-serif italic text-ink-900 tracking-tight">Kesiapan 8 Standar Akreditasi</h1>
+            <p class="text-xs text-muted-600 font-medium mt-1">Pemantauan Kepatuhan 8 Standar Nasional Pendidikan (SNP) BAN-PDM & Repositori Bukti Fisik</p>
         </div>
         <div class="flex items-center gap-3">
-            <div class="bg-white border border-[#EAEAEA] rounded-xl px-4 py-2.5 text-center shadow-xs">
-                <div class="text-2xl font-bold font-mono text-[#111111]">{{ $totalTerpenuhi }}<span class="text-sm text-[#A09F9C] font-normal">/{{ $totalButir }}</span></div>
-                <div class="text-[10px] text-[#787774] font-bold uppercase tracking-wider">Indikator Terpenuhi</div>
+            <div class="bg-white border border-surface-border rounded-xl px-4 py-2.5 text-center shadow-xs">
+                <div class="text-2xl font-bold font-mono text-ink-900">{{ $totalTerpenuhi }}<span class="text-sm text-muted-400 font-normal">/{{ $totalButir }}</span></div>
+                <div class="text-[10px] text-muted-600 font-bold uppercase tracking-wider">Indikator Terpenuhi</div>
             </div>
-            <div class="bg-white border border-[#EAEAEA] rounded-xl px-4 py-2.5 text-center shadow-xs">
+            <div class="bg-white border border-surface-border rounded-xl px-4 py-2.5 text-center shadow-xs">
                 <div class="text-2xl font-bold font-mono {{ round($totalTerpenuhi/$totalButir*100) >= 75 ? 'text-emerald-700' : (round($totalTerpenuhi/$totalButir*100) >= 50 ? 'text-amber-700' : 'text-rose-700') }}">
                     {{ round($totalTerpenuhi / $totalButir * 100) }}%
                 </div>
-                <div class="text-[10px] text-[#787774] font-bold uppercase tracking-wider">Skor Kepatuhan</div>
+                <div class="text-[10px] text-muted-600 font-bold uppercase tracking-wider">Skor Kepatuhan</div>
             </div>
         </div>
     </div>
 
     {{-- Progress Bar Global --}}
-    <div class="bg-white border border-[#EAEAEA] rounded-2xl p-6 mb-8 shadow-xs">
+    <div class="bg-white border border-surface-border rounded-2xl p-6 mb-8 shadow-xs">
         <div class="flex items-center justify-between mb-3">
             <div class="flex items-center gap-2">
                 <span class="w-2.5 h-2.5 rounded-full {{ round($totalTerpenuhi/$totalButir*100) >= 80 ? 'bg-emerald-500' : 'bg-amber-500 animate-pulse' }}"></span>
-                <span class="text-xs font-bold text-[#111111] uppercase tracking-wider">Tingkat Kesiapan Akreditasi Nasional (8 Standar SNP)</span>
+                <span class="text-xs font-bold text-ink-900 uppercase tracking-wider">Tingkat Kesiapan Akreditasi Nasional (8 Standar SNP)</span>
             </div>
-            <span class="text-xs font-semibold text-[#787774]">{{ $totalTerpenuhi }} dari {{ $totalButir }} Indikator Terpenuhi ({{ round($totalTerpenuhi / $totalButir * 100) }}%)</span>
+            <span class="text-xs font-semibold text-muted-600">{{ $totalTerpenuhi }} dari {{ $totalButir }} Indikator Terpenuhi ({{ round($totalTerpenuhi / $totalButir * 100) }}%)</span>
         </div>
-        <div class="w-full bg-[#F1F1F0] rounded-full h-3.5 overflow-hidden p-0.5">
+        <div class="w-full bg-surface-alt rounded-full h-3.5 overflow-hidden p-0.5">
             <div class="h-full rounded-full transition-all duration-700 {{ round($totalTerpenuhi/$totalButir*100) >= 75 ? 'bg-emerald-600' : (round($totalTerpenuhi/$totalButir*100) >= 50 ? 'bg-amber-500' : 'bg-rose-600') }}"
                  style="width: {{ round($totalTerpenuhi / $totalButir * 100) }}%"></div>
         </div>
-        <div class="flex justify-between text-[10px] text-[#A09F9C] mt-2 font-medium">
+        <div class="flex justify-between text-[10px] text-muted-400 mt-2 font-medium">
             <span>0% (Belum Siap)</span>
             <span>50% (Kesiapan Menengah)</span>
             <span>75% (Kesiapan Layak)</span>
@@ -75,14 +75,14 @@
                        : 'bg-rose-50 text-rose-800 border-rose-200');
                 $warnaBar = $persen >= 75 ? 'bg-emerald-600' : ($persen >= 40 ? 'bg-amber-500' : 'bg-rose-500');
             @endphp
-            <div class="bg-white border border-[#EAEAEA] rounded-xl p-4 hover:border-slate-400 hover:shadow-xs transition-all duration-200 flex flex-col justify-between">
+            <div class="bg-white border border-surface-border rounded-xl p-4 hover:border-slate-400 hover:shadow-xs transition-all duration-200 flex flex-col justify-between">
                 <div>
                     <div class="flex items-start justify-between gap-2 mb-2">
                         <span class="text-[10px] font-mono font-bold uppercase tracking-wider text-slate-400">Standar {{ $nomor }}</span>
                         <span class="px-2 py-0.5 rounded-full text-[10px] font-bold border {{ $warna }}">{{ $persen }}%</span>
                     </div>
-                    <h3 class="text-xs font-bold text-[#111111] leading-tight mb-2">{{ $standar['label'] }}</h3>
-                    <div class="w-full bg-[#F1F1F0] rounded-full h-1.5 mb-3">
+                    <h3 class="text-xs font-bold text-ink-900 leading-tight mb-2">{{ $standar['label'] }}</h3>
+                    <div class="w-full bg-surface-alt rounded-full h-1.5 mb-3">
                         <div class="h-1.5 rounded-full {{ $warnaBar }}" style="width: {{ $persen }}%"></div>
                     </div>
                 </div>
@@ -137,15 +137,15 @@
 
     <div class="space-y-4 mb-8">
         @foreach($progressStandar as $nomor => $standar)
-            <div class="bg-white border border-[#EAEAEA] rounded-xl overflow-hidden shadow-xs" x-data="{ buka: {{ $standar['persen'] < 100 ? 'true' : 'false' }} }">
+            <div class="bg-white border border-surface-border rounded-xl overflow-hidden shadow-xs" x-data="{ buka: {{ $standar['persen'] < 100 ? 'true' : 'false' }} }">
                 <button @click="buka = !buka"
                     class="w-full flex items-center justify-between px-6 py-4 hover:bg-slate-50 transition-colors text-left border-b border-transparent"
                     :class="buka ? 'border-slate-100 bg-slate-50/50' : ''">
                     <div class="flex items-center gap-4">
-                        <span class="w-8 h-8 rounded-full bg-[#111111] text-white text-xs font-bold font-mono flex items-center justify-center flex-shrink-0">{{ $nomor }}</span>
+                        <span class="w-8 h-8 rounded-full bg-ink-900 text-white text-xs font-bold font-mono flex items-center justify-center flex-shrink-0">{{ $nomor }}</span>
                         <div>
-                            <div class="text-sm font-bold text-[#111111]">Standar {{ $nomor }}: {{ $standar['label'] }}</div>
-                            <div class="text-xs text-[#787774] mt-0.5">{{ $standar['terpenuhi'] }} dari {{ $standar['total'] }} butir indikator terpenuhi</div>
+                            <div class="text-sm font-bold text-ink-900">Standar {{ $nomor }}: {{ $standar['label'] }}</div>
+                            <div class="text-xs text-muted-600 mt-0.5">{{ $standar['terpenuhi'] }} dari {{ $standar['total'] }} butir indikator terpenuhi</div>
                         </div>
                     </div>
                     <div class="flex items-center gap-3">
@@ -161,7 +161,7 @@
                     </div>
                 </button>
 
-                <div x-show="buka" x-collapse class="border-t border-[#EAEAEA]">
+                <div x-show="buka" x-collapse class="border-t border-surface-border">
                     <div class="grid grid-cols-1 md:grid-cols-2 divide-y md:divide-y-0 md:divide-x divide-slate-100">
                         @foreach($standar['butir_list'] as $butir)
                             @php
@@ -294,7 +294,7 @@
     </div>
 
     {{-- Repositori Dokumen Fisik Terunggah --}}
-    <div class="bg-white border border-[#EAEAEA] rounded-2xl p-6 mb-8 shadow-xs">
+    <div class="bg-white border border-surface-border rounded-2xl p-6 mb-8 shadow-xs">
         <div class="flex items-center justify-between mb-4 pb-3 border-b border-slate-100">
             <div>
                 <h3 class="font-bold text-sm text-slate-900 flex items-center gap-2">
@@ -369,7 +369,7 @@
     </div>
 
     {{-- Matriks Integrasi Sub-Modul Akreditasi --}}
-    <div class="bg-white border border-[#EAEAEA] rounded-2xl p-6 shadow-xs">
+    <div class="bg-white border border-surface-border rounded-2xl p-6 shadow-xs">
         <h3 class="font-bold text-sm text-slate-900 mb-1">Matriks Integrasi 8 Standar ke Sub-Modul SIMPIKAT</h3>
         <p class="text-xs text-slate-500 mb-5">Setiap butir telah dipetakan ke modul sistem masing-masing untuk memudahkan pengisian data berkala</p>
 
@@ -456,7 +456,7 @@
 
     @if(session('sukses'))
         <div x-data="{ tampil: true }" x-show="tampil" x-init="setTimeout(() => tampil = false, 4000)"
-             class="fixed bottom-6 right-6 z-50 bg-[#111111] text-white text-sm font-semibold px-5 py-3 rounded-lg shadow-xl flex items-center gap-2">
+             class="fixed bottom-6 right-6 z-50 bg-ink-900 text-white text-sm font-semibold px-5 py-3 rounded-lg shadow-xl flex items-center gap-2">
             <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
             <span>{{ session('sukses') }}</span>
         </div>

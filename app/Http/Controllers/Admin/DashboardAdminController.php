@@ -318,10 +318,19 @@ class DashboardAdminController extends Controller
 
             // ── 6. DAFTAR FEED / AKTIVITAS TERBARU ───────────────────────────
             $pesanTerbaru = PesanMasuk::latest()->take(5)->get();
-            $agendaMendatang = KalenderPendidikan::where('tanggal_mulai', '>=', now()->toDateString())
+            
+            $agendaMendatang = KalenderPendidikan::where('tanggal_selesai', '>=', now()->toDateString())
+                ->orWhere('tanggal_mulai', '>=', now()->toDateString())
                 ->orderBy('tanggal_mulai')
-                ->take(4)
+                ->take(5)
                 ->get();
+
+            if ($agendaMendatang->isEmpty()) {
+                $agendaMendatang = KalenderPendidikan::orderBy('tanggal_mulai', 'desc')
+                    ->take(5)
+                    ->get();
+            }
+
             $transaksiTerbaru = BukuKas::latest('tanggal')->take(5)->get();
 
             $statistik = [

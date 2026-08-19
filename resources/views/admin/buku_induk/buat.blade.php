@@ -3,12 +3,12 @@
 @section('judul_halaman', 'Tambah Siswa Baru — Buku Induk')
 
 @section('breadcrumb')
-    <nav class="flex items-center gap-1.5 text-sm text-[#787774]">
-        <a href="{{ route('admin.dashboard') }}" class="hover:text-[#111111] transition-colors">Admin</a>
+    <nav class="flex items-center gap-1.5 text-sm text-muted-600">
+        <a href="{{ route('admin.dashboard') }}" class="hover:text-ink-900 transition-colors">Admin</a>
         <span>/</span>
-        <a href="{{ route('admin.buku_induk.index') }}" class="hover:text-[#111111] transition-colors">Buku Induk</a>
+        <a href="{{ route('admin.buku_induk.index') }}" class="hover:text-ink-900 transition-colors">Buku Induk</a>
         <span>/</span>
-        <span class="font-semibold text-[#111111]">Tambah Baru</span>
+        <span class="font-semibold text-ink-900">Tambah Baru</span>
     </nav>
 @endsection
 
@@ -17,15 +17,15 @@
         {{-- Header --}}
         <div class="flex items-center justify-between gap-4 mb-8">
             <div>
-                <h1 class="text-3xl font-serif italic text-[#111111] tracking-tight">
+                <h1 class="text-3xl font-serif italic text-ink-900 tracking-tight">
                     Tambah Siswa Baru
                 </h1>
-                <p class="text-xs sm:text-sm text-[#787774] font-medium mt-1">
+                <p class="text-xs sm:text-sm text-muted-600 font-medium mt-1">
                     Masukkan data awal untuk mendaftarkan siswa baru ke Buku Induk Register Abadi.
                 </p>
             </div>
             <a href="{{ route('admin.buku_induk.index') }}"
-               class="inline-flex items-center justify-center gap-2 px-3 py-2 bg-white hover:bg-[#F5F5F4] border border-[#EAEAEA] rounded-lg text-xs font-semibold uppercase tracking-wider text-[#787774] hover:text-[#111111] transition-all duration-200">
+               class="inline-flex items-center justify-center gap-2 px-3 py-2 bg-white hover:bg-surface-muted border border-surface-border rounded-lg text-xs font-semibold uppercase tracking-wider text-muted-600 hover:text-ink-900 transition-all duration-200">
                 ← Kembali
             </a>
         </div>
@@ -35,110 +35,110 @@
             @csrf
 
             {{-- Card Akun Siswa --}}
-            <div class="bg-white rounded-xl border border-[#EAEAEA] p-6">
-                <h3 class="text-sm font-bold text-[#111111] uppercase tracking-wider border-b border-[#EAEAEA] pb-3 mb-4">
+            <div class="bg-white rounded-xl border border-surface-border p-6">
+                <h3 class="text-sm font-bold text-ink-900 uppercase tracking-wider border-b border-surface-border pb-3 mb-4">
                     1. Pengaturan Akun Portal & Pasfoto
                 </h3>
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
-                        <label class="block text-xs font-semibold text-[#787774] mb-1.5">Nama Pengguna (Username untuk login)*</label>
+                        <label class="block text-xs font-semibold text-muted-600 mb-1.5">Nama Pengguna (Username untuk login)*</label>
                         <input type="text" name="nama_pengguna" value="{{ old('nama_pengguna') }}" required placeholder="Contoh: nisn atau nama_pendek"
-                               class="w-full px-3 py-2 text-xs border border-[#EAEAEA] rounded-lg bg-[#FBFBFA] focus:outline-none focus:border-[#111111] @error('nama_pengguna') border-rose-500 @enderror">
+                               class="w-full px-3 py-2 text-xs border border-surface-border rounded-lg bg-surface-base focus:outline-none focus:border-ink-900 @error('nama_pengguna') border-rose-500 @enderror">
                         @error('nama_pengguna')
                             <p class="text-rose-500 text-[10px] mt-1">{{ $message }}</p>
                         @enderror
                     </div>
                     <div>
-                        <label class="block text-xs font-semibold text-[#787774] mb-1.5">Alamat Email*</label>
+                        <label class="block text-xs font-semibold text-muted-600 mb-1.5">Alamat Email*</label>
                         <input type="email" name="email" value="{{ old('email') }}" required placeholder="Contoh: siswa@simpikat.test"
-                               class="w-full px-3 py-2 text-xs border border-[#EAEAEA] rounded-lg bg-[#FBFBFA] focus:outline-none focus:border-[#111111] @error('email') border-rose-500 @enderror">
+                               class="w-full px-3 py-2 text-xs border border-surface-border rounded-lg bg-surface-base focus:outline-none focus:border-ink-900 @error('email') border-rose-500 @enderror">
                         @error('email')
                             <p class="text-rose-500 text-[10px] mt-1">{{ $message }}</p>
                         @enderror
                     </div>
                     <div>
-                        <label class="block text-xs font-semibold text-[#787774] mb-1.5">Kata Sandi (Default: password123)</label>
+                        <label class="block text-xs font-semibold text-muted-600 mb-1.5">Kata Sandi (Default: password123)</label>
                         <input type="password" name="kata_sandi" placeholder="Boleh dikosongkan"
-                               class="w-full px-3 py-2 text-xs border border-[#EAEAEA] rounded-lg bg-[#FBFBFA] focus:outline-none focus:border-[#111111]">
+                               class="w-full px-3 py-2 text-xs border border-surface-border rounded-lg bg-surface-base focus:outline-none focus:border-ink-900">
                     </div>
                     <div>
-                        <label class="block text-xs font-semibold text-[#787774] mb-1.5">Pasfoto Resmi Murid (JPEG/PNG/WebP, Max 2MB)</label>
+                        <label class="block text-xs font-semibold text-muted-600 mb-1.5">Pasfoto Resmi Murid (JPEG/PNG/WebP, Max 2MB)</label>
                         <input type="file" name="pasfoto" accept="image/*"
-                               class="w-full px-3 py-1.5 text-xs border border-[#EAEAEA] rounded-lg bg-[#FBFBFA] focus:outline-none focus:border-[#111111] file:mr-2 file:py-1 file:px-2 file:rounded file:border-0 file:text-[10px] file:font-semibold file:bg-[#111111] file:text-white hover:file:bg-black">
+                               class="w-full px-3 py-1.5 text-xs border border-surface-border rounded-lg bg-surface-base focus:outline-none focus:border-ink-900 file:mr-2 file:py-1 file:px-2 file:rounded file:border-0 file:text-[10px] file:font-semibold file:bg-ink-900 file:text-white hover:file:bg-black">
                     </div>
                 </div>
             </div>
 
             {{-- Card Biodata Siswa --}}
-            <div class="bg-white rounded-xl border border-[#EAEAEA] p-6">
-                <h3 class="text-sm font-bold text-[#111111] uppercase tracking-wider border-b border-[#EAEAEA] pb-3 mb-4">
+            <div class="bg-white rounded-xl border border-surface-border p-6">
+                <h3 class="text-sm font-bold text-ink-900 uppercase tracking-wider border-b border-surface-border pb-3 mb-4">
                     2. Identitas Diri Siswa
                 </h3>
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div class="sm:col-span-2">
-                        <label class="block text-xs font-semibold text-[#787774] mb-1.5">Nama Lengkap*</label>
+                        <label class="block text-xs font-semibold text-muted-600 mb-1.5">Nama Lengkap*</label>
                         <input type="text" name="nama_lengkap" value="{{ old('nama_lengkap') }}" required placeholder="Nama lengkap sesuai akta / ijazah"
-                               class="w-full px-3 py-2 text-xs border border-[#EAEAEA] rounded-lg bg-[#FBFBFA] focus:outline-none focus:border-[#111111]">
+                               class="w-full px-3 py-2 text-xs border border-surface-border rounded-lg bg-surface-base focus:outline-none focus:border-ink-900">
                     </div>
                     <div>
-                        <label class="block text-xs font-semibold text-[#787774] mb-1.5">Nama Panggilan</label>
+                        <label class="block text-xs font-semibold text-muted-600 mb-1.5">Nama Panggilan</label>
                         <input type="text" name="nama_panggilan" value="{{ old('nama_panggilan') }}" placeholder="Nama panggilan sehari-hari"
-                               class="w-full px-3 py-2 text-xs border border-[#EAEAEA] rounded-lg bg-[#FBFBFA] focus:outline-none focus:border-[#111111]">
+                               class="w-full px-3 py-2 text-xs border border-surface-border rounded-lg bg-surface-base focus:outline-none focus:border-ink-900">
                     </div>
                     <div>
-                        <label class="block text-xs font-semibold text-[#787774] mb-1.5">Jenis Kelamin*</label>
-                        <select name="jenis_kelamin" required class="w-full px-3 py-2 text-xs border border-[#EAEAEA] rounded-lg bg-[#FBFBFA] focus:outline-none focus:border-[#111111]">
+                        <label class="block text-xs font-semibold text-muted-600 mb-1.5">Jenis Kelamin*</label>
+                        <select name="jenis_kelamin" required class="w-full px-3 py-2 text-xs border border-surface-border rounded-lg bg-surface-base focus:outline-none focus:border-ink-900">
                             <option value="L" {{ old('jenis_kelamin') == 'L' ? 'selected' : '' }}>Laki-laki</option>
                             <option value="P" {{ old('jenis_kelamin') == 'P' ? 'selected' : '' }}>Perempuan</option>
                         </select>
                     </div>
                     <div>
-                        <label class="block text-xs font-semibold text-[#787774] mb-1.5">Tempat Lahir*</label>
+                        <label class="block text-xs font-semibold text-muted-600 mb-1.5">Tempat Lahir*</label>
                         <input type="text" name="tempat_lahir" value="{{ old('tempat_lahir') }}" required placeholder="Contoh: Jakarta"
-                               class="w-full px-3 py-2 text-xs border border-[#EAEAEA] rounded-lg bg-[#FBFBFA] focus:outline-none focus:border-[#111111]">
+                               class="w-full px-3 py-2 text-xs border border-surface-border rounded-lg bg-surface-base focus:outline-none focus:border-ink-900">
                     </div>
                     <div>
-                        <label class="block text-xs font-semibold text-[#787774] mb-1.5">Tanggal Lahir*</label>
+                        <label class="block text-xs font-semibold text-muted-600 mb-1.5">Tanggal Lahir*</label>
                         <input type="date" name="tanggal_lahir" value="{{ old('tanggal_lahir') }}" required
-                               class="w-full px-3 py-2 text-xs border border-[#EAEAEA] rounded-lg bg-[#FBFBFA] focus:outline-none focus:border-[#111111]">
+                               class="w-full px-3 py-2 text-xs border border-surface-border rounded-lg bg-surface-base focus:outline-none focus:border-ink-900">
                     </div>
                     <div>
-                        <label class="block text-xs font-semibold text-[#787774] mb-1.5">NISN (opsional)</label>
+                        <label class="block text-xs font-semibold text-muted-600 mb-1.5">NISN (opsional)</label>
                         <input type="text" name="nisn" value="{{ old('nisn') }}" placeholder="Nomor Induk Siswa Nasional"
-                               class="w-full px-3 py-2 text-xs border border-[#EAEAEA] rounded-lg bg-[#FBFBFA] focus:outline-none focus:border-[#111111]">
+                               class="w-full px-3 py-2 text-xs border border-surface-border rounded-lg bg-surface-base focus:outline-none focus:border-ink-900">
                     </div>
                     <div>
-                        <label class="block text-xs font-semibold text-[#787774] mb-1.5">NIK / No. KTP (opsional)</label>
+                        <label class="block text-xs font-semibold text-muted-600 mb-1.5">NIK / No. KTP (opsional)</label>
                         <input type="text" name="nik" value="{{ old('nik') }}" placeholder="Nomor Induk Kependudukan"
-                               class="w-full px-3 py-2 text-xs border border-[#EAEAEA] rounded-lg bg-[#FBFBFA] focus:outline-none focus:border-[#111111]">
+                               class="w-full px-3 py-2 text-xs border border-surface-border rounded-lg bg-surface-base focus:outline-none focus:border-ink-900">
                     </div>
                     <div>
-                        <label class="block text-xs font-semibold text-[#787774] mb-1.5">Agama</label>
+                        <label class="block text-xs font-semibold text-muted-600 mb-1.5">Agama</label>
                         <input type="text" name="agama" value="{{ old('agama', 'Islam') }}"
-                               class="w-full px-3 py-2 text-xs border border-[#EAEAEA] rounded-lg bg-[#FBFBFA] focus:outline-none focus:border-[#111111]">
+                               class="w-full px-3 py-2 text-xs border border-surface-border rounded-lg bg-surface-base focus:outline-none focus:border-ink-900">
                     </div>
                     <div>
-                        <label class="block text-xs font-semibold text-[#787774] mb-1.5">Kewarganegaraan</label>
+                        <label class="block text-xs font-semibold text-muted-600 mb-1.5">Kewarganegaraan</label>
                         <input type="text" name="kewarganegaraan" value="{{ old('kewarganegaraan', 'WNI') }}"
-                               class="w-full px-3 py-2 text-xs border border-[#EAEAEA] rounded-lg bg-[#FBFBFA] focus:outline-none focus:border-[#111111]">
+                               class="w-full px-3 py-2 text-xs border border-surface-border rounded-lg bg-surface-base focus:outline-none focus:border-ink-900">
                     </div>
                 </div>
             </div>
 
             {{-- Card Kontak & Penempatan --}}
-            <div class="bg-white rounded-xl border border-[#EAEAEA] p-6">
-                <h3 class="text-sm font-bold text-[#111111] uppercase tracking-wider border-b border-[#EAEAEA] pb-3 mb-4">
+            <div class="bg-white rounded-xl border border-surface-border p-6">
+                <h3 class="text-sm font-bold text-ink-900 uppercase tracking-wider border-b border-surface-border pb-3 mb-4">
                     3. Kontak & Program Pendidikan
                 </h3>
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
-                        <label class="block text-xs font-semibold text-[#787774] mb-1.5">Nomor WhatsApp / HP*</label>
+                        <label class="block text-xs font-semibold text-muted-600 mb-1.5">Nomor WhatsApp / HP*</label>
                         <input type="text" name="nomor_wa" value="{{ old('nomor_wa') }}" required placeholder="Contoh: 0812xxxxxxxx"
-                               class="w-full px-3 py-2 text-xs border border-[#EAEAEA] rounded-lg bg-[#FBFBFA] focus:outline-none focus:border-[#111111]">
+                               class="w-full px-3 py-2 text-xs border border-surface-border rounded-lg bg-surface-base focus:outline-none focus:border-ink-900">
                     </div>
                     <div>
-                        <label class="block text-xs font-semibold text-[#787774] mb-1.5">Program Pendidikan*</label>
-                        <select name="program_pendidikan" required class="w-full px-3 py-2 text-xs border border-[#EAEAEA] rounded-lg bg-[#FBFBFA] focus:outline-none focus:border-[#111111]">
+                        <label class="block text-xs font-semibold text-muted-600 mb-1.5">Program Pendidikan*</label>
+                        <select name="program_pendidikan" required class="w-full px-3 py-2 text-xs border border-surface-border rounded-lg bg-surface-base focus:outline-none focus:border-ink-900">
                             @foreach($paketList as $paket)
                                 <option value="{{ $paket->judul }}" {{ old('program_pendidikan') == $paket->judul ? 'selected' : '' }}>
                                     {{ $paket->judul }}
@@ -147,8 +147,8 @@
                         </select>
                     </div>
                     <div>
-                        <label class="block text-xs font-semibold text-[#787774] mb-1.5">Tingkat Kelas Penempatan*</label>
-                        <select name="tingkat_kelas" required class="w-full px-3 py-2 text-xs border border-[#EAEAEA] rounded-lg bg-[#FBFBFA] focus:outline-none focus:border-[#111111]">
+                        <label class="block text-xs font-semibold text-muted-600 mb-1.5">Tingkat Kelas Penempatan*</label>
+                        <select name="tingkat_kelas" required class="w-full px-3 py-2 text-xs border border-surface-border rounded-lg bg-surface-base focus:outline-none focus:border-ink-900">
                             <option value="1">Kelas 1 (Paket A)</option>
                             <option value="2">Kelas 2 (Paket A)</option>
                             <option value="3">Kelas 3 (Paket A)</option>
@@ -165,19 +165,19 @@
                         </select>
                     </div>
                     <div class="sm:col-span-2">
-                        <label class="block text-xs font-semibold text-[#787774] mb-1.5">Alamat Tempat Tinggal Lengkap</label>
+                        <label class="block text-xs font-semibold text-muted-600 mb-1.5">Alamat Tempat Tinggal Lengkap</label>
                         <textarea name="alamat_lengkap" rows="3" placeholder="Masukkan alamat lengkap RT/RW, Kecamatan, Kota"
-                                  class="w-full px-3 py-2 text-xs border border-[#EAEAEA] rounded-lg bg-[#FBFBFA] focus:outline-none focus:border-[#111111] resize-none">{{ old('alamat_lengkap') }}</textarea>
+                                  class="w-full px-3 py-2 text-xs border border-surface-border rounded-lg bg-surface-base focus:outline-none focus:border-ink-900 resize-none">{{ old('alamat_lengkap') }}</textarea>
                     </div>
                 </div>
             </div>
 
             {{-- Submit --}}
             <div class="flex justify-end gap-3">
-                <button type="reset" class="px-4 py-2 border border-[#EAEAEA] rounded-lg text-xs font-bold uppercase tracking-wider text-[#787774] hover:bg-[#F5F5F4] transition-colors">
+                <button type="reset" class="px-4 py-2 border border-surface-border rounded-lg text-xs font-bold uppercase tracking-wider text-muted-600 hover:bg-surface-muted transition-colors">
                     Reset Form
                 </button>
-                <button type="submit" class="px-6 py-2 bg-[#111111] hover:bg-[#222222] text-white rounded-lg text-xs font-semibold uppercase tracking-wider transition-colors shadow-2xs">
+                <button type="submit" class="px-6 py-2 bg-ink-900 hover:bg-ink-800 text-white rounded-lg text-xs font-semibold uppercase tracking-wider transition-colors shadow-2xs">
                     Simpan Siswa Baru
                 </button>
             </div>
@@ -222,7 +222,7 @@
                         </div>
                         <div class="flex gap-2">
                             <button type="button" id="crop-cancel-btn" class="px-4 py-2 border border-slate-200 text-slate-500 hover:bg-slate-50 rounded-lg text-xs font-semibold uppercase tracking-wider">Batal</button>
-                            <button type="button" id="crop-apply-btn" class="px-4 py-2 bg-[#111111] hover:bg-black text-white rounded-lg text-xs font-semibold uppercase tracking-wider">Terapkan</button>
+                            <button type="button" id="crop-apply-btn" class="px-4 py-2 bg-ink-900 hover:bg-black text-white rounded-lg text-xs font-semibold uppercase tracking-wider">Terapkan</button>
                         </div>
                     </div>
                 </div>

@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use Carbon\Carbon;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
 
@@ -20,6 +21,10 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        config(['app.locale' => 'id']);
+        Carbon::setLocale('id');
+        setlocale(LC_TIME, 'id_ID.utf8', 'id_ID', 'id', 'Indonesian', 'Indonesian_indonesia.1252');
+
         // Berikan semua izin secara otomatis ke peran super_admin
         Gate::before(function ($pengguna, $ability) {
             return method_exists($pengguna, 'isSuperAdmin') && $pengguna->isSuperAdmin() ? true : null;

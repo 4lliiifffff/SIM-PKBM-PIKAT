@@ -3,10 +3,10 @@
 @section('judul_halaman', 'Master Data Akademik & Rombel')
 
 @section('breadcrumb')
-    <nav class="flex items-center gap-1.5 text-sm text-[#787774]">
-        <a href="{{ route('admin.dashboard') }}" class="hover:text-[#111111] transition-colors">Admin</a>
+    <nav class="flex items-center gap-1.5 text-sm text-muted-600">
+        <a href="{{ route('admin.dashboard') }}" class="hover:text-ink-900 transition-colors">Admin</a>
         <span>/</span>
-        <span class="font-semibold text-[#111111]">Akademik & Rombel</span>
+        <span class="font-semibold text-ink-900">Akademik & Rombel</span>
     </nav>
 @endsection
 
@@ -14,30 +14,30 @@
     {{-- Header Halaman --}}
     <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-8">
         <div>
-            <h1 class="text-3xl sm:text-4xl font-serif italic text-[#111111] tracking-tight">
+            <h1 class="text-3xl sm:text-4xl font-serif italic text-ink-900 tracking-tight">
                 Master Data Akademik & Rombel
             </h1>
-            <p class="text-xs sm:text-sm text-[#787774] font-medium mt-1">
+            <p class="text-xs sm:text-sm text-muted-600 font-medium mt-1">
                 Kelola paket, rombongan belajar, tahun ajaran aktif, dan mata pelajaran kesetaraan.
             </p>
         </div>
         <div>
             <a href="{{ route('beranda') }}" target="_blank"
-               class="inline-flex items-center justify-center gap-2 px-4 py-2 bg-transparent hover:bg-[#F5F5F4] border border-[#EAEAEA] rounded-lg text-xs font-semibold uppercase tracking-wider text-[#787774] hover:text-[#111111] transition-all duration-200">
+               class="inline-flex items-center justify-center gap-2 px-4 py-2 bg-transparent hover:bg-surface-muted border border-surface-border rounded-lg text-xs font-semibold uppercase tracking-wider text-muted-600 hover:text-ink-900 transition-all duration-200">
                 Lihat Website →
             </a>
         </div>
     </div>
 
     @if(session('sukses'))
-        <div class="alert alert-sukses mb-6 flex items-center gap-2 p-4 rounded-2xl bg-[#EDF3EC] border border-[#A7F3D0] text-[#346538] text-sm">
+        <div class="alert alert-sukses mb-6 flex items-center gap-2 p-4 rounded-2xl bg-status-success-bg border border-status-success-border text-status-success text-sm">
             <span>✓</span>
             <p class="font-semibold">{{ session('sukses') }}</p>
         </div>
     @endif
 
     @if($errors->any())
-        <div class="alert alert-bahaya mb-6 flex flex-col gap-1 p-4 rounded-2xl bg-[#FDF2F2] border border-[#FDE8E8] text-[#9B1C1C] text-sm">
+        <div class="alert alert-bahaya mb-6 flex flex-col gap-1 p-4 rounded-2xl bg-merah-50 border border-merah-100 text-merah-700 text-sm">
             @foreach ($errors->all() as $error)
                 <p class="font-semibold">• {{ $error }}</p>
             @endforeach
@@ -182,24 +182,24 @@
     }">
 
         {{-- MAIN NAVIGATION TABS --}}
-        <div class="flex items-center gap-1 border-b border-[#EAEAEA] mb-8 overflow-x-auto pb-px">
+        <div class="flex items-center gap-1 border-b border-surface-border mb-8 overflow-x-auto pb-px">
             <button @click="activeTab = 'paket'" 
-                    :class="activeTab === 'paket' ? 'border-navy-800 text-navy-800 font-bold' : 'border-transparent text-[#787774] hover:text-[#111111]'"
+                    :class="activeTab === 'paket' ? 'border-navy-800 text-navy-800 font-bold' : 'border-transparent text-muted-600 hover:text-ink-900'"
                     class="px-5 py-3 text-xs uppercase tracking-wider border-b-2 font-bold transition-all duration-200 whitespace-nowrap">
                 📦 1. Paket & Program
             </button>
             <button @click="activeTab = 'kelas'" 
-                    :class="activeTab === 'kelas' ? 'border-navy-800 text-navy-800 font-bold' : 'border-transparent text-[#787774] hover:text-[#111111]'"
+                    :class="activeTab === 'kelas' ? 'border-navy-800 text-navy-800 font-bold' : 'border-transparent text-muted-600 hover:text-ink-900'"
                     class="px-5 py-3 text-xs uppercase tracking-wider border-b-2 font-bold transition-all duration-200 whitespace-nowrap">
                 👥 2. Kelas & Rombel
             </button>
             <button @click="activeTab = 'mapel'" 
-                    :class="activeTab === 'mapel' ? 'border-navy-800 text-navy-800 font-bold' : 'border-transparent text-[#787774] hover:text-[#111111]'"
+                    :class="activeTab === 'mapel' ? 'border-navy-800 text-navy-800 font-bold' : 'border-transparent text-muted-600 hover:text-ink-900'"
                     class="px-5 py-3 text-xs uppercase tracking-wider border-b-2 font-bold transition-all duration-200 whitespace-nowrap">
                 📚 3. Mata Pelajaran
             </button>
             <button @click="activeTab = 'tahun_ajaran'" 
-                    :class="activeTab === 'tahun_ajaran' ? 'border-navy-800 text-navy-800 font-bold' : 'border-transparent text-[#787774] hover:text-[#111111]'"
+                    :class="activeTab === 'tahun_ajaran' ? 'border-navy-800 text-navy-800 font-bold' : 'border-transparent text-muted-600 hover:text-ink-900'"
                     class="px-5 py-3 text-xs uppercase tracking-wider border-b-2 font-bold transition-all duration-200 whitespace-nowrap">
                 📅 4. Tahun Ajaran
             </button>
@@ -211,7 +211,7 @@
              ============================================================ --}}
         <div x-show="activeTab === 'paket'" x-transition class="space-y-6">
             <div class="flex items-center justify-between">
-                <h3 class="text-lg font-bold text-[#111111]">Kelola Paket Pendidikan</h3>
+                <h3 class="text-lg font-bold text-ink-900">Kelola Paket Pendidikan</h3>
                 <button @click="bukaTambahPaket()"
                         class="inline-flex items-center gap-1.5 px-4 py-2.5 bg-navy-800 hover:bg-navy-700 text-white rounded-xl text-xs font-bold uppercase tracking-wider transition-colors shadow-2xs">
                     + Tambah Paket
@@ -220,7 +220,7 @@
 
             <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                 @forelse($paketList as $p)
-                    <div class="bg-white rounded-2xl border border-[#EAEAEA] p-6 shadow-xs flex flex-col justify-between hover:border-navy-800/30 transition-colors">
+                    <div class="bg-white rounded-2xl border border-surface-border p-6 shadow-xs flex flex-col justify-between hover:border-navy-800/30 transition-colors">
                         <div>
                             <div class="flex items-start justify-between gap-4 mb-4">
                                 <span class="px-2.5 py-1 rounded-full text-[10px] font-mono font-bold uppercase tracking-wider bg-slate-100 text-slate-800 border border-slate-200">
@@ -228,15 +228,15 @@
                                 </span>
                                 <div class="flex gap-1.5">
                                     <button @click="bukaEditPaket({{ $p }})" class="text-xs text-sky-600 hover:underline font-bold uppercase tracking-wider">Edit</button>
-                                    <span class="text-[#EAEAEA]">|</span>
+                                    <span class="text-surface-border">|</span>
                                     <button @click="konfirmasiHapus('/admin/akademik/paket/{{ $p->id }}', 'Apakah Anda yakin ingin menghapus paket {{ $p->judul }}?')" class="text-xs text-rose-600 hover:underline font-bold uppercase tracking-wider">Hapus</button>
                                 </div>
                             </div>
-                            <h4 class="font-bold text-[#111111] text-lg mb-2">{{ $p->judul }}</h4>
-                            <p class="text-xs text-[#787774] leading-relaxed mb-6">{{ $p->deskripsi_singkat }}</p>
+                            <h4 class="font-bold text-ink-900 text-lg mb-2">{{ $p->judul }}</h4>
+                            <p class="text-xs text-muted-600 leading-relaxed mb-6">{{ $p->deskripsi_singkat }}</p>
                         </div>
-                        <div class="border-t border-[#EAEAEA] pt-4 mt-auto flex items-center justify-between">
-                            <span class="text-[11px] text-[#A09F9C] font-semibold">
+                        <div class="border-t border-surface-border pt-4 mt-auto flex items-center justify-between">
+                            <span class="text-[11px] text-muted-400 font-semibold">
                                 {{ $rombel->where('program', $p->judul)->count() }} Kelas Aktif
                             </span>
                             <button @click="activeRombelFilter = '{{ $p->judul }}'; activeTab = 'kelas'"
@@ -246,7 +246,7 @@
                         </div>
                     </div>
                 @empty
-                    <div class="col-span-2 bg-white rounded-2xl border border-[#EAEAEA] p-12 text-center text-[#A09F9C] font-medium">
+                    <div class="col-span-2 bg-white rounded-2xl border border-surface-border p-12 text-center text-muted-400 font-medium">
                         Belum ada paket program pendidikan terdaftar.
                     </div>
                 @endforelse
@@ -261,13 +261,13 @@
             <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
                 <div class="flex items-center gap-1 overflow-x-auto pb-px">
                     <button @click="activeRombelFilter = 'semua'" 
-                            :class="activeRombelFilter === 'semua' ? 'border-navy-800 text-navy-800 font-bold' : 'border-transparent text-[#787774] hover:text-[#111111]'"
+                            :class="activeRombelFilter === 'semua' ? 'border-navy-800 text-navy-800 font-bold' : 'border-transparent text-muted-600 hover:text-ink-900'"
                             class="px-3.5 py-2 text-[10px] uppercase tracking-wider border-b-2 font-bold transition-all duration-200 whitespace-nowrap">
                         Semua Paket
                     </button>
                     @foreach($paketList as $p)
                         <button @click="activeRombelFilter = '{{ $p->judul }}'" 
-                                :class="activeRombelFilter === '{{ $p->judul }}' ? 'border-navy-800 text-navy-800 font-bold' : 'border-transparent text-[#787774] hover:text-[#111111]'"
+                                :class="activeRombelFilter === '{{ $p->judul }}' ? 'border-navy-800 text-navy-800 font-bold' : 'border-transparent text-muted-600 hover:text-ink-900'"
                                 class="px-3.5 py-2 text-[10px] uppercase tracking-wider border-b-2 font-bold transition-all duration-200 whitespace-nowrap">
                             {{ $p->judul }}
                         </button>
@@ -284,14 +284,14 @@
                     <span class="absolute inset-y-0 left-3 flex items-center pointer-events-none text-slate-400">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
                     </span>
-                    <input type="text" x-model="rombelSearch" placeholder="Cari rombel atau wali..." class="w-full pl-9 pr-4 py-2 text-xs border border-[#EAEAEA] rounded-lg bg-white text-[#111111] focus:outline-none focus:border-[#111111] focus:ring-1 focus:ring-[#111111] placeholder-slate-400">
+                    <input type="text" x-model="rombelSearch" placeholder="Cari rombel atau wali..." class="w-full pl-9 pr-4 py-2 text-xs border border-surface-border rounded-lg bg-white text-ink-900 focus:outline-none focus:border-ink-900 focus:ring-1 focus:ring-ink-900 placeholder-slate-400">
                 </div>
             </div>
 
-            <div class="bg-white rounded-2xl border border-[#EAEAEA] overflow-hidden shadow-xs">
+            <div class="bg-white rounded-2xl border border-surface-border overflow-hidden shadow-xs">
                 <div class="overflow-x-auto">
-                    <table class="w-full text-left text-sm text-[#787774] border-collapse">
-                        <thead class="bg-[#FBFBFA] text-[10px] font-bold uppercase tracking-wider text-[#787774] border-b border-[#EAEAEA]">
+                    <table class="w-full text-left text-sm text-muted-600 border-collapse">
+                        <thead class="bg-surface-base text-[10px] font-bold uppercase tracking-wider text-muted-600 border-b border-surface-border">
                             <tr>
                                 <th class="px-6 py-3.5">Nama Rombel / Kelas</th>
                                 <th class="px-6 py-3.5">Paket</th>
@@ -301,28 +301,28 @@
                                 <th class="px-6 py-3.5 text-right">Aksi</th>
                             </tr>
                         </thead>
-                        <tbody class="divide-y divide-[#EAEAEA]">
+                        <tbody class="divide-y divide-surface-border">
                             @forelse($rombel as $r)
                                 <tr x-show="(activeRombelFilter === 'semua' || activeRombelFilter === '{{ $r->program }}') && ('{{ strtolower($r->nama_rombel) }} {{ strtolower($r->waliTutor->nama ?? '') }}'.includes(rombelSearch.toLowerCase()))"
-                                    class="hover:bg-[#F9F9F8] transition-colors">
+                                    class="hover:bg-surface-subtle transition-colors">
                                     <td class="px-6 py-4">
-                                        <div class="font-semibold text-[#111111]">{{ $r->nama_rombel }}</div>
-                                        <div class="text-[10px] text-[#A09F9C] font-semibold mt-0.5">Wali: {{ $r->waliTutor->nama ?? 'Belum Ditunjuk' }}</div>
+                                        <div class="font-semibold text-ink-900">{{ $r->nama_rombel }}</div>
+                                        <div class="text-[10px] text-muted-400 font-semibold mt-0.5">Wali: {{ $r->waliTutor->nama ?? 'Belum Ditunjuk' }}</div>
                                     </td>
                                     <td class="px-6 py-4">
-                                        <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-[#E1F3FE] text-[#1F6C9F]">{{ $r->program }}</span>
+                                        <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-status-info-bg text-status-info">{{ $r->program }}</span>
                                     </td>
-                                    <td class="px-6 py-4 font-medium text-[#475569]">Kelas {{ $r->tingkat }}</td>
-                                    <td class="px-6 py-4 text-xs font-semibold text-[#787774]">
+                                    <td class="px-6 py-4 font-medium text-slate-600">Kelas {{ $r->tingkat }}</td>
+                                    <td class="px-6 py-4 text-xs font-semibold text-muted-600">
                                         <div>{{ $r->tahunAjaran->nama ?? '-' }}</div>
-                                        <div class="text-[10px] text-[#A09F9C] uppercase font-mono mt-0.5">{{ $r->tahunAjaran->semester ?? '' }}</div>
+                                        <div class="text-[10px] text-muted-400 uppercase font-mono mt-0.5">{{ $r->tahunAjaran->semester ?? '' }}</div>
                                     </td>
                                     <td class="px-6 py-4 text-center">
-                                        <span class="inline-flex items-center justify-center bg-[#F1F5F9] text-[#475569] font-bold px-2 py-0.5 rounded-full border border-[#E2E8F0] text-[10px]">{{ $r->mataPelajaran->count() }} Mapel</span>
+                                        <span class="inline-flex items-center justify-center bg-slate-100 text-slate-600 font-bold px-2 py-0.5 rounded-full border border-slate-200 text-[10px]">{{ $r->mataPelajaran->count() }} Mapel</span>
                                     </td>
                                     <td class="px-6 py-4 text-right space-x-1 whitespace-nowrap">
                                         <a href="{{ route('admin.akademik.rombel.mapel', $r->id) }}"
-                                           class="inline-flex items-center gap-1 px-2.5 py-1.5 bg-[#FBFBFA] hover:bg-[#F5F5F4] text-[#787774] hover:text-[#111111] rounded-lg text-[10px] font-bold uppercase tracking-wider border border-[#EAEAEA] transition-all duration-200">
+                                           class="inline-flex items-center gap-1 px-2.5 py-1.5 bg-surface-base hover:bg-surface-muted text-muted-600 hover:text-ink-900 rounded-lg text-[10px] font-bold uppercase tracking-wider border border-surface-border transition-all duration-200">
                                             ⚙ Mapel
                                         </a>
                                         <button @click="bukaEditRombel({{ $r }})"
@@ -337,7 +337,7 @@
                                 </tr>
                             @empty
                                 <tr>
-                                    <td colspan="6" class="px-6 py-8 text-center text-[#A09F9C] font-medium">Belum ada rombel terdaftar.</td>
+                                    <td colspan="6" class="px-6 py-8 text-center text-muted-400 font-medium">Belum ada rombel terdaftar.</td>
                                 </tr>
                             @endforelse
                         </tbody>
@@ -354,13 +354,13 @@
             <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
                 <div class="flex items-center gap-1 overflow-x-auto pb-px">
                     <button @click="activeMapelFilter = 'semua'" 
-                            :class="activeMapelFilter === 'semua' ? 'border-navy-800 text-navy-800 font-bold' : 'border-transparent text-[#787774] hover:text-[#111111]'"
+                            :class="activeMapelFilter === 'semua' ? 'border-navy-800 text-navy-800 font-bold' : 'border-transparent text-muted-600 hover:text-ink-900'"
                             class="px-3.5 py-2 text-[10px] uppercase tracking-wider border-b-2 font-bold transition-all duration-200 whitespace-nowrap">
                         Semua Paket
                     </button>
                     @foreach($paketList as $p)
                         <button @click="activeMapelFilter = '{{ $p->judul }}'" 
-                                :class="activeMapelFilter === '{{ $p->judul }}' ? 'border-navy-800 text-navy-800 font-bold' : 'border-transparent text-[#787774] hover:text-[#111111]'"
+                                :class="activeMapelFilter === '{{ $p->judul }}' ? 'border-navy-800 text-navy-800 font-bold' : 'border-transparent text-muted-600 hover:text-ink-900'"
                                 class="px-3.5 py-2 text-[10px] uppercase tracking-wider border-b-2 font-bold transition-all duration-200 whitespace-nowrap">
                             {{ $p->judul }}
                         </button>
@@ -377,14 +377,14 @@
                     <span class="absolute inset-y-0 left-3 flex items-center pointer-events-none text-slate-400">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
                     </span>
-                    <input type="text" x-model="mapelSearch" placeholder="Cari kode atau nama mapel..." class="w-full pl-9 pr-4 py-2 text-xs border border-[#EAEAEA] rounded-lg bg-white text-[#111111] focus:outline-none focus:border-[#111111] focus:ring-1 focus:ring-[#111111] placeholder-slate-400">
+                    <input type="text" x-model="mapelSearch" placeholder="Cari kode atau nama mapel..." class="w-full pl-9 pr-4 py-2 text-xs border border-surface-border rounded-lg bg-white text-ink-900 focus:outline-none focus:border-ink-900 focus:ring-1 focus:ring-ink-900 placeholder-slate-400">
                 </div>
             </div>
 
-            <div class="bg-white rounded-2xl border border-[#EAEAEA] overflow-hidden shadow-xs">
+            <div class="bg-white rounded-2xl border border-surface-border overflow-hidden shadow-xs">
                 <div class="overflow-x-auto">
-                    <table class="w-full text-left text-sm text-[#787774] border-collapse">
-                        <thead class="bg-[#FBFBFA] text-[10px] font-bold uppercase tracking-wider text-[#787774] border-b border-[#EAEAEA]">
+                    <table class="w-full text-left text-sm text-muted-600 border-collapse">
+                        <thead class="bg-surface-base text-[10px] font-bold uppercase tracking-wider text-muted-600 border-b border-surface-border">
                             <tr>
                                 <th class="px-6 py-3.5">Kode Mapel</th>
                                 <th class="px-6 py-3.5">Nama Mata Pelajaran</th>
@@ -394,12 +394,12 @@
                                 <th class="px-6 py-3.5 text-right">Aksi</th>
                             </tr>
                         </thead>
-                        <tbody class="divide-y divide-[#EAEAEA]">
+                        <tbody class="divide-y divide-surface-border">
                             @forelse($mataPelajaran as $m)
                                 <tr x-show="(activeMapelFilter === 'semua' || activeMapelFilter === '{{ $m->program }}') && ('{{ strtolower($m->kode_mapel) }} {{ strtolower($m->nama_mapel) }}'.includes(mapelSearch.toLowerCase()))"
-                                    class="hover:bg-[#F9F9F8] transition-colors">
-                                    <td class="px-6 py-4 font-mono font-bold text-[#111111]">{{ $m->kode_mapel }}</td>
-                                    <td class="px-6 py-4 font-semibold text-[#111111]">{{ $m->nama_mapel }}</td>
+                                    class="hover:bg-surface-subtle transition-colors">
+                                    <td class="px-6 py-4 font-mono font-bold text-ink-900">{{ $m->kode_mapel }}</td>
+                                    <td class="px-6 py-4 font-semibold text-ink-900">{{ $m->nama_mapel }}</td>
                                     <td class="px-6 py-4">
                                         <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-slate-100 text-slate-800 border border-slate-200">{{ $m->program }}</span>
                                     </td>
@@ -418,7 +418,7 @@
                                 </tr>
                             @empty
                                 <tr>
-                                    <td colspan="6" class="px-6 py-8 text-center text-[#A09F9C] font-medium">Belum ada mata pelajaran terdaftar.</td>
+                                    <td colspan="6" class="px-6 py-8 text-center text-muted-400 font-medium">Belum ada mata pelajaran terdaftar.</td>
                                 </tr>
                             @endforelse
                         </tbody>
@@ -433,17 +433,17 @@
              ============================================================ --}}
         <div x-show="activeTab === 'tahun_ajaran'" x-transition class="space-y-6">
             <div class="flex items-center justify-between">
-                <h3 class="text-lg font-bold text-[#111111]">Tahun Ajaran & Semester Sistem</h3>
+                <h3 class="text-lg font-bold text-ink-900">Tahun Ajaran & Semester Sistem</h3>
                 <button @click="bukaTambahTa()"
                         class="inline-flex items-center gap-1.5 px-4 py-2.5 bg-navy-800 hover:bg-navy-700 text-white rounded-xl text-xs font-bold uppercase tracking-wider transition-colors shadow-2xs">
                     + Tambah Tahun Ajaran
                 </button>
             </div>
 
-            <div class="bg-white rounded-2xl border border-[#EAEAEA] overflow-hidden shadow-xs">
+            <div class="bg-white rounded-2xl border border-surface-border overflow-hidden shadow-xs">
                 <div class="overflow-x-auto">
-                    <table class="w-full text-left text-sm text-[#787774] border-collapse">
-                        <thead class="bg-[#FBFBFA] text-[10px] font-bold uppercase tracking-wider text-[#787774] border-b border-[#EAEAEA]">
+                    <table class="w-full text-left text-sm text-muted-600 border-collapse">
+                        <thead class="bg-surface-base text-[10px] font-bold uppercase tracking-wider text-muted-600 border-b border-surface-border">
                             <tr>
                                 <th class="px-6 py-3.5">Kode TA</th>
                                 <th class="px-6 py-3.5">Nama Tahun Ajaran</th>
@@ -453,11 +453,11 @@
                                 <th class="px-6 py-3.5 text-right">Aksi</th>
                             </tr>
                         </thead>
-                        <tbody class="divide-y divide-[#EAEAEA]">
+                        <tbody class="divide-y divide-surface-border">
                             @forelse($tahunAjaran as $t)
-                                <tr class="hover:bg-[#F9F9F8] transition-colors">
-                                    <td class="px-6 py-4 font-mono font-bold text-[#111111]">{{ $t->kode }}</td>
-                                    <td class="px-6 py-4 font-semibold text-[#111111]">{{ $t->nama }}</td>
+                                <tr class="hover:bg-surface-subtle transition-colors">
+                                    <td class="px-6 py-4 font-mono font-bold text-ink-900">{{ $t->kode }}</td>
+                                    <td class="px-6 py-4 font-semibold text-ink-900">{{ $t->nama }}</td>
                                     <td class="px-6 py-4 font-medium uppercase text-xs">{{ $t->semester }}</td>
                                     <td class="px-6 py-4 text-xs">
                                         {{ $t->tanggal_mulai?->format('d/m/Y') ?? '-' }} s/d {{ $t->tanggal_selesai?->format('d/m/Y') ?? '-' }}
@@ -468,7 +468,7 @@
                                                 Aktif Global
                                             </span>
                                         @else
-                                            <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-[#F5F5F4] text-[#A09F9C] border border-[#EAEAEA]">
+                                            <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-surface-muted text-muted-400 border border-surface-border">
                                                 Nonaktif
                                             </span>
                                         @endif
@@ -497,7 +497,7 @@
                                 </tr>
                             @empty
                                 <tr>
-                                    <td colspan="6" class="px-6 py-8 text-center text-[#A09F9C] font-medium">Belum ada Tahun Ajaran terdaftar.</td>
+                                    <td colspan="6" class="px-6 py-8 text-center text-muted-400 font-medium">Belum ada Tahun Ajaran terdaftar.</td>
                                 </tr>
                             @endforelse
                         </tbody>
@@ -515,10 +515,10 @@
         <div x-show="showPaketModal" x-transition
              class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs"
              style="display: none;" x-cloak>
-            <div class="bg-white rounded-3xl border border-[#EAEAEA] shadow-2xl w-full max-w-lg overflow-hidden" @click.away="showPaketModal = false">
-                <div class="px-6 py-4 border-b border-[#EAEAEA] flex items-center justify-between">
-                    <h3 class="text-sm font-bold uppercase tracking-wider text-[#111111]" x-text="paketMode === 'tambah' ? 'Tambah Paket Baru' : 'Edit Paket Pendidikan'"></h3>
-                    <button type="button" @click="showPaketModal = false" class="text-[#787774] hover:text-[#111111]">✕</button>
+            <div class="bg-white rounded-3xl border border-surface-border shadow-2xl w-full max-w-lg overflow-hidden" @click.away="showPaketModal = false">
+                <div class="px-6 py-4 border-b border-surface-border flex items-center justify-between">
+                    <h3 class="text-sm font-bold uppercase tracking-wider text-ink-900" x-text="paketMode === 'tambah' ? 'Tambah Paket Baru' : 'Edit Paket Pendidikan'"></h3>
+                    <button type="button" @click="showPaketModal = false" class="text-muted-600 hover:text-ink-900">✕</button>
                 </div>
                 <form :action="paketAction" method="POST" class="p-6 space-y-4">
                     @csrf
@@ -527,20 +527,20 @@
                     </template>
 
                     <div>
-                        <label class="block text-xs font-bold uppercase tracking-wider text-[#787774] mb-2">Nama Paket / Program</label>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-muted-600 mb-2">Nama Paket / Program</label>
                         <input type="text" name="judul" x-model="paketJudul" required placeholder="Contoh: Paket A, Paket B, Paket C, Vokasi"
-                               class="w-full px-4 py-3 border border-[#EAEAEA] rounded-2xl text-sm text-[#111111] bg-white focus:border-navy-800 focus:ring-4 focus:ring-navy-800/5 outline-none transition-all duration-300 font-medium">
+                               class="w-full px-4 py-3 border border-surface-border rounded-2xl text-sm text-ink-900 bg-white focus:border-navy-800 focus:ring-4 focus:ring-navy-800/5 outline-none transition-all duration-300 font-medium">
                     </div>
 
                     <div>
-                        <label class="block text-xs font-bold uppercase tracking-wider text-[#787774] mb-2">Deskripsi Singkat</label>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-muted-600 mb-2">Deskripsi Singkat</label>
                         <textarea name="deskripsi_singkat" x-model="paketDeskripsi" required rows="3" placeholder="Tulis deskripsi paket secara singkat..."
-                                  class="w-full px-4 py-3 border border-[#EAEAEA] rounded-2xl text-sm text-[#111111] bg-white focus:border-navy-800 focus:ring-4 focus:ring-navy-800/5 outline-none transition-all duration-300 font-medium resize-none"></textarea>
+                                  class="w-full px-4 py-3 border border-surface-border rounded-2xl text-sm text-ink-900 bg-white focus:border-navy-800 focus:ring-4 focus:ring-navy-800/5 outline-none transition-all duration-300 font-medium resize-none"></textarea>
                     </div>
 
-                    <div class="pt-4 border-t border-[#EAEAEA] flex gap-3 justify-end">
+                    <div class="pt-4 border-t border-surface-border flex gap-3 justify-end">
                         <button type="button" @click="showPaketModal = false" 
-                                class="px-4 py-2 border border-[#EAEAEA] text-xs uppercase tracking-wider font-bold rounded-xl hover:bg-[#F5F5F4] transition-colors">
+                                class="px-4 py-2 border border-surface-border text-xs uppercase tracking-wider font-bold rounded-xl hover:bg-surface-muted transition-colors">
                             Batal
                         </button>
                         <button type="submit" 
@@ -556,10 +556,10 @@
         <div x-show="showRombelModal" x-transition
              class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs"
              style="display: none;" x-cloak>
-            <div class="bg-white rounded-3xl border border-[#EAEAEA] shadow-2xl w-full max-w-lg overflow-hidden" @click.away="showRombelModal = false">
-                <div class="px-6 py-4 border-b border-[#EAEAEA] flex items-center justify-between">
-                    <h3 class="text-sm font-bold uppercase tracking-wider text-[#111111]" x-text="rombelMode === 'tambah' ? 'Tambah Rombel Baru' : 'Edit Rombongan Belajar'"></h3>
-                    <button type="button" @click="showRombelModal = false" class="text-[#787774] hover:text-[#111111]">✕</button>
+            <div class="bg-white rounded-3xl border border-surface-border shadow-2xl w-full max-w-lg overflow-hidden" @click.away="showRombelModal = false">
+                <div class="px-6 py-4 border-b border-surface-border flex items-center justify-between">
+                    <h3 class="text-sm font-bold uppercase tracking-wider text-ink-900" x-text="rombelMode === 'tambah' ? 'Tambah Rombel Baru' : 'Edit Rombongan Belajar'"></h3>
+                    <button type="button" @click="showRombelModal = false" class="text-muted-600 hover:text-ink-900">✕</button>
                 </div>
                 <form :action="rombelAction" method="POST" class="p-6 space-y-4">
                     @csrf
@@ -568,16 +568,16 @@
                     </template>
 
                     <div>
-                        <label class="block text-xs font-bold uppercase tracking-wider text-[#787774] mb-2">Nama Rombel</label>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-muted-600 mb-2">Nama Rombel</label>
                         <input type="text" name="nama_rombel" x-model="namaRombel" required placeholder="Contoh: Paket C Kelas 10 A"
-                               class="w-full px-4 py-3 border border-[#EAEAEA] rounded-2xl text-sm text-[#111111] bg-white focus:border-navy-800 focus:ring-4 focus:ring-navy-800/5 outline-none transition-all duration-300 font-medium">
+                               class="w-full px-4 py-3 border border-surface-border rounded-2xl text-sm text-ink-900 bg-white focus:border-navy-800 focus:ring-4 focus:ring-navy-800/5 outline-none transition-all duration-300 font-medium">
                     </div>
 
                     <div class="grid grid-cols-2 gap-4">
                         <div>
-                            <label class="block text-xs font-bold uppercase tracking-wider text-[#787774] mb-2">Paket Program</label>
+                            <label class="block text-xs font-bold uppercase tracking-wider text-muted-600 mb-2">Paket Program</label>
                             <select name="program" x-model="rombelProgram" required
-                                    class="w-full px-4 py-3 border border-[#EAEAEA] rounded-2xl text-sm text-[#111111] bg-white focus:border-navy-800 focus:ring-4 focus:ring-navy-800/5 outline-none transition-all duration-300 font-medium">
+                                    class="w-full px-4 py-3 border border-surface-border rounded-2xl text-sm text-ink-900 bg-white focus:border-navy-800 focus:ring-4 focus:ring-navy-800/5 outline-none transition-all duration-300 font-medium">
                                 <option value="">-- Pilih Paket --</option>
                                 @foreach($paketList as $paketItem)
                                     <option value="{{ $paketItem->judul }}">{{ $paketItem->judul }}</option>
@@ -585,17 +585,17 @@
                             </select>
                         </div>
                         <div>
-                            <label class="block text-xs font-bold uppercase tracking-wider text-[#787774] mb-2">Tingkat Kelas</label>
+                            <label class="block text-xs font-bold uppercase tracking-wider text-muted-600 mb-2">Tingkat Kelas</label>
                             <input type="text" name="tingkat" x-model="rombelTingkat" required placeholder="Contoh: 10, 11, 12"
-                                   class="w-full px-4 py-3 border border-[#EAEAEA] rounded-2xl text-sm text-[#111111] bg-white focus:border-navy-800 focus:ring-4 focus:ring-navy-800/5 outline-none transition-all duration-300 font-medium">
+                                   class="w-full px-4 py-3 border border-surface-border rounded-2xl text-sm text-ink-900 bg-white focus:border-navy-800 focus:ring-4 focus:ring-navy-800/5 outline-none transition-all duration-300 font-medium">
                         </div>
                     </div>
 
                     <div class="grid grid-cols-2 gap-4">
                         <div>
-                            <label class="block text-xs font-bold uppercase tracking-wider text-[#787774] mb-2">Tahun Ajaran</label>
+                            <label class="block text-xs font-bold uppercase tracking-wider text-muted-600 mb-2">Tahun Ajaran</label>
                             <select name="tahun_ajaran_id" x-model="rombelTahunAjaran" required
-                                    class="w-full px-4 py-3 border border-[#EAEAEA] rounded-2xl text-sm text-[#111111] bg-white focus:border-navy-800 focus:ring-4 focus:ring-navy-800/5 outline-none transition-all duration-300 font-medium">
+                                    class="w-full px-4 py-3 border border-surface-border rounded-2xl text-sm text-ink-900 bg-white focus:border-navy-800 focus:ring-4 focus:ring-navy-800/5 outline-none transition-all duration-300 font-medium">
                                 <option value="">-- Pilih --</option>
                                 @foreach($tahunAjaran as $ta)
                                     <option value="{{ $ta->id }}">{{ $ta->nama }} - {{ strtoupper($ta->semester) }}</option>
@@ -603,9 +603,9 @@
                             </select>
                         </div>
                         <div>
-                            <label class="block text-xs font-bold uppercase tracking-wider text-[#787774] mb-2">Wali Kelas (Tutor)</label>
+                            <label class="block text-xs font-bold uppercase tracking-wider text-muted-600 mb-2">Wali Kelas (Tutor)</label>
                             <select name="tutor_id" x-model="rombelTutor"
-                                    class="w-full px-4 py-3 border border-[#EAEAEA] rounded-2xl text-sm text-[#111111] bg-white focus:border-navy-800 focus:ring-4 focus:ring-navy-800/5 outline-none transition-all duration-300 font-medium">
+                                    class="w-full px-4 py-3 border border-surface-border rounded-2xl text-sm text-ink-900 bg-white focus:border-navy-800 focus:ring-4 focus:ring-navy-800/5 outline-none transition-all duration-300 font-medium">
                                 <option value="">-- Tanpa Wali Kelas --</option>
                                 @foreach($tutors as $tutor)
                                     <option value="{{ $tutor->id }}">{{ $tutor->nama }}</option>
@@ -614,9 +614,9 @@
                         </div>
                     </div>
 
-                    <div class="pt-4 border-t border-[#EAEAEA] flex gap-3 justify-end">
+                    <div class="pt-4 border-t border-surface-border flex gap-3 justify-end">
                         <button type="button" @click="showRombelModal = false" 
-                                class="px-4 py-2 border border-[#EAEAEA] text-xs uppercase tracking-wider font-bold rounded-xl hover:bg-[#F5F5F4] transition-colors">
+                                class="px-4 py-2 border border-surface-border text-xs uppercase tracking-wider font-bold rounded-xl hover:bg-surface-muted transition-colors">
                             Batal
                         </button>
                         <button type="submit" 
@@ -632,10 +632,10 @@
         <div x-show="showMapelModal" x-transition
              class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs"
              style="display: none;" x-cloak>
-            <div class="bg-white rounded-3xl border border-[#EAEAEA] shadow-2xl w-full max-w-lg overflow-hidden" @click.away="showMapelModal = false">
-                <div class="px-6 py-4 border-b border-[#EAEAEA] flex items-center justify-between">
-                    <h3 class="text-sm font-bold uppercase tracking-wider text-[#111111]" x-text="mapelMode === 'tambah' ? 'Tambah Mapel Baru' : 'Edit Mata Pelajaran'"></h3>
-                    <button type="button" @click="showMapelModal = false" class="text-[#787774] hover:text-[#111111]">✕</button>
+            <div class="bg-white rounded-3xl border border-surface-border shadow-2xl w-full max-w-lg overflow-hidden" @click.away="showMapelModal = false">
+                <div class="px-6 py-4 border-b border-surface-border flex items-center justify-between">
+                    <h3 class="text-sm font-bold uppercase tracking-wider text-ink-900" x-text="mapelMode === 'tambah' ? 'Tambah Mapel Baru' : 'Edit Mata Pelajaran'"></h3>
+                    <button type="button" @click="showMapelModal = false" class="text-muted-600 hover:text-ink-900">✕</button>
                 </div>
                 <form :action="mapelAction" method="POST" class="p-6 space-y-4">
                     @csrf
@@ -645,21 +645,21 @@
 
                     <div class="grid grid-cols-3 gap-4">
                         <div class="col-span-1">
-                            <label class="block text-xs font-bold uppercase tracking-wider text-[#787774] mb-2">Kode Mapel</label>
+                            <label class="block text-xs font-bold uppercase tracking-wider text-muted-600 mb-2">Kode Mapel</label>
                             <input type="text" name="kode_mapel" x-model="kodeMapel" required placeholder="IND-PC"
-                                   class="w-full px-4 py-3 border border-[#EAEAEA] rounded-2xl text-sm text-[#111111] bg-white focus:border-navy-800 focus:ring-4 focus:ring-navy-800/5 outline-none transition-all duration-300 font-medium">
+                                   class="w-full px-4 py-3 border border-surface-border rounded-2xl text-sm text-ink-900 bg-white focus:border-navy-800 focus:ring-4 focus:ring-navy-800/5 outline-none transition-all duration-300 font-medium">
                         </div>
                         <div class="col-span-2">
-                            <label class="block text-xs font-bold uppercase tracking-wider text-[#787774] mb-2">Nama Pelajaran</label>
+                            <label class="block text-xs font-bold uppercase tracking-wider text-muted-600 mb-2">Nama Pelajaran</label>
                             <input type="text" name="nama_mapel" x-model="namaMapel" required placeholder="Bahasa & Sastra Indonesia"
-                                   class="w-full px-4 py-3 border border-[#EAEAEA] rounded-2xl text-sm text-[#111111] bg-white focus:border-navy-800 focus:ring-4 focus:ring-navy-800/5 outline-none transition-all duration-300 font-medium">
+                                   class="w-full px-4 py-3 border border-surface-border rounded-2xl text-sm text-ink-900 bg-white focus:border-navy-800 focus:ring-4 focus:ring-navy-800/5 outline-none transition-all duration-300 font-medium">
                         </div>
                     </div>
 
                     <div>
-                        <label class="block text-xs font-bold uppercase tracking-wider text-[#787774] mb-2">Paket Kurikulum</label>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-muted-600 mb-2">Paket Kurikulum</label>
                         <select name="program" x-model="mapelProgram" required
-                                class="w-full px-4 py-3 border border-[#EAEAEA] rounded-2xl text-sm text-[#111111] bg-white focus:border-navy-800 focus:ring-4 focus:ring-navy-800/5 outline-none transition-all duration-300 font-medium">
+                                class="w-full px-4 py-3 border border-surface-border rounded-2xl text-sm text-ink-900 bg-white focus:border-navy-800 focus:ring-4 focus:ring-navy-800/5 outline-none transition-all duration-300 font-medium">
                             <option value="">-- Pilih Paket --</option>
                             @foreach($paketList as $paketItem)
                                 <option value="{{ $paketItem->judul }}">{{ $paketItem->judul }}</option>
@@ -669,20 +669,20 @@
 
                     <div class="grid grid-cols-2 gap-4">
                         <div>
-                            <label class="block text-xs font-bold uppercase tracking-wider text-[#787774] mb-2">KKM Kelulusan</label>
+                            <label class="block text-xs font-bold uppercase tracking-wider text-muted-600 mb-2">KKM Kelulusan</label>
                             <input type="number" name="kkm" x-model="mapelKkm" required min="0" max="100"
-                                   class="w-full px-4 py-3 border border-[#EAEAEA] rounded-2xl text-sm text-[#111111] bg-white focus:border-navy-800 focus:ring-4 focus:ring-navy-800/5 outline-none transition-all duration-300 font-medium">
+                                   class="w-full px-4 py-3 border border-surface-border rounded-2xl text-sm text-ink-900 bg-white focus:border-navy-800 focus:ring-4 focus:ring-navy-800/5 outline-none transition-all duration-300 font-medium">
                         </div>
                         <div>
-                            <label class="block text-xs font-bold uppercase tracking-wider text-[#787774] mb-2">Urutan Tampil</label>
+                            <label class="block text-xs font-bold uppercase tracking-wider text-muted-600 mb-2">Urutan Tampil</label>
                             <input type="number" name="urutan" x-model="mapelUrutan" required min="1"
-                                   class="w-full px-4 py-3 border border-[#EAEAEA] rounded-2xl text-sm text-[#111111] bg-white focus:border-navy-800 focus:ring-4 focus:ring-navy-800/5 outline-none transition-all duration-300 font-medium">
+                                   class="w-full px-4 py-3 border border-surface-border rounded-2xl text-sm text-ink-900 bg-white focus:border-navy-800 focus:ring-4 focus:ring-navy-800/5 outline-none transition-all duration-300 font-medium">
                         </div>
                     </div>
 
-                    <div class="pt-4 border-t border-[#EAEAEA] flex gap-3 justify-end">
+                    <div class="pt-4 border-t border-surface-border flex gap-3 justify-end">
                         <button type="button" @click="showMapelModal = false" 
-                                class="px-4 py-2 border border-[#EAEAEA] text-xs uppercase tracking-wider font-bold rounded-xl hover:bg-[#F5F5F4] transition-colors">
+                                class="px-4 py-2 border border-surface-border text-xs uppercase tracking-wider font-bold rounded-xl hover:bg-surface-muted transition-colors">
                             Batal
                         </button>
                         <button type="submit" 
@@ -698,10 +698,10 @@
         <div x-show="showTaModal" x-transition
              class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs"
              style="display: none;" x-cloak>
-            <div class="bg-white rounded-3xl border border-[#EAEAEA] shadow-2xl w-full max-w-lg overflow-hidden" @click.away="showTaModal = false">
-                <div class="px-6 py-4 border-b border-[#EAEAEA] flex items-center justify-between">
-                    <h3 class="text-sm font-bold uppercase tracking-wider text-[#111111]" x-text="taMode === 'tambah' ? 'Tambah Tahun Ajaran Baru' : 'Edit Tahun Ajaran'"></h3>
-                    <button type="button" @click="showTaModal = false" class="text-[#787774] hover:text-[#111111]">✕</button>
+            <div class="bg-white rounded-3xl border border-surface-border shadow-2xl w-full max-w-lg overflow-hidden" @click.away="showTaModal = false">
+                <div class="px-6 py-4 border-b border-surface-border flex items-center justify-between">
+                    <h3 class="text-sm font-bold uppercase tracking-wider text-ink-900" x-text="taMode === 'tambah' ? 'Tambah Tahun Ajaran Baru' : 'Edit Tahun Ajaran'"></h3>
+                    <button type="button" @click="showTaModal = false" class="text-muted-600 hover:text-ink-900">✕</button>
                 </div>
                 <form :action="taAction" method="POST" class="p-6 space-y-4">
                     @csrf
@@ -710,21 +710,21 @@
                     </template>
 
                     <div>
-                        <label class="block text-xs font-bold uppercase tracking-wider text-[#787774] mb-2">Kode Tahun Ajaran</label>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-muted-600 mb-2">Kode Tahun Ajaran</label>
                         <input type="text" name="kode" x-model="taKode" required placeholder="Contoh: 2025/2026-GANJIL"
-                               class="w-full px-4 py-3 border border-[#EAEAEA] rounded-2xl text-sm text-[#111111] bg-white focus:border-navy-800 focus:ring-4 focus:ring-navy-800/5 outline-none transition-all duration-300 font-medium">
+                               class="w-full px-4 py-3 border border-surface-border rounded-2xl text-sm text-ink-900 bg-white focus:border-navy-800 focus:ring-4 focus:ring-navy-800/5 outline-none transition-all duration-300 font-medium">
                     </div>
 
                     <div class="grid grid-cols-2 gap-4">
                         <div>
-                            <label class="block text-xs font-bold uppercase tracking-wider text-[#787774] mb-2">Nama Tahun Ajaran</label>
+                            <label class="block text-xs font-bold uppercase tracking-wider text-muted-600 mb-2">Nama Tahun Ajaran</label>
                             <input type="text" name="nama" x-model="taNama" required placeholder="Contoh: 2025/2026"
-                                   class="w-full px-4 py-3 border border-[#EAEAEA] rounded-2xl text-sm text-[#111111] bg-white focus:border-navy-800 focus:ring-4 focus:ring-navy-800/5 outline-none transition-all duration-300 font-medium">
+                                   class="w-full px-4 py-3 border border-surface-border rounded-2xl text-sm text-ink-900 bg-white focus:border-navy-800 focus:ring-4 focus:ring-navy-800/5 outline-none transition-all duration-300 font-medium">
                         </div>
                         <div>
-                            <label class="block text-xs font-bold uppercase tracking-wider text-[#787774] mb-2">Semester</label>
+                            <label class="block text-xs font-bold uppercase tracking-wider text-muted-600 mb-2">Semester</label>
                             <select name="semester" x-model="taSemester" required
-                                    class="w-full px-4 py-3 border border-[#EAEAEA] rounded-2xl text-sm text-[#111111] bg-white focus:border-navy-800 focus:ring-4 focus:ring-navy-800/5 outline-none transition-all duration-300 font-medium">
+                                    class="w-full px-4 py-3 border border-surface-border rounded-2xl text-sm text-ink-900 bg-white focus:border-navy-800 focus:ring-4 focus:ring-navy-800/5 outline-none transition-all duration-300 font-medium">
                                 <option value="ganjil">GANJIL</option>
                                 <option value="genap">GENAP</option>
                             </select>
@@ -733,20 +733,20 @@
 
                     <div class="grid grid-cols-2 gap-4">
                         <div>
-                            <label class="block text-xs font-bold uppercase tracking-wider text-[#787774] mb-2">Tanggal Mulai</label>
+                            <label class="block text-xs font-bold uppercase tracking-wider text-muted-600 mb-2">Tanggal Mulai</label>
                             <input type="date" name="tanggal_mulai" x-model="taTanggalMulai"
-                                   class="w-full px-4 py-3 border border-[#EAEAEA] rounded-2xl text-sm text-[#111111] bg-white focus:border-navy-800 focus:ring-4 focus:ring-navy-800/5 outline-none transition-all duration-300 font-medium">
+                                   class="w-full px-4 py-3 border border-surface-border rounded-2xl text-sm text-ink-900 bg-white focus:border-navy-800 focus:ring-4 focus:ring-navy-800/5 outline-none transition-all duration-300 font-medium">
                         </div>
                         <div>
-                            <label class="block text-xs font-bold uppercase tracking-wider text-[#787774] mb-2">Tanggal Selesai</label>
+                            <label class="block text-xs font-bold uppercase tracking-wider text-muted-600 mb-2">Tanggal Selesai</label>
                             <input type="date" name="tanggal_selesai" x-model="taTanggalSelesai"
-                                   class="w-full px-4 py-3 border border-[#EAEAEA] rounded-2xl text-sm text-[#111111] bg-white focus:border-navy-800 focus:ring-4 focus:ring-navy-800/5 outline-none transition-all duration-300 font-medium">
+                                   class="w-full px-4 py-3 border border-surface-border rounded-2xl text-sm text-ink-900 bg-white focus:border-navy-800 focus:ring-4 focus:ring-navy-800/5 outline-none transition-all duration-300 font-medium">
                         </div>
                     </div>
 
-                    <div class="pt-4 border-t border-[#EAEAEA] flex gap-3 justify-end">
+                    <div class="pt-4 border-t border-surface-border flex gap-3 justify-end">
                         <button type="button" @click="showTaModal = false" 
-                                class="px-4 py-2 border border-[#EAEAEA] text-xs uppercase tracking-wider font-bold rounded-xl hover:bg-[#F5F5F4] transition-colors">
+                                class="px-4 py-2 border border-surface-border text-xs uppercase tracking-wider font-bold rounded-xl hover:bg-surface-muted transition-colors">
                             Batal
                         </button>
                         <button type="submit" 
@@ -762,16 +762,16 @@
         <div x-show="showDeleteModal" x-transition
              class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs"
              style="display: none;" x-cloak>
-            <div class="bg-white rounded-3xl border border-[#EAEAEA] shadow-2xl w-full max-w-md overflow-hidden" @click.away="showDeleteModal = false">
-                <div class="px-6 py-4 border-b border-[#EAEAEA] flex items-center justify-between">
+            <div class="bg-white rounded-3xl border border-surface-border shadow-2xl w-full max-w-md overflow-hidden" @click.away="showDeleteModal = false">
+                <div class="px-6 py-4 border-b border-surface-border flex items-center justify-between">
                     <h3 class="text-sm font-bold uppercase tracking-wider text-rose-600">Konfirmasi Hapus Data</h3>
-                    <button type="button" @click="showDeleteModal = false" class="text-[#787774] hover:text-[#111111]">✕</button>
+                    <button type="button" @click="showDeleteModal = false" class="text-muted-600 hover:text-ink-900">✕</button>
                 </div>
                 <div class="p-6">
-                    <p class="text-sm font-medium text-[#475569] leading-relaxed" x-text="deleteMessage"></p>
-                    <div class="pt-6 mt-6 border-t border-[#EAEAEA] flex gap-3 justify-end">
+                    <p class="text-sm font-medium text-slate-600 leading-relaxed" x-text="deleteMessage"></p>
+                    <div class="pt-6 mt-6 border-t border-surface-border flex gap-3 justify-end">
                         <button type="button" @click="showDeleteModal = false" 
-                                class="px-4 py-2 border border-[#EAEAEA] text-xs uppercase tracking-wider font-bold rounded-xl hover:bg-[#F5F5F4] transition-colors">
+                                class="px-4 py-2 border border-surface-border text-xs uppercase tracking-wider font-bold rounded-xl hover:bg-surface-muted transition-colors">
                             Batal
                         </button>
                         <form :action="deleteAction" method="POST">

@@ -118,7 +118,7 @@
          x-transition:leave="transition ease-in duration-200 transform" 
          x-transition:leave-start="opacity-100 translate-y-0 scale-100"
          x-transition:leave-end="opacity-0 -translate-y-10 scale-95"
-         class="relative w-full max-w-2xl bg-white rounded-2xl shadow-[0_20px_60px_-15px_rgba(0,0,0,0.2)] overflow-hidden flex flex-col max-h-[80vh] border border-[#EAEAEA]">
+         class="relative w-full max-w-2xl bg-white rounded-2xl shadow-[0_20px_60px_-15px_rgba(0,0,0,0.2)] overflow-hidden flex flex-col max-h-[80vh] border border-surface-border">
         
         {{-- Search Input Area --}}
         <div class="relative flex-none border-b border-gray-100 p-2">
@@ -134,13 +134,13 @@
                        @input.debounce.300ms="fetchSuggestions()"
                        @keydown.arrow-up.prevent="selectPrevious()"
                        @keydown.arrow-down.prevent="selectNext()"
-                       class="w-full bg-transparent border-0 text-sm sm:text-base text-[#111111] pl-12 pr-12 py-4 focus:ring-0 placeholder-gray-400 outline-none border-none"
+                       class="w-full bg-transparent border-0 text-sm sm:text-base text-ink-900 pl-12 pr-12 py-4 focus:ring-0 placeholder-gray-400 outline-none border-none"
                        placeholder="Cari berita, pengumuman, atau program..." 
                        autocomplete="off">
                 
                 {{-- Loading Spinner --}}
                 <div x-show="loading" class="absolute right-14" style="display: none;">
-                    <svg class="animate-spin w-5 h-5 text-[#1B3A78]" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                    <svg class="animate-spin w-5 h-5 text-navy-800" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
                         <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
                         <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
                     </svg>
@@ -161,21 +161,21 @@
                     <template x-for="(item, index) in suggestions" :key="item.slug">
                         <a :href="item.url"
                            class="flex items-center gap-4 px-4 py-3 border-b border-gray-50 last:border-0 transition-colors duration-150 cursor-pointer"
-                           :class="selectedIndex === index ? 'bg-slate-50 border-l-4 border-l-[#1B3A78]' : 'hover:bg-gray-50 border-l-4 border-l-transparent'"
+                           :class="selectedIndex === index ? 'bg-slate-50 border-l-4 border-l-navy-800' : 'hover:bg-gray-50 border-l-4 border-l-transparent'"
                            @mouseenter="selectedIndex = index"
                            @click.prevent="window.location.href = item.url">
                             
                             <img :src="item.gambar" :alt="item.nama" class="w-12 h-12 object-cover rounded-lg flex-shrink-0 border border-gray-100 bg-gray-50">
                             
                             <div class="flex-1 min-w-0">
-                                <h4 class="text-xs sm:text-sm font-semibold truncate transition-colors text-[#111111]" :class="selectedIndex === index ? 'text-[#1B3A78]' : 'text-[#111111]'" x-text="item.nama"></h4>
+                                <h4 class="text-xs sm:text-sm font-semibold truncate transition-colors text-ink-900" :class="selectedIndex === index ? 'text-navy-800' : 'text-ink-900'" x-text="item.nama"></h4>
                                 <div class="flex items-center gap-2 mt-1">
                                     <span class="text-[9px] bg-slate-100 text-slate-500 px-2 py-0.5 rounded font-bold" x-text="item.kategori"></span>
                                     <span class="text-[10px] text-slate-400 truncate" x-text="item.subtext"></span>
                                 </div>
                             </div>
 
-                            <svg class="w-4 h-4 text-gray-300" :class="selectedIndex === index ? 'text-[#1B3A78] translate-x-1' : ''" class="transition-all" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <svg class="w-4 h-4 text-gray-300" :class="selectedIndex === index ? 'text-navy-800 translate-x-1' : ''" class="transition-all" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"/>
                             </svg>
                         </a>
@@ -190,7 +190,7 @@
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
                         </svg>
                     </div>
-                    <h3 class="text-xs font-bold text-[#111111] mb-1">Tidak ditemukan</h3>
+                    <h3 class="text-xs font-bold text-ink-900 mb-1">Tidak ditemukan</h3>
                     <p class="text-[11px] text-gray-400">Coba gunakan kata kunci lain untuk mencari berita atau program.</p>
                 </div>
             </template>
@@ -207,7 +207,7 @@
             <div class="sm:hidden">
                 Pencarian SIMPIKAT
             </div>
-            <a href="{{ route('berita.index') }}" class="text-[#1B3A78] font-bold hover:underline">Lihat Berita Terbaru &rarr;</a>
+            <a href="{{ route('berita.index') }}" class="text-navy-800 font-bold hover:underline">Lihat Berita Terbaru &rarr;</a>
         </div>
     </div>
 </div>

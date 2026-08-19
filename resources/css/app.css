@@ -83,6 +83,55 @@
     --color-slate-800: #1E293B;
     --color-slate-900: #0F172A;
 
+    /* Standardized Neutral & Surface Tokens */
+    --color-ink-950: #0a0a0a;
+    --color-ink-900: #111111;
+    --color-ink-800: #222222;
+    --color-ink-700: #333333;
+    --color-ink-600: #444444;
+
+    --color-muted-700: #666664;
+    --color-muted-600: #787774;
+    --color-muted-500: #8c8b88;
+    --color-muted-400: #A09F9C;
+    --color-muted-300: #c4c3c0;
+
+    --color-surface-base: #FBFBFA;
+    --color-surface-subtle: #F9F9F8;
+    --color-surface-muted: #F5F5F4;
+    --color-surface-alt: #F1F1F0;
+    --color-surface-border: #EAEAEA;
+    --color-surface-border-strong: #D5D5D5;
+
+    /* Standardized Semantic Status Tokens */
+    --color-status-success: #346538;
+    --color-status-success-bg: #EDF3EC;
+    --color-status-success-border: #A7F3D0;
+
+    --color-status-warning: #956400;
+    --color-status-warning-bg: #FBF3DB;
+    --color-status-warning-border: #FDE68A;
+
+    --color-status-danger: #C0392B;
+    --color-status-danger-bg: #FEE2E2;
+    --color-status-danger-border: #FECACA;
+
+    --color-status-info: #1F6C9F;
+    --color-status-info-bg: #E1F3FE;
+    --color-status-info-border: #BAE6FD;
+
+    --color-status-purple: #6D28D9;
+    --color-status-purple-bg: #EDE9FE;
+    --color-status-purple-border: #DDD6FE;
+
+    --color-status-crimson: #9F2F2D;
+    --color-status-crimson-bg: #FDEBEC;
+    --color-status-crimson-border: #FCA5A5;
+
+    /* Brand WA */
+    --color-brand-wa: #25D366;
+    --color-brand-wa-hover: #20BA5A;
+
     --color-rose-600: #E11D48;
     --color-rose-500: #F43F5E;
     --color-rose-50: #FFF1F2;

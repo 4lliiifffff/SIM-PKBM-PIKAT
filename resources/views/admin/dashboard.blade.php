@@ -3,8 +3,8 @@
 @section('judul_halaman', 'Executive Dashboard')
 
 @section('breadcrumb')
-    <nav class="flex items-center gap-1.5 text-sm text-[#787774]">
-        <span class="font-medium text-[#111111]">Dashboard Eksekutif & Manajemen Mutu</span>
+    <nav class="flex items-center gap-1.5 text-sm text-muted-600">
+        <span class="font-medium text-ink-900">Dashboard Eksekutif & Manajemen Mutu</span>
     </nav>
 @endsection
 
@@ -362,7 +362,7 @@
                     @forelse($agendaMendatang as $agenda)
                         <div class="flex items-start gap-3 p-3 rounded-xl bg-slate-50 border border-slate-100">
                             <div class="w-10 h-10 rounded-lg flex flex-col items-center justify-center bg-white border border-slate-200 font-mono flex-shrink-0">
-                                <span class="text-[9px] font-bold text-slate-400 uppercase leading-none">{{ \Carbon\Carbon::parse($agenda->tanggal_mulai)->format('M') }}</span>
+                                <span class="text-[9px] font-bold text-slate-400 uppercase leading-none">{{ \Carbon\Carbon::parse($agenda->tanggal_mulai)->translatedFormat('M') }}</span>
                                 <span class="text-sm font-black text-slate-900 leading-tight">{{ \Carbon\Carbon::parse($agenda->tanggal_mulai)->format('d') }}</span>
                             </div>
                             <div class="flex-1 min-w-0">

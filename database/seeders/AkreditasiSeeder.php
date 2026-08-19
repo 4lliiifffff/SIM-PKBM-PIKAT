@@ -175,17 +175,21 @@ class AkreditasiSeeder extends Seeder
         // =========================================================================
         if ($ta) {
             // Kalender Pendidikan (Butir 10)
+            $tahunIni = (int) date('Y');
+            $tahunDepan = $tahunIni + 1;
+            
             $agendas = [
-                ['nama_kegiatan' => 'Masa Pengenalan Lingkungan Belajar (MPLB)', 'tanggal_mulai' => '2025-07-15', 'tanggal_selesai' => '2025-07-18', 'jenis' => 'kegiatan'],
-                ['nama_kegiatan' => 'Pembelajaran Efektif Semester Ganjil',        'tanggal_mulai' => '2025-07-21', 'tanggal_selesai' => '2025-11-28', 'jenis' => 'pembelajaran'],
-                ['nama_kegiatan' => 'Asesmen Sumatif Tengah Semester (ASTS)',       'tanggal_mulai' => '2025-09-22', 'tanggal_selesai' => '2025-09-26', 'jenis' => 'ujian'],
-                ['nama_kegiatan' => 'Asesmen Sumatif Akhir Semester (ASAS)',        'tanggal_mulai' => '2025-12-01', 'tanggal_selesai' => '2025-12-12', 'jenis' => 'ujian'],
-                ['nama_kegiatan' => 'Pembagian Laporan Hasil Belajar (Rapor)',     'tanggal_mulai' => '2025-12-19', 'tanggal_selesai' => '2025-12-20', 'jenis' => 'kegiatan'],
-                ['nama_kegiatan' => 'Libur Akhir Semester Ganjil',                 'tanggal_mulai' => '2025-12-22', 'tanggal_selesai' => '2026-01-03', 'jenis' => 'libur'],
+                ['nama_kegiatan' => 'Masa Pengenalan Lingkungan Belajar (MPLB)', 'tanggal_mulai' => "{$tahunIni}-07-15", 'tanggal_selesai' => "{$tahunIni}-07-18", 'jenis' => 'kegiatan'],
+                ['nama_kegiatan' => 'Pembelajaran Efektif Semester Ganjil',        'tanggal_mulai' => "{$tahunIni}-07-21", 'tanggal_selesai' => "{$tahunIni}-11-28", 'jenis' => 'pembelajaran'],
+                ['nama_kegiatan' => 'Asesmen Sumatif Tengah Semester (ASTS)',       'tanggal_mulai' => "{$tahunIni}-09-22", 'tanggal_selesai' => "{$tahunIni}-09-26", 'jenis' => 'ujian'],
+                ['nama_kegiatan' => 'Asesmen Sumatif Akhir Semester (ASAS)',        'tanggal_mulai' => "{$tahunIni}-12-01", 'tanggal_selesai' => "{$tahunIni}-12-12", 'jenis' => 'ujian'],
+                ['nama_kegiatan' => 'Pembagian Rapor Semester Ganjil',             'tanggal_mulai' => "{$tahunIni}-12-19", 'tanggal_selesai' => "{$tahunIni}-12-20", 'jenis' => 'kegiatan'],
+                ['nama_kegiatan' => 'Libur Akhir Semester Ganjil',                 'tanggal_mulai' => "{$tahunIni}-12-22", 'tanggal_selesai' => "{$tahunDepan}-01-03", 'jenis' => 'libur'],
+                ['nama_kegiatan' => 'Ujian Pendidikan Kesetaraan (UPK) Paket C',   'tanggal_mulai' => "{$tahunDepan}-03-15", 'tanggal_selesai' => "{$tahunDepan}-03-20", 'jenis' => 'ujian'],
             ];
 
             foreach ($agendas as $ag) {
-                KalenderPendidikan::firstOrCreate(
+                KalenderPendidikan::updateOrCreate(
                     ['nama_kegiatan' => $ag['nama_kegiatan'], 'tahun_ajaran_id' => $ta->id],
                     array_merge($ag, ['tahun_ajaran_id' => $ta->id])
                 );
