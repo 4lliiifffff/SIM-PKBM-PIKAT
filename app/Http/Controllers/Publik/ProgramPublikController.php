@@ -24,8 +24,10 @@ class ProgramPublikController extends Controller
         $program = ProgramPendidikan::aktif()
             ->when($cari, function($q) use ($cari) {
                 $q->where(function($sub) use ($cari) {
-                    $sub->where('nama_program', 'like', "%{$cari}%")
-                        ->orWhere('deskripsi', 'like', "%{$cari}%");
+                    $sub->where('judul', 'like', "%{$cari}%")
+                        ->orWhere('deskripsi_singkat', 'like', "%{$cari}%")
+                        ->orWhere('deskripsi_lengkap', 'like', "%{$cari}%")
+                        ->orWhere('kode_program', 'like', "%{$cari}%");
                 });
             })
             ->get();

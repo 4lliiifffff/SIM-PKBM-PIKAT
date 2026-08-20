@@ -54,15 +54,17 @@ class BerandaController extends Controller
         // 1. Cari di Program Pendidikan
         $programs = ProgramPendidikan::aktif()
             ->where(function($q) use ($cari) {
-                $q->where('nama_program', 'like', "%{$cari}%")
-                  ->orWhere('deskripsi', 'like', "%{$cari}%");
+                $q->where('judul', 'like', "%{$cari}%")
+                  ->orWhere('deskripsi_singkat', 'like', "%{$cari}%")
+                  ->orWhere('deskripsi_lengkap', 'like', "%{$cari}%")
+                  ->orWhere('kode_program', 'like', "%{$cari}%");
             })
             ->limit(3)
             ->get();
 
         foreach ($programs as $p) {
             $hasil[] = [
-                'nama' => $p->nama_program,
+                'nama' => $p->judul,
                 'slug' => $p->slug,
                 'url' => route('program.tampil', $p->slug),
                 'kategori' => 'Program Pendidikan',
