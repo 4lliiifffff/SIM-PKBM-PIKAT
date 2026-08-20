@@ -157,6 +157,22 @@ class Pengguna extends Authenticatable
     }
 
     /**
+     * Cek apakah pengguna adalah Asesor / Auditor Akreditasi.
+     */
+    public function isAsesor(): bool
+    {
+        return $this->peran === 'asesor' || $this->hasRole('asesor');
+    }
+
+    /**
+     * Penilaian akreditasi yang dilakukan oleh pengguna ini sebagai Asesor.
+     */
+    public function penilaianAsesor(): HasMany
+    {
+        return $this->hasMany(PenilaianAkreditasiAsesor::class, 'asesor_id');
+    }
+
+    /**
      * Cek apakah akun aktif.
      */
     public function isAktif(): bool

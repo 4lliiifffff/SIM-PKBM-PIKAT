@@ -116,6 +116,10 @@ class MasukController extends Controller
             return route('orangtua.dashboard');
         }
 
+        if ($pengguna->isAsesor()) {
+            return route('asesor.dashboard');
+        }
+
         return route('beranda');
     }
 }

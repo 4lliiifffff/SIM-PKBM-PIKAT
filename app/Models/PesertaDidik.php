@@ -205,6 +205,11 @@ class PesertaDidik extends Model
         return $this->hasMany(RaporAkademik::class, 'peserta_didik_id');
     }
 
+    public function raporAkademik(): HasMany
+    {
+        return $this->rapor();
+    }
+
     public static function buatNomorRegisterAbadi(): string
     {
         $prefix = 'REG-' . date('Y') . '-';

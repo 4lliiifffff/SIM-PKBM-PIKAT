@@ -732,6 +732,86 @@
                     </div>
                     <span x-show="!sidebarMinimized" class="ml-3 whitespace-nowrap">Edit Profil Saya</span>
                 </a>
+
+            {{-- ============================================================
+                 ROLE: ASESOR AKREDITASI / AUDITOR EKSTERNAL
+                 ============================================================ --}}
+            @elseif(auth()->user()->peran === 'asesor')
+                <h3 x-show="!sidebarMinimized" class="px-3 text-[10px] font-bold text-muted-400 uppercase tracking-[0.2em] mb-2 mt-1 flex items-center gap-1.5">
+                    Asesmen
+                </h3>
+                <a href="{{ route('asesor.dashboard') }}" :class="sidebarMinimized ? 'justify-center !px-0' : ''" @class([
+                    'flex items-center px-3.5 py-2.5 text-xs font-semibold rounded-xl transition-all duration-200 group relative',
+                    'bg-navy-950 text-white font-bold shadow-xs' => request()->routeIs('asesor.dashboard'),
+                    'text-muted-600 hover:bg-surface-muted hover:text-ink-900' => !request()->routeIs('asesor.dashboard'),
+                ])>
+                    <div class="flex-shrink-0 w-5 h-5 flex items-center justify-center">
+                        <svg class="w-5 h-5 transition-transform duration-300 group-hover:scale-105" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
+                        </svg>
+                    </div>
+                    <span x-show="!sidebarMinimized" class="ml-3 whitespace-nowrap">Dashboard Asesmen</span>
+                </a>
+
+                <h3 x-show="!sidebarMinimized" class="px-3 text-[10px] font-bold text-muted-400 uppercase tracking-[0.2em] mb-2 mt-5 flex items-center gap-1.5">
+                    Instrumen 8 Standar
+                </h3>
+                @php
+                    $navStandar = [
+                        1 => 'Std 1 - SKL (Butir 1-2)',
+                        2 => 'Std 2 - Isi (Butir 3-10)',
+                        3 => 'Std 3 - Proses (Butir 11-17)',
+                        4 => 'Std 4 - PTK (Butir 18-23)',
+                        5 => 'Std 5 - Sarpras (Butir 24-29)',
+                        6 => 'Std 6 - Pengelolaan (30-57)',
+                        7 => 'Std 7 - Pembiayaan (58-62)',
+                        8 => 'Std 8 - Penilaian (63-72)',
+                    ];
+                @endphp
+                @foreach($navStandar as $stdNum => $stdLabel)
+                    @php
+                        $isStdAktif = request()->routeIs('asesor.standar.*') && (int) request()->route('standar') === $stdNum;
+                    @endphp
+                    <a href="{{ route('asesor.standar.tampil', $stdNum) }}" :class="sidebarMinimized ? 'justify-center !px-0' : ''" @class([
+                        'flex items-center px-3.5 py-2 text-[11px] font-semibold rounded-xl transition-all duration-200 group relative',
+                        'bg-gold-100 text-gold-800 font-bold' => $isStdAktif,
+                        'text-muted-600 hover:bg-surface-muted hover:text-ink-900' => !$isStdAktif,
+                    ])>
+                        <div class="flex-shrink-0 w-4 h-4 flex items-center justify-center">
+                            <span class="w-2 h-2 rounded-full {{ $isStdAktif ? 'bg-gold-600' : 'bg-slate-300 group-hover:bg-slate-500' }}"></span>
+                        </div>
+                        <span x-show="!sidebarMinimized" class="ml-2.5 whitespace-nowrap">{{ $stdLabel }}</span>
+                    </a>
+                @endforeach
+
+                <h3 x-show="!sidebarMinimized" class="px-3 text-[10px] font-bold text-muted-400 uppercase tracking-[0.2em] mb-2 mt-5 flex items-center gap-1.5">
+                    Validasi Data & Berita Acara
+                </h3>
+                <a href="{{ route('asesor.buku_induk.index') }}" :class="sidebarMinimized ? 'justify-center !px-0' : ''" @class([
+                    'flex items-center px-3.5 py-2.5 text-xs font-semibold rounded-xl transition-all duration-200 group relative',
+                    'bg-navy-950 text-white font-bold shadow-xs' => request()->routeIs('asesor.buku_induk.*'),
+                    'text-muted-600 hover:bg-surface-muted hover:text-ink-900' => !request()->routeIs('asesor.buku_induk.*'),
+                ])>
+                    <div class="flex-shrink-0 w-5 h-5 flex items-center justify-center">
+                        <svg class="w-5 h-5 transition-transform duration-300 group-hover:scale-105" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>
+                        </svg>
+                    </div>
+                    <span x-show="!sidebarMinimized" class="ml-3 whitespace-nowrap">Buku Induk Warga Belajar</span>
+                </a>
+
+                <a href="{{ route('asesor.laporan.index') }}" :class="sidebarMinimized ? 'justify-center !px-0' : ''" @class([
+                    'flex items-center px-3.5 py-2.5 text-xs font-semibold rounded-xl transition-all duration-200 group relative',
+                    'bg-navy-950 text-white font-bold shadow-xs' => request()->routeIs('asesor.laporan.*'),
+                    'text-muted-600 hover:bg-surface-muted hover:text-ink-900' => !request()->routeIs('asesor.laporan.*'),
+                ])>
+                    <div class="flex-shrink-0 w-5 h-5 flex items-center justify-center">
+                        <svg class="w-5 h-5 transition-transform duration-300 group-hover:scale-105" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                        </svg>
+                    </div>
+                    <span x-show="!sidebarMinimized" class="ml-3 whitespace-nowrap">Berita Acara & Hasil</span>
+                </a>
             @endif
 
         </nav>

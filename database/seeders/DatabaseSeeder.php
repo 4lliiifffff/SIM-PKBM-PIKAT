@@ -289,7 +289,7 @@ class PenggunaSeeder extends Seeder
     public function run(): void
     {
         // 1. Buat Spatie Roles
-        $peranDaftar = ['super_admin', 'admin', 'tutor', 'peserta_didik', 'orang_tua'];
+        $peranDaftar = ['super_admin', 'admin', 'tutor', 'peserta_didik', 'orang_tua', 'asesor'];
         foreach ($peranDaftar as $namaPeran) {
             Role::firstOrCreate(['name' => $namaPeran, 'guard_name' => 'web']);
         }
@@ -300,7 +300,7 @@ class PenggunaSeeder extends Seeder
             [
                 'nama'         => 'Super Administrator SIMPIKAT',
                 'email'        => 'superadmin@simpikat.test',
-                'kata_sandi'   => Hash::make('12345'),
+                'kata_sandi'   => Hash::make('12345678'),
                 'peran'        => 'super_admin',
                 'status'       => 'aktif',
             ]
@@ -345,5 +345,19 @@ class PenggunaSeeder extends Seeder
             ]
         );
         $orangTua->assignRole('orang_tua');
+
+        // 6. Account Asesor BAN-PNF
+        $asesor = Pengguna::firstOrCreate(
+            ['nama_pengguna' => 'asesor'],
+            [
+                'nama'         => 'Dr. H. Bambang Sudrajat, M.Pd.',
+                'email'        => 'asesor@simpikat.test',
+                'kata_sandi'   => Hash::make('12345678'),
+                'peran'        => 'asesor',
+                'status'       => 'aktif',
+                'nomor_nuptk'  => 'ASESOR-BAN-PNF-2026',
+            ]
+        );
+        $asesor->assignRole('asesor');
     }
 }
