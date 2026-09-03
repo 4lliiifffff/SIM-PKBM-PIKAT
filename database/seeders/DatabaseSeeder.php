@@ -29,6 +29,7 @@ class DatabaseSeeder extends Seeder
             PesertaDidikSeeder::class,
             BukuIndukSeeder::class,
             AkreditasiSeeder::class,
+            BospSeeder::class,
         ]);
     }
 }

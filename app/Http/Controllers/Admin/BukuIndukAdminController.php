@@ -36,11 +36,19 @@ class BukuIndukAdminController extends Controller
 
             if ($request->has('q') && $request->q !== '') {
                 $q = $request->q;
-                $query->where(function ($sub) use ($q) {
-                    $sub->where('nama_lengkap', 'like', "%{$q}%")
-                        ->orWhere('nomor_register', 'like', "%{$q}%")
-                        ->orWhere('nisn', 'like', "%{$q}%");
-                });
+                $service = app(\App\Services\Elasticsearch\LayananElasticsearch::class);
+                $hasilElastic = $service->cariMultiMatch('peserta_didik', $q, ['nama_lengkap', 'nomor_register', 'nisn', 'nik', 'alamat_lengkap'], 100);
+
+                if ($hasilElastic !== null && !empty($hasilElastic['ids'])) {
+                    $query->whereIn('id', $hasilElastic['ids']);
+                } else {
+                    $query->where(function ($sub) use ($q) {
+                        $sub->where('nama_lengkap', 'like', "%{$q}%")
+                            ->orWhere('nomor_register', 'like', "%{$q}%")
+                            ->orWhere('nisn', 'like', "%{$q}%")
+                            ->orWhere('nik', 'like', "%{$q}%");
+                    });
+                }
             }
 
             $pesertaDidik = $query->paginate(15);

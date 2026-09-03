@@ -52,17 +52,12 @@ class BerandaController extends Controller
         $hasil = [];
 
         // 1. Cari di Program Pendidikan
-        $programs = ProgramPendidikan::aktif()
-            ->where(function($q) use ($cari) {
-                $q->where('judul', 'like', "%{$cari}%")
-                  ->orWhere('deskripsi_singkat', 'like', "%{$cari}%")
-                  ->orWhere('deskripsi_lengkap', 'like', "%{$cari}%")
-                  ->orWhere('kode_program', 'like', "%{$cari}%");
-            })
-            ->limit(3)
-            ->get();
+        $programs = ProgramPendidikan::cariElastic($cari, ['judul', 'deskripsi_singkat', 'kode_program'], 3);
 
         foreach ($programs as $p) {
+            if (!$p->is_aktif) {
+                continue;
+            }
             $hasil[] = [
                 'nama' => $p->judul,
                 'slug' => $p->slug,
@@ -74,15 +69,12 @@ class BerandaController extends Controller
         }
 
         // 2. Cari di Postingan / Berita
-        $posts = Postingan::terbit()
-            ->where(function($q) use ($cari) {
-                $q->where('judul', 'like', "%{$cari}%")
-                  ->orWhere('konten', 'like', "%{$cari}%");
-            })
-            ->limit(4)
-            ->get();
+        $posts = Postingan::cariElastic($cari, ['judul', 'ringkasan', 'konten'], 4);
 
         foreach ($posts as $post) {
+            if ($post->status !== 'terbit') {
+                continue;
+            }
             $hasil[] = [
                 'nama' => $post->judul,
                 'slug' => $post->slug,

@@ -185,6 +185,22 @@
                     <span x-show="!sidebarMinimized" class="ml-3 whitespace-nowrap">Rombel & Mapel</span>
                 </a>
 
+                <h3 x-show="!sidebarMinimized" class="px-3 text-[10px] font-bold text-muted-400 uppercase tracking-[0.2em] mb-2 mt-5 flex items-center gap-1.5">
+                    Keuangan & BOSP
+                </h3>
+                <a href="{{ route('admin.bosp.index') }}" :class="sidebarMinimized ? 'justify-center !px-0' : ''" @class([
+                    'flex items-center px-3.5 py-2.5 text-xs font-semibold rounded-xl transition-all duration-200 group relative',
+                    'bg-ink-900 text-white font-bold shadow-xs' => request()->routeIs('admin.bosp.*'),
+                    'text-muted-600 hover:bg-surface-muted hover:text-ink-900' => !request()->routeIs('admin.bosp.*'),
+                ])>
+                    <div class="flex-shrink-0 w-5 h-5 flex items-center justify-center">
+                        <svg class="w-5 h-5 transition-transform duration-300 group-hover:scale-105" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z" />
+                        </svg>
+                    </div>
+                    <span x-show="!sidebarMinimized" class="ml-3 whitespace-nowrap">LPJ & Dana BOSP</span>
+                </a>
+
                 {{-- ============================================================
                      AKREDITASI BAN-PDM (COLLAPSIBLE ACCORDION & SIDE FLYOUT POPUP)
                      ============================================================ --}}

@@ -4,30 +4,39 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use App\Traits\DapatDicariElastic;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Str;
 
-/**
- * Model ProgramPendidikan — program Paket A/B/C/Vokasi.
- *
- * @property int    $id
- * @property string $kode_program
- * @property string $judul
- * @property string $slug
- * @property string $deskripsi_singkat
- * @property string $deskripsi_lengkap
- * @property array|null $syarat_json
- * @property string|null $ikon_path
- * @property string|null $gambar_sampul
- * @property bool   $is_aktif
- * @property int    $urutan
- */
 class ProgramPendidikan extends Model
 {
-    use HasFactory;
+    use HasFactory, DapatDicariElastic;
 
-    protected $table    = 'program_pendidikan';
+    protected $table = 'program_pendidikan';
+
+    public array $kolomPencarianFallback = [
+        'judul',
+        'deskripsi_singkat',
+        'deskripsi_lengkap',
+        'kode_program',
+        'jenis_program',
+    ];
+
+    public function keArrayPencarian(): array
+    {
+        return [
+            'id'                   => $this->id,
+            'kode_program'         => $this->kode_program,
+            'judul'                => $this->judul,
+            'slug'                 => $this->slug,
+            'deskripsi_singkat'    => $this->deskripsi_singkat,
+            'deskripsi_lengkap'    => strip_tags((string)$this->deskripsi_lengkap),
+            'jenis_program'        => $this->jenis_program,
+            'is_aktif'             => $this->is_aktif,
+            'urutan'               => $this->urutan,
+        ];
+    }
     protected $fillable = [
         'kode_program',
         'judul',

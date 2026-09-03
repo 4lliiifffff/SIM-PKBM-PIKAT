@@ -4,30 +4,38 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use App\Traits\DapatDicariElastic;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Str;
 
-/**
- * Model Postingan — berita, pengumuman, dan artikel CMS.
- *
- * @property int    $id
- * @property int    $penulis_id
- * @property string $judul
- * @property string $slug
- * @property string $kategori    berita|pengumuman|artikel
- * @property string|null $ringkasan
- * @property string $konten
- * @property string|null $gambar_utama
- * @property string $status      draf|terbit|diarsipkan
- * @property \Carbon\Carbon|null $dipublikasikan_pada
- */
 class Postingan extends Model
 {
-    use HasFactory;
+    use HasFactory, DapatDicariElastic;
 
-    protected $table    = 'postingan';
+    protected $table = 'postingan';
+
+    public array $kolomPencarianFallback = [
+        'judul',
+        'ringkasan',
+        'konten',
+        'kategori',
+    ];
+
+    public function keArrayPencarian(): array
+    {
+        return [
+            'id'                  => $this->id,
+            'judul'               => $this->judul,
+            'slug'                => $this->slug,
+            'kategori'            => $this->kategori,
+            'ringkasan'           => $this->ringkasan,
+            'konten'              => strip_tags((string)$this->konten),
+            'status'              => $this->status,
+            'dipublikasikan_pada' => $this->dipublikasikan_pada ? (string)$this->dipublikasikan_pada : null,
+        ];
+    }
     protected $fillable = [
         'penulis_id',
         'judul',

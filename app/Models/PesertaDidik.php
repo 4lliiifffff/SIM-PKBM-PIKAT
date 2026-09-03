@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use App\Traits\DapatDicariElastic;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -12,9 +13,39 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class PesertaDidik extends Model
 {
-    use HasFactory;
+    use HasFactory, DapatDicariElastic;
 
     protected $table = 'peserta_didik';
+
+    public array $kolomPencarianFallback = [
+        'nomor_register',
+        'nama_lengkap',
+        'nik',
+        'nisn',
+        'tempat_lahir',
+        'alamat_lengkap',
+        'nama_panggilan',
+        'daerah_asal',
+    ];
+
+    public function keArrayPencarian(): array
+    {
+        return [
+            'id'                 => $this->id,
+            'nomor_register'     => $this->nomor_register,
+            'nama_lengkap'       => $this->nama_lengkap,
+            'nama_panggilan'     => $this->nama_panggilan,
+            'nik'                => $this->nik,
+            'nisn'               => $this->nisn,
+            'tempat_lahir'       => $this->tempat_lahir,
+            'tanggal_lahir'      => $this->tanggal_lahir ? (string)$this->tanggal_lahir : null,
+            'alamat_lengkap'     => $this->alamat_lengkap,
+            'daerah_asal'        => $this->daerah_asal,
+            'program_pendidikan' => $this->program_pendidikan,
+            'tingkat_kelas'      => $this->tingkat_kelas,
+            'status'             => $this->status,
+        ];
+    }
 
     protected $fillable = [
         'pengguna_id',

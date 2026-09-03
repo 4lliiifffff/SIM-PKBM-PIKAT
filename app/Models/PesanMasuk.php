@@ -4,32 +4,42 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use App\Traits\DapatDicariElastic;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
-/**
- * Model PesanMasuk — pesan dari widget kontak publik.
- *
- * @property int    $id
- * @property string $kategori       calon_siswa|orang_tua|lembaga|umum
- * @property string $nama_pengirim
- * @property string $nomor_wa
- * @property string|null $daerah_asal
- * @property string|null $domisili_saat_ini
- * @property \Carbon\Carbon|null $tanggal_lahir
- * @property bool   $apakah_luar_negeri
- * @property string|null $tujuan_program
- * @property string|null $isi_pesan
- * @property string|null $nama_instansi
- * @property string $status         belum_dibalas|sudah_dibalas|dikonversi_pmb|diarsipkan
- * @property \Carbon\Carbon|null $dikonversi_pada
- */
 class PesanMasuk extends Model
 {
-    use HasFactory;
+    use HasFactory, DapatDicariElastic;
 
-    protected $table    = 'pesan_masuk';
+    protected $table = 'pesan_masuk';
+
+    public array $kolomPencarianFallback = [
+        'nama_pengirim',
+        'nomor_wa',
+        'daerah_asal',
+        'domisili_saat_ini',
+        'tujuan_program',
+        'isi_pesan',
+        'nama_instansi',
+    ];
+
+    public function keArrayPencarian(): array
+    {
+        return [
+            'id'                => $this->id,
+            'kategori'          => $this->kategori,
+            'nama_pengirim'     => $this->nama_pengirim,
+            'nomor_wa'          => $this->nomor_wa,
+            'daerah_asal'       => $this->daerah_asal,
+            'domisili_saat_ini' => $this->domisili_saat_ini,
+            'tujuan_program'    => $this->tujuan_program,
+            'isi_pesan'         => $this->isi_pesan,
+            'nama_instansi'     => $this->nama_instansi,
+            'status'            => $this->status,
+        ];
+    }
     protected $fillable = [
         'kategori',
         'nama_pengirim',

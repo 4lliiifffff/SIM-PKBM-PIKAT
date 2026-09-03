@@ -76,3 +76,38 @@ if (!function_exists('waktu_relatif')) {
         return $karbon->locale('id')->diffForHumans();
     }
 }
+
+if (!function_exists('terbilang')) {
+    /**
+     * Konversi bilangan angka ke kalimat terbilang Bahasa Indonesia.
+     * Contoh: 1500000 -> "satu juta lima ratus ribu"
+     */
+    function terbilang(int|float $angka): string
+    {
+        $angka = abs((int) $angka);
+        $baca = ['', 'satu', 'dua', 'tiga', 'empat', 'lima', 'enam', 'tujuh', 'delapan', 'sembilan', 'sepuluh', 'sebelas'];
+
+        if ($angka < 12) {
+            return ' ' . $baca[$angka];
+        } elseif ($angka < 20) {
+            return terbilang($angka - 10) . ' belas';
+        } elseif ($angka < 100) {
+            return terbilang((int) ($angka / 10)) . ' puluh' . terbilang($angka % 10);
+        } elseif ($angka < 200) {
+            return ' seratus' . terbilang($angka - 100);
+        } elseif ($angka < 1000) {
+            return terbilang((int) ($angka / 100)) . ' ratus' . terbilang($angka % 100);
+        } elseif ($angka < 2000) {
+            return ' seribu' . terbilang($angka - 1000);
+        } elseif ($angka < 1000000) {
+            return terbilang((int) ($angka / 1000)) . ' ribu' . terbilang($angka % 1000);
+        } elseif ($angka < 1000000000) {
+            return terbilang((int) ($angka / 1000000)) . ' juta' . terbilang($angka % 1000000);
+        } elseif ($angka < 1000000000000) {
+            return terbilang((int) ($angka / 1000000000)) . ' milyar' . terbilang(fmod($angka, 1000000000));
+        } else {
+            return terbilang((int) ($angka / 1000000000000)) . ' triliun' . terbilang(fmod($angka, 1000000000000));
+        }
+    }
+}
+

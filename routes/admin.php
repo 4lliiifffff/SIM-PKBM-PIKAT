@@ -275,3 +275,35 @@ Route::prefix('akreditasi')->name('akreditasi.')->group(function () {
     Route::put('/keuangan/ujian-nasional/{keikutsertaanUjianNasional}', [KeuanganAdminController::class, 'updateUjianNasional'])->name('keuangan.ujian_nasional.update');
     Route::delete('/keuangan/ujian-nasional/{keikutsertaanUjianNasional}', [KeuanganAdminController::class, 'hapusUjianNasional'])->name('keuangan.ujian_nasional.hapus');
 });
+
+// ============================================================
+// MODUL BOSP & LPJ KESETARAAN
+// ============================================================
+use App\Http\Controllers\Admin\BospLpjAdminController;
+
+Route::prefix('bosp')->name('bosp.')->group(function () {
+    Route::get('/',                                    [BospLpjAdminController::class, 'index'])->name('index');
+    Route::put('/lpj/{lpj}',                           [BospLpjAdminController::class, 'updateLpj'])->name('lpj.update');
+    Route::get('/lpj/{lpj}/cetak',                     [BospLpjAdminController::class, 'cetakLpj'])->name('lpj.cetak');
+    
+    // RKAS 2026
+    Route::post('/rkas',                               [BospLpjAdminController::class, 'simpanRkas'])->name('rkas.simpan');
+    Route::put('/rkas/{rkas}',                         [BospLpjAdminController::class, 'updateRkas'])->name('rkas.update');
+    Route::delete('/rkas/{rkas}',                      [BospLpjAdminController::class, 'hapusRkas'])->name('rkas.hapus');
+    
+    // Transaksi Multi-Buku & SPJ
+    Route::post('/transaksi',                          [BospLpjAdminController::class, 'simpanTransaksi'])->name('transaksi.simpan');
+    Route::put('/transaksi/{transaksi}',               [BospLpjAdminController::class, 'updateTransaksi'])->name('transaksi.update');
+    Route::delete('/transaksi/{transaksi}',            [BospLpjAdminController::class, 'hapusTransaksi'])->name('transaksi.hapus');
+    Route::get('/transaksi/{transaksi}/kuitansi',      [BospLpjAdminController::class, 'cetakKuitansi'])->name('transaksi.kuitansi');
+    
+    // Berkas Legalitas
+    Route::post('/legalitas',                          [BospLpjAdminController::class, 'simpanBerkasLegalitas'])->name('legalitas.simpan');
+    Route::delete('/legalitas/{berkas}',               [BospLpjAdminController::class, 'hapusBerkasLegalitas'])->name('legalitas.hapus');
+
+    // Arsip Dokumen Scan BOSP Tahunan
+    Route::post('/arsip',                              [BospLpjAdminController::class, 'simpanArsip'])->name('arsip.simpan');
+    Route::delete('/arsip/{arsip}',                    [BospLpjAdminController::class, 'hapusArsip'])->name('arsip.hapus');
+    Route::get('/arsip/download-zip/{tahun}',          [BospLpjAdminController::class, 'downloadZipArsip'])->name('arsip.download_zip');
+});
+

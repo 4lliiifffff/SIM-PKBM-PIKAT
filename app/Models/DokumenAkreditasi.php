@@ -4,12 +4,34 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use App\Traits\DapatDicariElastic;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class DokumenAkreditasi extends Model
 {
+    use DapatDicariElastic;
+
     protected $table = 'dokumen_akreditasi';
+
+    public array $kolomPencarianFallback = [
+        'judul',
+        'deskripsi',
+        'catatan_admin',
+    ];
+
+    public function keArrayPencarian(): array
+    {
+        return [
+            'id'            => $this->id,
+            'standar'       => $this->standar,
+            'butir_ke'      => $this->butir_ke,
+            'judul'         => $this->judul,
+            'deskripsi'     => $this->deskripsi,
+            'catatan_admin' => $this->catatan_admin,
+            'status'        => $this->status,
+        ];
+    }
 
     protected $fillable = [
         'standar', 'butir_ke', 'judul', 'deskripsi', 'file_url',

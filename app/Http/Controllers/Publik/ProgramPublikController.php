@@ -21,16 +21,12 @@ class ProgramPublikController extends Controller
     {
         $cari = $request->get('cari');
 
-        $program = ProgramPendidikan::aktif()
-            ->when($cari, function($q) use ($cari) {
-                $q->where(function($sub) use ($cari) {
-                    $sub->where('judul', 'like', "%{$cari}%")
-                        ->orWhere('deskripsi_singkat', 'like', "%{$cari}%")
-                        ->orWhere('deskripsi_lengkap', 'like', "%{$cari}%")
-                        ->orWhere('kode_program', 'like', "%{$cari}%");
-                });
-            })
-            ->get();
+        if ($cari) {
+            $program = ProgramPendidikan::cariElastic($cari, ['judul', 'deskripsi_singkat', 'deskripsi_lengkap', 'kode_program'])
+                ->filter(fn($p) => $p->is_aktif);
+        } else {
+            $program = ProgramPendidikan::aktif()->get();
+        }
 
         return view('publik.program.index', compact('program', 'cari'));
     }
