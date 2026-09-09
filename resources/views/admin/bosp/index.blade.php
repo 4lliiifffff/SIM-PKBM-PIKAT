@@ -33,7 +33,7 @@
 
             <a href="{{ route('admin.bosp.lpj.cetak', $lpj) }}" target="_blank" class="px-4 py-2 bg-emerald-600 text-white text-xs font-bold rounded-xl hover:bg-emerald-700 shadow-xs flex items-center gap-2">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
-                🖨 Cetak Dokumen LPJ A4 (Bundel Lengkap)
+                <span>Cetak Dokumen LPJ A4 (Bundel Lengkap)</span>
             </a>
         </div>
     </div>
@@ -73,34 +73,41 @@
         <div class="flex border-b border-surface-border gap-2 overflow-x-auto pb-px">
             <button @click="tab = 'bku'" :class="tab === 'bku' ? 'border-ink-900 text-ink-900 font-bold' : 'border-transparent text-muted-600 hover:text-ink-900'"
                 class="px-4 py-2.5 text-xs border-b-2 transition-colors whitespace-nowrap flex items-center gap-1.5">
-                <span>📖 Buku Kas Umum (BKU)</span>
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+                <span>Buku Kas Umum (BKU)</span>
             </button>
             <button @click="tab = 'multibuku'" :class="tab === 'multibuku' ? 'border-ink-900 text-ink-900 font-bold' : 'border-transparent text-muted-600 hover:text-ink-900'"
                 class="px-4 py-2.5 text-xs border-b-2 transition-colors whitespace-nowrap flex items-center gap-1.5">
-                <span>🏦 Buku Bank, Kas & Pajak</span>
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5m0 0h4m-4 0V11m0 0h4"/></svg>
+                <span>Buku Bank, Kas & Pajak</span>
             </button>
             <button @click="tab = 'rkas'" :class="tab === 'rkas' ? 'border-ink-900 text-ink-900 font-bold' : 'border-transparent text-muted-600 hover:text-ink-900'"
                 class="px-4 py-2.5 text-xs border-b-2 transition-colors whitespace-nowrap flex items-center gap-1.5">
-                <span>📋 RKAS Tahapan {{ $tahun }}</span>
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"/></svg>
+                <span>RKAS Tahapan {{ $tahun }}</span>
             </button>
             <button @click="tab = 'spj'" :class="tab === 'spj' ? 'border-ink-900 text-ink-900 font-bold' : 'border-transparent text-muted-600 hover:text-ink-900'"
                 class="px-4 py-2.5 text-xs border-b-2 transition-colors whitespace-nowrap flex items-center gap-1.5">
-                <span>🧾 Arsip Kuitansi & Bukti SPJ</span>
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                <span>Kuitansi & Bukti SPJ</span>
             </button>
             <button @click="tab = 'legalitas'" :class="tab === 'legalitas' ? 'border-ink-900 text-ink-900 font-bold' : 'border-transparent text-muted-600 hover:text-ink-900'"
                 class="px-4 py-2.5 text-xs border-b-2 transition-colors whitespace-nowrap flex items-center gap-1.5">
-                <span>📁 Berkas Legalitas Satuan</span>
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
+                <span>Berkas Legalitas</span>
             </button>
             <button @click="tab = 'arsip_tahunan'" :class="tab === 'arsip_tahunan' ? 'border-ink-900 text-ink-900 font-bold' : 'border-transparent text-muted-600 hover:text-ink-900'"
                 class="px-4 py-2.5 text-xs border-b-2 transition-colors whitespace-nowrap flex items-center gap-1.5">
-                <span>📁 Arsip Scan Tahunan</span>
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4"/></svg>
+                <span>Arsip Scan Tahunan</span>
                 <span class="text-[9px] font-bold px-1.5 py-0.5 rounded-full {{ $persenKelengkapanArsip === 100 ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800' }}">
                     {{ $kategoriTerisiWajib }}/{{ $totalKategoriWajib }}
                 </span>
             </button>
             <button @click="tab = 'setup'" :class="tab === 'setup' ? 'border-ink-900 text-ink-900 font-bold' : 'border-transparent text-muted-600 hover:text-ink-900'"
                 class="px-4 py-2.5 text-xs border-b-2 transition-colors whitespace-nowrap flex items-center gap-1.5">
-                <span>⚙️ Setup Pengesahan & Narasi LPJ</span>
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                <span>Setup & Narasi LPJ</span>
             </button>
         </div>
 
@@ -202,7 +209,10 @@
                 {{-- 1. Buku Bank --}}
                 <div class="bg-white border border-surface-border rounded-xl p-4 shadow-xs">
                     <h3 class="font-bold text-sm text-ink-900 mb-2 flex items-center justify-between">
-                        <span>🏛 Buku Bank BOP</span>
+                        <span class="flex items-center gap-1.5">
+                            <svg class="w-4 h-4 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 14v3m4-3v3m4-3v3M3 21h18M3 10h18M3 7l9-4 9 4M4 10h16v11H4V10z"/></svg>
+                            <span>Buku Bank BOP</span>
+                        </span>
                         <span class="text-xs font-mono font-bold text-blue-600">{{ $transaksiBank->count() }} Transaksi</span>
                     </h3>
                     <p class="text-xs text-muted-500 mb-3">Rekening Bank: {{ setting('no_rekening', 'Bank DKI: 105.23.09876.1') }}</p>
@@ -227,7 +237,10 @@
                 {{-- 2. Buku Kas Tunai --}}
                 <div class="bg-white border border-surface-border rounded-xl p-4 shadow-xs">
                     <h3 class="font-bold text-sm text-ink-900 mb-2 flex items-center justify-between">
-                        <span>💵 Buku Kas Tunai</span>
+                        <span class="flex items-center gap-1.5">
+                            <svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
+                            <span>Buku Kas Tunai</span>
+                        </span>
                         <span class="text-xs font-mono font-bold text-emerald-600">{{ $transaksiTunai->count() }} Transaksi</span>
                     </h3>
                     <p class="text-xs text-muted-500 mb-3">Kas kecil operasional harian sekolah</p>
@@ -252,7 +265,10 @@
                 {{-- 3. Buku Pembantu Pajak --}}
                 <div class="bg-white border border-surface-border rounded-xl p-4 shadow-xs">
                     <h3 class="font-bold text-sm text-ink-900 mb-2 flex items-center justify-between">
-                        <span>🏷 Buku Pembantu Pajak</span>
+                        <span class="flex items-center gap-1.5">
+                            <svg class="w-4 h-4 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z"/></svg>
+                            <span>Buku Pembantu Pajak</span>
+                        </span>
                         <span class="text-xs font-mono font-bold text-amber-600">{{ $transaksiPajak->count() }} Pungutan</span>
                     </h3>
                     <p class="text-xs text-muted-500 mb-3">Pungutan & Setoran PPh 21, PPh 22, PPh 23, PPN</p>
@@ -362,21 +378,25 @@
                         {{-- Dokumen Bukti --}}
                         <div class="pt-2 border-t border-surface-border flex flex-wrap gap-2 text-xs">
                             <a href="{{ route('admin.bosp.transaksi.kuitansi', $tSpj) }}" target="_blank" class="px-2 py-1 rounded bg-blue-50 text-blue-700 border border-blue-200 font-bold hover:bg-blue-100 flex items-center gap-1">
-                                🖨 Lembar Kwitansi
+                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
+                                <span>Lembar Kwitansi</span>
                             </a>
                             @if($tSpj->file_kuitansi_url)
-                                <a href="{{ asset('storage/'.$tSpj->file_kuitansi_url) }}" target="_blank" class="px-2 py-1 rounded bg-slate-100 text-slate-700 font-medium hover:bg-slate-200">
-                                    📎 Scan Kwitansi
+                                <a href="{{ asset('storage/'.$tSpj->file_kuitansi_url) }}" target="_blank" class="px-2 py-1 rounded bg-slate-100 text-slate-700 font-medium hover:bg-slate-200 flex items-center gap-1">
+                                    <svg class="w-3.5 h-3.5 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13"/></svg>
+                                    <span>Scan Kwitansi</span>
                                 </a>
                             @endif
                             @if($tSpj->file_faktur_nota_url)
-                                <a href="{{ asset('storage/'.$tSpj->file_faktur_nota_url) }}" target="_blank" class="px-2 py-1 rounded bg-slate-100 text-slate-700 font-medium hover:bg-slate-200">
-                                    🧾 Nota/Faktur
+                                <a href="{{ asset('storage/'.$tSpj->file_faktur_nota_url) }}" target="_blank" class="px-2 py-1 rounded bg-slate-100 text-slate-700 font-medium hover:bg-slate-200 flex items-center gap-1">
+                                    <svg class="w-3.5 h-3.5 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                                    <span>Nota/Faktur</span>
                                 </a>
                             @endif
                             @if($tSpj->file_foto_barang_url)
-                                <a href="{{ asset('storage/'.$tSpj->file_foto_barang_url) }}" target="_blank" class="px-2 py-1 rounded bg-slate-100 text-slate-700 font-medium hover:bg-slate-200">
-                                    📷 Foto Fisik
+                                <a href="{{ asset('storage/'.$tSpj->file_foto_barang_url) }}" target="_blank" class="px-2 py-1 rounded bg-slate-100 text-slate-700 font-medium hover:bg-slate-200 flex items-center gap-1">
+                                    <svg class="w-3.5 h-3.5 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                                    <span>Foto Fisik</span>
                                 </a>
                             @endif
                         </div>

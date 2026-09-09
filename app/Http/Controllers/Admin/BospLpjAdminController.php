@@ -365,6 +365,11 @@ class BospLpjAdminController extends Controller
         ));
     }
 
+    public function cetakKuitansi(BospTransaksi $transaksi): View
+    {
+        return view('admin.bosp.kuitansi', compact('transaksi'));
+    }
+
     public function simpanArsip(Request $request): RedirectResponse
     {
         $validated = $request->validate([
