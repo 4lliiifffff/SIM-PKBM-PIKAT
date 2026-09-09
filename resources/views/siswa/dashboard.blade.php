@@ -11,9 +11,12 @@
 @section('konten')
     {{-- Kartu Sambutan Siswa --}}
     <div class="kartu-shell mb-8">
-        <div class="kartu bg-white border border-surface-border p-8 rounded-3xl shadow-xs flex flex-col md:flex-row md:items-center md:justify-between gap-6"
-             style="background: linear-gradient(135deg, rgba(99,102,241,0.04) 0%, transparent 60%);">
+        <div class="kartu bg-white border border-surface-border p-6 sm:p-8 rounded-3xl shadow-xs flex flex-col md:flex-row md:items-center md:justify-between gap-6">
             <div>
+                <div class="inline-flex items-center gap-2 px-3 py-1 bg-indigo-50 text-indigo-800 text-[11px] font-bold rounded-full mb-3 border border-indigo-200">
+                    <span class="w-2 h-2 rounded-full bg-indigo-500 animate-pulse"></span>
+                    Portal Informasi Kesiswaan & Akademik
+                </div>
                 <h2 class="text-2xl font-bold text-ink-900 mb-2">
                     Selamat Datang, {{ Auth::user()->nama }}!
                 </h2>
@@ -21,14 +24,14 @@
                     Ruang informasi kesiswaan resmi PKBM Pintar Berbakat. Anda dapat mengakses lembar e-Rapor akademik semester dan kartu pelajar digital resmi Anda.
                 </p>
             </div>
-            <div class="flex flex-wrap gap-3">
-                <a href="{{ route('siswa.raport') }}" class="btn-primary">
+            <div class="flex flex-col sm:flex-row flex-wrap gap-3 w-full md:w-auto">
+                <a href="{{ route('siswa.raport') }}" class="btn-primary w-full sm:w-auto justify-center">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
                     </svg>
                     <span>Lihat e-Rapor</span>
                 </a>
-                <a href="{{ route('siswa.kartu') }}" class="btn-secondary">
+                <a href="{{ route('siswa.kartu') }}" class="btn-secondary w-full sm:w-auto justify-center">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V8a2 2 0 00-2-2h-5m-4 0V5a2 2 0 114 0v1m-4 0a2 2 0 104 0m-5 8a2 2 0 100-4 2 2 0 000 4zm0 0c1.306 0 2.417.835 2.83 2M9 14a3.001 3.001 0 00-2.83 2M15 11h3m-3 4h2"></path>
                     </svg>

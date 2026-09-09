@@ -10,22 +10,21 @@
 
 @section('konten')
     {{-- Kartu Sambutan & Status Asesor --}}
-    <div class="bg-white border border-surface-border p-8 rounded-3xl shadow-xs mb-8 flex flex-col md:flex-row md:items-center md:justify-between gap-6"
-         style="background: linear-gradient(135deg, rgba(245,158,11,0.05) 0%, transparent 60%);">
+    <div class="bg-white border border-surface-border p-6 sm:p-8 rounded-3xl shadow-xs mb-8 flex flex-col md:flex-row md:items-center md:justify-between gap-6">
         <div>
-            <div class="inline-flex items-center gap-2 px-3 py-1 bg-gold-100 text-gold-800 text-[11px] font-bold rounded-full mb-3 border border-gold-200">
-                <span class="w-2 h-2 rounded-full bg-gold-600 animate-pulse"></span>
-                Mode Auditor / Asesor BAN-PNF
+            <div class="inline-flex items-center gap-2 px-3 py-1 bg-amber-50 text-amber-800 text-[11px] font-bold rounded-full mb-3 border border-amber-200">
+                <span class="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span>
+                Mode Auditor / Asesor BAN-PDM
             </div>
             <h2 class="text-2xl font-bold text-ink-900 mb-2">
                 Selamat Datang, {{ $asesor->nama }}!
             </h2>
             <p class="text-muted-600 text-sm leading-relaxed max-w-2xl font-medium">
-                Portal khusus asesmen dan verifikasi kelayakan 8 Standar Nasional Pendidikan (72 Butir Instrumen BAN-PNF). Seluruh data operasional disajikan dalam mode tinjau (*Read-Only*) untuk integritas penilaian.
+                Portal khusus asesmen dan verifikasi kelayakan 8 Standar Nasional Pendidikan (72 Butir Instrumen BAN-PDM). Seluruh data operasional disajikan dalam mode tinjau (*Read-Only*) untuk integritas penilaian.
             </p>
         </div>
-        <div class="flex items-center gap-3">
-            <a href="{{ route('asesor.laporan.index') }}" class="btn-primary">
+        <div class="flex items-center gap-3 w-full md:w-auto">
+            <a href="{{ route('asesor.laporan.index') }}" class="btn-primary w-full md:w-auto justify-center">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
                 </svg>

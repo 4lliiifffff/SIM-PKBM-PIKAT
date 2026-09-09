@@ -10,9 +10,12 @@
 
 @section('konten')
     <div class="kartu-shell mb-8">
-        <div class="kartu bg-white border border-surface-border p-8 rounded-3xl shadow-xs flex flex-col md:flex-row md:items-center md:justify-between gap-6"
-             style="background: linear-gradient(135deg, rgba(16,185,129,0.04) 0%, transparent 60%);">
+        <div class="kartu bg-white border border-surface-border p-6 sm:p-8 rounded-3xl shadow-xs flex flex-col md:flex-row md:items-center md:justify-between gap-6">
             <div>
+                <div class="inline-flex items-center gap-2 px-3 py-1 bg-emerald-50 text-emerald-800 text-[11px] font-bold rounded-full mb-3 border border-emerald-200">
+                    <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                    Portal Pengajar Vokasi & Kesetaraan
+                </div>
                 <h2 class="text-2xl font-bold text-ink-900 mb-2">
                     Selamat Datang, {{ Auth::user()->nama }}!
                 </h2>
@@ -20,8 +23,8 @@
                     Portal pengajar khusus untuk penginputan dan evaluasi nilai akhir semester peserta didik pada rombel dan mata pelajaran yang Anda ampu.
                 </p>
             </div>
-            <div>
-                <a href="{{ route('tutor.nilai') }}" class="btn-primary">
+            <div class="w-full md:w-auto">
+                <a href="{{ route('tutor.nilai') }}" class="btn-primary w-full md:w-auto justify-center">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
                     </svg>

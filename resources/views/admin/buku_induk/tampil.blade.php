@@ -17,8 +17,7 @@
         {{-- Flash Info Kredensial Baru Diterbitkan --}}
         @if(session('kredensial_dibuat'))
             @php $kred = session('kredensial_dibuat'); @endphp
-            <div class="mb-6 p-6 rounded-2xl bg-white border border-surface-border shadow-sm flex flex-col md:flex-row md:items-center md:justify-between gap-6"
-                 style="background: linear-gradient(135deg, rgba(16,185,129,0.06) 0%, transparent 80%);">
+            <div class="mb-6 p-6 rounded-2xl bg-white border border-surface-border shadow-xs flex flex-col md:flex-row md:items-center md:justify-between gap-6">
                 <div class="space-y-2">
                     <div class="flex items-center gap-2">
                         <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>

@@ -4,16 +4,19 @@
 
 @section('breadcrumb')
     <nav class="flex items-center gap-1.5 text-sm text-muted-600">
-        <span class="font-medium text-ink-900">Dashboard</span>
+        <span class="font-medium text-ink-900">Dashboard Orang Tua</span>
     </nav>
 @endsection
 
 @section('konten')
     {{-- Header Selamat Datang --}}
     <div class="kartu-shell mb-8">
-        <div class="kartu bg-white border border-surface-border p-8 rounded-3xl shadow-xs flex flex-col md:flex-row md:items-center md:justify-between gap-6" 
-             style="background: linear-gradient(135deg, rgba(30,58,138,0.02) 0%, transparent 60%);">
+        <div class="kartu bg-white border border-surface-border p-6 sm:p-8 rounded-3xl shadow-xs flex flex-col md:flex-row md:items-center md:justify-between gap-6">
              <div>
+                 <div class="inline-flex items-center gap-2 px-3 py-1 bg-sky-50 text-sky-800 text-[11px] font-bold rounded-full mb-3 border border-sky-200">
+                     <span class="w-2 h-2 rounded-full bg-sky-500 animate-pulse"></span>
+                     Portal Pengawasan Orang Tua / Wali
+                 </div>
                  <h2 class="text-2xl font-bold text-ink-900 mb-2">
                      Selamat Datang, {{ Auth::user()->nama }}!
                  </h2>
@@ -21,8 +24,8 @@
                      Pantau perkembangan akademis, absensi, dan laporan e-Raport putra/putri Anda secara langsung dari portal orang tua.
                  </p>
              </div>
-             <div>
-                 <a href="{{ route('orangtua.pendaftaran') }}" class="btn-primary">
+             <div class="w-full md:w-auto">
+                 <a href="{{ route('orangtua.pendaftaran') }}" class="btn-primary w-full md:w-auto justify-center">
                      <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
                      </svg>
@@ -38,7 +41,7 @@
         
         <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
             @forelse($anakList as $anak)
-                <div class="bg-white rounded-2xl border border-surface-border p-6 shadow-xs flex flex-col justify-between hover:border-navy-800/30 transition-all duration-300">
+                <div class="bg-white rounded-2xl border border-surface-border p-6 shadow-xs flex flex-col justify-between hover:border-slate-300 transition-all duration-300">
                     <div>
                         <div class="flex items-center justify-between gap-4 mb-4">
                             <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-status-info-bg text-status-info border border-sky-200">
@@ -87,7 +90,7 @@
                                                 <span class="font-bold text-ink-900 block uppercase text-[8px] tracking-wider">
                                                     {{ str_replace('_', ' ', $dok->jenis_dokumen) }}
                                                 </span>
-                                                <a href="{{ asset('storage/' . $dok->path_berkas) }}" target="_blank" class="text-navy-800 hover:underline truncate block mt-0.5 max-w-[180px] font-semibold">
+                                                <a href="{{ asset('storage/' . $dok->path_berkas) }}" target="_blank" class="text-slate-800 hover:underline truncate block mt-0.5 max-w-[180px] font-semibold">
                                                     {{ $dok->nama_berkas }}
                                                 </a>
                                             </div>
@@ -122,7 +125,7 @@
                                 </div>
                                 <div>
                                     <label class="block text-[9px] font-bold text-muted-600 uppercase tracking-wider mb-1">File Berkas (PDF, JPG, PNG)</label>
-                                    <input type="file" name="berkas" required class="w-full text-xs text-muted-600 file:mr-2 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:text-[10px] file:font-semibold file:bg-ink-900 file:text-white hover:file:bg-black cursor-pointer">
+                                    <input type="file" name="berkas" required class="w-full text-xs text-muted-600 file:mr-2 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:text-[10px] file:font-semibold file:bg-slate-900 file:text-white hover:file:bg-black cursor-pointer">
                                 </div>
                                 <button type="submit" class="btn-primary w-full justify-center">
                                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
