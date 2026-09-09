@@ -37,36 +37,151 @@
     @include('komponen.navbar-publik')
 
     {{-- ===== MOBILE NAV OVERLAY ===== --}}
-    <div id="nav-overlay-mobile" class="nav-overlay-mobile" role="dialog" aria-modal="true" aria-label="Menu Navigasi">
+    <div id="nav-overlay-mobile" class="nav-overlay-mobile" role="dialog" aria-modal="true" aria-label="Menu Navigasi Mobile">
         <div class="nav-overlay-inner">
-            <a href="{{ route('beranda') }}" class="nav-link-overlay {{ request()->routeIs('beranda') ? 'aktif' : '' }}">
-                <span>Beranda</span>
-                <span class="nav-link-overlay-arrow">→</span>
-            </a>
-            <a href="{{ route('program.index') }}" class="nav-link-overlay {{ request()->routeIs('program.*') ? 'aktif' : '' }}">
-                <span>Program Pendidikan</span>
-                <span class="nav-link-overlay-arrow">→</span>
-            </a>
-            <a href="{{ route('berita.index') }}" class="nav-link-overlay {{ request()->routeIs('berita.*') ? 'aktif' : '' }}">
-                <span>Berita & Informasi</span>
-                <span class="nav-link-overlay-arrow">→</span>
-            </a>
-            <a href="{{ route('kontak') }}" class="nav-link-overlay {{ request()->routeIs('kontak') ? 'aktif' : '' }}">
-                <span>Hubungi Kami</span>
-                <span class="nav-link-overlay-arrow">→</span>
-            </a>
-            <a href="{{ route('pmb.daftar') }}" class="nav-link-overlay {{ request()->routeIs('pmb.daftar') ? 'aktif' : '' }}">
-                <span>Daftar PMB</span>
-                <span class="nav-link-overlay-arrow">→</span>
-            </a>
-            <a href="{{ route('auth.masuk') }}" class="nav-link-overlay nav-link-overlay-portal">
-                <span>Masuk Portal</span>
-                <span class="nav-link-overlay-arrow">→</span>
-            </a>
             
-            <div class="pt-4 w-full">
+            {{-- USER / PORTAL HEADER CARD --}}
+            @guest
+                <a href="{{ route('auth.masuk') }}" class="nav-link-overlay nav-link-overlay-portal mb-1">
+                    <div class="flex items-center gap-3">
+                        <div class="w-8 h-8 rounded-lg bg-amber-500/20 text-amber-400 flex items-center justify-center shrink-0">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15M12 9l3 3m0 0l-3 3m3-3H2.25" />
+                            </svg>
+                        </div>
+                        <span class="font-bold">Masuk Portal Sistem</span>
+                    </div>
+                    <span class="nav-link-overlay-arrow">→</span>
+                </a>
+            @endguest
+
+            @auth
+                @php
+                    $penggunaMobile = auth()->user();
+                    $dashboardUrlMobile = match (true) {
+                        $penggunaMobile->isAdmin()       => route('admin.dashboard'),
+                        $penggunaMobile->isTutor()       => route('tutor.dashboard'),
+                        $penggunaMobile->isPesertaDidik()=> route('siswa.dashboard'),
+                        $penggunaMobile->isOrangTua()    => route('orangtua.dashboard'),
+                        $penggunaMobile->isAsesor()      => route('asesor.dashboard'),
+                        default                          => route('beranda'),
+                    };
+
+                    $profilRouteMobile = match (true) {
+                        $penggunaMobile->isTutor()       => route('tutor.profil.index'),
+                        $penggunaMobile->isPesertaDidik()=> route('siswa.profil.index'),
+                        $penggunaMobile->isOrangTua()    => route('orangtua.profil.index'),
+                        $penggunaMobile->isAdmin()       => route('admin.profil.index'),
+                        default                          => null,
+                    };
+                @endphp
+                <div class="mb-2 p-4 rounded-2xl bg-slate-900 border border-slate-700 shadow-xl text-white flex flex-col gap-3">
+                    <div class="flex items-center gap-3">
+                        <img src="{{ $penggunaMobile->foto_url }}" alt="{{ $penggunaMobile->nama }}" class="h-11 w-11 rounded-xl object-cover ring-2 ring-blue-500/50 shadow-sm shrink-0">
+                        <div class="min-w-0 flex-1">
+                            <p class="text-sm font-bold text-white leading-snug break-words">{{ $penggunaMobile->nama }}</p>
+                            <p class="text-[11px] text-slate-300 truncate leading-tight mt-0.5">{{ $penggunaMobile->email ?? $penggunaMobile->nama_pengguna }}</p>
+                            <span class="inline-flex items-center mt-1 text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-blue-900 text-blue-200 border border-blue-700">
+                                {{ $penggunaMobile->label_peran }}
+                            </span>
+                        </div>
+                    </div>
+
+                    <div class="h-px bg-slate-800 my-0.5"></div>
+
+                    {{-- Quick Action Buttons Grid --}}
+                    <div class="grid grid-cols-2 gap-2">
+                        <a href="{{ $dashboardUrlMobile }}" class="flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs shadow-md transition-all">
+                            <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/>
+                            </svg>
+                            <span>Dashboard</span>
+                        </a>
+
+                        @if($profilRouteMobile)
+                            <a href="{{ $profilRouteMobile }}" class="flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-semibold text-xs border border-slate-700 transition-all">
+                                <svg class="w-3.5 h-3.5 shrink-0 text-slate-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
+                                </svg>
+                                <span>Profil Saya</span>
+                            </a>
+                        @else
+                            <a href="{{ route('beranda') }}" class="flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-semibold text-xs border border-slate-700 transition-all">
+                                <span>Beranda</span>
+                            </a>
+                        @endif
+                    </div>
+
+                    <form method="POST" action="{{ route('auth.keluar') }}" class="mt-0.5">
+                        @csrf
+                        <button type="submit" class="flex items-center justify-center gap-2 w-full px-3.5 py-2 rounded-xl bg-red-950 hover:bg-red-900 text-red-200 font-semibold text-xs transition-colors border border-red-800">
+                            <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/>
+                            </svg>
+                            <span>Keluar dari Portal</span>
+                        </button>
+                    </form>
+                </div>
+            @endauth
+
+            {{-- NAV LINKS WITH ICONS --}}
+            <div class="flex flex-col gap-1.5">
+                <a href="{{ route('beranda') }}" class="nav-link-overlay {{ request()->routeIs('beranda') ? 'aktif' : '' }}">
+                    <div class="flex items-center gap-3">
+                        <svg class="w-4 h-4 shrink-0 opacity-70" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/>
+                        </svg>
+                        <span>Beranda</span>
+                    </div>
+                    <span class="nav-link-overlay-arrow">→</span>
+                </a>
+
+                <a href="{{ route('program.index') }}" class="nav-link-overlay {{ request()->routeIs('program.*') ? 'aktif' : '' }}">
+                    <div class="flex items-center gap-3">
+                        <svg class="w-4 h-4 shrink-0 opacity-70" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 14l9-5-9-5-9 5 9 5z"/>
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0112 20.055a11.952 11.952 0 01-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z"/>
+                        </svg>
+                        <span>Program Pendidikan</span>
+                    </div>
+                    <span class="nav-link-overlay-arrow">→</span>
+                </a>
+
+                <a href="{{ route('berita.index') }}" class="nav-link-overlay {{ request()->routeIs('berita.*') ? 'aktif' : '' }}">
+                    <div class="flex items-center gap-3">
+                        <svg class="w-4 h-4 shrink-0 opacity-70" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9.5a2.5 2.5 0 00-2.5-2.5H15"/>
+                        </svg>
+                        <span>Berita & Informasi</span>
+                    </div>
+                    <span class="nav-link-overlay-arrow">→</span>
+                </a>
+
+                <a href="{{ route('kontak') }}" class="nav-link-overlay {{ request()->routeIs('kontak') ? 'aktif' : '' }}">
+                    <div class="flex items-center gap-3">
+                        <svg class="w-4 h-4 shrink-0 opacity-70" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
+                        </svg>
+                        <span>Hubungi Kami</span>
+                    </div>
+                    <span class="nav-link-overlay-arrow">→</span>
+                </a>
+
+                <a href="{{ route('pmb.daftar') }}" class="nav-link-overlay {{ request()->routeIs('pmb.daftar') ? 'aktif' : '' }}">
+                    <div class="flex items-center gap-3">
+                        <svg class="w-4 h-4 shrink-0 opacity-70" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 012.828 0L20 4.586a2 2 0 010 2.828l-8.586 8.586A2 2 0 019 16.5V14h2.5a2 2 0 011.414.586l6.586-6.586z"/>
+                        </svg>
+                        <span>Daftar PMB Online</span>
+                    </div>
+                    <span class="nav-link-overlay-arrow">→</span>
+                </a>
+            </div>
+
+            {{-- BOTTOM CTA BUTTON --}}
+            <div class="pt-3 w-full">
                 <a href="{{ route('pmb.daftar') }}" class="btn-overlay-cta">
-                    Daftar Online PMB
+                    <span>Daftar PMB Sekarang</span>
                     <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
                     </svg>
