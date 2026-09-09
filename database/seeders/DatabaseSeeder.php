@@ -19,17 +19,17 @@ class DatabaseSeeder extends Seeder
     public function run(): void
     {
         $this->call([
-            PengaturanSitusSeeder::class,
-            ProgramPendidikanSeeder::class,
-            FaqSeeder::class,
+            // PengaturanSitusSeeder::class,
+            // ProgramPendidikanSeeder::class,
+            // FaqSeeder::class,
             PenggunaSeeder::class,
-            TahunAjaranSeeder::class,
-            MataPelajaranSeeder::class,
-            RombelSeeder::class,
-            PesertaDidikSeeder::class,
-            BukuIndukSeeder::class,
-            AkreditasiSeeder::class,
-            BospSeeder::class,
+            // TahunAjaranSeeder::class,
+            // MataPelajaranSeeder::class,
+            // RombelSeeder::class,
+            // PesertaDidikSeeder::class,
+            // BukuIndukSeeder::class,
+            // AkreditasiSeeder::class,
+            // BospSeeder::class,
         ]);
     }
 }

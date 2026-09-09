@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Publik;
 
 use App\Http\Controllers\Controller;
+use App\Models\DokumenPesertaDidik;
 use App\Models\PendaftaranPmb;
 use App\Models\ProgramPendidikan;
 use Illuminate\Http\Request;
@@ -30,6 +31,10 @@ class PmbPendaftaranController extends Controller
             'tanggal_lahir'      => ['required', 'date'],
             'apakah_luar_negeri' => ['nullable', 'boolean'],
             'catatan_pmb'        => ['nullable', 'string'],
+            'berkas_pasfoto'     => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
+            'berkas_kk'          => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp,pdf', 'max:5120'],
+            'berkas_akta'        => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp,pdf', 'max:5120'],
+            'berkas_ijazah'      => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp,pdf', 'max:5120'],
         ]);
 
         $nomorPendaftaran = PendaftaranPmb::buatNomorPendaftaranUnik();
@@ -49,6 +54,32 @@ class PmbPendaftaranController extends Controller
             'pengguna_id'        => null,
         ]);
 
+        // Simpan Berkas Dokumen Pendukung PMB
+        $mapDokumen = [
+            'berkas_pasfoto' => 'pasfoto',
+            'berkas_kk'      => 'kk',
+            'berkas_akta'    => 'akta',
+            'berkas_ijazah'  => 'ijazah_terakhir',
+        ];
+
+        foreach ($mapDokumen as $inputName => $jenis) {
+            if ($request->hasFile($inputName)) {
+                $file = $request->file($inputName);
+                $namaBerkas = $file->getClientOriginalName();
+                $format = $file->getClientOriginalExtension();
+                $path = $file->store('dokumen_pmb', 'public');
+
+                DokumenPesertaDidik::create([
+                    'pendaftaran_pmb_id' => $pmb->id,
+                    'jenis_dokumen'      => $jenis,
+                    'nama_berkas'        => $namaBerkas,
+                    'path_berkas'        => $path,
+                    'format_berkas'      => $format,
+                ]);
+            }
+        }
+
         return view('publik.pmb.sukses', compact('pmb'));
     }
 }
+

@@ -16,6 +16,7 @@ class DokumenPesertaDidik extends Model
 
     protected $fillable = [
         'peserta_didik_id',
+        'pendaftaran_pmb_id',
         'jenis_dokumen',
         'nama_berkas',
         'path_berkas',
@@ -26,4 +27,10 @@ class DokumenPesertaDidik extends Model
     {
         return $this->belongsTo(PesertaDidik::class, 'peserta_didik_id');
     }
+
+    public function pendaftaranPmb(): BelongsTo
+    {
+        return $this->belongsTo(PendaftaranPmb::class, 'pendaftaran_pmb_id');
+    }
 }
+

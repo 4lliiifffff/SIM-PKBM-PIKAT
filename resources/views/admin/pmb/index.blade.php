@@ -85,7 +85,22 @@
                     @forelse($pendaftarPmb as $p)
                         <tr class="hover:bg-surface-subtle transition-colors">
                             <td class="px-6 py-4 font-mono font-semibold text-ink-900 text-xs">{{ $p->nomor_pendaftaran }}</td>
-                            <td class="px-6 py-4 font-semibold text-ink-900">{{ $p->nama_lengkap }}</td>
+                            <td class="px-6 py-4">
+                                <div class="font-semibold text-ink-900">{{ $p->nama_lengkap }}</div>
+                                @if($p->dokumen && $p->dokumen->count() > 0)
+                                    <div class="flex flex-wrap gap-1.5 mt-1.5">
+                                        @foreach($p->dokumen as $doc)
+                                            <a href="{{ asset('storage/' . $doc->path_berkas) }}" target="_blank"
+                                               class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-semibold bg-slate-100 text-slate-700 border border-slate-200 hover:bg-navy-50 hover:text-navy-800 transition-colors"
+                                               title="{{ $doc->nama_berkas }}">
+                                                📎 {{ strtoupper(str_replace('_', ' ', $doc->jenis_dokumen)) }}
+                                            </a>
+                                        @endforeach
+                                    </div>
+                                @else
+                                    <span class="text-[10px] text-slate-400 italic block mt-0.5">Belum ada berkas</span>
+                                @endif
+                            </td>
                             <td class="px-6 py-4">
                                 <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-status-info-bg text-status-info">{{ $p->tujuan_program }}</span>
                             </td>

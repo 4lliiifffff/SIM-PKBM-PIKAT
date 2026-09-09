@@ -101,7 +101,21 @@ class TerimaPmbKeBukuIndukAction
             'wali_id'            => $waliId,
         ]);
 
+        // 4. Hubungkan semua dokumen pendukung PMB ke Peserta Didik baru
+        \App\Models\DokumenPesertaDidik::where('pendaftaran_pmb_id', $pmb->id)
+            ->update(['peserta_didik_id' => $siswa->id]);
+
+        $dokumenPasfoto = \App\Models\DokumenPesertaDidik::where('pendaftaran_pmb_id', $pmb->id)
+            ->where('jenis_dokumen', 'pasfoto')
+            ->first();
+
+        if ($dokumenPasfoto) {
+            $siswa->update(['pasfoto_url' => 'storage/' . $dokumenPasfoto->path_berkas]);
+        }
+
         $pmb->update(['status' => 'diterima']);
+
+
 
         // Simpan flash kredensial untuk ditampilkan ke admin
         session()->flash('kredensial_dibuat', [

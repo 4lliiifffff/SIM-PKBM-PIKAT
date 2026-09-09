@@ -28,7 +28,7 @@
                 </div>
             @endif
 
-            <form action="{{ route('pmb.daftar.simpan') }}" method="POST" class="space-y-6">
+            <form action="{{ route('pmb.daftar.simpan') }}" method="POST" enctype="multipart/form-data" class="space-y-6">
                 @csrf
 
                 {{-- Kategori Pendaftar --}}
@@ -98,6 +98,39 @@
                         <label class="block text-xs font-bold uppercase tracking-wider text-muted-600 mb-2">Domisili Saat Ini</label>
                         <input type="text" name="domisili_saat_ini" value="{{ old('domisili_saat_ini') }}" required placeholder="Contoh: Jakarta Selatan"
                                class="w-full px-4 py-3 border border-surface-border rounded-2xl text-sm text-ink-900 bg-white focus:border-navy-800 focus:ring-4 focus:ring-navy-800/5 outline-none transition-all duration-300 font-medium">
+                    </div>
+                </div>
+
+                {{-- Upload Dokumen Persyaratan --}}
+                <div class="p-5 bg-slate-50 border border-slate-200 rounded-2xl space-y-4">
+                    <div class="flex items-center justify-between border-b border-slate-200 pb-2">
+                        <h3 class="text-xs font-bold uppercase tracking-wider text-navy-800 flex items-center gap-2">
+                            <span>📎</span> Dokumen Persyaratan (Opsional / Dapat Menyusul)
+                        </h3>
+                        <span class="text-[11px] text-slate-500">Maks. 5MB (JPG, PNG, PDF)</span>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Pas Foto (3x4 / 4x6)</label>
+                            <input type="file" name="berkas_pasfoto" accept="image/jpeg,image/png,image/webp"
+                                   class="w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-navy-100 file:text-navy-800 hover:file:bg-navy-200">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Kartu Keluarga (KK)</label>
+                            <input type="file" name="berkas_kk" accept="image/jpeg,image/png,image/webp,application/pdf"
+                                   class="w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-navy-100 file:text-navy-800 hover:file:bg-navy-200">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Akta Kelahiran</label>
+                            <input type="file" name="berkas_akta" accept="image/jpeg,image/png,image/webp,application/pdf"
+                                   class="w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-navy-100 file:text-navy-800 hover:file:bg-navy-200">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Ijazah Terakhir / SKL</label>
+                            <input type="file" name="berkas_ijazah" accept="image/jpeg,image/png,image/webp,application/pdf"
+                                   class="w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-navy-100 file:text-navy-800 hover:file:bg-navy-200">
+                        </div>
                     </div>
                 </div>
 

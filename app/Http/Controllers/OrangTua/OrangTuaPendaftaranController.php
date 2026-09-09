@@ -46,11 +46,15 @@ class OrangTuaPendaftaranController extends Controller
             'tanggal_lahir'      => ['required', 'date'],
             'apakah_luar_negeri' => ['nullable', 'boolean'],
             'catatan_pmb'        => ['nullable', 'string'],
+            'berkas_pasfoto'     => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
+            'berkas_kk'          => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp,pdf', 'max:5120'],
+            'berkas_akta'        => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp,pdf', 'max:5120'],
+            'berkas_ijazah'      => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp,pdf', 'max:5120'],
         ]);
 
         $nomorPendaftaran = PendaftaranPmb::buatNomorPendaftaranUnik();
 
-        PendaftaranPmb::create([
+        $pmb = PendaftaranPmb::create([
             'nomor_pendaftaran' => $nomorPendaftaran,
             'nama_lengkap'       => $request->nama_lengkap,
             'nomor_wa'           => $request->nomor_wa,
@@ -64,6 +68,31 @@ class OrangTuaPendaftaranController extends Controller
             'status'             => 'baru',
             'pengguna_id'        => Auth::id(),
         ]);
+
+        // Simpan Berkas Dokumen Pendukung PMB
+        $mapDokumen = [
+            'berkas_pasfoto' => 'pasfoto',
+            'berkas_kk'      => 'kk',
+            'berkas_akta'    => 'akta',
+            'berkas_ijazah'  => 'ijazah_terakhir',
+        ];
+
+        foreach ($mapDokumen as $inputName => $jenis) {
+            if ($request->hasFile($inputName)) {
+                $file = $request->file($inputName);
+                $namaBerkas = $file->getClientOriginalName();
+                $format = $file->getClientOriginalExtension();
+                $path = $file->store('dokumen_pmb', 'public');
+
+                \App\Models\DokumenPesertaDidik::create([
+                    'pendaftaran_pmb_id' => $pmb->id,
+                    'jenis_dokumen'      => $jenis,
+                    'nama_berkas'        => $namaBerkas,
+                    'path_berkas'        => $path,
+                    'format_berkas'      => $format,
+                ]);
+            }
+        }
 
         return redirect()->route('orangtua.pendaftaran')
             ->with('sukses', 'Pendaftaran anak Anda berhasil dikirim dengan Nomor: ' . $nomorPendaftaran . '.');

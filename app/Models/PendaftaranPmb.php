@@ -7,6 +7,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class PendaftaranPmb extends Model
@@ -50,6 +51,12 @@ class PendaftaranPmb extends Model
     {
         return $this->hasOne(PesertaDidik::class, 'pendaftaran_pmb_id');
     }
+
+    public function dokumen(): HasMany
+    {
+        return $this->hasMany(DokumenPesertaDidik::class, 'pendaftaran_pmb_id');
+    }
+
 
     public static function buatNomorPendaftaranUnik(): string
     {

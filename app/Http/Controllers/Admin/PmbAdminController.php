@@ -16,7 +16,7 @@ class PmbAdminController extends Controller
     public function index(Request $request): View
     {
         try {
-            $query = PendaftaranPmb::with('pesanMasuk')->latest();
+            $query = PendaftaranPmb::with(['pesanMasuk', 'dokumen'])->latest();
 
             if ($request->has('status') && $request->status !== '') {
                 $query->where('status', $request->status);
