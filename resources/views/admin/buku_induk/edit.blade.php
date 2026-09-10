@@ -127,14 +127,13 @@
                             <input type="text" name="bahasa_harian" value="{{ old('bahasa_harian', $siswa->bahasa_harian) }}" placeholder="Contoh: Bahasa Indonesia / Jawa / Sunda" class="w-full px-3 py-2 text-xs border border-surface-border rounded-lg bg-surface-base focus:outline-none">
                         </div>
                         <div>
-                            <label class="block text-xs font-semibold text-muted-600 mb-1">Pasfoto Resmi Murid (JPEG/PNG/WebP, Max 2MB)</label>
-                            <div class="flex items-center gap-3">
-                                @if($siswa->pasfoto_url)
-                                    <img src="{{ asset('storage/' . $siswa->pasfoto_url) }}" alt="Pasfoto" class="w-10 h-10 object-cover rounded-lg border border-surface-border flex-shrink-0">
-                                @endif
-                                <input type="file" name="pasfoto" accept="image/*"
-                                       class="w-full px-3 py-1 text-xs border border-surface-border rounded-lg bg-surface-base focus:outline-none file:mr-2 file:py-0.5 file:px-2 file:rounded file:border-0 file:text-[10px] file:font-semibold file:bg-ink-900 file:text-white hover:file:bg-black">
-                            </div>
+                            @include('komponen.drag-drop-upload', [
+                                'name' => 'pasfoto',
+                                'label' => 'Pasfoto Resmi Murid (JPEG/PNG/WebP, Max 2MB)',
+                                'accept' => 'image/*',
+                                'default' => $siswa->pasfoto_url ? asset('storage/' . $siswa->pasfoto_url) : null,
+                                'height' => 'h-32'
+                            ])
                         </div>
                     </div>
                 </div>

@@ -112,24 +112,36 @@
 
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div>
-                            <label class="block text-xs font-bold text-slate-700 mb-1">Pas Foto (3x4 / 4x6)</label>
-                            <input type="file" name="berkas_pasfoto" accept="image/jpeg,image/png,image/webp"
-                                   class="w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-navy-100 file:text-navy-800 hover:file:bg-navy-200">
+                            @include('komponen.drag-drop-upload', [
+                                'name' => 'berkas_pasfoto',
+                                'label' => 'Pas Foto (3x4 / 4x6)',
+                                'accept' => 'image/jpeg,image/png,image/webp',
+                                'height' => 'h-32'
+                            ])
                         </div>
                         <div>
-                            <label class="block text-xs font-bold text-slate-700 mb-1">Kartu Keluarga (KK)</label>
-                            <input type="file" name="berkas_kk" accept="image/jpeg,image/png,image/webp,application/pdf"
-                                   class="w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-navy-100 file:text-navy-800 hover:file:bg-navy-200">
+                            @include('komponen.drag-drop-upload', [
+                                'name' => 'berkas_kk',
+                                'label' => 'Kartu Keluarga (KK)',
+                                'accept' => 'image/jpeg,image/png,image/webp,application/pdf',
+                                'height' => 'h-32'
+                            ])
                         </div>
                         <div>
-                            <label class="block text-xs font-bold text-slate-700 mb-1">Akta Kelahiran</label>
-                            <input type="file" name="berkas_akta" accept="image/jpeg,image/png,image/webp,application/pdf"
-                                   class="w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-navy-100 file:text-navy-800 hover:file:bg-navy-200">
+                            @include('komponen.drag-drop-upload', [
+                                'name' => 'berkas_akta',
+                                'label' => 'Akta Kelahiran',
+                                'accept' => 'image/jpeg,image/png,image/webp,application/pdf',
+                                'height' => 'h-32'
+                            ])
                         </div>
                         <div>
-                            <label class="block text-xs font-bold text-slate-700 mb-1">Ijazah Terakhir / SKL</label>
-                            <input type="file" name="berkas_ijazah" accept="image/jpeg,image/png,image/webp,application/pdf"
-                                   class="w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-navy-100 file:text-navy-800 hover:file:bg-navy-200">
+                            @include('komponen.drag-drop-upload', [
+                                'name' => 'berkas_ijazah',
+                                'label' => 'Ijazah Terakhir / SKL',
+                                'accept' => 'image/jpeg,image/png,image/webp,application/pdf',
+                                'height' => 'h-32'
+                            ])
                         </div>
                     </div>
                 </div>

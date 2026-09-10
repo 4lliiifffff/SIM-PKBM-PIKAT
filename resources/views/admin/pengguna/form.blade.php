@@ -166,20 +166,13 @@
 
             {{-- Foto Profil --}}
             <div>
-                <label for="foto" class="block text-xs font-semibold text-ink-900 uppercase tracking-wider mb-1.5">
-                    Foto Profil (Opsional)
-                </label>
-                <div class="flex items-center gap-4">
-                    @if($isEdit && $pengguna->foto_url)
-                        <img src="{{ $pengguna->foto_url }}" alt="{{ $pengguna->nama }}" class="w-12 h-12 rounded-lg object-cover border border-surface-border">
-                    @endif
-                    <input type="file"
-                           name="foto"
-                           id="foto"
-                           accept="image/png,image/jpeg,image/jpg,image/webp"
-                           class="block w-full text-xs text-muted-600 file:mr-4 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-ink-900 file:text-white hover:file:bg-ink-800 cursor-pointer">
-                </div>
-                <p class="text-[10px] text-muted-400 mt-1">Format: JPG, PNG, WebP. Maksimal 2 MB.</p>
+                @include('komponen.drag-drop-upload', [
+                    'name' => 'foto',
+                    'label' => 'Foto Profil (Opsional)',
+                    'accept' => 'image/png,image/jpeg,image/jpg,image/webp',
+                    'default' => ($isEdit && $pengguna->foto_url) ? $pengguna->foto_url : null,
+                    'height' => 'h-32'
+                ])
                 @error('foto')
                     <p class="text-[11px] text-red-600 mt-1">{{ $message }}</p>
                 @enderror

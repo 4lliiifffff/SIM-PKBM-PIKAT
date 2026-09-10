@@ -124,8 +124,12 @@
                                     </select>
                                 </div>
                                 <div>
-                                    <label class="block text-[9px] font-bold text-muted-600 uppercase tracking-wider mb-1">File Berkas (PDF, JPG, PNG)</label>
-                                    <input type="file" name="berkas" required class="w-full text-xs text-muted-600 file:mr-2 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:text-[10px] file:font-semibold file:bg-slate-900 file:text-white hover:file:bg-black cursor-pointer">
+                                    @include('komponen.drag-drop-upload', [
+                                        'name' => 'berkas',
+                                        'label' => 'File Berkas (PDF, JPG, PNG)',
+                                        'accept' => 'image/*,application/pdf',
+                                        'height' => 'h-28'
+                                    ])
                                 </div>
                                 <button type="submit" class="btn-primary w-full justify-center">
                                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">

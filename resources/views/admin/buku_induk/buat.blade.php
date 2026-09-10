@@ -62,9 +62,12 @@
                                class="w-full px-3 py-2 text-xs border border-surface-border rounded-lg bg-surface-base focus:outline-none focus:border-ink-900">
                     </div>
                     <div>
-                        <label class="block text-xs font-semibold text-muted-600 mb-1.5">Pasfoto Resmi Murid (JPEG/PNG/WebP, Max 2MB)</label>
-                        <input type="file" name="pasfoto" accept="image/*"
-                               class="w-full px-3 py-1.5 text-xs border border-surface-border rounded-lg bg-surface-base focus:outline-none focus:border-ink-900 file:mr-2 file:py-1 file:px-2 file:rounded file:border-0 file:text-[10px] file:font-semibold file:bg-ink-900 file:text-white hover:file:bg-black">
+                        @include('komponen.drag-drop-upload', [
+                            'name' => 'pasfoto',
+                            'label' => 'Pasfoto Resmi Murid (JPEG/PNG/WebP, Max 2MB)',
+                            'accept' => 'image/*',
+                            'height' => 'h-32'
+                        ])
                     </div>
                 </div>
             </div>

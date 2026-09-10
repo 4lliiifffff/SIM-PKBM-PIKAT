@@ -98,20 +98,36 @@
                             <span class="text-[9px] text-slate-500 font-normal">Maks. 5MB</span>
                         </p>
                         <div>
-                            <label class="block text-[10px] font-bold text-slate-700 mb-1">Pas Foto Anak (3x4/4x6)</label>
-                            <input type="file" name="berkas_pasfoto" accept="image/*" class="w-full text-[10px] text-slate-600">
+                            @include('komponen.drag-drop-upload', [
+                                'name' => 'berkas_pasfoto',
+                                'label' => 'Pas Foto Anak (3x4/4x6)',
+                                'accept' => 'image/*',
+                                'height' => 'h-28'
+                            ])
                         </div>
                         <div>
-                            <label class="block text-[10px] font-bold text-slate-700 mb-1">Kartu Keluarga (KK)</label>
-                            <input type="file" name="berkas_kk" accept="image/*,application/pdf" class="w-full text-[10px] text-slate-600">
+                            @include('komponen.drag-drop-upload', [
+                                'name' => 'berkas_kk',
+                                'label' => 'Kartu Keluarga (KK)',
+                                'accept' => 'image/*,application/pdf',
+                                'height' => 'h-28'
+                            ])
                         </div>
                         <div>
-                            <label class="block text-[10px] font-bold text-slate-700 mb-1">Akta Kelahiran</label>
-                            <input type="file" name="berkas_akta" accept="image/*,application/pdf" class="w-full text-[10px] text-slate-600">
+                            @include('komponen.drag-drop-upload', [
+                                'name' => 'berkas_akta',
+                                'label' => 'Akta Kelahiran',
+                                'accept' => 'image/*,application/pdf',
+                                'height' => 'h-28'
+                            ])
                         </div>
                         <div>
-                            <label class="block text-[10px] font-bold text-slate-700 mb-1">Ijazah Terakhir / SKL</label>
-                            <input type="file" name="berkas_ijazah" accept="image/*,application/pdf" class="w-full text-[10px] text-slate-600">
+                            @include('komponen.drag-drop-upload', [
+                                'name' => 'berkas_ijazah',
+                                'label' => 'Ijazah Terakhir / SKL',
+                                'accept' => 'image/*,application/pdf',
+                                'height' => 'h-28'
+                            ])
                         </div>
                     </div>
 

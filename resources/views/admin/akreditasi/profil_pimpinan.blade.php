@@ -125,8 +125,12 @@
                     </div>
                 </div>
                 <div>
-                    <label class="text-[10px] font-bold text-muted-600 uppercase tracking-wider">Foto (opsional)</label>
-                    <input type="file" name="foto" accept="image/*" class="mt-1 w-full text-xs text-muted-600 file:mr-3 file:py-1.5 file:px-3 file:border file:border-surface-border file:rounded file:text-xs file:font-semibold file:bg-surface-subtle file:text-ink-900">
+                    @include('komponen.drag-drop-upload', [
+                        'name' => 'foto',
+                        'label' => 'Foto (Opsional)',
+                        'accept' => 'image/*',
+                        'height' => 'h-28'
+                    ])
                 </div>
                 <div class="flex gap-3 pt-2">
                     <button type="submit" class="flex-1 bg-ink-900 text-white text-xs font-bold py-2.5 rounded-lg hover:bg-ink-700 transition-colors">Simpan</button>
@@ -173,8 +177,12 @@
                     <input type="text" id="edit-institusi" name="institusi_pendidikan" class="mt-1 w-full border border-surface-border rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-ink-900">
                 </div>
                 <div>
-                    <label class="text-[10px] font-bold text-muted-600 uppercase tracking-wider">Ganti Foto (opsional)</label>
-                    <input type="file" name="foto" accept="image/*" class="mt-1 w-full text-xs text-muted-600 file:mr-3 file:py-1.5 file:px-3 file:border file:border-surface-border file:rounded file:text-xs file:font-semibold file:bg-surface-subtle file:text-ink-900">
+                    @include('komponen.drag-drop-upload', [
+                        'name' => 'foto',
+                        'label' => 'Ganti Foto (Opsional)',
+                        'accept' => 'image/*',
+                        'height' => 'h-28'
+                    ])
                 </div>
                 <div class="flex gap-3 pt-2">
                     <button type="submit" class="flex-1 bg-ink-900 text-white text-xs font-bold py-2.5 rounded-lg hover:bg-ink-700 transition-colors">Perbarui</button>

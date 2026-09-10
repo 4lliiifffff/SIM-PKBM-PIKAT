@@ -213,9 +213,13 @@
                     </div>
 
                     <div>
-                        <label class="block text-[10px] font-bold text-muted-600 uppercase tracking-wider mb-1">Berkas Gambar (JPG, PNG, WebP — Maks 5MB)</label>
-                        <input type="file" name="gambar" accept="image/*" class="w-full text-xs border border-surface-border rounded-lg bg-white focus:outline-none" required>
-                        <p class="text-[10px] text-muted-400 mt-1">Gambar otomatis dikonversi ke format WebP terkompresi tinggi.</p>
+                        @include('komponen.drag-drop-upload', [
+                            'name' => 'gambar',
+                            'label' => 'Berkas Gambar (WebP Otomatis)',
+                            'required' => true,
+                            'height' => 'h-36',
+                            'hint' => 'Tarik & lepas gambar kegiatan/banner di sini'
+                        ])
                     </div>
 
                     <div>
@@ -272,8 +276,13 @@
                     </div>
 
                     <div>
-                        <label class="block text-[10px] font-bold text-muted-600 uppercase tracking-wider mb-1">Ganti Gambar (Opsional)</label>
-                        <input type="file" name="gambar" accept="image/*" class="w-full text-xs border border-surface-border rounded-lg bg-white focus:outline-none">
+                        @include('komponen.drag-drop-upload', [
+                            'name' => 'gambar',
+                            'label' => 'Ganti Gambar (Opsional — WebP)',
+                            'required' => false,
+                            'height' => 'h-36',
+                            'hint' => 'Tarik & lepas gambar baru jika ingin mengganti'
+                        ])
                     </div>
 
                     <div>

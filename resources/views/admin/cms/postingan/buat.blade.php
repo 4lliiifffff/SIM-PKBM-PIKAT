@@ -54,8 +54,12 @@
             </div>
 
             <div class="mb-6">
-                <label class="label-form">Gambar Sampul (WebP auto-optimized)</label>
-                <input type="file" name="gambar" class="w-full text-xs text-muted-600 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border file:border-surface-border file:bg-surface-base file:text-ink-900 file:text-xs file:font-semibold hover:file:bg-surface-muted file:cursor-pointer" accept="image/*">
+                @include('komponen.drag-drop-upload', [
+                    'name' => 'gambar',
+                    'label' => 'Gambar Sampul Berita (WebP auto-optimized)',
+                    'height' => 'h-36',
+                    'hint' => 'Tarik & lepas gambar sampul berita di sini'
+                ])
             </div>
 
             <button type="submit" class="btn btn-primer btn-md">

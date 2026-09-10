@@ -187,13 +187,23 @@
                         </div>
 
                         <div>
-                            <label class="block text-[10px] font-bold text-muted-600 uppercase tracking-wider mb-1.5">Logo Lembaga (Ganti — Konversi WebP)</label>
-                            <input type="file" name="logo_situs" accept="image/*" class="w-full text-[11px] text-slate-500 file:mr-3 file:py-1 file:px-2.5 file:rounded-md file:border-0 file:text-[10px] file:font-semibold file:bg-slate-100 file:text-slate-700">
+                            @include('komponen.drag-drop-upload', [
+                                'name' => 'logo_situs',
+                                'label' => 'Logo Lembaga (Ganti — WebP)',
+                                'default' => logo_situs(),
+                                'height' => 'h-24',
+                                'hint' => 'Tarik & lepas logo baru di sini'
+                            ])
                         </div>
 
                         <div>
-                            <label class="block text-[10px] font-bold text-muted-600 uppercase tracking-wider mb-1.5">Favicon Situs (Ganti — Konversi WebP)</label>
-                            <input type="file" name="favicon_situs" accept="image/*" class="w-full text-[11px] text-slate-500 file:mr-3 file:py-1 file:px-2.5 file:rounded-md file:border-0 file:text-[10px] file:font-semibold file:bg-slate-100 file:text-slate-700">
+                            @include('komponen.drag-drop-upload', [
+                                'name' => 'favicon_situs',
+                                'label' => 'Favicon Situs (Ganti — WebP)',
+                                'default' => favicon_situs(),
+                                'height' => 'h-24',
+                                'hint' => 'Tarik & lepas favicon baru di sini'
+                            ])
                         </div>
                     </div>
 
@@ -604,9 +614,13 @@
                     </div>
 
                     <div>
-                        <label class="block text-[10px] font-bold text-muted-600 uppercase tracking-wider mb-1">Foto Banner (Otomatis Dikonversi ke WebP)</label>
-                        <input type="file" name="gambar" accept="image/*" class="w-full text-xs border border-surface-border rounded-lg bg-white focus:outline-none" required>
-                        <p class="text-[10px] text-muted-400 mt-1">Gambar JPG/PNG akan dikompresi otomatis ke format WebP 80% untuk kecepatan situs.</p>
+                        @include('komponen.drag-drop-upload', [
+                            'name' => 'gambar',
+                            'label' => 'Foto Banner (Otomatis Dikonversi ke WebP)',
+                            'required' => true,
+                            'height' => 'h-36',
+                            'hint' => 'Tarik & lepas gambar banner hero di sini'
+                        ])
                     </div>
 
                     <div>
@@ -651,9 +665,13 @@
                     </div>
 
                     <div>
-                        <label class="block text-[10px] font-bold text-muted-600 uppercase tracking-wider mb-1">Ganti Foto Banner (Opsional — WebP)</label>
-                        <input type="file" name="gambar" accept="image/*" class="w-full text-xs border border-surface-border rounded-lg bg-white focus:outline-none">
-                        <p class="text-[10px] text-muted-400 mt-1">Biarkan kosong jika tidak ingin mengganti gambar slide.</p>
+                        @include('komponen.drag-drop-upload', [
+                            'name' => 'gambar',
+                            'label' => 'Ganti Foto Banner (Opsional — WebP)',
+                            'required' => false,
+                            'height' => 'h-36',
+                            'hint' => 'Tarik & lepas foto banner baru di sini'
+                        ])
                     </div>
 
                     <div>

@@ -79,8 +79,12 @@
                     <textarea name="uraian_tugas" rows="3" class="mt-1 w-full border border-surface-border rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-ink-900"></textarea>
                 </div>
                 <div>
-                    <label class="text-[10px] font-bold text-muted-600 uppercase tracking-wider">Foto (opsional)</label>
-                    <input type="file" name="foto" accept="image/*" class="mt-1 w-full text-xs text-muted-600 file:mr-3 file:py-1.5 file:px-3 file:border file:border-surface-border file:rounded file:text-xs file:font-semibold file:bg-surface-subtle file:text-ink-900">
+                    @include('komponen.drag-drop-upload', [
+                        'name' => 'foto',
+                        'label' => 'Foto (Opsional)',
+                        'accept' => 'image/*',
+                        'height' => 'h-28'
+                    ])
                 </div>
                 <div>
                     <label class="text-[10px] font-bold text-muted-600 uppercase tracking-wider">Urutan</label>
@@ -114,8 +118,12 @@
                     <textarea id="edit-uraian" name="uraian_tugas" rows="3" class="mt-1 w-full border border-surface-border rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-ink-900"></textarea>
                 </div>
                 <div>
-                    <label class="text-[10px] font-bold text-muted-600 uppercase tracking-wider">Ganti Foto (opsional)</label>
-                    <input type="file" name="foto" accept="image/*" class="mt-1 w-full text-xs text-muted-600 file:mr-3 file:py-1.5 file:px-3 file:border file:border-surface-border file:rounded file:text-xs file:font-semibold file:bg-surface-subtle file:text-ink-900">
+                    @include('komponen.drag-drop-upload', [
+                        'name' => 'foto',
+                        'label' => 'Ganti Foto (Opsional)',
+                        'accept' => 'image/*',
+                        'height' => 'h-28'
+                    ])
                 </div>
                 <div>
                     <label class="text-[10px] font-bold text-muted-600 uppercase tracking-wider">Urutan</label>
