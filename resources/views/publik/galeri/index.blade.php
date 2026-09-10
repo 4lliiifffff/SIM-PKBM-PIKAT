@@ -82,14 +82,14 @@
                             
                             {{-- Category Badge --}}
                             <div class="absolute top-3 left-3 z-10">
-                                <span class="lencana bg-navy-950/80 backdrop-blur-xs text-white text-[10px] border border-white/20">
+                                <span class="lencana bg-navy-950/90 text-white text-[10px] border border-white/20">
                                     {{ $foto->kategori ?? 'Kegiatan' }}
                                 </span>
                             </div>
 
                             {{-- Zoom Icon Hover --}}
                             <div class="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity z-10">
-                                <div class="w-10 h-10 rounded-full bg-white/20 backdrop-blur-md border border-white/30 text-white flex items-center justify-center shadow-lg">
+                                <div class="w-10 h-10 rounded-full bg-black/60 border border-white/30 text-white flex items-center justify-center shadow-lg">
                                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0zM10 7v6m3-3H7"/>
                                     </svg>
@@ -151,7 +151,7 @@
     <div x-show="activeModal"
          x-cloak
          @keydown.escape.window="activeModal = false"
-         class="fixed inset-0 z-50 overflow-y-auto flex items-center justify-center p-4 bg-slate-950/85 backdrop-blur-md transition-opacity"
+         class="fixed inset-0 z-[9999] overflow-y-auto flex items-center justify-center p-4 bg-black/85 transition-opacity"
          x-transition:enter="transition ease-out duration-200"
          x-transition:enter-start="opacity-0"
          x-transition:enter-end="opacity-100"

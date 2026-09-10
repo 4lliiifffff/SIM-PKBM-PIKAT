@@ -3007,7 +3007,7 @@ select.input-form {
 }
 
 /* ============================================================
-   11. GLOBAL MODAL & DIALOG CENTERING (NO BACKDROP BLUR)
+   11. GLOBAL MODAL & DIALOG CENTERING (NO BACKDROP BLUR - DARK OVERLAY ONLY)
    ============================================================ */
 dialog {
     margin: auto !important;
@@ -3018,7 +3018,15 @@ dialog {
 }
 
 dialog::backdrop {
-    background-color: rgba(15, 23, 42, 0.65) !important;
+    background-color: rgba(15, 23, 42, 0.80) !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+}
+
+/* Global Dark Modal Backdrop Utility & Blur Suppressor */
+.modal-backdrop,
+.modal-overlay {
+    background-color: rgba(15, 23, 42, 0.80) !important;
     backdrop-filter: none !important;
     -webkit-backdrop-filter: none !important;
 }
@@ -3210,4 +3218,12 @@ dialog::backdrop {
 .btn-action-print:hover {
     background-color: #E0E7FF;
     color: #312E81;
+}
+
+/* --- Google Maps Responsive Embed Wrapper --- */
+.peta-lokasi-wrapper iframe {
+    width: 100% !important;
+    height: 100% !important;
+    border: 0 !important;
+    border-radius: 0.75rem !important;
 }

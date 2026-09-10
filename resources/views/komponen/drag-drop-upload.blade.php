@@ -310,7 +310,7 @@
              x-transition:leave="transition ease-in duration-150"
              x-transition:leave-start="opacity-100"
              x-transition:leave-end="opacity-0"
-             class="fixed inset-0 z-50 overflow-y-auto bg-slate-900/80 backdrop-blur-xs flex items-center justify-center p-4">
+             class="fixed inset-0 z-[999] overflow-y-auto bg-slate-950/85 flex items-center justify-center p-4">
             
             <div @click.outside="closeCropModal()"
                  class="bg-white rounded-2xl shadow-2xl border border-surface-border w-full max-w-3xl overflow-hidden flex flex-col max-h-[90vh]">

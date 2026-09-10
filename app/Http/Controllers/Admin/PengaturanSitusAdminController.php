@@ -99,7 +99,7 @@ class PengaturanSitusAdminController extends Controller
                     $grup = 'hero';
                 } elseif (str_starts_with($kunci, 'sosmed_')) {
                     $grup = 'sosmed';
-                } elseif (str_starts_with($kunci, 'wa_') || str_starts_with($kunci, 'email_') || str_starts_with($kunci, 'telepon_') || str_starts_with($kunci, 'alamat_') || str_starts_with($kunci, 'jam_')) {
+                } elseif (str_starts_with($kunci, 'wa_') || str_starts_with($kunci, 'email_') || str_starts_with($kunci, 'telepon_') || str_starts_with($kunci, 'alamat_') || str_starts_with($kunci, 'jam_') || str_starts_with($kunci, 'peta_')) {
                     $grup = 'kontak';
                 }
 

@@ -42,8 +42,9 @@ class GaleriPublikController extends Controller
         $kategoriList = GaleriMedia::aktif()
             ->fotoGaleri()
             ->whereNotNull('kategori')
-            ->distinct()
-            ->pluck('kategori');
+            ->pluck('kategori')
+            ->unique()
+            ->values();
 
         return view('publik.galeri.index', compact('galeriFoto', 'kategoriList', 'cari', 'kategori'));
     }

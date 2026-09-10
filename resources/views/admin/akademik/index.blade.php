@@ -513,7 +513,7 @@
 
         {{-- 1. PAKET MODAL --}}
         <div x-show="showPaketModal" x-transition
-             class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50"
+             class="fixed inset-0 z-[500] flex items-center justify-center p-4 bg-black/50"
              style="display: none;" x-cloak>
             <div class="bg-white rounded-3xl border border-surface-border shadow-2xl w-full max-w-lg overflow-hidden" @click.away="showPaketModal = false">
                 <div class="px-6 py-4 border-b border-surface-border flex items-center justify-between">
@@ -554,7 +554,7 @@
 
         {{-- 2. ROMBEL MODAL --}}
         <div x-show="showRombelModal" x-transition
-             class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50"
+             class="fixed inset-0 z-[500] flex items-center justify-center p-4 bg-black/50"
              style="display: none;" x-cloak>
             <div class="bg-white rounded-3xl border border-surface-border shadow-2xl w-full max-w-lg overflow-hidden" @click.away="showRombelModal = false">
                 <div class="px-6 py-4 border-b border-surface-border flex items-center justify-between">
@@ -630,7 +630,7 @@
 
         {{-- 3. MAPEL MODAL --}}
         <div x-show="showMapelModal" x-transition
-             class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50"
+             class="fixed inset-0 z-[500] flex items-center justify-center p-4 bg-black/50"
              style="display: none;" x-cloak>
             <div class="bg-white rounded-3xl border border-surface-border shadow-2xl w-full max-w-lg overflow-hidden" @click.away="showMapelModal = false">
                 <div class="px-6 py-4 border-b border-surface-border flex items-center justify-between">
@@ -696,7 +696,7 @@
 
         {{-- 4. TAHUN AJARAN MODAL --}}
         <div x-show="showTaModal" x-transition
-             class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50"
+             class="fixed inset-0 z-[500] flex items-center justify-center p-4 bg-black/50"
              style="display: none;" x-cloak>
             <div class="bg-white rounded-3xl border border-surface-border shadow-2xl w-full max-w-lg overflow-hidden" @click.away="showTaModal = false">
                 <div class="px-6 py-4 border-b border-surface-border flex items-center justify-between">
@@ -760,7 +760,7 @@
 
         {{-- 5. DELETE CONFIRMATION MODAL --}}
         <div x-show="showDeleteModal" x-transition
-             class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50"
+             class="fixed inset-0 z-[500] flex items-center justify-center p-4 bg-black/50"
              style="display: none;" x-cloak>
             <div class="bg-white rounded-3xl border border-surface-border shadow-2xl w-full max-w-md overflow-hidden" @click.away="showDeleteModal = false">
                 <div class="px-6 py-4 border-b border-surface-border flex items-center justify-between">

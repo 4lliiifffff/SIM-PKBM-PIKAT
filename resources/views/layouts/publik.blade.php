@@ -194,7 +194,7 @@
     {{-- ===== HALAMAN UTAMA ===== --}}
     <main id="main-content" role="main" @unless(request()->routeIs('beranda')) style="padding-top: var(--navbar-h);" @endunless>
         @if (session('sukses'))
-            <div class="fixed top-24 right-4 z-50 max-w-sm w-full" data-notifikasi-auto>
+            <div class="fixed top-24 right-4 z-[999] max-w-sm w-full" data-notifikasi-auto>
                 <div class="notifikasi notifikasi-sukses shadow-elevated">
                     <span>✓</span>
                     <p>{{ session('sukses') }}</p>
@@ -204,7 +204,7 @@
         @endif
 
         @if (session('error'))
-            <div class="fixed top-24 right-4 z-50 max-w-sm w-full" data-notifikasi-auto>
+            <div class="fixed top-24 right-4 z-[999] max-w-sm w-full" data-notifikasi-auto>
                 <div class="notifikasi notifikasi-error shadow-elevated">
                     <span>✕</span>
                     <p>{{ session('error') }}</p>

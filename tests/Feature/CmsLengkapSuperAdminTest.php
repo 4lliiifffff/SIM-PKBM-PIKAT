@@ -90,49 +90,50 @@ class CmsLengkapSuperAdminTest extends TestCase
         $this->assertEquals('Dr. H. Ahmad Fauzi, M.Pd.', PengaturanSitus::ambil('nama_kepala_pkbm'));
     }
 
-    public function test_super_admin_dapat_mengelola_galeri_dan_hero_slider(): void
+    public function test_super_admin_dapat_mengelola_foto_galeri(): void
     {
         Storage::fake('public');
-        $gambarMock = UploadedFile::fake()->image('banner_hero.jpg', 1200, 600);
+        $gambarMock = UploadedFile::fake()->image('kegiatan_outbound.jpg', 1200, 600);
 
-        // 1. Simpan Hero Slide baru
+        // 1. Simpan Foto Galeri baru
         $response = $this->actingAs($this->superAdmin)->post('/admin/cms/galeri', [
-            'judul'     => 'Banner Hero PMB 2026',
-            'tipe'      => 'hero_slide',
+            'judul'     => 'Foto Kegiatan Outbound 2026',
+            'tipe'      => 'foto_galeri',
             'gambar'    => $gambarMock,
-            'deskripsi' => 'Daftar sekarang di PKBM Pintar Berbakat',
-            'link_url'  => '/pmb/daftar',
+            'deskripsi' => 'Dokumentasi outbound murid PKBM Pintar Berbakat',
+            'kategori'  => 'Ekstrakulikuler',
             'urutan'    => 1,
         ]);
 
         $response->assertSessionHas('sukses');
         $this->assertDatabaseHas('galeri_media', [
-            'judul' => 'Banner Hero PMB 2026',
-            'tipe'  => 'hero_slide',
+            'judul'    => 'Foto Kegiatan Outbound 2026',
+            'tipe'     => 'foto_galeri',
+            'kategori' => 'Ekstrakulikuler',
         ]);
 
-        $slide = GaleriMedia::where('judul', 'Banner Hero PMB 2026')->firstOrFail();
+        $foto = GaleriMedia::where('judul', 'Foto Kegiatan Outbound 2026')->firstOrFail();
 
         // 2. Toggle Status Aktif
-        $this->actingAs($this->superAdmin)->patch("/admin/cms/galeri/{$slide->id}/status");
-        $slide->refresh();
-        $this->assertFalse($slide->is_aktif);
+        $this->actingAs($this->superAdmin)->patch("/admin/cms/galeri/{$foto->id}/status");
+        $foto->refresh();
+        $this->assertFalse($foto->is_aktif);
 
-        // 3. Update Slide
-        $this->actingAs($this->superAdmin)->put("/admin/cms/galeri/{$slide->id}", [
-            'judul'     => 'Banner Hero PMB 2026 Update',
-            'tipe'      => 'hero_slide',
-            'deskripsi' => 'Deskripsi baru',
+        // 3. Update Foto
+        $this->actingAs($this->superAdmin)->put("/admin/cms/galeri/{$foto->id}", [
+            'judul'     => 'Foto Kegiatan Outbound 2026 Update',
+            'tipe'      => 'foto_galeri',
+            'deskripsi' => 'Deskripsi baru foto',
         ]);
 
         $this->assertDatabaseHas('galeri_media', [
-            'id'    => $slide->id,
-            'judul' => 'Banner Hero PMB 2026 Update',
+            'id'    => $foto->id,
+            'judul' => 'Foto Kegiatan Outbound 2026 Update',
         ]);
 
-        // 4. Hapus Slide
-        $this->actingAs($this->superAdmin)->delete("/admin/cms/galeri/{$slide->id}");
-        $this->assertDatabaseMissing('galeri_media', ['id' => $slide->id]);
+        // 4. Hapus Foto
+        $this->actingAs($this->superAdmin)->delete("/admin/cms/galeri/{$foto->id}");
+        $this->assertDatabaseMissing('galeri_media', ['id' => $foto->id]);
     }
 
     public function test_super_admin_dapat_menerbitkan_berita_postingan(): void

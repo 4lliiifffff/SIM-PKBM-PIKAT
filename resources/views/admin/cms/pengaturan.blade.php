@@ -211,6 +211,12 @@
                         <label class="block text-[10px] font-bold text-muted-600 uppercase tracking-wider mb-1.5">Alamat Lengkap</label>
                         <textarea name="alamat_lembaga" rows="2" class="w-full px-3 py-2 text-xs border border-surface-border rounded-lg bg-white text-ink-900 focus:outline-none focus:border-ink-900 resize-none">{{ setting('alamat_lembaga') }}</textarea>
                     </div>
+
+                    <div class="mt-5">
+                        <label class="block text-[10px] font-bold text-muted-600 uppercase tracking-wider mb-1.5">Sematkan Peta Google Maps (Kode Embed iFrame / Embed URL)</label>
+                        <textarea name="peta_iframe" rows="3" class="w-full px-3 py-2 text-xs border border-surface-border rounded-lg bg-white text-ink-900 focus:outline-none focus:border-ink-900 font-mono text-[11px]" placeholder="Tempelkan kode iframe Google Maps (Contoh: <iframe src='https://www.google.com/maps/embed?...'></iframe>) atau URL embed Google Maps di sini">{{ setting('peta_iframe') }}</textarea>
+                        <p class="text-[11px] text-muted-400 mt-1">Petunjuk: Buka Google Maps > Cari Lokasi PKBM > Bagikan > Sematkan peta > Salin HTML / Kode iFrame, lalu tempelkan di atas.</p>
+                    </div>
                 </div>
 
                 {{-- Sambutan Kepala PKBM --}}
@@ -358,7 +364,7 @@
                                             <span class="px-2 py-0.5 rounded-md text-[10px] font-black uppercase tracking-wider {{ $slide->is_aktif ? 'bg-emerald-500 text-white' : 'bg-rose-500 text-white' }}">
                                                 {{ $slide->is_aktif ? 'Aktif' : 'Non-Aktif' }}
                                             </span>
-                                            <span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-black/60 backdrop-blur-xs text-white border border-white/20">
+                                            <span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-black/80 text-white border border-white/20">
                                                 Urutan: #{{ $slide->urutan }}
                                             </span>
                                         </div>
@@ -597,7 +603,7 @@
         </div>
 
         {{-- MODAL TAMBAH BANNER HERO DINAMIS --}}
-        <div x-show="modalTambahHero" x-cloak class="fixed inset-0 z-50 overflow-y-auto bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
+        <div x-show="modalTambahHero" x-cloak class="fixed inset-0 z-[500] overflow-y-auto bg-black/75 flex items-center justify-center p-4">
             <div @click.outside="modalTambahHero = false" class="bg-white rounded-2xl border border-surface-border w-full max-w-lg p-6 shadow-2xl">
                 <div class="flex items-center justify-between border-b border-surface-border pb-3 mb-4">
                     <h3 class="font-bold text-ink-900 text-base">Tambah Banner Hero Dinamis Baru</h3>
@@ -647,7 +653,7 @@
         </div>
 
         {{-- MODAL EDIT BANNER HERO DINAMIS --}}
-        <div x-show="modalEditHero" x-cloak class="fixed inset-0 z-50 overflow-y-auto bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
+        <div x-show="modalEditHero" x-cloak class="fixed inset-0 z-[500] overflow-y-auto bg-black/75 flex items-center justify-center p-4">
             <div @click.outside="modalEditHero = false" class="bg-white rounded-2xl border border-surface-border w-full max-w-lg p-6 shadow-2xl">
                 <div class="flex items-center justify-between border-b border-surface-border pb-3 mb-4">
                     <h3 class="font-bold text-ink-900 text-base">Edit Banner Hero</h3>

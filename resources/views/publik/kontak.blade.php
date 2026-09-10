@@ -260,6 +260,54 @@
                 </div>
             </div>
         </div>
+
+        {{-- ========= PETA LOKASI GOOGLE MAPS ========= --}}
+        <div class="mt-12 aniamsi-masuk">
+            <div class="kartu p-6 md:p-8">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 pb-4 border-b border-surface-border">
+                    <div>
+                        <h2 class="text-lg font-bold text-ink-900 flex items-center gap-2">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-status-crimson shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
+                            </svg>
+                            Lokasi & Peta Belajar {{ setting('nama_lembaga', 'PKBM Pintar Berbakat') }}
+                        </h2>
+                        <p class="text-xs text-muted-600 mt-1">
+                            {{ setting('alamat_lembaga', 'Kunjungi kantor dan sekretariat pembelajaran kami secara langsung.') }}
+                        </p>
+                    </div>
+                    @if(setting('alamat_lembaga'))
+                        <a href="https://www.google.com/maps/search/?api=1&query={{ urlencode(setting('nama_lembaga', 'PKBM Pintar Berbakat') . ' ' . setting('alamat_lembaga')) }}" 
+                           target="_blank" rel="noopener noreferrer"
+                           class="btn btn-kaca btn-sm shrink-0">
+                            Buka di Google Maps ↗
+                        </a>
+                    @endif
+                </div>
+
+                <div class="w-full h-80 sm:h-96 rounded-xl overflow-hidden border border-surface-border bg-surface-subtle relative peta-lokasi-wrapper">
+                    @if(setting('peta_iframe'))
+                        @if(str_contains(setting('peta_iframe'), '<iframe'))
+                            {!! setting('peta_iframe') !!}
+                        @else
+                            <iframe src="{{ setting('peta_iframe') }}" 
+                                    class="w-full h-full border-0" 
+                                    allowfullscreen="" 
+                                    loading="lazy" 
+                                    referrerpolicy="no-referrer-when-downgrade"></iframe>
+                        @endif
+                    @else
+                        {{-- Default Google Maps Fallback Embed --}}
+                        <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3966.521260322283!2d106.81956135000001!3d-6.194741399999999!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x2e69f5390cbe2b7d%3A0x401576d14fed9b0!2sJakarta!5e0!3m2!1sid!2sid!4v1700000000000!5m2!1sid!2sid" 
+                                class="w-full h-full border-0" 
+                                allowfullscreen="" 
+                                loading="lazy" 
+                                referrerpolicy="no-referrer-when-downgrade"></iframe>
+                    @endif
+                </div>
+            </div>
+        </div>
     </div>
 </section>
 

@@ -17,22 +17,17 @@ use Illuminate\View\View;
 class GaleriAdminController extends Controller
 {
     /**
-     * Tampilkan daftar item galeri dan slider hero.
+     * Tampilkan daftar item galeri kegiatan.
      */
     public function index(Request $request): View
     {
         try {
-            $cari = $request->input('cari');
-            $tipe = $request->input('tipe');
+            $cari     = $request->input('cari');
+            $kategori = $request->input('kategori');
 
-            $queryHero = GaleriMedia::where('tipe', 'hero_slide')->orderBy('urutan');
             $queryFoto = GaleriMedia::where('tipe', 'foto_galeri')->orderBy('urutan');
 
             if ($cari) {
-                $queryHero->where(function ($q) use ($cari) {
-                    $q->where('judul', 'like', "%{$cari}%")
-                      ->orWhere('deskripsi', 'like', "%{$cari}%");
-                });
                 $queryFoto->where(function ($q) use ($cari) {
                     $q->where('judul', 'like', "%{$cari}%")
                       ->orWhere('deskripsi', 'like', "%{$cari}%")
@@ -40,26 +35,33 @@ class GaleriAdminController extends Controller
                 });
             }
 
-            $heroSlides = $queryHero->get();
+            if ($kategori) {
+                $queryFoto->where('kategori', $kategori);
+            }
+
             $fotoGaleri = $queryFoto->paginate(12)->withQueryString();
+            $kategoriList = GaleriMedia::where('tipe', 'foto_galeri')
+                                       ->whereNotNull('kategori')
+                                       ->pluck('kategori')
+                                       ->unique();
         } catch (\Throwable $e) {
-            $heroSlides = collect();
-            $fotoGaleri = new \Illuminate\Pagination\LengthAwarePaginator([], 0, 12);
-            $cari = null;
-            $tipe = null;
+            $fotoGaleri   = new \Illuminate\Pagination\LengthAwarePaginator([], 0, 12);
+            $kategoriList = collect();
+            $cari         = null;
+            $kategori     = null;
         }
 
-        return view('admin.cms.galeri.index', compact('heroSlides', 'fotoGaleri', 'cari', 'tipe'));
+        return view('admin.cms.galeri.index', compact('fotoGaleri', 'kategoriList', 'cari', 'kategori'));
     }
 
     /**
-     * Simpan item slider / galeri baru.
+     * Simpan foto galeri kegiatan baru.
      */
     public function simpan(Request $request, LayananKonversiWebp $service): RedirectResponse
     {
         $request->validate([
             'judul'     => ['required', 'string', 'max:255'],
-            'tipe'      => ['required', 'in:hero_slide,foto_galeri'],
+            'tipe'      => ['nullable', 'in:hero_slide,foto_galeri'],
             'gambar'    => ['required', 'image', 'max:5120'],
             'deskripsi' => ['nullable', 'string'],
             'link_url'  => ['nullable', 'string', 'max:255'],
@@ -67,31 +69,32 @@ class GaleriAdminController extends Controller
             'urutan'    => ['nullable', 'integer'],
         ]);
 
+        $tipe = $request->input('tipe', 'foto_galeri');
         $path = $service->konversiDanSimpan($request->file('gambar'), 'galeri');
         $gambarUrl = '/storage/' . $path;
 
         GaleriMedia::create([
             'judul'      => $request->judul,
-            'tipe'       => $request->tipe,
+            'tipe'       => $tipe,
             'gambar_url' => $gambarUrl,
             'deskripsi'  => $request->deskripsi,
             'link_url'   => $request->link_url,
             'kategori'   => $request->kategori ?? 'Kegiatan PKBM',
-            'urutan'     => $request->urutan ?? (GaleriMedia::where('tipe', $request->tipe)->count() + 1),
+            'urutan'     => $request->urutan ?? (GaleriMedia::where('tipe', $tipe)->count() + 1),
             'is_aktif'   => true,
         ]);
 
-        return back()->with('sukses', 'Item media galeri/slider berhasil ditambahkan.');
+        return back()->with('sukses', 'Foto galeri berhasil ditambahkan.');
     }
 
     /**
-     * Perbarui item galeri / slider.
+     * Perbarui foto galeri kegiatan.
      */
     public function update(Request $request, GaleriMedia $galeri, LayananKonversiWebp $service): RedirectResponse
     {
         $request->validate([
             'judul'     => ['required', 'string', 'max:255'],
-            'tipe'      => ['required', 'in:hero_slide,foto_galeri'],
+            'tipe'      => ['nullable', 'in:hero_slide,foto_galeri'],
             'gambar'    => ['nullable', 'image', 'max:5120'],
             'deskripsi' => ['nullable', 'string'],
             'link_url'  => ['nullable', 'string', 'max:255'],
@@ -101,7 +104,7 @@ class GaleriAdminController extends Controller
 
         $data = [
             'judul'     => $request->judul,
-            'tipe'      => $request->tipe,
+            'tipe'      => $request->input('tipe', $galeri->tipe),
             'deskripsi' => $request->deskripsi,
             'link_url'  => $request->link_url,
             'kategori'  => $request->kategori ?? $galeri->kategori,
@@ -115,7 +118,7 @@ class GaleriAdminController extends Controller
 
         $galeri->update($data);
 
-        return back()->with('sukses', 'Item galeri/slider berhasil diperbarui.');
+        return back()->with('sukses', 'Foto galeri berhasil diperbarui.');
     }
 
     /**
