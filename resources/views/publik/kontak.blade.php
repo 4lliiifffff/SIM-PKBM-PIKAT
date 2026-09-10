@@ -6,7 +6,7 @@
 @section('konten')
 
 {{-- Header Section --}}
-<section class="py-12 md:py-16 border-b border-surface-border relative overflow-hidden" aria-label="Header Halaman Kontak">
+<section class="py-8 md:py-10 border-b border-surface-border relative overflow-hidden" aria-label="Header Halaman Kontak">
     <div class="absolute inset-0 bg-[radial-gradient(circle_at_50%_-20%,rgba(30,58,138,0.02)_0%,transparent_60%)] z-1 pointer-events-none"></div>
     <div class="wadah relative z-2">
         <div class="max-w-[42rem]">
@@ -17,21 +17,21 @@
     </div>
 </section>
 
-<section class="py-16" aria-label="Formulir dan Info Kontak">
+<section class="py-10 md:py-12" aria-label="Formulir dan Info Kontak">
     <div class="wadah">
-        <div class="grid grid-cols-1 lg:grid-cols-[1.5fr_1fr] gap-12 items-start">
+        <div class="grid grid-cols-1 lg:grid-cols-[1.5fr_1fr] gap-8 lg:gap-10 items-start">
 
             {{-- ========= FORMULIR KONTAK ========= --}}
-            <div class="aniamsi-masuk kartu p-10">
-                <h2 class="text-xl font-bold text-ink-900 mb-6 tracking-tight">
+            <div class="aniamsi-masuk kartu p-6 sm:p-8">
+                <h2 class="text-xl font-bold text-ink-900 mb-5 tracking-tight">
                     Kirim Pesan
                 </h2>
 
                 {{-- Notifikasi --}}
-                <div id="notifikasi-kontak" class="notifikasi hidden mb-6" aria-live="polite"></div>
+                <div id="notifikasi-kontak" class="notifikasi hidden mb-5" aria-live="polite"></div>
 
                 @if(session('sukses'))
-                    <div class="notifikasi notifikasi-sukses mb-6">
+                    <div class="notifikasi notifikasi-sukses mb-5">
                         <span>✓</span>
                         <div>
                             <p>{{ session('sukses') }}</p>
@@ -54,7 +54,7 @@
                     @csrf
 
                     {{-- Kategori --}}
-                    <div class="mb-5">
+                    <div class="mb-4">
                         <label for="kategori" class="label-form">Saya adalah <span class="text-rose-700">*</span></label>
                         <select id="kategori" name="kategori"
                                 class="input-form {{ $errors->has('kategori') ? 'error' : '' }}"
@@ -69,7 +69,7 @@
                     </div>
 
                     {{-- Nama --}}
-                    <div class="mb-5">
+                    <div class="mb-4">
                         <label for="nama_pengirim" class="label-form">Nama Lengkap <span class="text-rose-700">*</span></label>
                         <input type="text" id="nama_pengirim" name="nama_pengirim"
                                class="input-form {{ $errors->has('nama_pengirim') ? 'error' : '' }}"
@@ -80,7 +80,7 @@
                     </div>
 
                     {{-- Nomor WA --}}
-                    <div class="mb-5">
+                    <div class="mb-4">
                         <label for="nomor_wa" class="label-form">Nomor WhatsApp <span class="text-rose-700">*</span></label>
                         <div class="grup-input">
                             <span class="ikon-input">
@@ -97,21 +97,21 @@
                     </div>
 
                     {{-- Field Calon Siswa / Orang Tua --}}
-                    <div id="grup-daerah-asal" class="mb-5">
+                    <div id="grup-daerah-asal" class="mb-4">
                         <label for="daerah_asal" class="label-form">Asal Daerah</label>
                         <input type="text" id="daerah_asal" name="daerah_asal"
                                class="input-form" value="{{ old('daerah_asal') }}"
                                placeholder="Contoh: Jakarta Selatan, Jawa Tengah">
                     </div>
 
-                    <div id="grup-domisili" class="mb-5">
+                    <div id="grup-domisili" class="mb-4">
                         <label for="domisili_saat_ini" class="label-form">Domisili Saat Ini</label>
                         <input type="text" id="domisili_saat_ini" name="domisili_saat_ini"
                                class="input-form" value="{{ old('domisili_saat_ini') }}"
                                placeholder="Kota/Kabupaten tempat tinggal sekarang">
                     </div>
 
-                    <div id="grup-tanggal-lahir" class="mb-5">
+                    <div id="grup-tanggal-lahir" class="mb-4">
                         <label for="tanggal_lahir" class="label-form">Tanggal Lahir</label>
                         <input type="date" id="tanggal_lahir" name="tanggal_lahir"
                                class="input-form" value="{{ old('tanggal_lahir') }}"
@@ -119,8 +119,8 @@
                         @error('tanggal_lahir') <p class="teks-error">{{ $message }}</p> @enderror
                     </div>
 
-                    <div id="grup-luar-negeri" class="mb-5">
-                        <div class="flex items-center gap-2.5 p-4 bg-surface-subtle border border-surface-border rounded-lg">
+                    <div id="grup-luar-negeri" class="mb-4">
+                        <div class="flex items-center gap-2.5 p-3.5 bg-surface-subtle border border-surface-border rounded-lg">
                             <input type="checkbox" id="apakah_luar_negeri" name="apakah_luar_negeri"
                                    class="kotak-centang" value="1"
                                    {{ old('apakah_luar_negeri') ? 'checked' : '' }}>
@@ -130,7 +130,7 @@
                         </div>
                     </div>
 
-                    <div id="grup-program" class="mb-5">
+                    <div id="grup-program" class="mb-4">
                         <label for="tujuan_program" class="label-form">Program yang Dituju <span class="text-rose-700">*</span></label>
                         <select id="tujuan_program" name="tujuan_program"
                                 class="input-form" data-wajib>
@@ -145,7 +145,7 @@
                     </div>
 
                     {{-- Field Lembaga / Umum --}}
-                    <div id="grup-nama-instansi" class="mb-5 hidden">
+                    <div id="grup-nama-instansi" class="mb-4 hidden">
                         <label for="nama_instansi" class="label-form">Nama Instansi / Organisasi</label>
                         <input type="text" id="nama_instansi" name="nama_instansi"
                                class="input-form" value="{{ old('nama_instansi') }}"
@@ -153,7 +153,7 @@
                     </div>
 
                     {{-- Pesan --}}
-                    <div id="grup-isi-pesan" class="mb-5">
+                    <div id="grup-isi-pesan" class="mb-4">
                         <label for="isi_pesan" class="label-form">Pesan / Pertanyaan</label>
                         <textarea id="isi_pesan" name="isi_pesan" rows="4"
                                   class="input-form"
@@ -168,7 +168,7 @@
                         <span data-spinner-btn class="hidden w-4 h-4 border-2 border-[rgba(255,255,255,0.3)] border-t-white rounded-full animate-spin" aria-hidden="true"></span>
                     </button>
 
-                    <p class="text-xs text-muted-400 text-center mt-4">
+                    <p class="text-xs text-muted-400 text-center mt-3.5">
                         Setelah mengirim, Anda akan diarahkan ke WhatsApp untuk melanjutkan percakapan.
                     </p>
                 </form>
@@ -177,9 +177,9 @@
             {{-- ========= INFO KONTAK ========= --}}
             <div class="flex flex-col gap-5">
                 {{-- Kontak Card --}}
-                <div class="kartu p-8">
-                    <h3 class="text-base font-bold text-ink-900 mb-6">Informasi Kontak</h3>
-                    <div class="flex flex-col gap-6">
+                <div class="kartu p-6 sm:p-7">
+                    <h3 class="text-base font-bold text-ink-900 mb-5">Informasi Kontak</h3>
+                    <div class="flex flex-col gap-5">
                         @if(setting('alamat_lembaga'))
                         <div class="flex gap-3.5 items-start">
                             <div class="text-ink-900 shrink-0 mt-0.5">
@@ -231,7 +231,7 @@
                 </div>
 
                 {{-- WhatsApp Direct --}}
-                <div class="kartu p-8 bg-[rgba(52,101,56,0.02)] border-[rgba(52,101,56,0.15)]">
+                <div class="kartu p-6 sm:p-7 bg-[rgba(52,101,56,0.02)] border-[rgba(52,101,56,0.15)]">
                     <div class="flex items-start gap-3.5">
                         <div class="text-status-success shrink-0 mt-0.5">
                             <svg width="24" height="24" fill="currentColor" viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/><path d="M12 0C5.373 0 0 5.373 0 12c0 2.116.553 4.104 1.523 5.825L0 24l6.335-1.652A11.954 11.954 0 0 0 12 24c6.627 0 12-5.373 12-12S18.627 0 12 0zm0 22c-1.893 0-3.668-.516-5.194-1.416l-.372-.22-3.854 1.006 1.03-3.745-.243-.386A9.937 9.937 0 0 1 2 12C2 6.477 6.477 2 12 2s10 4.477 10 10-4.477 10-10 10z"/></svg>
@@ -249,7 +249,7 @@
                 </div>
 
                 {{-- Response Time --}}
-                <div class="kartu p-5 flex items-center gap-4">
+                <div class="kartu p-4.5 flex items-center gap-3.5">
                     <div class="w-8 h-8 rounded-lg bg-surface-base border border-surface-border text-ink-900 flex items-center justify-center shrink-0">
                         <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
                     </div>
@@ -262,9 +262,9 @@
         </div>
 
         {{-- ========= PETA LOKASI GOOGLE MAPS ========= --}}
-        <div class="mt-12 aniamsi-masuk">
-            <div class="kartu p-6 md:p-8">
-                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 pb-4 border-b border-surface-border">
+        <div class="mt-8 md:mt-10 aniamsi-masuk">
+            <div class="kartu p-5 md:p-7">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-5 pb-4 border-b border-surface-border">
                     <div>
                         <h2 class="text-lg font-bold text-ink-900 flex items-center gap-2">
                             <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-status-crimson shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">

@@ -1,18 +1,20 @@
 <nav class="nav-publik" role="navigation" aria-label="Navigasi Utama">
     {{-- Brand / Logo --}}
-    <a href="{{ route('beranda') }}" class="nav-logo" aria-label="{{ setting('nama_lembaga', 'PKBM Pintar Berbakat') }}">
-        <div class="nav-logo-img-wrapper">
-            <img src="{{ logo_situs() }}"
-                 alt="Logo {{ setting('nama_lembaga', 'PKBM Pintar Berbakat') }}"
-                 class="h-9 w-auto object-contain rounded-md shadow-xs">
-        </div>
-        <span class="nav-logo-text hidden sm:inline-block font-bold tracking-tight text-sm md:text-base">
-            {{ setting('nama_lembaga', 'PKBM Pintar Berbakat') }}
-        </span>
-    </a>
+    <div class="flex-1 flex items-center justify-start min-w-0">
+        <a href="{{ route('beranda') }}" class="nav-logo" aria-label="{{ setting('nama_lembaga', 'PKBM Pintar Berbakat') }}">
+            <div class="nav-logo-img-wrapper shrink-0">
+                <img src="{{ logo_situs() }}"
+                     alt="Logo {{ setting('nama_lembaga', 'PKBM Pintar Berbakat') }}"
+                     class="h-9 w-auto object-contain rounded-md shadow-xs">
+            </div>
+            <span class="nav-logo-text hidden sm:inline-block font-bold tracking-tight text-sm md:text-base truncate">
+                {{ setting('nama_lembaga', 'PKBM Pintar Berbakat') }}
+            </span>
+        </a>
+    </div>
 
     {{-- Desktop Navigation Links --}}
-    <ul class="nav-links" role="list">
+    <ul class="nav-links shrink-0" role="list">
         <li><a href="{{ route('beranda') }}" class="nav-link {{ request()->routeIs('beranda') ? 'aktif' : '' }}">Beranda</a></li>
         <li><a href="{{ route('program.index') }}" class="nav-link {{ request()->routeIs('program.*') ? 'aktif' : '' }}">Program</a></li>
         <li><a href="{{ route('berita.index') }}" class="nav-link {{ request()->routeIs('berita.*') ? 'aktif' : '' }}">Berita</a></li>
@@ -21,8 +23,8 @@
         <li><a href="{{ route('pmb.daftar') }}" class="nav-link {{ request()->routeIs('pmb.daftar') ? 'aktif' : '' }}">Daftar PMB</a></li>
     </ul>
 
-    {{-- Desktop CTA --}}
-    <div class="hidden md:flex items-center gap-2.5">
+    {{-- Desktop CTA / User Dropdown --}}
+    <div class="hidden md:flex flex-1 items-center justify-end gap-2.5 min-w-0">
         @guest
             <a href="{{ route('auth.masuk') }}" class="nav-btn-portal">
                 <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
@@ -167,7 +169,7 @@
     </div>
 
     {{-- Mobile Controls (Avatar Quick Jump & Hamburger) --}}
-    <div class="flex items-center gap-2 md:hidden">
+    <div class="flex items-center justify-end gap-2 md:hidden">
         @auth
             <a href="{{ $dashboardRoute }}" class="h-9 w-9 rounded-xl overflow-hidden border border-slate-200/90 shadow-xs flex items-center justify-center shrink-0 ring-2 ring-blue-500/20 active:scale-95 transition-all" aria-label="Ke Dashboard {{ $pengguna->label_peran }}">
                 <img src="{{ $pengguna->foto_url }}" alt="{{ $pengguna->nama }}" class="h-full w-full object-cover">

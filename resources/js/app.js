@@ -469,15 +469,18 @@ Alpine.start();
     function tampilkanNotifikasi(tipe, pesan) {
         if (!divNotifikasi) return;
         const kelas = tipe === 'sukses' ? 'notifikasi-sukses' : 'notifikasi-error';
-        divNotifikasi.className = `notifikasi ${kelas}`;
+        divNotifikasi.className = `notifikasi ${kelas} mb-4`;
         divNotifikasi.textContent = pesan;
         divNotifikasi.style.display = 'flex';
+        divNotifikasi.style.opacity = '1';
 
         // Auto-hide after 6s
         setTimeout(() => {
             divNotifikasi.style.opacity = '0';
             setTimeout(() => {
                 divNotifikasi.style.display = 'none';
+                divNotifikasi.className = 'notifikasi hidden mb-4';
+                divNotifikasi.textContent = '';
                 divNotifikasi.style.opacity = '1';
             }, 400);
         }, 6000);

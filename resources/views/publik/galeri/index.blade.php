@@ -10,7 +10,6 @@
     <div class="absolute inset-0 bg-[radial-gradient(circle_at_50%_-20%,rgba(13,32,69,0.03)_0%,transparent_60%)] z-1 pointer-events-none"></div>
     <div class="wadah relative z-2">
         <div class="max-w-3xl">
-            <span class="text-xs font-bold text-gold-600 uppercase tracking-widest block mb-2">Dokumentasi & Portofolio</span>
             <h1 class="h-hero text-ink-900 font-extrabold tracking-tight">
                 Galeri Foto <span class="font-serif text-muted-600 italic font-normal tracking-normal">Kegiatan PKBM</span>
             </h1>
