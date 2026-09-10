@@ -23,7 +23,7 @@
     <meta property="og:locale" content="id_ID">
 
     {{-- Favicon --}}
-    <link rel="icon" type="image/x-icon" href="{{ setting('favicon_situs') ? asset('storage/' . setting('favicon_situs')) : asset('favicon.ico') }}">
+    <link rel="icon" type="image/x-icon" href="{{ favicon_situs() }}">
 
     {{-- Vite Assets (CSS + JS) --}}
     @vite(['resources/css/app.css', 'resources/js/app.js'])
@@ -178,15 +178,6 @@
                 </a>
             </div>
 
-            {{-- BOTTOM CTA BUTTON --}}
-            <div class="pt-3 w-full">
-                <a href="{{ route('pmb.daftar') }}" class="btn-overlay-cta">
-                    <span>Daftar PMB Sekarang</span>
-                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
-                    </svg>
-                </a>
-            </div>
         </div>
     </div>
 

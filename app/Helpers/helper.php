@@ -28,6 +28,34 @@ if (!function_exists('setting')) {
     }
 }
 
+if (!function_exists('logo_situs')) {
+    /**
+     * Ambil URL logo situs dari CMS pengaturan dengan fallback otomatis.
+     */
+    function logo_situs(): string
+    {
+        $logo = setting('logo_situs');
+        if (!$logo) {
+            return asset('storage/PKBM Pintar Berbakat.jpg.jpeg');
+        }
+        return str_starts_with($logo, '/') ? $logo : asset('storage/' . $logo);
+    }
+}
+
+if (!function_exists('favicon_situs')) {
+    /**
+     * Ambil URL favicon situs dari CMS pengaturan dengan fallback otomatis.
+     */
+    function favicon_situs(): string
+    {
+        $fav = setting('favicon_situs');
+        if (!$fav) {
+            return asset('favicon.ico');
+        }
+        return str_starts_with($fav, '/') ? $fav : asset('storage/' . $fav);
+    }
+}
+
 if (!function_exists('format_tanggal_id')) {
     /**
      * Format tanggal ke format panjang Bahasa Indonesia.

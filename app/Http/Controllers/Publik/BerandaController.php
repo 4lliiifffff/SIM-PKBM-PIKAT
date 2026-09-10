@@ -6,6 +6,7 @@ namespace App\Http\Controllers\Publik;
 
 use App\Http\Controllers\Controller;
 use App\Models\Faq;
+use App\Models\GaleriMedia;
 use App\Models\Postingan;
 use App\Models\ProgramPendidikan;
 use Illuminate\Http\Request;
@@ -32,10 +33,20 @@ class BerandaController extends Controller
 
         $faqs = Faq::aktif()->limit(6)->get();
 
+        try {
+            $heroSlides = GaleriMedia::aktif()->heroSlide()->get();
+            $fotoGaleri = GaleriMedia::aktif()->fotoGaleri()->limit(8)->get();
+        } catch (\Throwable $e) {
+            $heroSlides = collect();
+            $fotoGaleri = collect();
+        }
+
         return view('publik.beranda', compact(
             'programPendidikan',
             'beritaTerbaru',
-            'faqs'
+            'faqs',
+            'heroSlides',
+            'fotoGaleri'
         ));
     }
 

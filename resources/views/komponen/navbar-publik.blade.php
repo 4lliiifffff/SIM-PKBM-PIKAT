@@ -2,7 +2,7 @@
     {{-- Brand / Logo --}}
     <a href="{{ route('beranda') }}" class="nav-logo" aria-label="{{ setting('nama_lembaga', 'PKBM Pintar Berbakat') }}">
         <div class="nav-logo-img-wrapper">
-            <img src="{{ asset('storage/PKBM Pintar Berbakat.jpg.jpeg') }}"
+            <img src="{{ logo_situs() }}"
                  alt="Logo {{ setting('nama_lembaga', 'PKBM Pintar Berbakat') }}"
                  class="h-9 w-auto object-contain rounded-md shadow-xs">
         </div>
@@ -163,13 +163,6 @@
                 </div>
             </div>
         @endauth
-
-        <a href="{{ route('pmb.daftar') }}" class="nav-btn-cta" id="nav-cta-wa">
-            Daftar Online
-            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5" class="transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 19.5l15-15m0 0H8.25m11.25 0v11.25" />
-            </svg>
-        </a>
     </div>
 
     {{-- Mobile Controls (Avatar Quick Jump & Hamburger) --}}

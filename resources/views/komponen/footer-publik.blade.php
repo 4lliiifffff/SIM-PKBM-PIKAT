@@ -33,7 +33,7 @@
             <div class="footer-brand-col">
                 <a href="{{ route('beranda') }}" class="footer-brand-logo" aria-label="{{ setting('nama_lembaga', 'PKBM Pintar Berbakat') }}">
                     <div class="footer-logo-bg">
-                        <img src="{{ asset('storage/PKBM Pintar Berbakat.jpg.jpeg') }}"
+                        <img src="{{ logo_situs() }}"
                             alt="Logo {{ setting('nama_lembaga', 'PKBM Pintar Berbakat') }}" 
                             class="h-10 w-auto object-contain rounded">
                     </div>

@@ -2,8 +2,10 @@
 
 declare(strict_types=1);
 
+use App\Http\Controllers\Admin\CmsDashboardAdminController;
 use App\Http\Controllers\Admin\DashboardAdminController;
 use App\Http\Controllers\Admin\FaqAdminController;
+use App\Http\Controllers\Admin\GaleriAdminController;
 use App\Http\Controllers\Admin\InboxPesanAdminController;
 use App\Http\Controllers\Admin\PengaturanSitusAdminController;
 use App\Http\Controllers\Admin\PostinganAdminController;
@@ -30,6 +32,9 @@ Route::get('/inbox/{pesan}/balas-wa',       [InboxPesanAdminController::class, '
 Route::post('/inbox/{pesan}/konversi-pmb', [InboxPesanAdminController::class, 'konversiKePmb'])->name('inbox.konversi_pmb');
 Route::delete('/inbox/{pesan}',            [InboxPesanAdminController::class, 'hapus'])->name('inbox.hapus');
 
+// Pusat Kendali CMS (Hub Dashboard)
+Route::get('/cms', CmsDashboardAdminController::class)->name('cms.index');
+
 // CMS Pengaturan Situs
 Route::get('/cms/pengaturan',         [PengaturanSitusAdminController::class, 'index'])->name('cms.pengaturan.index');
 Route::post('/cms/pengaturan',        [PengaturanSitusAdminController::class, 'update'])->name('cms.pengaturan.update');
@@ -53,6 +58,13 @@ Route::get('/cms/faq',                [FaqAdminController::class, 'index'])->nam
 Route::post('/cms/faq',               [FaqAdminController::class, 'simpan'])->name('cms.faq.simpan');
 Route::put('/cms/faq/{faq}',          [FaqAdminController::class, 'update'])->name('cms.faq.update');
 Route::delete('/cms/faq/{faq}',       [FaqAdminController::class, 'hapus'])->name('cms.faq.hapus');
+
+// CMS Galeri & Hero Slider
+Route::get('/cms/galeri',                  [GaleriAdminController::class, 'index'])->name('cms.galeri.index');
+Route::post('/cms/galeri',                 [GaleriAdminController::class, 'simpan'])->name('cms.galeri.simpan');
+Route::put('/cms/galeri/{galeri}',         [GaleriAdminController::class, 'update'])->name('cms.galeri.update');
+Route::patch('/cms/galeri/{galeri}/status',[GaleriAdminController::class, 'toggleStatus'])->name('cms.galeri.status');
+Route::delete('/cms/galeri/{galeri}',      [GaleriAdminController::class, 'hapus'])->name('cms.galeri.hapus');
 
 // Alias Rute Langsung / Portabilitas
 Route::get('/pengaturan', [PengaturanSitusAdminController::class, 'index'])->name('pengaturan');

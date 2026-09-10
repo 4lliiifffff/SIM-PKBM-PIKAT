@@ -32,13 +32,13 @@
     <form method="POST" action="{{ route('admin.cms.pengaturan.update') }}" enctype="multipart/form-data">
         @csrf
 
-        {{-- Informasi Lembaga & Kontak --}}
+        {{-- Informasi Lembaga & Branding --}}
         <div class="bg-white rounded-lg border border-surface-border p-6 mb-8">
             <h2 class="font-bold text-ink-900 text-base mb-4 flex items-center gap-2">
                 <svg class="w-5 h-5 text-muted-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5m0 0h4m-4 0V11m0 0h4"/>
                 </svg>
-                Informasi Lembaga & Kontak WA Admin
+                Informasi Lembaga, Identitas & Branding
             </h2>
 
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
@@ -48,7 +48,12 @@
                 </div>
 
                 <div>
-                    <label class="block text-[10px] font-bold text-muted-600 uppercase tracking-wider mb-1.5">Tagline</label>
+                    <label class="block text-[10px] font-bold text-muted-600 uppercase tracking-wider mb-1.5">NPSN Lembaga</label>
+                    <input type="text" name="npsn_lembaga" value="{{ setting('npsn_lembaga', 'P9963282') }}" class="w-full px-3 py-2 text-xs border border-surface-border rounded-lg bg-white text-ink-900 focus:outline-none focus:border-ink-900 focus:ring-1 focus:ring-ink-900">
+                </div>
+
+                <div>
+                    <label class="block text-[10px] font-bold text-muted-600 uppercase tracking-wider mb-1.5">Tagline / Slogan</label>
                     <input type="text" name="tagline_lembaga" value="{{ setting('tagline_lembaga') }}" class="w-full px-3 py-2 text-xs border border-surface-border rounded-lg bg-white text-ink-900 focus:outline-none focus:border-ink-900 focus:ring-1 focus:ring-ink-900">
                 </div>
 
@@ -72,11 +77,47 @@
                     <label class="block text-[10px] font-bold text-muted-600 uppercase tracking-wider mb-1.5">Jam Operasional</label>
                     <input type="text" name="jam_operasional" value="{{ setting('jam_operasional') }}" class="w-full px-3 py-2 text-xs border border-surface-border rounded-lg bg-white text-ink-900 focus:outline-none focus:border-ink-900 focus:ring-1 focus:ring-ink-900">
                 </div>
+
+                <div>
+                    <label class="block text-[10px] font-bold text-muted-600 uppercase tracking-wider mb-1.5">Logo Lembaga (Ganti)</label>
+                    <input type="file" name="logo_situs" accept="image/*" class="w-full text-[11px] text-slate-500 file:mr-3 file:py-1 file:px-2.5 file:rounded-md file:border-0 file:text-[10px] file:font-semibold file:bg-slate-100 file:text-slate-700">
+                </div>
+
+                <div>
+                    <label class="block text-[10px] font-bold text-muted-600 uppercase tracking-wider mb-1.5">Favicon Situs (Ganti)</label>
+                    <input type="file" name="favicon_situs" accept="image/*" class="w-full text-[11px] text-slate-500 file:mr-3 file:py-1 file:px-2.5 file:rounded-md file:border-0 file:text-[10px] file:font-semibold file:bg-slate-100 file:text-slate-700">
+                </div>
             </div>
 
             <div class="mt-5">
                 <label class="block text-[10px] font-bold text-muted-600 uppercase tracking-wider mb-1.5">Alamat Lengkap</label>
                 <textarea name="alamat_lembaga" rows="2" class="w-full px-3 py-2 text-xs border border-surface-border rounded-lg bg-white text-ink-900 focus:outline-none focus:border-ink-900 focus:ring-1 focus:ring-ink-900 resize-none">{{ setting('alamat_lembaga') }}</textarea>
+            </div>
+        </div>
+
+        {{-- Sambutan Kepala PKBM --}}
+        <div class="bg-white rounded-lg border border-surface-border p-6 mb-8">
+            <h2 class="font-bold text-ink-900 text-base mb-4 flex items-center gap-2">
+                <svg class="w-5 h-5 text-muted-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
+                </svg>
+                Sambutan Kepala / Pimpinan PKBM
+            </h2>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-5 mb-4">
+                <div>
+                    <label class="block text-[10px] font-bold text-muted-600 uppercase tracking-wider mb-1.5">Nama Kepala PKBM</label>
+                    <input type="text" name="nama_kepala_pkbm" value="{{ setting('nama_kepala_pkbm', 'Pimpinan PKBM Pintar Berbakat') }}" class="w-full px-3 py-2 text-xs border border-surface-border rounded-lg bg-white text-ink-900 focus:outline-none focus:border-ink-900">
+                </div>
+                <div>
+                    <label class="block text-[10px] font-bold text-muted-600 uppercase tracking-wider mb-1.5">Jabatan / Gelar</label>
+                    <input type="text" name="jabatan_kepala_pkbm" value="{{ setting('jabatan_kepala_pkbm', 'Kepala PKBM Pintar Berbakat') }}" class="w-full px-3 py-2 text-xs border border-surface-border rounded-lg bg-white text-ink-900 focus:outline-none focus:border-ink-900">
+                </div>
+            </div>
+
+            <div>
+                <label class="block text-[10px] font-bold text-muted-600 uppercase tracking-wider mb-1.5">Sambutan Pimpinan</label>
+                <textarea name="sambutan_kepala_pkbm" rows="4" class="w-full px-3 py-2 text-xs border border-surface-border rounded-lg bg-white text-ink-900 focus:outline-none focus:border-ink-900 resize-none" placeholder="Selamat datang di portal resmi PKBM Pintar Berbakat...">{{ setting('sambutan_kepala_pkbm') }}</textarea>
             </div>
         </div>
 

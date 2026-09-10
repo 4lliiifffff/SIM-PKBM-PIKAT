@@ -7,7 +7,7 @@
     <title>@yield('judul_halaman', 'Dashboard') — {{ ucfirst(str_replace('_', ' ', auth()->user()->peran)) }} | {{ setting('nama_lembaga', 'PKBM Pintar Berbakat') }}</title>
 
     {{-- Favicon --}}
-    <link rel="icon" type="image/x-icon" href="{{ asset('favicon.ico') }}">
+    <link rel="icon" type="image/x-icon" href="{{ favicon_situs() }}">
 
     {{-- Fonts --}}
     <link rel="preconnect" href="https://api.fontshare.com" crossorigin>
