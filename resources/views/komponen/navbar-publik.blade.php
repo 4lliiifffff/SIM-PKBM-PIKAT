@@ -16,6 +16,7 @@
         <li><a href="{{ route('beranda') }}" class="nav-link {{ request()->routeIs('beranda') ? 'aktif' : '' }}">Beranda</a></li>
         <li><a href="{{ route('program.index') }}" class="nav-link {{ request()->routeIs('program.*') ? 'aktif' : '' }}">Program</a></li>
         <li><a href="{{ route('berita.index') }}" class="nav-link {{ request()->routeIs('berita.*') ? 'aktif' : '' }}">Berita</a></li>
+        <li><a href="{{ route('galeri.index') }}" class="nav-link {{ request()->routeIs('galeri.*') ? 'aktif' : '' }}">Galeri</a></li>
         <li><a href="{{ route('kontak') }}" class="nav-link {{ request()->routeIs('kontak') ? 'aktif' : '' }}">Kontak</a></li>
         <li><a href="{{ route('pmb.daftar') }}" class="nav-link {{ request()->routeIs('pmb.daftar') ? 'aktif' : '' }}">Daftar PMB</a></li>
     </ul>

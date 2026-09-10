@@ -5,6 +5,7 @@ declare(strict_types=1);
 use App\Http\Controllers\Auth\MasukController;
 use App\Http\Controllers\Publik\BerandaController;
 use App\Http\Controllers\Publik\BeritaPublikController;
+use App\Http\Controllers\Publik\GaleriPublikController;
 use App\Http\Controllers\Publik\KontakPublikController;
 use App\Http\Controllers\Publik\ProgramPublikController;
 use Illuminate\Support\Facades\Route;
@@ -40,6 +41,9 @@ Route::group([], function () {
     // Halaman Kontak & Widget Form
     Route::get('/kontak',         [KontakPublikController::class, 'index'])->name('kontak');
     Route::post('/kontak',        [KontakPublikController::class, 'kirim'])->name('kontak.kirim');
+
+    // Halaman Galeri Foto Publik
+    Route::get('/galeri',         [GaleriPublikController::class, 'index'])->name('galeri.index');
 
     // Public QR Validator Kartu Pelajar Digital
     Route::get('/verifikasi/kartu/{token_qr}', [\App\Http\Controllers\Publik\VerifikasiKartuController::class, 'verifikasi'])->name('verifikasi.kartu');

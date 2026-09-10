@@ -5,30 +5,86 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\Faq;
+use App\Models\GaleriMedia;
 use App\Models\PengaturanSitus;
+use App\Models\PesanMasuk;
+use App\Models\Postingan;
+use App\Models\ProgramPendidikan;
+use App\Services\LayananKonversiWebp;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 /**
- * Controller Manajemen Pengaturan Situs (CMS) Admin.
+ * Controller Terpadu Manajemen Pengaturan & Pusat Kendali CMS Website.
  */
 class PengaturanSitusAdminController extends Controller
 {
     /**
-     * Tampilkan halaman formulir pengaturan situs.
+     * Mengambil seluruh himpunan data terpadu CMS (Statistik, Pengaturan, Hero Slides, Postingan & Pesan Terbaru).
      */
-    public function index(): View
+    public static function ambilDataCmsTerpadu(): array
     {
-        $pengaturanSemua = PengaturanSitus::all()->groupBy('grup');
+        try {
+            $pengaturanSemua   = PengaturanSitus::all()->groupBy('grup');
+            $heroSlides        = GaleriMedia::heroSlide()->get();
+            $totalPostingan    = Postingan::count();
+            $postinganTerbit   = Postingan::where('status', 'terbit')->count();
+            $totalProgram      = ProgramPendidikan::count();
+            $totalFaq          = Faq::count();
+            $totalHeroSlide    = GaleriMedia::heroSlide()->count();
+            $totalFotoGaleri   = GaleriMedia::fotoGaleri()->count();
+            $pesanBelumDibalas = PesanMasuk::where('status', 'belum_dibalas')->count();
+            $totalPengaturan   = PengaturanSitus::count();
 
-        return view('admin.cms.pengaturan', compact('pengaturanSemua'));
+            $postinganTerbaru  = Postingan::with('penulis')->latest()->limit(5)->get();
+            $pesanTerbaru      = PesanMasuk::latest()->limit(5)->get();
+        } catch (\Throwable $e) {
+            $pengaturanSemua   = collect();
+            $heroSlides        = collect();
+            $totalPostingan    = 0;
+            $postinganTerbit   = 0;
+            $totalProgram      = 0;
+            $totalFaq          = 0;
+            $totalHeroSlide    = 0;
+            $totalFotoGaleri   = 0;
+            $pesanBelumDibalas = 0;
+            $totalPengaturan   = 0;
+            $postinganTerbaru  = collect();
+            $pesanTerbaru      = collect();
+        }
+
+        return compact(
+            'pengaturanSemua',
+            'heroSlides',
+            'totalPostingan',
+            'postinganTerbit',
+            'totalProgram',
+            'totalFaq',
+            'totalHeroSlide',
+            'totalFotoGaleri',
+            'pesanBelumDibalas',
+            'totalPengaturan',
+            'postinganTerbaru',
+            'pesanTerbaru'
+        );
     }
 
     /**
-     * Simpan pembaruan pengaturan situs.
+     * Tampilkan halaman terpadu Pengaturan Website & CMS.
      */
-    public function update(Request $request): RedirectResponse
+    public function index(): View
+    {
+        $data = self::ambilDataCmsTerpadu();
+
+        return view('admin.cms.pengaturan', $data);
+    }
+
+    /**
+     * Simpan pembaruan pengaturan situs dengan otomatisasi konversi WebP.
+     */
+    public function update(Request $request, LayananKonversiWebp $service): RedirectResponse
     {
         $dataPengaturan = $request->except(['_token', '_method']);
 
@@ -57,11 +113,13 @@ class PengaturanSitusAdminController extends Controller
             }
         }
 
-        // 2. Simpan input file gambar
+        // 2. Simpan input file gambar (Logo, Favicon, dll) dengan konversi WebP
         foreach ($request->files->all() as $kunci => $file) {
             if ($request->hasFile($kunci) && $request->file($kunci)->isValid()) {
                 $uploadedFile = $request->file($kunci);
-                $path = $uploadedFile->store('pengaturan', 'public');
+                
+                // Konversi gambar ke format WebP via LayananKonversiWebp
+                $path = $service->konversiDanSimpan($uploadedFile, 'pengaturan');
                 $nilaiUrl = '/storage/' . $path;
 
                 $grup = 'hero';

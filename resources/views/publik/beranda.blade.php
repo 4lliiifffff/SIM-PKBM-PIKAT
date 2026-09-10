@@ -7,33 +7,49 @@
 
 @php
     $slides = [];
-    $defaultImages = [
-        1 => 'https://images.unsplash.com/photo-1523050854058-8df90110c9f1?q=80&w=1200&auto=format&fit=crop',
-        2 => 'https://images.unsplash.com/photo-1522202176988-66273c2fd55f?q=80&w=1200&auto=format&fit=crop',
-        3 => 'https://images.unsplash.com/photo-1516321318423-f06f85e504b3?q=80&w=1200&auto=format&fit=crop',
-    ];
 
-    for($i = 1; $i <= 3; $i++) {
-        $img = setting("hero_banner_$i");
-        $judul = setting("hero_banner_judul_$i");
-        $deskripsi = setting("hero_banner_deskripsi_$i");
-
-        if ($img || $judul || $deskripsi) {
+    // Prioritaskan $heroSlides dinamis dari GaleriMedia
+    if (isset($heroSlides) && $heroSlides->isNotEmpty()) {
+        foreach($heroSlides as $hSlide) {
             $slides[] = [
-                'gambar' => $img ?: $defaultImages[$i],
-                'judul' => $judul ?: ($i === 1 ? setting('hero_judul', 'Raih Ijazah Kesetaraan, Buka Pintu Masa Depan') : 'Belajar Tanpa Batas, Raih Impian Anda'),
-                'deskripsi' => $deskripsi ?: ($i === 1 ? setting('hero_subjudul', 'Program Paket A, B, C, dan Kursus Vokasi tersedia untuk semua usia.') : 'Pusat Kegiatan Belajar Masyarakat terakreditasi resmi nasional.'),
+                'gambar'    => $hSlide->gambar_url,
+                'judul'     => $hSlide->judul,
+                'deskripsi' => $hSlide->deskripsi ?: 'Pusat Kegiatan Belajar Masyarakat terakreditasi resmi nasional.',
+                'link'      => $hSlide->link_url,
             ];
         }
-    }
+    } else {
+        // Fallback jika belum ada slide di GaleriMedia
+        $defaultImages = [
+            1 => 'https://images.unsplash.com/photo-1523050854058-8df90110c9f1?q=80&w=1200&auto=format&fit=crop',
+            2 => 'https://images.unsplash.com/photo-1522202176988-66273c2fd55f?q=80&w=1200&auto=format&fit=crop',
+            3 => 'https://images.unsplash.com/photo-1516321318423-f06f85e504b3?q=80&w=1200&auto=format&fit=crop',
+        ];
 
-    if (empty($slides)) {
         for($i = 1; $i <= 3; $i++) {
-            $slides[] = [
-                'gambar' => $defaultImages[$i],
-                'judul' => $i === 1 ? setting('hero_judul', 'Raih Ijazah Kesetaraan, Buka Pintu Masa Depan') : ($i === 2 ? 'Waktu Belajar Fleksibel, Bisa Sambil Kerja' : 'Pendidikan Berkualitas, Terjangkau & Resmi'),
-                'deskripsi' => $i === 1 ? setting('hero_subjudul', 'Program Paket A, B, C, dan Kursus Vokasi tersedia untuk semua usia.') : ($i === 2 ? 'Sistem belajar mandiri dan tutorial terpadu untuk warga belajar produktif.' : 'Membantu Anda mendapatkan ijazah negara resmi yang diakui secara nasional.'),
-            ];
+            $img = setting("hero_banner_$i");
+            $judul = setting("hero_banner_judul_$i");
+            $deskripsi = setting("hero_banner_deskripsi_$i");
+
+            if ($img || $judul || $deskripsi) {
+                $slides[] = [
+                    'gambar' => $img ?: $defaultImages[$i],
+                    'judul' => $judul ?: ($i === 1 ? setting('hero_judul', 'Raih Ijazah Kesetaraan, Buka Pintu Masa Depan') : 'Belajar Tanpa Batas, Raih Impian Anda'),
+                    'deskripsi' => $deskripsi ?: ($i === 1 ? setting('hero_subjudul', 'Program Paket A, B, C, dan Kursus Vokasi tersedia untuk semua usia.') : 'Pusat Kegiatan Belajar Masyarakat terakreditasi resmi nasional.'),
+                    'link' => null,
+                ];
+            }
+        }
+
+        if (empty($slides)) {
+            for($i = 1; $i <= 3; $i++) {
+                $slides[] = [
+                    'gambar' => $defaultImages[$i],
+                    'judul' => $i === 1 ? setting('hero_judul', 'Raih Ijazah Kesetaraan, Buka Pintu Masa Depan') : ($i === 2 ? 'Waktu Belajar Fleksibel, Bisa Sambil Kerja' : 'Pendidikan Berkualitas, Terjangkau & Resmi'),
+                    'deskripsi' => $i === 1 ? setting('hero_subjudul', 'Program Paket A, B, C, dan Kursus Vokasi tersedia untuk semua usia.') : ($i === 2 ? 'Sistem belajar mandiri dan tutorial terpadu untuk warga belajar produktif.' : 'Membantu Anda mendapatkan ijazah negara resmi yang diakui secara nasional.'),
+                    'link' => null,
+                ];
+            }
         }
     }
 @endphp
@@ -478,6 +494,44 @@
                         </a>
                     </div>
                 </article>
+            @endforeach
+        </div>
+    </div>
+</section>
+@endif
+
+{{-- ================================================================
+     GALERI FOTO KEGIATAN
+     ================================================================ --}}
+@if(isset($fotoGaleri) && $fotoGaleri->count() > 0)
+<section class="py-24 border-b border-surface-border bg-surface-subtle" id="galeri" aria-label="Galeri Foto Kegiatan">
+    <div class="wadah">
+        <div class="flex items-center justify-between mb-12 flex-wrap gap-4">
+            <div>
+                <h2 class="h-section anim-fade-up text-ink-900">Galeri Foto <span class="font-serif text-muted-600 italic font-normal">Kegiatan</span></h2>
+                <p class="text-xs sm:text-sm text-muted-600 mt-1">Dokumentasi momen pembelajaran dan event seru di PKBM kami.</p>
+            </div>
+            <a href="{{ route('galeri.index') }}" class="btn btn-kaca btn-sm anim-fade-left">
+                Lihat Semua Galeri Foto →
+            </a>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-6">
+            @foreach($fotoGaleri->take(4) as $foto)
+                <a href="{{ route('galeri.index') }}" class="group kartu overflow-hidden flex flex-col justify-between hover:-translate-y-1 transition-all">
+                    <div class="relative w-full aspect-[4/3] overflow-hidden bg-slate-900">
+                        <img src="{{ $foto->gambar_url }}" alt="{{ $foto->judul }}" loading="lazy" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105">
+                        <div class="absolute inset-0 bg-gradient-to-t from-slate-950/70 via-transparent to-transparent"></div>
+                        <span class="absolute top-3 left-3 lencana bg-navy-950/80 text-white text-[10px]">
+                            {{ $foto->kategori ?? 'Kegiatan' }}
+                        </span>
+                    </div>
+                    <div class="p-4 bg-white">
+                        <h3 class="text-xs sm:text-sm font-bold text-ink-900 line-clamp-1 group-hover:text-gold-600 transition-colors">
+                            {{ $foto->judul }}
+                        </h3>
+                    </div>
+                </a>
             @endforeach
         </div>
     </div>

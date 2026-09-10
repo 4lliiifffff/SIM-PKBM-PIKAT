@@ -485,29 +485,17 @@
                 <h3 x-show="!sidebarMinimized" class="px-3 text-[10px] font-bold text-muted-400 uppercase tracking-[0.2em] mb-2 mt-5 flex items-center gap-1.5">
                     CMS Publik & Tampilan
                 </h3>
-                <a href="{{ route('admin.cms.index') }}" :class="sidebarMinimized ? 'justify-center !px-0' : ''" @class([
-                    'flex items-center px-3.5 py-2.5 text-xs font-semibold rounded-xl transition-all duration-200 group relative',
-                    'bg-navy-950 text-white font-bold shadow-xs' => request()->routeIs('admin.cms.index'),
-                    'text-muted-600 hover:bg-surface-muted hover:text-ink-900' => !request()->routeIs('admin.cms.index'),
-                ])>
-                    <div class="flex-shrink-0 w-5 h-5 flex items-center justify-center">
-                        <svg class="w-5 h-5 transition-transform duration-300 group-hover:scale-105" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 30.5a.5.5 0 000 1h2a.5.5 0 000-1h-2zM4 5a2 2 0 012-2h12a2 2 0 012 2v14a2 2 0 01-2 2H6a2 2 0 01-2-2V5zm2 0v14h12V5H6z" />
-                        </svg>
-                    </div>
-                    <span x-show="!sidebarMinimized" class="ml-3 whitespace-nowrap">Pusat Kendali CMS</span>
-                </a>
                 <a href="{{ route('admin.cms.pengaturan.index') }}" :class="sidebarMinimized ? 'justify-center !px-0' : ''" @class([
                     'flex items-center px-3.5 py-2.5 text-xs font-semibold rounded-xl transition-all duration-200 group relative',
-                    'bg-navy-950 text-white font-bold shadow-xs' => request()->routeIs('admin.cms.pengaturan.*'),
-                    'text-muted-600 hover:bg-surface-muted hover:text-ink-900' => !request()->routeIs('admin.cms.pengaturan.*'),
+                    'bg-navy-950 text-white font-bold shadow-xs' => request()->routeIs('admin.cms.pengaturan.*') || request()->routeIs('admin.cms.index'),
+                    'text-muted-600 hover:bg-surface-muted hover:text-ink-900' => !request()->routeIs('admin.cms.pengaturan.*') && !request()->routeIs('admin.cms.index'),
                 ])>
                     <div class="flex-shrink-0 w-5 h-5 flex items-center justify-center">
                         <svg class="w-5 h-5 transition-transform duration-300 group-hover:scale-105" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
                         </svg>
                     </div>
-                    <span x-show="!sidebarMinimized" class="ml-3 whitespace-nowrap">Pengaturan Website</span>
+                    <span x-show="!sidebarMinimized" class="ml-3 whitespace-nowrap">Pengaturan CMS Website</span>
                 </a>
                 <a href="{{ route('admin.cms.galeri.index') }}" :class="sidebarMinimized ? 'justify-center !px-0' : ''" @class([
                     'flex items-center px-3.5 py-2.5 text-xs font-semibold rounded-xl transition-all duration-200 group relative',
