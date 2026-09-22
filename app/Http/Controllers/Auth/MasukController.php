@@ -69,7 +69,9 @@ class MasukController extends Controller
 
         $request->session()->regenerate();
 
-        return redirect()->intended($this->getDashboardUrl(Auth::user()));
+        $targetUrl = $this->getIntendedUrlValidUntukPeran(Auth::user());
+
+        return redirect()->to($targetUrl);
     }
 
     /**
@@ -93,6 +95,52 @@ class MasukController extends Controller
     private function redirectSesuaiPeran($pengguna): RedirectResponse
     {
         return redirect()->to($this->getDashboardUrl($pengguna));
+    }
+
+    /**
+     * Dapatkan URL tujuan yang valid sesuai peran pengguna.
+     * Mencegah pengalihan intended URL dari peran lain (misal: guest ke /admin lalu login sebagai Orang Tua).
+     */
+    private function getIntendedUrlValidUntukPeran($pengguna): string
+    {
+        $dashboardUrl = $this->getDashboardUrl($pengguna);
+        $intendedUrl = session()->get('url.intended');
+
+        if (!$intendedUrl) {
+            return $dashboardUrl;
+        }
+
+        // Hapus session intended agar tidak tertinggal untuk sesi berikutnya
+        session()->forget('url.intended');
+
+        $path = parse_url($intendedUrl, PHP_URL_PATH) ?? '';
+
+        // Jika intended URL adalah area admin, hanya izinkan Super Admin / Admin
+        if (str_starts_with($path, '/admin') && !($pengguna->isSuperAdmin() || $pengguna->isAdmin())) {
+            return $dashboardUrl;
+        }
+
+        // Jika intended URL adalah area tutor, hanya izinkan Tutor
+        if (str_starts_with($path, '/tutor') && !$pengguna->isTutor()) {
+            return $dashboardUrl;
+        }
+
+        // Jika intended URL adalah area siswa, hanya izinkan Peserta Didik
+        if (str_starts_with($path, '/siswa') && !$pengguna->isPesertaDidik()) {
+            return $dashboardUrl;
+        }
+
+        // Jika intended URL adalah area orang tua, hanya izinkan Orang Tua
+        if (str_starts_with($path, '/orang-tua') && !$pengguna->isOrangTua()) {
+            return $dashboardUrl;
+        }
+
+        // Jika intended URL adalah area asesor, hanya izinkan Asesor
+        if (str_starts_with($path, '/asesor') && !$pengguna->isAsesor()) {
+            return $dashboardUrl;
+        }
+
+        return $intendedUrl;
     }
 
     /**

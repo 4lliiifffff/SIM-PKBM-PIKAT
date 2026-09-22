@@ -18,7 +18,34 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->redirectTo(
             guests: '/portal/masuk',
-            users: '/admin'
+            users: function (Request $request) {
+                $user = $request->user();
+                if (!$user) {
+                    return route('auth.masuk');
+                }
+
+                if ($user->isSuperAdmin() || $user->isAdmin()) {
+                    return route('admin.dashboard');
+                }
+
+                if ($user->isTutor()) {
+                    return route('tutor.dashboard');
+                }
+
+                if ($user->isPesertaDidik()) {
+                    return route('siswa.dashboard');
+                }
+
+                if ($user->isOrangTua()) {
+                    return route('orangtua.dashboard');
+                }
+
+                if ($user->isAsesor()) {
+                    return route('asesor.dashboard');
+                }
+
+                return route('beranda');
+            }
         );
         $middleware->alias([
             'role'               => \Spatie\Permission\Middleware\RoleMiddleware::class,

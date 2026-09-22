@@ -1,0 +1,104 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http\Controllers\Auth;
+
+use App\Http\Controllers\Controller;
+use App\Services\SsoService;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+
+/**
+ * Controller Single Sign-On (SSO) Terpadu SIMPIKAT.
+ * Menangani alur masuk (inbound) dari Presensi Pikat / Lapor Pikat
+ * serta alur keluar (outbound) dari SIMPIKAT ke Presensi / Lapor.
+ */
+class SsoController extends Controller
+{
+    /**
+     * Endpoint masuk SSO dari Presensi Pikat.
+     * GET /sso/presensi?token=...
+     */
+    public function masukPresensi(Request $request, SsoService $ssoService): RedirectResponse
+    {
+        return $this->prosesMasukSso($request, $ssoService, 'Presensi Pikat');
+    }
+
+    /**
+     * Endpoint masuk SSO dari Lapor Pikat.
+     * GET /sso/lapor?token=...
+     */
+    public function masukLapor(Request $request, SsoService $ssoService): RedirectResponse
+    {
+        return $this->prosesMasukSso($request, $ssoService, 'Lapor Pikat');
+    }
+
+    /**
+     * Endpoint alur keluar SSO menuju Presensi Pikat.
+     * GET /sso/ke-presensi
+     */
+    public function kePresensi(Request $request, SsoService $ssoService): RedirectResponse
+    {
+        /** @var \App\Models\Pengguna $pengguna */
+        $pengguna = Auth::user();
+
+        $targetUrl = $ssoService->getOutboundUrl($pengguna, 'presensi');
+
+        return redirect()->away($targetUrl);
+    }
+
+    /**
+     * Endpoint alur keluar SSO menuju Lapor Pikat.
+     * GET /sso/ke-lapor
+     */
+    public function keLapor(Request $request, SsoService $ssoService): RedirectResponse
+    {
+        /** @var \App\Models\Pengguna $pengguna */
+        $pengguna = Auth::user();
+
+        $targetUrl = $ssoService->getOutboundUrl($pengguna, 'lapor');
+
+        return redirect()->away($targetUrl);
+    }
+
+    /**
+     * Proses autentikasi SSO masuk.
+     */
+    private function prosesMasukSso(Request $request, SsoService $ssoService, string $namaSumber): RedirectResponse
+    {
+        $token = (string) $request->query('token', '');
+        if ($token === '') {
+            return redirect()
+                ->route('auth.masuk')
+                ->with('error', "Token SSO {$namaSumber} tidak ditemukan.");
+        }
+
+        $identifier = $ssoService->verifyToken($token, 'sim');
+        if (!$identifier) {
+            return redirect()
+                ->route('auth.masuk')
+                ->with('error', "Sesi SSO {$namaSumber} tidak valid atau telah kedaluwarsa. Silakan login kembali.");
+        }
+
+        $pengguna = $ssoService->findPenggunaByIdentifier($identifier);
+        if (!$pengguna) {
+            return redirect()
+                ->route('auth.masuk')
+                ->with('error', "Akun pengguna dari {$namaSumber} ({$identifier}) tidak ditemukan atau tidak aktif di SIMPIKAT.");
+        }
+
+        // Login ke sesi Laravel
+        Auth::login($pengguna, remember: true);
+
+        // Regenerasi session ID untuk mencegah session fixation
+        $request->session()->regenerate();
+
+        $dashboardUrl = $ssoService->getDashboardUrl($pengguna);
+
+        return redirect()
+            ->to($dashboardUrl)
+            ->with('sukses', "Berhasil masuk secara otomatis melalui SSO {$namaSumber}. Selamat datang, {$pengguna->nama}!");
+    }
+}

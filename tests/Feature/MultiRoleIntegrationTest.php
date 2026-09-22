@@ -310,4 +310,35 @@ class MultiRoleIntegrationTest extends TestCase
         $this->actingAs($this->tutor);
         $this->get('/admin')->assertForbidden();
     }
+
+    public function test_login_attempt_from_admin_intended_url_redirects_orang_tua_to_orang_tua_dashboard(): void
+    {
+        // 1. Guest mencoba akses /admin -> terlempar ke /portal/masuk dengan url.intended = /admin
+        $resGuest = $this->get('/admin');
+        $resGuest->assertRedirect('/portal/masuk');
+
+        // 2. Login menggunakan akun Orang Tua
+        $resLogin = $this->post(route('auth.masuk.proses'), [
+            'nama_pengguna' => 'ortu_wali',
+            'kata_sandi' => '12345678',
+        ]);
+
+        // Harus diarahkan ke dashboard Orang Tua, bukan /admin
+        $resLogin->assertRedirect(route('orangtua.dashboard'));
+    }
+
+    public function test_authenticated_user_visiting_login_page_redirects_to_their_role_dashboard(): void
+    {
+        // Orang Tua yang sudah login buka /portal/masuk
+        $this->actingAs($this->orangTuaUser);
+        $this->get('/portal/masuk')->assertRedirect(route('orangtua.dashboard'));
+
+        // Tutor yang sudah login buka /portal/masuk
+        $this->actingAs($this->tutor);
+        $this->get('/portal/masuk')->assertRedirect(route('tutor.dashboard'));
+
+        // Siswa yang sudah login buka /portal/masuk
+        $this->actingAs($this->siswaUser);
+        $this->get('/portal/masuk')->assertRedirect(route('siswa.dashboard'));
+    }
 }

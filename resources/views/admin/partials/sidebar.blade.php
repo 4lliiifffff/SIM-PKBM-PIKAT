@@ -836,6 +836,46 @@
                 </a>
             @endif
 
+            {{-- ============================================================
+                 EKOSISTEM TERPADU (SSO)
+                 ============================================================ --}}
+            <div class="pt-4 mt-4 border-t border-surface-border">
+                <h3 x-show="!sidebarMinimized" class="px-3 text-[10px] font-bold text-muted-400 uppercase tracking-[0.2em] mb-2 flex items-center gap-1.5">
+                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                    Ekosistem Pikat (SSO)
+                </h3>
+                
+                {{-- Presensi Pikat --}}
+                <a href="{{ route('sso.ke-presensi') }}" target="_blank" rel="noopener noreferrer" :class="sidebarMinimized ? 'justify-center !px-0' : ''" class="flex items-center px-3.5 py-2.5 text-xs font-semibold rounded-xl text-muted-600 hover:bg-surface-muted hover:text-ink-900 transition-all duration-200 group relative">
+                    <div class="flex-shrink-0 w-5 h-5 flex items-center justify-center text-emerald-600 group-hover:scale-105 transition-transform">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                    </div>
+                    <span x-show="!sidebarMinimized" class="ml-3 whitespace-nowrap flex items-center gap-1.5">
+                        Presensi Pikat
+                        <svg class="w-3 h-3 text-muted-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+                        </svg>
+                    </span>
+                </a>
+
+                {{-- Lapor Pikat --}}
+                <a href="{{ route('sso.ke-lapor') }}" target="_blank" rel="noopener noreferrer" :class="sidebarMinimized ? 'justify-center !px-0' : ''" class="flex items-center px-3.5 py-2.5 text-xs font-semibold rounded-xl text-muted-600 hover:bg-surface-muted hover:text-ink-900 transition-all duration-200 group relative">
+                    <div class="flex-shrink-0 w-5 h-5 flex items-center justify-center text-rose-500 group-hover:scale-105 transition-transform">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+                        </svg>
+                    </div>
+                    <span x-show="!sidebarMinimized" class="ml-3 whitespace-nowrap flex items-center gap-1.5">
+                        Lapor Pikat
+                        <svg class="w-3 h-3 text-muted-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+                        </svg>
+                    </span>
+                </a>
+            </div>
+
         </nav>
     </div>
 

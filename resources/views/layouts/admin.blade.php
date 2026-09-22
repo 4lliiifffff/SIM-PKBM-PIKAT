@@ -49,21 +49,21 @@
                   { nama: 'Program Pendidikan (CMS)', url: '{{ route('admin.cms.program.index') }}', kategori: 'CMS Website' },
                   { nama: 'Pertanyaan FAQ (CMS)', url: '{{ route('admin.cms.faq.index') }}', kategori: 'CMS Website' },
                   { nama: 'Pengaturan Website', url: '{{ route('admin.cms.pengaturan.index') }}', kategori: 'Sistem' },
-                  { nama: 'Edit Profil Saya', url: '{{ route('admin.profil.index') }}', kategori: 'Pengguna' }
+                  { nama: 'Edit Profil Saya', url: '{{ route('admin.profil.index') }}', kategori: 'Pengguna' },
               @elseif(auth()->user()->peran === 'tutor')
                   { nama: 'Dashboard Tutor', url: '{{ route('tutor.dashboard') }}', kategori: 'Utama' },
                   { nama: 'Penilaian Siswa', url: '{{ route('tutor.nilai') }}', kategori: 'Pembelajaran' },
-                  { nama: 'Edit Profil Saya', url: '{{ route('tutor.profil.index') }}', kategori: 'Sistem' }
+                  { nama: 'Edit Profil Saya', url: '{{ route('tutor.profil.index') }}', kategori: 'Sistem' },
               @elseif(auth()->user()->peran === 'peserta_didik')
                   { nama: 'Dashboard Siswa', url: '{{ route('siswa.dashboard') }}', kategori: 'Utama' },
                   { nama: 'e-Raport', url: '{{ route('siswa.raport') }}', kategori: 'Akademik' },
                   { nama: 'Kartu Pelajar', url: '{{ route('siswa.kartu') }}', kategori: 'Akademik' },
-                  { nama: 'Edit Profil Saya', url: '{{ route('siswa.profil.index') }}', kategori: 'Sistem' }
+                  { nama: 'Edit Profil Saya', url: '{{ route('siswa.profil.index') }}', kategori: 'Sistem' },
               @elseif(auth()->user()->peran === 'orang_tua')
                   { nama: 'Dashboard Orang Tua', url: '{{ route('orangtua.dashboard') }}', kategori: 'Utama' },
                   { nama: 'Hasil Belajar Anak', url: '{{ route('orangtua.perkembangan') }}', kategori: 'Perkembangan' },
                   { nama: 'Kehadiran Anak', url: '{{ route('orangtua.kehadiran') }}', kategori: 'Perkembangan' },
-                  { nama: 'Edit Profil Saya', url: '{{ route('orangtua.profil.index') }}', kategori: 'Sistem' }
+                  { nama: 'Edit Profil Saya', url: '{{ route('orangtua.profil.index') }}', kategori: 'Sistem' },
               @elseif(auth()->user()->peran === 'asesor')
                   { nama: 'Dashboard Asesmen', url: '{{ route('asesor.dashboard') }}', kategori: 'Utama' },
                   { nama: 'Standar 1 - SKL', url: '{{ route('asesor.standar.tampil', 1) }}', kategori: 'Akreditasi' },
@@ -75,8 +75,10 @@
                   { nama: 'Standar 7 - Pembiayaan', url: '{{ route('asesor.standar.tampil', 7) }}', kategori: 'Akreditasi' },
                   { nama: 'Standar 8 - Penilaian', url: '{{ route('asesor.standar.tampil', 8) }}', kategori: 'Akreditasi' },
                   { nama: 'Buku Induk Warga Belajar', url: '{{ route('asesor.buku_induk.index') }}', kategori: 'Audit' },
-                  { nama: 'Berita Acara & Lembar Hasil Asesmen', url: '{{ route('asesor.laporan.index') }}', kategori: 'Laporan' }
+                  { nama: 'Berita Acara & Lembar Hasil Asesmen', url: '{{ route('asesor.laporan.index') }}', kategori: 'Laporan' },
               @endif
+              { nama: 'Buka Presensi Pikat (SSO Otomatis)', url: '{{ route('sso.ke-presensi') }}', kategori: 'Ekosistem' },
+              { nama: 'Buka Lapor Pikat (SSO Pengaduan)', url: '{{ route('sso.ke-lapor') }}', kategori: 'Ekosistem' },
           ],
           get filteredMenuItems() {
               if (!this.searchQuery.trim()) return this.menuItems;
@@ -135,12 +137,7 @@
             @include('admin.partials.navbar')
 
             {{-- Main Content --}}
-            <main class="flex-1 overflow-x-hidden overflow-y-auto bg-[var(--surface-bg)] p-4 sm:p-8"
-                  x-show="loaded"
-                  x-cloak
-                  x-transition:enter="transition opacity ease-out duration-500"
-                  x-transition:enter-start="opacity-0 translate-y-4"
-                  x-transition:enter-end="opacity-100 translate-y-0">
+            <main class="flex-1 overflow-x-hidden overflow-y-auto bg-[var(--surface-bg)] p-4 sm:p-8">
 
                 {{-- Flash Notifications --}}
                 @if(session('sukses') || session('error') || session('peringatan') || session('info') || session('pesan_sukses') || session('pesan_error'))

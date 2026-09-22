@@ -114,4 +114,23 @@ return [
 
     'password_timeout' => env('AUTH_PASSWORD_TIMEOUT', 10800),
 
+    /*
+    |--------------------------------------------------------------------------
+    | Single Sign-On (SSO) Terpadu Antar-Aplikasi
+    |--------------------------------------------------------------------------
+    |
+    | Konfigurasi integrasi SSO berbasis one-time HMAC-SHA256 signed token
+    | untuk menghubungkan portal SIMPIKAT dengan Presensi Pikat dan Lapor Pikat.
+    |
+    */
+
+    'sso' => [
+        'secret' => env('SIMPIKAT_SSO_SECRET', env('APP_KEY')),
+        'ttl' => (int) env('SIMPIKAT_SSO_TTL', 120),
+        'app_name' => 'sim',
+        'presensi_base_url' => env('PRESENSI_BASE_URL', 'https://kehadiran.pkbmpikat.com'),
+        'lapor_base_url' => env('LAPOR_BASE_URL', 'https://lapor.pkbmpikat.com'),
+    ],
+
 ];
+

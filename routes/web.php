@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Http\Controllers\Auth\MasukController;
+use App\Http\Controllers\Auth\SsoController;
 use App\Http\Controllers\Publik\BerandaController;
 use App\Http\Controllers\Publik\BeritaPublikController;
 use App\Http\Controllers\Publik\GaleriPublikController;
@@ -82,6 +83,21 @@ Route::get('/login', fn () => redirect()->route('auth.masuk'))->name('login');
 Route::post('/lupa-kata-sandi', function () {
     return back()->with('status', 'Tautan pemulihan kata sandi telah dikirim jika email terdaftar.');
 })->name('password.email')->middleware('guest');
+
+/* ============================================================
+   RUTE SINGLE SIGN-ON (SSO) TERPADU
+   ============================================================ */
+Route::prefix('sso')->name('sso.')->group(function () {
+    // Inbound: Masuk otomatis dari aplikasi satelit
+    Route::get('/presensi', [SsoController::class, 'masukPresensi'])->name('presensi');
+    Route::get('/lapor',    [SsoController::class, 'masukLapor'])->name('lapor');
+
+    // Outbound: Berpindah dari SIMPIKAT ke aplikasi satelit dengan signed token
+    Route::middleware('auth')->group(function () {
+        Route::get('/ke-presensi', [SsoController::class, 'kePresensi'])->name('ke-presensi');
+        Route::get('/ke-lapor',    [SsoController::class, 'keLapor'])->name('ke-lapor');
+    });
+});
 
 /* ============================================================
    RUTE MODULAR PERAN (ROLES)
