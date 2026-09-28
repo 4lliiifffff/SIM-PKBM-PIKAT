@@ -80,7 +80,7 @@ class GaleriAdminController extends Controller
             'deskripsi'  => $request->deskripsi,
             'link_url'   => $request->link_url,
             'kategori'   => $request->kategori ?? 'Kegiatan PKBM',
-            'urutan'     => $request->urutan ?? (GaleriMedia::where('tipe', $tipe)->count() + 1),
+            'urutan'     => $request->urutan ?? ((GaleriMedia::where('tipe', $tipe)->max('urutan') ?? 0) + 1),
             'is_aktif'   => true,
         ]);
 

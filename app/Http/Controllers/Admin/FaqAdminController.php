@@ -47,7 +47,7 @@ class FaqAdminController extends Controller
             'jawaban'    => $request->jawaban,
             'kategori'   => 'umum',
             'is_aktif'   => true,
-            'urutan'     => Faq::count() + 1,
+            'urutan'     => (Faq::max('urutan') ?? 0) + 1,
         ]);
 
         return back()->with('sukses', 'Pertanyaan FAQ berhasil ditambahkan.');

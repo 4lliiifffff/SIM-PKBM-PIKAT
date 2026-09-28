@@ -218,7 +218,7 @@ class AkademikAdminController extends Controller
             'deskripsi_singkat' => $request->deskripsi_singkat,
             'deskripsi_lengkap' => $request->deskripsi_singkat,
             'is_aktif'          => true,
-            'urutan'            => ProgramPendidikan::count() + 1,
+            'urutan'            => (ProgramPendidikan::max('urutan') ?? 0) + 1,
         ]);
 
         return redirect()->route('admin.akademik.index')
