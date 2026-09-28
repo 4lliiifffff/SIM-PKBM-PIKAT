@@ -5,339 +5,264 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Models\BukuKas;
-use App\Models\KeikutsertaanUjianNasional;
-use App\Models\LaporanKeuangan;
-use App\Models\Penghargaan;
-use App\Models\SumberDana;
-use App\Models\TahunAjaran;
+use App\Http\Requests\Admin\SimpanAkunKeuanganRequest;
+use App\Http\Requests\Admin\SimpanJurnalRequest;
+use App\Models\AkunKeuangan;
+use App\Models\JurnalDetail;
+use App\Models\JurnalTransaksi;
+use App\Models\LogAudit;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
 
 class KeuanganAdminController extends Controller
 {
-    public function index(): View
+    /**
+     * Halaman Utama: Buku Besar & Manajemen Akuntansi Keuangan Lembaga.
+     */
+    public function index(Request $request): View
     {
-        $sumberDana      = SumberDana::orderByDesc('tahun')->get();
-        $bukuKas         = BukuKas::orderByDesc('tanggal')->paginate(20);
-        $laporanKeuangan = LaporanKeuangan::orderByDesc('periode_selesai')->get();
-        $penghargaan     = Penghargaan::orderByDesc('tahun')->paginate(15, pageName: 'halaman_penghargaan');
-        $ujianNasional   = KeikutsertaanUjianNasional::with('tahunAjaran')->latest()->get();
-        $tahunAjaran     = TahunAjaran::orderByDesc('tanggal_mulai')->get();
+        $tab = (string) $request->query('tab', 'buku_besar');
+        $tahun = (int) $request->query('tahun', date('Y'));
+        $akunId = $request->query('akun_id') ? (int) $request->query('akun_id') : null;
 
-        // Ringkasan keuangan
+        // Ambil daftar akun aktif
+        $daftarAkun = AkunKeuangan::orderBy('kode_akun')->get();
+
+        // Akun terpilih untuk Buku Besar (default ke Kas Utama 1101)
+        if ($akunId) {
+            $akunTerpilih = AkunKeuangan::find($akunId) ?? $daftarAkun->first();
+        } else {
+            $akunTerpilih = $daftarAkun->where('kode_akun', '1101')->first() ?? $daftarAkun->first();
+        }
+
+        // 1. Data Mutasi Buku Besar untuk Akun Terpilih
+        $mutasiBukuBesar = collect();
+        $saldoAwal = 0.0;
+        $totalDebitBuku = 0.0;
+        $totalKreditBuku = 0.0;
+        $saldoAkhirBuku = 0.0;
+
+        if ($akunTerpilih) {
+            $saldoAwal = (float) $akunTerpilih->saldo_awal;
+
+            $mutasiQuery = JurnalDetail::with('transaksi')
+                ->where('akun_keuangan_id', $akunTerpilih->id)
+                ->whereHas('transaksi', function ($q) use ($tahun) {
+                    $q->whereYear('tanggal', $tahun);
+                })
+                ->join('jurnal_transaksi', 'jurnal_detail.jurnal_transaksi_id', '=', 'jurnal_transaksi.id')
+                ->orderBy('jurnal_transaksi.tanggal')
+                ->orderBy('jurnal_transaksi.id')
+                ->select('jurnal_detail.*');
+
+            $mutasiBukuBesar = $mutasiQuery->get();
+
+            $totalDebitBuku = (float) $mutasiBukuBesar->sum('debit');
+            $totalKreditBuku = (float) $mutasiBukuBesar->sum('kredit');
+
+            if ($akunTerpilih->saldo_normal === 'debit') {
+                $saldoAkhirBuku = $saldoAwal + $totalDebitBuku - $totalKreditBuku;
+            } else {
+                $saldoAkhirBuku = $saldoAwal + $totalKreditBuku - $totalDebitBuku;
+            }
+        }
+
+        // 2. Data Jurnal Umum
+        $daftarJurnal = JurnalTransaksi::with(['detail.akun', 'pembuat'])
+            ->whereYear('tanggal', $tahun)
+            ->orderByDesc('tanggal')
+            ->orderByDesc('id')
+            ->paginate(15, ['*'], 'halaman_jurnal');
+
+        // 3. Ringkasan Eksekutif Akuntansi Lembaga
+        $totalAsetKas = AkunKeuangan::where('kategori', 'aset')->get()->sum(fn ($a) => $a->saldo_akhir);
+        $totalKewajiban = AkunKeuangan::where('kategori', 'kewajiban')->get()->sum(fn ($a) => $a->saldo_akhir);
+        $totalPendapatan = AkunKeuangan::where('kategori', 'pendapatan')->get()->sum(fn ($a) => $a->saldo_akhir);
+        $totalBeban = AkunKeuangan::where('kategori', 'beban')->get()->sum(fn ($a) => $a->saldo_akhir);
+        $surplusDefisit = $totalPendapatan - $totalBeban;
+
         $ringkasan = [
-            'total_kas_masuk'   => BukuKas::where('jenis', 'masuk')->sum('jumlah'),
-            'total_kas_keluar'  => BukuKas::where('jenis', 'keluar')->sum('jumlah'),
-            'saldo_terakhir'    => BukuKas::latest('tanggal')->value('saldo') ?? 0,
-            'total_penghargaan' => Penghargaan::count(),
+            'total_aset'       => $totalAsetKas,
+            'total_kewajiban'  => $totalKewajiban,
+            'total_pendapatan' => $totalPendapatan,
+            'total_beban'      => $totalBeban,
+            'surplus_defisit'  => $surplusDefisit,
         ];
 
-        return view('admin.akreditasi.keuangan.index', compact(
-            'sumberDana', 'bukuKas', 'laporanKeuangan', 'penghargaan', 'ujianNasional',
-            'tahunAjaran', 'ringkasan'
+        return view('admin.keuangan.index', compact(
+            'tab',
+            'tahun',
+            'daftarAkun',
+            'akunTerpilih',
+            'mutasiBukuBesar',
+            'saldoAwal',
+            'totalDebitBuku',
+            'totalKreditBuku',
+            'saldoAkhirBuku',
+            'daftarJurnal',
+            'ringkasan'
         ));
     }
 
-    // ── Sumber Dana ───────────────────────────────────────────────────────────
-
-    public function simpanSumberDana(Request $request): RedirectResponse
+    /**
+     * Simpan Transaksi Jurnal Umum Baru (Double-Entry Debit & Kredit Berimbang).
+     */
+    public function simpanJurnal(SimpanJurnalRequest $request): RedirectResponse
     {
-        $validated = $request->validate([
-            'tahun'       => ['required', 'integer', 'min:2000', 'max:2100'],
-            'jenis'       => ['required', 'in:pemerintah_pusat,pemerintah_daerah,csr,swadana,hibah,lainnya'],
-            'nama_sumber' => ['required', 'string', 'max:255'],
-            'jumlah'      => ['required', 'integer', 'min:0'],
-            'keterangan'  => ['nullable', 'string'],
-        ]);
+        $validated = $request->validated();
 
-        $dokumenUrl = null;
-        if ($request->hasFile('dokumen')) {
-            $dokumenUrl = $request->file('dokumen')->store('akreditasi/keuangan', 'public');
-        }
+        try {
+            DB::beginTransaction();
 
-        SumberDana::create(array_merge($validated, ['dokumen_url' => $dokumenUrl]));
-
-        return redirect()->route('admin.akreditasi.keuangan.index')
-            ->with('sukses', 'Sumber dana berhasil ditambahkan.');
-    }
-
-    public function updateSumberDana(Request $request, SumberDana $sumberDana): RedirectResponse
-    {
-        $validated = $request->validate([
-            'tahun'       => ['required', 'integer', 'min:2000', 'max:2100'],
-            'jenis'       => ['required', 'in:pemerintah_pusat,pemerintah_daerah,csr,swadana,hibah,lainnya'],
-            'nama_sumber' => ['required', 'string', 'max:255'],
-            'jumlah'      => ['required', 'integer', 'min:0'],
-            'keterangan'  => ['nullable', 'string'],
-        ]);
-
-        if ($request->hasFile('dokumen')) {
-            if ($sumberDana->dokumen_url) {
-                Storage::disk('public')->delete($sumberDana->dokumen_url);
+            $dokumenUrl = null;
+            if ($request->hasFile('dokumen_bukti')) {
+                $dokumenUrl = $request->file('dokumen_bukti')->store('keuangan/bukti_transaksi', 'public');
             }
-            $validated['dokumen_url'] = $request->file('dokumen')->store('akreditasi/keuangan', 'public');
-        }
 
-        $sumberDana->update($validated);
+            $totalNominal = array_sum(array_map('floatval', $validated['debit']));
 
-        return redirect()->route('admin.akreditasi.keuangan.index')
-            ->with('sukses', 'Sumber dana berhasil diperbarui.');
-    }
+            // 1. Simpan Header Jurnal
+            $jurnal = JurnalTransaksi::create([
+                'nomor_transaksi'   => JurnalTransaksi::buatNomorTransaksi(),
+                'tanggal'           => $validated['tanggal'],
+                'nomor_referensi'   => $validated['nomor_referensi'] ?? null,
+                'uraian'            => $validated['uraian'],
+                'total_nominal'     => $totalNominal,
+                'dokumen_bukti_url' => $dokumenUrl,
+                'created_by'        => auth()->id(),
+            ]);
 
-    public function hapusSumberDana(SumberDana $sumberDana): RedirectResponse
-    {
-        if ($sumberDana->dokumen_url) {
-            Storage::disk('public')->delete($sumberDana->dokumen_url);
-        }
-        $sumberDana->delete();
-        return redirect()->route('admin.akreditasi.keuangan.index')
-            ->with('sukses', 'Sumber dana berhasil dihapus.');
-    }
+            // 2. Simpan Detail Mutasi Akun
+            foreach ($validated['akun_id'] as $i => $akunId) {
+                $debit = (float) ($validated['debit'][$i] ?? 0);
+                $kredit = (float) ($validated['kredit'][$i] ?? 0);
+                $ket = $validated['keterangan_baris'][$i] ?? $validated['uraian'];
 
-    // ── Buku Kas ──────────────────────────────────────────────────────────────
-
-    public function simpanBukuKas(Request $request): RedirectResponse
-    {
-        $validated = $request->validate([
-            'tanggal'    => ['required', 'date'],
-            'jenis'      => ['required', 'in:masuk,keluar'],
-            'kode_akun'  => ['nullable', 'string', 'max:20'],
-            'keterangan' => ['required', 'string'],
-            'jumlah'     => ['required', 'integer', 'min:1'],
-        ]);
-
-        // Hitung saldo otomatis
-        $saldoTerakhir = BukuKas::latest('tanggal')->value('saldo') ?? 0;
-        $saldo = $validated['jenis'] === 'masuk'
-            ? $saldoTerakhir + $validated['jumlah']
-            : $saldoTerakhir - $validated['jumlah'];
-
-        $buktiUrl = null;
-        if ($request->hasFile('bukti')) {
-            $buktiUrl = $request->file('bukti')->store('akreditasi/kas', 'public');
-        }
-
-        BukuKas::create(array_merge($validated, ['saldo' => $saldo, 'bukti_url' => $buktiUrl]));
-
-        return redirect()->route('admin.akreditasi.keuangan.index')
-            ->with('sukses', 'Transaksi kas berhasil dicatat.');
-    }
-
-    public function updateBukuKas(Request $request, BukuKas $bukuKas): RedirectResponse
-    {
-        $validated = $request->validate([
-            'tanggal'    => ['required', 'date'],
-            'jenis'      => ['required', 'in:masuk,keluar'],
-            'kode_akun'  => ['nullable', 'string', 'max:20'],
-            'keterangan' => ['required', 'string'],
-            'jumlah'     => ['required', 'integer', 'min:1'],
-        ]);
-
-        if ($request->hasFile('bukti')) {
-            if ($bukuKas->bukti_url) {
-                Storage::disk('public')->delete($bukuKas->bukti_url);
+                if ($debit > 0 || $kredit > 0) {
+                    JurnalDetail::create([
+                        'jurnal_transaksi_id' => $jurnal->id,
+                        'akun_keuangan_id'    => (int) $akunId,
+                        'debit'               => $debit,
+                        'kredit'              => $kredit,
+                        'keterangan'          => $ket,
+                    ]);
+                }
             }
-            $validated['bukti_url'] = $request->file('bukti')->store('akreditasi/kas', 'public');
+
+            LogAudit::catat(
+                'tambah_jurnal',
+                "Mencatat Jurnal Transaksi {$jurnal->nomor_transaksi}: {$jurnal->uraian} senilai Rp " . number_format($totalNominal, 0, ',', '.')
+            );
+
+            DB::commit();
+
+            return redirect()->route('admin.keuangan.index', ['tab' => 'jurnal_umum'])
+                ->with('sukses', "Transaksi jurnal {$jurnal->nomor_transaksi} berhasil dibukukan dengan berimbang.");
+        } catch (\Throwable $e) {
+            DB::rollBack();
+            return redirect()->back()
+                ->withInput()
+                ->with('error', 'Gagal membukukan jurnal: ' . $e->getMessage());
         }
-
-        $bukuKas->update($validated);
-
-        return redirect()->route('admin.akreditasi.keuangan.index')
-            ->with('sukses', 'Transaksi kas berhasil diperbarui.');
     }
 
-    public function hapusBukuKas(BukuKas $bukuKas): RedirectResponse
+    /**
+     * Hapus Transaksi Jurnal.
+     */
+    public function hapusJurnal(JurnalTransaksi $jurnal): RedirectResponse
     {
-        if ($bukuKas->bukti_url) {
-            Storage::disk('public')->delete($bukuKas->bukti_url);
-        }
-        $bukuKas->delete();
-        return redirect()->route('admin.akreditasi.keuangan.index')
-            ->with('sukses', 'Transaksi kas berhasil dihapus.');
-    }
+        try {
+            DB::beginTransaction();
 
-    // ── Laporan Keuangan ──────────────────────────────────────────────────────
-
-    public function simpanLaporan(Request $request): RedirectResponse
-    {
-        $validated = $request->validate([
-            'judul_laporan'     => ['required', 'string', 'max:255'],
-            'periode_mulai'     => ['required', 'date'],
-            'periode_selesai'   => ['required', 'date', 'after_or_equal:periode_mulai'],
-            'total_pemasukan'   => ['nullable', 'integer', 'min:0'],
-            'total_pengeluaran' => ['nullable', 'integer', 'min:0'],
-            'saldo_akhir'       => ['nullable', 'integer'],
-            'penerima_laporan'  => ['nullable', 'array'],
-            'catatan'           => ['nullable', 'string'],
-        ]);
-
-        $dokumenUrl = null;
-        if ($request->hasFile('dokumen')) {
-            $dokumenUrl = $request->file('dokumen')->store('akreditasi/laporan-keuangan', 'public');
-        }
-
-        LaporanKeuangan::create(array_merge($validated, ['dokumen_url' => $dokumenUrl]));
-
-        return redirect()->route('admin.akreditasi.keuangan.index')
-            ->with('sukses', 'Laporan keuangan berhasil ditambahkan.');
-    }
-
-    public function updateLaporan(Request $request, LaporanKeuangan $laporanKeuangan): RedirectResponse
-    {
-        $validated = $request->validate([
-            'judul_laporan'     => ['required', 'string', 'max:255'],
-            'periode_mulai'     => ['required', 'date'],
-            'periode_selesai'   => ['required', 'date', 'after_or_equal:periode_mulai'],
-            'total_pemasukan'   => ['nullable', 'integer', 'min:0'],
-            'total_pengeluaran' => ['nullable', 'integer', 'min:0'],
-            'saldo_akhir'       => ['nullable', 'integer'],
-            'catatan'           => ['nullable', 'string'],
-        ]);
-
-        if ($request->hasFile('dokumen')) {
-            if ($laporanKeuangan->dokumen_url) {
-                Storage::disk('public')->delete($laporanKeuangan->dokumen_url);
+            if ($jurnal->dokumen_bukti_url && Storage::disk('public')->exists($jurnal->dokumen_bukti_url)) {
+                Storage::disk('public')->delete($jurnal->dokumen_bukti_url);
             }
-            $validated['dokumen_url'] = $request->file('dokumen')->store('akreditasi/laporan-keuangan', 'public');
+
+            $nomor = $jurnal->nomor_transaksi;
+            $jurnal->delete();
+
+            LogAudit::catat('hapus_jurnal', "Menghapus Jurnal Transaksi {$nomor}");
+
+            DB::commit();
+
+            return redirect()->route('admin.keuangan.index', ['tab' => 'jurnal_umum'])
+                ->with('sukses', "Jurnal {$nomor} berhasil dihapus.");
+        } catch (\Throwable $e) {
+            DB::rollBack();
+            return redirect()->back()->with('error', 'Gagal menghapus jurnal: ' . $e->getMessage());
         }
-
-        $laporanKeuangan->update($validated);
-
-        return redirect()->route('admin.akreditasi.keuangan.index')
-            ->with('sukses', 'Laporan keuangan berhasil diperbarui.');
     }
 
-    public function hapusLaporan(LaporanKeuangan $laporanKeuangan): RedirectResponse
+    /**
+     * Simpan / Tambah Bagan Akun (Chart of Accounts).
+     */
+    public function simpanAkun(SimpanAkunKeuanganRequest $request): RedirectResponse
     {
-        if ($laporanKeuangan->dokumen_url) {
-            Storage::disk('public')->delete($laporanKeuangan->dokumen_url);
-        }
-        $laporanKeuangan->delete();
-        return redirect()->route('admin.akreditasi.keuangan.index')
-            ->with('sukses', 'Laporan keuangan berhasil dihapus.');
+        $validated = $request->validated();
+        $validated['saldo_awal'] = (float) ($validated['saldo_awal'] ?? 0);
+        $validated['is_aktif'] = $request->has('is_aktif');
+
+        AkunKeuangan::create($validated);
+
+        return redirect()->route('admin.keuangan.index', ['tab' => 'coa'])
+            ->with('sukses', "Bagan akun {$validated['kode_akun']} — {$validated['nama_akun']} berhasil ditambahkan.");
     }
 
-    // ── Penghargaan (Fase G) ──────────────────────────────────────────────────
-
-    public function simpanPenghargaan(Request $request): RedirectResponse
+    /**
+     * Update Bagan Akun.
+     */
+    public function updateAkun(SimpanAkunKeuanganRequest $request, AkunKeuangan $akun): RedirectResponse
     {
-        $validated = $request->validate([
-            'penerima_tipe'    => ['required', 'in:pendidik,peserta_didik,tendik,lembaga'],
-            'penerima_id'      => ['nullable', 'integer'],
-            'nama_penerima'    => ['nullable', 'string', 'max:255'],
-            'nama_penghargaan' => ['required', 'string', 'max:255'],
-            'pemberi'          => ['required', 'string', 'max:255'],
-            'tingkat'          => ['required', 'in:lokal,regional,nasional,internasional'],
-            'tahun'            => ['required', 'integer', 'min:1990', 'max:' . date('Y')],
-            'tanggal'          => ['nullable', 'date'],
-            'keterangan'       => ['nullable', 'string'],
-        ]);
+        $validated = $request->validated();
+        $validated['saldo_awal'] = (float) ($validated['saldo_awal'] ?? 0);
+        $validated['is_aktif'] = $request->has('is_aktif');
 
-        $dokumenUrl = null;
-        if ($request->hasFile('dokumen')) {
-            $dokumenUrl = $request->file('dokumen')->store('akreditasi/penghargaan', 'public');
-        }
+        $akun->update($validated);
 
-        Penghargaan::create(array_merge($validated, ['dokumen_url' => $dokumenUrl]));
-
-        return redirect()->route('admin.akreditasi.keuangan.index')
-            ->with('sukses', 'Data penghargaan berhasil ditambahkan.');
+        return redirect()->route('admin.keuangan.index', ['tab' => 'coa'])
+            ->with('sukses', "Bagan akun {$akun->kode_akun} berhasil diperbarui.");
     }
 
-    public function updatePenghargaan(Request $request, Penghargaan $penghargaan): RedirectResponse
+    /**
+     * Hapus Bagan Akun (jika belum ada transaksi).
+     */
+    public function hapusAkun(AkunKeuangan $akun): RedirectResponse
     {
-        $validated = $request->validate([
-            'penerima_tipe'    => ['required', 'in:pendidik,peserta_didik,tendik,lembaga'],
-            'nama_penerima'    => ['nullable', 'string', 'max:255'],
-            'nama_penghargaan' => ['required', 'string', 'max:255'],
-            'pemberi'          => ['required', 'string', 'max:255'],
-            'tingkat'          => ['required', 'in:lokal,regional,nasional,internasional'],
-            'tahun'            => ['required', 'integer', 'min:1990', 'max:' . date('Y')],
-            'tanggal'          => ['nullable', 'date'],
-            'keterangan'       => ['nullable', 'string'],
-        ]);
-
-        if ($request->hasFile('dokumen')) {
-            if ($penghargaan->dokumen_url) {
-                Storage::disk('public')->delete($penghargaan->dokumen_url);
-            }
-            $validated['dokumen_url'] = $request->file('dokumen')->store('akreditasi/penghargaan', 'public');
+        if ($akun->jurnalDetail()->exists()) {
+            return redirect()->back()
+                ->with('error', "Akun {$akun->kode_akun} tidak dapat dihapus karena sudah memiliki riwayat transaksi jurnal.");
         }
 
-        $penghargaan->update($validated);
-
-        return redirect()->route('admin.akreditasi.keuangan.index')
-            ->with('sukses', 'Data penghargaan berhasil diperbarui.');
+        $akun->delete();
+        return redirect()->route('admin.keuangan.index', ['tab' => 'coa'])
+            ->with('sukses', "Akun {$akun->kode_akun} berhasil dihapus.");
     }
 
-    public function hapusPenghargaan(Penghargaan $penghargaan): RedirectResponse
+    /**
+     * Cetak Laporan Keuangan Format Standar A4 (Laba Rugi, Neraca Saldo, Arus Kas).
+     */
+    public function cetakLaporan(Request $request): View
     {
-        if ($penghargaan->dokumen_url) {
-            Storage::disk('public')->delete($penghargaan->dokumen_url);
-        }
-        $penghargaan->delete();
-        return redirect()->route('admin.akreditasi.keuangan.index')
-            ->with('sukses', 'Data penghargaan berhasil dihapus.');
-    }
+        $tahun = (int) $request->query('tahun', date('Y'));
+        $jenis = (string) $request->query('jenis', 'laba_rugi');
 
-    // ── Ujian Nasional (Fase G) ───────────────────────────────────────────────
+        $akunPendapatan = AkunKeuangan::where('kategori', 'pendapatan')->orderBy('kode_akun')->get();
+        $akunBeban = AkunKeuangan::where('kategori', 'beban')->orderBy('kode_akun')->get();
+        $akunAset = AkunKeuangan::where('kategori', 'aset')->orderBy('kode_akun')->get();
+        $akunKewajiban = AkunKeuangan::where('kategori', 'kewajiban')->orderBy('kode_akun')->get();
+        $akunEkuitas = AkunKeuangan::where('kategori', 'ekuitas')->orderBy('kode_akun')->get();
 
-    public function simpanUjianNasional(Request $request): RedirectResponse
-    {
-        $validated = $request->validate([
-            'tahun_ajaran_id'   => ['required', 'exists:tahun_ajaran,id'],
-            'jenis'             => ['required', 'in:UN,UNPK,Asesmen_Nasional,Evaluasi_Akhir'],
-            'program_pendidikan'=> ['nullable', 'string', 'max:255'],
-            'jumlah_peserta'    => ['required', 'integer', 'min:0'],
-            'jumlah_lulus'      => ['required', 'integer', 'min:0', 'lte:jumlah_peserta'],
-            'keterangan'        => ['nullable', 'string'],
-        ]);
-
-        $dokumenUrl = null;
-        if ($request->hasFile('dokumen')) {
-            $dokumenUrl = $request->file('dokumen')->store('akreditasi/ujian-nasional', 'public');
-        }
-
-        KeikutsertaanUjianNasional::create(array_merge($validated, ['dokumen_url' => $dokumenUrl]));
-
-        return redirect()->route('admin.akreditasi.keuangan.index')
-            ->with('sukses', 'Data keikutsertaan ujian nasional berhasil ditambahkan.');
-    }
-
-    public function updateUjianNasional(Request $request, KeikutsertaanUjianNasional $keikutsertaanUjianNasional): RedirectResponse
-    {
-        $validated = $request->validate([
-            'tahun_ajaran_id'   => ['required', 'exists:tahun_ajaran,id'],
-            'jenis'             => ['required', 'in:UN,UNPK,Asesmen_Nasional,Evaluasi_Akhir'],
-            'program_pendidikan'=> ['nullable', 'string', 'max:255'],
-            'jumlah_peserta'    => ['required', 'integer', 'min:0'],
-            'jumlah_lulus'      => ['required', 'integer', 'min:0', 'lte:jumlah_peserta'],
-            'keterangan'        => ['nullable', 'string'],
-        ]);
-
-        if ($request->hasFile('dokumen')) {
-            if ($keikutsertaanUjianNasional->dokumen_url) {
-                Storage::disk('public')->delete($keikutsertaanUjianNasional->dokumen_url);
-            }
-            $validated['dokumen_url'] = $request->file('dokumen')->store('akreditasi/ujian-nasional', 'public');
-        }
-
-        $keikutsertaanUjianNasional->update($validated);
-
-        return redirect()->route('admin.akreditasi.keuangan.index')
-            ->with('sukses', 'Data keikutsertaan ujian nasional berhasil diperbarui.');
-    }
-
-    public function hapusUjianNasional(KeikutsertaanUjianNasional $keikutsertaanUjianNasional): RedirectResponse
-    {
-        if ($keikutsertaanUjianNasional->dokumen_url) {
-            Storage::disk('public')->delete($keikutsertaanUjianNasional->dokumen_url);
-        }
-        $keikutsertaanUjianNasional->delete();
-        return redirect()->route('admin.akreditasi.keuangan.index')
-            ->with('sukses', 'Data ujian nasional berhasil dihapus.');
+        return view('admin.keuangan.cetak_laporan', compact(
+            'tahun',
+            'jenis',
+            'akunPendapatan',
+            'akunBeban',
+            'akunAset',
+            'akunKewajiban',
+            'akunEkuitas'
+        ));
     }
 }

@@ -16,6 +16,7 @@ use App\Models\Rombel;
 use App\Models\MataPelajaran;
 use App\Models\ProgramPendidikan;
 
+use App\Http\Requests\Admin\SimpanBukuIndukRequest;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
@@ -79,22 +80,8 @@ class BukuIndukAdminController extends Controller
         ]);
     }
 
-    public function simpan(Request $request): RedirectResponse
+    public function simpan(SimpanBukuIndukRequest $request): RedirectResponse
     {
-        $request->validate([
-            'nama_lengkap'       => ['required', 'string', 'max:255'],
-            'nama_pengguna'      => ['required', 'string', 'max:255', 'unique:pengguna,nama_pengguna'],
-            'email'              => ['required', 'email', 'max:255', 'unique:pengguna,email'],
-            'kata_sandi'         => ['nullable', 'string', 'min:6'],
-            'jenis_kelamin'      => ['required', 'in:L,P'],
-            'tempat_lahir'       => ['required', 'string', 'max:255'],
-            'tanggal_lahir'      => ['required', 'date'],
-            'nomor_wa'           => ['required', 'string', 'max:50'],
-            'program_pendidikan' => ['required', 'string'],
-            'tingkat_kelas'      => ['required', 'string'],
-            'pasfoto'            => ['nullable', 'image', 'mimes:jpeg,png,webp', 'max:2048'],
-        ]);
-
         try {
             DB::beginTransaction();
 

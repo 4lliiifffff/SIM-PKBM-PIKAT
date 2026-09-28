@@ -265,57 +265,49 @@ Route::prefix('akreditasi')->name('akreditasi.')->group(function () {
     Route::put('/pengelolaan/monev/{monevInternal}',     [PengelolaanAdminController::class, 'updateMonev'])->name('pengelolaan.monev.update');
     Route::delete('/pengelolaan/monev/{monevInternal}',  [PengelolaanAdminController::class, 'hapusMonev'])->name('pengelolaan.monev.hapus');
 
-    // Fase F: Keuangan (Butir 55-62) + Fase G: Penghargaan & UN (Butir 65,69-72)
-    Route::get('/keuangan',                              [KeuanganAdminController::class, 'index'])->name('keuangan.index');
-    Route::post('/keuangan/sumber-dana',                 [KeuanganAdminController::class, 'simpanSumberDana'])->name('keuangan.sumber_dana.simpan');
-    Route::put('/keuangan/sumber-dana/{sumberDana}',     [KeuanganAdminController::class, 'updateSumberDana'])->name('keuangan.sumber_dana.update');
-    Route::delete('/keuangan/sumber-dana/{sumberDana}',  [KeuanganAdminController::class, 'hapusSumberDana'])->name('keuangan.sumber_dana.hapus');
-
-    Route::post('/keuangan/buku-kas',                    [KeuanganAdminController::class, 'simpanBukuKas'])->name('keuangan.buku_kas.simpan');
-    Route::put('/keuangan/buku-kas/{bukuKas}',           [KeuanganAdminController::class, 'updateBukuKas'])->name('keuangan.buku_kas.update');
-    Route::delete('/keuangan/buku-kas/{bukuKas}',        [KeuanganAdminController::class, 'hapusBukuKas'])->name('keuangan.buku_kas.hapus');
-
-    Route::post('/keuangan/laporan',                     [KeuanganAdminController::class, 'simpanLaporan'])->name('keuangan.laporan.simpan');
-    Route::put('/keuangan/laporan/{laporanKeuangan}',    [KeuanganAdminController::class, 'updateLaporan'])->name('keuangan.laporan.update');
-    Route::delete('/keuangan/laporan/{laporanKeuangan}', [KeuanganAdminController::class, 'hapusLaporan'])->name('keuangan.laporan.hapus');
-
-    Route::post('/keuangan/penghargaan',                 [KeuanganAdminController::class, 'simpanPenghargaan'])->name('keuangan.penghargaan.simpan');
-    Route::put('/keuangan/penghargaan/{penghargaan}',    [KeuanganAdminController::class, 'updatePenghargaan'])->name('keuangan.penghargaan.update');
-    Route::delete('/keuangan/penghargaan/{penghargaan}', [KeuanganAdminController::class, 'hapusPenghargaan'])->name('keuangan.penghargaan.hapus');
-
-    Route::post('/keuangan/ujian-nasional',              [KeuanganAdminController::class, 'simpanUjianNasional'])->name('keuangan.ujian_nasional.simpan');
-    Route::put('/keuangan/ujian-nasional/{keikutsertaanUjianNasional}', [KeuanganAdminController::class, 'updateUjianNasional'])->name('keuangan.ujian_nasional.update');
-    Route::delete('/keuangan/ujian-nasional/{keikutsertaanUjianNasional}', [KeuanganAdminController::class, 'hapusUjianNasional'])->name('keuangan.ujian_nasional.hapus');
+    // Fase F: Pengelolaan Keuangan & Akreditasi Terkait (Redirect ke Modul Keuangan)
+    Route::get('/keuangan', fn() => redirect()->route('admin.keuangan.index'))->name('keuangan.index');
 });
 
 // ============================================================
-// MODUL BOSP & LPJ KESETARAAN
+// MODUL KEUANGAN (BUKU BESAR AKUNTANSI & JURNAL UMUM)
+// ============================================================
+Route::prefix('keuangan')->name('keuangan.')->group(function () {
+    Route::get('/',                                    [KeuanganAdminController::class, 'index'])->name('index');
+    Route::post('/jurnal',                             [KeuanganAdminController::class, 'simpanJurnal'])->name('jurnal.simpan');
+    Route::delete('/jurnal/{jurnal}',                  [KeuanganAdminController::class, 'hapusJurnal'])->name('jurnal.hapus');
+    Route::post('/akun',                               [KeuanganAdminController::class, 'simpanAkun'])->name('akun.simpan');
+    Route::put('/akun/{akun}',                         [KeuanganAdminController::class, 'updateAkun'])->name('akun.update');
+    Route::delete('/akun/{akun}',                      [KeuanganAdminController::class, 'hapusAkun'])->name('akun.hapus');
+    Route::get('/cetak-laporan',                       [KeuanganAdminController::class, 'cetakLaporan'])->name('cetak_laporan');
+
+    // Bukti Fisik Standar 7 & 8 Akreditasi
+    Route::post('/sumber-dana',                        [KeuanganAdminController::class, 'simpanSumberDana'])->name('sumber_dana.simpan');
+    Route::put('/sumber-dana/{sumberDana}',            [KeuanganAdminController::class, 'updateSumberDana'])->name('sumber_dana.update');
+    Route::delete('/sumber-dana/{sumberDana}',         [KeuanganAdminController::class, 'hapusSumberDana'])->name('sumber_dana.hapus');
+    Route::post('/penghargaan',                        [KeuanganAdminController::class, 'simpanPenghargaan'])->name('penghargaan.simpan');
+    Route::put('/penghargaan/{penghargaan}',           [KeuanganAdminController::class, 'updatePenghargaan'])->name('penghargaan.update');
+    Route::delete('/penghargaan/{penghargaan}',        [KeuanganAdminController::class, 'hapusPenghargaan'])->name('penghargaan.hapus');
+    Route::post('/ujian-nasional',                     [KeuanganAdminController::class, 'simpanUjianNasional'])->name('ujian_nasional.simpan');
+    Route::put('/ujian-nasional/{keikutsertaanUjianNasional}', [KeuanganAdminController::class, 'updateUjianNasional'])->name('ujian_nasional.update');
+    Route::delete('/ujian-nasional/{keikutsertaanUjianNasional}', [KeuanganAdminController::class, 'hapusUjianNasional'])->name('ujian_nasional.hapus');
+});
+
+// ============================================================
+// MODUL BOSP & LPJ KESETARAAN (PDF COMPILER & KEARSIPAN RESMI)
 // ============================================================
 use App\Http\Controllers\Admin\BospLpjAdminController;
 
 Route::prefix('bosp')->name('bosp.')->group(function () {
-    Route::get('/',                                    [BospLpjAdminController::class, 'index'])->name('index');
-    Route::put('/lpj/{lpj}',                           [BospLpjAdminController::class, 'updateLpj'])->name('lpj.update');
-    Route::get('/lpj/{lpj}/cetak',                     [BospLpjAdminController::class, 'cetakLpj'])->name('lpj.cetak');
+    Route::get('/',                                        [BospLpjAdminController::class, 'index'])->name('index');
     
-    // RKAS 2026
-    Route::post('/rkas',                               [BospLpjAdminController::class, 'simpanRkas'])->name('rkas.simpan');
-    Route::put('/rkas/{rkas}',                         [BospLpjAdminController::class, 'updateRkas'])->name('rkas.update');
-    Route::delete('/rkas/{rkas}',                      [BospLpjAdminController::class, 'hapusRkas'])->name('rkas.hapus');
+    // Unggah & Kelola Lampiran Berkas PDF
+    Route::post('/lampiran',                               [BospLpjAdminController::class, 'simpanLampiran'])->name('lampiran.simpan');
+    Route::delete('/lampiran/{lampiran}',                  [BospLpjAdminController::class, 'hapusLampiran'])->name('lampiran.hapus');
     
-    // Transaksi Multi-Buku & SPJ
-    Route::post('/transaksi',                          [BospLpjAdminController::class, 'simpanTransaksi'])->name('transaksi.simpan');
-    Route::put('/transaksi/{transaksi}',               [BospLpjAdminController::class, 'updateTransaksi'])->name('transaksi.update');
-    Route::delete('/transaksi/{transaksi}',            [BospLpjAdminController::class, 'hapusTransaksi'])->name('transaksi.hapus');
-    Route::get('/transaksi/{transaksi}/kuitansi',      [BospLpjAdminController::class, 'cetakKuitansi'])->name('transaksi.kuitansi');
-    
-    // Berkas Legalitas
-    Route::post('/legalitas',                          [BospLpjAdminController::class, 'simpanBerkasLegalitas'])->name('legalitas.simpan');
-    Route::delete('/legalitas/{berkas}',               [BospLpjAdminController::class, 'hapusBerkasLegalitas'])->name('legalitas.hapus');
-
-    // Arsip Dokumen Scan BOSP Tahunan
-    Route::post('/arsip',                              [BospLpjAdminController::class, 'simpanArsip'])->name('arsip.simpan');
-    Route::delete('/arsip/{arsip}',                    [BospLpjAdminController::class, 'hapusArsip'])->name('arsip.hapus');
-    Route::get('/arsip/download-zip/{tahun}',          [BospLpjAdminController::class, 'downloadZipArsip'])->name('arsip.download_zip');
+    // Mesin Penggabung PDF Otomatis (Merge & Compiler)
+    Route::post('/gabungkan-pdf/{tahun}/{tahap}',          [BospLpjAdminController::class, 'gabungkanPdf'])->name('gabungkan_pdf');
+    Route::get('/unduh-bundel/{bundel}',                   [BospLpjAdminController::class, 'unduhBundelPdf'])->name('unduh_bundel');
+    Route::get('/download-zip/{tahun}/{tahap}',            [BospLpjAdminController::class, 'downloadZip'])->name('download_zip');
 });
 
