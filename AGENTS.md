@@ -188,4 +188,17 @@ Setiap perancangan atau modifikasi antarmuka Blade **WAJIB** menerapkan prinsip 
 6. **Pencegahan Overflow Horizontal (Zero Horizontal Scroll)**:
    - Pastikan tidak ada elemen kontainer, teks, atau gambar yang memicu scroll horizontal pada layar ponsel dengan lebar 360px s.d. 414px (`overflow-x-hidden`, `break-words`, `truncate`, `w-full max-w-full`).
 
+---
+
+## 10. Aturan Wajib: Larangan Efek Backdrop Blur & Standardisasi Drop Overlay Hitam Beropacity (Dark Backdrop Overlay)
+
+Setiap AI-Agent **DILARANG KERAS** menggunakan efek kaca kabur (*backdrop-blur*, `backdrop-filter: blur(...)`, atau `backdrop:backdrop-blur-*`) pada modal dialog, drawer, dropdown, overlay sidebar, maupun popup sistem. AI-Agent **WAJIB**:
+1. **Larangan Mutlak Efek Blur**:
+   - Dilarang menambahkan kelas Tailwind seperti `backdrop-blur`, `backdrop-blur-sm`, `backdrop-blur-xs`, `backdrop-blur-md` atau properti CSS `backdrop-filter: blur(...)` pada backdrop modal atau kontainer overlay. Efek blur membebani rendering GPU, memicu artefak visual di peramban seluler, dan menyulitkan fokus pengguna.
+2. **Gunakan Drop Overlay Hitam Polos dengan Opacity**:
+   - Gunakan warna latar overlay hitam semi-transparan yang bersih dan tegas: `bg-black/60` (atau `bg-slate-900/60` / `rgba(0, 0, 0, 0.65)`).
+   - Pada elemen `<dialog>`, gunakan `dialog::backdrop { background-color: rgba(0, 0, 0, 0.65); backdrop-filter: none !important; }` atau kelas Blade `backdrop:bg-black/60`.
+3. **Kontras & Kejelasan Fokus Visual**:
+   - Overlay gelap dengan transparansi murni memberikan pemisahan layer yang jelas antara konten latar belakang dan modal aktif di atasnya tanpa distorsi blur.
+
 

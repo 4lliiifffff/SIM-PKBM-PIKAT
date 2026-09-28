@@ -385,6 +385,20 @@ Setiap penambahan fitur atau penyesuaian kode **WAJIB** dicatat di bawah ini den
   - Build Vite & Blade Cache: **100% Sukses**.
   - Rangkaian Pengujian PHPUnit (87 Test, 279 Assertions): **100% Passed**.
 
+### [2026-09-28] Standarisasi Sistem Modal Dialog Mobile-First & Integrasi Dropdown Searchable Alpine.js
+- **Akar Masalah**:
+  1. Dropdown searchable mengalami parsing collision tanda petik pada inline `json_encode` di atribut `x-data`.
+  2. Dialog modal pada layar smartphone rawan terpotong atau sulit discroll jika formulir memiliki baris panjang.
+- **Perbaikan Kode**:
+  - [resources/js/app.js](file:///c:/laragon/www/SIMPIKAT/resources/js/app.js): Mendaftarkan `Alpine.data('dropdownSearchable', ...)` secara terpusat untuk menjamin stabilitas reaktivitas, pencarian instan, dan navigasi keyboard.
+  - [resources/views/komponen/ui/dropdown-searchable.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/komponen/ui/dropdown-searchable.blade.php): Menggunakan directive `@js(...)` yang aman dari attribute injection.
+  - [resources/views/komponen/ui/modal-konfirmasi.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/komponen/ui/modal-konfirmasi.blade.php): Mengadopsi pola modal adaptif / bottom sheet di mobile (`items-end sm:items-center`, `rounded-t-3xl sm:rounded-3xl`, tombol vertikal penuh yang ramah sentuhan jempol).
+  - [resources/css/app.css](file:///c:/laragon/www/SIMPIKAT/resources/css/app.css): Menambahkan styling global untuk elemen `<dialog>` dengan batasan `max-w-[95vw]`, `max-h-[90vh]`, `overflow-y-auto`, dan `backdrop-blur-xs`.
+  - Penyelarasan dialog modal di [resources/views/admin/keuangan/index.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/admin/keuangan/index.blade.php) & [resources/views/admin/bosp/index.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/admin/bosp/index.blade.php).
+- **Hasil Verifikasi**:
+  - Build Vite & Blade Cache: **100% Sukses**.
+  - Pengujian Integrasi: **100% Passed**.
+
 ---
 
 ## 6. Panduan Penggunaan Dokumen Ini untuk Pembuatan Dokumen Formal

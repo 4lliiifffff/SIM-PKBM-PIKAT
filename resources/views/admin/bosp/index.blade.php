@@ -471,14 +471,16 @@
 {{-- =========================================================================
      MODAL UNGGAH LAMPIRAN PDF BARU (MENDUKUNG KATEGORI BEBAS & URUTAN DINAMIS)
      ========================================================================= --}}
-<dialog id="modal-upload-lampiran" class="modal rounded-2xl p-0 shadow-2xl backdrop:bg-slate-900/60 border border-slate-200 max-w-lg w-full">
+<dialog id="modal-upload-lampiran" class="modal rounded-2xl sm:rounded-3xl p-0 shadow-2xl backdrop:bg-black/60 border border-slate-200 max-w-lg w-[95vw] sm:w-full max-h-[90vh] overflow-y-auto m-auto">
     <div class="bg-white p-5 sm:p-6 space-y-4">
         <div class="flex items-center justify-between border-b border-slate-100 pb-3">
-            <div>
-                <h3 class="text-sm sm:text-base font-black text-slate-900" id="modal-upload-judul">Tambah Lampiran PDF BOSP</h3>
-                <p class="text-xs text-slate-500">Tahun Anggaran {{ $tahun }} ({{ strtoupper(str_replace('_', ' ', $tahap)) }})</p>
+            <div class="min-w-0 flex-1 pr-2">
+                <h3 class="text-sm sm:text-base font-black text-slate-900 truncate" id="modal-upload-judul">Tambah Lampiran PDF BOSP</h3>
+                <p class="text-[11px] text-slate-500 font-medium">Tahun Anggaran {{ $tahun }} ({{ strtoupper(str_replace('_', ' ', $tahap)) }})</p>
             </div>
-            <button onclick="document.getElementById('modal-upload-lampiran').close()" class="p-1 text-slate-400 hover:text-slate-800 text-sm">✕</button>
+            <button onclick="document.getElementById('modal-upload-lampiran').close()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-800 hover:bg-slate-100 transition-colors">
+                <x-komponen.ikon nama="x" kelas="w-4 h-4" />
+            </button>
         </div>
 
         <form action="{{ route('admin.bosp.lampiran.simpan') }}" method="POST" enctype="multipart/form-data" class="space-y-3.5">
@@ -561,14 +563,16 @@
 {{-- =========================================================================
      MODAL EDIT METADATA & URUTAN LAMPIRAN PDF
      ========================================================================= --}}
-<dialog id="modal-edit-lampiran" class="modal rounded-2xl p-0 shadow-2xl backdrop:bg-slate-900/60 border border-slate-200 max-w-lg w-full">
+<dialog id="modal-edit-lampiran" class="modal rounded-2xl sm:rounded-3xl p-0 shadow-2xl backdrop:bg-black/60 border border-slate-200 max-w-lg w-[95vw] sm:w-full max-h-[90vh] overflow-y-auto m-auto">
     <div class="bg-white p-5 sm:p-6 space-y-4">
         <div class="flex items-center justify-between border-b border-slate-100 pb-3">
-            <div>
-                <h3 class="text-sm sm:text-base font-black text-slate-900">Edit Metadata Lampiran PDF</h3>
-                <p class="text-xs text-slate-500">Ubah judul, kategori, nomor urut, atau perbarui berkas PDF.</p>
+            <div class="min-w-0 flex-1 pr-2">
+                <h3 class="text-sm sm:text-base font-black text-slate-900 truncate">Edit Metadata Lampiran PDF</h3>
+                <p class="text-[11px] text-slate-500 font-medium">Ubah judul, kategori, nomor urut, atau perbarui berkas PDF.</p>
             </div>
-            <button onclick="document.getElementById('modal-edit-lampiran').close()" class="p-1 text-slate-400 hover:text-slate-800 text-sm">✕</button>
+            <button onclick="document.getElementById('modal-edit-lampiran').close()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-800 hover:bg-slate-100 transition-colors">
+                <x-komponen.ikon nama="x" kelas="w-4 h-4" />
+            </button>
         </div>
 
         <form id="form-edit-lampiran" method="POST" enctype="multipart/form-data" class="space-y-3.5">

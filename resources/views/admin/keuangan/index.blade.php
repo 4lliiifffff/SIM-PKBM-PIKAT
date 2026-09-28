@@ -603,7 +603,7 @@
 {{-- =========================================================================
      MODAL CATAT JURNAL UMUM (INTERAKTIF DOUBLE-ENTRY BALANCING)
      ========================================================================= --}}
-<dialog id="modal-catat-jurnal" class="modal rounded-3xl p-0 shadow-2xl backdrop:bg-slate-900/70 border border-slate-200 max-w-4xl w-full">
+<dialog id="modal-catat-jurnal" class="modal rounded-2xl sm:rounded-3xl p-0 shadow-2xl backdrop:bg-black/60 border border-slate-200 max-w-4xl w-[95vw] sm:w-full max-h-[92vh] overflow-y-auto m-auto">
     <div x-data="{
         baris: [
             { akun_id: '{{ $daftarAkun->where('kategori', 'aset')->first()->id ?? '' }}', debit: '', kredit: '', keterangan: '' },
@@ -629,14 +629,16 @@
         formatRupiah(num) {
             return new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(num);
         }
-    }" class="bg-white p-6 sm:p-8 space-y-6">
+    }" class="bg-white p-4 sm:p-6 sm:p-8 space-y-5 sm:space-y-6">
 
-        <div class="flex items-center justify-between border-b border-slate-100 pb-4">
-            <div>
-                <h3 class="text-lg font-black text-slate-900">Catat Jurnal Umum Transaksi (Double-Entry)</h3>
-                <p class="text-xs text-slate-500">Pastikan total Debit dan Kredit bernilai sama / berimbang sebelum menyimpan.</p>
+        <div class="flex items-center justify-between border-b border-slate-100 pb-3 sm:pb-4">
+            <div class="min-w-0 flex-1 pr-2">
+                <h3 class="text-base sm:text-lg font-black text-slate-900 truncate">Catat Jurnal Umum Transaksi (Double-Entry)</h3>
+                <p class="text-[11px] sm:text-xs text-slate-500">Pastikan total Debit dan Kredit bernilai sama / berimbang sebelum menyimpan.</p>
             </div>
-            <button onclick="document.getElementById('modal-catat-jurnal').close()" class="p-2 rounded-xl text-slate-400 hover:text-slate-800 hover:bg-slate-100">✕</button>
+            <button onclick="document.getElementById('modal-catat-jurnal').close()" class="p-1.5 sm:p-2 rounded-xl text-slate-400 hover:text-slate-800 hover:bg-slate-100 transition-colors">
+                <x-komponen.ikon nama="x" kelas="w-4 h-4 sm:w-5 sm:h-5" />
+            </button>
         </div>
 
         <form action="{{ route('admin.keuangan.jurnal.simpan') }}" method="POST" enctype="multipart/form-data" class="space-y-6">
@@ -754,11 +756,13 @@
 {{-- =========================================================================
      MODAL TAMBAH AKUN PERKIRAAN (CHART OF ACCOUNTS)
      ========================================================================= --}}
-<dialog id="modal-tambah-akun" class="modal rounded-2xl p-0 shadow-2xl backdrop:bg-slate-900/60 border border-slate-200 max-w-lg w-full">
+<dialog id="modal-tambah-akun" class="modal rounded-2xl sm:rounded-3xl p-0 shadow-2xl backdrop:bg-black/60 border border-slate-200 max-w-lg w-[95vw] sm:w-full max-h-[90vh] overflow-y-auto m-auto">
     <div class="bg-white p-5 sm:p-6 space-y-4">
         <div class="flex items-center justify-between border-b border-slate-100 pb-3">
             <h3 class="text-sm sm:text-base font-black text-slate-900">Tambah Akun Perkiraan Baru</h3>
-            <button onclick="document.getElementById('modal-tambah-akun').close()" class="p-1 text-slate-400 hover:text-slate-800 text-sm">✕</button>
+            <button onclick="document.getElementById('modal-tambah-akun').close()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-800 hover:bg-slate-100 transition-colors">
+                <x-komponen.ikon nama="x" kelas="w-4 h-4" />
+            </button>
         </div>
 
         <form action="{{ route('admin.keuangan.akun.simpan') }}" method="POST" class="space-y-3.5">

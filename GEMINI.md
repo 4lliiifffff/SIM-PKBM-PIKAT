@@ -29,6 +29,10 @@ Dokumen ini mereferensikan dan menegakkan seluruh aturan resmi yang didefinisika
    - Tabel data lebar wajib menerapkan pola *Table-to-Card Transformation* (`hidden md:block` untuk tabel desktop dan `block md:hidden` untuk kartu mobile vertikal berdesain ringkas).
    - Target sentuh tombol dan elemen interaktif minimal 44x44px.
    - Form multi-kolom otomatis menjadi 1 kolom di mobile, modal dialog bertransformasi menjadi modal adaptif / bottom-sheet drawer.
+10. **Wajib Larangan Efek Backdrop Blur & Standardisasi Drop Overlay Hitam Beropacity**:
+    - Dilarang keras menggunakan `backdrop-blur`, `backdrop-filter: blur(...)`, atau sejenisnya pada modal, drawer, maupun popup.
+    - Gunakan drop overlay hitam polos dengan opacity yang tegas dan bersih (`bg-black/60` atau `rgba(0, 0, 0, 0.65)`).
+
 
 
 
