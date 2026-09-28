@@ -5,14 +5,18 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Asesor;
 
 use App\Http\Controllers\Controller;
+use App\Models\AkunKeuangan;
 use App\Models\BahanAjar;
-use App\Models\BukuKas;
+use App\Models\BospBundelTahunan;
+use App\Models\BospLampiranPdf;
 use App\Models\DesaBinaan;
 use App\Models\DokumenAkreditasi;
 use App\Models\ForumMasyarakat;
 use App\Models\IdentifikasiKebutuhanBelajar;
 use App\Models\InventarisPeralatan;
 use App\Models\JadwalKegiatan;
+use App\Models\JurnalDetail;
+use App\Models\JurnalTransaksi;
 use App\Models\KalenderPendidikan;
 use App\Models\KeikutsertaanUjianNasional;
 use App\Models\KurikulumProgram;
@@ -362,9 +366,20 @@ class AsesorAkreditasiController extends Controller
             48   => ['jadwal' => JadwalKegiatan::all()],
             50   => ['tahun_ajaran' => TahunAjaran::all()],
             51, 52, 53, 54 => ['monev' => MonevInternal::all()],
-            55, 56, 57 => ['laporan_keuangan' => LaporanKeuangan::all()],
-            58, 59, 60 => ['sumber_dana' => SumberDana::all()],
-            62   => ['kas_count' => BukuKas::count(), 'buku_kas' => BukuKas::latest('tanggal')->take(10)->get()],
+            55, 56, 57 => [
+                'laporan_keuangan' => AkunKeuangan::whereIn('kategori', ['pendapatan', 'beban'])->get(),
+                'bosp_bundel'      => BospBundelTahunan::all(),
+            ],
+            58, 59, 60 => [
+                'sumber_dana'      => SumberDana::all(),
+                'akun_pendapatan'  => AkunKeuangan::where('kategori', 'pendapatan')->get(),
+                'lampiran_rkas'    => BospLampiranPdf::where('kategori_lampiran', 'rkas')->get(),
+            ],
+            61   => ['bendahara' => Pengguna::whereIn('peran', ['bendahara', 'admin', 'super_admin'])->get()],
+            62   => [
+                'kas_utama'       => AkunKeuangan::where('kode_akun', '1101')->first() ?? AkunKeuangan::where('kategori', 'aset')->first(),
+                'jurnal_terbaru'  => JurnalTransaksi::with('detail.akun')->latest('tanggal')->latest('id')->take(10)->get(),
+            ],
             63, 64 => ['mapel' => MataPelajaran::all()],
             65, 66 => ['ujian_nasional' => KeikutsertaanUjianNasional::all()],
             67   => ['rapor_count' => \App\Models\RaporAkademik::count()],

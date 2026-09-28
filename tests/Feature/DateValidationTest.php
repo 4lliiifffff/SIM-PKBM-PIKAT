@@ -81,17 +81,6 @@ class DateValidationTest extends TestCase
         $response->assertSessionHasErrors(['tanggal_selesai']);
     }
 
-    public function test_laporan_keuangan_gagal_jika_periode_mulai_lebih_dari_periode_selesai(): void
-    {
-        $response = $this->actingAs($this->admin)->post(route('admin.akreditasi.keuangan.laporan.simpan'), [
-            'judul_laporan'   => 'Laporan LPJ 2026/2027',
-            'periode_mulai'   => '2027-03-14',
-            'periode_selesai' => '2026-03-19', // invalid
-        ]);
-
-        $response->assertSessionHasErrors(['periode_selesai']);
-    }
-
     public function test_mitra_kerjasama_gagal_jika_tanggal_mou_lebih_dari_tanggal_berakhir(): void
     {
         $response = $this->actingAs($this->admin)->post(route('admin.akreditasi.mitra_kerjasama.simpan'), [

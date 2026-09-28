@@ -28,6 +28,8 @@
    ============================================================ */
 @import 'tailwindcss';
 
+@source '../views/**/*.blade.php';
+@source '../../app/**/*.php';
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';
 
@@ -3396,5 +3398,57 @@ dialog::backdrop {
 
     .preloader-bar-wrap {
         width: 115px;
+    }
+}
+
+/* ============================================================
+   11. RESPONSIVE DUAL-PRESENTATION SYSTEM (Table-to-Card)
+   ============================================================ */
+.table-desktop-view {
+    display: none;
+}
+
+.card-mobile-view {
+    display: block;
+}
+
+@media (min-width: 768px) {
+    .table-desktop-view {
+        display: block !important;
+    }
+
+    .card-mobile-view {
+        display: none !important;
+    }
+
+    /* Fallback Tailwind Breakpoint Utilities */
+    .md\:block {
+        display: block !important;
+    }
+
+    .md\:hidden {
+        display: none !important;
+    }
+
+    .md\:flex {
+        display: flex !important;
+    }
+
+    .md\:grid {
+        display: grid !important;
+    }
+
+    .md\:table {
+        display: table !important;
+    }
+}
+
+@media (max-width: 767.98px) {
+    .hidden.md\:block {
+        display: none !important;
+    }
+
+    .block.md\:hidden {
+        display: block !important;
     }
 }

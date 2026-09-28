@@ -175,6 +175,15 @@ erDiagram
 
 Setiap penambahan fitur atau penyesuaian kode **WAJIB** dicatat di bawah ini dengan format terstruktur:
 
+### [2026-09-28] Penyeragaman Tampilan Profil Admin ke Berkas Flat (admin/profil.blade.php)
+- **Tujuan**: Menyelaraskan struktur folder tampilan profil seluruh peran pengguna agar konsisten dalam bentuk berkas datar (*flat view*).
+- **Perubahan Arsitektur**:
+  - Memindahkan `resources/views/admin/profil/index.blade.php` menjadi [resources/views/admin/profil.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/admin/profil.blade.php).
+  - Menghapus subdirektori `resources/views/admin/profil/`.
+  - Memperbarui [app/Http/Controllers/Admin/ProfilController.php](file:///c:/laragon/www/SIMPIKAT/app/Http/Controllers/Admin/ProfilController.php) untuk merender `admin.profil`.
+- **Hasil Konsistensi**: Seluruh peran kini memiliki pola berkas profil seragam: `admin/profil.blade.php`, `tutor/profil.blade.php`, `siswa/profil.blade.php`, dan `orangtua/profil.blade.php`.
+- **Validasi**: Kompilasi template Blade (`php artisan view:cache`) 100% sukses.
+
 ### [2026-09-28] Implementasi Menyeluruh Mobile-First & Transformasi Tabel-ke-Kartu (Table-to-Card Pattern)
 - **Tujuan**: Menegakkan dan menerapkan arsitektur antarmuka mobile-first secara menyeluruh pada seluruh portal peran (Admin, Tutor, Orang Tua, Siswa, Asesor), mentransformasi tabel relasional desktop menjadi *Stacked Cards* vertikal pada viewport smartphone (360px - 414px) tanpa overflow horizontal.
 - **Aturan & Standar**: Bab 9 pada [AGENTS.md](file:///c:/laragon/www/SIMPIKAT/AGENTS.md) dan Prinsip 9 pada [GEMINI.md](file:///c:/laragon/www/SIMPIKAT/GEMINI.md).
@@ -240,6 +249,22 @@ Setiap penambahan fitur atau penyesuaian kode **WAJIB** dicatat di bawah ini den
   - `resources/views/admin/bosp/index.blade.php`.
   - Pembaruan `resources/views/admin/partials/sidebar.blade.php`.
 - **Rute**: Pemisahan mandiri rute `admin.keuangan.*` dan `admin.bosp.*` di [routes/admin.php](file:///c:/laragon/www/SIMPIKAT/routes/admin.php).
+
+### [2026-09-28] Refactoring Konsolidasi Keuangan ERP & Akreditasi 8 Standar (Zero Redundancy)
+- **Tujuan**: Menghilangkan redundansi split-brain antara modul keuangan submodul Akreditasi (Standar 7) dan Modul ERP Keuangan / BOSP SIMPIKAT.
+- **Pembersihan Kode Mati (Dead Code & Views)**:
+  - Menghapus folder dan berkas usang `resources/views/admin/akreditasi/keuangan/` secara permanen.
+  - Menghapus rute redirect sementara `Route::get('/keuangan', ...)` dari prefix `akreditasi`.
+  - Menghapus berkas test usang `tests/Feature/BospArsipTahunanTest.php` dan mengintegrasikannya ke `tests/Feature/BospLpjTest.php`.
+- **Konsolidasi Single Source of Truth (SSOT)**:
+  - `DashboardAdminController.php`: Kueri arus kas, saldo, chart bulanan, dan transaksi terbaru kini membaca langsung dari data akuntansi riil (`AkunKeuangan`, `JurnalDetail`, `JurnalTransaksi`).
+  - `AkreditasiAdminController.php`: Pengecekan Kesiapan SNP Butir 55-62 dan pemetaan submodul kini merujuk langsung ke entitas akuntansi `AkunKeuangan`, `JurnalTransaksi`, `BospBundelTahunan`, dan `BospLampiranPdf`.
+  - `AsesorDashboardController.php` & `AsesorAkreditasiController.php`: Penilaian instrumen Butir 55-62 oleh asesor kini tersinkronisasi dengan model akuntansi riil dan modul kearsipan BOSP.
+- **Penyelarasan Tautan & Navigasi**:
+  - `resources/views/layouts/partials/sidebar.blade.php` dan `resources/views/admin/akreditasi/index.blade.php` kini mengarahkan tautan Standar 7 secara langsung ke `route('admin.keuangan.index')` dan `route('admin.bosp.index')`.
+- **Hasil Verifikasi**:
+  - Rangkaian pengujian otomatis (`php artisan test`): **83 Passed, 0 Failed, 264 Assertions**.
+  - Cache view Blade (`php artisan view:cache`): **100% Sukses**.
 
 ---
 

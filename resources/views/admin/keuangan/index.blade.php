@@ -513,7 +513,7 @@
                     </div>
                     <div class="mt-6 pt-4 border-t border-slate-100 flex items-center justify-between">
                         <span class="text-xs font-semibold text-slate-700">Tahun {{ $tahun }}</span>
-                        <a href="{{ route('pdf.keuangan_laporan_a4', ['tahun' => $tahun, 'jenis' => 'laba_rugi']) }}" target="_blank"
+                        <a href="{{ route('admin.keuangan.cetak_laporan', ['tahun' => $tahun, 'jenis' => 'laba_rugi']) }}" target="_blank"
                            class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl shadow-sm flex items-center gap-1.5">
                             Cetak Format A4
                         </a>
@@ -531,7 +531,7 @@
                     </div>
                     <div class="mt-6 pt-4 border-t border-slate-100 flex items-center justify-between">
                         <span class="text-xs font-semibold text-slate-700">Tahun {{ $tahun }}</span>
-                        <a href="{{ route('pdf.keuangan_laporan_a4', ['tahun' => $tahun, 'jenis' => 'neraca_saldo']) }}" target="_blank"
+                        <a href="{{ route('admin.keuangan.cetak_laporan', ['tahun' => $tahun, 'jenis' => 'neraca_saldo']) }}" target="_blank"
                            class="px-4 py-2 bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold rounded-xl shadow-sm flex items-center gap-1.5">
                             Cetak Format A4
                         </a>
@@ -549,7 +549,7 @@
                     </div>
                     <div class="mt-6 pt-4 border-t border-slate-100 flex items-center justify-between">
                         <span class="text-xs font-semibold text-slate-700">Tahun {{ $tahun }}</span>
-                        <a href="{{ route('pdf.keuangan_laporan_a4', ['tahun' => $tahun, 'jenis' => 'arus_kas']) }}" target="_blank"
+                        <a href="{{ route('admin.keuangan.cetak_laporan', ['tahun' => $tahun, 'jenis' => 'arus_kas']) }}" target="_blank"
                            class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold rounded-xl shadow-sm flex items-center gap-1.5">
                             Cetak Format A4
                         </a>

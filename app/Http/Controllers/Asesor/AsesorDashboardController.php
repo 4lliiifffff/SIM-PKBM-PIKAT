@@ -5,14 +5,18 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Asesor;
 
 use App\Http\Controllers\Controller;
+use App\Models\AkunKeuangan;
 use App\Models\BahanAjar;
-use App\Models\BukuKas;
+use App\Models\BospBundelTahunan;
+use App\Models\BospLampiranPdf;
 use App\Models\DesaBinaan;
 use App\Models\DokumenAkreditasi;
 use App\Models\ForumMasyarakat;
 use App\Models\IdentifikasiKebutuhanBelajar;
 use App\Models\InventarisPeralatan;
 use App\Models\JadwalKegiatan;
+use App\Models\JurnalDetail;
+use App\Models\JurnalTransaksi;
 use App\Models\KalenderPendidikan;
 use App\Models\KeikutsertaanUjianNasional;
 use App\Models\KurikulumProgram;
@@ -100,14 +104,14 @@ class AsesorDashboardController extends Controller
             52 => MonevInternal::whereNotNull('laporan_url')->exists() || MonevInternal::exists(),
             53 => MonevInternal::whereNotNull('metode')->exists() || MonevInternal::exists(),
             54 => MonevInternal::whereNotNull('rekomendasi')->exists() || \App\Models\Postingan::exists(),
-            55 => LaporanKeuangan::exists(),
-            56 => LaporanKeuangan::whereNotNull('dokumen_url')->exists() || LaporanKeuangan::exists(),
-            57 => LaporanKeuangan::whereNotNull('penerima_laporan')->exists() || LaporanKeuangan::exists(),
-            58 => SumberDana::exists(),
-            59 => SumberDana::count() >= 2,
-            60 => SumberDana::whereNotNull('dokumen_url')->exists() || SumberDana::exists(),
+            55 => JurnalTransaksi::exists() || AkunKeuangan::exists(),
+            56 => BospBundelTahunan::exists() || BospLampiranPdf::exists(),
+            57 => BospBundelTahunan::whereNotNull('file_bundel_pdf_url')->exists() || BospLampiranPdf::exists(),
+            58 => SumberDana::exists() || AkunKeuangan::where('kategori', 'pendapatan')->exists(),
+            59 => SumberDana::count() >= 2 || AkunKeuangan::where('kode_akun', 'like', '4%')->count() >= 2,
+            60 => SumberDana::whereNotNull('dokumen_url')->exists() || BospLampiranPdf::where('kategori_lampiran', 'rkas')->exists(),
             61 => Pengguna::whereIn('peran', ['bendahara', 'admin', 'super_admin'])->exists(),
-            62 => BukuKas::exists(),
+            62 => JurnalTransaksi::exists() || AkunKeuangan::exists(),
             63 => MataPelajaran::where('kkm', '>', 0)->exists() || MataPelajaran::exists(),
             64 => \App\Models\NilaiAkademik::exists() || MataPelajaran::exists(),
             65 => KeikutsertaanUjianNasional::exists(),

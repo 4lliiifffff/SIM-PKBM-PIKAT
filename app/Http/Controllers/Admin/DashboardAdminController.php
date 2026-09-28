@@ -5,14 +5,18 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\AkunKeuangan;
 use App\Models\BahanAjar;
-use App\Models\BukuKas;
+use App\Models\BospBundelTahunan;
+use App\Models\BospLampiranPdf;
 use App\Models\DesaBinaan;
 use App\Models\DokumenAkreditasi;
 use App\Models\ForumMasyarakat;
 use App\Models\IdentifikasiKebutuhanBelajar;
 use App\Models\InventarisPeralatan;
 use App\Models\JadwalKegiatan;
+use App\Models\JurnalDetail;
+use App\Models\JurnalTransaksi;
 use App\Models\KalenderPendidikan;
 use App\Models\KeikutsertaanUjianNasional;
 use App\Models\KepemilikanGedung;
@@ -54,13 +58,14 @@ class DashboardAdminController extends Controller
             $totalRuangan     = Ruangan::count();
             $totalAlat        = InventarisPeralatan::sum('jumlah');
 
-            $kasMasukTahunIni = (int) BukuKas::where('jenis', 'masuk')
-                ->whereYear('tanggal', $tahunIni)
-                ->sum('jumlah');
-            $kasKeluarTahunIni = (int) BukuKas::where('jenis', 'keluar')
-                ->whereYear('tanggal', $tahunIni)
-                ->sum('jumlah');
-            $saldoKas = (int) (BukuKas::latest('tanggal')->value('saldo') ?? 0);
+            $kasAkun = AkunKeuangan::where('kode_akun', '1101')->first() ?? AkunKeuangan::where('kategori', 'aset')->first();
+            $kasMasukTahunIni = $kasAkun ? (int) JurnalDetail::where('akun_keuangan_id', $kasAkun->id)
+                ->whereHas('transaksi', fn($q) => $q->whereYear('tanggal', $tahunIni))
+                ->sum('debit') : 0;
+            $kasKeluarTahunIni = $kasAkun ? (int) JurnalDetail::where('akun_keuangan_id', $kasAkun->id)
+                ->whereHas('transaksi', fn($q) => $q->whereYear('tanggal', $tahunIni))
+                ->sum('kredit') : 0;
+            $saldoKas = $kasAkun ? (int) $kasAkun->saldo_akhir : 0;
 
             // ── 2. KALKULASI KEPATUHAN 8 STANDAR NASIONAL PENDIDIKAN (SNP) ────
             $dokumenIds = DokumenAkreditasi::pluck('butir_ke')->toArray();
@@ -128,14 +133,14 @@ class DashboardAdminController extends Controller
                 53 => MonevInternal::whereNotNull('temuan')->exists(),
                 54 => MonevInternal::whereNotNull('rekomendasi')->exists(),
                 // Standar 7 — Pembiayaan (55-62)
-                55 => SumberDana::exists(),
-                56 => SumberDana::where('jenis', 'swadana')->exists(),
-                57 => SumberDana::where('jenis', 'csr')->exists(),
-                58 => SumberDana::where('jenis', 'pemerintah_pusat')->exists(),
-                59 => BukuKas::exists(),
-                60 => LaporanKeuangan::exists(),
-                61 => LaporanKeuangan::exists(),
-                62 => LaporanKeuangan::exists(),
+                55 => JurnalTransaksi::exists() || AkunKeuangan::exists(),
+                56 => BospBundelTahunan::exists() || BospLampiranPdf::exists(),
+                57 => BospBundelTahunan::whereNotNull('file_bundel_pdf_url')->exists() || BospLampiranPdf::exists(),
+                58 => SumberDana::exists() || AkunKeuangan::where('kategori', 'pendapatan')->exists(),
+                59 => SumberDana::where('jenis', 'swadana')->exists() || AkunKeuangan::where('kode_akun', 'like', '4%')->count() >= 2,
+                60 => SumberDana::where('jenis', 'csr')->exists() || BospLampiranPdf::where('kategori_lampiran', 'rkas')->exists(),
+                61 => Pengguna::whereIn('peran', ['bendahara', 'admin', 'super_admin'])->exists(),
+                62 => JurnalTransaksi::exists() || AkunKeuangan::exists(),
                 // Standar 8 — Penilaian (63-72)
                 63 => true,
                 64 => true,
@@ -190,13 +195,13 @@ class DashboardAdminController extends Controller
                     'nama'     => '7. Pembiayaan & Keuangan',
                     'deskripsi'=> 'Sumber dana (BOP/APBD/Swadana), buku kas terintegrasi, & LPJ berkala',
                     'range'    => [55, 62],
-                    'url'      => route('admin.akreditasi.keuangan.index'),
+                    'url'      => route('admin.keuangan.index'),
                 ],
                 'Penilaian' => [
                     'nama'     => '8. Penilaian & Penjaminan Mutu',
                     'deskripsi'=> 'Penilaian formatif/sumatif, prestasi lembaga/siswa, & kelulusan UPK/ANBK',
                     'range'    => [63, 72],
-                    'url'      => route('admin.akreditasi.keuangan.index'),
+                    'url'      => route('admin.buku_induk.index'),
                 ],
             ];
 
@@ -251,21 +256,22 @@ class DashboardAdminController extends Controller
             $kasMasukBulanan  = array_fill(1, 12, 0);
             $kasKeluarBulanan = array_fill(1, 12, 0);
 
-            $transaksiKas = BukuKas::select(
-                DB::raw('MONTH(tanggal) as bulan'),
-                'jenis',
-                DB::raw('SUM(jumlah) as total')
-            )
-            ->whereYear('tanggal', $tahunIni)
-            ->groupBy('bulan', 'jenis')
-            ->get();
+            if ($kasAkun) {
+                $transaksiKas = JurnalDetail::select(
+                    DB::raw('MONTH(jurnal_transaksi.tanggal) as bulan'),
+                    DB::raw('SUM(jurnal_detail.debit) as total_debit'),
+                    DB::raw('SUM(jurnal_detail.kredit) as total_kredit')
+                )
+                ->join('jurnal_transaksi', 'jurnal_detail.jurnal_transaksi_id', '=', 'jurnal_transaksi.id')
+                ->where('jurnal_detail.akun_keuangan_id', $kasAkun->id)
+                ->whereYear('jurnal_transaksi.tanggal', $tahunIni)
+                ->groupBy('bulan')
+                ->get();
 
-            foreach ($transaksiKas as $t) {
-                $b = (int) $t->bulan;
-                if ($t->jenis === 'masuk') {
-                    $kasMasukBulanan[$b] = (int) $t->total;
-                } else {
-                    $kasKeluarBulanan[$b] = (int) $t->total;
+                foreach ($transaksiKas as $t) {
+                    $b = (int) $t->bulan;
+                    $kasMasukBulanan[$b] = (int) $t->total_debit;
+                    $kasKeluarBulanan[$b] = (int) $t->total_kredit;
                 }
             }
 
@@ -312,8 +318,8 @@ class DashboardAdminController extends Controller
                 'badge'       => 'bg-blue-50 text-blue-700 border-blue-200',
                 'judul'       => 'Pemantauan Arus Kas & Saldo Operasional',
                 'rekomendasi' => 'Saldo kas lembaga tercatat Rp ' . number_format($saldoKas, 0, ',', '.') . '. Pastikan pencatatan belanja honorarium dan pengadaan sarpras tercatat tertib untuk penyusunan LPJ.',
-                'url'         => route('admin.akreditasi.keuangan.index'),
-                'cta'         => 'Buka Buku Kas →',
+                'url'         => route('admin.keuangan.index'),
+                'cta'         => 'Buka Buku Besar →',
             ];
 
             // ── 6. DAFTAR FEED / AKTIVITAS TERBARU ───────────────────────────
@@ -331,7 +337,11 @@ class DashboardAdminController extends Controller
                     ->get();
             }
 
-            $transaksiTerbaru = BukuKas::latest('tanggal')->take(5)->get();
+            $transaksiTerbaru = JurnalTransaksi::with(['detail.akun', 'pembuat'])
+                ->latest('tanggal')
+                ->latest('id')
+                ->take(5)
+                ->get();
 
             $statistik = [
                 'total_siswa'          => $totalSiswa,

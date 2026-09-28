@@ -264,9 +264,6 @@ Route::prefix('akreditasi')->name('akreditasi.')->group(function () {
     Route::post('/pengelolaan/monev',                    [PengelolaanAdminController::class, 'simpanMonev'])->name('pengelolaan.monev.simpan');
     Route::put('/pengelolaan/monev/{monevInternal}',     [PengelolaanAdminController::class, 'updateMonev'])->name('pengelolaan.monev.update');
     Route::delete('/pengelolaan/monev/{monevInternal}',  [PengelolaanAdminController::class, 'hapusMonev'])->name('pengelolaan.monev.hapus');
-
-    // Fase F: Pengelolaan Keuangan & Akreditasi Terkait (Redirect ke Modul Keuangan)
-    Route::get('/keuangan', fn() => redirect()->route('admin.keuangan.index'))->name('keuangan.index');
 });
 
 // ============================================================
@@ -280,17 +277,6 @@ Route::prefix('keuangan')->name('keuangan.')->group(function () {
     Route::put('/akun/{akun}',                         [KeuanganAdminController::class, 'updateAkun'])->name('akun.update');
     Route::delete('/akun/{akun}',                      [KeuanganAdminController::class, 'hapusAkun'])->name('akun.hapus');
     Route::get('/cetak-laporan',                       [KeuanganAdminController::class, 'cetakLaporan'])->name('cetak_laporan');
-
-    // Bukti Fisik Standar 7 & 8 Akreditasi
-    Route::post('/sumber-dana',                        [KeuanganAdminController::class, 'simpanSumberDana'])->name('sumber_dana.simpan');
-    Route::put('/sumber-dana/{sumberDana}',            [KeuanganAdminController::class, 'updateSumberDana'])->name('sumber_dana.update');
-    Route::delete('/sumber-dana/{sumberDana}',         [KeuanganAdminController::class, 'hapusSumberDana'])->name('sumber_dana.hapus');
-    Route::post('/penghargaan',                        [KeuanganAdminController::class, 'simpanPenghargaan'])->name('penghargaan.simpan');
-    Route::put('/penghargaan/{penghargaan}',           [KeuanganAdminController::class, 'updatePenghargaan'])->name('penghargaan.update');
-    Route::delete('/penghargaan/{penghargaan}',        [KeuanganAdminController::class, 'hapusPenghargaan'])->name('penghargaan.hapus');
-    Route::post('/ujian-nasional',                     [KeuanganAdminController::class, 'simpanUjianNasional'])->name('ujian_nasional.simpan');
-    Route::put('/ujian-nasional/{keikutsertaanUjianNasional}', [KeuanganAdminController::class, 'updateUjianNasional'])->name('ujian_nasional.update');
-    Route::delete('/ujian-nasional/{keikutsertaanUjianNasional}', [KeuanganAdminController::class, 'hapusUjianNasional'])->name('ujian_nasional.hapus');
 });
 
 // ============================================================

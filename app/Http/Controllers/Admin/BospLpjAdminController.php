@@ -244,7 +244,7 @@ class BospLpjAdminController extends Controller
             return redirect()->back()->with('error', 'Berkas bundel PDF belum dibuat atau tidak ditemukan.');
         }
 
-        $fullPath = storage_path('app/public/' . $bundel->file_bundel_pdf_path);
+        $fullPath = Storage::disk('public')->path($bundel->file_bundel_pdf_path);
         $namaDownload = "LPJ_BOSP_{$bundel->tahun_anggaran}_{$bundel->tahap}_PKBM_PINTAR_BERBAKAT.pdf";
 
         return response()->download($fullPath, $namaDownload, [
@@ -266,11 +266,8 @@ class BospLpjAdminController extends Controller
         }
 
         $zipName = "Arsip_Lampiran_BOSP_{$tahun}_{$tahap}.zip";
-        $zipPath = storage_path('app/public/bosp/temp/' . $zipName);
-
-        if (!File::isDirectory(dirname($zipPath))) {
-            File::makeDirectory(dirname($zipPath), 0755, true);
-        }
+        Storage::disk('public')->makeDirectory('bosp/temp');
+        $zipPath = Storage::disk('public')->path('bosp/temp/' . $zipName);
 
         $zip = new ZipArchive();
         if ($zip->open($zipPath, ZipArchive::CREATE | ZipArchive::OVERWRITE) !== true) {
@@ -278,8 +275,8 @@ class BospLpjAdminController extends Controller
         }
 
         foreach ($daftarLampiran as $idx => $lampiran) {
-            $filePath = storage_path('app/public/' . $lampiran->file_pdf_path);
-            if (File::exists($filePath)) {
+            if (Storage::disk('public')->exists($lampiran->file_pdf_path)) {
+                $filePath = Storage::disk('public')->path($lampiran->file_pdf_path);
                 $ext = pathinfo($filePath, PATHINFO_EXTENSION);
                 $cleanJudul = preg_replace('/[^A-Za-z0-9_\-]/', '_', $lampiran->judul_dokumen);
                 $entryName = sprintf('%02d_%s_%s.%s', $lampiran->urutan, $lampiran->kategori_lampiran, $cleanJudul, $ext);

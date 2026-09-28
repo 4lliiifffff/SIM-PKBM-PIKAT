@@ -22,7 +22,7 @@
             </p>
         </div>
         <div class="flex flex-wrap items-center gap-3">
-            <a href="{{ route('pdf.kartu_pelajar_massal_a4') }}" target="_blank"
+            <a href="{{ route('admin.kartu_pelajar.cetak_massal') }}" target="_blank"
                class="inline-flex items-center justify-center gap-2 px-4 py-2 bg-ink-900 hover:bg-ink-700 text-white rounded-lg text-xs font-semibold uppercase tracking-wider transition-all duration-200">
                 <x-komponen.ikon nama="printer" kelas="w-4 h-4" /> Cetak Massal
             </a>

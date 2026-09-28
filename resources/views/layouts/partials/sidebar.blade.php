@@ -263,13 +263,13 @@
                             <span>Pengelolaan Lembaga (Std 6)</span>
                         </a>
 
-                        <a href="{{ route('admin.akreditasi.keuangan.index') }}" @class([
+                        <a href="{{ route('admin.keuangan.index') }}" @class([
                             'flex items-center gap-2 px-2.5 py-1.5 text-[11px] rounded-lg transition-colors font-medium',
-                            'bg-gold-100 text-gold-700 font-bold' => request()->routeIs('admin.akreditasi.keuangan.*'),
-                            'text-muted-600 hover:bg-surface-muted hover:text-ink-900' => !request()->routeIs('admin.akreditasi.keuangan.*'),
+                            'bg-gold-100 text-gold-700 font-bold' => request()->routeIs('admin.keuangan.*'),
+                            'text-muted-600 hover:bg-surface-muted hover:text-ink-900' => !request()->routeIs('admin.keuangan.*'),
                         ])>
                             <x-komponen.ikon nama="currency-dollar" kelas="w-3.5 h-3.5 flex-shrink-0 text-slate-400" />
-                            <span>Keuangan & Penilaian (Std 7-8)</span>
+                            <span>Keuangan & Buku Besar (Std 7)</span>
                         </a>
 
                         <a href="{{ route('admin.akreditasi.profil_pimpinan') }}" @class([
@@ -372,14 +372,14 @@
                                 <span>3. Pengelolaan Lembaga (Std 6)</span>
                             </a>
 
-                            <a href="{{ route('admin.akreditasi.keuangan.index') }}" 
+                            <a href="{{ route('admin.keuangan.index') }}" 
                                @click="akreditasiFlyout = false"
                                @class([
                                    'flex items-center gap-2 px-2.5 py-1.5 text-[11px] rounded-lg transition-colors font-medium',
-                                   'bg-gold-100 text-gold-700 font-bold' => request()->routeIs('admin.akreditasi.keuangan.*'),
-                                   'text-muted-600 hover:bg-surface-muted hover:text-ink-900' => !request()->routeIs('admin.akreditasi.keuangan.*'),
+                                   'bg-gold-100 text-gold-700 font-bold' => request()->routeIs('admin.keuangan.*'),
+                                   'text-muted-600 hover:bg-surface-muted hover:text-ink-900' => !request()->routeIs('admin.keuangan.*'),
                                ])>
-                                <span>4. Keuangan & Penilaian (Std 7-8)</span>
+                                <span>4. Keuangan & Buku Besar (Std 7)</span>
                             </a>
 
                             <a href="{{ route('admin.akreditasi.profil_pimpinan') }}" 

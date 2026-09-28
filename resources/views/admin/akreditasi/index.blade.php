@@ -62,8 +62,8 @@
                 4 => ['url' => route('admin.pengguna.index'),             'label' => 'Modul SDM & Pendidik'],
                 5 => ['url' => route('admin.akreditasi.sarpras.index'),   'label' => 'Modul Sarpras & SHM'],
                 6 => ['url' => route('admin.akreditasi.pengelolaan.index'), 'label' => 'Modul Pengelolaan'],
-                7 => ['url' => route('admin.akreditasi.keuangan.index'),  'label' => 'Modul Keuangan & BOP'],
-                8 => ['url' => route('admin.buku_induk.index'),           'label' => 'Modul Penilaian & Raport'],
+                7 => ['url' => route('admin.keuangan.index'),            'label' => 'Modul Keuangan & Buku Besar'],
+                8 => ['url' => route('admin.buku_induk.index'),           'label' => 'Modul Penilaian & Rapor'],
             ];
         @endphp
 
@@ -396,11 +396,11 @@
                         'desc' => 'Renstra 5 tahun, RKT, survei IKBM, monev TPMI, dan laporan rekomendasi tindak lanjut'
                     ],
                     [
-                        'judul' => 'Keuangan & Penilaian',
-                        'standar' => 'Standar 7 & 8',
-                        'butir' => 'Butir 55-62, 65, 69-72',
-                        'url' => route('admin.akreditasi.keuangan.index'),
-                        'desc' => 'Sumber dana BOP/Swadana, Buku Kas Umum, LPJ, penghargaan prestasi, dan kelulusan UPK/ANBK'
+                        'judul' => 'Buku Besar & Keuangan',
+                        'standar' => 'Standar 7',
+                        'butir' => 'Butir 55-62',
+                        'url' => route('admin.keuangan.index'),
+                        'desc' => 'Bagan akun COA, pencatatan jurnal umum, buku besar akuntansi, dan laporan keuangan lembaga'
                     ],
                     [
                         'judul' => 'Profil Pimpinan',
