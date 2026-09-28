@@ -21,17 +21,13 @@
                 Arsip data abadi peserta didik, penguncian berkas sah, dan nilai hasil belajar (e-Raport).
             </p>
         </div>
-        <div class="flex items-center gap-3">
-            <a href="{{ route('admin.buku_induk.buat') }}"
-               class="btn-primary">
-                <x-komponen.ikon nama="plus" kelas="w-4 h-4" />
-                <span>Tambah Siswa Baru</span>
-            </a>
-            <a href="{{ route('beranda') }}" target="_blank"
-               class="btn-secondary">
-                <span>Lihat Website</span>
-                <x-komponen.ikon nama="external-link" kelas="w-3.5 h-3.5" />
-            </a>
+        <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 sm:gap-3 w-full sm:w-auto">
+            <x-komponen.ui.tombol tautan="{{ route('admin.buku_induk.buat') }}" varian="primary" ukuran="sm" ikon="plus" kelas="w-full sm:w-auto">
+                Tambah Siswa Baru
+            </x-komponen.ui.tombol>
+            <x-komponen.ui.tombol tautan="{{ route('beranda') }}" target="_blank" varian="secondary" ukuran="sm" ikon="external-link" posisiIkon="kanan" kelas="w-full sm:w-auto">
+                Lihat Website
+            </x-komponen.ui.tombol>
         </div>
     </div>
 
@@ -108,27 +104,18 @@
                                     </span>
                                 @endif
                             </td>
-                            <td class="px-6 py-4 text-right flex justify-end items-center gap-2">
-                                <a href="{{ route('admin.buku_induk.tampil', $s->id) }}"
-                                   class="btn-action-detail">
-                                    <x-komponen.ikon nama="eye" kelas="w-3.5 h-3.5" />
-                                    <span>Detail</span>
-                                </a>
-                                <a href="{{ route('admin.buku_induk.edit', $s->id) }}"
-                                   class="btn-action-edit">
-                                    <x-komponen.ikon nama="edit" kelas="w-3.5 h-3.5" />
-                                    <span>Edit</span>
-                                </a>
-                                <form method="POST" action="{{ route('admin.buku_induk.hapus', $s->id) }}"
-                                      onsubmit="return confirm('Apakah Anda yakin ingin menghapus data siswa ini secara permanen dari Buku Induk?')">
-                                    @csrf
-                                    @method('DELETE')
-                                    <button type="submit"
-                                            class="btn-action-delete">
-                                        <x-komponen.ikon nama="trash" kelas="w-3.5 h-3.5" />
-                                        <span>Hapus</span>
-                                    </button>
-                                </form>
+                            <td class="px-6 py-4 text-right">
+                                <div class="flex items-center justify-end gap-1.5">
+                                    <x-komponen.ui.tombol tautan="{{ route('admin.buku_induk.tampil', $s->id) }}" varian="action-view" ukuran="xs" hanyaIkon title="Detail Siswa" />
+                                    <x-komponen.ui.tombol tautan="{{ route('admin.buku_induk.edit', $s->id) }}" varian="action-edit" ukuran="xs" hanyaIkon title="Edit Data" />
+                                    <form method="POST" action="{{ route('admin.buku_induk.hapus', $s->id) }}"
+                                          onsubmit="return confirm('Apakah Anda yakin ingin menghapus data siswa ini secara permanen dari Buku Induk?')"
+                                          class="inline-block">
+                                        @csrf
+                                        @method('DELETE')
+                                        <x-komponen.ui.tombol tipe="submit" varian="action-delete" ukuran="xs" hanyaIkon title="Hapus Data" />
+                                    </form>
+                                </div>
                             </td>
                         </tr>
                     @empty
@@ -190,28 +177,20 @@
                         </div>
                     </div>
 
-                    {{-- Aksi Mobile: Tombol 44px --}}
-                    <div class="flex items-center gap-2 pt-1">
-                        <a href="{{ route('admin.buku_induk.tampil', $s->id) }}"
-                           class="flex-1 min-h-[44px] flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-semibold text-ink-800 bg-surface-muted hover:bg-surface-border rounded-lg border border-surface-border transition-colors">
-                            <x-komponen.ikon nama="eye" kelas="w-4 h-4" />
-                            <span>Detail</span>
-                        </a>
-                        <a href="{{ route('admin.buku_induk.edit', $s->id) }}"
-                           class="flex-1 min-h-[44px] flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-semibold text-status-info bg-status-info-bg hover:bg-blue-100 rounded-lg border border-blue-200 transition-colors">
-                            <x-komponen.ikon nama="edit" kelas="w-4 h-4" />
-                            <span>Edit</span>
-                        </a>
+                    {{-- Aksi Mobile: Tombol Ramah Sentuh --}}
+                    <div class="flex items-center gap-2 pt-1 border-t border-slate-100">
+                        <x-komponen.ui.tombol tautan="{{ route('admin.buku_induk.tampil', $s->id) }}" varian="secondary" ukuran="sm" ikon="eye" kelas="flex-1">
+                            Detail
+                        </x-komponen.ui.tombol>
+                        <x-komponen.ui.tombol tautan="{{ route('admin.buku_induk.edit', $s->id) }}" varian="secondary" ukuran="sm" ikon="edit" kelas="flex-1">
+                            Edit
+                        </x-komponen.ui.tombol>
                         <form method="POST" action="{{ route('admin.buku_induk.hapus', $s->id) }}"
                               onsubmit="return confirm('Apakah Anda yakin ingin menghapus data siswa ini secara permanen dari Buku Induk?')"
                               class="inline-block">
                             @csrf
                             @method('DELETE')
-                            <button type="submit"
-                                    class="min-h-[44px] min-w-[44px] flex items-center justify-center text-status-danger bg-status-danger-bg hover:bg-red-100 rounded-lg border border-red-200 transition-colors"
-                                    title="Hapus">
-                                <x-komponen.ikon nama="trash" kelas="w-4 h-4" />
-                            </button>
+                            <x-komponen.ui.tombol tipe="submit" varian="danger" ukuran="sm" ikon="trash" hanyaIkon title="Hapus" />
                         </form>
                     </div>
                 </div>

@@ -78,12 +78,8 @@
             </div>
 
             <div class="flex items-end gap-2">
-                <button type="submit" class="btn-primary text-xs flex-1 justify-center">
-                    Filter Data
-                </button>
-                <a href="{{ route('asesor.buku_induk.index') }}" class="btn-secondary text-xs">
-                    Reset
-                </a>
+                <x-komponen.ui.tombol tipe="submit" varian="primary" ukuran="sm" ikon="search" label="Filter Data" class="flex-1 justify-center" />
+                <x-komponen.ui.tombol tautan="{{ route(\'asesor.buku_induk.index\') }}" varian="secondary" ukuran="sm" label="Reset" />
             </div>
         </form>
     </div>
@@ -131,10 +127,7 @@
                                 </span>
                             </td>
                             <td class="py-3.5 px-4 text-center">
-                                <a href="{{ route('asesor.buku_induk.tampil', $s->id) }}" class="btn-action-edit text-[11px]">
-                                    <x-komponen.ikon nama="eye" kelas="w-3.5 h-3.5" />
-                                    Tinjau Lembar A-L
-                                </a>
+                                <x-komponen.ui.tombol tautan="{{ route(\'asesor.buku_induk.tampil\', $s->id) }}" varian="action-view" ukuran="xs" ikon="eye" label="Tinjau Lembar A-L" />
                             </td>
                         </tr>
                     @empty

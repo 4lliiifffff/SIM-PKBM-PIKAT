@@ -22,10 +22,9 @@
             </p>
         </div>
         <div class="flex items-center gap-3">
-            <a href="{{ route('admin.cms.postingan.buat') }}"
-               class="btn btn-primer btn-md">
-                + Buat Berita Baru
-            </a>
+            <x-komponen.ui.tombol tautan="{{ route('admin.cms.postingan.buat') }}" varian="primary" ukuran="sm" ikon="plus" kelas="w-full sm:w-auto">
+                Buat Berita Baru
+            </x-komponen.ui.tombol>
         </div>
     </div>
 
@@ -77,17 +76,11 @@
                             </td>
                             <td class="px-6 py-4 text-xs font-medium text-muted-600 font-mono">{{ $p->dipublikasikan_pada ? $p->dipublikasikan_pada->format('d/m/Y') : $p->created_at->format('d/m/Y') }}</td>
                             <td class="px-6 py-4 text-right">
-                                <div class="inline-flex items-center gap-2">
-                                    <a href="{{ route('admin.cms.postingan.edit', $p->id) }}"
-                                       class="px-2.5 py-1.5 bg-transparent hover:bg-surface-muted border border-surface-border text-muted-600 hover:text-ink-900 rounded-lg text-[10px] font-bold uppercase tracking-wider transition-all">
-                                        Edit
-                                    </a>
-                                    <form method="POST" action="{{ route('admin.cms.postingan.hapus', $p->id) }}" class="inline">
+                                <div class="inline-flex items-center gap-1.5">
+                                    <x-komponen.ui.tombol tautan="{{ route('admin.cms.postingan.edit', $p->id) }}" varian="action-edit" ukuran="xs" hanyaIkon title="Edit Berita" />
+                                    <form method="POST" action="{{ route('admin.cms.postingan.hapus', $p->id) }}" class="inline" onsubmit="return confirm('Hapus berita ini?')">
                                         @csrf @method('DELETE')
-                                        <button type="submit" class="px-2.5 py-1.5 bg-transparent hover:bg-status-crimson-bg border border-surface-border hover:border-rose-200 text-muted-600 hover:text-status-crimson rounded-lg text-[10px] font-bold uppercase tracking-wider transition-all"
-                                                onclick="return confirm('Hapus berita ini?')">
-                                            Hapus
-                                        </button>
+                                        <x-komponen.ui.tombol tipe="submit" varian="action-delete" ukuran="xs" hanyaIkon title="Hapus Berita" />
                                     </form>
                                 </div>
                             </td>

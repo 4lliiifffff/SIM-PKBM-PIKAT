@@ -22,16 +22,15 @@
             </p>
         </div>
         <div>
-            <a href="{{ route('beranda') }}" target="_blank"
-               class="btn btn-kaca btn-md">
-                Lihat Website →
-            </a>
+            <x-komponen.ui.tombol tautan="{{ route('beranda') }}" target="_blank" varian="secondary" ukuran="sm" ikon="external-link" posisiIkon="kanan" kelas="w-full sm:w-auto">
+                Lihat Website
+            </x-komponen.ui.tombol>
         </div>
     </div>
 
     {{-- Form Tambah FAQ --}}
-    <div class="bg-white rounded-lg border border-surface-border p-6 mb-8">
-        <h3 class="font-bold text-ink-900 text-base mb-4">Tambah Pertanyaan FAQ Baru</h3>
+    <div class="bg-white rounded-lg border border-surface-border p-5 sm:p-6 mb-8">
+        <h3 class="font-bold text-ink-900 text-sm sm:text-base mb-4">Tambah Pertanyaan FAQ Baru</h3>
         <form method="POST" action="{{ route('admin.cms.faq.simpan') }}">
             @csrf
             <div class="mb-4">
@@ -42,9 +41,9 @@
                 <label class="label-form">Jawaban</label>
                 <textarea name="jawaban" rows="3" class="input-form resize-none" placeholder="Tulis jawaban lengkap..." required></textarea>
             </div>
-            <button type="submit" class="btn btn-primer btn-md">
-                + Simpan FAQ Baru
-            </button>
+            <x-komponen.ui.tombol tipe="submit" varian="primary" ukuran="sm" ikon="plus" kelas="w-full sm:w-auto">
+                Simpan FAQ Baru
+            </x-komponen.ui.tombol>
         </form>
     </div>
 
@@ -58,7 +57,7 @@
     ])
 
     {{-- Daftar FAQ --}}
-    <div class="bg-white rounded-lg border border-surface-border p-6">
+    <div class="bg-white rounded-lg border border-surface-border p-5 sm:p-6">
         <div class="space-y-4">
             @forelse($faq as $f)
                 <div class="border-b border-surface-border pb-4 last:border-0 last:pb-0">
@@ -67,11 +66,9 @@
                             <h4 class="font-bold text-ink-900 text-sm mb-1">{{ $f->pertanyaan }}</h4>
                             <p class="text-xs text-muted-600 leading-relaxed">{{ $f->jawaban }}</p>
                         </div>
-                        <form method="POST" action="{{ route('admin.cms.faq.hapus', $f->id) }}">
+                        <form method="POST" action="{{ route('admin.cms.faq.hapus', $f->id) }}" onsubmit="return confirm('Hapus FAQ ini?')">
                             @csrf @method('DELETE')
-                            <button type="submit" class="px-2.5 py-1 bg-transparent hover:bg-status-crimson-bg border border-surface-border hover:border-rose-200 text-muted-600 hover:text-status-crimson rounded-lg text-[10px] font-bold uppercase tracking-wider transition-all" onclick="return confirm('Hapus FAQ ini?')">
-                                Hapus
-                             </button>
+                            <x-komponen.ui.tombol tipe="submit" varian="action-delete" ukuran="xs" hanyaIkon title="Hapus FAQ" />
                         </form>
                     </div>
                 </div>

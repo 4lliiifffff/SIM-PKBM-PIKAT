@@ -21,9 +21,7 @@
             </h1>
         </div>
         <div>
-            <a href="{{ route('asesor.dashboard') }}" class="btn-secondary">
-                ← Kembali ke Dashboard
-            </a>
+            <x-komponen.ui.tombol tautan="{{ route(\'asesor.dashboard\') }}" varian="secondary" ukuran="sm" ikon="arrow-left" label="Kembali ke Dashboard" />
         </div>
     </div>
 
@@ -91,9 +89,7 @@
                             </span>
                         @endif
 
-                        <a href="{{ route('asesor.butir.tampil', $b) }}" class="btn-primary text-xs">
-                            Verifikasi Butir {{ $b }} →
-                        </a>
+                        <x-komponen.ui.tombol tautan="{{ route(\'asesor.butir.tampil\', $b) }}" varian="primary" ukuran="xs" label="Verifikasi Butir {{ $b }} &rarr;" />
                     </div>
                 </div>
             @endforeach

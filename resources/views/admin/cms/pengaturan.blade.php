@@ -619,8 +619,8 @@
                     </div>
 
                     <div class="flex items-center justify-end gap-2 pt-3 border-t border-surface-border">
-                        <button type="button" @click="modalTambahHero = false" class="px-4 py-2 bg-surface-muted text-muted-600 rounded-lg text-xs font-semibold">Batal</button>
-                        <button type="submit" class="px-4 py-2 bg-navy-950 text-white rounded-lg text-xs font-bold">Simpan Banner WebP</button>
+                        <x-komponen.ui.tombol tipe="button" @click="modalTambahHero = false" varian="ghost" ukuran="sm" label="Batal" />
+                        <x-komponen.ui.tombol tipe="submit" varian="primary" ukuran="sm" ikon="check" label="Simpan Banner WebP" />
                     </div>
                 </form>
             </div>
@@ -670,8 +670,8 @@
                     </div>
 
                     <div class="flex items-center justify-end gap-2 pt-3 border-t border-surface-border">
-                        <button type="button" @click="modalEditHero = false" class="px-4 py-2 bg-surface-muted text-muted-600 rounded-lg text-xs font-semibold">Batal</button>
-                        <button type="submit" class="px-4 py-2 bg-navy-950 text-white rounded-lg text-xs font-bold">Perbarui Banner</button>
+                        <x-komponen.ui.tombol tipe="button" @click="modalEditHero = false" varian="ghost" ukuran="sm" label="Batal" />
+                        <x-komponen.ui.tombol tipe="submit" varian="primary" ukuran="sm" ikon="check" label="Perbarui Banner" />
                     </div>
                 </form>
             </div>

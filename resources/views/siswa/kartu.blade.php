@@ -249,15 +249,13 @@
 
                     {{-- Actions Controls --}}
                     <div class="card-controls mt-8 flex flex-col items-center gap-4 w-full max-w-[600px]">
-                        <div class="flex items-center gap-2">
-                            <button id="btn-card-rotate" class="btn-secondary">
-                                <x-komponen.ikon nama="refresh" kelas="w-4 h-4" />
-                                <span>Putar Kartu</span>
-                            </button>
-                            <button id="btn-download-pdf" class="btn-primary">
-                                <x-komponen.ikon nama="download" kelas="w-4 h-4" />
-                                <span>Unduh PDF Kartu</span>
-                            </button>
+                        <div class="flex flex-col sm:flex-row items-center gap-2.5 w-full sm:w-auto">
+                            <x-komponen.ui.tombol id="btn-card-rotate" varian="secondary" ukuran="md" ikon="refresh" kelas="w-full sm:w-auto justify-center">
+                                Putar Kartu
+                            </x-komponen.ui.tombol>
+                            <x-komponen.ui.tombol id="btn-download-pdf" varian="primary" ukuran="md" ikon="download" kelas="w-full sm:w-auto justify-center">
+                                Unduh PDF Kartu
+                            </x-komponen.ui.tombol>
                         </div>
                         <p class="info-note text-xs text-muted-600 text-center leading-relaxed">
                             <strong>Petunjuk:</strong> Ketuk kartu di atas atau klik tombol <em>Putar Kartu</em> untuk membalik sisi kartu. Klik <em>Unduh PDF Kartu</em> untuk mengunduh dokumen kartu pelajar standar ID-1 (85.6 x 53.98 mm).
@@ -330,9 +328,9 @@
                         <p class="text-xs text-muted-600 leading-relaxed mb-6">
                             Kartu pelajar digital Anda belum diterbitkan oleh bagian administrasi. Silakan hubungi admin PKBM Pintar Berbakat untuk meminta penerbitan kartu identitas resmi Anda.
                         </p>
-                        <a href="{{ route('siswa.dashboard') }}" class="btn-secondary w-full justify-center">
-                            <span>Kembali ke Dashboard</span>
-                        </a>
+                        <x-komponen.ui.tombol tautan="{{ route('siswa.dashboard') }}" varian="secondary" ukuran="md" kelas="w-full justify-center">
+                            Kembali ke Dashboard
+                        </x-komponen.ui.tombol>
                     </div>
                 @endif
                 

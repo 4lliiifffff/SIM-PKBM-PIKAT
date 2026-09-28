@@ -25,9 +25,7 @@
             </h1>
         </div>
         <div>
-            <a href="{{ route('asesor.buku_induk.tampil', $siswa->id) }}" class="btn-secondary">
-                ← Kembali ke Lembar Siswa
-            </a>
+            <x-komponen.ui.tombol tautan="{{ route(\'asesor.buku_induk.tampil\', $siswa->id) }}" varian="secondary" ukuran="sm" ikon="arrow-left" label="Kembali ke Lembar Siswa" />
         </div>
     </div>
 

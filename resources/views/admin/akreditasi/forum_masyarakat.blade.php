@@ -12,11 +12,7 @@
             <h1 class="text-2xl font-serif italic text-ink-900">Forum Masyarakat</h1>
             <p class="text-xs text-muted-600 mt-1">Butir 32 & 33 - Keberadaan & SK pembentukan forum</p>
         </div>
-        <button onclick="document.getElementById('modal-tambah').showModal()"
-            class="btn-primary">
-            <x-komponen.ikon nama="plus" kelas="w-4 h-4" />
-            <span>Tambah Forum</span>
-        </button>
+        <x-komponen.ui.tombol tipe="button" onclick="document.getElementById(\'modal-tambah\').showModal()" varian="primary" ukuran="sm" ikon="plus" label="Tambah Forum" />
     </div>
 
     <div class="bg-white border border-surface-border rounded-lg overflow-hidden">
@@ -38,28 +34,17 @@
                         <td class="px-6 py-4 text-muted-600">{{ $f->anggota ? count($f->anggota) . ' orang' : '-' }}</td>
                         <td class="px-6 py-4">
                             @if($f->dokumen_sk_url)
-                                <a href="{{ asset('storage/'.$f->dokumen_sk_url) }}" target="_blank"
-                                   class="btn-action-download">
-                                    <x-komponen.ikon nama="download" kelas="w-3.5 h-3.5" />
-                                    <span>Lihat SK</span>
-                                </a>
+                                <x-komponen.ui.tombol tautan="{{ asset(\'storage/\'.$f->dokumen_sk_url) }}" target="_blank" varian="action-download" ukuran="xs" ikon="download" label="Lihat SK" />
                             @else
                                 <span class="text-xs text-muted-400">Belum ada</span>
                             @endif
                         </td>
                         <td class="px-6 py-4 text-right flex items-center justify-end gap-2">
-                            <button onclick="editForum({{ $f->toJson() }})"
-                                class="btn-action-edit">
-                                <x-komponen.ikon nama="edit" kelas="w-3.5 h-3.5" />
-                                <span>Edit</span>
-                            </button>
+                            <x-komponen.ui.tombol tipe="button" onclick="editForum({{ $f->toJson() }})" varian="action-edit" ukuran="xs" ikon="edit" label="Edit" />
                             <form action="{{ route('admin.akreditasi.forum_masyarakat.hapus', $f) }}" method="POST"
                                   onsubmit="return confirm('Hapus forum ini?')">
                                 @csrf @method('DELETE')
-                                <button type="submit" class="btn-action-delete">
-                                    <x-komponen.ikon nama="trash" kelas="w-3.5 h-3.5" />
-                                    <span>Hapus</span>
-                                </button>
+                                <x-komponen.ui.tombol tipe="submit" varian="action-delete" ukuran="xs" ikon="trash" label="Hapus" />
                             </form>
                         </td>
                     </tr>
@@ -93,10 +78,9 @@
                     <label class="text-[10px] font-bold text-muted-600 uppercase tracking-wider">Upload SK Pembentukan (PDF)</label>
                     <input type="file" name="dokumen_sk" accept=".pdf,.jpg,.jpeg,.png" class="mt-1 w-full text-xs text-muted-600 file:mr-3 file:py-1.5 file:px-3 file:border file:border-surface-border file:rounded file:text-xs file:font-semibold file:bg-surface-subtle file:text-ink-900">
                 </div>
-                <div class="flex gap-3 pt-2">
-                    <button type="submit" class="flex-1 bg-ink-900 text-white text-xs font-bold py-2.5 rounded-lg hover:bg-ink-700 transition-colors">Simpan</button>
-                    <button type="button" onclick="document.getElementById('modal-tambah').close()"
-                        class="px-4 py-2.5 border border-surface-border rounded-lg text-xs font-semibold text-muted-600 hover:bg-surface-muted transition-colors">Batal</button>
+                <div class="flex flex-col-reverse sm:flex-row items-center justify-end gap-2 pt-3 border-t border-slate-100 mt-4">
+                    <x-komponen.ui.tombol tipe="button" onclick="document.getElementById(\'modal-tambah\').close()" varian="ghost" ukuran="sm" label="Batal" />
+                    <x-komponen.ui.tombol tipe="submit" varian="primary" ukuran="sm" ikon="check" label="Simpan" />
                 </div>
             </form>
         </div>
@@ -124,10 +108,9 @@
                     <label class="text-[10px] font-bold text-muted-600 uppercase tracking-wider">Ganti Dokumen SK (PDF)</label>
                     <input type="file" name="dokumen_sk" accept=".pdf,.jpg,.jpeg,.png" class="mt-1 w-full text-xs text-muted-600 file:mr-3 file:py-1.5 file:px-3 file:border file:border-surface-border file:rounded file:text-xs file:font-semibold file:bg-surface-subtle file:text-ink-900">
                 </div>
-                <div class="flex gap-3 pt-2">
-                    <button type="submit" class="flex-1 bg-ink-900 text-white text-xs font-bold py-2.5 rounded-lg hover:bg-ink-700 transition-colors">Perbarui</button>
-                    <button type="button" onclick="document.getElementById('modal-edit').close()"
-                        class="px-4 py-2.5 border border-surface-border rounded-lg text-xs font-semibold text-muted-600 hover:bg-surface-muted transition-colors">Batal</button>
+                <div class="flex flex-col-reverse sm:flex-row items-center justify-end gap-2 pt-3 border-t border-slate-100 mt-4">
+                    <x-komponen.ui.tombol tipe="button" onclick="document.getElementById(\'modal-edit\').close()" varian="ghost" ukuran="sm" label="Batal" />
+                    <x-komponen.ui.tombol tipe="submit" varian="primary" ukuran="sm" ikon="check" label="Perbarui" />
                 </div>
             </form>
         </div>

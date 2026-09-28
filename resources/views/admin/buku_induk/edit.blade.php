@@ -539,13 +539,13 @@
             </div>
 
             {{-- Submit --}}
-            <div class="flex justify-end gap-3">
-                <a href="{{ route('admin.buku_induk.tampil', $siswa->id) }}" class="px-4 py-2 border border-surface-border rounded-lg text-xs font-bold uppercase tracking-wider text-muted-600 hover:bg-surface-muted transition-colors">
+            <div class="flex flex-col-reverse sm:flex-row items-center justify-end gap-2 pt-4 border-t border-surface-border">
+                <x-komponen.ui.tombol tautan="{{ route('admin.buku_induk.tampil', $siswa->id) }}" varian="secondary" ukuran="sm" kelas="w-full sm:w-auto">
                     Batalkan
-                </a>
-                <button type="submit" class="px-6 py-2 bg-ink-900 hover:bg-ink-800 text-white rounded-lg text-xs font-semibold uppercase tracking-wider transition-colors shadow-2xs">
+                </x-komponen.ui.tombol>
+                <x-komponen.ui.tombol tipe="submit" varian="primary" ukuran="sm" ikon="check" kelas="w-full sm:w-auto">
                     Simpan Perubahan
-                </button>
+                </x-komponen.ui.tombol>
             </div>
         </form>
     </div>

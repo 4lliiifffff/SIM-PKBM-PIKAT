@@ -124,14 +124,13 @@
                 </table>
             </div>
 
-            <div class="pt-4 border-t border-surface-border flex items-center justify-end gap-3">
-                <a href="{{ route('tutor.nilai') }}" class="btn-secondary">
-                    <span>Batal</span>
-                </a>
-                <button type="submit" class="btn-primary">
-                    <x-komponen.ikon nama="check" kelas="w-4 h-4" />
-                    <span>Simpan Nilai Rapor</span>
-                </button>
+            <div class="pt-4 border-t border-surface-border flex flex-col-reverse sm:flex-row items-center justify-end gap-2">
+                <x-komponen.ui.tombol tautan="{{ route('tutor.nilai') }}" varian="secondary" ukuran="sm" kelas="w-full sm:w-auto">
+                    Batal
+                </x-komponen.ui.tombol>
+                <x-komponen.ui.tombol tipe="submit" varian="primary" ukuran="sm" ikon="check" kelas="w-full sm:w-auto">
+                    Simpan Nilai Rapor
+                </x-komponen.ui.tombol>
             </div>
         </form>
     </div>

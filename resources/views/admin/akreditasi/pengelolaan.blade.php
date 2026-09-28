@@ -316,9 +316,9 @@
                     <label class="text-[10px] font-bold text-muted-600 uppercase">Dokumen Rencana Kerja (PDF)</label>
                     <input type="file" name="dokumen" accept=".pdf,.doc,.docx" class="mt-1 w-full text-xs text-muted-600">
                 </div>
-                <div class="flex gap-3 pt-2">
-                    <button type="submit" class="flex-1 bg-ink-900 text-white text-xs font-bold py-2 rounded-lg hover:bg-ink-700">Simpan</button>
-                    <button type="button" onclick="document.getElementById('modal-rencana').close()" class="px-4 py-2 border border-surface-border text-xs font-semibold text-muted-600 rounded-lg">Batal</button>
+                <div class="flex flex-col-reverse sm:flex-row items-center justify-end gap-2 pt-3 border-t border-slate-100 mt-4">
+                    <x-komponen.ui.tombol tipe="button" onclick="document.getElementById(\'modal-rencana\').close()" varian="ghost" ukuran="sm" label="Batal" />
+                    <x-komponen.ui.tombol tipe="submit" varian="primary" ukuran="sm" ikon="check" label="Simpan" />
                 </div>
             </form>
         </div>
@@ -353,9 +353,9 @@
                     <label class="text-[10px] font-bold text-muted-600 uppercase">Ganti Dokumen (PDF)</label>
                     <input type="file" name="dokumen" accept=".pdf,.doc,.docx" class="mt-1 w-full text-xs text-muted-600">
                 </div>
-                <div class="flex gap-3 pt-2">
-                    <button type="submit" class="flex-1 bg-ink-900 text-white text-xs font-bold py-2 rounded-lg hover:bg-ink-700">Perbarui</button>
-                    <button type="button" onclick="document.getElementById('modal-edit-rencana').close()" class="px-4 py-2 border border-surface-border text-xs font-semibold text-muted-600 rounded-lg">Batal</button>
+                <div class="flex flex-col-reverse sm:flex-row items-center justify-end gap-2 pt-3 border-t border-slate-100 mt-4">
+                    <x-komponen.ui.tombol tipe="button" onclick="document.getElementById(\'modal-edit-rencana\').close()" varian="ghost" ukuran="sm" label="Batal" />
+                    <x-komponen.ui.tombol tipe="submit" varian="primary" ukuran="sm" ikon="check" label="Perbarui" />
                 </div>
             </form>
         </div>
@@ -399,9 +399,9 @@
                     <label class="text-[10px] font-bold text-muted-600 uppercase">Dokumen Laporan IKBM (PDF)</label>
                     <input type="file" name="dokumen" accept=".pdf,.doc,.docx" class="mt-1 w-full text-xs text-muted-600">
                 </div>
-                <div class="flex gap-3 pt-2">
-                    <button type="submit" class="flex-1 bg-ink-900 text-white text-xs font-bold py-2 rounded-lg hover:bg-ink-700">Simpan</button>
-                    <button type="button" onclick="document.getElementById('modal-ikbm').close()" class="px-4 py-2 border border-surface-border text-xs font-semibold text-muted-600 rounded-lg">Batal</button>
+                <div class="flex flex-col-reverse sm:flex-row items-center justify-end gap-2 pt-3 border-t border-slate-100 mt-4">
+                    <x-komponen.ui.tombol tipe="button" onclick="document.getElementById(\'modal-ikbm\').close()" varian="ghost" ukuran="sm" label="Batal" />
+                    <x-komponen.ui.tombol tipe="submit" varian="primary" ukuran="sm" ikon="check" label="Simpan" />
                 </div>
             </form>
         </div>
@@ -445,9 +445,9 @@
                     <label class="text-[10px] font-bold text-muted-600 uppercase">Ganti Dokumen (PDF)</label>
                     <input type="file" name="dokumen" accept=".pdf,.doc,.docx" class="mt-1 w-full text-xs text-muted-600">
                 </div>
-                <div class="flex gap-3 pt-2">
-                    <button type="submit" class="flex-1 bg-ink-900 text-white text-xs font-bold py-2 rounded-lg hover:bg-ink-700">Perbarui</button>
-                    <button type="button" onclick="document.getElementById('modal-edit-ikbm').close()" class="px-4 py-2 border border-surface-border text-xs font-semibold text-muted-600 rounded-lg">Batal</button>
+                <div class="flex flex-col-reverse sm:flex-row items-center justify-end gap-2 pt-3 border-t border-slate-100 mt-4">
+                    <x-komponen.ui.tombol tipe="button" onclick="document.getElementById(\'modal-edit-ikbm\').close()" varian="ghost" ukuran="sm" label="Batal" />
+                    <x-komponen.ui.tombol tipe="submit" varian="primary" ukuran="sm" ikon="check" label="Perbarui" />
                 </div>
             </form>
         </div>
@@ -487,9 +487,9 @@
                     <label class="text-[10px] font-bold text-muted-600 uppercase">Dokumentasi / Foto Kegiatan</label>
                     <input type="file" name="dokumentasi" accept="image/*,.pdf" class="mt-1 w-full text-xs text-muted-600">
                 </div>
-                <div class="flex gap-3 pt-2">
-                    <button type="submit" class="flex-1 bg-ink-900 text-white text-xs font-bold py-2 rounded-lg hover:bg-ink-700">Simpan</button>
-                    <button type="button" onclick="document.getElementById('modal-jadwal').close()" class="px-4 py-2 border border-surface-border text-xs font-semibold text-muted-600 rounded-lg">Batal</button>
+                <div class="flex flex-col-reverse sm:flex-row items-center justify-end gap-2 pt-3 border-t border-slate-100 mt-4">
+                    <x-komponen.ui.tombol tipe="button" onclick="document.getElementById(\'modal-jadwal\').close()" varian="ghost" ukuran="sm" label="Batal" />
+                    <x-komponen.ui.tombol tipe="submit" varian="primary" ukuran="sm" ikon="check" label="Simpan" />
                 </div>
             </form>
         </div>
@@ -529,9 +529,9 @@
                     <label class="text-[10px] font-bold text-muted-600 uppercase">Ganti Dokumentasi / Foto</label>
                     <input type="file" name="dokumentasi" accept="image/*,.pdf" class="mt-1 w-full text-xs text-muted-600">
                 </div>
-                <div class="flex gap-3 pt-2">
-                    <button type="submit" class="flex-1 bg-ink-900 text-white text-xs font-bold py-2 rounded-lg hover:bg-ink-700">Perbarui</button>
-                    <button type="button" onclick="document.getElementById('modal-edit-jadwal').close()" class="px-4 py-2 border border-surface-border text-xs font-semibold text-muted-600 rounded-lg">Batal</button>
+                <div class="flex flex-col-reverse sm:flex-row items-center justify-end gap-2 pt-3 border-t border-slate-100 mt-4">
+                    <x-komponen.ui.tombol tipe="button" onclick="document.getElementById(\'modal-edit-jadwal\').close()" varian="ghost" ukuran="sm" label="Batal" />
+                    <x-komponen.ui.tombol tipe="submit" varian="primary" ukuran="sm" ikon="check" label="Perbarui" />
                 </div>
             </form>
         </div>
@@ -583,9 +583,9 @@
                     <label class="text-[10px] font-bold text-muted-600 uppercase">Upload Laporan Monev (PDF)</label>
                     <input type="file" name="laporan" accept=".pdf,.doc,.docx" class="mt-1 w-full text-xs text-muted-600">
                 </div>
-                <div class="flex gap-3 pt-2">
-                    <button type="submit" class="flex-1 bg-ink-900 text-white text-xs font-bold py-2 rounded-lg hover:bg-ink-700">Simpan</button>
-                    <button type="button" onclick="document.getElementById('modal-monev').close()" class="px-4 py-2 border border-surface-border text-xs font-semibold text-muted-600 rounded-lg">Batal</button>
+                <div class="flex flex-col-reverse sm:flex-row items-center justify-end gap-2 pt-3 border-t border-slate-100 mt-4">
+                    <x-komponen.ui.tombol tipe="button" onclick="document.getElementById(\'modal-monev\').close()" varian="ghost" ukuran="sm" label="Batal" />
+                    <x-komponen.ui.tombol tipe="submit" varian="primary" ukuran="sm" ikon="check" label="Simpan" />
                 </div>
             </form>
         </div>
@@ -637,9 +637,9 @@
                     <label class="text-[10px] font-bold text-muted-600 uppercase">Ganti Laporan (PDF)</label>
                     <input type="file" name="laporan" accept=".pdf,.doc,.docx" class="mt-1 w-full text-xs text-muted-600">
                 </div>
-                <div class="flex gap-3 pt-2">
-                    <button type="submit" class="flex-1 bg-ink-900 text-white text-xs font-bold py-2 rounded-lg hover:bg-ink-700">Perbarui</button>
-                    <button type="button" onclick="document.getElementById('modal-edit-monev').close()" class="px-4 py-2 border border-surface-border text-xs font-semibold text-muted-600 rounded-lg">Batal</button>
+                <div class="flex flex-col-reverse sm:flex-row items-center justify-end gap-2 pt-3 border-t border-slate-100 mt-4">
+                    <x-komponen.ui.tombol tipe="button" onclick="document.getElementById(\'modal-edit-monev\').close()" varian="ghost" ukuran="sm" label="Batal" />
+                    <x-komponen.ui.tombol tipe="submit" varian="primary" ukuran="sm" ikon="check" label="Perbarui" />
                 </div>
             </form>
         </div>

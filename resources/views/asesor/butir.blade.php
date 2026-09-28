@@ -23,9 +23,7 @@
             </h1>
         </div>
         <div class="flex items-center gap-2">
-            <a href="{{ route('asesor.standar.tampil', $nomorStandar) }}" class="btn-secondary">
-                ← Kembali ke Standar {{ $nomorStandar }}
-            </a>
+            <x-komponen.ui.tombol tautan="{{ route(\'asesor.standar.tampil\', $nomorStandar) }}" varian="secondary" ukuran="sm" ikon="arrow-left" label="Kembali ke Standar {{ $nomorStandar }}" />
         </div>
     </div>
 
@@ -60,12 +58,7 @@
                                 </div>
                             </div>
                         </div>
-                        <div>
-                            <a href="{{ Storage::url($dokumen->file_url) }}" target="_blank" class="btn-primary text-xs">
-                                <x-komponen.ikon nama="eye" kelas="w-4 h-4" />
-                                <span>Buka Berkas</span>
-                            </a>
-                        </div>
+                            <x-komponen.ui.tombol tautan="{{ Storage::url($dokumen->file_url) }}" target="_blank" varian="primary" ukuran="xs" ikon="eye" label="Buka Berkas" />
                     </div>
                     @if($dokumen->deskripsi)
                         <div class="text-xs text-muted-600 bg-surface-muted p-3.5 rounded-xl border border-surface-border mb-2 font-medium">
@@ -170,13 +163,9 @@
                     </div>
 
                     <div class="pt-2 border-t border-surface-border flex flex-col gap-2">
-                        <button type="submit" class="w-full btn-primary justify-center text-xs">
-                            Simpan Penilaian Butir {{ $butir }}
-                        </button>
+                        <x-komponen.ui.tombol tipe="submit" varian="primary" ukuran="sm" ikon="check" label="Simpan Penilaian Butir {{ $butir }}" class="w-full justify-center" />
                         @if($butir < 72)
-                            <a href="{{ route('asesor.butir.tampil', $butir + 1) }}" class="w-full btn-secondary justify-center text-xs">
-                                Lanjut ke Butir {{ $butir + 1 }} →
-                            </a>
+                            <x-komponen.ui.tombol tautan="{{ route(\'asesor.butir.tampil\', $butir + 1) }}" varian="secondary" ukuran="sm" label="Lanjut ke Butir {{ $butir + 1 }} &rarr;" class="w-full justify-center" />
                         @endif
                     </div>
                 </form>

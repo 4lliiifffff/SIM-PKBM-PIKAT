@@ -24,10 +24,7 @@
             </p>
         </div>
         <div class="flex items-center gap-3 w-full md:w-auto">
-            <a href="{{ route('asesor.laporan.index') }}" class="btn-primary w-full md:w-auto justify-center">
-                <x-komponen.ikon nama="document" kelas="w-4 h-4" />
-                <span>Berita Acara & Rekap Skor</span>
-            </a>
+            <x-komponen.ui.tombol tautan="{{ route(\'asesor.laporan.index\') }}" varian="primary" ukuran="sm" ikon="document" label="Berita Acara & Rekap Skor" class="w-full md:w-auto justify-center" />
         </div>
     </div>
 
@@ -131,9 +128,7 @@
                         <div class="w-full bg-slate-200 rounded-full h-1.5 overflow-hidden mb-4">
                             <div class="bg-navy-900 h-1.5 rounded-full" style="width: {{ $std['total'] > 0 ? ($std['dinilai'] / $std['total']) * 100 : 0 }}%"></div>
                         </div>
-                        <a href="{{ route('asesor.standar.tampil', $stdId) }}" class="w-full btn-secondary text-center justify-center text-xs">
-                            Buka Instrumen Standar {{ $stdId }} →
-                        </a>
+                        <x-komponen.ui.tombol tautan="{{ route('asesor.standar.tampil', $stdId) }}" varian="secondary" ukuran="xs" label="Buka Instrumen Standar {{ $stdId }} &rarr;" class="w-full justify-center" />
                     </div>
                 </div>
             @endforeach

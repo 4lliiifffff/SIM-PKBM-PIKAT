@@ -145,10 +145,7 @@
                                   class="w-full px-3 py-2.5 border border-surface-border rounded-xl text-xs text-ink-900 focus:border-navy-800 focus:ring-4 focus:ring-navy-800/5 outline-none font-medium resize-none">{{ old('catatan_pmb') }}</textarea>
                     </div>
 
-                    <button type="submit" class="btn-primary w-full justify-center">
-                        <x-komponen.ikon nama="plus" kelas="w-4 h-4" />
-                        <span>Kirim Pendaftaran Anak</span>
-                    </button>
+                    <x-komponen.ui.tombol tipe="submit" varian="primary" ukuran="sm" ikon="plus" label="Kirim Pendaftaran Anak" class="w-full justify-center" />
                 </form>
             </div>
         </div>

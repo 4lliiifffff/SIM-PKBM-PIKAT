@@ -20,27 +20,26 @@
             <p class="text-xs sm:text-sm text-slate-500 mt-1">Sistem pencatatan akuntansi institusi terpadu (*General Ledger*), jurnal umum berimbang, dan laporan keuangan.</p>
         </div>
 
-        <div class="flex flex-wrap items-center gap-2.5">
+        <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto">
             {{-- Filter Tahun Pembukuan --}}
-            <form method="GET" action="{{ route('admin.keuangan.index') }}" class="flex items-center gap-2">
+            <form method="GET" action="{{ route('admin.keuangan.index') }}" class="flex items-center gap-2 flex-1 sm:flex-none">
                 <input type="hidden" name="tab" value="{{ $tab }}">
                 @if($akunTerpilih)
                     <input type="hidden" name="akun_id" value="{{ $akunTerpilih->id }}">
                 @endif
                 <select name="tahun" onchange="this.form.submit()"
-                        class="bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs font-bold text-slate-800 shadow-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                        class="bg-white border border-slate-200 rounded-xl px-2.5 py-1.5 text-xs font-bold text-slate-800 shadow-xs focus:ring-2 focus:ring-slate-900 focus:outline-none w-full sm:w-auto">
                     @for($y = date('Y') + 1; $y >= 2023; $y--)
-                        <option value="{{ $y }}" {{ $tahun == $y ? 'selected' : '' }}>Tahun Pembukuan {{ $y }}</option>
+                        <option value="{{ $y }}" {{ $tahun == $y ? 'selected' : '' }}>Tahun {{ $y }}</option>
                     @endfor
                 </select>
             </form>
 
             {{-- Tombol Catat Jurnal Baru --}}
-            <button onclick="document.getElementById('modal-catat-jurnal').showModal()"
-                    class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl shadow-sm shadow-emerald-600/20 transition-all flex items-center gap-2">
-                <x-komponen.ikon nama="plus" kelas="w-4 h-4" />
-                <span>+ Catat Jurnal Umum</span>
-            </button>
+            <x-komponen.ui.tombol onclick="document.getElementById('modal-catat-jurnal').showModal()"
+                                   varian="emerald" ukuran="sm" ikon="plus" kelas="flex-1 sm:flex-none">
+                Catat Jurnal Umum
+            </x-komponen.ui.tombol>
         </div>
     </div>
 
@@ -700,18 +699,14 @@
                         <div>Kredit: <strong class="text-rose-700 font-black" x-text="formatRupiah(totalKredit)"></strong></div>
                     </div>
                 </div>
-            </div>
-
             {{-- Footer Aksi Modal --}}
-            <div class="flex items-center justify-end gap-3 pt-2">
-                <button type="button" onclick="document.getElementById('modal-catat-jurnal').close()"
-                        class="px-4 py-2.5 rounded-xl border border-slate-200 text-xs font-bold text-slate-700 hover:bg-slate-50">
+            <div class="flex flex-col-reverse sm:flex-row sm:items-center sm:justify-end gap-2 pt-3 border-t border-slate-100">
+                <x-komponen.ui.tombol onclick="document.getElementById('modal-catat-jurnal').close()" varian="secondary" ukuran="sm" kelas="w-full sm:w-auto">
                     Batal
-                </button>
-                <button type="submit" :disabled="!isBalance"
-                        class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-md disabled:opacity-50 disabled:pointer-events-none">
+                </x-komponen.ui.tombol>
+                <x-komponen.ui.tombol tipe="submit" ::disabled="!isBalance" varian="emerald" ukuran="sm" ikon="check" kelas="w-full sm:w-auto">
                     Simpan Jurnal Umum
-                </button>
+                </x-komponen.ui.tombol>
             </div>
         </form>
     </div>
@@ -720,26 +715,26 @@
 {{-- =========================================================================
      MODAL TAMBAH AKUN PERKIRAAN (CHART OF ACCOUNTS)
      ========================================================================= --}}
-<dialog id="modal-tambah-akun" class="modal rounded-3xl p-0 shadow-2xl backdrop:bg-slate-900/70 border border-slate-200 max-w-lg w-full">
-    <div class="bg-white p-6 sm:p-8 space-y-6">
+<dialog id="modal-tambah-akun" class="modal rounded-2xl p-0 shadow-2xl backdrop:bg-slate-900/60 border border-slate-200 max-w-lg w-full">
+    <div class="bg-white p-5 sm:p-6 space-y-4">
         <div class="flex items-center justify-between border-b border-slate-100 pb-3">
-            <h3 class="text-base font-black text-slate-900">Tambah Akun Perkiraan Baru</h3>
-            <button onclick="document.getElementById('modal-tambah-akun').close()" class="p-1 text-slate-400 hover:text-slate-800">✕</button>
+            <h3 class="text-sm sm:text-base font-black text-slate-900">Tambah Akun Perkiraan Baru</h3>
+            <button onclick="document.getElementById('modal-tambah-akun').close()" class="p-1 text-slate-400 hover:text-slate-800 text-sm">✕</button>
         </div>
 
-        <form action="{{ route('admin.keuangan.akun.simpan') }}" method="POST" class="space-y-4">
+        <form action="{{ route('admin.keuangan.akun.simpan') }}" method="POST" class="space-y-3.5">
             @csrf
 
-            <div class="grid grid-cols-2 gap-3">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                 <div>
                     <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Kode Akun <span class="text-rose-500">*</span></label>
                     <input type="text" name="kode_akun" placeholder="e.g. 1105, 5108" required
-                           class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs font-bold text-slate-900 focus:ring-2 focus:ring-emerald-500">
+                           class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs font-bold text-slate-900 focus:ring-2 focus:ring-slate-900">
                 </div>
                 <div>
                     <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Klasifikasi Akun <span class="text-rose-500">*</span></label>
                     <select name="kategori" required
-                            class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs font-bold text-slate-900 focus:ring-2 focus:ring-emerald-500">
+                            class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs font-bold text-slate-900 focus:ring-2 focus:ring-slate-900">
                         <option value="aset">1 - Aset & Kas</option>
                         <option value="kewajiban">2 - Kewajiban / Utang</option>
                         <option value="ekuitas">3 - Ekuitas & Modal</option>
@@ -752,14 +747,14 @@
             <div>
                 <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Nama Akun Perkiraan <span class="text-rose-500">*</span></label>
                 <input type="text" name="nama_akun" placeholder="e.g. Bank BSI Operasional, Beban Konsumsi Rapat" required
-                       class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs font-bold text-slate-900 focus:ring-2 focus:ring-emerald-500">
+                       class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs font-bold text-slate-900 focus:ring-2 focus:ring-slate-900">
             </div>
 
-            <div class="grid grid-cols-2 gap-3">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                 <div>
                     <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Saldo Normal <span class="text-rose-500">*</span></label>
                     <select name="saldo_normal" required
-                            class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs font-bold text-slate-900 focus:ring-2 focus:ring-emerald-500">
+                            class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs font-bold text-slate-900 focus:ring-2 focus:ring-slate-900">
                         <option value="debit">Debit</option>
                         <option value="kredit">Kredit</option>
                     </select>
@@ -767,24 +762,23 @@
                 <div>
                     <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Saldo Awal (Rp)</label>
                     <input type="number" step="any" min="0" name="saldo_awal" value="0"
-                           class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs font-mono font-bold text-slate-900 focus:ring-2 focus:ring-emerald-500 text-right">
+                           class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs font-mono font-bold text-slate-900 focus:ring-2 focus:ring-slate-900 text-right">
                 </div>
             </div>
 
             <div>
                 <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Deskripsi / Peruntukan Akun</label>
                 <textarea name="deskripsi" rows="2" placeholder="Penjelasan singkat fungsi akun ini..."
-                          class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs text-slate-800 focus:ring-2 focus:ring-emerald-500"></textarea>
+                          class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs text-slate-800 focus:ring-2 focus:ring-slate-900"></textarea>
             </div>
 
-            <div class="flex items-center justify-end gap-3 pt-2">
-                <button type="button" onclick="document.getElementById('modal-tambah-akun').close()"
-                        class="px-4 py-2 rounded-xl border border-slate-200 text-xs font-bold text-slate-700">
+            <div class="flex flex-col-reverse sm:flex-row sm:items-center sm:justify-end gap-2 pt-3 border-t border-slate-100">
+                <x-komponen.ui.tombol onclick="document.getElementById('modal-tambah-akun').close()" varian="secondary" ukuran="sm" kelas="w-full sm:w-auto">
                     Batal
-                </button>
-                <button type="submit" class="px-5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold">
+                </x-komponen.ui.tombol>
+                <x-komponen.ui.tombol tipe="submit" varian="primary" ukuran="sm" ikon="check" kelas="w-full sm:w-auto">
                     Simpan Akun
-                </button>
+                </x-komponen.ui.tombol>
             </div>
         </form>
     </div>

@@ -24,14 +24,13 @@
             </p>
         </div>
         <div>
-            <a href="{{ route('admin.cms.postingan.index') }}"
-               class="btn btn-kaca btn-md">
-                ← Kembali ke Daftar
-            </a>
+            <x-komponen.ui.tombol tautan="{{ route('admin.cms.postingan.index') }}" varian="secondary" ukuran="sm" ikon="chevron-left" kelas="w-full sm:w-auto">
+                Kembali ke Daftar
+            </x-komponen.ui.tombol>
         </div>
     </div>
 
-    <div class="bg-white rounded-lg border border-surface-border p-6">
+    <div class="bg-white rounded-lg border border-surface-border p-5 sm:p-6">
         <form method="POST" action="{{ route('admin.cms.postingan.update', $postingan->id) }}" enctype="multipart/form-data">
             @csrf @method('PUT')
             <div class="mb-5">
@@ -62,9 +61,14 @@
                 ])
             </div>
 
-            <button type="submit" class="btn btn-primer btn-md">
-                Simpan Perubahan Berita
-            </button>
+            <div class="flex flex-col-reverse sm:flex-row items-center justify-end gap-2 pt-4 border-t border-surface-border">
+                <x-komponen.ui.tombol tautan="{{ route('admin.cms.postingan.index') }}" varian="secondary" ukuran="sm" kelas="w-full sm:w-auto">
+                    Batal
+                </x-komponen.ui.tombol>
+                <x-komponen.ui.tombol tipe="submit" varian="primary" ukuran="sm" ikon="check" kelas="w-full sm:w-auto">
+                    Simpan Perubahan Berita
+                </x-komponen.ui.tombol>
+            </div>
         </form>
     </div>
 @endsection

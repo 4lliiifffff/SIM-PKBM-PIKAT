@@ -294,6 +294,55 @@ Setiap penambahan fitur atau penyesuaian kode **WAJIB** dicatat di bawah ini den
   - Rangkaian unit & feature testing `tests/Feature/BospLpjTest.php`: **8 Passed, 0 Failed, 23 Assertions**.
   - Kompilasi template Blade (`php artisan view:cache`): **100% Sukses**.
 
+### [2026-09-28] Standardisasi Komponen Tombol Terpusat & Optimalisasi Layout Responsif Mobile-First
+- **Tujuan**: Mengatasi inkonsistensi visual, tombol melar / terlalu banyak ruang kosong (*excessive whitespace*), dan memastikan ergonomi ramah sentuh (*touch-friendly target* minimal 44x44px) di seluruh perangkat mobile tanpa mengorbankan kerapian desktop.
+- **Pembangunan Komponen Master `<x-komponen.ui.tombol>`**:
+  - Berkas: [resources/views/komponen/ui/tombol.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/komponen/ui/tombol.blade.php).
+  - Mendukung 11 varian semantik (`primary`, `secondary`, `emerald`, `amber`, `danger`, `ghost`, `action-edit`, `action-delete`, `action-view`, `action-download`, `action-print`).
+  - Mendukung 4 ukuran proporsional (`xs`, `sm`, `md`, `lg`), penempatan ikon (kiri/kanan), status `disabled` & `loading`, mode hanya ikon (`hanyaIkon`), serta rendering otomatis elemen `<a>` (jika atribut `tautan` ada) atau `<button>`.
+  - Pendaftaran alias komponen Blade secara terpusat di `app/Providers/AppServiceProvider.php`.
+- **Optimalisasi Layout Antarmuka (Tabel, Toolbar, Kartu Mobile, Modal)**:
+  - **Toolbar Header**: Form filter dan tombol aksi utama bertransformasi dari `flex-wrap gap-2.5` menjadi susunan adaptif `flex-col sm:flex-row items-stretch sm:items-center gap-2 sm:gap-3 w-full sm:w-auto`.
+  - **Tabel Desktop**: Aksi per baris menggunakan ukuran `xs` dengan padding padat (`px-2.5 py-1` / `hanyaIkon` 28px) untuk mencegah kolom aksi menjadi terlalu lebar dan merusak keterbacaan tabel.
+  - **Kartu Mobile (Stacked Cards)**: Tombol aksi disusun menggunakan `flex-1 min-h-[44px]` dengan ikon dan label yang seimbang, mudah ditekan dengan satu ibu jari, dan bebas dari risiko salah sentuh.
+  - **Footer Modal Dialog**: Menggunakan susunan `flex flex-col-reverse sm:flex-row sm:items-center sm:justify-end gap-2 pt-3 border-t border-slate-100` agar tombol Batal dan Simpan membentang penuh di layar smartphone namun tetap rapat di sudut kanan bawah pada desktop.
+- **Cakupan Modul yang Telah 100% Distandarisasi**:
+  - **Modul Admin Utama**:
+    - `resources/views/admin/bosp/index.blade.php` (Manajemen BOSP & Kompilasi LPJ).
+    - `resources/views/admin/keuangan/index.blade.php` (Buku Besar, Jurnal Umum, Chart of Accounts).
+    - `resources/views/admin/buku_induk/index.blade.php`, `buat.blade.php`, `edit.blade.php` (Buku Induk Register Abadi Warga Belajar).
+    - `resources/views/admin/pmb/index.blade.php` (Penerimaan Murid Baru Online).
+    - `resources/views/admin/kartu_pelajar/index.blade.php` (Kartu Pelajar Digital).
+    - `resources/views/admin/pengguna/index.blade.php`, `form.blade.php` (Manajemen Akun & Reset Sandi Pengguna).
+  - **Modul 8 Standar Akreditasi BAN-PDM**:
+    - `resources/views/admin/akreditasi/index.blade.php` (72 Butir Instrumen & Upload Bukti Fisik).
+    - `resources/views/admin/akreditasi/kurikulum.blade.php` (SKL, Kurikulum, Silabus, RPP, Kalender, Desa Binaan).
+    - `resources/views/admin/akreditasi/profil_pimpinan.blade.php` (Latar Belakang & Diklat Kepemimpinan).
+    - `resources/views/admin/akreditasi/mitra_kerjasama.blade.php` (Kemitraan & MoU).
+    - `resources/views/admin/akreditasi/forum_masyarakat.blade.php` (Keberadaan & SK Pembentukan Forum).
+    - `resources/views/admin/akreditasi/sarpras.blade.php` (Inventaris Alat, Bahan Ajar, Ruangan, Gedung SHM).
+    - `resources/views/admin/akreditasi/pengelolaan.blade.php` (Rencana Kerja, IKBM, Jadwal Pembelajaran, Monev).
+    - `resources/views/admin/akreditasi/struktur_organisasi.blade.php` (Bagan & Struktur Organisasi Lembaga).
+  - **Modul CMS & Publik**:
+    - `resources/views/admin/cms/program/index.blade.php` (Program Pendidikan Layanan).
+    - `resources/views/admin/cms/postingan/index.blade.php`, `buat.blade.php`, `edit.blade.php` (Berita & Publikasi Kegiatan).
+    - `resources/views/admin/cms/galeri/index.blade.php` (Galeri Dokumentasi Kegiatan).
+    - `resources/views/admin/cms/faq/index.blade.php` (Tanya Jawab & Bantuan Publik).
+    - `resources/views/admin/cms/pengaturan.blade.php` (Identitas Lembaga, Hero Banner WebP, Hubungi Kami).
+  - **Modul Peran Tutor**:
+    - `resources/views/tutor/dashboard.blade.php`, `nilai.blade.php`, `nilai_input.blade.php` (Penilaian Mata Pelajaran & e-Rapor).
+  - **Modul Peran Peserta Didik (Siswa)**:
+    - `resources/views/siswa/dashboard.blade.php`, `raport.blade.php`, `kartu.blade.php` (Akses e-Rapor & Kartu Pelajar Digital).
+  - **Modul Peran Asesor Akreditasi**:
+    - `resources/views/asesor/dashboard.blade.php`, `standar.blade.php`, `butir.blade.php`, `laporan.blade.php` (Audit 8 Standar & Berita Acara).
+    - `resources/views/asesor/buku_induk/index.blade.php`, `tampil.blade.php`, `rapor.blade.php` (Verifikasi Register Abadi).
+  - **Modul Peran Orang Tua / Wali**:
+    - `resources/views/orangtua/dashboard.blade.php`, `pendaftaran.blade.php`, `kehadiran.blade.php`, `perkembangan.blade.php` (Pengawasan Akademik & Pendaftaran Anak Baru).
+- **Hasil Verifikasi**:
+  - Kompilasi seluruh template Blade (`php artisan view:cache`): **100% Sukses**.
+  - Pemeriksaan Anti-Em-Dash: **0 Pelanggaran (Bebas Karakter Em-Dash)**.
+  - Pengujian unit & feature testing: **Seluruh Test Lolos**.
+
 ---
 
 ## 6. Panduan Penggunaan Dokumen Ini untuk Pembuatan Dokumen Formal

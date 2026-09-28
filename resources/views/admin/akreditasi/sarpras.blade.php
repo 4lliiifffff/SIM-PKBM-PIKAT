@@ -350,9 +350,9 @@
                         <input type="text" name="sumber_pengadaan" placeholder="APBN/BOP/Swadana" class="mt-1 w-full border border-surface-border rounded-lg px-3 py-1.5 text-xs">
                     </div>
                 </div>
-                <div class="flex gap-3 pt-2">
-                    <button type="submit" class="flex-1 bg-ink-900 text-white text-xs font-bold py-2 rounded-lg hover:bg-ink-700">Simpan</button>
-                    <button type="button" onclick="document.getElementById('modal-inventaris').close()" class="px-4 py-2 border border-surface-border text-xs font-semibold text-muted-600 rounded-lg">Batal</button>
+                <div class="flex flex-col-reverse sm:flex-row items-center justify-end gap-2 pt-3 border-t border-slate-100 mt-4">
+                    <x-komponen.ui.tombol tipe="button" onclick="document.getElementById(\'modal-inventaris\').close()" varian="ghost" ukuran="sm" label="Batal" />
+                    <x-komponen.ui.tombol tipe="submit" varian="primary" ukuran="sm" ikon="check" label="Simpan" />
                 </div>
             </form>
         </div>
@@ -407,9 +407,9 @@
                         <input type="text" id="edit-inv-sumber" name="sumber_pengadaan" class="mt-1 w-full border border-surface-border rounded-lg px-3 py-1.5 text-xs">
                     </div>
                 </div>
-                <div class="flex gap-3 pt-2">
-                    <button type="submit" class="flex-1 bg-ink-900 text-white text-xs font-bold py-2 rounded-lg hover:bg-ink-700">Perbarui</button>
-                    <button type="button" onclick="document.getElementById('modal-edit-inventaris').close()" class="px-4 py-2 border border-surface-border text-xs font-semibold text-muted-600 rounded-lg">Batal</button>
+                <div class="flex flex-col-reverse sm:flex-row items-center justify-end gap-2 pt-3 border-t border-slate-100 mt-4">
+                    <x-komponen.ui.tombol tipe="button" onclick="document.getElementById(\'modal-edit-inventaris\').close()" varian="ghost" ukuran="sm" label="Batal" />
+                    <x-komponen.ui.tombol tipe="submit" varian="primary" ukuran="sm" ikon="check" label="Perbarui" />
                 </div>
             </form>
         </div>
@@ -455,9 +455,9 @@
                     <label class="text-[10px] font-bold text-muted-600 uppercase">Upload Berkas / Sampul</label>
                     <input type="file" name="file_dokumen" class="mt-1 w-full text-xs text-muted-600">
                 </div>
-                <div class="flex gap-3 pt-2">
-                    <button type="submit" class="flex-1 bg-ink-900 text-white text-xs font-bold py-2 rounded-lg hover:bg-ink-700">Simpan</button>
-                    <button type="button" onclick="document.getElementById('modal-bahan').close()" class="px-4 py-2 border border-surface-border text-xs font-semibold text-muted-600 rounded-lg">Batal</button>
+                <div class="flex flex-col-reverse sm:flex-row items-center justify-end gap-2 pt-3 border-t border-slate-100 mt-4">
+                    <x-komponen.ui.tombol tipe="button" onclick="document.getElementById(\'modal-bahan\').close()" varian="ghost" ukuran="sm" label="Batal" />
+                    <x-komponen.ui.tombol tipe="submit" varian="primary" ukuran="sm" ikon="check" label="Simpan" />
                 </div>
             </form>
         </div>
@@ -503,9 +503,9 @@
                     <label class="text-[10px] font-bold text-muted-600 uppercase">Ganti Berkas / Sampul</label>
                     <input type="file" name="file_dokumen" class="mt-1 w-full text-xs text-muted-600">
                 </div>
-                <div class="flex gap-3 pt-2">
-                    <button type="submit" class="flex-1 bg-ink-900 text-white text-xs font-bold py-2 rounded-lg hover:bg-ink-700">Perbarui</button>
-                    <button type="button" onclick="document.getElementById('modal-edit-bahan').close()" class="px-4 py-2 border border-surface-border text-xs font-semibold text-muted-600 rounded-lg">Batal</button>
+                <div class="flex flex-col-reverse sm:flex-row items-center justify-end gap-2 pt-3 border-t border-slate-100 mt-4">
+                    <x-komponen.ui.tombol tipe="button" onclick="document.getElementById(\'modal-edit-bahan\').close()" varian="ghost" ukuran="sm" label="Batal" />
+                    <x-komponen.ui.tombol tipe="submit" varian="primary" ukuran="sm" ikon="check" label="Perbarui" />
                 </div>
             </form>
         </div>
@@ -553,9 +553,9 @@
                         <input type="number" name="kapasitas" placeholder="30" class="mt-1 w-full border border-surface-border rounded-lg px-3 py-1.5 text-xs">
                     </div>
                 </div>
-                <div class="flex gap-3 pt-2">
-                    <button type="submit" class="flex-1 bg-ink-900 text-white text-xs font-bold py-2 rounded-lg hover:bg-ink-700">Simpan</button>
-                    <button type="button" onclick="document.getElementById('modal-ruangan').close()" class="px-4 py-2 border border-surface-border text-xs font-semibold text-muted-600 rounded-lg">Batal</button>
+                <div class="flex flex-col-reverse sm:flex-row items-center justify-end gap-2 pt-3 border-t border-slate-100 mt-4">
+                    <x-komponen.ui.tombol tipe="button" onclick="document.getElementById(\'modal-ruangan\').close()" varian="ghost" ukuran="sm" label="Batal" />
+                    <x-komponen.ui.tombol tipe="submit" varian="primary" ukuran="sm" ikon="check" label="Simpan" />
                 </div>
             </form>
         </div>
@@ -603,9 +603,9 @@
                         <input type="number" id="edit-rng-kapasitas" name="kapasitas" class="mt-1 w-full border border-surface-border rounded-lg px-3 py-1.5 text-xs">
                     </div>
                 </div>
-                <div class="flex gap-3 pt-2">
-                    <button type="submit" class="flex-1 bg-ink-900 text-white text-xs font-bold py-2 rounded-lg hover:bg-ink-700">Perbarui</button>
-                    <button type="button" onclick="document.getElementById('modal-edit-ruangan').close()" class="px-4 py-2 border border-surface-border text-xs font-semibold text-muted-600 rounded-lg">Batal</button>
+                <div class="flex flex-col-reverse sm:flex-row items-center justify-end gap-2 pt-3 border-t border-slate-100 mt-4">
+                    <x-komponen.ui.tombol tipe="button" onclick="document.getElementById(\'modal-edit-ruangan\').close()" varian="ghost" ukuran="sm" label="Batal" />
+                    <x-komponen.ui.tombol tipe="submit" varian="primary" ukuran="sm" ikon="check" label="Perbarui" />
                 </div>
             </form>
         </div>
@@ -649,9 +649,9 @@
                     <label class="text-[10px] font-bold text-muted-600 uppercase">Upload Bukti Sertifikat / Surat (PDF)</label>
                     <input type="file" name="dokumen" accept=".pdf,.jpg,.png" class="mt-1 w-full text-xs text-muted-600">
                 </div>
-                <div class="flex gap-3 pt-2">
-                    <button type="submit" class="flex-1 bg-ink-900 text-white text-xs font-bold py-2 rounded-lg hover:bg-ink-700">Simpan</button>
-                    <button type="button" onclick="document.getElementById('modal-gedung').close()" class="px-4 py-2 border border-surface-border text-xs font-semibold text-muted-600 rounded-lg">Batal</button>
+                <div class="flex flex-col-reverse sm:flex-row items-center justify-end gap-2 pt-3 border-t border-slate-100 mt-4">
+                    <x-komponen.ui.tombol tipe="button" onclick="document.getElementById(\'modal-gedung\').close()" varian="ghost" ukuran="sm" label="Batal" />
+                    <x-komponen.ui.tombol tipe="submit" varian="primary" ukuran="sm" ikon="check" label="Simpan" />
                 </div>
             </form>
         </div>
@@ -695,9 +695,9 @@
                     <label class="text-[10px] font-bold text-muted-600 uppercase">Ganti Bukti Dokumen (PDF)</label>
                     <input type="file" name="dokumen" accept=".pdf,.jpg,.png" class="mt-1 w-full text-xs text-muted-600">
                 </div>
-                <div class="flex gap-3 pt-2">
-                    <button type="submit" class="flex-1 bg-ink-900 text-white text-xs font-bold py-2 rounded-lg hover:bg-ink-700">Perbarui</button>
-                    <button type="button" onclick="document.getElementById('modal-edit-gedung').close()" class="px-4 py-2 border border-surface-border text-xs font-semibold text-muted-600 rounded-lg">Batal</button>
+                <div class="flex flex-col-reverse sm:flex-row items-center justify-end gap-2 pt-3 border-t border-slate-100 mt-4">
+                    <x-komponen.ui.tombol tipe="button" onclick="document.getElementById(\'modal-edit-gedung\').close()" varian="ghost" ukuran="sm" label="Batal" />
+                    <x-komponen.ui.tombol tipe="submit" varian="primary" ukuran="sm" ikon="check" label="Perbarui" />
                 </div>
             </form>
         </div>

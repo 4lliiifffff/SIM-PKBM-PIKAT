@@ -21,11 +21,10 @@
                 Kelola pendaftaran calon warga belajar dan registrasi ke Buku Induk Abadi.
             </p>
         </div>
-        <div>
-            <a href="{{ route('beranda') }}" target="_blank"
-               class="inline-flex items-center justify-center gap-2 px-4 py-2 bg-transparent hover:bg-surface-muted border border-surface-border rounded-lg text-xs font-semibold uppercase tracking-wider text-muted-600 hover:text-ink-900 transition-all duration-200">
-                Lihat Website →
-            </a>
+        <div class="w-full sm:w-auto">
+            <x-komponen.ui.tombol tautan="{{ route('beranda') }}" target="_blank" varian="secondary" ukuran="sm" ikon="external-link" posisiIkon="kanan" kelas="w-full sm:w-auto">
+                Lihat Website
+            </x-komponen.ui.tombol>
         </div>
     </div>
 
@@ -119,12 +118,15 @@
                                 @if($p->status !== 'diterima')
                                     <form method="POST" action="{{ route('admin.pmb.terima', $p->id) }}" class="inline">
                                         @csrf
-                                        <button type="submit" class="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 bg-ink-900 hover:bg-ink-700 text-white rounded-lg text-xs font-semibold uppercase tracking-wider transition-all duration-200">
+                                        <x-komponen.ui.tombol tipe="submit" varian="primary" ukuran="xs" ikon="check">
                                             Terima & Register Siswa
-                                        </button>
+                                        </x-komponen.ui.tombol>
                                     </form>
                                 @else
-                                    <span class="text-xs font-semibold text-muted-400">Terdaftar di Buku Induk</span>
+                                    <span class="inline-flex items-center gap-1 text-xs font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-lg">
+                                        <x-komponen.ikon nama="check" kelas="w-3.5 h-3.5 text-emerald-600" />
+                                        Terdaftar di Buku Induk
+                                    </span>
                                 @endif
                             </td>
                         </tr>
@@ -192,19 +194,19 @@
                         </div>
                     @endif
 
-                    {{-- Aksi Mobile: Tombol 44px --}}
-                    <div class="pt-1">
+                    {{-- Aksi Mobile: Tombol Ramah Sentuh --}}
+                    <div class="pt-1 border-t border-slate-100">
                         @if($p->status !== 'diterima')
                             <form method="POST" action="{{ route('admin.pmb.terima', $p->id) }}" class="w-full">
                                 @csrf
-                                <button type="submit" class="w-full min-h-[44px] flex items-center justify-center gap-2 px-4 py-2.5 bg-ink-900 hover:bg-ink-800 text-white rounded-lg text-xs font-semibold uppercase tracking-wider transition-all duration-200 shadow-sm">
-                                    <x-komponen.ikon nama="check" kelas="w-4 h-4 text-emerald-400" />
-                                    <span>Terima & Register Siswa</span>
-                                </button>
+                                <x-komponen.ui.tombol tipe="submit" varian="primary" ukuran="md" ikon="check" kelas="w-full justify-center">
+                                    Terima & Register Siswa
+                                </x-komponen.ui.tombol>
                             </form>
                         @else
-                            <div class="min-h-[44px] flex items-center justify-center text-xs font-semibold text-muted-500 bg-surface-muted rounded-lg border border-surface-border">
-                                <span>✓ Terdaftar di Buku Induk</span>
+                            <div class="min-h-[44px] flex items-center justify-center gap-1.5 text-xs font-semibold text-emerald-700 bg-emerald-50 rounded-lg border border-emerald-200">
+                                <x-komponen.ikon nama="check" kelas="w-4 h-4 text-emerald-600" />
+                                <span>Terdaftar di Buku Induk</span>
                             </div>
                         @endif
                     </div>

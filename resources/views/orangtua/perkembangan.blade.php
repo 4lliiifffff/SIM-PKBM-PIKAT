@@ -23,10 +23,7 @@
         </div>
         @if($rapor)
             <div>
-                <button type="button" onclick="window.print()" class="btn-primary">
-                    <x-komponen.ikon nama="printer" kelas="w-4 h-4" />
-                    <span>Cetak Lembar Rapor</span>
-                </button>
+                <x-komponen.ui.tombol tipe="button" onclick="window.print()" varian="primary" ukuran="sm" ikon="printer" label="Cetak Lembar Rapor" />
             </div>
         @endif
     </div>
@@ -55,9 +52,7 @@
             <p class="text-xs text-muted-600 leading-relaxed mb-6">
                 Belum ada data anak aktif yang terhubung dengan akun Anda.
             </p>
-            <a href="{{ route('orangtua.pendaftaran') }}" class="btn-primary w-full justify-center">
-                <span>Daftarkan Anak Baru</span>
-            </a>
+            <x-komponen.ui.tombol tautan="{{ route(\'orangtua.pendaftaran\') }}" varian="primary" ukuran="sm" ikon="plus" label="Daftarkan Anak Baru" class="w-full justify-center" />
         </div>
     @elseif(!$rapor)
         <div class="bg-white rounded-2xl border border-surface-border p-8 shadow-xs mb-8">

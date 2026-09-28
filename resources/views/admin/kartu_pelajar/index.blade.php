@@ -21,39 +21,36 @@
                 Penerbitan kartu identitas resmi peserta didik PKBM Pintar Berbakat.
             </p>
         </div>
-        <div class="flex flex-wrap items-center gap-3">
-            <a href="{{ route('admin.kartu_pelajar.cetak_massal') }}" target="_blank"
-               class="inline-flex items-center justify-center gap-2 px-4 py-2 bg-ink-900 hover:bg-ink-700 text-white rounded-lg text-xs font-semibold uppercase tracking-wider transition-all duration-200">
-                <x-komponen.ikon nama="printer" kelas="w-4 h-4" /> Cetak Massal
-            </a>
+        <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 sm:gap-3 w-full sm:w-auto">
+            <x-komponen.ui.tombol tautan="{{ route('admin.kartu_pelajar.cetak_massal') }}" target="_blank" varian="primary" ukuran="sm" ikon="printer" kelas="w-full sm:w-auto">
+                Cetak Massal
+            </x-komponen.ui.tombol>
             @if($siswaTanpaKartu->count() > 0)
-            <form method="POST" action="{{ route('admin.kartu_pelajar.terbitkan_massal') }}" class="inline"
+            <form method="POST" action="{{ route('admin.kartu_pelajar.terbitkan_massal') }}" class="w-full sm:w-auto"
                   onsubmit="return confirm('Terbitkan kartu untuk semua {{ $siswaTanpaKartu->count() }} siswa yang belum memiliki kartu?')">
                 @csrf
-                <button type="submit"
-                        class="inline-flex items-center justify-center gap-2 px-4 py-2 bg-status-success-bg hover:bg-emerald-200 text-status-success border border-status-success-border rounded-lg text-xs font-semibold uppercase tracking-wider transition-all duration-200">
-                    + Terbitkan Semua ({{ $siswaTanpaKartu->count() }})
-                </button>
+                <x-komponen.ui.tombol tipe="submit" varian="emerald" ukuran="sm" ikon="plus" kelas="w-full sm:w-auto">
+                    Terbitkan Semua ({{ $siswaTanpaKartu->count() }})
+                </x-komponen.ui.tombol>
             </form>
             @endif
-            <a href="{{ route('beranda') }}" target="_blank"
-               class="inline-flex items-center justify-center gap-2 px-4 py-2 bg-transparent hover:bg-surface-muted border border-surface-border rounded-lg text-xs font-semibold uppercase tracking-wider text-muted-600 hover:text-ink-900 transition-all duration-200">
-                Lihat Website →
-            </a>
+            <x-komponen.ui.tombol tautan="{{ route('beranda') }}" target="_blank" varian="secondary" ukuran="sm" ikon="external-link" posisiIkon="kanan" kelas="w-full sm:w-auto">
+                Lihat Website
+            </x-komponen.ui.tombol>
         </div>
     </div>
 
     {{-- Form Penerbitan --}}
     @if($siswaTanpaKartu->count() > 0)
-        <div class="bg-white rounded-lg border border-surface-border p-6 mb-8">
-            <h3 class="font-bold text-ink-900 text-base mb-3">Terbitkan Kartu Pelajar Baru</h3>
+        <div class="bg-white rounded-lg border border-surface-border p-5 sm:p-6 mb-8">
+            <h3 class="font-bold text-ink-900 text-sm sm:text-base mb-3">Terbitkan Kartu Pelajar Baru</h3>
             <div class="flex flex-wrap gap-2">
                 @foreach($siswaTanpaKartu as $s)
                     <form method="POST" action="{{ route('admin.kartu_pelajar.terbitkan', $s->id) }}" class="inline">
                         @csrf
-                        <button type="submit" class="px-3.5 py-2 bg-status-success-bg hover:bg-emerald-200 text-status-success border border-status-success-border rounded-lg text-xs font-semibold transition-all duration-200">
-                            + Terbitkan untuk {{ $s->nama_lengkap }} ({{ $s->nomor_register }})
-                        </button>
+                        <x-komponen.ui.tombol tipe="submit" varian="emerald" ukuran="xs" ikon="plus">
+                            {{ $s->nama_lengkap }} ({{ $s->nomor_register }})
+                        </x-komponen.ui.tombol>
                     </form>
                 @endforeach
             </div>
@@ -93,7 +90,7 @@
                                         <img src="{{ asset('storage/' . $k->pesertaDidik->pasfoto_url) }}" alt="Pasfoto" class="w-8 h-8 object-cover rounded-full border border-surface-border flex-shrink-0 shadow-3xs">
                                     @else
                                         <div class="w-8 h-8 rounded-full border border-surface-border bg-surface-muted flex items-center justify-center text-xs flex-shrink-0 text-slate-400">
-                                            👤
+                                            <x-komponen.ikon nama="user" kelas="w-4 h-4" />
                                         </div>
                                     @endif
                                     <div>
@@ -135,7 +132,7 @@
                                 <img src="{{ asset('storage/' . $k->pesertaDidik->pasfoto_url) }}" alt="Pasfoto" class="w-10 h-10 object-cover rounded-full border border-surface-border flex-shrink-0 shadow-3xs">
                             @else
                                 <div class="w-10 h-10 rounded-full border border-surface-border bg-surface-muted flex items-center justify-center text-xs flex-shrink-0 text-slate-400">
-                                    👤
+                                    <x-komponen.ikon nama="user" kelas="w-5 h-5" />
                                 </div>
                             @endif
                             <div>

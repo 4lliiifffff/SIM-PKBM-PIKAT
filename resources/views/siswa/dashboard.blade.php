@@ -24,15 +24,13 @@
                     Ruang informasi kesiswaan resmi PKBM Pintar Berbakat. Anda dapat mengakses lembar e-Rapor akademik semester dan kartu pelajar digital resmi Anda.
                 </p>
             </div>
-            <div class="flex flex-col sm:flex-row flex-wrap gap-3 w-full md:w-auto">
-                <a href="{{ route('siswa.raport') }}" class="btn-primary w-full sm:w-auto justify-center">
-                    <x-komponen.ikon nama="document" kelas="w-4 h-4" />
-                    <span>Lihat e-Rapor</span>
-                </a>
-                <a href="{{ route('siswa.kartu') }}" class="btn-secondary w-full sm:w-auto justify-center">
-                    <x-komponen.ikon nama="card" kelas="w-4 h-4" />
-                    <span>Kartu Pelajar</span>
-                </a>
+            <div class="flex flex-col sm:flex-row flex-wrap gap-2.5 w-full md:w-auto">
+                <x-komponen.ui.tombol tautan="{{ route('siswa.raport') }}" varian="primary" ukuran="md" ikon="document" kelas="w-full sm:w-auto justify-center">
+                    Lihat e-Rapor
+                </x-komponen.ui.tombol>
+                <x-komponen.ui.tombol tautan="{{ route('siswa.kartu') }}" varian="secondary" ukuran="md" ikon="card" kelas="w-full sm:w-auto justify-center">
+                    Kartu Pelajar
+                </x-komponen.ui.tombol>
             </div>
         </div>
     </div>

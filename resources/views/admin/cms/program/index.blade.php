@@ -22,16 +22,15 @@
             </p>
         </div>
         <div>
-            <a href="{{ route('beranda') }}" target="_blank"
-               class="btn btn-kaca btn-md">
-                Lihat Website →
-            </a>
+            <x-komponen.ui.tombol tautan="{{ route('beranda') }}" target="_blank" varian="secondary" ukuran="sm" ikon="external-link" posisiIkon="kanan" kelas="w-full sm:w-auto">
+                Lihat Website
+            </x-komponen.ui.tombol>
         </div>
     </div>
 
     {{-- Form Tambah Program Baru --}}
-    <div class="bg-white rounded-lg border border-surface-border p-6 mb-8">
-        <h3 class="font-bold text-ink-900 text-base mb-4">Tambah Program Pendidikan Baru</h3>
+    <div class="bg-white rounded-lg border border-surface-border p-5 sm:p-6 mb-8">
+        <h3 class="font-bold text-ink-900 text-sm sm:text-base mb-4">Tambah Program Pendidikan Baru</h3>
         <form method="POST" action="{{ route('admin.cms.program.simpan') }}">
             @csrf
             <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
@@ -44,9 +43,9 @@
                     <input type="text" name="deskripsi_singkat" class="input-form" placeholder="Ringkasan singkat program..." required>
                 </div>
             </div>
-            <button type="submit" class="btn btn-primer btn-md">
-                + Simpan Program Baru
-            </button>
+            <x-komponen.ui.tombol tipe="submit" varian="primary" ukuran="sm" ikon="plus" kelas="w-full sm:w-auto">
+                Simpan Program Baru
+            </x-komponen.ui.tombol>
         </form>
     </div>
 
@@ -80,12 +79,9 @@
                                 <span class="lencana lencana-emerald">Aktif</span>
                             </td>
                             <td class="px-6 py-4 text-right">
-                                <form method="POST" action="{{ route('admin.cms.program.hapus', $prog->id) }}" class="inline">
+                                <form method="POST" action="{{ route('admin.cms.program.hapus', $prog->id) }}" class="inline" onsubmit="return confirm('Hapus program ini?')">
                                     @csrf @method('DELETE')
-                                    <button type="submit" class="px-2.5 py-1 bg-transparent hover:bg-status-crimson-bg border border-surface-border hover:border-rose-200 text-muted-600 hover:text-status-crimson rounded-lg text-[10px] font-bold uppercase tracking-wider transition-all"
-                                            onclick="return confirm('Hapus program ini?')">
-                                        Hapus
-                                    </button>
+                                    <x-komponen.ui.tombol tipe="submit" varian="action-delete" ukuran="xs" hanyaIkon title="Hapus Program" />
                                 </form>
                             </td>
                         </tr>

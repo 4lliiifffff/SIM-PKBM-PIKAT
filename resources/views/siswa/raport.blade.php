@@ -23,10 +23,9 @@
         </div>
         @if($rapor)
             <div>
-                <button type="button" onclick="window.print()" class="btn-primary">
-                    <x-komponen.ikon nama="printer" kelas="w-4 h-4" />
-                    <span>Cetak Lembar Rapor</span>
-                </button>
+                <x-komponen.ui.tombol tipe="button" onclick="window.print()" varian="primary" ukuran="sm" ikon="printer" kelas="w-full sm:w-auto">
+                    Cetak Lembar Rapor
+                </x-komponen.ui.tombol>
             </div>
         @endif
     </div>
@@ -40,9 +39,9 @@
             <p class="text-xs text-muted-600 leading-relaxed mb-6">
                 Rapor digital hasil belajar Anda belum diterbitkan atau Anda belum terdaftar di Rombongan Belajar aktif semester ini. Silakan hubungi wali kelas Anda untuk info lebih lanjut.
             </p>
-            <a href="{{ route('siswa.dashboard') }}" class="btn-secondary w-full justify-center">
-                <span>Kembali ke Dashboard</span>
-            </a>
+            <x-komponen.ui.tombol tautan="{{ route('siswa.dashboard') }}" varian="secondary" ukuran="md" kelas="w-full justify-center">
+                Kembali ke Dashboard
+            </x-komponen.ui.tombol>
         </div>
     @else
         {{-- Card Biodata & Rapor Header --}}

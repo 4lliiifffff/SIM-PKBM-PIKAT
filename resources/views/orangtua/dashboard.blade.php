@@ -25,10 +25,7 @@
                  </p>
              </div>
              <div class="w-full md:w-auto">
-                 <a href="{{ route('orangtua.pendaftaran') }}" class="btn-primary w-full md:w-auto justify-center">
-                     <x-komponen.ikon nama="plus" kelas="w-4 h-4" />
-                     <span>Daftarkan Anak Baru</span>
-                 </a>
+                 <x-komponen.ui.tombol tautan="{{ route(\'orangtua.pendaftaran\') }}" varian="primary" ukuran="sm" ikon="plus" label="Daftarkan Anak Baru" class="w-full md:w-auto justify-center" />
              </div>
         </div>
     </div>
@@ -60,14 +57,8 @@
                             </span>
                             
                             <div class="flex gap-2">
-                                <button @click="showDocs = !showDocs" type="button" class="btn-secondary text-xs">
-                                    <x-komponen.ikon nama="document" kelas="w-3.5 h-3.5" />
-                                    <span>Dokumen ({{ $anak->dokumen->count() }})</span>
-                                </button>
-                                <a href="{{ route('orangtua.perkembangan', ['anak_id' => $anak->id]) }}" class="btn-secondary text-xs">
-                                    <x-komponen.ikon nama="chart" kelas="w-3.5 h-3.5" />
-                                    <span>Rapor</span>
-                                </a>
+                                <x-komponen.ui.tombol tipe="button" @click="showDocs = !showDocs" varian="secondary" ukuran="xs" ikon="document" label="Dokumen ({{ $anak->dokumen->count() }})" />
+                                <x-komponen.ui.tombol tautan="{{ route(\'orangtua.perkembangan\', [\'anak_id\' => $anak->id]) }}" varian="secondary" ukuran="xs" ikon="chart" label="Rapor" />
                             </div>
                         </div>
 
@@ -91,10 +82,7 @@
                                             <form action="{{ route('orangtua.dokumen.hapus', $dok->id) }}" method="POST" onsubmit="return confirm('Apakah Anda yakin ingin menghapus dokumen ini?')">
                                                 @csrf
                                                 @method('DELETE')
-                                                <button type="submit" class="btn-action-delete text-xs">
-                                                    <x-komponen.ikon nama="trash" kelas="w-3.5 h-3.5" />
-                                                    <span>Hapus</span>
-                                                </button>
+                                                <x-komponen.ui.tombol tipe="submit" varian="action-delete" ukuran="xs" ikon="trash" label="Hapus" />
                                             </form>
                                         </div>
                                     @endforeach
@@ -123,10 +111,7 @@
                                         'height' => 'h-28'
                                     ])
                                 </div>
-                                <button type="submit" class="btn-primary w-full justify-center">
-                                    <x-komponen.ikon nama="upload" kelas="w-3.5 h-3.5" />
-                                    <span>Unggah Dokumen</span>
-                                </button>
+                                <x-komponen.ui.tombol tipe="submit" varian="primary" ukuran="sm" ikon="upload" label="Unggah Dokumen" class="w-full justify-center" />
                             </form>
                         </div>
                     </div>

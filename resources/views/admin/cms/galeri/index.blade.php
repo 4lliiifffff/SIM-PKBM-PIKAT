@@ -95,7 +95,7 @@
                     </div>
                     <h3 class="text-base font-bold text-ink-900">Belum Ada Foto Galeri</h3>
                     <p class="text-xs text-muted-500 max-w-sm mx-auto mt-1 mb-4">Unggah foto dokumentasi kegiatan PKBM Pintar Berbakat untuk dipublikasikan.</p>
-                    <button @click="modalTambah = true" class="px-4 py-2 bg-navy-950 text-white rounded-xl text-xs font-bold hover:bg-black transition-colors cursor-pointer">+ Unggah Foto Galeri</button>
+                    <x-komponen.ui.tombol tipe="button" @click="modalTambah = true" varian="primary" ukuran="sm" ikon="plus" label="Unggah Foto Galeri" />
                 </div>
             @else
                 <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-5 mb-6">
@@ -179,8 +179,8 @@
                     </div>
 
                     <div class="flex items-center justify-end gap-2 pt-3 border-t border-surface-border">
-                        <button type="button" @click="modalTambah = false" class="px-4 py-2 bg-surface-muted text-muted-600 rounded-lg text-xs font-semibold cursor-pointer">Batal</button>
-                        <button type="submit" class="px-4 py-2 bg-navy-950 text-white rounded-lg text-xs font-bold hover:bg-black cursor-pointer">Simpan Foto Galeri</button>
+                        <x-komponen.ui.tombol tipe="button" @click="modalTambah = false" varian="ghost" ukuran="sm" label="Batal" />
+                        <x-komponen.ui.tombol tipe="submit" varian="primary" ukuran="sm" ikon="check" label="Simpan Foto Galeri" />
                     </div>
                 </form>
             </div>
@@ -230,8 +230,8 @@
                     </div>
 
                     <div class="flex items-center justify-end gap-2 pt-3 border-t border-surface-border">
-                        <button type="button" @click="modalEdit = false" class="px-4 py-2 bg-surface-muted text-muted-600 rounded-lg text-xs font-semibold cursor-pointer">Batal</button>
-                        <button type="submit" class="px-4 py-2 bg-navy-950 text-white rounded-lg text-xs font-bold hover:bg-black cursor-pointer">Perbarui Foto</button>
+                        <x-komponen.ui.tombol tipe="button" @click="modalEdit = false" varian="ghost" ukuran="sm" label="Batal" />
+                        <x-komponen.ui.tombol tipe="submit" varian="primary" ukuran="sm" ikon="check" label="Perbarui Foto" />
                     </div>
                 </form>
             </div>

@@ -24,10 +24,9 @@
                 </p>
             </div>
             <div class="w-full md:w-auto">
-                <a href="{{ route('tutor.nilai') }}" class="btn-primary w-full md:w-auto justify-center">
-                    <x-komponen.ikon nama="edit" kelas="w-4 h-4" />
-                    <span>Input Nilai Akhir Semester</span>
-                </a>
+                <x-komponen.ui.tombol tautan="{{ route('tutor.nilai') }}" varian="primary" ukuran="md" ikon="edit" kelas="w-full md:w-auto justify-center">
+                    Input Nilai Akhir Semester
+                </x-komponen.ui.tombol>
             </div>
         </div>
     </div>

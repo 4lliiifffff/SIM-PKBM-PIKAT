@@ -67,10 +67,9 @@
                                 <div class="text-[10px] text-muted-400 uppercase font-mono mt-0.5">{{ $t->tahun_ajaran_semester }}</div>
                             </td>
                             <td class="px-6 py-4 text-right">
-                                <a href="{{ route('tutor.nilai.input', [$t->rombel_id, $t->mapel_id]) }}" class="btn-action-edit">
-                                    <x-komponen.ikon nama="edit" kelas="w-3.5 h-3.5" />
-                                    <span>Beri Nilai</span>
-                                </a>
+                                <x-komponen.ui.tombol tautan="{{ route('tutor.nilai.input', [$t->rombel_id, $t->mapel_id]) }}" varian="primary" ukuran="xs" ikon="edit">
+                                    Beri Nilai
+                                </x-komponen.ui.tombol>
                             </td>
                         </tr>
                     @empty
@@ -121,13 +120,11 @@
                         </div>
                     </div>
 
-                    {{-- Tombol Aksi Mobile 44px --}}
-                    <div class="pt-1">
-                        <a href="{{ route('tutor.nilai.input', [$t->rombel_id, $t->mapel_id]) }}"
-                           class="w-full min-h-[44px] flex items-center justify-center gap-2 px-4 py-2.5 bg-ink-900 hover:bg-ink-800 text-white rounded-lg text-xs font-semibold uppercase tracking-wider transition-colors shadow-xs">
-                            <x-komponen.ikon nama="edit" kelas="w-4 h-4" />
-                            <span>Beri & Kelola Nilai</span>
-                        </a>
+                    {{-- Tombol Aksi Mobile Ramah Sentuh --}}
+                    <div class="pt-1 border-t border-slate-100">
+                        <x-komponen.ui.tombol tautan="{{ route('tutor.nilai.input', [$t->rombel_id, $t->mapel_id]) }}" varian="primary" ukuran="md" ikon="edit" kelas="w-full justify-center">
+                            Beri & Kelola Nilai
+                        </x-komponen.ui.tombol>
                     </div>
                 </div>
             @empty

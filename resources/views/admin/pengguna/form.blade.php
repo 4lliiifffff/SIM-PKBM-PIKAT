@@ -177,15 +177,13 @@
             </div>
 
             {{-- Tombol Aksi --}}
-            <div class="flex items-center justify-end gap-3 pt-6 border-t border-surface-border">
-                <a href="{{ route('admin.pengguna.index') }}"
-                   class="px-4 py-2.5 text-xs font-semibold text-muted-600 hover:text-ink-900 rounded-lg border border-surface-border hover:bg-surface-muted transition-all">
+            <div class="flex flex-col-reverse sm:flex-row items-center justify-end gap-2 pt-6 border-t border-surface-border">
+                <x-komponen.ui.tombol tautan="{{ route('admin.pengguna.index') }}" varian="secondary" ukuran="sm" kelas="w-full sm:w-auto">
                     Batal
-                </a>
-                <button type="submit"
-                        class="px-5 py-2.5 bg-ink-900 hover:bg-ink-800 text-white text-xs font-semibold rounded-lg shadow-xs transition-all">
+                </x-komponen.ui.tombol>
+                <x-komponen.ui.tombol tipe="submit" varian="primary" ukuran="sm" ikon="check" kelas="w-full sm:w-auto">
                     {{ $isEdit ? 'Perbarui Pengguna' : 'Simpan Pengguna' }}
-                </button>
+                </x-komponen.ui.tombol>
             </div>
         </form>
     </div>

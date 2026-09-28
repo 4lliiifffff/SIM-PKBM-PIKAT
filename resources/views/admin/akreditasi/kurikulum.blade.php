@@ -108,11 +108,7 @@
         <div x-show="tab === 'kurikulum'" class="space-y-4">
             <div class="flex justify-between items-center">
                 <span class="text-xs text-muted-600">Daftar kurikulum per program layanan beserta jam & proporsi teori-praktik</span>
-                <button onclick="document.getElementById('modal-kurikulum').showModal()"
-                    class="btn-primary">
-                    <x-komponen.ikon nama="plus" kelas="w-4 h-4" />
-                    <span>Tambah Kurikulum</span>
-                </button>
+                <x-komponen.ui.tombol tipe="button" onclick="document.getElementById(\'modal-kurikulum\').showModal()" varian="primary" ukuran="sm" ikon="plus" label="Tambah Kurikulum" />
             </div>
             <div class="bg-white border border-surface-border rounded-lg overflow-hidden">
                 <table class="w-full text-sm">
@@ -137,25 +133,16 @@
                                 <td class="px-4 py-3 text-center text-xs font-semibold text-ink-900">{{ $k->persen_teori }}% / {{ $k->persen_praktik }}%</td>
                                 <td class="px-4 py-3">
                                     @if($k->dokumen_url)
-                                        <a href="{{ asset('storage/'.$k->dokumen_url) }}" target="_blank" class="btn-action-download">
-                                            <x-komponen.ikon nama="download" kelas="w-3.5 h-3.5" />
-                                            <span>Unduh</span>
-                                        </a>
+                                        <x-komponen.ui.tombol tautan="{{ asset(\'storage/\'.$k->dokumen_url) }}" target="_blank" varian="action-download" ukuran="xs" ikon="download" label="Unduh" />
                                     @else
                                         <span class="text-xs text-muted-400">-</span>
                                     @endif
                                 </td>
                                 <td class="px-4 py-3 text-right flex items-center justify-end gap-2">
-                                    <button onclick="editKurikulum({{ $k->toJson() }})" class="btn-action-edit">
-                                        <x-komponen.ikon nama="edit" kelas="w-3.5 h-3.5" />
-                                        <span>Edit</span>
-                                    </button>
+                                    <x-komponen.ui.tombol tipe="button" onclick="editKurikulum({{ $k->toJson() }})" varian="action-edit" ukuran="xs" ikon="edit" label="Edit" />
                                     <form action="{{ route('admin.akreditasi.kurikulum.hapus', $k) }}" method="POST" onsubmit="return confirm('Hapus kurikulum ini?')">
                                         @csrf @method('DELETE')
-                                        <button type="submit" class="btn-action-delete">
-                                            <x-komponen.ikon nama="trash" kelas="w-3.5 h-3.5" />
-                                            <span>Hapus</span>
-                                        </button>
+                                        <x-komponen.ui.tombol tipe="submit" varian="action-delete" ukuran="xs" ikon="trash" label="Hapus" />
                                     </form>
                                 </td>
                             </tr>
@@ -203,11 +190,7 @@
         <div x-show="tab === 'silabus'" class="space-y-4">
             <div class="flex justify-between items-center">
                 <span class="text-xs text-muted-600">Dokumen silabus mata pelajaran (Butir 11)</span>
-                <button onclick="document.getElementById('modal-silabus').showModal()"
-                    class="btn-primary">
-                    <x-komponen.ikon nama="plus" kelas="w-4 h-4" />
-                    <span>Tambah Silabus</span>
-                </button>
+                <x-komponen.ui.tombol tipe="button" onclick="document.getElementById(\'modal-silabus\').showModal()" varian="primary" ukuran="sm" ikon="plus" label="Tambah Silabus" />
             </div>
             <div class="bg-white border border-surface-border rounded-lg overflow-hidden">
                 <table class="w-full text-sm">
@@ -228,25 +211,16 @@
                                 <td class="px-4 py-3 text-center font-mono text-xs">{{ $s->alokasi_waktu }} jam</td>
                                 <td class="px-4 py-3">
                                     @if($s->dokumen_url)
-                                        <a href="{{ asset('storage/'.$s->dokumen_url) }}" target="_blank" class="btn-action-download">
-                                            <x-komponen.ikon nama="download" kelas="w-3.5 h-3.5" />
-                                            <span>Unduh</span>
-                                        </a>
+                                        <x-komponen.ui.tombol tautan="{{ asset(\'storage/\'.$s->dokumen_url) }}" target="_blank" varian="action-download" ukuran="xs" ikon="download" label="Unduh" />
                                     @else
                                         <span class="text-xs text-muted-400">-</span>
                                     @endif
                                 </td>
                                 <td class="px-4 py-3 text-right flex items-center justify-end gap-2">
-                                    <button onclick="editSilabus({{ $s->toJson() }})" class="btn-action-edit">
-                                        <x-komponen.ikon nama="edit" kelas="w-3.5 h-3.5" />
-                                        <span>Edit</span>
-                                    </button>
+                                    <x-komponen.ui.tombol tipe="button" onclick="editSilabus({{ $s->toJson() }})" varian="action-edit" ukuran="xs" ikon="edit" label="Edit" />
                                     <form action="{{ route('admin.akreditasi.silabus.hapus', $s) }}" method="POST" onsubmit="return confirm('Hapus silabus?')">
                                         @csrf @method('DELETE')
-                                        <button type="submit" class="btn-action-delete">
-                                            <x-komponen.ikon nama="trash" kelas="w-3.5 h-3.5" />
-                                            <span>Hapus</span>
-                                        </button>
+                                        <x-komponen.ui.tombol tipe="submit" varian="action-delete" ukuran="xs" ikon="trash" label="Hapus" />
                                     </form>
                                 </td>
                             </tr>
@@ -263,11 +237,7 @@
         <div x-show="tab === 'rpp'" class="space-y-4">
             <div class="flex justify-between items-center">
                 <span class="text-xs text-muted-600">Rencana Pelaksanaan Pembelajaran (Butir 12, 13, 15)</span>
-                <button onclick="document.getElementById('modal-rpp').showModal()"
-                    class="btn-primary">
-                    <x-komponen.ikon nama="plus" kelas="w-4 h-4" />
-                    <span>Tambah RPP</span>
-                </button>
+                <x-komponen.ui.tombol tipe="button" onclick="document.getElementById(\'modal-rpp\').showModal()" varian="primary" ukuran="sm" ikon="plus" label="Tambah RPP" />
             </div>
             <div class="bg-white border border-surface-border rounded-lg overflow-hidden">
                 <table class="w-full text-sm">
@@ -288,25 +258,16 @@
                                 <td class="px-4 py-3 text-xs text-muted-600">{{ $r->tutor->nama ?? 'Admin' }} | {{ $r->rombel->nama ?? 'Umum' }}</td>
                                 <td class="px-4 py-3">
                                     @if($r->dokumen_url)
-                                        <a href="{{ asset('storage/'.$r->dokumen_url) }}" target="_blank" class="btn-action-download">
-                                            <x-komponen.ikon nama="download" kelas="w-3.5 h-3.5" />
-                                            <span>Unduh</span>
-                                        </a>
+                                        <x-komponen.ui.tombol tautan="{{ asset(\'storage/\'.$r->dokumen_url) }}" target="_blank" varian="action-download" ukuran="xs" ikon="download" label="Unduh" />
                                     @else
                                         <span class="text-xs text-muted-400">-</span>
                                     @endif
                                 </td>
                                 <td class="px-4 py-3 text-right flex items-center justify-end gap-2">
-                                    <button onclick="editRpp({{ $r->toJson() }})" class="btn-action-edit">
-                                        <x-komponen.ikon nama="edit" kelas="w-3.5 h-3.5" />
-                                        <span>Edit</span>
-                                    </button>
+                                    <x-komponen.ui.tombol tipe="button" onclick="editRpp({{ $r->toJson() }})" varian="action-edit" ukuran="xs" ikon="edit" label="Edit" />
                                     <form action="{{ route('admin.akreditasi.rpp.hapus', $r) }}" method="POST" onsubmit="return confirm('Hapus RPP?')">
                                         @csrf @method('DELETE')
-                                        <button type="submit" class="btn-action-delete">
-                                            <x-komponen.ikon nama="trash" kelas="w-3.5 h-3.5" />
-                                            <span>Hapus</span>
-                                        </button>
+                                        <x-komponen.ui.tombol tipe="submit" varian="action-delete" ukuran="xs" ikon="trash" label="Hapus" />
                                     </form>
                                 </td>
                             </tr>
@@ -323,11 +284,7 @@
         <div x-show="tab === 'kalender'" class="space-y-4">
             <div class="flex justify-between items-center">
                 <span class="text-xs text-muted-600">Kalender Pendidikan Akademik (Butir 10)</span>
-                <button onclick="document.getElementById('modal-kalender').showModal()"
-                    class="btn-primary">
-                    <x-komponen.ikon nama="plus" kelas="w-4 h-4" />
-                    <span>Tambah Agenda</span>
-                </button>
+                <x-komponen.ui.tombol tipe="button" onclick="document.getElementById(\'modal-kalender\').showModal()" varian="primary" ukuran="sm" ikon="plus" label="Tambah Agenda" />
             </div>
             <div class="bg-white border border-surface-border rounded-lg overflow-hidden">
                 <table class="w-full text-sm">
@@ -350,16 +307,10 @@
                                 </td>
                                 <td class="px-4 py-3 text-xs text-muted-600">{{ $kal->tahunAjaran->nama ?? '-' }}</td>
                                 <td class="px-4 py-3 text-right flex items-center justify-end gap-2">
-                                    <button onclick="editKalender({{ $kal->toJson() }})" class="btn-action-edit">
-                                        <x-komponen.ikon nama="edit" kelas="w-3.5 h-3.5" />
-                                        <span>Edit</span>
-                                    </button>
+                                    <x-komponen.ui.tombol tipe="button" onclick="editKalender({{ $kal->toJson() }})" varian="action-edit" ukuran="xs" ikon="edit" label="Edit" />
                                     <form action="{{ route('admin.akreditasi.kalender.hapus', $kal) }}" method="POST" onsubmit="return confirm('Hapus kegiatan ini?')">
                                         @csrf @method('DELETE')
-                                        <button type="submit" class="btn-action-delete">
-                                            <x-komponen.ikon nama="trash" kelas="w-3.5 h-3.5" />
-                                            <span>Hapus</span>
-                                        </button>
+                                        <x-komponen.ui.tombol tipe="submit" varian="action-delete" ukuran="xs" ikon="trash" label="Hapus" />
                                     </form>
                                 </td>
                             </tr>
@@ -375,11 +326,7 @@
         <div x-show="tab === 'desa'" class="space-y-4">
             <div class="flex justify-between items-center">
                 <span class="text-xs text-muted-600">Kepemilikan / Keberadaan Desa Binaan (Butir 4 & 37)</span>
-                <button onclick="document.getElementById('modal-desa').showModal()"
-                    class="btn-primary">
-                    <x-komponen.ikon nama="plus" kelas="w-4 h-4" />
-                    <span>Tambah Desa Binaan</span>
-                </button>
+                <x-komponen.ui.tombol tipe="button" onclick="document.getElementById(\'modal-desa\').showModal()" varian="primary" ukuran="sm" ikon="plus" label="Tambah Desa Binaan" />
             </div>
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                 @forelse($desaBinaan as $d)
@@ -393,16 +340,10 @@
                             <p class="text-[11px] text-muted-400 mb-4 line-clamp-3"><span class="font-semibold text-ink-900">Keterkaitan Visi-Misi:</span> {{ $d->keterkaitan_visi_misi }}</p>
                         @endif
                         <div class="flex gap-2">
-                            <button onclick="editDesa({{ $d->toJson() }})" class="btn-action-edit flex-1">
-                                <x-komponen.ikon nama="edit" kelas="w-3.5 h-3.5" />
-                                <span>Edit</span>
-                            </button>
+                            <x-komponen.ui.tombol tipe="button" onclick="editDesa({{ $d->toJson() }})" varian="action-edit" ukuran="xs" ikon="edit" label="Edit" />
                             <form action="{{ route('admin.akreditasi.desa_binaan.hapus', $d) }}" method="POST" class="flex-1" onsubmit="return confirm('Hapus desa binaan?')">
                                 @csrf @method('DELETE')
-                                <button type="submit" class="btn-action-delete w-full">
-                                    <x-komponen.ikon nama="trash" kelas="w-3.5 h-3.5" />
-                                    <span>Hapus</span>
-                                </button>
+                                <x-komponen.ui.tombol tipe="submit" varian="action-delete" ukuran="xs" ikon="trash" label="Hapus" />
                             </form>
                         </div>
                     </div>
@@ -469,9 +410,9 @@
                     <label class="text-[10px] font-bold text-muted-600 uppercase">Dokumen Struktur Kurikulum (PDF)</label>
                     <input type="file" name="dokumen" accept=".pdf,.doc,.docx" class="mt-1 w-full text-xs text-muted-600">
                 </div>
-                <div class="flex gap-3 pt-2">
-                    <button type="submit" class="flex-1 bg-ink-900 text-white text-xs font-bold py-2 rounded-lg hover:bg-ink-700">Simpan</button>
-                    <button type="button" onclick="document.getElementById('modal-kurikulum').close()" class="px-4 py-2 border border-surface-border text-xs font-semibold text-muted-600 rounded-lg">Batal</button>
+                <div class="flex flex-col-reverse sm:flex-row items-center justify-end gap-2 pt-3 border-t border-slate-100 mt-4">
+                    <x-komponen.ui.tombol tipe="button" onclick="document.getElementById(\'modal-kurikulum\').close()" varian="ghost" ukuran="sm" label="Batal" />
+                    <x-komponen.ui.tombol tipe="submit" varian="primary" ukuran="sm" ikon="check" label="Simpan" />
                 </div>
             </form>
         </div>
@@ -531,9 +472,9 @@
                     <label class="text-[10px] font-bold text-muted-600 uppercase">Ganti Dokumen (PDF)</label>
                     <input type="file" name="dokumen" accept=".pdf,.doc,.docx" class="mt-1 w-full text-xs text-muted-600">
                 </div>
-                <div class="flex gap-3 pt-2">
-                    <button type="submit" class="flex-1 bg-ink-900 text-white text-xs font-bold py-2 rounded-lg hover:bg-ink-700">Perbarui</button>
-                    <button type="button" onclick="document.getElementById('modal-edit-kurikulum').close()" class="px-4 py-2 border border-surface-border text-xs font-semibold text-muted-600 rounded-lg">Batal</button>
+                <div class="flex flex-col-reverse sm:flex-row items-center justify-end gap-2 pt-3 border-t border-slate-100 mt-4">
+                    <x-komponen.ui.tombol tipe="button" onclick="document.getElementById(\'modal-edit-kurikulum\').close()" varian="ghost" ukuran="sm" label="Batal" />
+                    <x-komponen.ui.tombol tipe="submit" varian="primary" ukuran="sm" ikon="check" label="Perbarui" />
                 </div>
             </form>
         </div>
@@ -565,9 +506,9 @@
                     <label class="text-[10px] font-bold text-muted-600 uppercase">Dokumen Silabus (PDF)</label>
                     <input type="file" name="dokumen" accept=".pdf,.doc,.docx" class="mt-1 w-full text-xs text-muted-600">
                 </div>
-                <div class="flex gap-3 pt-2">
-                    <button type="submit" class="flex-1 bg-ink-900 text-white text-xs font-bold py-2 rounded-lg hover:bg-ink-700">Simpan</button>
-                    <button type="button" onclick="document.getElementById('modal-silabus').close()" class="px-4 py-2 border border-surface-border text-xs font-semibold text-muted-600 rounded-lg">Batal</button>
+                <div class="flex flex-col-reverse sm:flex-row items-center justify-end gap-2 pt-3 border-t border-slate-100 mt-4">
+                    <x-komponen.ui.tombol tipe="button" onclick="document.getElementById(\'modal-silabus\').close()" varian="ghost" ukuran="sm" label="Batal" />
+                    <x-komponen.ui.tombol tipe="submit" varian="primary" ukuran="sm" ikon="check" label="Simpan" />
                 </div>
             </form>
         </div>
@@ -599,9 +540,9 @@
                     <label class="text-[10px] font-bold text-muted-600 uppercase">Ganti Dokumen Silabus (PDF)</label>
                     <input type="file" name="dokumen" accept=".pdf,.doc,.docx" class="mt-1 w-full text-xs text-muted-600">
                 </div>
-                <div class="flex gap-3 pt-2">
-                    <button type="submit" class="flex-1 bg-ink-900 text-white text-xs font-bold py-2 rounded-lg hover:bg-ink-700">Perbarui</button>
-                    <button type="button" onclick="document.getElementById('modal-edit-silabus').close()" class="px-4 py-2 border border-surface-border text-xs font-semibold text-muted-600 rounded-lg">Batal</button>
+                <div class="flex flex-col-reverse sm:flex-row items-center justify-end gap-2 pt-3 border-t border-slate-100 mt-4">
+                    <x-komponen.ui.tombol tipe="button" onclick="document.getElementById(\'modal-edit-silabus\').close()" varian="ghost" ukuran="sm" label="Batal" />
+                    <x-komponen.ui.tombol tipe="submit" varian="primary" ukuran="sm" ikon="check" label="Perbarui" />
                 </div>
             </form>
         </div>
@@ -642,9 +583,9 @@
                     <label class="text-[10px] font-bold text-muted-600 uppercase">Dokumen RPP (PDF)</label>
                     <input type="file" name="dokumen" accept=".pdf,.doc,.docx" class="mt-1 w-full text-xs text-muted-600">
                 </div>
-                <div class="flex gap-3 pt-2">
-                    <button type="submit" class="flex-1 bg-ink-900 text-white text-xs font-bold py-2 rounded-lg hover:bg-ink-700">Simpan</button>
-                    <button type="button" onclick="document.getElementById('modal-rpp').close()" class="px-4 py-2 border border-surface-border text-xs font-semibold text-muted-600 rounded-lg">Batal</button>
+                <div class="flex flex-col-reverse sm:flex-row items-center justify-end gap-2 pt-3 border-t border-slate-100 mt-4">
+                    <x-komponen.ui.tombol tipe="button" onclick="document.getElementById(\'modal-rpp\').close()" varian="ghost" ukuran="sm" label="Batal" />
+                    <x-komponen.ui.tombol tipe="submit" varian="primary" ukuran="sm" ikon="check" label="Simpan" />
                 </div>
             </form>
         </div>
@@ -685,9 +626,9 @@
                     <label class="text-[10px] font-bold text-muted-600 uppercase">Ganti Dokumen RPP (PDF)</label>
                     <input type="file" name="dokumen" accept=".pdf,.doc,.docx" class="mt-1 w-full text-xs text-muted-600">
                 </div>
-                <div class="flex gap-3 pt-2">
-                    <button type="submit" class="flex-1 bg-ink-900 text-white text-xs font-bold py-2 rounded-lg hover:bg-ink-700">Perbarui</button>
-                    <button type="button" onclick="document.getElementById('modal-edit-rpp').close()" class="px-4 py-2 border border-surface-border text-xs font-semibold text-muted-600 rounded-lg">Batal</button>
+                <div class="flex flex-col-reverse sm:flex-row items-center justify-end gap-2 pt-3 border-t border-slate-100 mt-4">
+                    <x-komponen.ui.tombol tipe="button" onclick="document.getElementById(\'modal-edit-rpp\').close()" varian="ghost" ukuran="sm" label="Batal" />
+                    <x-komponen.ui.tombol tipe="submit" varian="primary" ukuran="sm" ikon="check" label="Perbarui" />
                 </div>
             </form>
         </div>
@@ -731,9 +672,9 @@
                         <option value="lainnya">Lainnya</option>
                     </select>
                 </div>
-                <div class="flex gap-3 pt-2">
-                    <button type="submit" class="flex-1 bg-ink-900 text-white text-xs font-bold py-2 rounded-lg hover:bg-ink-700">Simpan</button>
-                    <button type="button" onclick="document.getElementById('modal-kalender').close()" class="px-4 py-2 border border-surface-border text-xs font-semibold text-muted-600 rounded-lg">Batal</button>
+                <div class="flex flex-col-reverse sm:flex-row items-center justify-end gap-2 pt-3 border-t border-slate-100 mt-4">
+                    <x-komponen.ui.tombol tipe="button" onclick="document.getElementById(\'modal-kalender\').close()" varian="ghost" ukuran="sm" label="Batal" />
+                    <x-komponen.ui.tombol tipe="submit" varian="primary" ukuran="sm" ikon="check" label="Simpan" />
                 </div>
             </form>
         </div>
@@ -777,9 +718,9 @@
                         <option value="lainnya">Lainnya</option>
                     </select>
                 </div>
-                <div class="flex gap-3 pt-2">
-                    <button type="submit" class="flex-1 bg-ink-900 text-white text-xs font-bold py-2 rounded-lg hover:bg-ink-700">Perbarui</button>
-                    <button type="button" onclick="document.getElementById('modal-edit-kalender').close()" class="px-4 py-2 border border-surface-border text-xs font-semibold text-muted-600 rounded-lg">Batal</button>
+                <div class="flex flex-col-reverse sm:flex-row items-center justify-end gap-2 pt-3 border-t border-slate-100 mt-4">
+                    <x-komponen.ui.tombol tipe="button" onclick="document.getElementById(\'modal-edit-kalender\').close()" varian="ghost" ukuran="sm" label="Batal" />
+                    <x-komponen.ui.tombol tipe="submit" varian="primary" ukuran="sm" ikon="check" label="Perbarui" />
                 </div>
             </form>
         </div>
@@ -813,9 +754,9 @@
                     <label class="text-[10px] font-bold text-muted-600 uppercase">Keterkaitan dengan Visi Misi Lembaga (Butir 37)</label>
                     <textarea name="keterkaitan_visi_misi" rows="3" class="mt-1 w-full border border-surface-border rounded-lg px-3 py-2 text-xs focus:outline-none focus:border-ink-900"></textarea>
                 </div>
-                <div class="flex gap-3 pt-2">
-                    <button type="submit" class="flex-1 bg-ink-900 text-white text-xs font-bold py-2 rounded-lg hover:bg-ink-700">Simpan</button>
-                    <button type="button" onclick="document.getElementById('modal-desa').close()" class="px-4 py-2 border border-surface-border text-xs font-semibold text-muted-600 rounded-lg">Batal</button>
+                <div class="flex flex-col-reverse sm:flex-row items-center justify-end gap-2 pt-3 border-t border-slate-100 mt-4">
+                    <x-komponen.ui.tombol tipe="button" onclick="document.getElementById(\'modal-desa\').close()" varian="ghost" ukuran="sm" label="Batal" />
+                    <x-komponen.ui.tombol tipe="submit" varian="primary" ukuran="sm" ikon="check" label="Simpan" />
                 </div>
             </form>
         </div>
@@ -849,9 +790,9 @@
                     <label class="text-[10px] font-bold text-muted-600 uppercase">Keterkaitan dengan Visi Misi Lembaga (Butir 37)</label>
                     <textarea id="edit-d-visi" name="keterkaitan_visi_misi" rows="3" class="mt-1 w-full border border-surface-border rounded-lg px-3 py-2 text-xs focus:outline-none focus:border-ink-900"></textarea>
                 </div>
-                <div class="flex gap-3 pt-2">
-                    <button type="submit" class="flex-1 bg-ink-900 text-white text-xs font-bold py-2 rounded-lg hover:bg-ink-700">Perbarui</button>
-                    <button type="button" onclick="document.getElementById('modal-edit-desa').close()" class="px-4 py-2 border border-surface-border text-xs font-semibold text-muted-600 rounded-lg">Batal</button>
+                <div class="flex flex-col-reverse sm:flex-row items-center justify-end gap-2 pt-3 border-t border-slate-100 mt-4">
+                    <x-komponen.ui.tombol tipe="button" onclick="document.getElementById(\'modal-edit-desa\').close()" varian="ghost" ukuran="sm" label="Batal" />
+                    <x-komponen.ui.tombol tipe="submit" varian="primary" ukuran="sm" ikon="check" label="Perbarui" />
                 </div>
             </form>
         </div>

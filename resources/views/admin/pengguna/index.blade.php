@@ -26,11 +26,9 @@
             </p>
         </div>
         <div>
-            <a href="{{ route('admin.pengguna.buat') }}" 
-               class="btn-primary">
-                <x-komponen.ikon nama="plus" kelas="w-4 h-4" />
-                <span>Tambah Pengguna</span>
-            </a>
+            <x-komponen.ui.tombol tautan="{{ route('admin.pengguna.buat') }}" varian="primary" ukuran="sm" ikon="plus" kelas="w-full sm:w-auto">
+                Tambah Pengguna
+            </x-komponen.ui.tombol>
         </div>
     </div>
 
@@ -207,31 +205,17 @@
                                 @else
                                     <div class="inline-flex items-center gap-1.5">
                                         {{-- Tombol Reset Password --}}
-                                        <button @click="modalPasswordOpen = true; targetUser = { id: {{ $user->id }}, nama: '{{ addslashes($user->nama) }}', username: '{{ $user->nama_pengguna }}' }"
-                                                type="button"
-                                                class="btn-action-edit"
-                                                title="Reset Kata Sandi">
-                                            <x-komponen.ikon nama="lock" kelas="w-3.5 h-3.5" />
-                                            <span>Reset</span>
-                                        </button>
+                                        <x-komponen.ui.tombol tipe="button" @click="modalPasswordOpen = true; targetUser = { id: {{ $user->id }}, nama: '{{ addslashes($user->nama) }}', username: '{{ $user->nama_pengguna }}' }" varian="secondary" ukuran="xs" ikon="lock" hanyaIkon title="Reset Kata Sandi" />
 
                                         {{-- Tombol Edit --}}
-                                        <a href="{{ route('admin.pengguna.edit', $user) }}"
-                                           class="btn-action-edit"
-                                           title="Edit Akun">
-                                            <x-komponen.ikon nama="edit" kelas="w-3.5 h-3.5" />
-                                            <span>Edit</span>
-                                        </a>
+                                        <x-komponen.ui.tombol tautan="{{ route('admin.pengguna.edit', $user) }}" varian="action-edit" ukuran="xs" hanyaIkon title="Edit Akun" />
 
                                         {{-- Tombol Hapus --}}
                                         @if($user->id !== auth()->id())
                                             <form method="POST" action="{{ route('admin.pengguna.hapus', $user) }}" onsubmit="return confirm('Apakah Anda yakin ingin menghapus akun {{ $user->nama }}? Tindakan ini tidak dapat dibatalkan.');" class="inline">
                                                 @csrf
                                                 @method('DELETE')
-                                                <button type="submit" class="btn-action-delete" title="Hapus Akun">
-                                                    <x-komponen.ikon nama="trash" kelas="w-3.5 h-3.5" />
-                                                    <span>Hapus</span>
-                                                </button>
+                                                <x-komponen.ui.tombol tipe="submit" varian="action-delete" ukuran="xs" hanyaIkon title="Hapus Akun" />
                                             </form>
                                         @endif
                                     </div>
@@ -324,31 +308,23 @@
                     @if($user->isSuperAdmin() && !auth()->user()->isSuperAdmin())
                         <p class="text-[10px] text-muted-400 italic text-center py-1">Terkunci (Otoritas Super Admin)</p>
                     @else
-                        <div class="grid grid-cols-3 gap-2 pt-1">
-                            <button @click="modalPasswordOpen = true; targetUser = { id: {{ $user->id }}, nama: '{{ addslashes($user->nama) }}', username: '{{ $user->nama_pengguna }}' }"
-                                    type="button"
-                                    class="flex items-center justify-center gap-1.5 py-2 px-3 rounded-lg border border-surface-border bg-surface-base text-ink-900 text-xs font-semibold hover:bg-surface-muted active:scale-95 transition-all min-h-[44px]">
-                                <x-komponen.ikon nama="lock" kelas="w-3.5 h-3.5 text-muted-600" />
-                                <span>Reset</span>
-                            </button>
+                        <div class="flex items-center gap-2 pt-2 border-t border-slate-100">
+                            <x-komponen.ui.tombol tipe="button" @click="modalPasswordOpen = true; targetUser = { id: {{ $user->id }}, nama: '{{ addslashes($user->nama) }}', username: '{{ $user->nama_pengguna }}' }" varian="secondary" ukuran="sm" ikon="lock" kelas="flex-1">
+                                Reset
+                            </x-komponen.ui.tombol>
 
-                            <a href="{{ route('admin.pengguna.edit', $user) }}"
-                               class="flex items-center justify-center gap-1.5 py-2 px-3 rounded-lg border border-surface-border bg-surface-base text-ink-900 text-xs font-semibold hover:bg-surface-muted active:scale-95 transition-all min-h-[44px]">
-                                <x-komponen.ikon nama="edit" kelas="w-3.5 h-3.5 text-muted-600" />
-                                <span>Edit</span>
-                            </a>
+                            <x-komponen.ui.tombol tautan="{{ route('admin.pengguna.edit', $user) }}" varian="secondary" ukuran="sm" ikon="edit" kelas="flex-1">
+                                Edit
+                            </x-komponen.ui.tombol>
 
                             @if($user->id !== auth()->id())
-                                <form method="POST" action="{{ route('admin.pengguna.hapus', $user) }}" onsubmit="return confirm('Apakah Anda yakin ingin menghapus akun {{ $user->nama }}? Tindakan ini tidak dapat dibatalkan.');" class="w-full">
+                                <form method="POST" action="{{ route('admin.pengguna.hapus', $user) }}" onsubmit="return confirm('Apakah Anda yakin ingin menghapus akun {{ $user->nama }}? Tindakan ini tidak dapat dibatalkan.');" class="inline-block">
                                     @csrf
                                     @method('DELETE')
-                                    <button type="submit" class="w-full flex items-center justify-center gap-1.5 py-2 px-3 rounded-lg border border-status-crimson-border bg-status-danger-bg text-red-800 text-xs font-semibold hover:bg-red-100 active:scale-95 transition-all min-h-[44px]">
-                                        <x-komponen.ikon nama="trash" kelas="w-3.5 h-3.5 text-red-700" />
-                                        <span>Hapus</span>
-                                    </button>
+                                    <x-komponen.ui.tombol tipe="submit" varian="danger" ukuran="sm" ikon="trash" hanyaIkon title="Hapus" />
                                 </form>
                             @else
-                                <div class="flex items-center justify-center text-[10px] text-muted-400 italic">Akun Anda</div>
+                                <div class="px-2 text-[10px] text-muted-400 italic">Akun Anda</div>
                             @endif
                         </div>
                     @endif
@@ -411,13 +387,13 @@
                         <p class="text-[10px] text-muted-400 mt-1">Kata sandi akan langsung di-hash dan diperbarui.</p>
                     </div>
 
-                    <div class="flex items-center justify-end gap-2 pt-3 border-t border-surface-border">
-                        <button @click="modalPasswordOpen = false" type="button" class="px-3.5 py-2 text-xs font-semibold text-muted-600 hover:text-ink-900 rounded-lg border border-surface-border hover:bg-surface-muted">
+                    <div class="flex flex-col-reverse sm:flex-row items-center justify-end gap-2 pt-3 border-t border-surface-border">
+                        <x-komponen.ui.tombol tipe="button" @click="modalPasswordOpen = false" varian="secondary" ukuran="sm" kelas="w-full sm:w-auto">
                             Batal
-                        </button>
-                        <button type="submit" class="px-4 py-2 bg-ink-900 hover:bg-ink-800 text-white text-xs font-semibold rounded-lg transition-all">
+                        </x-komponen.ui.tombol>
+                        <x-komponen.ui.tombol tipe="submit" varian="primary" ukuran="sm" ikon="check" kelas="w-full sm:w-auto">
                             Simpan Kata Sandi
-                        </button>
+                        </x-komponen.ui.tombol>
                     </div>
                 </form>
             </div>

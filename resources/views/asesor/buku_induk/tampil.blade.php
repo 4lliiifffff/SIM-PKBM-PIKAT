@@ -23,9 +23,7 @@
             </h1>
         </div>
         <div class="flex items-center gap-2">
-            <a href="{{ route('asesor.buku_induk.index') }}" class="btn-secondary">
-                ← Kembali ke Daftar Siswa
-            </a>
+            <x-komponen.ui.tombol tautan="{{ route(\'asesor.buku_induk.index\') }}" varian="secondary" ukuran="sm" ikon="arrow-left" label="Kembali ke Daftar Siswa" />
         </div>
     </div>
 
@@ -131,9 +129,7 @@
                                 </div>
                             </div>
                             <div>
-                                <a href="{{ route('asesor.buku_induk.rapor', [$siswa->id, $rapor->id]) }}" class="btn-secondary text-xs">
-                                    Lihat Lembar Rapor →
-                                </a>
+                                <x-komponen.ui.tombol tautan="{{ route(\'asesor.buku_induk.rapor\', [$siswa->id, $rapor->id]) }}" varian="secondary" ukuran="xs" label="Lihat Lembar Rapor &rarr;" />
                             </div>
                         </div>
                     @endforeach

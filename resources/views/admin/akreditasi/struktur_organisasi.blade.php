@@ -7,47 +7,42 @@
     </nav>
 @endsection
 @section('konten')
-    <div class="flex items-center justify-between mb-8">
+    <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4 mb-8">
         <div>
             <h1 class="text-2xl font-serif italic text-ink-900">Struktur Organisasi</h1>
             <p class="text-xs text-muted-600 mt-1">Butir 45 & 46 - Bagan struktur & uraian tugas</p>
         </div>
-        <button onclick="document.getElementById('modal-tambah').showModal()"
-            class="btn-primary">
-            <x-komponen.ikon nama="plus" kelas="w-4 h-4" />
-            <span>Tambah Anggota</span>
-        </button>
+        <x-komponen.ui.tombol tipe="button" onclick="document.getElementById('modal-tambah').showModal()" varian="primary" ukuran="sm" ikon="plus" kelas="w-full sm:w-auto">
+            Tambah Anggota
+        </x-komponen.ui.tombol>
     </div>
 
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
         @forelse($data as $s)
-            <div class="bg-white border border-surface-border rounded-lg p-5 text-center hover:border-surface-border-strong transition-all">
-                @if($s->foto_url)
-                    <img src="{{ asset('storage/'.$s->foto_url) }}" alt="{{ $s->nama }}"
-                         class="w-16 h-16 rounded-full object-cover border-2 border-surface-border mx-auto mb-3">
-                @else
-                    <div class="w-16 h-16 rounded-full bg-surface-alt flex items-center justify-center mx-auto mb-3">
-                        <x-komponen.ikon nama="user" kelas="w-8 h-8 text-muted-400" />
-                    </div>
-                @endif
-                <div class="text-sm font-bold text-ink-900">{{ $s->nama }}</div>
-                <div class="text-xs text-muted-600 mt-0.5">{{ $s->jabatan }}</div>
-                @if($s->uraian_tugas)
-                    <p class="text-[10px] text-muted-400 mt-2 leading-relaxed line-clamp-3">{{ $s->uraian_tugas }}</p>
-                @endif
-                <div class="flex gap-2 mt-4">
-                    <button onclick="editStruktur({{ $s->toJson() }})"
-                        class="btn-action-edit flex-1">
-                        <x-komponen.ikon nama="edit" kelas="w-3.5 h-3.5" />
-                        <span>Edit</span>
-                    </button>
+            <div class="bg-white border border-surface-border rounded-lg p-5 text-center hover:border-surface-border-strong transition-all flex flex-col justify-between">
+                <div>
+                    @if($s->foto_url)
+                        <img src="{{ asset('storage/'.$s->foto_url) }}" alt="{{ $s->nama }}"
+                             class="w-16 h-16 rounded-full object-cover border-2 border-surface-border mx-auto mb-3">
+                    @else
+                        <div class="w-16 h-16 rounded-full bg-surface-alt flex items-center justify-center mx-auto mb-3">
+                            <x-komponen.ikon nama="user" kelas="w-8 h-8 text-muted-400" />
+                        </div>
+                    @endif
+                    <div class="text-sm font-bold text-ink-900">{{ $s->nama }}</div>
+                    <div class="text-xs text-muted-600 mt-0.5">{{ $s->jabatan }}</div>
+                    @if($s->uraian_tugas)
+                        <p class="text-[10px] text-muted-400 mt-2 leading-relaxed line-clamp-3">{{ $s->uraian_tugas }}</p>
+                    @endif
+                </div>
+                <div class="flex items-center gap-2 mt-4 pt-3 border-t border-slate-100">
+                    <x-komponen.ui.tombol tipe="button" onclick="editStruktur({{ $s->toJson() }})" varian="secondary" ukuran="sm" ikon="edit" kelas="flex-1">
+                        Edit
+                    </x-komponen.ui.tombol>
                     <form action="{{ route('admin.akreditasi.struktur_organisasi.hapus', $s) }}" method="POST"
-                          class="flex-1" onsubmit="return confirm('Hapus anggota ini?')">
+                          onsubmit="return confirm('Hapus anggota ini?')">
                         @csrf @method('DELETE')
-                        <button type="submit" class="btn-action-delete w-full">
-                            <x-komponen.ikon nama="trash" kelas="w-3.5 h-3.5" />
-                            <span>Hapus</span>
-                        </button>
+                        <x-komponen.ui.tombol tipe="submit" varian="danger" ukuran="sm" ikon="trash" hanyaIkon title="Hapus Anggota" />
                     </form>
                 </div>
             </div>
