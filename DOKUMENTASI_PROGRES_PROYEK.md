@@ -266,6 +266,23 @@ Setiap penambahan fitur atau penyesuaian kode **WAJIB** dicatat di bawah ini den
   - Rangkaian pengujian otomatis (`php artisan test`): **83 Passed, 0 Failed, 264 Assertions**.
   - Cache view Blade (`php artisan view:cache`): **100% Sukses**.
 
+### [2026-09-28] Standardisasi Arsitektur Tampilan Flat Modul Akreditasi (Flat View Architecture)
+- **Tujuan**: Menghilangkan inkonsistensi struktur subfolder tunggal pada modul Akreditasi dan menerapkan arsitektur flat view seragam.
+- **Restrukturisasi Berkas View**:
+  - Mengubah `admin/akreditasi/kurikulum/index.blade.php` menjadi `admin/akreditasi/kurikulum.blade.php`.
+  - Mengubah `admin/akreditasi/sarpras/index.blade.php` menjadi `admin/akreditasi/sarpras.blade.php`.
+  - Mengubah `admin/akreditasi/pengelolaan/index.blade.php` menjadi `admin/akreditasi/pengelolaan.blade.php`.
+  - Menghapus subdirektori tunggal `kurikulum/`, `sarpras/`, dan `pengelolaan/`.
+- **Penyelarasan Kontroler**:
+  - `KurikulumAdminController.php` merender `admin.akreditasi.kurikulum`.
+  - `SarprasAdminController.php` merender `admin.akreditasi.sarpras`.
+  - `PengelolaanAdminController.php` merender `admin.akreditasi.pengelolaan`.
+- **Struktur Akhir `resources/views/admin/akreditasi/` (8 Berkas Flat Seragam)**:
+  `index.blade.php`, `kurikulum.blade.php`, `sarpras.blade.php`, `pengelolaan.blade.php`, `profil_pimpinan.blade.php`, `struktur_organisasi.blade.php`, `forum_masyarakat.blade.php`, `mitra_kerjasama.blade.php`.
+- **Hasil Verifikasi**:
+  - Rangkaian pengujian otomatis (`php artisan test`): **83 Passed, 0 Failed, 264 Assertions**.
+  - Kompilasi Blade template (`php artisan view:cache`): **100% Sukses**.
+
 ---
 
 ## 6. Panduan Penggunaan Dokumen Ini untuk Pembuatan Dokumen Formal

@@ -33,7 +33,7 @@ class KurikulumAdminController extends Controller
         $mataPelajaran = MataPelajaran::orderBy('nama_mapel')->get();
         $rombel     = Rombel::orderBy('nama_rombel')->get();
 
-        return view('admin.akreditasi.kurikulum.index', compact(
+        return view('admin.akreditasi.kurikulum', compact(
             'kurikulum', 'program', 'silabus', 'rpp',
             'kalender', 'desaBinaan', 'tahunAjaran', 'mataPelajaran', 'rombel',
         ));

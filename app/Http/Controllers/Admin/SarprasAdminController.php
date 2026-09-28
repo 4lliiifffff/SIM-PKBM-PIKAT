@@ -34,7 +34,7 @@ class SarprasAdminController extends Controller
             'total_luas_m2'       => Ruangan::sum('luas_m2'),
         ];
 
-        return view('admin.akreditasi.sarpras.index', compact(
+        return view('admin.akreditasi.sarpras', compact(
             'inventaris', 'bahanAjar', 'ruangan', 'gedung', 'mataPelajaran', 'statistik',
         ));
     }

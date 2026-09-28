@@ -27,7 +27,7 @@ class PengelolaanAdminController extends Controller
         $program       = ProgramPendidikan::orderBy('judul')->get();
         $tahunAjaran   = TahunAjaran::orderByDesc('tanggal_mulai')->get();
 
-        return view('admin.akreditasi.pengelolaan.index', compact(
+        return view('admin.akreditasi.pengelolaan', compact(
             'rencanaKerja', 'ikbm', 'jadwal', 'monev', 'program', 'tahunAjaran',
         ));
     }
