@@ -3484,3 +3484,15 @@ dialog[id^="modal-"]::backdrop {
         max-height: 88vh;
     }
 }
+
+/* ============================================================
+   13. TOAST NOTIFICATION TIMER ANIMATION
+   ============================================================ */
+@keyframes shrinkProgress {
+    from {
+        width: 100%;
+    }
+    to {
+        width: 0%;
+    }
+}

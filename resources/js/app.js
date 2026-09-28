@@ -567,6 +567,15 @@ Alpine.start();
     }
 
     function tampilkanNotifikasi(tipe, pesan) {
+        // Trigger popup toast mengambang secara terpadu
+        window.dispatchEvent(new CustomEvent('notifikasi', {
+            detail: {
+                tipe: tipe === 'sukses' ? 'sukses' : 'error',
+                pesan: pesan,
+                judul: tipe === 'sukses' ? 'Berhasil Terkirim!' : 'Gagal Mengirim'
+            }
+        }));
+
         if (!divNotifikasi) return;
         const kelas = tipe === 'sukses' ? 'notifikasi-sukses' : 'notifikasi-error';
         divNotifikasi.className = `notifikasi ${kelas} mb-4`;

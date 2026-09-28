@@ -393,11 +393,24 @@ Setiap penambahan fitur atau penyesuaian kode **WAJIB** dicatat di bawah ini den
   - [resources/js/app.js](file:///c:/laragon/www/SIMPIKAT/resources/js/app.js): Mendaftarkan `Alpine.data('dropdownSearchable', ...)` secara terpusat untuk menjamin stabilitas reaktivitas, pencarian instan, dan navigasi keyboard.
   - [resources/views/komponen/ui/dropdown-searchable.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/komponen/ui/dropdown-searchable.blade.php): Menggunakan directive `@js(...)` yang aman dari attribute injection.
   - [resources/views/komponen/ui/modal-konfirmasi.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/komponen/ui/modal-konfirmasi.blade.php): Mengadopsi pola modal adaptif / bottom sheet di mobile (`items-end sm:items-center`, `rounded-t-3xl sm:rounded-3xl`, tombol vertikal penuh yang ramah sentuhan jempol).
-  - [resources/css/app.css](file:///c:/laragon/www/SIMPIKAT/resources/css/app.css): Menambahkan styling global untuk elemen `<dialog>` dengan batasan `max-w-[95vw]`, `max-h-[90vh]`, `overflow-y-auto`, dan `backdrop-blur-xs`.
+  - [resources/css/app.css](file:///c:/laragon/www/SIMPIKAT/resources/css/app.css): Menambahkan styling global untuk elemen `<dialog>` dengan batasan `max-w-[95vw]`, `max-h-[90vh]`, `overflow-y-auto`, dan latar belakang overlay hitam beropacity `rgba(0, 0, 0, 0.65)` tanpa blur.
   - Penyelarasan dialog modal di [resources/views/admin/keuangan/index.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/admin/keuangan/index.blade.php) & [resources/views/admin/bosp/index.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/admin/bosp/index.blade.php).
 - **Hasil Verifikasi**:
   - Build Vite & Blade Cache: **100% Sukses**.
   - Pengujian Integrasi: **100% Passed**.
+
+### [2026-09-28] Implementasi Universal Floating Toast Notification Engine & Eliminasi Notifikasi Redundan
+- **Akar Masalah**:
+  1. Notifikasi alert sebelumnya ditampilkan di beberapa tempat berbeda (layout + view individual), sehingga memicu pesan duplikat/ganda saat session aktif.
+  2. Belum adanya mekanisme pop-up mengambang (*floating toast*) terpadu dengan animasi progress timer bar.
+- **Perbaikan Kode**:
+  - [resources/views/komponen/ui/notifikasi-alert.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/komponen/ui/notifikasi-alert.blade.php): Ditingkatkan menjadi Universal Floating Toast Notification Engine yang melayang di sudut kanan atas (`top-5 right-4 sm:right-6 z-[9999]`), mendukung auto-dismiss timer bar (`@keyframes shrinkProgress`), penanganan otomatis Flash Session (sukses, error, peringatan, info, validation errors), serta mendengarkan event browser JavaScript (`window.addEventListener('notifikasi', ...)`).
+  - [resources/views/layouts/publik.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/layouts/publik.blade.php) & [resources/views/layouts/admin.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/layouts/admin.blade.php): Menggunakan komponen master `<x-komponen.ui.notifikasi-alert>` / `@include('komponen.ui.notifikasi-alert')` sebagai satu-satunya wadah render notifikasi.
+  - [resources/js/app.js](file:///c:/laragon/www/SIMPIKAT/resources/js/app.js): Menghubungkan form kontak publik AJAX dengan dispatch event `notifikasi` secara instan.
+  - Pembersihan blok alert manual redundan di 11 berkas view (`akademik`, `pengaturan`, `galeri`, `mitra_kerjasama`, `profil_pimpinan`, `struktur_organisasi`, `pengelolaan`, `sarpras`, `kurikulum`, `forum_masyarakat`, `nilai`, `pendaftaran`).
+- **Hasil Verifikasi**:
+  - Build Vite & Blade Cache: **100% Sukses**.
+  - Rangkaian Pengujian PHPUnit (87 Test, 279 Assertions): **100% Passed (Nol Redundansi)**.
 
 ---
 

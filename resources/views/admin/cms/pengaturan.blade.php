@@ -38,15 +38,7 @@
             </div>
         </div>
 
-        {{-- Flash Notification --}}
-        @if(session('sukses'))
-            <div class="mb-6 p-4 rounded-xl bg-status-emerald-bg border border-status-emerald-border text-status-emerald flex items-center justify-between text-xs font-semibold">
-                <div class="flex items-center gap-2">
-                    <x-komponen.ikon nama="check" kelas="w-4 h-4" />
-                    <span>{{ session('sukses') }}</span>
-                </div>
-            </div>
-        @endif
+
 
         {{-- KPI Overview Cards --}}
         <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4 mb-8">

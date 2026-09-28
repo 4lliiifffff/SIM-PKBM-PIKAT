@@ -1,138 +1,122 @@
 {{-- =========================================================================
-     KOMPONEN REUSABLE: NOTIFIKASI & FLASH ALERT (STANDAR SIMPIKAT)
-     Digunakan untuk menampilkan pesan sukses, error, peringatan, info, dan error validasi.
-     Mendukung auto-dismiss dengan timer serta transisi halus Alpine.js.
+     KOMPONEN REUSABLE: NOTIFIKASI POP-UP / FLOATING TOAST (STANDAR SIMPIKAT)
+     Mendukung Flash Session Laravel + Custom JavaScript Event Dispatching ('notifikasi')
+     Tampil melayang di sudut kanan atas dengan Progress Timer Bar dan Auto-Dismiss
      ========================================================================= --}}
-@if(session('sukses') || session('pesan_sukses') || session('error') || session('pesan_error') || session('peringatan') || session('info') || $errors->any())
-    <div class="mb-6 space-y-3" role="region" aria-label="Pemberitahuan Sistem">
+<div x-data="{
+        notifikasiList: [],
+        tambah(tipe, pesan, judul = '', durasi = 4500) {
+            const id = Date.now() + Math.random().toString(36).substr(2, 4);
+            const item = { id, tipe, pesan, judul, show: true, durasi };
+            this.notifikasiList.push(item);
 
-        {{-- Pesan Sukses --}}
+            setTimeout(() => {
+                this.tutup(id);
+            }, durasi);
+        },
+        tutup(id) {
+            const idx = this.notifikasiList.findIndex(n => n.id === id);
+            if (idx !== -1) {
+                this.notifikasiList[idx].show = false;
+                setTimeout(() => {
+                    this.notifikasiList = this.notifikasiList.filter(n => n.id !== id);
+                }, 300);
+            }
+        }
+    }"
+    x-init="
         @if(session('sukses') || session('pesan_sukses'))
-            <div x-data="{ show: true }"
-                 x-init="setTimeout(() => show = false, 5000)"
-                 x-show="show"
-                 x-transition:enter="transition ease-out duration-300 transform"
-                 x-transition:enter-start="opacity-0 -translate-y-2"
-                 x-transition:enter-end="opacity-100 translate-y-0"
-                 x-transition:leave="transition ease-in duration-300 transform"
-                 x-transition:leave-start="opacity-100 translate-y-0"
-                 x-transition:leave-end="opacity-0 -translate-y-2"
-                 class="flex items-start gap-3 p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-900 shadow-sm shadow-emerald-500/5">
-                <div class="p-1 rounded-xl bg-emerald-500/10 text-emerald-600 shrink-0">
-                    <x-komponen.ikon nama="check-circle" kelas="w-5 h-5" />
-                </div>
-                <div class="flex-1 pt-0.5">
-                    <p class="text-xs sm:text-sm font-semibold text-emerald-900">
-                        {{ session('sukses') ?? session('pesan_sukses') }}
-                    </p>
-                </div>
-                <button @click="show = false" type="button" class="p-1 rounded-lg text-emerald-500 hover:text-emerald-800 hover:bg-emerald-100/60 transition-colors" aria-label="Tutup notifikasi">
-                    <x-komponen.ikon nama="x" kelas="w-4 h-4" />
-                </button>
-            </div>
+            tambah('sukses', {{ Js::from(session('sukses') ?? session('pesan_sukses')) }}, 'Berhasil!', 4500);
         @endif
-
-        {{-- Pesan Error --}}
         @if(session('error') || session('pesan_error'))
-            <div x-data="{ show: true }"
-                 x-init="setTimeout(() => show = false, 7000)"
-                 x-show="show"
-                 x-transition:enter="transition ease-out duration-300 transform"
-                 x-transition:enter-start="opacity-0 -translate-y-2"
-                 x-transition:enter-end="opacity-100 translate-y-0"
-                 x-transition:leave="transition ease-in duration-300 transform"
-                 x-transition:leave-start="opacity-100 translate-y-0"
-                 x-transition:leave-end="opacity-0 -translate-y-2"
-                 class="flex items-start gap-3 p-4 rounded-2xl bg-rose-50 border border-rose-200 text-rose-900 shadow-sm shadow-rose-500/5">
-                <div class="p-1 rounded-xl bg-rose-500/10 text-rose-600 shrink-0">
-                    <x-komponen.ikon nama="alert" kelas="w-5 h-5" />
-                </div>
-                <div class="flex-1 pt-0.5">
-                    <p class="text-xs sm:text-sm font-semibold text-rose-900">
-                        {{ session('error') ?? session('pesan_error') }}
-                    </p>
-                </div>
-                <button @click="show = false" type="button" class="p-1 rounded-lg text-rose-500 hover:text-rose-800 hover:bg-rose-100/60 transition-colors" aria-label="Tutup notifikasi">
-                    <x-komponen.ikon nama="x" kelas="w-4 h-4" />
-                </button>
-            </div>
+            tambah('error', {{ Js::from(session('error') ?? session('pesan_error')) }}, 'Gagal!', 6000);
         @endif
-
-        {{-- Pesan Peringatan --}}
         @if(session('peringatan'))
-            <div x-data="{ show: true }"
-                 x-init="setTimeout(() => show = false, 6000)"
-                 x-show="show"
-                 x-transition:enter="transition ease-out duration-300 transform"
-                 x-transition:enter-start="opacity-0 -translate-y-2"
-                 x-transition:enter-end="opacity-100 translate-y-0"
-                 x-transition:leave="transition ease-in duration-300 transform"
-                 x-transition:leave-start="opacity-100 translate-y-0"
-                 x-transition:leave-end="opacity-0 -translate-y-2"
-                 class="flex items-start gap-3 p-4 rounded-2xl bg-amber-50 border border-amber-200 text-amber-900 shadow-sm shadow-amber-500/5">
-                <div class="p-1 rounded-xl bg-amber-500/10 text-amber-600 shrink-0">
-                    <x-komponen.ikon nama="alert" kelas="w-5 h-5" />
-                </div>
-                <div class="flex-1 pt-0.5">
-                    <p class="text-xs sm:text-sm font-semibold text-amber-900">
-                        {{ session('peringatan') }}
-                    </p>
-                </div>
-                <button @click="show = false" type="button" class="p-1 rounded-lg text-amber-500 hover:text-amber-800 hover:bg-amber-100/60 transition-colors" aria-label="Tutup notifikasi">
-                    <x-komponen.ikon nama="x" kelas="w-4 h-4" />
-                </button>
-            </div>
+            tambah('peringatan', {{ Js::from(session('peringatan')) }}, 'Perhatian!', 5000);
         @endif
-
-        {{-- Pesan Informasi --}}
         @if(session('info'))
-            <div x-data="{ show: true }"
-                 x-init="setTimeout(() => show = false, 5000)"
-                 x-show="show"
-                 x-transition:enter="transition ease-out duration-300 transform"
-                 x-transition:enter-start="opacity-0 -translate-y-2"
-                 x-transition:enter-end="opacity-100 translate-y-0"
-                 x-transition:leave="transition ease-in duration-300 transform"
-                 x-transition:leave-start="opacity-100 translate-y-0"
-                 x-transition:leave-end="opacity-0 -translate-y-2"
-                 class="flex items-start gap-3 p-4 rounded-2xl bg-sky-50 border border-sky-200 text-sky-900 shadow-sm shadow-sky-500/5">
-                <div class="p-1 rounded-xl bg-sky-500/10 text-sky-600 shrink-0">
-                    <x-komponen.ikon nama="info" kelas="w-5 h-5" />
-                </div>
-                <div class="flex-1 pt-0.5">
-                    <p class="text-xs sm:text-sm font-semibold text-sky-900">
-                        {{ session('info') }}
-                    </p>
-                </div>
-                <button @click="show = false" type="button" class="p-1 rounded-lg text-sky-500 hover:text-sky-800 hover:bg-sky-100/60 transition-colors" aria-label="Tutup notifikasi">
-                    <x-komponen.ikon nama="x" kelas="w-4 h-4" />
-                </button>
-            </div>
+            tambah('info', {{ Js::from(session('info')) }}, 'Informasi', 4500);
         @endif
-
-        {{-- Error Validasi Formulir ($errors) --}}
         @if($errors->any())
-            <div x-data="{ show: true }"
-                 x-show="show"
-                 class="p-4 rounded-2xl bg-rose-50 border border-rose-200 text-rose-900 shadow-sm">
-                <div class="flex items-center justify-between mb-2">
-                    <div class="flex items-center gap-2">
-                        <div class="p-1 rounded-lg bg-rose-500/10 text-rose-600">
-                            <x-komponen.ikon nama="alert" kelas="w-4 h-4" />
-                        </div>
-                        <h4 class="text-xs sm:text-sm font-bold text-rose-900">Terdapat kesalahan pada isian formulir:</h4>
-                    </div>
-                    <button @click="show = false" type="button" class="text-rose-500 hover:text-rose-800" aria-label="Tutup error">
-                        <x-komponen.ikon nama="x" kelas="w-4 h-4" />
-                    </button>
-                </div>
-                <ul class="list-disc list-inside space-y-1 text-xs text-rose-700 pl-2">
-                    @foreach($errors->all() as $error)
-                        <li>{{ $error }}</li>
-                    @endforeach
-                </ul>
-            </div>
+            @php
+                $pesanErrorGabungan = implode(' • ', $errors->all());
+            @endphp
+            tambah('error', {{ Js::from($pesanErrorGabungan) }}, 'Kesalahan Validasi Formulir', 7000);
         @endif
 
-    </div>
-@endif
+        window.addEventListener('notifikasi', (e) => {
+            if (e.detail) {
+                tambah(
+                    e.detail.tipe || 'sukses',
+                    e.detail.pesan || '',
+                    e.detail.judul || (e.detail.tipe === 'error' ? 'Gagal!' : (e.detail.tipe === 'peringatan' ? 'Perhatian!' : 'Berhasil!')),
+                    e.detail.durasi || 4500
+                );
+            }
+        });
+    "
+    class="fixed top-5 right-4 sm:right-6 z-[9999] max-w-sm sm:max-w-md w-[calc(100vw-2rem)] flex flex-col gap-3 pointer-events-none"
+    role="region"
+    aria-label="Pemberitahuan Sistem">
+
+    <template x-for="item in notifikasiList" :key="item.id">
+        <div x-show="item.show"
+             x-transition:enter="transition ease-out duration-300 transform"
+             x-transition:enter-start="opacity-0 translate-x-8 scale-95"
+             x-transition:enter-end="opacity-100 translate-x-0 scale-100"
+             x-transition:leave="transition ease-in duration-200 transform"
+             x-transition:leave-start="opacity-100 translate-x-0 scale-100"
+             x-transition:leave-end="opacity-0 translate-x-8 scale-95"
+             class="pointer-events-auto bg-white border border-slate-200/90 rounded-2xl shadow-2xl shadow-slate-900/10 p-4 relative overflow-hidden flex items-start gap-3.5 transition-all">
+
+            {{-- Ikon Status --}}
+            <div class="shrink-0 p-2 rounded-xl flex items-center justify-center mt-0.5"
+                 :class="{
+                     'bg-emerald-50 text-emerald-600 border border-emerald-100': item.tipe === 'sukses',
+                     'bg-rose-50 text-rose-600 border border-rose-100': item.tipe === 'error',
+                     'bg-amber-50 text-amber-600 border border-amber-100': item.tipe === 'peringatan',
+                     'bg-sky-50 text-sky-600 border border-sky-100': item.tipe === 'info'
+                 }">
+                <template x-if="item.tipe === 'sukses'">
+                    <x-komponen.ikon nama="check-circle" kelas="w-5 h-5" />
+                </template>
+                <template x-if="item.tipe === 'error'">
+                    <x-komponen.ikon nama="alert" kelas="w-5 h-5" />
+                </template>
+                <template x-if="item.tipe === 'peringatan'">
+                    <x-komponen.ikon nama="alert" kelas="w-5 h-5" />
+                </template>
+                <template x-if="item.tipe === 'info'">
+                    <x-komponen.ikon nama="info" kelas="w-5 h-5" />
+                </template>
+            </div>
+
+            {{-- Isi Teks Notifikasi --}}
+            <div class="flex-1 min-w-0 pr-1">
+                <h4 class="text-xs font-black text-slate-900 leading-tight" x-text="item.judul"></h4>
+                <p class="text-xs text-slate-600 font-medium leading-relaxed mt-1 break-words" x-text="item.pesan"></p>
+            </div>
+
+            {{-- Tombol Tutup --}}
+            <button @click="tutup(item.id)"
+                    type="button"
+                    class="shrink-0 p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors"
+                    aria-label="Tutup notifikasi">
+                <x-komponen.ikon nama="x" kelas="w-4 h-4" />
+            </button>
+
+            {{-- Progress Timer Bar Auto-Dismiss --}}
+            <div class="absolute bottom-0 left-0 right-0 h-1 bg-slate-100">
+                <div class="h-full origin-left"
+                     :class="{
+                         'bg-emerald-500': item.tipe === 'sukses',
+                         'bg-rose-500': item.tipe === 'error',
+                         'bg-amber-500': item.tipe === 'peringatan',
+                         'bg-sky-500': item.tipe === 'info'
+                     }"
+                     :style="`animation: shrinkProgress ${item.durasi}ms linear forwards;`">
+                </div>
+            </div>
+        </div>
+    </template>
+</div>

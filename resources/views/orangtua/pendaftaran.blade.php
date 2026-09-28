@@ -21,12 +21,7 @@
         </p>
     </div>
 
-    @if(session('sukses'))
-        <div class="alert alert-sukses mb-6 flex items-center gap-2 p-4 rounded-2xl bg-status-success-bg border border-status-success-border text-status-success text-sm">
-            <span>✓</span>
-            <p class="font-semibold">{{ session('sukses') }}</p>
-        </div>
-    @endif
+
 
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
         

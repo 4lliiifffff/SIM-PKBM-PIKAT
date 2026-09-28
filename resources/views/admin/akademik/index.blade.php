@@ -29,20 +29,7 @@
         </div>
     </div>
 
-    @if(session('sukses'))
-        <div class="alert alert-sukses mb-6 flex items-center gap-2 p-4 rounded-2xl bg-status-success-bg border border-status-success-border text-status-success text-sm">
-            <span>✓</span>
-            <p class="font-semibold">{{ session('sukses') }}</p>
-        </div>
-    @endif
 
-    @if($errors->any())
-        <div class="alert alert-bahaya mb-6 flex flex-col gap-1 p-4 rounded-2xl bg-merah-50 border border-merah-100 text-merah-700 text-sm">
-            @foreach ($errors->all() as $error)
-                <p class="font-semibold">• {{ $error }}</p>
-            @endforeach
-        </div>
-    @endif
 
     {{-- Main Container with AlpineJS state --}}
     <div x-data="{

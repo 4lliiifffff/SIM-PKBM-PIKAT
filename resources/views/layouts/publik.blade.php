@@ -174,25 +174,8 @@
 
     {{-- ===== HALAMAN UTAMA ===== --}}
     <main id="main-content" role="main" @unless(request()->routeIs('beranda')) style="padding-top: var(--navbar-h);" @endunless>
-        @if (session('sukses'))
-            <div class="fixed top-24 right-4 z-[999] max-w-sm w-full" data-notifikasi-auto>
-                <div class="notifikasi notifikasi-sukses shadow-elevated">
-                    <span>✓</span>
-                    <p>{{ session('sukses') }}</p>
-                    <button data-tutup-notifikasi class="ml-auto opacity-60 hover:opacity-100 transition-opacity" aria-label="Tutup">✕</button>
-                </div>
-            </div>
-        @endif
-
-        @if (session('error'))
-            <div class="fixed top-24 right-4 z-[999] max-w-sm w-full" data-notifikasi-auto>
-                <div class="notifikasi notifikasi-error shadow-elevated">
-                    <span>✕</span>
-                    <p>{{ session('error') }}</p>
-                    <button data-tutup-notifikasi class="ml-auto opacity-60 hover:opacity-100 transition-opacity" aria-label="Tutup">✕</button>
-                </div>
-            </div>
-        @endif
+        {{-- Pop-up Notifikasi Floating Terpadu --}}
+        @include('komponen.ui.notifikasi-alert')
 
         @yield('konten')
     </main>

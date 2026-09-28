@@ -177,12 +177,7 @@
         </div>
     </dialog>
 
-    @if(session('sukses'))
-        <div x-data="{ tampil: true }" x-show="tampil" x-init="setTimeout(() => tampil = false, 4000)"
-             class="fixed bottom-6 right-6 z-50 bg-ink-900 text-white text-sm font-semibold px-5 py-3 rounded-lg shadow-xl">
-            {{ session('sukses') }}
-        </div>
-    @endif
+
 
     <script>
         function editPimpinan(data) {

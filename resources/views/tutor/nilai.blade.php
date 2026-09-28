@@ -21,12 +21,7 @@
         </p>
     </div>
 
-    @if(session('sukses') || session('pesan_sukses'))
-        <div class="alert alert-sukses mb-6 flex items-center gap-2 p-4 rounded-2xl bg-status-success-bg border border-status-success-border text-status-success text-sm">
-            <span>✓</span>
-            <p class="font-semibold">{{ session('sukses') ?? session('pesan_sukses') }}</p>
-        </div>
-    @endif
+
 
     {{-- Daftar Tugas Mengajar --}}
     <div x-data="{ nilaiSearch: '' }" class="bg-white rounded-2xl border border-surface-border overflow-hidden shadow-xs">
