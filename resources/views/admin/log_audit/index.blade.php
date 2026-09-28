@@ -106,7 +106,8 @@
 
     {{-- Tabel Log Audit --}}
     <div class="bg-white rounded-lg border border-surface-border overflow-hidden shadow-xs" x-data="{ modalPayload: false, payloadTitle: '', payloadLama: null, payloadBaru: null }">
-        <div class="overflow-x-auto">
+        {{-- Tampilan Desktop (Tabel Standar) --}}
+        <div class="hidden md:block overflow-x-auto">
             <table class="w-full text-left text-xs text-muted-600">
                 <thead class="bg-surface-base text-[10px] font-bold uppercase tracking-wider text-muted-600 border-b border-surface-border">
                     <tr>
@@ -181,6 +182,68 @@
                     @endforelse
                 </tbody>
             </table>
+        </div>
+
+        {{-- Tampilan Mobile (Kartu Stacked) --}}
+        <div class="block md:hidden divide-y divide-surface-border">
+            @forelse($logs as $log)
+                <div class="p-4 flex flex-col gap-2.5 hover:bg-surface-subtle transition-colors">
+                    {{-- Header Kartu: Pengguna, Modul, Waktu --}}
+                    <div class="flex items-start justify-between gap-2">
+                        <div>
+                            @if($log->pengguna)
+                                <h3 class="text-xs font-semibold text-ink-900 leading-tight">
+                                    {{ $log->pengguna->nama }}
+                                </h3>
+                                <p class="text-[10px] text-muted-500 font-mono mt-0.5">
+                                    {{ $log->pengguna->nama_pengguna }} ({{ $log->pengguna->label_peran }})
+                                </p>
+                            @else
+                                <span class="text-xs text-muted-500 italic">Sistem / Anonim</span>
+                            @endif
+                        </div>
+                        <div class="text-right">
+                            <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold bg-surface-alt text-slate-600 border border-surface-border">
+                                {{ $log->modul }}
+                            </span>
+                            <div class="text-[10px] font-mono text-muted-500 mt-1">
+                                {{ $log->created_at->format('d/m/Y H:i') }}
+                            </div>
+                        </div>
+                    </div>
+
+                    {{-- Tindakan & Target --}}
+                    <div class="bg-surface-base p-2.5 rounded-lg border border-surface-border flex items-center justify-between text-xs">
+                        <div>
+                            <span class="text-[10px] uppercase font-bold text-muted-500 tracking-wider block">Tindakan</span>
+                            <span class="font-mono text-xs font-semibold text-ink-900">{{ $log->tindakan }}</span>
+                            @if($log->target_id)
+                                <span class="text-[10px] text-muted-400">#{{ $log->target_id }}</span>
+                            @endif
+                        </div>
+                        <div class="text-right">
+                            <span class="text-[10px] uppercase font-bold text-muted-500 tracking-wider block">IP Address</span>
+                            <span class="font-mono text-[11px] text-muted-600">{{ $log->alamat_ip ?? '-' }}</span>
+                        </div>
+                    </div>
+
+                    {{-- Payload Button Mobile --}}
+                    @if($log->data_lama || $log->data_baru)
+                        <div class="pt-1">
+                            <button @click="modalPayload = true; payloadTitle = '{{ $log->tindakan }} ({{ $log->modul }})'; payloadLama = {{ json_encode($log->data_lama) }}; payloadBaru = {{ json_encode($log->data_baru) }}"
+                                    type="button"
+                                    class="w-full min-h-[44px] flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-semibold text-ink-800 bg-surface-muted hover:bg-surface-border rounded-lg border border-surface-border transition-colors">
+                                <x-komponen.ikon nama="eye" kelas="w-4 h-4 text-muted-600" />
+                                <span>Lihat Detail Perubahan Payload</span>
+                            </button>
+                        </div>
+                    @endif
+                </div>
+            @empty
+                <div class="p-8 text-center text-muted-600 text-xs">
+                    Belum ada data log aktivitas yang tercatat.
+                </div>
+            @endforelse
         </div>
 
         {{-- Pagination --}}

@@ -175,17 +175,23 @@ erDiagram
 
 Setiap penambahan fitur atau penyesuaian kode **WAJIB** dicatat di bawah ini dengan format terstruktur:
 
-### [2026-09-28] Standarisasi Antarmuka Mobile-First & Transformasi Tabel-ke-Kartu
-- **Tujuan**: Menegakkan aturan permanen bahwa seluruh antarmuka SIMPIKAT wajib responsif pada perangkat smartphone (360px - 414px) hingga desktop tanpa overflow horizontal, dengan pola adaptif tabel data ke kartu bertumpuk (*Table-to-Card Transformation*).
-- **Aturan Baru**:
-  - Penambahan Bab 9 pada [AGENTS.md](file:///c:/laragon/www/SIMPIKAT/AGENTS.md) dan Prinsip 9 pada [GEMINI.md](file:///c:/laragon/www/SIMPIKAT/GEMINI.md).
-- **Pola Desain Adaptif yang Ditetapkan**:
-  1. *Dual Presentation Table-to-Card*: Tabel lengkap pada desktop (`hidden md:block`), kumpulan kartu vertikal pada mobile (`block md:hidden`).
-  2. *Touch-Friendly Targets*: Area sentuh tombol dan elemen interaktif minimal 44x44px.
-  3. *Formulir Adaptif*: Grid 2-3 kolom menjadi 1 kolom vertikal di mobile.
-  4. *Modal Dialog ke Bottom Sheet*: Dialog desktop menjadi drawer bawah pada mobile.
-- **Implementasi Percontohan**: Modul Manajemen Pengguna ([resources/views/admin/pengguna/index.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/admin/pengguna/index.blade.php)) menerapkan kartu mobile interaktif lengkap dengan badge status dan aksi sentuh nyaman.
-- **Validasi**: Kompilasi Blade (`view:cache`) 100% sukses.
+### [2026-09-28] Implementasi Menyeluruh Mobile-First & Transformasi Tabel-ke-Kartu (Table-to-Card Pattern)
+- **Tujuan**: Menegakkan dan menerapkan arsitektur antarmuka mobile-first secara menyeluruh pada seluruh portal peran (Admin, Tutor, Orang Tua, Siswa, Asesor), mentransformasi tabel relasional desktop menjadi *Stacked Cards* vertikal pada viewport smartphone (360px - 414px) tanpa overflow horizontal.
+- **Aturan & Standar**: Bab 9 pada [AGENTS.md](file:///c:/laragon/www/SIMPIKAT/AGENTS.md) dan Prinsip 9 pada [GEMINI.md](file:///c:/laragon/www/SIMPIKAT/GEMINI.md).
+- **Daftar Modul yang Ditransformasikan ke Pola Dual Presentation (`hidden md:block` / `block md:hidden`)**:
+  1. **Manajemen Pengguna** ([resources/views/admin/pengguna/index.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/admin/pengguna/index.blade.php)): Kartu mobile interaktif dengan toggle status, info peran, dan modal ubah sandi.
+  2. **Buku Induk Register Abadi** ([resources/views/admin/buku_induk/index.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/admin/buku_induk/index.blade.php)): Kartu pasfoto siswa, nomor register, NISN/NIK, badge status penguncian, dan tombol aksi sentuh 44px.
+  3. **PMB Online** ([resources/views/admin/pmb/index.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/admin/pmb/index.blade.php)): Kartu pendaftar, direct link WhatsApp, pill lampiran berkas, dan tombol pendaftaran terima/register.
+  4. **Kartu Pelajar Digital** ([resources/views/admin/kartu_pelajar/index.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/admin/kartu_pelajar/index.blade.php)): Kartu identitas mobile dengan nomor kartu, pasfoto, dan tanggal terbit.
+  5. **Inbox Pesan Masuk** ([resources/views/admin/inbox/index.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/admin/inbox/index.blade.php)): Kartu pesan, label minat program, cuplikan pesan, dan tombol balas WhatsApp.
+  6. **Log Audit Aktivitas** ([resources/views/admin/log_audit/index.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/admin/log_audit/index.blade.php)): Kartu audit rekaman, badge modul, IP address, dan inspektor payload perubahan.
+  7. **Penilaian Tutor** ([resources/views/tutor/nilai.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/tutor/nilai.blade.php)): Kartu penugasan kelas/rombel, KKM mapel, dan tombol input nilai 44px.
+  8. **Portal Orang Tua (Kehadiran)** ([resources/views/orangtua/kehadiran.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/orangtua/kehadiran.blade.php)): Kartu presensi per semester dengan grid 4 metrik (Hadir, Sakit, Izin, Alpa).
+  9. **Portal Orang Tua (Perkembangan)** ([resources/views/orangtua/perkembangan.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/orangtua/perkembangan.blade.php)): Kartu capaian nilai mapel dengan skor pengetahuan, keterampilan, sikap, dan predikat.
+  10. **Portal Siswa (e-Rapor)** ([resources/views/siswa/raport.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/siswa/raport.blade.php)): Kartu capaian kompetensi nilai dengan indikator warna kelulusan KKM.
+  11. **Portal Asesor (Buku Induk Audit)** ([resources/views/asesor/buku_induk/index.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/asesor/buku_induk/index.blade.php)): Kartu audit kearsipan siswa dengan tombol tinjau berkas A-L.
+  12. **Buku Besar Keuangan** ([resources/views/admin/keuangan/index.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/admin/keuangan/index.blade.php)): Kartu mutasi transaksi debit/kredit dengan saldo berjalan (*running balance*) otomatis.
+- **Validasi Kualitas**: Kompilasi Blade (`php artisan view:cache`) 100% lulus tanpa error sintaks. Semua teks mematuhi PUEBI baku dan bebas dari karakter em-dash (`—`).
 
 ### [2026-09-28] Restrukturisasi Arsitektur Folder Views (Layouts Partials, Komponen UI & PDF)
 - **Tujuan**: Merapikan arsitektur folder antarmuka Blade, memisahkan komponen UI fungsional ke dalam subkategori, merelokasi sidebar/navbar portal ke master layouts, dan menyatukan seluruh format cetak resmi ke modul PDF.

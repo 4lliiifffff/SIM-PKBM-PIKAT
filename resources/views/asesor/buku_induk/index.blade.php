@@ -88,9 +88,10 @@
         </form>
     </div>
 
-    {{-- Tabel Register Siswa --}}
+    {{-- Tabel & Kartu Mobile Register Siswa --}}
     <div class="bg-white border border-surface-border rounded-3xl shadow-xs overflow-hidden">
-        <div class="overflow-x-auto">
+        {{-- Tampilan Desktop (Tabel Standar) --}}
+        <div class="hidden md:block overflow-x-auto">
             <table class="w-full text-left text-xs">
                 <thead class="bg-surface-base border-b border-surface-border text-muted-600 font-bold uppercase tracking-wider text-[10px]">
                     <tr>
@@ -145,6 +146,65 @@
                     @endforelse
                 </tbody>
             </table>
+        </div>
+
+        {{-- Tampilan Mobile (Kartu Stacked) --}}
+        <div class="block md:hidden divide-y divide-surface-border">
+            @forelse($siswa as $s)
+                <div class="p-4 flex flex-col gap-3 hover:bg-surface-base/50 transition-colors">
+                    {{-- Header Kartu --}}
+                    <div class="flex items-start justify-between gap-3">
+                        <div>
+                            <h3 class="text-sm font-bold text-ink-900 leading-tight">
+                                {{ $s->nama_lengkap }}
+                            </h3>
+                            <p class="text-[11px] font-mono font-medium text-muted-500 mt-0.5">
+                                {{ $s->nomor_register }}
+                            </p>
+                        </div>
+                        <div>
+                            @if($s->is_dikunci)
+                                <span class="text-[10px] font-bold text-purple-700 bg-purple-50 px-2 py-0.5 rounded-full border border-purple-200">
+                                    🔒 Sah
+                                </span>
+                            @else
+                                <span class="text-[10px] font-bold text-amber-700 bg-amber-50 px-2 py-0.5 rounded-full border border-amber-200">
+                                    Draf
+                                </span>
+                            @endif
+                        </div>
+                    </div>
+
+                    {{-- Info Grid --}}
+                    <div class="grid grid-cols-2 gap-2 text-xs bg-surface-base p-2.5 rounded-xl border border-surface-border">
+                        <div>
+                            <span class="text-[10px] uppercase font-bold text-muted-500 tracking-wider block">Program / Tingkat</span>
+                            <span class="font-medium text-ink-900 block">{{ $s->program_pendidikan }}</span>
+                            <span class="text-[10px] text-muted-500">Kelas {{ $s->tingkat_kelas }}</span>
+                        </div>
+                        <div>
+                            <span class="text-[10px] uppercase font-bold text-muted-500 tracking-wider block">Status Siswa</span>
+                            <span class="font-bold uppercase text-xs {{ $s->status_siswa === 'aktif' ? 'text-emerald-700' : 'text-slate-600' }}">
+                                {{ $s->status_siswa }}
+                            </span>
+                            <span class="text-[10px] text-muted-500 block font-mono">NISN: {{ $s->nisn ?? '-' }}</span>
+                        </div>
+                    </div>
+
+                    {{-- Tombol Aksi Mobile 44px --}}
+                    <div class="pt-1">
+                        <a href="{{ route('asesor.buku_induk.tampil', $s->id) }}"
+                           class="w-full min-h-[44px] flex items-center justify-center gap-2 px-4 py-2.5 bg-ink-900 hover:bg-ink-800 text-white rounded-xl text-xs font-semibold uppercase tracking-wider transition-colors shadow-xs">
+                            <x-komponen.ikon nama="eye" kelas="w-4 h-4" />
+                            <span>Tinjau Lembar Kearsipan A-L</span>
+                        </a>
+                    </div>
+                </div>
+            @empty
+                <div class="p-8 text-center text-muted-600 font-medium text-xs">
+                    Tidak ada data peserta didik yang cocok.
+                </div>
+            @endforelse
         </div>
 
         @if($siswa->hasPages())

@@ -69,9 +69,10 @@
         'filterAktif' => !empty($cari),
     ])
 
-    {{-- Tabel Kartu Diterbitkan --}}
-    <div class="bg-white rounded-lg border border-surface-border overflow-hidden">
-        <div class="overflow-x-auto">
+    {{-- Tabel & Kartu Mobile Kartu Pelajar --}}
+    <div class="bg-white rounded-lg border border-surface-border overflow-hidden shadow-xs">
+        {{-- Tampilan Desktop (Tabel Standar) --}}
+        <div class="hidden md:block overflow-x-auto">
             <table class="w-full text-left text-sm text-muted-600">
                 <thead class="bg-surface-base text-[10px] font-bold uppercase tracking-wider text-muted-600 border-b border-surface-border">
                     <tr>
@@ -122,6 +123,57 @@
                 </tbody>
             </table>
         </div>
+
+        {{-- Tampilan Mobile (Kartu Stacked) --}}
+        <div class="block md:hidden divide-y divide-surface-border">
+            @forelse($kartu as $k)
+                <div class="p-4 flex flex-col gap-3 hover:bg-surface-subtle transition-colors">
+                    {{-- Header Kartu --}}
+                    <div class="flex items-start justify-between gap-3">
+                        <div class="flex items-center gap-3">
+                            @if($k->pesertaDidik && $k->pesertaDidik->pasfoto_url)
+                                <img src="{{ asset('storage/' . $k->pesertaDidik->pasfoto_url) }}" alt="Pasfoto" class="w-10 h-10 object-cover rounded-full border border-surface-border flex-shrink-0 shadow-3xs">
+                            @else
+                                <div class="w-10 h-10 rounded-full border border-surface-border bg-surface-muted flex items-center justify-center text-xs flex-shrink-0 text-slate-400">
+                                    👤
+                                </div>
+                            @endif
+                            <div>
+                                <h3 class="text-sm font-semibold text-ink-900 leading-tight">
+                                    {{ $k->pesertaDidik->nama_lengkap ?? '-' }}
+                                </h3>
+                                <p class="text-[11px] font-mono font-medium text-muted-600 mt-0.5">
+                                    {{ $k->nomor_kartu }}
+                                </p>
+                            </div>
+                        </div>
+                        <div>
+                            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-status-success-bg text-status-success border border-status-success-border">
+                                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                                {{ $k->status }}
+                            </span>
+                        </div>
+                    </div>
+
+                    {{-- Info Grid --}}
+                    <div class="grid grid-cols-2 gap-2 text-xs bg-surface-base p-2.5 rounded-lg border border-surface-border">
+                        <div>
+                            <span class="text-[10px] uppercase font-bold text-muted-500 tracking-wider block">Program</span>
+                            <span class="text-ink-900 font-medium">{{ $k->pesertaDidik->program_pendidikan ?? '-' }}</span>
+                        </div>
+                        <div>
+                            <span class="text-[10px] uppercase font-bold text-muted-500 tracking-wider block">Tanggal Terbit</span>
+                            <span class="font-mono text-ink-900 font-medium">{{ $k->tanggal_terbit->format('d/m/Y') }}</span>
+                        </div>
+                    </div>
+                </div>
+            @empty
+                <div class="p-8 text-center text-muted-400 font-medium text-xs">
+                    Tidak ada kartu pelajar digital yang cocok.
+                </div>
+            @endforelse
+        </div>
+
         @if($kartu->hasPages())
             <div class="px-6 py-4 border-t border-surface-border bg-surface-base">
                 {{ $kartu->links() }}

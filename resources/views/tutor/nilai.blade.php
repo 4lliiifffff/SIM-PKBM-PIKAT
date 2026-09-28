@@ -39,7 +39,8 @@
                 <input type="text" x-model="nilaiSearch" placeholder="Cari rombel atau mapel..." class="w-full pl-9 pr-4 py-2 text-xs border border-surface-border rounded-lg bg-white text-ink-900 focus:outline-none focus:border-ink-900 focus:ring-1 focus:ring-ink-900 placeholder-muted-400">
             </div>
         </div>
-        <div class="overflow-x-auto">
+        {{-- Tampilan Desktop (Tabel Standar) --}}
+        <div class="hidden md:block overflow-x-auto">
             <table class="w-full text-left text-sm text-muted-600 border-collapse">
                 <thead class="bg-surface-base text-[10px] font-bold uppercase tracking-wider text-muted-600 border-b border-surface-border">
                     <tr>
@@ -84,6 +85,56 @@
                     @endforelse
                 </tbody>
             </table>
+        </div>
+
+        {{-- Tampilan Mobile (Kartu Stacked) --}}
+        <div class="block md:hidden divide-y divide-surface-border">
+            @forelse($tugasMengajar as $t)
+                <div x-show="'{{ strtolower($t->nama_rombel) }} {{ strtolower($t->nama_mapel) }} {{ strtolower($t->kode_mapel) }}'.includes(nilaiSearch.toLowerCase())"
+                     class="p-4 flex flex-col gap-3 hover:bg-surface-subtle transition-colors">
+                    {{-- Header Kartu --}}
+                    <div class="flex items-start justify-between gap-3">
+                        <div>
+                            <h4 class="text-sm font-bold text-ink-900 leading-tight">
+                                {{ $t->nama_mapel }}
+                            </h4>
+                            <p class="text-[11px] font-medium text-muted-500 mt-0.5">
+                                {{ $t->kode_mapel }} · KKM: {{ $t->kkm }}
+                            </p>
+                        </div>
+                        <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-surface-base text-ink-800 border border-surface-border font-mono uppercase">
+                            {{ $t->tahun_ajaran_semester }}
+                        </span>
+                    </div>
+
+                    {{-- Info Grid --}}
+                    <div class="grid grid-cols-2 gap-2 text-xs bg-surface-base p-2.5 rounded-lg border border-surface-border">
+                        <div>
+                            <span class="text-[10px] uppercase font-bold text-muted-500 tracking-wider block">Rombel / Kelas</span>
+                            <span class="font-semibold text-ink-900 block">{{ $t->nama_rombel }}</span>
+                            <span class="text-[10px] text-muted-500">Tingkat {{ $t->tingkat }}</span>
+                        </div>
+                        <div>
+                            <span class="text-[10px] uppercase font-bold text-muted-500 tracking-wider block">Tahun Ajaran</span>
+                            <span class="text-ink-900 font-medium block">{{ $t->tahun_ajaran_nama }}</span>
+                            <span class="text-[10px] text-muted-500">{{ $t->program }}</span>
+                        </div>
+                    </div>
+
+                    {{-- Tombol Aksi Mobile 44px --}}
+                    <div class="pt-1">
+                        <a href="{{ route('tutor.nilai.input', [$t->rombel_id, $t->mapel_id]) }}"
+                           class="w-full min-h-[44px] flex items-center justify-center gap-2 px-4 py-2.5 bg-ink-900 hover:bg-ink-800 text-white rounded-lg text-xs font-semibold uppercase tracking-wider transition-colors shadow-xs">
+                            <x-komponen.ikon nama="edit" kelas="w-4 h-4" />
+                            <span>Beri & Kelola Nilai</span>
+                        </a>
+                    </div>
+                </div>
+            @empty
+                <div class="p-8 text-center text-muted-400 font-medium text-xs">
+                    Belum ada mata pelajaran rombel yang ditugaskan kepada Anda semester ini.
+                </div>
+            @endforelse
         </div>
     </div>
 @endsection

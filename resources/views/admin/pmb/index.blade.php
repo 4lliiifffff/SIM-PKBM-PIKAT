@@ -67,9 +67,10 @@
         'filterAktif' => (request('q') !== null && request('q') !== '') || (request('status') !== null && request('status') !== ''),
     ])
 
-    {{-- Tabel PMB --}}
-    <div class="bg-white rounded-lg border border-surface-border overflow-hidden">
-        <div class="overflow-x-auto">
+    {{-- Tabel & Kartu Mobile PMB --}}
+    <div class="bg-white rounded-lg border border-surface-border overflow-hidden shadow-xs">
+        {{-- Tampilan Desktop (Tabel Standar) --}}
+        <div class="hidden md:block overflow-x-auto">
             <table class="w-full text-left text-sm text-muted-600">
                 <thead class="bg-surface-base text-[10px] font-bold uppercase tracking-wider text-muted-600 border-b border-surface-border">
                     <tr>
@@ -135,6 +136,86 @@
                 </tbody>
             </table>
         </div>
+
+        {{-- Tampilan Mobile (Kartu Stacked) --}}
+        <div class="block md:hidden divide-y divide-surface-border">
+            @forelse($pendaftarPmb as $p)
+                <div class="p-4 flex flex-col gap-3 hover:bg-surface-subtle transition-colors">
+                    {{-- Header Kartu --}}
+                    <div class="flex items-start justify-between gap-3">
+                        <div>
+                            <h3 class="text-sm font-semibold text-ink-900 leading-tight">
+                                {{ $p->nama_lengkap }}
+                            </h3>
+                            <p class="text-[11px] font-mono font-medium text-muted-600 mt-0.5">
+                                {{ $p->nomor_pendaftaran }}
+                            </p>
+                        </div>
+                        <div>
+                            @if($p->status === 'diterima')
+                                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-status-success-bg text-status-success border border-status-success-border">Diterima</span>
+                            @elseif($p->status === 'diproses')
+                                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-status-info-bg text-status-info border border-blue-200">Diproses</span>
+                            @else
+                                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-status-warning-bg text-status-warning border border-status-warning-border">Baru</span>
+                            @endif
+                        </div>
+                    </div>
+
+                    {{-- Info Grid --}}
+                    <div class="grid grid-cols-2 gap-2 text-xs bg-surface-base p-2.5 rounded-lg border border-surface-border">
+                        <div>
+                            <span class="text-[10px] uppercase font-bold text-muted-500 tracking-wider block">Program</span>
+                            <span class="text-ink-900 font-medium">{{ $p->tujuan_program }}</span>
+                        </div>
+                        <div>
+                            <span class="text-[10px] uppercase font-bold text-muted-500 tracking-wider block">Nomor WhatsApp</span>
+                            <a href="https://wa.me/{{ preg_replace('/[^0-9]/', '', $p->nomor_wa) }}" target="_blank" class="font-mono text-status-info font-medium hover:underline flex items-center gap-1 mt-0.5">
+                                <x-komponen.ikon nama="whatsapp" kelas="w-3.5 h-3.5 text-emerald-600" />
+                                <span>{{ $p->nomor_wa }}</span>
+                            </a>
+                        </div>
+                    </div>
+
+                    {{-- Lampiran Berkas Mobile --}}
+                    @if($p->dokumen && $p->dokumen->count() > 0)
+                        <div>
+                            <span class="text-[10px] uppercase font-bold text-muted-500 tracking-wider block mb-1">Lampiran Berkas:</span>
+                            <div class="flex flex-wrap gap-1.5">
+                                @foreach($p->dokumen as $doc)
+                                    <a href="{{ asset('storage/' . $doc->path_berkas) }}" target="_blank"
+                                       class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[10px] font-semibold bg-slate-100 text-slate-700 border border-slate-200 hover:bg-navy-50 hover:text-navy-800 transition-colors">
+                                        📎 {{ strtoupper(str_replace('_', ' ', $doc->jenis_dokumen)) }}
+                                    </a>
+                                @endforeach
+                            </div>
+                        </div>
+                    @endif
+
+                    {{-- Aksi Mobile: Tombol 44px --}}
+                    <div class="pt-1">
+                        @if($p->status !== 'diterima')
+                            <form method="POST" action="{{ route('admin.pmb.terima', $p->id) }}" class="w-full">
+                                @csrf
+                                <button type="submit" class="w-full min-h-[44px] flex items-center justify-center gap-2 px-4 py-2.5 bg-ink-900 hover:bg-ink-800 text-white rounded-lg text-xs font-semibold uppercase tracking-wider transition-all duration-200 shadow-sm">
+                                    <x-komponen.ikon nama="check" kelas="w-4 h-4 text-emerald-400" />
+                                    <span>Terima & Register Siswa</span>
+                                </button>
+                            </form>
+                        @else
+                            <div class="min-h-[44px] flex items-center justify-center text-xs font-semibold text-muted-500 bg-surface-muted rounded-lg border border-surface-border">
+                                <span>✓ Terdaftar di Buku Induk</span>
+                            </div>
+                        @endif
+                    </div>
+                </div>
+            @empty
+                <div class="p-8 text-center text-muted-400 font-medium text-xs">
+                    Belum ada pendaftaran PMB masuk.
+                </div>
+            @endforelse
+        </div>
+
         @if($pendaftarPmb->hasPages())
             <div class="px-6 py-4 border-t border-surface-border bg-surface-base">
                 {{ $pendaftarPmb->links() }}

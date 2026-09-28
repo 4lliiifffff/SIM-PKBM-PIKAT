@@ -79,7 +79,7 @@
             </div>
         </div>
 
-        {{-- Tabel Riwayat Kehadiran per Semester --}}
+        {{-- Tabel & Kartu Mobile Riwayat Kehadiran per Semester --}}
         <div class="bg-white rounded-2xl border border-surface-border overflow-hidden shadow-xs">
             <div class="px-6 py-5 border-b border-surface-border flex items-center justify-between">
                 <div>
@@ -87,7 +87,9 @@
                     <p class="text-xs text-muted-600 mt-0.5">Siswa: {{ $selectedAnak->nama_lengkap }} ({{ $selectedAnak->program_pendidikan }})</p>
                 </div>
             </div>
-            <div class="overflow-x-auto">
+            
+            {{-- Tampilan Desktop (Tabel Standar) --}}
+            <div class="hidden md:block overflow-x-auto">
                 <table class="w-full text-left text-sm text-muted-600 border-collapse">
                     <thead class="bg-surface-base text-[10px] font-bold uppercase tracking-wider text-muted-600 border-b border-surface-border">
                         <tr>
@@ -140,6 +142,56 @@
                         @endforelse
                     </tbody>
                 </table>
+            </div>
+
+            {{-- Tampilan Mobile (Kartu Stacked) --}}
+            <div class="block md:hidden divide-y divide-surface-border">
+                @forelse($raporList as $r)
+                    @php
+                        $subTotal = ($r->hadir ?? 0) + ($r->sakit ?? 0) + ($r->izin ?? 0) + ($r->alpa ?? 0);
+                        $subPct   = $subTotal > 0 ? round((($r->hadir ?? 0) / $subTotal) * 100) : 100;
+                    @endphp
+                    <div class="p-4 flex flex-col gap-3 hover:bg-surface-subtle transition-colors">
+                        {{-- Header Kartu --}}
+                        <div class="flex items-start justify-between gap-3">
+                            <div>
+                                <h4 class="text-sm font-bold text-ink-900">
+                                    {{ $r->tahunAjaran->nama ?? '-' }}
+                                </h4>
+                                <p class="text-[11px] font-medium text-muted-500 capitalize mt-0.5">
+                                    Semester {{ $r->tahunAjaran->semester ?? '-' }}
+                                </p>
+                            </div>
+                            <span class="px-2.5 py-1 rounded-full text-xs font-black font-mono bg-emerald-50 text-emerald-700 border border-emerald-200">
+                                {{ $subPct }}% Kehadiran
+                            </span>
+                        </div>
+
+                        {{-- Rincian Presensi Grid 4 Kolom --}}
+                        <div class="grid grid-cols-4 gap-2 text-center bg-surface-base p-2.5 rounded-xl border border-surface-border">
+                            <div class="p-1">
+                                <span class="text-[9px] uppercase font-bold text-muted-500 block">Hadir</span>
+                                <span class="text-sm font-black text-emerald-600 font-mono">{{ $r->hadir ?? 0 }}</span>
+                            </div>
+                            <div class="p-1">
+                                <span class="text-[9px] uppercase font-bold text-muted-500 block">Sakit</span>
+                                <span class="text-sm font-bold text-amber-600 font-mono">{{ $r->sakit ?? 0 }}</span>
+                            </div>
+                            <div class="p-1">
+                                <span class="text-[9px] uppercase font-bold text-muted-500 block">Izin</span>
+                                <span class="text-sm font-bold text-blue-600 font-mono">{{ $r->izin ?? 0 }}</span>
+                            </div>
+                            <div class="p-1">
+                                <span class="text-[9px] uppercase font-bold text-muted-500 block">Alpa</span>
+                                <span class="text-sm font-bold text-rose-600 font-mono">{{ $r->alpa ?? 0 }}</span>
+                            </div>
+                        </div>
+                    </div>
+                @empty
+                    <div class="p-8 text-center text-muted-400 font-medium text-xs">
+                        Belum ada catatan presensi semester untuk siswa ini.
+                    </div>
+                @endforelse
             </div>
         </div>
     @endif

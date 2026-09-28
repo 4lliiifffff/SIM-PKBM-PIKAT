@@ -157,9 +157,10 @@
                     </div>
                 </div>
 
-                {{-- Tabel Buku Besar Mutasi --}}
+                {{-- Tabel & Kartu Mobile Buku Besar Mutasi --}}
                 <div class="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
-                    <div class="overflow-x-auto">
+                    {{-- Tampilan Desktop (Tabel Standar) --}}
+                    <div class="hidden md:block overflow-x-auto">
                         <table class="w-full text-xs">
                             <thead class="bg-slate-50 border-b border-slate-200 text-slate-600 font-bold uppercase tracking-wider">
                                 <tr>
@@ -239,6 +240,84 @@
                                 </tr>
                             </tfoot>
                         </table>
+                    </div>
+
+                    {{-- Tampilan Mobile (Kartu Mutasi Stacked) --}}
+                    <div class="block md:hidden divide-y divide-slate-100">
+                        {{-- Kartu Saldo Awal Mobile --}}
+                        <div class="p-4 bg-slate-50 flex items-center justify-between">
+                            <div>
+                                <span class="text-[10px] uppercase font-bold text-slate-500 block">Saldo Awal (01/01/{{ $tahun }})</span>
+                                <span class="text-xs font-bold text-slate-800">Saldo Awal Tahun Buku</span>
+                            </div>
+                            <span class="font-mono text-xs font-bold text-slate-900">
+                                Rp {{ number_format($saldoAwal, 0, ',', '.') }}
+                            </span>
+                        </div>
+
+                        @php
+                            $mobileRunningBalance = $saldoAwal;
+                        @endphp
+
+                        @forelse($mutasiBukuBesar as $mutasi)
+                            @php
+                                if ($akunTerpilih->saldo_normal === 'debit') {
+                                    $mobileRunningBalance += ((float) $mutasi->debit - (float) $mutasi->kredit);
+                                } else {
+                                    $mobileRunningBalance += ((float) $mutasi->kredit - (float) $mutasi->debit);
+                                }
+                            @endphp
+                            <div class="p-4 flex flex-col gap-2.5 hover:bg-slate-50/80 transition-colors">
+                                <div class="flex items-start justify-between gap-2">
+                                    <div>
+                                        <span class="px-2 py-0.5 rounded bg-slate-900 text-white font-mono text-[10px] font-bold">
+                                            {{ $mutasi->transaksi->nomor_transaksi }}
+                                        </span>
+                                        <h4 class="text-xs font-bold text-slate-900 mt-1">
+                                            {{ $mutasi->transaksi->uraian }}
+                                        </h4>
+                                    </div>
+                                    <span class="text-[10px] font-mono text-slate-500 whitespace-nowrap">
+                                        {{ \Carbon\Carbon::parse($mutasi->transaksi->tanggal)->format('d/m/Y') }}
+                                    </span>
+                                </div>
+
+                                <div class="grid grid-cols-2 gap-2 text-xs bg-slate-50 p-2.5 rounded-xl border border-slate-200">
+                                    <div>
+                                        <span class="text-[9px] uppercase font-bold text-slate-500 block">Mutasi</span>
+                                        @if($mutasi->debit > 0)
+                                            <span class="font-mono font-bold text-emerald-700 text-xs">
+                                                + Debit: Rp {{ number_format((float) $mutasi->debit, 0, ',', '.') }}
+                                            </span>
+                                        @elseif($mutasi->kredit > 0)
+                                            <span class="font-mono font-bold text-rose-700 text-xs">
+                                                - Kredit: Rp {{ number_format((float) $mutasi->kredit, 0, ',', '.') }}
+                                            </span>
+                                        @else
+                                            <span class="font-mono text-slate-400 text-xs">-</span>
+                                        @endif
+                                    </div>
+                                    <div class="text-right">
+                                        <span class="text-[9px] uppercase font-bold text-slate-500 block">Saldo Berjalan</span>
+                                        <span class="font-mono font-bold text-slate-900 text-xs">
+                                            Rp {{ number_format($mobileRunningBalance, 0, ',', '.') }}
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+                        @empty
+                            <div class="p-8 text-center text-slate-400 text-xs">
+                                Belum ada mutasi transaksi untuk akun perkiraan ini pada tahun {{ $tahun }}.
+                            </div>
+                        @endforelse
+
+                        {{-- Total Footer Mobile --}}
+                        <div class="p-4 bg-emerald-50 border-t border-emerald-200 flex items-center justify-between">
+                            <span class="text-xs font-bold text-emerald-900 uppercase">Posisi Saldo Akhir:</span>
+                            <span class="font-mono text-sm font-black text-emerald-900">
+                                Rp {{ number_format($saldoAkhirBuku, 0, ',', '.') }}
+                            </span>
+                        </div>
                     </div>
                 </div>
             @endif
