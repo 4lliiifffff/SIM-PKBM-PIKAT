@@ -10,7 +10,8 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="bg-mesh antialiased">
-
+    {{-- Preloader Premium PKBM Pikat --}}
+    @include('komponen.preloader', ['subtitle' => 'Sistem Informasi Manajemen'])
 
     <div class="halaman-auth">
         {{-- Auth Card --}}

@@ -32,6 +32,8 @@
     @stack('head')
 </head>
 <body class="bg-mesh antialiased {{ request()->routeIs('beranda') ? 'halaman-beranda' : '' }}">
+    {{-- Preloader Premium PKBM Pikat --}}
+    @include('komponen.preloader', ['subtitle' => 'Sistem Informasi Manajemen'])
 
     {{-- ===== FLOATING NAVBAR ===== --}}
     @include('komponen.navbar-publik')

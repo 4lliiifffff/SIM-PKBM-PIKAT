@@ -10,6 +10,11 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
+/**
+ * @deprecated Model ini adalah stub bawaan Laravel.
+ * Model otentikasi resmi SIMPIKAT adalah `App\Models\Pengguna` yang terhubung ke tabel `pengguna` dan Spatie RBAC.
+ * @see \App\Models\Pengguna
+ */
 #[Fillable(['name', 'email', 'password'])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable
