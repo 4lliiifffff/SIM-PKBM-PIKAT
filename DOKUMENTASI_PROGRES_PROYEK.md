@@ -175,6 +175,23 @@ erDiagram
 
 Setiap penambahan fitur atau penyesuaian kode **WAJIB** dicatat di bawah ini dengan format terstruktur:
 
+### [2026-09-28] Restrukturisasi Arsitektur Folder Views (Layouts Partials, Komponen UI & PDF)
+- **Tujuan**: Merapikan arsitektur folder antarmuka Blade, memisahkan komponen UI fungsional ke dalam subkategori, merelokasi sidebar/navbar portal ke master layouts, dan menyatukan seluruh format cetak resmi ke modul PDF.
+- **Relokasi Layouts Partials**:
+  - Memindahkan `resources/views/admin/partials/` ke `resources/views/layouts/partials/` (`sidebar.blade.php`, `navbar.blade.php`) karena melayani seluruh 6 peran pengguna internal.
+- **Segmentasi Komponen Terpusat**:
+  - `resources/views/komponen/ui/`: `badge-status`, `drag-drop-upload`, `kartu-statistik`, `modal-konfirmasi`, `notifikasi-alert`, `search-filter`.
+  - `resources/views/komponen/publik/`: `navbar.blade.php`, `footer.blade.php`.
+  - `resources/views/komponen/`: `ikon.blade.php` (master icon) & `preloader.blade.php`.
+- **Standarisasi Modul Publik**:
+  - Mengubah `publik/components/_modal_pencarian.blade.php` menjadi `publik/partials/_modal_pencarian.blade.php` dan menyertakannya secara global di `layouts/publik.blade.php`.
+- **Sentralisasi Format Cetak A4 / PDF (`resources/views/pdf/`)**:
+  - `pdf/keuangan_laporan_a4.blade.php` (Laba Rugi, Neraca Saldo, Arus Kas).
+  - `pdf/asesor_laporan_visitasi_a4.blade.php` (Berita Acara & Lembar Visitasi Asesor).
+  - `pdf/kartu_pelajar_massal_a4.blade.php` (Grid Cetak Massal Kartu Siswa).
+  - `pdf/e_raport.blade.php` (Format Lembar Hasil Belajar).
+- **Validasi**: Seluruh 20+ file include terperbarui dan kompilasi Blade (`view:cache`) 100% sukses.
+
 ### [2026-09-28] Standarisasi Penuh Ikon SVG & Brand Ionicons (100% Zero Raw Inline SVG)
 - **Tujuan**: Menghilangkan seluruh raw inline SVG `<path>` dan ikon dekoratif tidak bermakna di semua view Blade SIMPIKAT, memusatkannya pada komponen Blade `<x-komponen.ikon nama="..." kelas="..." />` (Heroicons 24x24 fungsional dan Ionicons 512x512 resmi untuk brand).
 - **Master Icon Dictionary**: `resources/views/komponen/ikon.blade.php` (Mendukung >40 ikon fungsional UI dan seluruh brand sosial resmi).

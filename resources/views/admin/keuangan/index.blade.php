@@ -46,25 +46,25 @@
 
     {{-- Ringkasan Metrik Finansial Lembaga --}}
     <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        @include('komponen.kartu-statistik', [
+        @include('komponen.ui.kartu-statistik', [
             'judul'   => 'Total Aset & Kas/Bank',
             'nilai'   => 'Rp ' . number_format($ringkasan['total_aset'], 0, ',', '.'),
             'subteks' => 'Posisi Saldo Kas, Bank & Piutang',
             'warna'   => 'emerald',
         ])
-        @include('komponen.kartu-statistik', [
+        @include('komponen.ui.kartu-statistik', [
             'judul'   => 'Total Pendapatan Lembaga',
             'nilai'   => 'Rp ' . number_format($ringkasan['total_pendapatan'], 0, ',', '.'),
             'subteks' => 'SPP, BOSP, Hibah, Kursus Vokasi',
             'warna'   => 'sky',
         ])
-        @include('komponen.kartu-statistik', [
+        @include('komponen.ui.kartu-statistik', [
             'judul'   => 'Total Beban Operasional',
             'nilai'   => 'Rp ' . number_format($ringkasan['total_beban'], 0, ',', '.'),
             'subteks' => 'Honor Tutor, Modul, Listrik, ATK',
             'warna'   => 'rose',
         ])
-        @include('komponen.kartu-statistik', [
+        @include('komponen.ui.kartu-statistik', [
             'judul'   => 'Surplus / Defisit Berjalan',
             'nilai'   => ($ringkasan['surplus_defisit'] >= 0 ? '+Rp ' : '-Rp ') . number_format(abs($ringkasan['surplus_defisit']), 0, ',', '.'),
             'subteks' => $ringkasan['surplus_defisit'] >= 0 ? 'Surplus Operasional Sehat' : 'Defisit Operasional',
@@ -398,7 +398,7 @@
                                         Rp {{ number_format($ak->saldo_akhir, 0, ',', '.') }}
                                     </td>
                                     <td class="px-4 py-3 text-center">
-                                        @include('komponen.badge-status', ['status' => $ak->is_aktif ? 'aktif' : 'nonaktif'])
+                                        @include('komponen.ui.badge-status', ['status' => $ak->is_aktif ? 'aktif' : 'nonaktif'])
                                     </td>
                                      <td class="px-4 py-3 text-center">
                                         <form action="{{ route('admin.keuangan.akun.hapus', $ak) }}" method="POST"
@@ -434,7 +434,7 @@
                     </div>
                     <div class="mt-6 pt-4 border-t border-slate-100 flex items-center justify-between">
                         <span class="text-xs font-semibold text-slate-700">Tahun {{ $tahun }}</span>
-                        <a href="{{ route('admin.keuangan.cetak_laporan', ['tahun' => $tahun, 'jenis' => 'laba_rugi']) }}" target="_blank"
+                        <a href="{{ route('pdf.keuangan_laporan_a4', ['tahun' => $tahun, 'jenis' => 'laba_rugi']) }}" target="_blank"
                            class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl shadow-sm flex items-center gap-1.5">
                             Cetak Format A4
                         </a>
@@ -452,7 +452,7 @@
                     </div>
                     <div class="mt-6 pt-4 border-t border-slate-100 flex items-center justify-between">
                         <span class="text-xs font-semibold text-slate-700">Tahun {{ $tahun }}</span>
-                        <a href="{{ route('admin.keuangan.cetak_laporan', ['tahun' => $tahun, 'jenis' => 'neraca_saldo']) }}" target="_blank"
+                        <a href="{{ route('pdf.keuangan_laporan_a4', ['tahun' => $tahun, 'jenis' => 'neraca_saldo']) }}" target="_blank"
                            class="px-4 py-2 bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold rounded-xl shadow-sm flex items-center gap-1.5">
                             Cetak Format A4
                         </a>
@@ -470,7 +470,7 @@
                     </div>
                     <div class="mt-6 pt-4 border-t border-slate-100 flex items-center justify-between">
                         <span class="text-xs font-semibold text-slate-700">Tahun {{ $tahun }}</span>
-                        <a href="{{ route('admin.keuangan.cetak_laporan', ['tahun' => $tahun, 'jenis' => 'arus_kas']) }}" target="_blank"
+                        <a href="{{ route('pdf.keuangan_laporan_a4', ['tahun' => $tahun, 'jenis' => 'arus_kas']) }}" target="_blank"
                            class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold rounded-xl shadow-sm flex items-center gap-1.5">
                             Cetak Format A4
                         </a>

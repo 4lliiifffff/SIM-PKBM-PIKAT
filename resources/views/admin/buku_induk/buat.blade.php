@@ -62,7 +62,7 @@
                                class="w-full px-3 py-2 text-xs border border-surface-border rounded-lg bg-surface-base focus:outline-none focus:border-ink-900">
                     </div>
                     <div>
-                        @include('komponen.drag-drop-upload', [
+                        @include('komponen.ui.drag-drop-upload', [
                             'name' => 'pasfoto',
                             'label' => 'Pasfoto Resmi Murid (JPEG/PNG/WebP, Max 2MB)',
                             'accept' => 'image/*',

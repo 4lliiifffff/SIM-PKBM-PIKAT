@@ -112,7 +112,7 @@
 
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div>
-                            @include('komponen.drag-drop-upload', [
+                            @include('komponen.ui.drag-drop-upload', [
                                 'name' => 'berkas_pasfoto',
                                 'label' => 'Pas Foto (3x4 / 4x6)',
                                 'accept' => 'image/jpeg,image/png,image/webp',
@@ -120,7 +120,7 @@
                             ])
                         </div>
                         <div>
-                            @include('komponen.drag-drop-upload', [
+                            @include('komponen.ui.drag-drop-upload', [
                                 'name' => 'berkas_kk',
                                 'label' => 'Kartu Keluarga (KK)',
                                 'accept' => 'image/jpeg,image/png,image/webp,application/pdf',
@@ -128,7 +128,7 @@
                             ])
                         </div>
                         <div>
-                            @include('komponen.drag-drop-upload', [
+                            @include('komponen.ui.drag-drop-upload', [
                                 'name' => 'berkas_akta',
                                 'label' => 'Akta Kelahiran',
                                 'accept' => 'image/jpeg,image/png,image/webp,application/pdf',
@@ -136,7 +136,7 @@
                             ])
                         </div>
                         <div>
-                            @include('komponen.drag-drop-upload', [
+                            @include('komponen.ui.drag-drop-upload', [
                                 'name' => 'berkas_ijazah',
                                 'label' => 'Ijazah Terakhir / SKL',
                                 'accept' => 'image/jpeg,image/png,image/webp,application/pdf',

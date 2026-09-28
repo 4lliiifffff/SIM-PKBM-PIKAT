@@ -123,7 +123,7 @@
                     </div>
                 </div>
                 <div>
-                    @include('komponen.drag-drop-upload', [
+                    @include('komponen.ui.drag-drop-upload', [
                         'name' => 'foto',
                         'label' => 'Foto (Opsional)',
                         'accept' => 'image/*',
@@ -175,7 +175,7 @@
                     <input type="text" id="edit-institusi" name="institusi_pendidikan" class="mt-1 w-full border border-surface-border rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-ink-900">
                 </div>
                 <div>
-                    @include('komponen.drag-drop-upload', [
+                    @include('komponen.ui.drag-drop-upload', [
                         'name' => 'foto',
                         'label' => 'Ganti Foto (Opsional)',
                         'accept' => 'image/*',

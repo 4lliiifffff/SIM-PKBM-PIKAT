@@ -64,7 +64,7 @@ class KartuPelajarAdminController extends Controller
             ->orderBy('nomor_kartu')
             ->get();
 
-        return view('admin.kartu_pelajar.cetak_massal', compact('kartu'));
+        return view('pdf.kartu_pelajar_massal_a4', compact('kartu'));
     }
 
     /**

@@ -183,7 +183,7 @@
                         </div>
 
                         <div>
-                            @include('komponen.drag-drop-upload', [
+                            @include('komponen.ui.drag-drop-upload', [
                                 'name' => 'logo_situs',
                                 'label' => 'Logo Lembaga (Ganti — WebP)',
                                 'default' => logo_situs(),
@@ -193,7 +193,7 @@
                         </div>
 
                         <div>
-                            @include('komponen.drag-drop-upload', [
+                            @include('komponen.ui.drag-drop-upload', [
                                 'name' => 'favicon_situs',
                                 'label' => 'Favicon Situs (Ganti — WebP)',
                                 'default' => favicon_situs(),
@@ -594,7 +594,7 @@
                     </div>
 
                     <div>
-                        @include('komponen.drag-drop-upload', [
+                        @include('komponen.ui.drag-drop-upload', [
                             'name' => 'gambar',
                             'label' => 'Foto Banner (Otomatis Dikonversi ke WebP)',
                             'required' => true,
@@ -645,7 +645,7 @@
                     </div>
 
                     <div>
-                        @include('komponen.drag-drop-upload', [
+                        @include('komponen.ui.drag-drop-upload', [
                             'name' => 'gambar',
                             'label' => 'Ganti Foto Banner (Opsional — WebP)',
                             'required' => false,

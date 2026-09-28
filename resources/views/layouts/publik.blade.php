@@ -36,7 +36,7 @@
     @include('komponen.preloader', ['subtitle' => 'Sistem Informasi Manajemen'])
 
     {{-- ===== FLOATING NAVBAR ===== --}}
-    @include('komponen.navbar-publik')
+    @include('komponen.publik.navbar')
 
     {{-- ===== MOBILE NAV OVERLAY ===== --}}
     <div id="nav-overlay-mobile" class="nav-overlay-mobile" role="dialog" aria-modal="true" aria-label="Menu Navigasi Mobile">
@@ -197,8 +197,11 @@
         @yield('konten')
     </main>
 
+    {{-- ===== MODAL PENCARIAN GLOBAL ===== --}}
+    @include('publik.partials._modal_pencarian')
+
     {{-- ===== FOOTER ===== --}}
-    @include('komponen.footer-publik')
+    @include('komponen.publik.footer')
 
     {{-- ===== FLOATING ACTION BUTTONS ===== --}}
     <div class="floating-actions">

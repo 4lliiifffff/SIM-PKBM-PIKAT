@@ -77,7 +77,7 @@
                     <textarea name="uraian_tugas" rows="3" class="mt-1 w-full border border-surface-border rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-ink-900"></textarea>
                 </div>
                 <div>
-                    @include('komponen.drag-drop-upload', [
+                    @include('komponen.ui.drag-drop-upload', [
                         'name' => 'foto',
                         'label' => 'Foto (Opsional)',
                         'accept' => 'image/*',
@@ -116,7 +116,7 @@
                     <textarea id="edit-uraian" name="uraian_tugas" rows="3" class="mt-1 w-full border border-surface-border rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-ink-900"></textarea>
                 </div>
                 <div>
-                    @include('komponen.drag-drop-upload', [
+                    @include('komponen.ui.drag-drop-upload', [
                         'name' => 'foto',
                         'label' => 'Ganti Foto (Opsional)',
                         'accept' => 'image/*',

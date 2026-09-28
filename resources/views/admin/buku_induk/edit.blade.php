@@ -127,7 +127,7 @@
                             <input type="text" name="bahasa_harian" value="{{ old('bahasa_harian', $siswa->bahasa_harian) }}" placeholder="Contoh: Bahasa Indonesia / Jawa / Sunda" class="w-full px-3 py-2 text-xs border border-surface-border rounded-lg bg-surface-base focus:outline-none">
                         </div>
                         <div>
-                            @include('komponen.drag-drop-upload', [
+                            @include('komponen.ui.drag-drop-upload', [
                                 'name' => 'pasfoto',
                                 'label' => 'Pasfoto Resmi Murid (JPEG/PNG/WebP, Max 2MB)',
                                 'accept' => 'image/*',

@@ -54,7 +54,7 @@
             </div>
 
             <div class="mb-6">
-                @include('komponen.drag-drop-upload', [
+                @include('komponen.ui.drag-drop-upload', [
                     'name' => 'gambar',
                     'label' => 'Gambar Sampul (Kosongkan jika tidak diubah)',
                     'default' => $postingan->gambar_url,

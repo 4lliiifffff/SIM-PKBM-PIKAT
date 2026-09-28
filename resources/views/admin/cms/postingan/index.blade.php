@@ -30,7 +30,7 @@
     </div>
 
     {{-- Filter & Pencarian --}}
-    @include('komponen.search-filter', [
+    @include('komponen.ui.search-filter', [
         'actionUrl' => route('admin.cms.postingan.index'),
         'nilaiCari' => $cari,
         'nilaiKategori' => $kategori,

@@ -54,7 +54,7 @@
             </div>
 
             <div class="mb-6">
-                @include('komponen.drag-drop-upload', [
+                @include('komponen.ui.drag-drop-upload', [
                     'name' => 'gambar',
                     'label' => 'Gambar Sampul Berita (WebP auto-optimized)',
                     'height' => 'h-36',

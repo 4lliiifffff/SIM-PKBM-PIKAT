@@ -43,7 +43,7 @@
         }
     @endphp
 
-    @include('komponen.search-filter', [
+    @include('komponen.ui.search-filter', [
         'actionUrl' => route('admin.buku_induk.index'),
         'nameCari' => 'q',
         'nilaiCari' => request('q'),

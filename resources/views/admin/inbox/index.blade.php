@@ -30,7 +30,7 @@
     </div>
 
     {{-- Filter & Pencarian Inbox --}}
-    @include('komponen.search-filter', [
+    @include('komponen.ui.search-filter', [
         'actionUrl' => route('admin.inbox.index'),
         'nameCari' => 'q',
         'nilaiCari' => request('q'),

@@ -51,7 +51,7 @@
     </div>
 
     {{-- Pencarian Program --}}
-    @include('komponen.search-filter', [
+    @include('komponen.ui.search-filter', [
         'actionUrl' => route('admin.cms.program.index'),
         'nilaiCari' => $cari,
         'labelCari' => 'Cari judul atau deskripsi program...',

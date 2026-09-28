@@ -317,7 +317,7 @@ class AsesorAkreditasiController extends Controller
 
         $dokumenRepo = DokumenAkreditasi::get()->keyBy('butir_ke');
 
-        return view('asesor.cetak_laporan', compact(
+        return view('pdf.asesor_laporan_visitasi_a4', compact(
             'asesor',
             'penilaian',
             'dokumenRepo'

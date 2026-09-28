@@ -154,7 +154,7 @@
                     </div>
 
                     <div>
-                        @include('komponen.drag-drop-upload', [
+                        @include('komponen.ui.drag-drop-upload', [
                             'name' => 'gambar',
                             'label' => 'Berkas Gambar (WebP Otomatis)',
                             'required' => true,
@@ -205,7 +205,7 @@
                     </div>
 
                     <div>
-                        @include('komponen.drag-drop-upload', [
+                        @include('komponen.ui.drag-drop-upload', [
                             'name' => 'gambar',
                             'label' => 'Ganti Gambar (Opsional — WebP)',
                             'required' => false,

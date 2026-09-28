@@ -50,7 +50,7 @@
     </div>
 
     {{-- Filter & Pencarian PMB --}}
-    @include('komponen.search-filter', [
+    @include('komponen.ui.search-filter', [
         'actionUrl' => route('admin.pmb.index'),
         'nameCari' => 'q',
         'nilaiCari' => request('q'),

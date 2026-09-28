@@ -127,7 +127,7 @@
         </div>
 
         {{-- Sidebar --}}
-        @include('admin.partials.sidebar')
+        @include('layouts.partials.sidebar')
 
         {{-- Main Content Wrapper --}}
         <div class="flex-1 flex flex-col overflow-hidden"
@@ -137,13 +137,13 @@
              ]">
 
             {{-- Navbar --}}
-            @include('admin.partials.navbar')
+            @include('layouts.partials.navbar')
 
             {{-- Main Content --}}
             <main class="flex-1 overflow-x-hidden overflow-y-auto bg-[var(--surface-bg)] p-4 sm:p-8">
 
                 {{-- Flash Notifications Terpadu --}}
-                @include('komponen.notifikasi-alert')
+                @include('komponen.ui.notifikasi-alert')
 
                 {{-- Konten Halaman --}}
                 <div class="max-w-[1600px] mx-auto">

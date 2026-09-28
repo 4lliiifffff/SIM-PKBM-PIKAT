@@ -116,7 +116,7 @@
                                     </select>
                                 </div>
                                 <div>
-                                    @include('komponen.drag-drop-upload', [
+                                    @include('komponen.ui.drag-drop-upload', [
                                         'name' => 'berkas',
                                         'label' => 'File Berkas (PDF, JPG, PNG)',
                                         'accept' => 'image/*,application/pdf',

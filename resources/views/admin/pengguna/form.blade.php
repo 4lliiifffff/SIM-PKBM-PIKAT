@@ -164,7 +164,7 @@
 
             {{-- Foto Profil --}}
             <div>
-                @include('komponen.drag-drop-upload', [
+                @include('komponen.ui.drag-drop-upload', [
                     'name' => 'foto',
                     'label' => 'Foto Profil (Opsional)',
                     'accept' => 'image/png,image/jpeg,image/jpg,image/webp',

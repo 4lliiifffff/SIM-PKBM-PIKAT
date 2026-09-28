@@ -49,7 +49,7 @@
     </div>
 
     {{-- Pencarian FAQ --}}
-    @include('komponen.search-filter', [
+    @include('komponen.ui.search-filter', [
         'actionUrl' => route('admin.cms.faq.index'),
         'nilaiCari' => $cari,
         'labelCari' => 'Cari pertanyaan atau jawaban FAQ...',
