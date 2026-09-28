@@ -12,7 +12,7 @@
             <h1 class="text-2xl font-serif italic text-ink-900">Profil Pimpinan</h1>
             <p class="text-xs text-muted-600 mt-1">Butir 30 & 31 - Latar belakang & diklat kepemimpinan</p>
         </div>
-        <x-komponen.ui.tombol tipe="button" onclick="document.getElementById(\'modal-tambah\').showModal()" varian="primary" ukuran="sm" ikon="plus" label="Tambah Pimpinan" />
+        <x-komponen.ui.tombol tipe="button" onclick="document.getElementById('modal-tambah').showModal()" varian="primary" ukuran="sm" ikon="plus" label="Tambah Pimpinan" />
     </div>
 
     {{-- Daftar --}}
@@ -119,7 +119,7 @@
                     ])
                 </div>
                 <div class="flex flex-col-reverse sm:flex-row items-center justify-end gap-2 pt-3 border-t border-slate-100 mt-4">
-                    <x-komponen.ui.tombol tipe="button" onclick="document.getElementById(\'modal-tambah\').close()" varian="ghost" ukuran="sm" label="Batal" />
+                    <x-komponen.ui.tombol tipe="button" onclick="document.getElementById('modal-tambah').close()" varian="ghost" ukuran="sm" label="Batal" />
                     <x-komponen.ui.tombol tipe="submit" varian="primary" ukuran="sm" ikon="check" label="Simpan" />
                 </div>
             </form>
@@ -170,7 +170,7 @@
                     ])
                 </div>
                 <div class="flex flex-col-reverse sm:flex-row items-center justify-end gap-2 pt-3 border-t border-slate-100 mt-4">
-                    <x-komponen.ui.tombol tipe="button" onclick="document.getElementById(\'modal-edit\').close()" varian="ghost" ukuran="sm" label="Batal" />
+                    <x-komponen.ui.tombol tipe="button" onclick="document.getElementById('modal-edit').close()" varian="ghost" ukuran="sm" label="Batal" />
                     <x-komponen.ui.tombol tipe="submit" varian="primary" ukuran="sm" ikon="check" label="Perbarui" />
                 </div>
             </form>

@@ -21,7 +21,7 @@
             </h1>
         </div>
         <div class="flex items-center gap-3">
-            <x-komponen.ui.tombol tautan="{{ route(\'asesor.laporan.cetak\') }}" target="_blank" varian="primary" ukuran="sm" ikon="printer" label="Cetak Lembar Berita Acara A4" />
+            <x-komponen.ui.tombol tautan="{{ route('asesor.laporan.cetak') }}" target="_blank" varian="primary" ukuran="sm" ikon="printer" label="Cetak Lembar Berita Acara A4" />
         </div>
     </div>
 
@@ -120,7 +120,7 @@
                                     @else
                                         <span class="text-[10px] font-medium text-muted-400">Belum Dinilai</span>
                                     @endif
-                                    <x-komponen.ui.tombol tautan="{{ route(\'asesor.butir.tampil\', $b) }}" varian="action-edit" ukuran="xs" ikon="edit" label="Edit" />
+                                    <x-komponen.ui.tombol tautan="{{ route('asesor.butir.tampil', $b) }}" varian="action-edit" ukuran="xs" ikon="edit" label="Edit" />
                                 </div>
                             </div>
                         @endforeach

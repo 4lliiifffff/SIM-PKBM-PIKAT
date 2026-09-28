@@ -45,7 +45,7 @@
             <p class="text-xs text-muted-600 leading-relaxed mb-6">
                 Belum ada data anak aktif yang terhubung dengan akun Anda.
             </p>
-            <x-komponen.ui.tombol tautan="{{ route(\'orangtua.pendaftaran\') }}" varian="primary" ukuran="sm" ikon="plus" label="Daftarkan Anak Baru" class="w-full justify-center" />
+            <x-komponen.ui.tombol tautan="{{ route('orangtua.pendaftaran') }}" varian="primary" ukuran="sm" ikon="plus" label="Daftarkan Anak Baru" class="w-full justify-center" />
         </div>
     @else
         @php

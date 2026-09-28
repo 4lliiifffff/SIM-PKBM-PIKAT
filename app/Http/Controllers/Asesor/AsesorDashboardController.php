@@ -106,7 +106,7 @@ class AsesorDashboardController extends Controller
             54 => MonevInternal::whereNotNull('rekomendasi')->exists() || \App\Models\Postingan::exists(),
             55 => JurnalTransaksi::exists() || AkunKeuangan::exists(),
             56 => BospBundelTahunan::exists() || BospLampiranPdf::exists(),
-            57 => BospBundelTahunan::whereNotNull('file_bundel_pdf_url')->exists() || BospLampiranPdf::exists(),
+            57 => BospBundelTahunan::whereNotNull('file_bundel_pdf_path')->exists() || BospLampiranPdf::exists(),
             58 => SumberDana::exists() || AkunKeuangan::where('kategori', 'pendapatan')->exists(),
             59 => SumberDana::count() >= 2 || AkunKeuangan::where('kode_akun', 'like', '4%')->count() >= 2,
             60 => SumberDana::whereNotNull('dokumen_url')->exists() || BospLampiranPdf::where('kategori_lampiran', 'rkas')->exists(),

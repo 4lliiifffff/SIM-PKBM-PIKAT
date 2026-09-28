@@ -23,7 +23,7 @@
             </h1>
         </div>
         <div class="flex items-center gap-2">
-            <x-komponen.ui.tombol tautan="{{ route(\'asesor.standar.tampil\', $nomorStandar) }}" varian="secondary" ukuran="sm" ikon="arrow-left" label="Kembali ke Standar {{ $nomorStandar }}" />
+            <x-komponen.ui.tombol tautan="{{ route('asesor.standar.tampil', $nomorStandar) }}" varian="secondary" ukuran="sm" ikon="arrow-left" label="Kembali ke Standar {{ $nomorStandar }}" />
         </div>
     </div>
 
@@ -165,7 +165,7 @@
                     <div class="pt-2 border-t border-surface-border flex flex-col gap-2">
                         <x-komponen.ui.tombol tipe="submit" varian="primary" ukuran="sm" ikon="check" label="Simpan Penilaian Butir {{ $butir }}" class="w-full justify-center" />
                         @if($butir < 72)
-                            <x-komponen.ui.tombol tautan="{{ route(\'asesor.butir.tampil\', $butir + 1) }}" varian="secondary" ukuran="sm" label="Lanjut ke Butir {{ $butir + 1 }} &rarr;" class="w-full justify-center" />
+                            <x-komponen.ui.tombol tautan="{{ route('asesor.butir.tampil', $butir + 1) }}" varian="secondary" ukuran="sm" label="Lanjut ke Butir {{ $butir + 1 }} &rarr;" class="w-full justify-center" />
                         @endif
                     </div>
                 </form>

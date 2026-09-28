@@ -23,7 +23,7 @@
             </h1>
         </div>
         <div class="flex items-center gap-2">
-            <x-komponen.ui.tombol tautan="{{ route(\'asesor.buku_induk.index\') }}" varian="secondary" ukuran="sm" ikon="arrow-left" label="Kembali ke Daftar Siswa" />
+            <x-komponen.ui.tombol tautan="{{ route('asesor.buku_induk.index') }}" varian="secondary" ukuran="sm" ikon="arrow-left" label="Kembali ke Daftar Siswa" />
         </div>
     </div>
 
@@ -129,7 +129,7 @@
                                 </div>
                             </div>
                             <div>
-                                <x-komponen.ui.tombol tautan="{{ route(\'asesor.buku_induk.rapor\', [$siswa->id, $rapor->id]) }}" varian="secondary" ukuran="xs" label="Lihat Lembar Rapor &rarr;" />
+                                <x-komponen.ui.tombol tautan="{{ route('asesor.buku_induk.rapor', [$siswa->id, $rapor->id]) }}" varian="secondary" ukuran="xs" label="Lihat Lembar Rapor &rarr;" />
                             </div>
                         </div>
                     @endforeach

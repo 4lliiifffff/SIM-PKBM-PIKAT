@@ -39,5 +39,7 @@ class AppServiceProvider extends ServiceProvider
         \Illuminate\Support\Facades\Blade::component('komponen.ui.modal-konfirmasi', 'komponen.ui.modal-konfirmasi');
         \Illuminate\Support\Facades\Blade::component('komponen.ui.search-filter', 'komponen.ui.search-filter');
         \Illuminate\Support\Facades\Blade::component('komponen.ui.drag-drop-upload', 'komponen.ui.drag-drop-upload');
+        \Illuminate\Support\Facades\Blade::component('komponen.ui.dropdown-searchable', 'komponen.ui.dropdown-searchable');
+        \Illuminate\Support\Facades\Blade::component('komponen.ui.dropdown-searchable', 'komponen.ui.select-searchable');
     }
 }

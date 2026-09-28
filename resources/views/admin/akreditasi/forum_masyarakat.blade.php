@@ -12,7 +12,7 @@
             <h1 class="text-2xl font-serif italic text-ink-900">Forum Masyarakat</h1>
             <p class="text-xs text-muted-600 mt-1">Butir 32 & 33 - Keberadaan & SK pembentukan forum</p>
         </div>
-        <x-komponen.ui.tombol tipe="button" onclick="document.getElementById(\'modal-tambah\').showModal()" varian="primary" ukuran="sm" ikon="plus" label="Tambah Forum" />
+        <x-komponen.ui.tombol tipe="button" onclick="document.getElementById('modal-tambah').showModal()" varian="primary" ukuran="sm" ikon="plus" label="Tambah Forum" />
     </div>
 
     <div class="bg-white border border-surface-border rounded-lg overflow-hidden">
@@ -34,7 +34,7 @@
                         <td class="px-6 py-4 text-muted-600">{{ $f->anggota ? count($f->anggota) . ' orang' : '-' }}</td>
                         <td class="px-6 py-4">
                             @if($f->dokumen_sk_url)
-                                <x-komponen.ui.tombol tautan="{{ asset(\'storage/\'.$f->dokumen_sk_url) }}" target="_blank" varian="action-download" ukuran="xs" ikon="download" label="Lihat SK" />
+                                <x-komponen.ui.tombol tautan="{{ asset('storage/'.$f->dokumen_sk_url) }}" target="_blank" varian="action-download" ukuran="xs" ikon="download" label="Lihat SK" />
                             @else
                                 <span class="text-xs text-muted-400">Belum ada</span>
                             @endif
@@ -79,7 +79,7 @@
                     <input type="file" name="dokumen_sk" accept=".pdf,.jpg,.jpeg,.png" class="mt-1 w-full text-xs text-muted-600 file:mr-3 file:py-1.5 file:px-3 file:border file:border-surface-border file:rounded file:text-xs file:font-semibold file:bg-surface-subtle file:text-ink-900">
                 </div>
                 <div class="flex flex-col-reverse sm:flex-row items-center justify-end gap-2 pt-3 border-t border-slate-100 mt-4">
-                    <x-komponen.ui.tombol tipe="button" onclick="document.getElementById(\'modal-tambah\').close()" varian="ghost" ukuran="sm" label="Batal" />
+                    <x-komponen.ui.tombol tipe="button" onclick="document.getElementById('modal-tambah').close()" varian="ghost" ukuran="sm" label="Batal" />
                     <x-komponen.ui.tombol tipe="submit" varian="primary" ukuran="sm" ikon="check" label="Simpan" />
                 </div>
             </form>
@@ -109,7 +109,7 @@
                     <input type="file" name="dokumen_sk" accept=".pdf,.jpg,.jpeg,.png" class="mt-1 w-full text-xs text-muted-600 file:mr-3 file:py-1.5 file:px-3 file:border file:border-surface-border file:rounded file:text-xs file:font-semibold file:bg-surface-subtle file:text-ink-900">
                 </div>
                 <div class="flex flex-col-reverse sm:flex-row items-center justify-end gap-2 pt-3 border-t border-slate-100 mt-4">
-                    <x-komponen.ui.tombol tipe="button" onclick="document.getElementById(\'modal-edit\').close()" varian="ghost" ukuran="sm" label="Batal" />
+                    <x-komponen.ui.tombol tipe="button" onclick="document.getElementById('modal-edit').close()" varian="ghost" ukuran="sm" label="Batal" />
                     <x-komponen.ui.tombol tipe="submit" varian="primary" ukuran="sm" ikon="check" label="Perbarui" />
                 </div>
             </form>

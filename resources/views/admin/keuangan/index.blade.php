@@ -21,18 +21,26 @@
         </div>
 
         <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto">
-            {{-- Filter Tahun Pembukuan --}}
-            <form method="GET" action="{{ route('admin.keuangan.index') }}" class="flex items-center gap-2 flex-1 sm:flex-none">
+            {{-- Filter Tahun Pembukuan Searchable --}}
+            @php
+                $opsiTahunKeuangan = [];
+                for ($y = date('Y') + 1; $y >= 2023; $y--) {
+                    $opsiTahunKeuangan[(string)$y] = 'Tahun ' . $y;
+                }
+            @endphp
+            <form method="GET" action="{{ route('admin.keuangan.index') }}" class="w-full sm:w-36">
                 <input type="hidden" name="tab" value="{{ $tab }}">
                 @if($akunTerpilih)
                     <input type="hidden" name="akun_id" value="{{ $akunTerpilih->id }}">
                 @endif
-                <select name="tahun" onchange="this.form.submit()"
-                        class="bg-white border border-slate-200 rounded-xl px-2.5 py-1.5 text-xs font-bold text-slate-800 shadow-xs focus:ring-2 focus:ring-slate-900 focus:outline-none w-full sm:w-auto">
-                    @for($y = date('Y') + 1; $y >= 2023; $y--)
-                        <option value="{{ $y }}" {{ $tahun == $y ? 'selected' : '' }}>Tahun {{ $y }}</option>
-                    @endfor
-                </select>
+                <x-komponen.ui.dropdown-searchable
+                    name="tahun"
+                    :value="$tahun"
+                    :opsi="$opsiTahunKeuangan"
+                    :autoSubmit="true"
+                    searchPlaceholder="Cari tahun..."
+                    ukuran="sm"
+                />
             </form>
 
             {{-- Tombol Catat Jurnal Baru --}}
@@ -104,20 +112,27 @@
              TAB 1: BUKU BESAR AKUNTANSI (GENERAL LEDGER)
              ======================================================== --}}
         <div x-show="tabAktif === 'buku_besar'" class="space-y-4">
-            {{-- Filter Akun Buku Besar --}}
+            @php
+                $opsiAkunBukuBesar = [];
+                foreach($daftarAkun as $ak) {
+                    $opsiAkunBukuBesar[$ak->id] = '[' . $ak->kode_akun . '] ' . $ak->nama_akun . ' (' . ucfirst($ak->kategori) . ')';
+                }
+            @endphp
             <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                <form method="GET" action="{{ route('admin.keuangan.index') }}" class="flex flex-wrap items-center gap-3">
+                <form method="GET" action="{{ route('admin.keuangan.index') }}" class="flex flex-col sm:flex-row sm:items-center gap-3 w-full sm:w-auto">
                     <input type="hidden" name="tab" value="buku_besar">
                     <input type="hidden" name="tahun" value="{{ $tahun }}">
-                    <label class="text-xs font-bold text-slate-600 uppercase tracking-wider">Pilih Akun Buku Besar:</label>
-                    <select name="akun_id" onchange="this.form.submit()"
-                            class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-bold text-slate-900 focus:ring-2 focus:ring-emerald-500 focus:outline-none min-w-[280px]">
-                        @foreach($daftarAkun as $ak)
-                            <option value="{{ $ak->id }}" {{ $akunTerpilih && $akunTerpilih->id == $ak->id ? 'selected' : '' }}>
-                                [{{ $ak->kode_akun }}] {{ $ak->nama_akun }} ({{ ucfirst($ak->kategori) }})
-                            </option>
-                        @endforeach
-                    </select>
+                    <span class="text-xs font-bold text-slate-600 uppercase tracking-wider whitespace-nowrap">Pilih Akun Buku Besar:</span>
+                    <div class="w-full sm:w-80">
+                        <x-komponen.ui.dropdown-searchable
+                            name="akun_id"
+                            :value="$akunTerpilih ? $akunTerpilih->id : ''"
+                            :opsi="$opsiAkunBukuBesar"
+                            :autoSubmit="true"
+                            searchPlaceholder="Cari kode atau nama akun..."
+                            ukuran="sm"
+                        />
+                    </div>
                 </form>
 
                 @if($akunTerpilih)
@@ -500,58 +515,82 @@
              TAB 4: LAPORAN KEUANGAN RESMI
              ======================================================== --}}
         <div x-show="tabAktif === 'laporan'" class="space-y-6">
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
                 {{-- Laporan Laba Rugi / Surplus Defisit --}}
-                <div class="bg-white border border-slate-200 rounded-3xl p-6 shadow-sm flex flex-col justify-between">
+                <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-2xs flex flex-col justify-between">
                     <div>
-                        <div class="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center mb-4">
-                            <x-komponen.ikon nama="chart" kelas="w-6 h-6" />
+                        <div class="flex items-center justify-between gap-2 mb-3">
+                            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                                <x-komponen.ikon nama="chart" kelas="w-3.5 h-3.5" />
+                                <span>Laba Rugi</span>
+                            </span>
+                            <span class="text-[11px] font-bold text-slate-500 font-mono">Tahun {{ $tahun }}</span>
                         </div>
-                        <h4 class="text-base font-bold text-slate-900">Laporan Laba Rugi / Surplus Defisit</h4>
-                        <p class="text-xs text-slate-500 mt-1">Perhitungan pendapatan lembaga dikurangi beban operasional untuk melihat surplus/defisit bersih.</p>
+                        <h4 class="text-sm font-bold text-slate-900">Laporan Laba Rugi / Surplus Defisit</h4>
+                        <p class="text-xs text-slate-500 mt-1 leading-relaxed">Perhitungan pendapatan lembaga dikurangi beban operasional untuk melihat surplus/defisit bersih.</p>
                     </div>
-                    <div class="mt-6 pt-4 border-t border-slate-100 flex items-center justify-between">
-                        <span class="text-xs font-semibold text-slate-700">Tahun {{ $tahun }}</span>
-                        <a href="{{ route('admin.keuangan.cetak_laporan', ['tahun' => $tahun, 'jenis' => 'laba_rugi']) }}" target="_blank"
-                           class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl shadow-sm flex items-center gap-1.5">
-                            Cetak Format A4
-                        </a>
+                    <div class="mt-5 pt-3 border-t border-slate-100 flex items-center justify-between">
+                        <span class="text-[11px] font-semibold text-slate-500">Format Cetak</span>
+                        <x-komponen.ui.tombol
+                            tautan="{{ route('admin.keuangan.cetak_laporan', ['tahun' => $tahun, 'jenis' => 'laba_rugi']) }}"
+                            target="_blank"
+                            varian="emerald"
+                            ukuran="xs"
+                            ikon="printer"
+                            label="Cetak Format A4"
+                        />
                     </div>
                 </div>
 
                 {{-- Neraca Saldo --}}
-                <div class="bg-white border border-slate-200 rounded-3xl p-6 shadow-sm flex flex-col justify-between">
+                <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-2xs flex flex-col justify-between">
                     <div>
-                        <div class="w-12 h-12 rounded-2xl bg-sky-50 text-sky-600 flex items-center justify-center mb-4">
-                            <x-komponen.ikon nama="wallet" kelas="w-6 h-6" />
+                        <div class="flex items-center justify-between gap-2 mb-3">
+                            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-sky-50 text-sky-700 border border-sky-200">
+                                <x-komponen.ikon nama="wallet" kelas="w-3.5 h-3.5" />
+                                <span>Neraca Saldo</span>
+                            </span>
+                            <span class="text-[11px] font-bold text-slate-500 font-mono">Tahun {{ $tahun }}</span>
                         </div>
-                        <h4 class="text-base font-bold text-slate-900">Neraca Saldo (Trial Balance)</h4>
-                        <p class="text-xs text-slate-500 mt-1">Daftar seluruh saldo debit dan kredit dari setiap akun perkiraan untuk memverifikasi keseimbangan buku besar.</p>
+                        <h4 class="text-sm font-bold text-slate-900">Neraca Saldo (Trial Balance)</h4>
+                        <p class="text-xs text-slate-500 mt-1 leading-relaxed">Daftar seluruh saldo debit dan kredit dari setiap akun perkiraan untuk memverifikasi keseimbangan buku besar.</p>
                     </div>
-                    <div class="mt-6 pt-4 border-t border-slate-100 flex items-center justify-between">
-                        <span class="text-xs font-semibold text-slate-700">Tahun {{ $tahun }}</span>
-                        <a href="{{ route('admin.keuangan.cetak_laporan', ['tahun' => $tahun, 'jenis' => 'neraca_saldo']) }}" target="_blank"
-                           class="px-4 py-2 bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold rounded-xl shadow-sm flex items-center gap-1.5">
-                            Cetak Format A4
-                        </a>
+                    <div class="mt-5 pt-3 border-t border-slate-100 flex items-center justify-between">
+                        <span class="text-[11px] font-semibold text-slate-500">Format Cetak</span>
+                        <x-komponen.ui.tombol
+                            tautan="{{ route('admin.keuangan.cetak_laporan', ['tahun' => $tahun, 'jenis' => 'neraca_saldo']) }}"
+                            target="_blank"
+                            varian="primary"
+                            ukuran="xs"
+                            ikon="printer"
+                            label="Cetak Format A4"
+                        />
                     </div>
                 </div>
 
                 {{-- Laporan Arus Kas --}}
-                <div class="bg-white border border-slate-200 rounded-3xl p-6 shadow-sm flex flex-col justify-between">
+                <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-2xs flex flex-col justify-between">
                     <div>
-                        <div class="w-12 h-12 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center mb-4">
-                            <x-komponen.ikon nama="cash" kelas="w-6 h-6" />
+                        <div class="flex items-center justify-between gap-2 mb-3">
+                            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-indigo-50 text-indigo-700 border border-indigo-200">
+                                <x-komponen.ikon nama="cash" kelas="w-3.5 h-3.5" />
+                                <span>Arus Kas</span>
+                            </span>
+                            <span class="text-[11px] font-bold text-slate-500 font-mono">Tahun {{ $tahun }}</span>
                         </div>
-                        <h4 class="text-base font-bold text-slate-900">Laporan Arus Kas (Cash Flow)</h4>
-                        <p class="text-xs text-slate-500 mt-1">Rincian mutasi penerimaan dan pengeluaran kas tunai & bank institusi secara periodik.</p>
+                        <h4 class="text-sm font-bold text-slate-900">Laporan Arus Kas (Cash Flow)</h4>
+                        <p class="text-xs text-slate-500 mt-1 leading-relaxed">Rincian mutasi penerimaan dan pengeluaran kas tunai & bank institusi secara periodik.</p>
                     </div>
-                    <div class="mt-6 pt-4 border-t border-slate-100 flex items-center justify-between">
-                        <span class="text-xs font-semibold text-slate-700">Tahun {{ $tahun }}</span>
-                        <a href="{{ route('admin.keuangan.cetak_laporan', ['tahun' => $tahun, 'jenis' => 'arus_kas']) }}" target="_blank"
-                           class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold rounded-xl shadow-sm flex items-center gap-1.5">
-                            Cetak Format A4
-                        </a>
+                    <div class="mt-5 pt-3 border-t border-slate-100 flex items-center justify-between">
+                        <span class="text-[11px] font-semibold text-slate-500">Format Cetak</span>
+                        <x-komponen.ui.tombol
+                            tautan="{{ route('admin.keuangan.cetak_laporan', ['tahun' => $tahun, 'jenis' => 'arus_kas']) }}"
+                            target="_blank"
+                            varian="secondary"
+                            ukuran="xs"
+                            ikon="printer"
+                            label="Cetak Format A4"
+                        />
                     </div>
                 </div>
             </div>

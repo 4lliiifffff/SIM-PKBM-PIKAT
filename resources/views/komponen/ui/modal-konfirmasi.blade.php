@@ -77,22 +77,26 @@
         <p class="text-xs sm:text-sm text-slate-600 leading-relaxed mb-6" x-text="targetPesan"></p>
 
         {{-- Form / Actions --}}
-        <form :action="targetUrl" method="POST" class="flex items-center justify-end gap-3">
+        <form :action="targetUrl" method="POST" class="flex items-center justify-end gap-2.5">
             @csrf
             <template x-if="targetMethod !== 'POST'">
                 <input type="hidden" name="_method" :value="targetMethod">
             </template>
 
-            <button type="button"
-                    @click="open = false"
-                    class="px-4 py-2.5 rounded-xl border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition-colors">
+            <x-komponen.ui.tombol
+                tipe="button"
+                @click="open = false"
+                varian="secondary"
+                ukuran="sm">
                 {{ $teksBatal }}
-            </button>
+            </x-komponen.ui.tombol>
 
-            <button type="submit"
-                    class="px-4 py-2.5 rounded-xl text-xs font-bold text-white transition-all shadow-sm {{ $tipe === 'bahaya' ? 'bg-rose-600 hover:bg-rose-700 shadow-rose-600/20' : ($tipe === 'peringatan' ? 'bg-amber-600 hover:bg-amber-700 shadow-amber-600/20' : 'bg-primary hover:bg-primary-dark') }}">
+            <x-komponen.ui.tombol
+                tipe="submit"
+                :varian="$tipe === 'bahaya' ? 'danger' : ($tipe === 'peringatan' ? 'amber' : 'primary')"
+                ukuran="sm">
                 {{ $teksKonfirm }}
-            </button>
+            </x-komponen.ui.tombol>
         </form>
     </div>
 </div>

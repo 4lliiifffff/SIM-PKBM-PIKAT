@@ -21,20 +21,40 @@
         </div>
 
         <div class="flex flex-wrap items-center gap-2">
-            {{-- Filter Tahun & Tahap Anggaran --}}
-            <form method="GET" action="{{ route('admin.bosp.index') }}" class="flex flex-wrap items-center gap-1.5 w-full sm:w-auto">
-                <select name="tahun" onchange="this.form.submit()"
-                        class="bg-white border border-slate-200 rounded-xl px-2.5 py-1.5 text-xs font-bold text-slate-800 shadow-xs focus:ring-2 focus:ring-slate-900 focus:outline-none flex-1 sm:flex-none">
-                    @for($y = date('Y') + 1; $y >= 2023; $y--)
-                        <option value="{{ $y }}" {{ $tahun == $y ? 'selected' : '' }}>Tahun {{ $y }}</option>
-                    @endfor
-                </select>
-                <select name="tahap" onchange="this.form.submit()"
-                        class="bg-white border border-slate-200 rounded-xl px-2.5 py-1.5 text-xs font-bold text-slate-800 shadow-xs focus:ring-2 focus:ring-slate-900 focus:outline-none flex-1 sm:flex-none">
-                    <option value="tahunan" {{ $tahap == 'tahunan' ? 'selected' : '' }}>Tahunan (1 Tahun)</option>
-                    <option value="tahap_1" {{ $tahap == 'tahap_1' ? 'selected' : '' }}>Tahap I (Jan - Jun)</option>
-                    <option value="tahap_2" {{ $tahap == 'tahap_2' ? 'selected' : '' }}>Tahap II (Jul - Des)</option>
-                </select>
+            {{-- Filter Tahun & Tahap Anggaran Searchable --}}
+            @php
+                $opsiTahunBosp = [];
+                for ($y = date('Y') + 1; $y >= 2023; $y--) {
+                    $opsiTahunBosp[(string)$y] = 'Tahun ' . $y;
+                }
+                $opsiTahapBosp = [
+                    'tahunan' => 'Tahunan (1 Tahun)',
+                    'tahap_1' => 'Tahap I (Jan - Jun)',
+                    'tahap_2' => 'Tahap II (Jul - Des)',
+                ];
+            @endphp
+
+            <form method="GET" action="{{ route('admin.bosp.index') }}" class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 w-full sm:w-auto">
+                <div class="w-full sm:w-36">
+                    <x-komponen.ui.dropdown-searchable
+                        name="tahun"
+                        :value="$tahun"
+                        :opsi="$opsiTahunBosp"
+                        :autoSubmit="true"
+                        searchPlaceholder="Cari tahun..."
+                        ukuran="sm"
+                    />
+                </div>
+                <div class="w-full sm:w-48">
+                    <x-komponen.ui.dropdown-searchable
+                        name="tahap"
+                        :value="$tahap"
+                        :opsi="$opsiTahapBosp"
+                        :autoSubmit="true"
+                        searchPlaceholder="Cari tahap..."
+                        ukuran="sm"
+                    />
+                </div>
             </form>
 
             <div class="flex flex-wrap items-center gap-1.5 w-full sm:w-auto">

@@ -24,7 +24,7 @@
             </p>
         </div>
         <div class="flex items-center gap-3 w-full md:w-auto">
-            <x-komponen.ui.tombol tautan="{{ route(\'asesor.laporan.index\') }}" varian="primary" ukuran="sm" ikon="document" label="Berita Acara & Rekap Skor" class="w-full md:w-auto justify-center" />
+            <x-komponen.ui.tombol tautan="{{ route('asesor.laporan.index') }}" varian="primary" ukuran="sm" ikon="document" label="Berita Acara & Rekap Skor" class="w-full md:w-auto justify-center" />
         </div>
     </div>
 

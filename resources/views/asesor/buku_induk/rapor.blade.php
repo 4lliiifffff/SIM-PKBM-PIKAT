@@ -25,7 +25,7 @@
             </h1>
         </div>
         <div>
-            <x-komponen.ui.tombol tautan="{{ route(\'asesor.buku_induk.tampil\', $siswa->id) }}" varian="secondary" ukuran="sm" ikon="arrow-left" label="Kembali ke Lembar Siswa" />
+            <x-komponen.ui.tombol tautan="{{ route('asesor.buku_induk.tampil', $siswa->id) }}" varian="secondary" ukuran="sm" ikon="arrow-left" label="Kembali ke Lembar Siswa" />
         </div>
     </div>
 

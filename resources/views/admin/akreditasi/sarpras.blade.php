@@ -351,7 +351,7 @@
                     </div>
                 </div>
                 <div class="flex flex-col-reverse sm:flex-row items-center justify-end gap-2 pt-3 border-t border-slate-100 mt-4">
-                    <x-komponen.ui.tombol tipe="button" onclick="document.getElementById(\'modal-inventaris\').close()" varian="ghost" ukuran="sm" label="Batal" />
+                    <x-komponen.ui.tombol tipe="button" onclick="document.getElementById('modal-inventaris').close()" varian="ghost" ukuran="sm" label="Batal" />
                     <x-komponen.ui.tombol tipe="submit" varian="primary" ukuran="sm" ikon="check" label="Simpan" />
                 </div>
             </form>
@@ -408,7 +408,7 @@
                     </div>
                 </div>
                 <div class="flex flex-col-reverse sm:flex-row items-center justify-end gap-2 pt-3 border-t border-slate-100 mt-4">
-                    <x-komponen.ui.tombol tipe="button" onclick="document.getElementById(\'modal-edit-inventaris\').close()" varian="ghost" ukuran="sm" label="Batal" />
+                    <x-komponen.ui.tombol tipe="button" onclick="document.getElementById('modal-edit-inventaris').close()" varian="ghost" ukuran="sm" label="Batal" />
                     <x-komponen.ui.tombol tipe="submit" varian="primary" ukuran="sm" ikon="check" label="Perbarui" />
                 </div>
             </form>
@@ -456,7 +456,7 @@
                     <input type="file" name="file_dokumen" class="mt-1 w-full text-xs text-muted-600">
                 </div>
                 <div class="flex flex-col-reverse sm:flex-row items-center justify-end gap-2 pt-3 border-t border-slate-100 mt-4">
-                    <x-komponen.ui.tombol tipe="button" onclick="document.getElementById(\'modal-bahan\').close()" varian="ghost" ukuran="sm" label="Batal" />
+                    <x-komponen.ui.tombol tipe="button" onclick="document.getElementById('modal-bahan').close()" varian="ghost" ukuran="sm" label="Batal" />
                     <x-komponen.ui.tombol tipe="submit" varian="primary" ukuran="sm" ikon="check" label="Simpan" />
                 </div>
             </form>
@@ -504,7 +504,7 @@
                     <input type="file" name="file_dokumen" class="mt-1 w-full text-xs text-muted-600">
                 </div>
                 <div class="flex flex-col-reverse sm:flex-row items-center justify-end gap-2 pt-3 border-t border-slate-100 mt-4">
-                    <x-komponen.ui.tombol tipe="button" onclick="document.getElementById(\'modal-edit-bahan\').close()" varian="ghost" ukuran="sm" label="Batal" />
+                    <x-komponen.ui.tombol tipe="button" onclick="document.getElementById('modal-edit-bahan').close()" varian="ghost" ukuran="sm" label="Batal" />
                     <x-komponen.ui.tombol tipe="submit" varian="primary" ukuran="sm" ikon="check" label="Perbarui" />
                 </div>
             </form>
@@ -554,7 +554,7 @@
                     </div>
                 </div>
                 <div class="flex flex-col-reverse sm:flex-row items-center justify-end gap-2 pt-3 border-t border-slate-100 mt-4">
-                    <x-komponen.ui.tombol tipe="button" onclick="document.getElementById(\'modal-ruangan\').close()" varian="ghost" ukuran="sm" label="Batal" />
+                    <x-komponen.ui.tombol tipe="button" onclick="document.getElementById('modal-ruangan').close()" varian="ghost" ukuran="sm" label="Batal" />
                     <x-komponen.ui.tombol tipe="submit" varian="primary" ukuran="sm" ikon="check" label="Simpan" />
                 </div>
             </form>
@@ -604,7 +604,7 @@
                     </div>
                 </div>
                 <div class="flex flex-col-reverse sm:flex-row items-center justify-end gap-2 pt-3 border-t border-slate-100 mt-4">
-                    <x-komponen.ui.tombol tipe="button" onclick="document.getElementById(\'modal-edit-ruangan\').close()" varian="ghost" ukuran="sm" label="Batal" />
+                    <x-komponen.ui.tombol tipe="button" onclick="document.getElementById('modal-edit-ruangan').close()" varian="ghost" ukuran="sm" label="Batal" />
                     <x-komponen.ui.tombol tipe="submit" varian="primary" ukuran="sm" ikon="check" label="Perbarui" />
                 </div>
             </form>
@@ -650,7 +650,7 @@
                     <input type="file" name="dokumen" accept=".pdf,.jpg,.png" class="mt-1 w-full text-xs text-muted-600">
                 </div>
                 <div class="flex flex-col-reverse sm:flex-row items-center justify-end gap-2 pt-3 border-t border-slate-100 mt-4">
-                    <x-komponen.ui.tombol tipe="button" onclick="document.getElementById(\'modal-gedung\').close()" varian="ghost" ukuran="sm" label="Batal" />
+                    <x-komponen.ui.tombol tipe="button" onclick="document.getElementById('modal-gedung').close()" varian="ghost" ukuran="sm" label="Batal" />
                     <x-komponen.ui.tombol tipe="submit" varian="primary" ukuran="sm" ikon="check" label="Simpan" />
                 </div>
             </form>
@@ -696,7 +696,7 @@
                     <input type="file" name="dokumen" accept=".pdf,.jpg,.png" class="mt-1 w-full text-xs text-muted-600">
                 </div>
                 <div class="flex flex-col-reverse sm:flex-row items-center justify-end gap-2 pt-3 border-t border-slate-100 mt-4">
-                    <x-komponen.ui.tombol tipe="button" onclick="document.getElementById(\'modal-edit-gedung\').close()" varian="ghost" ukuran="sm" label="Batal" />
+                    <x-komponen.ui.tombol tipe="button" onclick="document.getElementById('modal-edit-gedung').close()" varian="ghost" ukuran="sm" label="Batal" />
                     <x-komponen.ui.tombol tipe="submit" varian="primary" ukuran="sm" ikon="check" label="Perbarui" />
                 </div>
             </form>

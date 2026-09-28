@@ -20,6 +20,106 @@
    ============================================================ */
 import Alpine from 'alpinejs';
 window.Alpine = Alpine;
+
+// Daftarkan Komponen Dropdown Searchable Terstandarisasi
+Alpine.data('dropdownSearchable', (config = {}) => ({
+    buka: false,
+    cari: '',
+    terpilihValue: config.selectedVal !== undefined && config.selectedVal !== null ? String(config.selectedVal) : '',
+    terpilihLabel: config.initialLabel ? String(config.initialLabel) : '',
+    terpilihSubtext: config.initialSubtext ? String(config.initialSubtext) : '',
+    daftarOpsi: Array.isArray(config.daftarOpsi) ? config.daftarOpsi : [],
+    fokusIndex: -1,
+    autoSubmit: Boolean(config.autoSubmit),
+
+    get opsiDifilter() {
+        if (!this.cari || !this.cari.trim()) return this.daftarOpsi;
+        const query = this.cari.toLowerCase();
+        return this.daftarOpsi.filter(item => {
+            const labelMatch = item.label && String(item.label).toLowerCase().includes(query);
+            const valMatch = item.value && String(item.value).toLowerCase().includes(query);
+            const subMatch = item.subtext && String(item.subtext).toLowerCase().includes(query);
+            return labelMatch || valMatch || subMatch;
+        });
+    },
+
+    pilih(item) {
+        if (!item) return;
+        this.terpilihValue = String(item.value);
+        this.terpilihLabel = String(item.label);
+        this.terpilihSubtext = item.subtext ? String(item.subtext) : '';
+        this.buka = false;
+        this.cari = '';
+        this.fokusIndex = -1;
+
+        this.$nextTick(() => {
+            const hiddenInput = this.$refs.inputHidden;
+            if (hiddenInput) {
+                hiddenInput.dispatchEvent(new Event('change', { bubbles: true }));
+                if (this.autoSubmit && hiddenInput.form) {
+                    hiddenInput.form.submit();
+                }
+            }
+        });
+    },
+
+    bersihkan() {
+        this.terpilihValue = '';
+        this.terpilihLabel = '';
+        this.terpilihSubtext = '';
+        this.buka = false;
+        this.cari = '';
+        this.fokusIndex = -1;
+
+        this.$nextTick(() => {
+            const hiddenInput = this.$refs.inputHidden;
+            if (hiddenInput) {
+                hiddenInput.dispatchEvent(new Event('change', { bubbles: true }));
+                if (this.autoSubmit && hiddenInput.form) {
+                    hiddenInput.form.submit();
+                }
+            }
+        });
+    },
+
+    fokusKeInputCari() {
+        this.$nextTick(() => {
+            if (this.$refs.inputCari) {
+                this.$refs.inputCari.focus();
+            }
+        });
+    },
+
+    navigasiKeyboard(arah) {
+        const list = this.opsiDifilter;
+        if (!list || !list.length) return;
+        if (arah === 'bawah') {
+            this.fokusIndex = (this.fokusIndex + 1) % list.length;
+        } else if (arah === 'atas') {
+            this.fokusIndex = (this.fokusIndex - 1 + list.length) % list.length;
+        }
+        this.scrollKeItemFokus();
+    },
+
+    pilihFokus() {
+        const list = this.opsiDifilter;
+        if (this.fokusIndex >= 0 && this.fokusIndex < list.length) {
+            this.pilih(list[this.fokusIndex]);
+        }
+    },
+
+    scrollKeItemFokus() {
+        this.$nextTick(() => {
+            const listEl = this.$refs.listOpsi;
+            if (!listEl) return;
+            const items = listEl.querySelectorAll('[role="option"]');
+            if (items[this.fokusIndex]) {
+                items[this.fokusIndex].scrollIntoView({ block: 'nearest' });
+            }
+        });
+    }
+}));
+
 Alpine.start();
 
 'use strict';

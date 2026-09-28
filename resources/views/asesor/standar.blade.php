@@ -21,7 +21,7 @@
             </h1>
         </div>
         <div>
-            <x-komponen.ui.tombol tautan="{{ route(\'asesor.dashboard\') }}" varian="secondary" ukuran="sm" ikon="arrow-left" label="Kembali ke Dashboard" />
+            <x-komponen.ui.tombol tautan="{{ route('asesor.dashboard') }}" varian="secondary" ukuran="sm" ikon="arrow-left" label="Kembali ke Dashboard" />
         </div>
     </div>
 
@@ -89,7 +89,7 @@
                             </span>
                         @endif
 
-                        <x-komponen.ui.tombol tautan="{{ route(\'asesor.butir.tampil\', $b) }}" varian="primary" ukuran="xs" label="Verifikasi Butir {{ $b }} &rarr;" />
+                        <x-komponen.ui.tombol tautan="{{ route('asesor.butir.tampil', $b) }}" varian="primary" ukuran="xs" label="Verifikasi Butir {{ $b }} &rarr;" />
                     </div>
                 </div>
             @endforeach

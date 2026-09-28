@@ -135,7 +135,7 @@ class DashboardAdminController extends Controller
                 // Standar 7 — Pembiayaan (55-62)
                 55 => JurnalTransaksi::exists() || AkunKeuangan::exists(),
                 56 => BospBundelTahunan::exists() || BospLampiranPdf::exists(),
-                57 => BospBundelTahunan::whereNotNull('file_bundel_pdf_url')->exists() || BospLampiranPdf::exists(),
+                57 => BospBundelTahunan::whereNotNull('file_bundel_pdf_path')->exists() || BospLampiranPdf::exists(),
                 58 => SumberDana::exists() || AkunKeuangan::where('kategori', 'pendapatan')->exists(),
                 59 => SumberDana::where('jenis', 'swadana')->exists() || AkunKeuangan::where('kode_akun', 'like', '4%')->count() >= 2,
                 60 => SumberDana::where('jenis', 'csr')->exists() || BospLampiranPdf::where('kategori_lampiran', 'rkas')->exists(),

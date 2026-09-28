@@ -25,7 +25,7 @@
                  </p>
              </div>
              <div class="w-full md:w-auto">
-                 <x-komponen.ui.tombol tautan="{{ route(\'orangtua.pendaftaran\') }}" varian="primary" ukuran="sm" ikon="plus" label="Daftarkan Anak Baru" class="w-full md:w-auto justify-center" />
+                 <x-komponen.ui.tombol tautan="{{ route('orangtua.pendaftaran') }}" varian="primary" ukuran="sm" ikon="plus" label="Daftarkan Anak Baru" class="w-full md:w-auto justify-center" />
              </div>
         </div>
     </div>
@@ -58,7 +58,7 @@
                             
                             <div class="flex gap-2">
                                 <x-komponen.ui.tombol tipe="button" @click="showDocs = !showDocs" varian="secondary" ukuran="xs" ikon="document" label="Dokumen ({{ $anak->dokumen->count() }})" />
-                                <x-komponen.ui.tombol tautan="{{ route(\'orangtua.perkembangan\', [\'anak_id\' => $anak->id]) }}" varian="secondary" ukuran="xs" ikon="chart" label="Rapor" />
+                                <x-komponen.ui.tombol tautan="{{ route('orangtua.perkembangan', ['anak_id' => $anak->id]) }}" varian="secondary" ukuran="xs" ikon="chart" label="Rapor" />
                             </div>
                         </div>
 

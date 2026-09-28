@@ -343,6 +343,48 @@ Setiap penambahan fitur atau penyesuaian kode **WAJIB** dicatat di bawah ini den
   - Pemeriksaan Anti-Em-Dash: **0 Pelanggaran (Bebas Karakter Em-Dash)**.
   - Pengujian unit & feature testing: **Seluruh Test Lolos**.
 
+### [2026-09-28] Standardisasi Dropdown Searchable & Penyelarasan Layout Filter Mobile-First
+- **Tujuan**: Menggantikan elemen `<select>` native yang statis dan sulit dinavigasi pada dataset panjang menjadi dropdown searchable berbasis Alpine.js yang ringan, responsif, dan serasi sempurna dengan gaya tombol `<x-komponen.ui.tombol>`.
+- **Pembangunan Master Component `<x-komponen.ui.dropdown-searchable>`**:
+  - Berkas: [resources/views/komponen/ui/dropdown-searchable.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/komponen/ui/dropdown-searchable.blade.php).
+  - Fitur:
+    - *Real-time Instant Search Filter*: Penyaringan cepat tanpa reload halaman.
+    - *Keyboard Navigation*: Navigasi panah atas/bawah, Enter untuk memilih, dan Escape untuk menutup.
+    - *Form Integration*: Mendukung `autoSubmit="true"`, hidden input native, serta tombol *clearable*.
+    - *Design Harmony*: Border `slate-200`, radius `rounded-xl`, bayangan halus, dan tinggi proporsional yang presisi sejajar dengan tombol aksi (`sm` 38px / `md` 44px).
+    - *Mobile Adaptive Popover*: Menyesuaikan batas layar ponsel secara cerdas tanpa terpotong overflow (*zero horizontal scroll*).
+- **Integrasi Komponen & Halaman Terpasang**:
+  - Komponen Toolbar Filter Universal: [resources/views/komponen/ui/search-filter.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/komponen/ui/search-filter.blade.php).
+  - Modul BOSP Kesetaraan: [resources/views/admin/bosp/index.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/admin/bosp/index.blade.php) (Filter Tahun & Filter Tahap Anggaran).
+  - Modul Keuangan & Buku Besar: [resources/views/admin/keuangan/index.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/admin/keuangan/index.blade.php) (Filter Tahun Pembukuan).
+  - Modul Buku Induk Warga Belajar: [resources/views/admin/buku_induk/index.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/admin/buku_induk/index.blade.php) (Filter Program Layanan Kesetaraan).
+  - Modul Penerimaan Murid Baru: [resources/views/admin/pmb/index.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/admin/pmb/index.blade.php) (Filter Status Verifikasi PMB).
+- **Hasil Verifikasi**:
+  - Kompilasi Blade Template: **100% Sukses**.
+  - Pengujian Fitur & Integrasi: **Semua Test Berjalan Lancar**.
+
+### [2026-09-28] Perbaikan Query Kolom `file_bundel_pdf_path` pada Indikator Kesiapan Akreditasi Butir 57
+- **Akar Masalah**: Pengecekan bukti fisik butir 57 akreditasi mengacu pada kolom `file_bundel_pdf_url` yang tidak ada di skema tabel `bosp_bundel_tahunan` (nama kolom aktual adalah `file_bundel_pdf_path`), sehingga memicu `QueryException: Unknown column 'file_bundel_pdf_url'`.
+- **Perbaikan Kode**:
+  - Menyelaraskan nama kolom query ke `file_bundel_pdf_path` pada 3 Controller:
+    - [app/Http/Controllers/Admin/AkreditasiAdminController.php](file:///c:/laragon/www/SIMPIKAT/app/Http/Controllers/Admin/AkreditasiAdminController.php) (Metode `index()`).
+    - [app/Http/Controllers/Admin/DashboardAdminController.php](file:///c:/laragon/www/SIMPIKAT/app/Http/Controllers/Admin/DashboardAdminController.php) (Metode `index()`).
+    - [app/Http/Controllers/Asesor/AsesorDashboardController.php](file:///c:/laragon/www/SIMPIKAT/app/Http/Controllers/Asesor/AsesorDashboardController.php) (Metode `index()`).
+- **Hasil Verifikasi**:
+  - Akses endpoint `/admin/akreditasi`: **HTTP 200 OK**.
+  - Akses endpoint `/admin`: **HTTP 200 OK**.
+  - Akses endpoint `/asesor`: **HTTP 200 OK**.
+
+### [2026-09-28] Refactoring & Standarisasi UI: Eliminasi Kontainer Ikon Penghalang pada Modul Keuangan & Modal Konfirmasi
+- **Akar Masalah**: Penggunaan kontainer ikon besar `w-12 h-12 rounded-2xl` sejajar secara horizontal dengan nilai numerik pada kartu statistik metrik keuangan menyempitkan ruang tampilan teks nominal rupiah (memicu pemotongan teks atau *text wrapping* yang tidak rapi di layar kecil).
+- **Perbaikan Kode**:
+  - [resources/views/komponen/ui/kartu-statistik.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/komponen/ui/kartu-statistik.blade.php): Merombak layout kartu metrik dengan memindahkan indikator status/kategori ke sudut kanan atas header sebagai badge ringkas dan menyajikan angka nominal font mono lebar penuh (`text-xl sm:text-2xl font-black font-mono`).
+  - [resources/views/admin/keuangan/index.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/admin/keuangan/index.blade.php): Mengganti select native akun buku besar dengan komponen searchable `<x-komponen.ui.dropdown-searchable>` serta menstandarisasi kartu laporan keuangan resmi.
+  - [resources/views/komponen/ui/modal-konfirmasi.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/komponen/ui/modal-konfirmasi.blade.php): Menstandarisasi tombol aksi eksekusi dan batal menggunakan komponen master `<x-komponen.ui.tombol>`.
+- **Hasil Verifikasi**:
+  - Build Vite & Blade Cache: **100% Sukses**.
+  - Rangkaian Pengujian PHPUnit (87 Test, 279 Assertions): **100% Passed**.
+
 ---
 
 ## 6. Panduan Penggunaan Dokumen Ini untuk Pembuatan Dokumen Formal
