@@ -289,6 +289,8 @@ Route::prefix('bosp')->name('bosp.')->group(function () {
     
     // Unggah & Kelola Lampiran Berkas PDF
     Route::post('/lampiran',                               [BospLpjAdminController::class, 'simpanLampiran'])->name('lampiran.simpan');
+    Route::put('/lampiran/{lampiran}',                     [BospLpjAdminController::class, 'updateLampiran'])->name('lampiran.update');
+    Route::post('/lampiran/{lampiran}/urutan',             [BospLpjAdminController::class, 'ubahUrutan'])->name('lampiran.urutan');
     Route::delete('/lampiran/{lampiran}',                  [BospLpjAdminController::class, 'hapusLampiran'])->name('lampiran.hapus');
     
     // Mesin Penggabung PDF Otomatis (Merge & Compiler)

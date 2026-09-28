@@ -59,16 +59,7 @@ return new class extends Migration
             $table->id();
             $table->integer('tahun_anggaran');
             $table->enum('tahap', ['tahap_1', 'tahap_2', 'tahunan'])->default('tahunan');
-            $table->enum('kategori_lampiran', [
-                'sk_tim',
-                'sptjm',
-                'rkas',
-                'rekening_bank',
-                'kuitansi_nota',
-                'setor_pajak',
-                'bast_dokumentasi',
-                'lainnya'
-            ]);
+            $table->string('kategori_lampiran', 100);
             $table->string('judul_dokumen', 255);
             $table->string('nomor_surat_berkas', 100)->nullable();
             $table->date('tanggal_berkas')->nullable();

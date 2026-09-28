@@ -277,11 +277,22 @@ Setiap penambahan fitur atau penyesuaian kode **WAJIB** dicatat di bawah ini den
   - `KurikulumAdminController.php` merender `admin.akreditasi.kurikulum`.
   - `SarprasAdminController.php` merender `admin.akreditasi.sarpras`.
   - `PengelolaanAdminController.php` merender `admin.akreditasi.pengelolaan`.
-- **Struktur Akhir `resources/views/admin/akreditasi/` (8 Berkas Flat Seragam)**:
-  `index.blade.php`, `kurikulum.blade.php`, `sarpras.blade.php`, `pengelolaan.blade.php`, `profil_pimpinan.blade.php`, `struktur_organisasi.blade.php`, `forum_masyarakat.blade.php`, `mitra_kerjasama.blade.php`.
+### [2026-09-28] Peningkatan Modul BOSP: Pengurutan Dinamis, Kategori Bebas & Modal Edit Metadata
+- **Tujuan**: Menjadikan manajemen berkas lampiran LPJ BOSP sepenuhnya dinamis sesuai kebutuhan riil di lapangan (pengurutan kompilasi fleksibel, penambahan kategori lampiran kustom bebas tanpa batasan slot statis, pengeditan metadata berkas, dan penyaringan Tahap 1, Tahap 2, serta Tahunan).
+- **Pengurutan Dinamis (Reorderable)**:
+  - Penambahan kolom `urutan` pada model `BospLampiranPdf` dan pengurutan default kompilasi `orderBy('urutan')->orderBy('id')`.
+  - Penambahan aksi ubah posisi naik/turun via rute `admin.bosp.lampiran.urutan` dengan pertukaran nomor urut otomatis antar-berkas (*neighbor swapping*).
+- **Kategori Bebas & Dinamis**:
+  - Migrasi `bosp_lampiran_pdf` diperbarui menjadi `string('kategori_lampiran', 100)` untuk menampung kategori baku (8 standar) maupun kategori kustom tak terbatas yang dibuat admin.
+  - Dropdown formulir upload & edit mendukung opsi "+ Tambah Kategori Kustom Baru..." yang memunculkan input teks nama kategori bebas secara otomatis.
+- **Modal Edit Metadata Lampiran**:
+  - Penambahan endpoint `admin.bosp.lampiran.update` untuk memperbarui judul berkas, kategori, nomor surat, tanggal berkas, nomor urut, maupun penggantian berkas fisik PDF.
+- **Standarisasi Antarmuka & Anti-Decorative Slop**:
+  - Penghapusan seluruh emoji dan ikon dekoratif tidak bermakna; hanya menggunakan inline SVG semantik terstandarisasi `<x-komponen.ikon ... />` (`plus`, `chevron-up`, `chevron-down`, `edit`, `trash`, `eye`, `file-pdf`, `file-zip`, `download`, `check`).
+  - Penerapan pola responsif Dual Presentation (Tabel terurut di Desktop dan Kartu bertumpuk di Mobile dengan target sentuh nyaman).
 - **Hasil Verifikasi**:
-  - Rangkaian pengujian otomatis (`php artisan test`): **83 Passed, 0 Failed, 264 Assertions**.
-  - Kompilasi Blade template (`php artisan view:cache`): **100% Sukses**.
+  - Rangkaian unit & feature testing `tests/Feature/BospLpjTest.php`: **8 Passed, 0 Failed, 23 Assertions**.
+  - Kompilasi template Blade (`php artisan view:cache`): **100% Sukses**.
 
 ---
 
