@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>LPJ BOSP Kesetaraan {{ $lpj->tahun_anggaran }} — {{ setting('nama_lembaga', 'PKBM Pintar Berbakat') }}</title>
+    <title>LPJ BOSP Kesetaraan {{ $lpj->tahun_anggaran }} - {{ setting('nama_lembaga', 'PKBM Pintar Berbakat') }}</title>
     <style>
         @page {
             size: A4 portrait;
@@ -192,7 +192,7 @@
     {{-- SCREEN ACTION BAR --}}
     <div class="no-print-bar">
         <div>
-            <strong style="font-size: 14px;">SIMPIKAT — Dokumen Bundel LPJ BOSP Kesetaraan</strong>
+            <strong style="font-size: 14px;">SIMPIKAT - Dokumen Bundel LPJ BOSP Kesetaraan</strong>
             <span style="font-size: 11px; opacity: 0.8; margin-left: 10px;">(Standar Format Cetak Resmi A4 Lengkap 3 Bagian & 11 Lampiran)</span>
         </div>
         <button onclick="window.print()" class="btn-print" style="display: flex; align-items: center; gap: 6px;">

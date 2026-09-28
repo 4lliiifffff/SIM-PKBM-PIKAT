@@ -10,7 +10,7 @@
     <div class="flex items-center justify-between mb-8">
         <div>
             <h1 class="text-2xl font-serif italic text-ink-900">Forum Masyarakat</h1>
-            <p class="text-xs text-muted-600 mt-1">Butir 32 & 33 — Keberadaan & SK pembentukan forum</p>
+            <p class="text-xs text-muted-600 mt-1">Butir 32 & 33 - Keberadaan & SK pembentukan forum</p>
         </div>
         <button onclick="document.getElementById('modal-tambah').showModal()"
             class="btn-primary">
@@ -34,8 +34,8 @@
                 @forelse($data as $f)
                     <tr class="hover:bg-surface-base">
                         <td class="px-6 py-4 font-semibold text-ink-900">{{ $f->nama_forum }}</td>
-                        <td class="px-6 py-4 text-muted-600">{{ $f->tanggal_pembentukan?->translatedFormat('d M Y') ?? '—' }}</td>
-                        <td class="px-6 py-4 text-muted-600">{{ $f->anggota ? count($f->anggota) . ' orang' : '—' }}</td>
+                        <td class="px-6 py-4 text-muted-600">{{ $f->tanggal_pembentukan?->translatedFormat('d M Y') ?? '-' }}</td>
+                        <td class="px-6 py-4 text-muted-600">{{ $f->anggota ? count($f->anggota) . ' orang' : '-' }}</td>
                         <td class="px-6 py-4">
                             @if($f->dokumen_sk_url)
                                 <a href="{{ asset('storage/'.$f->dokumen_sk_url) }}" target="_blank"

@@ -1,6 +1,6 @@
 @extends('layouts.publik')
 
-@section('judul', 'Pendaftaran Berhasil — ' . setting('nama_lembaga', 'PKBM Pintar Berbakat'))
+@section('judul', 'Pendaftaran Berhasil - ' . setting('nama_lembaga', 'PKBM Pintar Berbakat'))
 
 @section('konten')
 <section class="py-20 bg-surface-base border-b border-surface-border flex items-center justify-center min-h-[70vh]">

@@ -1,6 +1,6 @@
 @extends('layouts.admin')
 
-@section('judul_halaman', 'Detail Pesan — ' . $pesan->nama_pengirim)
+@section('judul_halaman', 'Detail Pesan - ' . $pesan->nama_pengirim)
 
 @section('breadcrumb')
     <nav class="flex items-center gap-1.5 text-sm text-muted-600">

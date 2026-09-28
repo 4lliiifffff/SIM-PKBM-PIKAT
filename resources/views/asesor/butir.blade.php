@@ -16,7 +16,7 @@
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
         <div>
             <div class="text-[10px] font-bold uppercase tracking-wider text-muted-400 mb-1">
-                {{ $namaStandar }} — Butir ke-{{ $butir }}
+                {{ $namaStandar }} - Butir ke-{{ $butir }}
             </div>
             <h1 class="text-2xl font-serif italic text-ink-900">
                 {{ $judul }}

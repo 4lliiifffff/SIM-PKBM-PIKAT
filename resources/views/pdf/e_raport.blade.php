@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
     <meta charset="utf-8">
-    <title>e-Raport Hasil Belajar Kesetaraan — {{ setting('nama_lembaga', 'PKBM Pintar Berbakat') }}</title>
+    <title>e-Raport Hasil Belajar Kesetaraan - {{ setting('nama_lembaga', 'PKBM Pintar Berbakat') }}</title>
     <style>
         body { font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; font-size: 12px; color: #1E293B; line-height: 1.5; margin: 0; padding: 2rem; }
         .header { text-align: center; border-bottom: 2px solid #0F172A; padding-bottom: 1rem; margin-bottom: 1.5rem; }

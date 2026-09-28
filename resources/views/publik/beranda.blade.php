@@ -1,6 +1,6 @@
 @extends('layouts.publik')
 
-@section('judul', setting('nama_lembaga', 'PKBM Pintar Berbakat') . ' — Pendidikan Kesetaraan Paket A, B, C & Vokasi')
+@section('judul', setting('nama_lembaga', 'PKBM Pintar Berbakat') . ' - Pendidikan Kesetaraan Paket A, B, C & Vokasi')
 @section('deskripsi', setting('deskripsi_singkat', 'Pusat Kegiatan Belajar Masyarakat yang berkomitmen menghadirkan pendidikan berkualitas, inklusif, dan terjangkau.'))
 
 @section('konten')
@@ -193,7 +193,7 @@
 
 
 {{-- ================================================================
-     PROGRAM PENDIDIKAN — DYNAMIC ADAPTIVE GRID
+     PROGRAM PENDIDIKAN - DYNAMIC ADAPTIVE GRID
      ================================================================ --}}
 @if($programPendidikan->count() > 0)
 <section class="py-24 border-b border-surface-border" id="program" aria-label="Program Pendidikan">
@@ -300,7 +300,7 @@
                     Pendidikan yang <span class="font-serif text-muted-600 italic font-normal">Nyata & Terukur</span>
                 </h2>
                 <p class="text-muted-600 leading-relaxed mb-10 text-[15px]">
-                    Kami bukan sekadar lembaga pendidikan. Kami adalah mitra perjalanan belajar Anda — dengan metodologi yang terbukti, pengajar berpengalaman, dan sistem manajemen digital yang transparan.
+                    Kami bukan sekadar lembaga pendidikan. Kami adalah mitra perjalanan belajar Anda - dengan metodologi yang terbukti, pengajar berpengalaman, dan sistem manajemen digital yang transparan.
                 </p>
 
                     {{-- Feature List --}}
@@ -575,7 +575,7 @@
 @endif
 
 {{-- ================================================================
-     CTA SECTION — Tricolor Brand Close
+     CTA SECTION - Tricolor Brand Close
      ================================================================ --}}
 <section class="py-24 relative overflow-hidden" aria-label="Ajakan Daftar">
     {{-- Elegant deep navy brand gradient backdrop --}}

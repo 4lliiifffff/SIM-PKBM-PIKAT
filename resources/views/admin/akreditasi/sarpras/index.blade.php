@@ -14,7 +14,7 @@
     <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-6">
         <div>
             <h1 class="text-2xl font-serif italic text-ink-900">Sarana & Prasarana</h1>
-            <p class="text-xs text-muted-600 mt-1">Standar 5 BAN-PNF (Butir 24–29: Inventaris Peralatan, Bahan Ajar, Ruangan, & Status Gedung)</p>
+            <p class="text-xs text-muted-600 mt-1">Standar 5 BAN-PNF (Butir 24-29: Inventaris Peralatan, Bahan Ajar, Ruangan, & Status Gedung)</p>
         </div>
     </div>
 
@@ -151,7 +151,7 @@
                                         {{ ucfirst(str_replace('_', ' ', $inv->kondisi)) }}
                                     </span>
                                 </td>
-                                <td class="px-4 py-3 text-xs text-muted-600">{{ $inv->sumber_pengadaan ?? '—' }} ({{ $inv->tahun_pengadaan ?? '-' }})</td>
+                                <td class="px-4 py-3 text-xs text-muted-600">{{ $inv->sumber_pengadaan ?? '-' }} ({{ $inv->tahun_pengadaan ?? '-' }})</td>
                                 <td class="px-4 py-3 text-right flex items-center justify-end gap-2">
                                     <button onclick="editInventaris({{ $inv->toJson() }})" class="text-xs font-bold text-muted-600 hover:text-ink-900">Edit</button>
                                     <form action="{{ route('admin.akreditasi.sarpras.inventaris.hapus', $inv) }}" method="POST" onsubmit="return confirm('Hapus peralatan ini?')">
@@ -197,13 +197,13 @@
                                 <td class="px-4 py-3 font-semibold text-ink-900">{{ $b->judul }}</td>
                                 <td class="px-4 py-3 text-xs text-muted-600">{{ $b->mataPelajaran->nama ?? 'Umum' }}</td>
                                 <td class="px-4 py-3 text-xs"><span class="px-2 py-0.5 rounded text-[10px] font-bold bg-surface-alt text-muted-600">{{ ucfirst($b->jenis) }}</span></td>
-                                <td class="px-4 py-3 text-xs text-muted-600">{{ $b->pengarang ?? '—' }} ({{ $b->penerbit ?? '-' }})</td>
+                                <td class="px-4 py-3 text-xs text-muted-600">{{ $b->pengarang ?? '-' }} ({{ $b->penerbit ?? '-' }})</td>
                                 <td class="px-4 py-3 text-center font-mono">{{ $b->jumlah_eksemplar }}</td>
                                 <td class="px-4 py-3">
                                     @if($b->dokumen_url)
                                         <a href="{{ asset('storage/'.$b->dokumen_url) }}" target="_blank" class="text-xs text-status-info hover:underline">Unduh</a>
                                     @else
-                                        <span class="text-xs text-muted-400">—</span>
+                                        <span class="text-xs text-muted-400">-</span>
                                     @endif
                                 </td>
                                 <td class="px-4 py-3 text-right flex items-center justify-end gap-2">
@@ -240,8 +240,8 @@
                             <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-surface-alt text-muted-600">{{ ucfirst($rng->jenis) }}</span>
                         </div>
                         <div class="space-y-1 text-xs text-muted-600 mb-4">
-                            <div><span class="font-semibold text-ink-900">Luas:</span> {{ $rng->luas_m2 ?? '—' }} m²</div>
-                            <div><span class="font-semibold text-ink-900">Kapasitas:</span> {{ $rng->kapasitas ?? '—' }} orang</div>
+                            <div><span class="font-semibold text-ink-900">Luas:</span> {{ $rng->luas_m2 ?? '-' }} m²</div>
+                            <div><span class="font-semibold text-ink-900">Kapasitas:</span> {{ $rng->kapasitas ?? '-' }} orang</div>
                             <div><span class="font-semibold text-ink-900">Kondisi:</span> <span class="font-bold text-status-success">{{ ucfirst($rng->kondisi) }}</span></div>
                         </div>
                         <div class="flex gap-2">

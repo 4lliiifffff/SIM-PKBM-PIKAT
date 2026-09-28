@@ -1,6 +1,6 @@
 @extends('layouts.admin')
 
-@section('judul_halaman', 'Buat Rapor Baru — ' . $siswa->nama_lengkap)
+@section('judul_halaman', 'Buat Rapor Baru - ' . $siswa->nama_lengkap)
 
 @section('breadcrumb')
     <nav class="flex items-center gap-1.5 text-sm text-muted-600">
@@ -41,7 +41,7 @@
                 <select name="tahun_ajaran_id" required class="w-full px-3 py-2.5 text-xs border border-surface-border rounded-lg bg-surface-base focus:outline-none focus:border-ink-900">
                     @foreach($tahunAjaran as $ta)
                         <option value="{{ $ta->id }}" {{ $ta->is_aktif ? 'selected' : '' }}>
-                            T.A. {{ $ta->nama }} — Semester {{ ucfirst($ta->semester) }} @if($ta->is_aktif) (Aktif Global) @endif
+                            T.A. {{ $ta->nama }} - Semester {{ ucfirst($ta->semester) }} @if($ta->is_aktif) (Aktif Global) @endif
                         </option>
                     @endforeach
                 </select>

@@ -107,9 +107,11 @@
         </form>
     </div>
 
-    {{-- Tabel Pengguna --}}
+    {{-- Tabel & Kartu Mobile Pengguna --}}
     <div class="bg-white rounded-lg border border-surface-border overflow-hidden shadow-xs" x-data="{ modalPasswordOpen: false, targetUser: { id: null, nama: '', username: '' } }">
-        <div class="overflow-x-auto">
+        
+        {{-- Tampilan Desktop (Tabel Standar) --}}
+        <div class="hidden md:block overflow-x-auto">
             <table class="w-full text-left text-xs text-muted-600">
                 <thead class="bg-surface-base text-[10px] font-bold uppercase tracking-wider text-muted-600 border-b border-surface-border">
                     <tr>
@@ -245,6 +247,117 @@
                     @endforelse
                 </tbody>
             </table>
+        </div>
+
+        {{-- Tampilan Mobile (Stacked Cards View) --}}
+        <div class="block md:hidden divide-y divide-surface-border">
+            @forelse($penggunaList as $user)
+                <div class="p-4 flex flex-col gap-3 hover:bg-surface-subtle transition-colors">
+                    {{-- Header Kartu: Profil & Status --}}
+                    <div class="flex items-start justify-between gap-3">
+                        <div class="flex items-center gap-3">
+                            <img src="{{ $user->foto_url }}" alt="{{ $user->nama }}" class="w-10 h-10 rounded-lg object-cover border border-surface-border">
+                            <div>
+                                <h3 class="font-bold text-ink-900 text-sm leading-tight">{{ $user->nama }}</h3>
+                                <p class="text-xs text-muted-600 font-mono mt-0.5">{{ '@' . $user->nama_pengguna }}</p>
+                            </div>
+                        </div>
+
+                        {{-- Status Badge --}}
+                        @if($user->id === auth()->id())
+                            <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-50 text-emerald-800 shrink-0">
+                                ● Anda
+                            </span>
+                        @else
+                            <form method="POST" action="{{ route('admin.pengguna.toggle_status', $user) }}" class="inline shrink-0">
+                                @csrf
+                                @method('PATCH')
+                                @if($user->status === 'aktif')
+                                    <button type="submit" class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-50 text-emerald-800 border border-status-success-border cursor-pointer">
+                                        ● Aktif
+                                    </button>
+                                @elseif($user->status === 'diblokir')
+                                    <button type="submit" class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold bg-status-danger-bg text-red-800 border border-status-crimson-border cursor-pointer">
+                                        ✕ Diblokir
+                                    </button>
+                                @else
+                                    <button type="submit" class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold bg-gray-100 text-gray-600 border border-gray-200 cursor-pointer">
+                                        ○ Nonaktif
+                                    </button>
+                                @endif
+                            </form>
+                        @endif
+                    </div>
+
+                    {{-- Informasi Detail: Peran, Email, Tanggal --}}
+                    <div class="grid grid-cols-2 gap-2 text-xs py-2 px-3 bg-surface-base rounded-lg border border-surface-border">
+                        <div>
+                            <span class="text-[10px] font-bold text-muted-400 uppercase tracking-wider block">Peran</span>
+                            @if($user->peran === 'super_admin')
+                                <span class="inline-flex items-center gap-1 font-bold text-status-purple text-xs mt-0.5">
+                                    <x-komponen.ikon nama="shield" kelas="w-3 h-3" />
+                                    Super Admin
+                                </span>
+                            @elseif($user->peran === 'admin')
+                                <span class="font-bold text-indigo-700 text-xs mt-0.5">Admin TU</span>
+                            @elseif($user->peran === 'tutor')
+                                <span class="font-bold text-emerald-700 text-xs mt-0.5">Tutor</span>
+                            @elseif($user->peran === 'peserta_didik')
+                                <span class="font-bold text-amber-700 text-xs mt-0.5">Siswa</span>
+                            @else
+                                <span class="font-bold text-gray-700 text-xs mt-0.5">Orang Tua</span>
+                            @endif
+                        </div>
+                        <div>
+                            <span class="text-[10px] font-bold text-muted-400 uppercase tracking-wider block">Terdaftar</span>
+                            <span class="font-mono text-muted-600 text-xs mt-0.5 block">{{ $user->created_at->format('d/m/Y') }}</span>
+                        </div>
+                        @if($user->email)
+                            <div class="col-span-2 pt-1 border-t border-surface-border">
+                                <span class="text-[10px] font-bold text-muted-400 uppercase tracking-wider block">Email</span>
+                                <span class="text-muted-600 text-xs truncate block">{{ $user->email }}</span>
+                            </div>
+                        @endif
+                    </div>
+
+                    {{-- Tombol Aksi Mobile Touch-Friendly --}}
+                    @if($user->isSuperAdmin() && !auth()->user()->isSuperAdmin())
+                        <p class="text-[10px] text-muted-400 italic text-center py-1">Terkunci (Otoritas Super Admin)</p>
+                    @else
+                        <div class="grid grid-cols-3 gap-2 pt-1">
+                            <button @click="modalPasswordOpen = true; targetUser = { id: {{ $user->id }}, nama: '{{ addslashes($user->nama) }}', username: '{{ $user->nama_pengguna }}' }"
+                                    type="button"
+                                    class="flex items-center justify-center gap-1.5 py-2 px-3 rounded-lg border border-surface-border bg-surface-base text-ink-900 text-xs font-semibold hover:bg-surface-muted active:scale-95 transition-all min-h-[44px]">
+                                <x-komponen.ikon nama="lock" kelas="w-3.5 h-3.5 text-muted-600" />
+                                <span>Reset</span>
+                            </button>
+
+                            <a href="{{ route('admin.pengguna.edit', $user) }}"
+                               class="flex items-center justify-center gap-1.5 py-2 px-3 rounded-lg border border-surface-border bg-surface-base text-ink-900 text-xs font-semibold hover:bg-surface-muted active:scale-95 transition-all min-h-[44px]">
+                                <x-komponen.ikon nama="edit" kelas="w-3.5 h-3.5 text-muted-600" />
+                                <span>Edit</span>
+                            </a>
+
+                            @if($user->id !== auth()->id())
+                                <form method="POST" action="{{ route('admin.pengguna.hapus', $user) }}" onsubmit="return confirm('Apakah Anda yakin ingin menghapus akun {{ $user->nama }}? Tindakan ini tidak dapat dibatalkan.');" class="w-full">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button type="submit" class="w-full flex items-center justify-center gap-1.5 py-2 px-3 rounded-lg border border-status-crimson-border bg-status-danger-bg text-red-800 text-xs font-semibold hover:bg-red-100 active:scale-95 transition-all min-h-[44px]">
+                                        <x-komponen.ikon nama="trash" kelas="w-3.5 h-3.5 text-red-700" />
+                                        <span>Hapus</span>
+                                    </button>
+                                </form>
+                            @else
+                                <div class="flex items-center justify-center text-[10px] text-muted-400 italic">Akun Anda</div>
+                            @endif
+                        </div>
+                    @endif
+                </div>
+            @empty
+                <div class="p-8 text-center text-muted-600 text-xs">
+                    Tidak ada data pengguna yang sesuai dengan filter pencarian.
+                </div>
+            @endforelse
         </div>
 
         {{-- Pagination --}}

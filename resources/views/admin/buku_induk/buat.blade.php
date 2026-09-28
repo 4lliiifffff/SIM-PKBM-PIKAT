@@ -1,6 +1,6 @@
 @extends('layouts.admin')
 
-@section('judul_halaman', 'Tambah Siswa Baru — Buku Induk')
+@section('judul_halaman', 'Tambah Siswa Baru - Buku Induk')
 
 @section('breadcrumb')
     <nav class="flex items-center gap-1.5 text-sm text-muted-600">

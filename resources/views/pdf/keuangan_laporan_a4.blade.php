@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Laporan Keuangan {{ strtoupper(str_replace('_', ' ', $jenis)) }} — Tahun {{ $tahun }}</title>
+    <title>Laporan Keuangan {{ strtoupper(str_replace('_', ' ', $jenis)) }} - Tahun {{ $tahun }}</title>
     <style>
         @page { size: A4 portrait; margin: 15mm 15mm 15mm 15mm; }
         body { font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; font-size: 11pt; line-height: 1.4; color: #1e293b; margin: 0; padding: 0; }

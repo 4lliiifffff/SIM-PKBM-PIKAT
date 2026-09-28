@@ -123,7 +123,7 @@ graph TD
 
 ---
 
-## 3. Matriks Keterlacakan Kebutuhan (*Traceability Matrix* — IEEE 830 SRS Mapping)
+## 3. Matriks Keterlacakan Kebutuhan (*Traceability Matrix* - IEEE 830 SRS Mapping)
 
 | ID Kebutuhan | Deskripsi Kebutuhan Fungsional | Komponen Controller & Service | Model Eloquent Terkait | Rute Utama | Status |
 | :--- | :--- | :--- | :--- | :--- | :--- |
@@ -174,6 +174,18 @@ erDiagram
 ## 5. Log Riwayat Pembaruan & Penyesuaian Arsitektur Kode (*Changelog*)
 
 Setiap penambahan fitur atau penyesuaian kode **WAJIB** dicatat di bawah ini dengan format terstruktur:
+
+### [2026-09-28] Standarisasi Antarmuka Mobile-First & Transformasi Tabel-ke-Kartu
+- **Tujuan**: Menegakkan aturan permanen bahwa seluruh antarmuka SIMPIKAT wajib responsif pada perangkat smartphone (360px - 414px) hingga desktop tanpa overflow horizontal, dengan pola adaptif tabel data ke kartu bertumpuk (*Table-to-Card Transformation*).
+- **Aturan Baru**:
+  - Penambahan Bab 9 pada [AGENTS.md](file:///c:/laragon/www/SIMPIKAT/AGENTS.md) dan Prinsip 9 pada [GEMINI.md](file:///c:/laragon/www/SIMPIKAT/GEMINI.md).
+- **Pola Desain Adaptif yang Ditetapkan**:
+  1. *Dual Presentation Table-to-Card*: Tabel lengkap pada desktop (`hidden md:block`), kumpulan kartu vertikal pada mobile (`block md:hidden`).
+  2. *Touch-Friendly Targets*: Area sentuh tombol dan elemen interaktif minimal 44x44px.
+  3. *Formulir Adaptif*: Grid 2-3 kolom menjadi 1 kolom vertikal di mobile.
+  4. *Modal Dialog ke Bottom Sheet*: Dialog desktop menjadi drawer bawah pada mobile.
+- **Implementasi Percontohan**: Modul Manajemen Pengguna ([resources/views/admin/pengguna/index.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/admin/pengguna/index.blade.php)) menerapkan kartu mobile interaktif lengkap dengan badge status dan aksi sentuh nyaman.
+- **Validasi**: Kompilasi Blade (`view:cache`) 100% sukses.
 
 ### [2026-09-28] Restrukturisasi Arsitektur Folder Views (Layouts Partials, Komponen UI & PDF)
 - **Tujuan**: Merapikan arsitektur folder antarmuka Blade, memisahkan komponen UI fungsional ke dalam subkategori, merelokasi sidebar/navbar portal ke master layouts, dan menyatukan seluruh format cetak resmi ke modul PDF.

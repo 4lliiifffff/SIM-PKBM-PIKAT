@@ -14,7 +14,7 @@
     <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-6">
         <div>
             <h1 class="text-2xl font-serif italic text-ink-900">Keuangan, Penghargaan & Penilaian</h1>
-            <p class="text-xs text-muted-600 mt-1">Standar 7 & 8 BAN-PNF (Butir 55–62: Keuangan, Butir 65: Penghargaan, Butir 69–72: UN/AN)</p>
+            <p class="text-xs text-muted-600 mt-1">Standar 7 & 8 BAN-PNF (Butir 55-62: Keuangan, Butir 65: Penghargaan, Butir 69-72: UN/AN)</p>
         </div>
     </div>
 
@@ -147,12 +147,12 @@
                                     <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-surface-alt text-muted-600">{{ ucfirst(str_replace('_', ' ', $sd->jenis)) }}</span>
                                 </td>
                                 <td class="px-4 py-3 text-right font-mono font-bold text-ink-900">Rp {{ number_format($sd->jumlah, 0, ',', '.') }}</td>
-                                <td class="px-4 py-3 text-xs text-muted-600">{{ $sd->keterangan ?? '—' }}</td>
+                                <td class="px-4 py-3 text-xs text-muted-600">{{ $sd->keterangan ?? '-' }}</td>
                                 <td class="px-4 py-3">
                                     @if($sd->dokumen_url)
                                         <a href="{{ asset('storage/'.$sd->dokumen_url) }}" target="_blank" class="text-xs text-status-info hover:underline">Unduh</a>
                                     @else
-                                        <span class="text-xs text-muted-400">—</span>
+                                        <span class="text-xs text-muted-400">-</span>
                                     @endif
                                 </td>
                                 <td class="px-4 py-3 text-right flex items-center justify-end gap-2">
@@ -201,10 +201,10 @@
                                     @if($kas->kode_akun)<span class="text-[10px] font-mono text-muted-600">Kode: {{ $kas->kode_akun }}</span>@endif
                                 </td>
                                 <td class="px-4 py-3 text-right font-mono text-xs text-status-success">
-                                    {{ $kas->jenis === 'masuk' ? number_format($kas->jumlah, 0, ',', '.') : '—' }}
+                                    {{ $kas->jenis === 'masuk' ? number_format($kas->jumlah, 0, ',', '.') : '-' }}
                                 </td>
                                 <td class="px-4 py-3 text-right font-mono text-xs text-status-danger">
-                                    {{ $kas->jenis === 'keluar' ? number_format($kas->jumlah, 0, ',', '.') : '—' }}
+                                    {{ $kas->jenis === 'keluar' ? number_format($kas->jumlah, 0, ',', '.') : '-' }}
                                 </td>
                                 <td class="px-4 py-3 text-right font-mono font-bold text-xs text-ink-900">
                                     {{ number_format($kas->saldo, 0, ',', '.') }}
@@ -243,7 +243,7 @@
                     <div class="bg-white border border-surface-border rounded-lg p-5">
                         <div class="flex items-center justify-between mb-2">
                             <h3 class="font-bold text-sm text-ink-900">{{ $lpj->judul_laporan }}</h3>
-                            <span class="font-mono text-xs text-muted-600">{{ $lpj->periode_mulai->format('d/m/Y') }} — {{ $lpj->periode_selesai->format('d/m/Y') }}</span>
+                            <span class="font-mono text-xs text-muted-600">{{ $lpj->periode_mulai->format('d/m/Y') }} - {{ $lpj->periode_selesai->format('d/m/Y') }}</span>
                         </div>
                         <div class="grid grid-cols-3 gap-2 bg-surface-base border border-surface-border rounded p-2 text-xs font-mono mb-3">
                             <div>
@@ -316,7 +316,7 @@
                                     @if($pgh->dokumen_url)
                                         <a href="{{ asset('storage/'.$pgh->dokumen_url) }}" target="_blank" class="text-xs text-status-info hover:underline">Sertifikat</a>
                                     @else
-                                        <span class="text-xs text-muted-400">—</span>
+                                        <span class="text-xs text-muted-400">-</span>
                                     @endif
                                 </td>
                                 <td class="px-4 py-3 text-right flex items-center justify-end gap-2">
@@ -339,7 +339,7 @@
         {{-- TAB 5: UJIAN NASIONAL --}}
         <div x-show="tab === 'un'" class="space-y-4">
             <div class="flex justify-between items-center">
-                <span class="text-xs text-muted-600">Rekap keikutsertaan Asesmen Nasional / Ujian Pendidikan Kesetaraan (Butir 69–72)</span>
+                <span class="text-xs text-muted-600">Rekap keikutsertaan Asesmen Nasional / Ujian Pendidikan Kesetaraan (Butir 69-72)</span>
                 <button onclick="document.getElementById('modal-un').showModal()"
                     class="px-3 py-1.5 bg-ink-900 text-white text-xs font-bold rounded-lg hover:bg-ink-700">
                     + Tambah Rekap Ujian
@@ -364,7 +364,7 @@
                                 $persenLulus = $un->jumlah_peserta > 0 ? round(($un->jumlah_lulus / $un->jumlah_peserta) * 100, 1) : 0;
                             @endphp
                             <tr class="hover:bg-surface-base">
-                                <td class="px-4 py-3 font-semibold text-ink-900">{{ $un->tahunAjaran->nama ?? '—' }}</td>
+                                <td class="px-4 py-3 font-semibold text-ink-900">{{ $un->tahunAjaran->nama ?? '-' }}</td>
                                 <td class="px-4 py-3 font-semibold text-ink-900">{{ str_replace('_', ' ', $un->jenis) }}</td>
                                 <td class="px-4 py-3 text-xs text-muted-600">{{ $un->program_pendidikan ?? 'Kesetaraan' }}</td>
                                 <td class="px-4 py-3 text-center font-mono">{{ $un->jumlah_peserta }}</td>

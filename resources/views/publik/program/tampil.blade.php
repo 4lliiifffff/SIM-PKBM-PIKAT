@@ -1,6 +1,6 @@
 @extends('layouts.publik')
 
-@section('judul', $program->judul . ' — ' . setting('nama_lembaga', 'PKBM Pintar Berbakat'))
+@section('judul', $program->judul . ' - ' . setting('nama_lembaga', 'PKBM Pintar Berbakat'))
 @section('deskripsi', $program->deskripsi_singkat)
 
 @section('konten')

@@ -1,6 +1,6 @@
 @extends('layouts.admin')
 
-@section('judul_halaman', 'e-Raport Hasil Belajar — ' . $siswa->nama_lengkap)
+@section('judul_halaman', 'e-Raport Hasil Belajar - ' . $siswa->nama_lengkap)
 
 @section('breadcrumb')
     <nav class="flex items-center gap-1.5 text-sm text-muted-600">
@@ -52,7 +52,7 @@
         {{-- Judul e-Raport --}}
         <div class="text-center mb-8">
             <h3 class="text-sm font-bold uppercase tracking-widest text-ink-900">LAPORAN CAPAIAN KOMPETENSI PESERTA DIDIK</h3>
-            <p class="text-xs text-muted-600 font-semibold mt-1">Tahun Pelajaran: {{ $rapor->tahunAjaran->nama }} — Semester {{ ucfirst($rapor->tahunAjaran->semester) }}</p>
+            <p class="text-xs text-muted-600 font-semibold mt-1">Tahun Pelajaran: {{ $rapor->tahunAjaran->nama }} - Semester {{ ucfirst($rapor->tahunAjaran->semester) }}</p>
         </div>
 
         {{-- Informasi Biodata --}}

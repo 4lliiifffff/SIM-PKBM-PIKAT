@@ -10,7 +10,7 @@
     <div class="flex items-center justify-between mb-8">
         <div>
             <h1 class="text-2xl font-serif italic text-ink-900">Struktur Organisasi</h1>
-            <p class="text-xs text-muted-600 mt-1">Butir 45 & 46 — Bagan struktur & uraian tugas</p>
+            <p class="text-xs text-muted-600 mt-1">Butir 45 & 46 - Bagan struktur & uraian tugas</p>
         </div>
         <button onclick="document.getElementById('modal-tambah').showModal()"
             class="btn-primary">

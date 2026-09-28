@@ -1,6 +1,6 @@
 @extends('layouts.admin')
 
-@section('judul_halaman', 'Edit Berita — ' . $postingan->judul)
+@section('judul_halaman', 'Edit Berita - ' . $postingan->judul)
 
 @section('breadcrumb')
     <nav class="flex items-center gap-1.5 text-sm text-muted-600">

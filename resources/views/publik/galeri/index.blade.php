@@ -1,6 +1,6 @@
 @extends('layouts.publik')
 
-@section('judul', 'Galeri Foto & Dokumentasi Kegiatan — ' . setting('nama_lembaga', 'PKBM Pintar Berbakat'))
+@section('judul', 'Galeri Foto & Dokumentasi Kegiatan - ' . setting('nama_lembaga', 'PKBM Pintar Berbakat'))
 @section('deskripsi', 'Dokumentasi foto kegiatan pembelajaran, event, kelulusan, dan aktivitas warga belajar di ' . setting('nama_lembaga', 'PKBM Pintar Berbakat'))
 
 @section('konten')

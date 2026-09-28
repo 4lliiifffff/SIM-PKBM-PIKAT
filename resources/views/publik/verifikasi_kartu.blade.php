@@ -1,6 +1,6 @@
 @extends('layouts.publik')
 
-@section('judul', 'Verifikasi Keabsahan Kartu Pelajar Digital — ' . setting('nama_lembaga', 'PKBM Pintar Berbakat'))
+@section('judul', 'Verifikasi Keabsahan Kartu Pelajar Digital - ' . setting('nama_lembaga', 'PKBM Pintar Berbakat'))
 @section('deskripsi', 'Halaman publik verifikasi keabsahan identitas Kartu Pelajar Digital terdaftar resmi di PKBM Pintar Berbakat')
 
 @section('konten')

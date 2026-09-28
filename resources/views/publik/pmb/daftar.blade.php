@@ -1,6 +1,6 @@
 @extends('layouts.publik')
 
-@section('judul', 'Pendaftaran Murid Baru (PMB) — ' . setting('nama_lembaga', 'PKBM Pintar Berbakat'))
+@section('judul', 'Pendaftaran Murid Baru (PMB) - ' . setting('nama_lembaga', 'PKBM Pintar Berbakat'))
 @section('deskripsi', 'Formulir pendaftaran Penerimaan Murid Baru (PMB) kesetaraan Paket A, B, C, dan Vokasi.')
 
 @section('konten')

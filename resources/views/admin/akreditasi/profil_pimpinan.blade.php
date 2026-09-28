@@ -10,7 +10,7 @@
     <div class="flex items-center justify-between mb-8">
         <div>
             <h1 class="text-2xl font-serif italic text-ink-900">Profil Pimpinan</h1>
-            <p class="text-xs text-muted-600 mt-1">Butir 30 & 31 — Latar belakang & diklat kepemimpinan</p>
+            <p class="text-xs text-muted-600 mt-1">Butir 30 & 31 - Latar belakang & diklat kepemimpinan</p>
         </div>
         <button onclick="document.getElementById('modal-tambah').showModal()"
             class="btn-primary">
@@ -36,7 +36,7 @@
                         <div class="text-sm font-bold text-ink-900">{{ $p->nama }}</div>
                         <div class="text-xs text-muted-600">{{ $p->jabatan }}</div>
                         @if($p->gelar_akademik)
-                            <div class="text-[10px] text-muted-400 mt-0.5">{{ $p->gelar_akademik }} — {{ $p->institusi_pendidikan }}</div>
+                            <div class="text-[10px] text-muted-400 mt-0.5">{{ $p->gelar_akademik }} - {{ $p->institusi_pendidikan }}</div>
                         @endif
                     </div>
                 </div>
@@ -97,7 +97,7 @@
                     <div>
                         <label class="text-[10px] font-bold text-muted-600 uppercase tracking-wider">Pendidikan Terakhir</label>
                         <select name="pendidikan_terakhir" class="mt-1 w-full border border-surface-border rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-ink-900">
-                            <option value="">— Pilih —</option>
+                            <option value="">- Pilih -</option>
                             @foreach(['SD','SLTP','SLTA','D1','D2','D3','S1','S2','S3'] as $jenjang)
                                 <option value="{{ $jenjang }}">{{ $jenjang }}</option>
                             @endforeach
@@ -159,7 +159,7 @@
                     <div>
                         <label class="text-[10px] font-bold text-muted-600 uppercase tracking-wider">Pendidikan Terakhir</label>
                         <select id="edit-pendidikan" name="pendidikan_terakhir" class="mt-1 w-full border border-surface-border rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-ink-900">
-                            <option value="">— Pilih —</option>
+                            <option value="">- Pilih -</option>
                             @foreach(['SD','SLTP','SLTA','D1','D2','D3','S1','S2','S3'] as $jenjang)
                                 <option value="{{ $jenjang }}">{{ $jenjang }}</option>
                             @endforeach

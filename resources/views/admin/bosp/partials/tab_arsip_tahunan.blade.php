@@ -8,7 +8,7 @@
                     <x-komponen.ikon nama="archive" kelas="w-5 h-5" />
                 </span>
                 <div>
-                    <h3 class="text-base font-bold text-ink-900">Arsip Dokumen Scan BOSP Tahunan — {{ $tahun }}</h3>
+                    <h3 class="text-base font-bold text-ink-900">Arsip Dokumen Scan BOSP Tahunan - {{ $tahun }}</h3>
                     <p class="text-xs text-muted-500 mt-0.5">Repositori berkas scan fisik bermaterai, bertanda tangan Kepala Sekolah & Bendahara, serta cap basah instansi</p>
                 </div>
             </div>

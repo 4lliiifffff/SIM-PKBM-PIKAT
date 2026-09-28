@@ -1,6 +1,6 @@
 @extends('layouts.publik')
 
-@section('judul', $postingan->judul . ' — ' . setting('nama_lembaga', 'PKBM Pintar Berbakat'))
+@section('judul', $postingan->judul . ' - ' . setting('nama_lembaga', 'PKBM Pintar Berbakat'))
 @section('deskripsi', $postingan->ringkasan_otomatis)
 
 @section('konten')

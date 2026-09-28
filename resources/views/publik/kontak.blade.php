@@ -1,6 +1,6 @@
 @extends('layouts.publik')
 
-@section('judul', 'Hubungi Kami — ' . setting('nama_lembaga', 'PKBM Pintar Berbakat'))
+@section('judul', 'Hubungi Kami - ' . setting('nama_lembaga', 'PKBM Pintar Berbakat'))
 @section('deskripsi', 'Kirim pesan atau pertanyaan Anda kepada tim ' . setting('nama_lembaga', 'PKBM Pintar Berbakat') . '. Kami akan merespon melalui WhatsApp dalam waktu cepat.')
 
 @section('konten')
@@ -59,7 +59,7 @@
                         <select id="kategori" name="kategori"
                                 class="input-form {{ $errors->has('kategori') ? 'error' : '' }}"
                                 required>
-                            <option value="">— Pilih kategori —</option>
+                            <option value="">- Pilih kategori -</option>
                             <option value="calon_siswa" {{ old('kategori') === 'calon_siswa' ? 'selected' : '' }}>Calon Warga Belajar</option>
                             <option value="orang_tua"   {{ old('kategori') === 'orang_tua'   ? 'selected' : '' }}>Orang Tua / Wali</option>
                             <option value="lembaga"     {{ old('kategori') === 'lembaga'     ? 'selected' : '' }}>Lembaga / Mitra</option>
@@ -134,7 +134,7 @@
                         <label for="tujuan_program" class="label-form">Program yang Dituju <span class="text-rose-700">*</span></label>
                         <select id="tujuan_program" name="tujuan_program"
                                 class="input-form" data-wajib>
-                            <option value="">— Pilih program —</option>
+                            <option value="">- Pilih program -</option>
                             <option value="Paket A" {{ old('tujuan_program') === 'Paket A' ? 'selected' : '' }}>Paket A (Setara SD)</option>
                             <option value="Paket B" {{ old('tujuan_program') === 'Paket B' ? 'selected' : '' }}>Paket B (Setara SMP)</option>
                             <option value="Paket C" {{ old('tujuan_program') === 'Paket C' ? 'selected' : '' }}>Paket C (Setara SMA)</option>

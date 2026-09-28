@@ -1,6 +1,6 @@
 @extends('layouts.admin')
 
-@section('judul_halaman', $isEdit ? 'Edit Pengguna — SIMPIKAT' : 'Tambah Pengguna Baru — SIMPIKAT')
+@section('judul_halaman', $isEdit ? 'Edit Pengguna - SIMPIKAT' : 'Tambah Pengguna Baru - SIMPIKAT')
 
 @section('breadcrumb')
     <nav class="flex items-center gap-1.5 text-sm text-muted-600">

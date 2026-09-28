@@ -14,7 +14,7 @@
     <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-6">
         <div>
             <h1 class="text-2xl font-serif italic text-ink-900">Kurikulum & Pembelajaran</h1>
-            <p class="text-xs text-muted-600 mt-1">Standar 1, 2, & 3 BAN-PNF (Butir 1–15: SKL, Kurikulum, Kalender, Silabus, RPP, Desa Binaan)</p>
+            <p class="text-xs text-muted-600 mt-1">Standar 1, 2, & 3 BAN-PNF (Butir 1-15: SKL, Kurikulum, Kalender, Silabus, RPP, Desa Binaan)</p>
         </div>
     </div>
 
@@ -130,9 +130,9 @@
                     <tbody class="divide-y divide-surface-alt">
                         @forelse($kurikulum as $k)
                             <tr class="hover:bg-surface-base">
-                                <td class="px-4 py-3 font-semibold text-ink-900">{{ $k->programPendidikan->nama ?? '—' }}</td>
+                                <td class="px-4 py-3 font-semibold text-ink-900">{{ $k->programPendidikan->nama ?? '-' }}</td>
                                 <td class="px-4 py-3 text-ink-900">{{ $k->nama_kurikulum }}</td>
-                                <td class="px-4 py-3 text-xs text-muted-600">{{ $k->acuan_regulasi ?? '—' }}</td>
+                                <td class="px-4 py-3 text-xs text-muted-600">{{ $k->acuan_regulasi ?? '-' }}</td>
                                 <td class="px-4 py-3 text-center text-xs font-mono text-ink-900">{{ $k->jam_tatap_muka }} / {{ $k->jam_tutorial }} / {{ $k->jam_mandiri }}</td>
                                 <td class="px-4 py-3 text-center text-xs font-semibold text-ink-900">{{ $k->persen_teori }}% / {{ $k->persen_praktik }}%</td>
                                 <td class="px-4 py-3">
@@ -142,7 +142,7 @@
                                             <span>Unduh</span>
                                         </a>
                                     @else
-                                        <span class="text-xs text-muted-400">—</span>
+                                        <span class="text-xs text-muted-400">-</span>
                                     @endif
                                 </td>
                                 <td class="px-4 py-3 text-right flex items-center justify-end gap-2">
@@ -223,7 +223,7 @@
                     <tbody class="divide-y divide-surface-alt">
                         @forelse($silabus as $s)
                             <tr class="hover:bg-surface-base">
-                                <td class="px-4 py-3 font-semibold text-ink-900">{{ $s->mataPelajaran->nama ?? '—' }}</td>
+                                <td class="px-4 py-3 font-semibold text-ink-900">{{ $s->mataPelajaran->nama ?? '-' }}</td>
                                 <td class="px-4 py-3 text-ink-900">{{ $s->judul_silabus }}</td>
                                 <td class="px-4 py-3 text-center font-mono text-xs">{{ $s->alokasi_waktu }} jam</td>
                                 <td class="px-4 py-3">
@@ -233,7 +233,7 @@
                                             <span>Unduh</span>
                                         </a>
                                     @else
-                                        <span class="text-xs text-muted-400">—</span>
+                                        <span class="text-xs text-muted-400">-</span>
                                     @endif
                                 </td>
                                 <td class="px-4 py-3 text-right flex items-center justify-end gap-2">
@@ -284,7 +284,7 @@
                         @forelse($rpp as $r)
                             <tr class="hover:bg-surface-base">
                                 <td class="px-4 py-3 font-semibold text-ink-900">{{ $r->judul_rpp }}</td>
-                                <td class="px-4 py-3 text-muted-600">{{ $r->mataPelajaran->nama ?? '—' }}</td>
+                                <td class="px-4 py-3 text-muted-600">{{ $r->mataPelajaran->nama ?? '-' }}</td>
                                 <td class="px-4 py-3 text-xs text-muted-600">{{ $r->tutor->nama ?? 'Admin' }} | {{ $r->rombel->nama ?? 'Umum' }}</td>
                                 <td class="px-4 py-3">
                                     @if($r->dokumen_url)
@@ -293,7 +293,7 @@
                                             <span>Unduh</span>
                                         </a>
                                     @else
-                                        <span class="text-xs text-muted-400">—</span>
+                                        <span class="text-xs text-muted-400">-</span>
                                     @endif
                                 </td>
                                 <td class="px-4 py-3 text-right flex items-center justify-end gap-2">
@@ -343,12 +343,12 @@
                     <tbody class="divide-y divide-surface-alt">
                         @forelse($kalender as $kal)
                             <tr class="hover:bg-surface-base">
-                                <td class="px-4 py-3 font-mono text-xs text-ink-900">{{ $kal->tanggal_mulai->format('d/m/Y') }} {{ $kal->tanggal_selesai ? '— ' . $kal->tanggal_selesai->format('d/m/Y') : '' }}</td>
+                                <td class="px-4 py-3 font-mono text-xs text-ink-900">{{ $kal->tanggal_mulai->format('d/m/Y') }} {{ $kal->tanggal_selesai ? '- ' . $kal->tanggal_selesai->format('d/m/Y') : '' }}</td>
                                 <td class="px-4 py-3 font-semibold text-ink-900">{{ $kal->nama_kegiatan }}</td>
                                 <td class="px-4 py-3">
                                     <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-surface-alt text-muted-600">{{ ucfirst($kal->jenis) }}</span>
                                 </td>
-                                <td class="px-4 py-3 text-xs text-muted-600">{{ $kal->tahunAjaran->nama ?? '—' }}</td>
+                                <td class="px-4 py-3 text-xs text-muted-600">{{ $kal->tahunAjaran->nama ?? '-' }}</td>
                                 <td class="px-4 py-3 text-right flex items-center justify-end gap-2">
                                     <button onclick="editKalender({{ $kal->toJson() }})" class="btn-action-edit">
                                         <x-komponen.ikon nama="edit" kelas="w-3.5 h-3.5" />

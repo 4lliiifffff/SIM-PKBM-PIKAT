@@ -20,7 +20,7 @@
                 Selamat Datang, {{ Auth::user()->nama }}
             </h1>
             <p class="text-xs sm:text-sm text-slate-500 font-medium mt-1">
-                {{ now()->isoFormat('dddd, D MMMM Y') }} — Ringkasan analitik kepatuhan 8 Standar Nasional Pendidikan, pertumbuhan peserta didik, dan tata kelola keuangan.
+                {{ now()->isoFormat('dddd, D MMMM Y') }} - Ringkasan analitik kepatuhan 8 Standar Nasional Pendidikan, pertumbuhan peserta didik, dan tata kelola keuangan.
             </p>
         </div>
 
@@ -347,7 +347,7 @@
                                 <div class="text-[11px] text-slate-500 mt-0.5">
                                     {{ \Carbon\Carbon::parse($agenda->tanggal_mulai)->isoFormat('D MMM Y') }}
                                     @if($agenda->tanggal_selesai && $agenda->tanggal_selesai !== $agenda->tanggal_mulai)
-                                        — {{ \Carbon\Carbon::parse($agenda->tanggal_selesai)->isoFormat('D MMM Y') }}
+                                        - {{ \Carbon\Carbon::parse($agenda->tanggal_selesai)->isoFormat('D MMM Y') }}
                                     @endif
                                 </div>
                             </div>

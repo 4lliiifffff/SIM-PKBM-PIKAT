@@ -10,7 +10,7 @@
     <div class="flex items-center justify-between mb-8">
         <div>
             <h1 class="text-2xl font-serif italic text-ink-900">Mitra Kerjasama / MoU</h1>
-            <p class="text-xs text-muted-600 mt-1">Butir 47 — Data kemitraan dan dokumen MoU</p>
+            <p class="text-xs text-muted-600 mt-1">Butir 47 - Data kemitraan dan dokumen MoU</p>
         </div>
         <button onclick="document.getElementById('modal-tambah').showModal()"
             class="btn-primary">
@@ -43,9 +43,9 @@
                     @endphp
                     <tr class="hover:bg-surface-base">
                         <td class="px-6 py-4 font-semibold text-ink-900">{{ $m->nama_mitra }}</td>
-                        <td class="px-6 py-4 text-muted-600 text-xs">{{ $m->jenis_kerjasama ?? '—' }}</td>
-                        <td class="px-6 py-4 text-muted-600">{{ $m->tanggal_mou?->translatedFormat('d M Y') ?? '—' }}</td>
-                        <td class="px-6 py-4 text-muted-600">{{ $m->tanggal_berakhir?->translatedFormat('d M Y') ?? '—' }}</td>
+                        <td class="px-6 py-4 text-muted-600 text-xs">{{ $m->jenis_kerjasama ?? '-' }}</td>
+                        <td class="px-6 py-4 text-muted-600">{{ $m->tanggal_mou?->translatedFormat('d M Y') ?? '-' }}</td>
+                        <td class="px-6 py-4 text-muted-600">{{ $m->tanggal_berakhir?->translatedFormat('d M Y') ?? '-' }}</td>
                         <td class="px-6 py-4">
                             <span class="px-2 py-0.5 rounded-full text-[10px] font-bold {{ $warnaBadge }}">{{ ucfirst($m->status) }}</span>
                         </td>
@@ -56,7 +56,7 @@
                                     <x-komponen.ikon nama="download" kelas="w-3.5 h-3.5" />
                                     <span>Lihat MoU</span>
                                 </a>
-                            @else <span class="text-xs text-muted-400">—</span>
+                            @else <span class="text-xs text-muted-400">-</span>
                             @endif
                         </td>
                         <td class="px-6 py-4 text-right flex items-center justify-end gap-2">

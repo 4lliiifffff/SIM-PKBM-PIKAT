@@ -6,8 +6,8 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
     {{-- SEO Meta --}}
-    <title>@yield('judul', setting('nama_lembaga', 'PKBM Pintar Berbakat')) — SIMPIKAT</title>
-    <meta name="description" content="@yield('deskripsi', setting('deskripsi_singkat', 'Pusat Kegiatan Belajar Masyarakat Pintar Berbakat — Pendidikan kesetaraan Paket A, B, C, dan Kursus Vokasi.'))">
+    <title>@yield('judul', setting('nama_lembaga', 'PKBM Pintar Berbakat')) - SIMPIKAT</title>
+    <meta name="description" content="@yield('deskripsi', setting('deskripsi_singkat', 'Pusat Kegiatan Belajar Masyarakat Pintar Berbakat - Pendidikan kesetaraan Paket A, B, C, dan Kursus Vokasi.'))">
     <meta name="keywords" content="PKBM, Paket A, Paket B, Paket C, kesetaraan, pendidikan non-formal, ijazah kesetaraan">
     <meta name="author" content="{{ setting('nama_lembaga', 'PKBM Pintar Berbakat') }}">
     <meta name="robots" content="index, follow">

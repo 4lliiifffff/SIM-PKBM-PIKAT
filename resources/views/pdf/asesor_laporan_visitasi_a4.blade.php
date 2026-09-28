@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Berita Acara Visitasi Akreditasi — {{ setting('nama_lembaga', 'PKBM Pintar Berbakat') }}</title>
+    <title>Berita Acara Visitasi Akreditasi - {{ setting('nama_lembaga', 'PKBM Pintar Berbakat') }}</title>
     <style>
         @page {
             size: A4 portrait;

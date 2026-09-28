@@ -20,5 +20,16 @@ Dokumen ini mereferensikan dan menegakkan seluruh aturan resmi yang didefinisika
    - Dilarang menggunakan ikon dekoratif yang tidak bermakna (*anti-decorative slop*).
    - Ikon fungsional/fitur UI wajib menggunakan **inline SVG path terstandarisasi** (`viewBox="0 0 24 24"`, `stroke="currentColor"`) atau komponen `<x-komponen.ikon nama="..." />`.
    - Ikon brand/sosial (seperti **WhatsApp**, **Google**, **Instagram**, **YouTube**, **Facebook**, **TikTok**, **LinkedIn**, **GitHub**) wajib menggunakan vektor resmi **Ionicons** (`viewBox="0 0 512 512"`, `fill="currentColor"`).
+8. **Wajib Larangan Karakter Em-Dash (—) & Anti-AI Slop Writing**:
+   - Dilarang keras menggunakan karakter `—` (em-dash) atau `–` (en-dash) dalam respon percakapan, dokumentasi, komentar kode, maupun teks antarmuka Blade.
+   - Gunakan tanda baca standar bahasa Indonesia yang bersih dan natural: titik (`.`), koma (`,`), tanda hubung standar (`-`), titik dua (`:`), atau tanda kurung `(...)`.
+   - Hindari ungkapan klise hiperbolik khas AI. Gunakan bahasa lugas, teknis, dan profesional.
+9. **Wajib Responsivitas Mobile-First & Transformasi Komponen Adaptif**:
+   - Seluruh halaman wajib optimal pada layar smartphone (360px - 414px) hingga desktop tanpa overflow horizontal.
+   - Tabel data lebar wajib menerapkan pola *Table-to-Card Transformation* (`hidden md:block` untuk tabel desktop dan `block md:hidden` untuk kartu mobile vertikal berdesain ringkas).
+   - Target sentuh tombol dan elemen interaktif minimal 44x44px.
+   - Form multi-kolom otomatis menjadi 1 kolom di mobile, modal dialog bertransformasi menjadi modal adaptif / bottom-sheet drawer.
+
+
 
 

@@ -14,7 +14,7 @@
     <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-6">
         <div>
             <h1 class="text-2xl font-serif italic text-ink-900">Pengelolaan Lembaga</h1>
-            <p class="text-xs text-muted-600 mt-1">Standar 6 BAN-PNF (Butir 37–54: Rencana Kerja, IKBM, Jadwal Kegiatan, & Monev Internal)</p>
+            <p class="text-xs text-muted-600 mt-1">Standar 6 BAN-PNF (Butir 37-54: Rencana Kerja, IKBM, Jadwal Kegiatan, & Monev Internal)</p>
         </div>
     </div>
 
@@ -162,13 +162,13 @@
                                     <div class="font-semibold text-ink-900">{{ $item->wilayah ?? 'Lingkungan PKBM' }}</div>
                                     <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-surface-alt text-muted-600">{{ ucfirst($item->metode) }}</span>
                                 </td>
-                                <td class="px-4 py-3 text-xs text-muted-600 max-w-xs truncate">{{ $item->hasil_identifikasi ?? '—' }}</td>
+                                <td class="px-4 py-3 text-xs text-muted-600 max-w-xs truncate">{{ $item->hasil_identifikasi ?? '-' }}</td>
                                 <td class="px-4 py-3 text-center font-mono text-xs">{{ $item->jumlah_peserta_masyarakat ?? '-' }} orang</td>
                                 <td class="px-4 py-3">
                                     @if($item->dokumen_url)
                                         <a href="{{ asset('storage/'.$item->dokumen_url) }}" target="_blank" class="text-xs text-status-info hover:underline">Unduh</a>
                                     @else
-                                        <span class="text-xs text-muted-400">—</span>
+                                        <span class="text-xs text-muted-400">-</span>
                                     @endif
                                 </td>
                                 <td class="px-4 py-3 text-right flex items-center justify-end gap-2">
@@ -211,14 +211,14 @@
                     <tbody class="divide-y divide-surface-alt">
                         @forelse($jadwal as $jdw)
                             <tr class="hover:bg-surface-base">
-                                <td class="px-4 py-3 font-mono text-xs text-ink-900">{{ $jdw->tanggal_mulai->format('d/m/Y') }} {{ $jdw->tanggal_selesai ? '— ' . $jdw->tanggal_selesai->format('d/m/Y') : '' }}</td>
+                                <td class="px-4 py-3 font-mono text-xs text-ink-900">{{ $jdw->tanggal_mulai->format('d/m/Y') }} {{ $jdw->tanggal_selesai ? '- ' . $jdw->tanggal_selesai->format('d/m/Y') : '' }}</td>
                                 <td class="px-4 py-3 font-semibold text-ink-900">{{ $jdw->nama_kegiatan }}</td>
-                                <td class="px-4 py-3 text-xs text-muted-600">{{ $jdw->penanggung_jawab ?? '—' }} ({{ $jdw->lokasi ?? 'PKBM' }})</td>
+                                <td class="px-4 py-3 text-xs text-muted-600">{{ $jdw->penanggung_jawab ?? '-' }} ({{ $jdw->lokasi ?? 'PKBM' }})</td>
                                 <td class="px-4 py-3">
                                     @if($jdw->dokumentasi_url)
                                         <a href="{{ asset('storage/'.$jdw->dokumentasi_url) }}" target="_blank" class="text-xs text-status-info hover:underline">Lihat</a>
                                     @else
-                                        <span class="text-xs text-muted-400">—</span>
+                                        <span class="text-xs text-muted-400">-</span>
                                     @endif
                                 </td>
                                 <td class="px-4 py-3 text-right flex items-center justify-end gap-2">

@@ -69,7 +69,7 @@
 
             <div>
                 <h3 class="text-base font-bold text-slate-900" x-text="targetJudul"></h3>
-                <p class="text-xs text-slate-500 font-medium">SIMPIKAT — Sistem Informasi Manajemen</p>
+                <p class="text-xs text-slate-500 font-medium">SIMPIKAT - Sistem Informasi Manajemen</p>
             </div>
         </div>
 

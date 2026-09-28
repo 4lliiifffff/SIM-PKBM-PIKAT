@@ -230,7 +230,7 @@
                                         <div class="flex items-center justify-between mb-3 pb-3 border-b border-slate-100">
                                             <div>
                                                 <h3 class="font-bold text-sm text-slate-900">Upload Dokumen Bukti Fisik</h3>
-                                                <p class="text-xs text-slate-500 font-mono">Standar {{ $nomor }} — Butir {{ $butir }}</p>
+                                                <p class="text-xs text-slate-500 font-mono">Standar {{ $nomor }} - Butir {{ $butir }}</p>
                                             </div>
                                             <button type="button" onclick="document.getElementById('modal-upload-{{ $butir }}').close()" class="text-slate-400 hover:text-slate-700">✕</button>
                                         </div>
@@ -322,7 +322,7 @@
                         @foreach($dokumenPerButir->sortBy('butir_ke') as $dok)
                             <tr class="hover:bg-slate-50/80 transition-colors">
                                 <td class="px-4 py-3 font-mono font-bold text-slate-900 whitespace-nowrap">
-                                    Standar {{ $dok->standar }} — Butir {{ $dok->butir_ke }}
+                                    Standar {{ $dok->standar }} - Butir {{ $dok->butir_ke }}
                                 </td>
                                 <td class="px-4 py-3 font-medium text-slate-900">
                                     <div class="font-bold text-slate-800">{{ $dok->judul }}</div>
@@ -337,7 +337,7 @@
                                     @endif
                                 </td>
                                 <td class="px-4 py-3 text-slate-500 whitespace-nowrap">
-                                    {{ $dok->created_at?->format('d/m/Y H:i') ?? '—' }}
+                                    {{ $dok->created_at?->format('d/m/Y H:i') ?? '-' }}
                                 </td>
                                 <td class="px-4 py-3 text-right whitespace-nowrap space-x-2">
                                     @if($dok->file_url)
@@ -377,49 +377,49 @@
                     [
                         'judul' => 'Kurikulum & RPP',
                         'standar' => 'Standar 1, 2, 3',
-                        'butir' => 'Butir 1–15',
+                        'butir' => 'Butir 1-15',
                         'url' => route('admin.akreditasi.kurikulum.index'),
                         'desc' => 'SKL, Kurikulum Merdeka, Revisi, Kalender, Silabus, RPP, Metode Interaktif & Desa Binaan'
                     ],
                     [
                         'judul' => 'Sarana & Prasarana',
                         'standar' => 'Standar 5',
-                        'butir' => 'Butir 24–29, 44',
+                        'butir' => 'Butir 24-29, 44',
                         'url' => route('admin.akreditasi.sarpras.index'),
                         'desc' => 'Peralatan belajar, bahan ajar, modul teks, alat praktik vokasi, lab komputer & legalitas SHM'
                     ],
                     [
                         'judul' => 'Pengelolaan Lembaga',
                         'standar' => 'Standar 6',
-                        'butir' => 'Butir 38–43, 48–54',
+                        'butir' => 'Butir 38-43, 48-54',
                         'url' => route('admin.akreditasi.pengelolaan.index'),
                         'desc' => 'Renstra 5 tahun, RKT, survei IKBM, monev TPMI, dan laporan rekomendasi tindak lanjut'
                     ],
                     [
                         'judul' => 'Keuangan & Penilaian',
                         'standar' => 'Standar 7 & 8',
-                        'butir' => 'Butir 55–62, 65, 69–72',
+                        'butir' => 'Butir 55-62, 65, 69-72',
                         'url' => route('admin.akreditasi.keuangan.index'),
                         'desc' => 'Sumber dana BOP/Swadana, Buku Kas Umum, LPJ, penghargaan prestasi, dan kelulusan UPK/ANBK'
                     ],
                     [
                         'judul' => 'Profil Pimpinan',
                         'standar' => 'Standar 4 & 6',
-                        'butir' => 'Butir 30–31',
+                        'butir' => 'Butir 30-31',
                         'url' => route('admin.akreditasi.profil_pimpinan'),
                         'desc' => 'Kualifikasi akademik Kepala PKBM, pengalaman kerja manajerial, dan sertifikat diklat kepemimpinan'
                     ],
                     [
                         'judul' => 'Struktur Organisasi',
                         'standar' => 'Standar 6',
-                        'butir' => 'Butir 45–46',
+                        'butir' => 'Butir 45-46',
                         'url' => route('admin.akreditasi.struktur_organisasi'),
                         'desc' => 'Bagan organisasi Yayasan Mitra Sauyunan, Kepala PKBM, Tata Usaha, Humas TIK & Koordinator Paket A/B/C'
                     ],
                     [
                         'judul' => 'Forum Masyarakat',
                         'standar' => 'Standar 6',
-                        'butir' => 'Butir 32–33',
+                        'butir' => 'Butir 32-33',
                         'url' => route('admin.akreditasi.forum_masyarakat'),
                         'desc' => 'Forum konsultasi warga/tokoh masyarakat dan SK pembentukan pengurus perwakilan masyarakat'
                     ],

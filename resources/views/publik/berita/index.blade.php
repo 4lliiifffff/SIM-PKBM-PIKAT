@@ -1,6 +1,6 @@
 @extends('layouts.publik')
 
-@section('judul', 'Berita & Pengumuman — ' . setting('nama_lembaga', 'PKBM Pintar Berbakat'))
+@section('judul', 'Berita & Pengumuman - ' . setting('nama_lembaga', 'PKBM Pintar Berbakat'))
 @section('deskripsi', 'Informasi terkini, berita, dan pengumuman dari ' . setting('nama_lembaga', 'PKBM Pintar Berbakat'))
 
 @section('konten')

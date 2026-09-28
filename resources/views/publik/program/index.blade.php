@@ -1,6 +1,6 @@
 @extends('layouts.publik')
 
-@section('judul', 'Program Pendidikan — ' . setting('nama_lembaga', 'PKBM Pintar Berbakat'))
+@section('judul', 'Program Pendidikan - ' . setting('nama_lembaga', 'PKBM Pintar Berbakat'))
 @section('deskripsi', 'Tersedia Program Paket A (setara SD), Paket B (setara SMP), Paket C (setara SMA), dan Kursus Vokasi di ' . setting('nama_lembaga', 'PKBM Pintar Berbakat'))
 
 @section('konten')
@@ -109,7 +109,7 @@
             <div class="flex items-center justify-between gap-10 flex-wrap">
                 <div>
                     <h2 class="h-card text-ink-900 mb-2">Bingung Memilih Program?</h2>
-                    <p class="text-muted-600 text-sm leading-relaxed">Konsultasikan kebutuhan Anda dengan tim admin kami — gratis dan tanpa komitmen.</p>
+                    <p class="text-muted-600 text-sm leading-relaxed">Konsultasikan kebutuhan Anda dengan tim admin kami - gratis dan tanpa komitmen.</p>
                 </div>
                 <div class="flex gap-3.5 flex-wrap shrink-0">
                     <a href="https://api.whatsapp.com/send?phone={{ setting('wa_admin_phone', '6281234567890') }}&text={{ urlencode('Halo Admin PKBM, saya ingin berkonsultasi mengenai pemilihan program pendidikan.') }}"

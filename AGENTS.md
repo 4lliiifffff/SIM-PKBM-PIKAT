@@ -51,7 +51,7 @@ Setiap AI-Agent **DILARANG KERAS** langsung menulis kode sebelum memahami strukt
 
 ## 4. Standarisasi Dokumen & Diagram Resmi
 
-### 4.1 Standar Software Requirements Specification (SRS) — IEEE 830 / ISO/IEC/IEEE 29148
+### 4.1 Standar Software Requirements Specification (SRS) (IEEE 830 / ISO/IEC/IEEE 29148)
 Setiap pembuatan atau pembaruan dokumen SRS **WAJIB** mengikuti struktur resmi standar IEEE:
 1. **Bab 1: Pendahuluan (Introduction)**
    - 1.1 Tujuan (*Purpose*)
@@ -149,3 +149,43 @@ Setiap AI-Agent **DILARANG KERAS** menggunakan ikon dekoratif yang tidak bermakn
    - Untuk seluruh ikon merek, platform, atau media sosial (seperti **WhatsApp**, **Google**, **Instagram**, **YouTube**, **Facebook**, **TikTok**, **LinkedIn**, **GitHub**), **WAJIB menggunakan vektor SVG resmi Ionicons** (`viewBox="0 0 512 512"`, `fill="currentColor"`) melalui komponen terpusat [resources/views/komponen/ikon.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/komponen/ikon.blade.php).
 3. **Anti-Decorative Slop**:
    - Setiap ikon harus memiliki fungsi semantik yang jelas (misal: memberikan petunjuk visual pada tombol aksi, navigasi menu, atau indikator status). Jangan menyisipkan ikon dekoratif tanpa tujuan fungsional.
+
+---
+
+## 8. Aturan Wajib: Larangan Karakter Em-Dash (—) & Anti-AI Slop Writing
+
+Setiap AI-Agent **DILARANG KERAS** menggunakan gaya bahasa dan tipografi khas AI Slop / LLM cliché:
+1. **Larangan Mutlak Penggunaan Karakter Em-Dash (`—`) atau En-Dash (`–`)**:
+   - Dilarang menggunakan karakter `—` atau `–` dalam teks percakapan, respon kepada pengguna, dokumentasi teknis, komentar kode, berkas markdown, maupun teks tampilan antarmuka (Blade views).
+   - Karakter em-dash adalah tanda khas kalimat generatif AI yang terasa kaku dan artifisial.
+2. **Gunakan Tanda Baca Alami & Baku Sesuai PUEBI**:
+   - Gunakan tanda baca standar bahasa Indonesia yang bersih dan natural: titik (`.`), koma (`,`), tanda hubung standar (`-`), titik dua (`:`), atau tanda kurung `(...)`.
+   - Untuk kalimat penjelas, gunakan klausa dengan koma atau kurung daripada memotong alur kalimat dengan em-dash.
+3. **Bahasa Lugas, Presisi, dan Anti-Hyperbole**:
+   - Hindari ungkapan klise AI (seperti: *"menyelami lebih dalam"*, *"tapestri solusi"*, *"merajut masa depan"*, *"dalam lanskap dinamis"*).
+   - Gunakan kalimat teknis yang tegas, lugas, padat, dan profesional tanpa filler.
+
+---
+
+## 9. Aturan Wajib: Desain Antarmuka Responsif Mobile-First & Transformasi Komponen Adaptif
+
+Setiap perancangan atau modifikasi antarmuka Blade **WAJIB** menerapkan prinsip responsivitas mobile-first secara ketat:
+
+1. **Transformasi Tabel Data ke Kartu Mobile (Table-to-Card Pattern)**:
+   - Dilarang keras hanya membiarkan tabel data lebar terpotong atau bergantung penuh pada scroll horizontal yang menyulitkan pengguna smartphone.
+   - Gunakan pola *Dual Presentation* atau *Stacked Card View*:
+     - **Tampilan Desktop (`hidden md:block` / `md:table`)**: Tabel relasional lengkap dengan kolom rapi dan perataan teks presisi.
+     - **Tampilan Mobile (`block md:hidden`)**: Kumpulan kartu vertikal (`flex flex-col gap-3`) di mana setiap baris data disajikan sebagai kartu interaktif dengan badge status, informasi utama yang ditonjolkan, dan tombol aksi berukuran sentuh nyaman.
+2. **Target Sentuh & Ergonomi Mobile (Touch-Friendly Targets)**:
+   - Seluruh tombol aksi, link navigasi, ikon interaktif, dan kontrol form wajib memiliki area sentuh minimal 44x44 pixel (`min-h-[44px]` atau `p-2.5`) dengan jarak aman antar-elemen untuk mencegah salah tekan (*fat-finger prevention*).
+3. **Formulir & Filter Pencarian Adaptif**:
+   - Grid formulir multi-kolom (2 atau 3 kolom) wajib otomatis berubah menjadi 1 kolom (`grid-cols-1 md:grid-cols-2 lg:grid-cols-3`) pada viewport mobile.
+   - Toolbar aksi pencarian dan filter bertransformasi menjadi susunan vertikal atau drawer collapsible.
+4. **Modal Dialog & Bottom Sheet Drawer**:
+   - Modal popup di desktop bertransformasi menjadi modal adaptif atau *bottom sheet* di mobile (`fixed inset-x-0 bottom-0 rounded-t-2xl max-h-[90vh] overflow-y-auto`) dengan penutup klik luar (*backdrop click*) dan scroll internal yang mulus.
+5. **Grid Statistik & Bento Card Proporsional**:
+   - Grid statistik 4 atau 6 kolom otomatis menyesuaikan menjadi 2 kolom di tablet dan 1-2 kolom di ponsel (`grid-cols-2 sm:grid-cols-3 lg:grid-cols-6`) dengan penyesuaian ukuran font angka agar tidak terjadi *text wrapping* yang berantakan.
+6. **Pencegahan Overflow Horizontal (Zero Horizontal Scroll)**:
+   - Pastikan tidak ada elemen kontainer, teks, atau gambar yang memicu scroll horizontal pada layar ponsel dengan lebar 360px s.d. 414px (`overflow-x-hidden`, `break-words`, `truncate`, `w-full max-w-full`).
+
+

@@ -207,7 +207,7 @@
                     <div>
                         @include('komponen.ui.drag-drop-upload', [
                             'name' => 'gambar',
-                            'label' => 'Ganti Gambar (Opsional — WebP)',
+                            'label' => 'Ganti Gambar (Opsional - WebP)',
                             'required' => false,
                             'height' => 'h-36',
                             'hint' => 'Tarik & lepas foto baru jika ingin mengganti'
