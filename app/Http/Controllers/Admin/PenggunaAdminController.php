@@ -16,7 +16,7 @@ use Illuminate\Validation\Rules\Password;
 use Illuminate\View\View;
 
 /**
- * Controller Manajemen Pengguna — Khusus Super Admin.
+ * Controller Manajemen Pengguna - Khusus Administrator.
  * Mengelola seluruh akun di sistem SIMPIKAT.
  */
 class PenggunaAdminController extends Controller
@@ -51,14 +51,15 @@ class PenggunaAdminController extends Controller
         $penggunaList = $query->latest('id')->paginate(15)->withQueryString();
 
         $statistik = [
-            'total'         => Pengguna::count(),
-            'super_admin'   => Pengguna::where('peran', 'super_admin')->count(),
-            'admin'         => Pengguna::where('peran', 'admin')->count(),
-            'tutor'         => Pengguna::where('peran', 'tutor')->count(),
-            'peserta_didik' => Pengguna::where('peran', 'peserta_didik')->count(),
-            'orang_tua'     => Pengguna::where('peran', 'orang_tua')->count(),
-            'aktif'         => Pengguna::where('status', 'aktif')->count(),
-            'diblokir'      => Pengguna::where('status', 'diblokir')->count(),
+            'total'          => Pengguna::count(),
+            'admin'          => Pengguna::where('peran', 'admin')->count(),
+            'kepala_sekolah' => Pengguna::where('peran', 'kepala_sekolah')->count(),
+            'asesor'         => Pengguna::where('peran', 'asesor')->count(),
+            'tutor'          => Pengguna::where('peran', 'tutor')->count(),
+            'murid'          => Pengguna::whereIn('peran', ['murid', 'peserta_didik'])->count(),
+            'orang_tua'      => Pengguna::where('peran', 'orang_tua')->count(),
+            'aktif'          => Pengguna::where('status', 'aktif')->count(),
+            'diblokir'       => Pengguna::where('status', 'diblokir')->count(),
         ];
 
         return view('admin.pengguna.index', compact('penggunaList', 'statistik'));
@@ -85,7 +86,7 @@ class PenggunaAdminController extends Controller
             'nama_pengguna' => ['required', 'string', 'max:100', 'unique:pengguna,nama_pengguna'],
             'email'         => ['nullable', 'email', 'max:255', 'unique:pengguna,email'],
             'kata_sandi'    => ['required', 'string', Password::min(6)],
-            'peran'         => ['required', Rule::in(['super_admin', 'admin', 'tutor', 'peserta_didik', 'orang_tua'])],
+            'peran'         => ['required', Rule::in(['admin', 'kepala_sekolah', 'asesor', 'tutor', 'murid', 'orang_tua'])],
             'status'        => ['required', Rule::in(['aktif', 'nonaktif', 'diblokir'])],
             'foto'          => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
         ], [
@@ -94,9 +95,9 @@ class PenggunaAdminController extends Controller
             'kata_sandi.min'       => 'Kata sandi minimal 6 karakter.',
         ]);
 
-        // Cegah admin biasa membuat akun dengan peran Super Admin
-        if ($validasi['peran'] === 'super_admin' && !auth()->user()->isSuperAdmin()) {
-            return back()->withInput()->with('error', 'Hanya Super Admin yang berwenang membuat akun dengan peran Super Administrator.');
+        // Cegah pengguna non-admin membuat akun dengan peran Administrator
+        if ($validasi['peran'] === 'admin' && !auth()->user()->isAdmin()) {
+            return back()->withInput()->with('error', 'Hanya Administrator yang berwenang membuat akun dengan peran Administrator.');
         }
 
         $data = [
@@ -149,21 +150,21 @@ class PenggunaAdminController extends Controller
             'nama'          => ['required', 'string', 'max:255'],
             'nama_pengguna' => ['required', 'string', 'max:100', Rule::unique('pengguna', 'nama_pengguna')->ignore($pengguna->id)],
             'email'         => ['nullable', 'email', 'max:255', Rule::unique('pengguna', 'email')->ignore($pengguna->id)],
-            'peran'         => ['required', Rule::in(['super_admin', 'admin', 'tutor', 'peserta_didik', 'orang_tua'])],
+            'peran'         => ['required', Rule::in(['admin', 'kepala_sekolah', 'asesor', 'tutor', 'murid', 'orang_tua'])],
             'status'        => ['required', Rule::in(['aktif', 'nonaktif', 'diblokir'])],
             'foto'          => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
         ]);
 
-        // Cegah admin biasa mengubah akun Super Admin atau memberikan peran Super Admin
-        if (($pengguna->isSuperAdmin() || $validasi['peran'] === 'super_admin') && !auth()->user()->isSuperAdmin()) {
-            return back()->withInput()->with('error', 'Hanya Super Admin yang berwenang mengelola akun atau memberikan peran Super Administrator.');
+        // Cegah pengguna non-admin mengubah akun Administrator atau memberikan peran Administrator
+        if (($pengguna->isAdmin() || $validasi['peran'] === 'admin') && !auth()->user()->isAdmin()) {
+            return back()->withInput()->with('error', 'Hanya Administrator yang berwenang mengelola akun atau memberikan peran Administrator.');
         }
 
-        // Cegah downgrade peran akun sendiri jika sedang login sebagai Super Admin tunggal
-        if ($pengguna->id === auth()->id() && $validasi['peran'] !== 'super_admin') {
-            $totalSuperAdmin = Pengguna::where('peran', 'super_admin')->count();
-            if ($totalSuperAdmin <= 1) {
-                return back()->with('error', 'Tidak dapat mengubah peran Anda sendiri karena Anda adalah satu-satunya Super Admin aktif.');
+        // Cegah downgrade peran akun sendiri jika sedang login sebagai Administrator tunggal
+        if ($pengguna->id === auth()->id() && $validasi['peran'] !== 'admin') {
+            $totalAdmin = Pengguna::where('peran', 'admin')->count();
+            if ($totalAdmin <= 1) {
+                return back()->with('error', 'Tidak dapat mengubah peran Anda sendiri karena Anda adalah satu-satunya Administrator aktif.');
             }
         }
 
@@ -202,12 +203,12 @@ class PenggunaAdminController extends Controller
     }
 
     /**
-     * Reset kata sandi pengguna secara langsung oleh Super Admin / Admin.
+     * Reset kata sandi pengguna secara langsung oleh Administrator / Admin.
      */
     public function gantiPassword(Request $request, Pengguna $pengguna): RedirectResponse
     {
-        if ($pengguna->isSuperAdmin() && !auth()->user()->isSuperAdmin()) {
-            return back()->with('error', 'Hanya Super Admin yang berwenang mereset kata sandi akun Super Administrator.');
+        if ($pengguna->isAdmin() && !auth()->user()->isAdmin()) {
+            return back()->with('error', 'Hanya Administrator Utama yang berwenang mereset kata sandi akun Administrator.');
         }
 
         $request->validate([
@@ -241,8 +242,8 @@ class PenggunaAdminController extends Controller
             return back()->with('error', 'Anda tidak dapat mengubah status akun Anda sendiri.');
         }
 
-        if ($pengguna->isSuperAdmin() && !auth()->user()->isSuperAdmin()) {
-            return back()->with('error', 'Hanya Super Admin yang berwenang mengubah status akun Super Administrator.');
+        if ($pengguna->isAdmin() && !auth()->user()->isAdmin()) {
+            return back()->with('error', 'Hanya Administrator Utama yang berwenang mengubah status akun Administrator.');
         }
 
         $statusBaru = match ($pengguna->status) {
@@ -274,14 +275,14 @@ class PenggunaAdminController extends Controller
             return back()->with('error', 'Anda tidak dapat menghapus akun Anda sendiri.');
         }
 
-        if ($pengguna->isSuperAdmin()) {
-            if (!auth()->user()->isSuperAdmin()) {
-                return back()->with('error', 'Hanya Super Admin yang berwenang menghapus akun Super Administrator.');
+        if ($pengguna->isAdmin()) {
+            if (!auth()->user()->isAdmin()) {
+                return back()->with('error', 'Hanya Administrator Utama yang berwenang menghapus akun Administrator.');
             }
 
-            $totalSuperAdmin = Pengguna::where('peran', 'super_admin')->count();
-            if ($totalSuperAdmin <= 1) {
-                return back()->with('error', 'Tidak dapat menghapus Super Admin terakhir pada sistem.');
+            $totalAdmin = Pengguna::whereIn('peran', ['admin'])->count();
+            if ($totalAdmin <= 1) {
+                return back()->with('error', 'Tidak dapat menghapus Administrator terakhir pada sistem.');
             }
         }
 

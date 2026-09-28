@@ -11,7 +11,7 @@ use Illuminate\Notifications\Notifiable;
 use Spatie\Permission\Traits\HasRoles;
 
 /**
- * Model Pengguna — menggantikan model User bawaan Laravel.
+ * Model Pengguna - menggantikan model User bawaan Laravel.
  * Terhubung ke tabel 'pengguna' dengan Spatie Permission & kolom Bahasa Indonesia.
  *
  * @property int    $id
@@ -112,28 +112,37 @@ class Pengguna extends Authenticatable
     }
 
     // =========================================================
-    // HELPER METHODS
+    // HELPER METHODS (6 ROLE RESMI)
     // =========================================================
 
     /**
-     * Cek apakah pengguna adalah Super Admin.
-     */
-    public function isSuperAdmin(): bool
-    {
-        return $this->peran === 'super_admin' || $this->hasRole('super_admin');
-    }
-
-    /**
-     * Cek apakah pengguna adalah Admin (menggunakan Spatie role atau kolom peran).
-     * Super Admin juga memiliki hak akses Admin.
+     * Cek apakah pengguna adalah Administrator (Akses Penuh Sistem).
      */
     public function isAdmin(): bool
     {
-        return $this->isSuperAdmin() || $this->peran === 'admin' || $this->hasRole('admin');
+        return $this->peran === 'admin' || $this->hasRole('admin');
+    }
+
+
+    /**
+     * Cek apakah pengguna adalah Kepala Sekolah / Pimpinan PKBM.
+     * Administrator juga memiliki otoritas Kepala Sekolah.
+     */
+    public function isKepalaSekolah(): bool
+    {
+        return $this->isAdmin() || $this->peran === 'kepala_sekolah' || $this->hasRole('kepala_sekolah');
     }
 
     /**
-     * Cek apakah pengguna adalah Tutor.
+     * Cek apakah pengguna adalah Asesor Akreditasi.
+     */
+    public function isAsesor(): bool
+    {
+        return $this->peran === 'asesor' || $this->hasRole('asesor');
+    }
+
+    /**
+     * Cek apakah pengguna adalah Tutor / Pendidik.
      */
     public function isTutor(): bool
     {
@@ -141,27 +150,27 @@ class Pengguna extends Authenticatable
     }
 
     /**
-     * Cek apakah pengguna adalah Peserta Didik.
+     * Cek apakah pengguna adalah Murid / Warga Belajar.
      */
-    public function isPesertaDidik(): bool
+    public function isMurid(): bool
     {
-        return $this->peran === 'peserta_didik' || $this->hasRole('peserta_didik');
+        return $this->peran === 'murid' || $this->peran === 'peserta_didik' || $this->hasRole('murid') || $this->hasRole('peserta_didik');
     }
 
     /**
-     * Cek apakah pengguna adalah Orang Tua / Wali.
+     * Alias kompatibilitas untuk isMurid().
+     */
+    public function isPesertaDidik(): bool
+    {
+        return $this->isMurid();
+    }
+
+    /**
+     * Cek apakah pengguna adalah Orang Tua / Wali Murid.
      */
     public function isOrangTua(): bool
     {
         return $this->peran === 'orang_tua' || $this->hasRole('orang_tua');
-    }
-
-    /**
-     * Cek apakah pengguna adalah Asesor / Auditor Akreditasi.
-     */
-    public function isAsesor(): bool
-    {
-        return $this->peran === 'asesor' || $this->hasRole('asesor');
     }
 
     /**
@@ -194,17 +203,18 @@ class Pengguna extends Authenticatable
     }
 
     /**
-     * Label peran dalam Bahasa Indonesia.
+     * Label 6 peran resmi dalam Bahasa Indonesia.
      */
     public function getLabelPeranAttribute(): string
     {
         return match ($this->peran) {
-            'super_admin'   => 'Super Administrator',
-            'admin'         => 'Administrator',
-            'tutor'         => 'Tutor / Pengajar',
-            'peserta_didik' => 'Peserta Didik',
-            'orang_tua'     => 'Orang Tua / Wali',
-            default         => ucfirst($this->peran),
+            'admin'                => 'Administrator',
+            'kepala_sekolah'       => 'Kepala Sekolah',
+            'asesor'               => 'Asesor',
+            'tutor'                => 'Tutor',
+            'murid', 'peserta_didik' => 'Murid',
+            'orang_tua'            => 'Orang Tua',
+            default                => ucfirst($this->peran),
         };
     }
 }

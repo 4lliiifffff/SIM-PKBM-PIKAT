@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
 /**
- * Model Faq — Pertanyaan yang Sering Diajukan untuk halaman publik.
+ * Model Faq - Pertanyaan yang Sering Diajukan untuk halaman publik.
  *
  * @property int    $id
  * @property string $pertanyaan

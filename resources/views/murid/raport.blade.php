@@ -4,7 +4,7 @@
 
 @section('breadcrumb')
     <nav class="flex items-center gap-1.5 text-sm text-muted-600">
-        <a href="{{ route('siswa.dashboard') }}" class="hover:text-ink-900 transition-colors">Dashboard</a>
+        <a href="{{ route('murid.dashboard') }}" class="hover:text-ink-900 transition-colors">Dashboard</a>
         <span>/</span>
         <span class="font-medium text-ink-900">e-Raport</span>
     </nav>
@@ -39,7 +39,7 @@
             <p class="text-xs text-muted-600 leading-relaxed mb-6">
                 Rapor digital hasil belajar Anda belum diterbitkan atau Anda belum terdaftar di Rombongan Belajar aktif semester ini. Silakan hubungi wali kelas Anda untuk info lebih lanjut.
             </p>
-            <x-komponen.ui.tombol tautan="{{ route('siswa.dashboard') }}" varian="secondary" ukuran="md" kelas="w-full justify-center">
+            <x-komponen.ui.tombol tautan="{{ route('murid.dashboard') }}" varian="secondary" ukuran="md" kelas="w-full justify-center">
                 Kembali ke Dashboard
             </x-komponen.ui.tombol>
         </div>

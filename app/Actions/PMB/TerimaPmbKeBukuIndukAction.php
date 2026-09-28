@@ -30,10 +30,10 @@ class TerimaPmbKeBukuIndukAction
             'nama_pengguna' => $usernameSiswa,
             'email'         => $usernameSiswa . '@simpikat.test',
             'kata_sandi'    => Hash::make($passwordSiswa),
-            'peran'         => 'peserta_didik',
+            'peran'         => 'murid',
             'status'        => 'aktif',
         ]);
-        $penggunaSiswa->assignRole('peserta_didik');
+        $penggunaSiswa->syncRoles(['murid']);
 
         // 2. Kelola akun Orang Tua / Wali
         $waliId = null;

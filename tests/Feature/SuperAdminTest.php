@@ -14,8 +14,8 @@ class SuperAdminTest extends TestCase
 {
     use RefreshDatabase;
 
-    protected Pengguna $superAdmin;
-    protected Pengguna $adminBiasa;
+    protected Pengguna $admin;
+    protected Pengguna $kepalaSekolah;
     protected Pengguna $tutor;
 
     protected function setUp(): void
@@ -23,31 +23,32 @@ class SuperAdminTest extends TestCase
         parent::setUp();
 
         // Siapkan roles
-        Role::firstOrCreate(['name' => 'super_admin', 'guard_name' => 'web']);
         Role::firstOrCreate(['name' => 'admin', 'guard_name' => 'web']);
+        Role::firstOrCreate(['name' => 'kepala_sekolah', 'guard_name' => 'web']);
+        
         Role::firstOrCreate(['name' => 'tutor', 'guard_name' => 'web']);
         Role::firstOrCreate(['name' => 'peserta_didik', 'guard_name' => 'web']);
         Role::firstOrCreate(['name' => 'orang_tua', 'guard_name' => 'web']);
 
-        $this->superAdmin = Pengguna::create([
-            'nama'          => 'Super Admin Test',
-            'nama_pengguna' => 'superadmin_test',
-            'email'         => 'superadmin@test.com',
-            'kata_sandi'    => Hash::make('password123'),
-            'peran'         => 'super_admin',
-            'status'        => 'aktif',
-        ]);
-        $this->superAdmin->assignRole('super_admin');
-
-        $this->adminBiasa = Pengguna::create([
-            'nama'          => 'Admin Biasa Test',
+        $this->admin = Pengguna::create([
+            'nama'          => 'Administrator Utama Test',
             'nama_pengguna' => 'admin_test',
             'email'         => 'admin@test.com',
             'kata_sandi'    => Hash::make('password123'),
             'peran'         => 'admin',
             'status'        => 'aktif',
         ]);
-        $this->adminBiasa->assignRole('admin');
+        $this->admin->assignRole('admin');
+
+        $this->kepalaSekolah = Pengguna::create([
+            'nama'          => 'Kepala Sekolah Test',
+            'nama_pengguna' => 'kepala_test',
+            'email'         => 'kepala@test.com',
+            'kata_sandi'    => Hash::make('password123'),
+            'peran'         => 'kepala_sekolah',
+            'status'        => 'aktif',
+        ]);
+        $this->kepalaSekolah->assignRole('kepala_sekolah');
 
         $this->tutor = Pengguna::create([
             'nama'          => 'Tutor Test',
@@ -60,21 +61,21 @@ class SuperAdminTest extends TestCase
         $this->tutor->assignRole('tutor');
     }
 
-    public function test_super_admin_dapat_mengakses_manajemen_pengguna(): void
+    public function test_admin_dapat_mengakses_manajemen_pengguna(): void
     {
-        $response = $this->actingAs($this->superAdmin)->get('/admin/pengguna');
+        $response = $this->actingAs($this->admin)->get('/admin/pengguna');
 
         $response->assertStatus(200);
         $response->assertSee('Manajemen Pengguna');
-        $response->assertSee('Super Admin Test');
+        $response->assertSee('Administrator Utama Test');
     }
 
-    public function test_admin_dapat_mengakses_manajemen_pengguna_sdm(): void
+    public function test_kepala_sekolah_dapat_mengakses_dashboard_kepala_sekolah(): void
     {
-        $response = $this->actingAs($this->adminBiasa)->get('/admin/pengguna');
+        $response = $this->actingAs($this->kepalaSekolah)->get('/kepala-sekolah');
 
         $response->assertStatus(200);
-        $response->assertSee('Manajemen Pengguna');
+        $response->assertSee('Dashboard Eksekutif Kepala Sekolah');
     }
 
     public function test_tutor_tidak_bisa_mengakses_manajemen_pengguna(): void
@@ -84,44 +85,44 @@ class SuperAdminTest extends TestCase
         $response->assertStatus(403);
     }
 
-    public function test_admin_biasa_tidak_bisa_mengakses_log_audit(): void
+    public function test_kepala_sekolah_tidak_bisa_mengakses_log_audit(): void
     {
-        $response = $this->actingAs($this->adminBiasa)->get('/admin/log-audit');
+        $response = $this->actingAs($this->kepalaSekolah)->get('/admin/log-audit');
 
         $response->assertStatus(403);
     }
 
-    public function test_admin_biasa_tidak_bisa_mengakses_status_sistem(): void
+    public function test_kepala_sekolah_tidak_bisa_mengakses_status_sistem(): void
     {
-        $response = $this->actingAs($this->adminBiasa)->get('/admin/sistem/status');
+        $response = $this->actingAs($this->kepalaSekolah)->get('/admin/sistem/status');
 
         $response->assertStatus(403);
     }
 
-    public function test_super_admin_dapat_mengakses_log_audit(): void
+    public function test_admin_dapat_mengakses_log_audit(): void
     {
-        $response = $this->actingAs($this->superAdmin)->get('/admin/log-audit');
+        $response = $this->actingAs($this->admin)->get('/admin/log-audit');
 
         $response->assertStatus(200);
         $response->assertSee('Log Audit Aktivitas');
     }
 
-    public function test_super_admin_dapat_mengakses_status_sistem(): void
+    public function test_admin_dapat_mengakses_status_sistem(): void
     {
-        $response = $this->actingAs($this->superAdmin)->get('/admin/sistem/status');
+        $response = $this->actingAs($this->admin)->get('/admin/sistem/status');
 
         $response->assertStatus(200);
         $response->assertSee('Status & Pemeliharaan Sistem');
     }
 
-    public function test_super_admin_dapat_membuat_pengguna_baru(): void
+    public function test_admin_dapat_membuat_pengguna_baru(): void
     {
-        $response = $this->actingAs($this->superAdmin)->post('/admin/pengguna', [
+        $response = $this->actingAs($this->admin)->post('/admin/pengguna', [
             'nama'          => 'Pengguna Baru',
             'nama_pengguna' => 'penggunabaru',
             'email'         => 'baru@test.com',
             'kata_sandi'    => 'secret123',
-            'peran'         => 'admin',
+            'peran'         => 'kepala_sekolah',
             'status'        => 'aktif',
         ]);
 
@@ -129,27 +130,27 @@ class SuperAdminTest extends TestCase
         $this->assertDatabaseHas('pengguna', [
             'nama_pengguna' => 'penggunabaru',
             'email'         => 'baru@test.com',
-            'peran'         => 'admin',
+            'peran'         => 'kepala_sekolah',
         ]);
     }
 
-    public function test_super_admin_dapat_mereset_password_pengguna(): void
+    public function test_admin_dapat_mereset_password_pengguna(): void
     {
-        $response = $this->actingAs($this->superAdmin)->put("/admin/pengguna/{$this->adminBiasa->id}/ganti-password", [
+        $response = $this->actingAs($this->admin)->put("/admin/pengguna/{$this->kepalaSekolah->id}/ganti-password", [
             'kata_sandi_baru' => 'PasswordBaru@123',
         ]);
 
         $response->assertSessionHas('sukses');
-        $this->adminBiasa->refresh();
-        $this->assertTrue(Hash::check('PasswordBaru@123', $this->adminBiasa->kata_sandi));
+        $this->kepalaSekolah->refresh();
+        $this->assertTrue(Hash::check('PasswordBaru@123', $this->kepalaSekolah->kata_sandi));
     }
 
-    public function test_super_admin_dapat_mengubah_status_pengguna(): void
+    public function test_admin_dapat_mengubah_status_pengguna(): void
     {
-        $response = $this->actingAs($this->superAdmin)->patch("/admin/pengguna/{$this->adminBiasa->id}/toggle-status");
+        $response = $this->actingAs($this->admin)->patch("/admin/pengguna/{$this->kepalaSekolah->id}/toggle-status");
 
         $response->assertSessionHas('sukses');
-        $this->adminBiasa->refresh();
-        $this->assertEquals('diblokir', $this->adminBiasa->status);
+        $this->kepalaSekolah->refresh();
+        $this->assertEquals('diblokir', $this->kepalaSekolah->status);
     }
 }

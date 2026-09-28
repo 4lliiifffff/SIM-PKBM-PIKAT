@@ -11,7 +11,7 @@ use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 /**
- * Controller Log Audit — Khusus Super Admin.
+ * Controller Log Audit - Khusus Administrator.
  * Memantau dan menganalisis rekam jejak aktivitas sistem.
  */
 class LogAuditAdminController extends Controller

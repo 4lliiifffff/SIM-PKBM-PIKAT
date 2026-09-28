@@ -72,10 +72,10 @@ class DashboardAdminController extends Controller
 
             // Pengecekan otomatis per indikator standar
             $cekData = [
-                // Standar 1 — SKL (1-2)
+                // Standar 1 - SKL (1-2)
                 1  => ProgramPendidikan::whereNotNull('skl')->exists(),
                 2  => ProgramPendidikan::whereNotNull('skl')->exists(),
-                // Standar 2 — Isi (3-10)
+                // Standar 2 - Isi (3-10)
                 3  => ProgramPendidikan::count() >= 3,
                 4  => DesaBinaan::exists(),
                 5  => KurikulumProgram::exists(),
@@ -84,7 +84,7 @@ class DashboardAdminController extends Controller
                 8  => KurikulumProgram::where('jam_tatap_muka', '>', 0)->exists(),
                 9  => KurikulumProgram::where('persen_teori', '>', 0)->exists(),
                 10 => KalenderPendidikan::exists(),
-                // Standar 3 — Proses (11-17)
+                // Standar 3 - Proses (11-17)
                 11 => Silabus::exists(),
                 12 => RencanaPembelajaran::exists(),
                 13 => RencanaPembelajaran::exists(),
@@ -92,21 +92,21 @@ class DashboardAdminController extends Controller
                 15 => RencanaPembelajaran::exists(),
                 16 => true,
                 17 => true,
-                // Standar 4 — PTK (18-23, 30-31)
+                // Standar 4 - PTK (18-23, 30-31)
                 18 => Pengguna::whereNotNull('pendidikan_terakhir')->exists(),
                 19 => Pengguna::whereNotNull('riwayat_sertifikasi')->exists(),
                 20 => Pengguna::where('pengalaman_tahun', '>', 0)->exists(),
-                21 => Pengguna::whereNotNull('pendidikan_terakhir')->whereIn('peran', ['admin', 'super_admin'])->exists(),
+                21 => Pengguna::whereNotNull('pendidikan_terakhir')->whereIn('peran', ['admin', 'kepala_sekolah'])->exists(),
                 22 => Pengguna::whereNotNull('riwayat_diklat')->exists(),
-                23 => Pengguna::where('pengalaman_tahun', '>', 0)->whereIn('peran', ['admin', 'super_admin'])->exists(),
-                // Standar 5 — Sarpras (24-29)
+                23 => Pengguna::where('pengalaman_tahun', '>', 0)->whereIn('peran', ['admin', 'kepala_sekolah'])->exists(),
+                // Standar 5 - Sarpras (24-29)
                 24 => InventarisPeralatan::where('jenis', 'pembelajaran')->exists(),
                 25 => BahanAjar::exists(),
                 26 => BahanAjar::count() >= 3,
                 27 => InventarisPeralatan::where('jenis', 'praktik')->exists(),
                 28 => Ruangan::exists(),
                 29 => KepemilikanGedung::exists(),
-                // Standar 6 — Pengelolaan (30-54)
+                // Standar 6 - Pengelolaan (30-54)
                 30 => ProfilPimpinan::exists(),
                 31 => ProfilPimpinan::whereNotNull('riwayat_diklat')->exists(),
                 32 => ForumMasyarakat::exists(),
@@ -132,16 +132,16 @@ class DashboardAdminController extends Controller
                 52 => MonevInternal::exists(),
                 53 => MonevInternal::whereNotNull('temuan')->exists(),
                 54 => MonevInternal::whereNotNull('rekomendasi')->exists(),
-                // Standar 7 — Pembiayaan (55-62)
+                // Standar 7 - Pembiayaan (55-62)
                 55 => JurnalTransaksi::exists() || AkunKeuangan::exists(),
                 56 => BospBundelTahunan::exists() || BospLampiranPdf::exists(),
                 57 => BospBundelTahunan::whereNotNull('file_bundel_pdf_path')->exists() || BospLampiranPdf::exists(),
                 58 => SumberDana::exists() || AkunKeuangan::where('kategori', 'pendapatan')->exists(),
                 59 => SumberDana::where('jenis', 'swadana')->exists() || AkunKeuangan::where('kode_akun', 'like', '4%')->count() >= 2,
                 60 => SumberDana::where('jenis', 'csr')->exists() || BospLampiranPdf::where('kategori_lampiran', 'rkas')->exists(),
-                61 => Pengguna::whereIn('peran', ['bendahara', 'admin', 'super_admin'])->exists(),
+                61 => Pengguna::whereIn('peran', ['admin', 'kepala_sekolah'])->exists(),
                 62 => JurnalTransaksi::exists() || AkunKeuangan::exists(),
-                // Standar 8 — Penilaian (63-72)
+                // Standar 8 - Penilaian (63-72)
                 63 => true,
                 64 => true,
                 65 => Penghargaan::exists(),

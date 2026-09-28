@@ -10,7 +10,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Facades\Storage;
 
 /**
- * Model BospLampiranPdf — Berkas Lampiran PDF Terstruktur BOSP.
+ * Model BospLampiranPdf - Berkas Lampiran PDF Terstruktur BOSP.
  *
  * @property int    $id
  * @property int    $tahun_anggaran

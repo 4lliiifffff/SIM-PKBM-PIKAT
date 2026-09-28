@@ -162,7 +162,7 @@
 
             {{-- Pintasan Cepat --}}
             <div class="bg-surface-base rounded-xl border border-surface-border p-5">
-                <h4 class="text-xs font-bold text-ink-900 uppercase tracking-wider mb-2">Pintasan Super Admin</h4>
+                <h4 class="text-xs font-bold text-ink-900 uppercase tracking-wider mb-2">Pintasan Administrator</h4>
                 <div class="space-y-2 text-xs">
                     <a href="{{ route('admin.pengguna.index') }}" class="flex items-center justify-between p-2 rounded-lg hover:bg-white text-muted-600 hover:text-ink-900 border border-transparent hover:border-surface-border transition-all">
                         <span>Kelola Akun Pengguna</span>

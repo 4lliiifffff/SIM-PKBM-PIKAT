@@ -59,20 +59,22 @@
                 @php
                     $penggunaMobile = auth()->user();
                     $dashboardUrlMobile = match (true) {
-                        $penggunaMobile->isAdmin()       => route('admin.dashboard'),
-                        $penggunaMobile->isTutor()       => route('tutor.dashboard'),
-                        $penggunaMobile->isPesertaDidik()=> route('siswa.dashboard'),
-                        $penggunaMobile->isOrangTua()    => route('orangtua.dashboard'),
-                        $penggunaMobile->isAsesor()      => route('asesor.dashboard'),
-                        default                          => route('beranda'),
+                        $penggunaMobile->isAdmin()         => route('admin.dashboard'),
+                        $penggunaMobile->isKepalaSekolah() => route('kepala_sekolah.dashboard'),
+                        $penggunaMobile->isTutor()         => route('tutor.dashboard'),
+                        $penggunaMobile->isMurid()         => route('murid.dashboard'),
+                        $penggunaMobile->isOrangTua()      => route('orangtua.dashboard'),
+                        $penggunaMobile->isAsesor()        => route('asesor.dashboard'),
+                        default                            => route('beranda'),
                     };
 
                     $profilRouteMobile = match (true) {
-                        $penggunaMobile->isTutor()       => route('tutor.profil.index'),
-                        $penggunaMobile->isPesertaDidik()=> route('siswa.profil.index'),
-                        $penggunaMobile->isOrangTua()    => route('orangtua.profil.index'),
-                        $penggunaMobile->isAdmin()       => route('admin.profil.index'),
-                        default                          => null,
+                        $penggunaMobile->isAdmin()         => route('admin.profil.index'),
+                        $penggunaMobile->isKepalaSekolah() => route('kepala_sekolah.profil.index'),
+                        $penggunaMobile->isTutor()         => route('tutor.profil.index'),
+                        $penggunaMobile->isMurid()         => route('murid.profil.index'),
+                        $penggunaMobile->isOrangTua()      => route('orangtua.profil.index'),
+                        default                            => null,
                     };
                 @endphp
                 <div class="mb-2 p-4 rounded-2xl bg-slate-900 border border-slate-700 shadow-xl text-white flex flex-col gap-3">

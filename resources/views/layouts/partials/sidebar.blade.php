@@ -47,7 +47,7 @@
         <nav class="px-3.5 space-y-1">
 
             {{-- ============================================================
-                 ROLE: ADMINISTRATOR & SUPER ADMINISTRATOR
+                 ROLE: ADMINISTRATOR UTAMA
                  ============================================================ --}}
             @if(auth()->user()->isAdmin())
                 <h3 x-show="!sidebarMinimized" class="px-3 text-[10px] font-bold text-muted-400 uppercase tracking-[0.2em] mb-2 mt-1 flex items-center gap-1.5">
@@ -78,31 +78,29 @@
                     <span x-show="!sidebarMinimized" class="ml-3 whitespace-nowrap">SDM & Pengguna</span>
                 </a>
 
-                @if(auth()->user()->isSuperAdmin())
-                    <h3 x-show="!sidebarMinimized" class="px-3 text-[10px] font-bold text-status-purple uppercase tracking-[0.2em] mb-2 mt-5 flex items-center gap-1.5">
-                        Kontrol Sistem
-                    </h3>
-                    <a href="{{ route('admin.log_audit.index') }}" :class="sidebarMinimized ? 'justify-center !px-0' : ''" @class([
-                        'flex items-center px-3.5 py-2.5 text-xs font-semibold rounded-xl transition-all duration-200 group relative',
-                        'bg-status-purple-bg text-status-purple font-bold' => request()->routeIs('admin.log_audit.*'),
-                        'text-muted-600 hover:bg-surface-muted hover:text-ink-900' => !request()->routeIs('admin.log_audit.*'),
-                    ])>
-                        <div class="flex-shrink-0 w-5 h-5 flex items-center justify-center">
-                            <x-komponen.ikon nama="document" kelas="w-5 h-5 transition-transform duration-300 group-hover:scale-105" />
-                        </div>
-                        <span x-show="!sidebarMinimized" class="ml-3 whitespace-nowrap">Log Audit Aktivitas</span>
-                    </a>
-                    <a href="{{ route('admin.sistem.status') }}" :class="sidebarMinimized ? 'justify-center !px-0' : ''" @class([
-                        'flex items-center px-3.5 py-2.5 text-xs font-semibold rounded-xl transition-all duration-200 group relative',
-                        'bg-status-purple-bg text-status-purple font-bold' => request()->routeIs('admin.sistem.*'),
-                        'text-muted-600 hover:bg-surface-muted hover:text-ink-900' => !request()->routeIs('admin.sistem.*'),
-                    ])>
-                        <div class="flex-shrink-0 w-5 h-5 flex items-center justify-center">
-                            <x-komponen.ikon nama="cog" kelas="w-5 h-5 transition-transform duration-300 group-hover:scale-105" />
-                        </div>
-                        <span x-show="!sidebarMinimized" class="ml-3 whitespace-nowrap">Status & Cache Sistem</span>
-                    </a>
-                @endif
+                <h3 x-show="!sidebarMinimized" class="px-3 text-[10px] font-bold text-status-purple uppercase tracking-[0.2em] mb-2 mt-5 flex items-center gap-1.5">
+                    Kontrol Sistem
+                </h3>
+                <a href="{{ route('admin.log_audit.index') }}" :class="sidebarMinimized ? 'justify-center !px-0' : ''" @class([
+                    'flex items-center px-3.5 py-2.5 text-xs font-semibold rounded-xl transition-all duration-200 group relative',
+                    'bg-status-purple-bg text-status-purple font-bold' => request()->routeIs('admin.log_audit.*'),
+                    'text-muted-600 hover:bg-surface-muted hover:text-ink-900' => !request()->routeIs('admin.log_audit.*'),
+                ])>
+                    <div class="flex-shrink-0 w-5 h-5 flex items-center justify-center">
+                        <x-komponen.ikon nama="document" kelas="w-5 h-5 transition-transform duration-300 group-hover:scale-105" />
+                    </div>
+                    <span x-show="!sidebarMinimized" class="ml-3 whitespace-nowrap">Log Audit Aktivitas</span>
+                </a>
+                <a href="{{ route('admin.sistem.status') }}" :class="sidebarMinimized ? 'justify-center !px-0' : ''" @class([
+                    'flex items-center px-3.5 py-2.5 text-xs font-semibold rounded-xl transition-all duration-200 group relative',
+                    'bg-status-purple-bg text-status-purple font-bold' => request()->routeIs('admin.sistem.*'),
+                    'text-muted-600 hover:bg-surface-muted hover:text-ink-900' => !request()->routeIs('admin.sistem.*'),
+                ])>
+                    <div class="flex-shrink-0 w-5 h-5 flex items-center justify-center">
+                        <x-komponen.ikon nama="cog" kelas="w-5 h-5 transition-transform duration-300 group-hover:scale-105" />
+                    </div>
+                    <span x-show="!sidebarMinimized" class="ml-3 whitespace-nowrap">Status & Cache Sistem</span>
+                </a>
 
                 <h3 x-show="!sidebarMinimized" class="px-3 text-[10px] font-bold text-muted-400 uppercase tracking-[0.2em] mb-2 mt-5 flex items-center gap-1.5">
                     Kesiswaan & PMB
@@ -518,6 +516,74 @@
                 </a>
 
             {{-- ============================================================
+                 ROLE: KEPALA SEKOLAH / PIMPINAN PKBM
+                 ============================================================ --}}
+            @elseif(auth()->user()->peran === 'kepala_sekolah')
+                <h3 x-show="!sidebarMinimized" class="px-3 text-[10px] font-bold text-muted-400 uppercase tracking-[0.2em] mb-2 mt-1 flex items-center gap-1.5">
+                    Utama
+                </h3>
+                <a href="{{ route('kepala_sekolah.dashboard') }}" :class="sidebarMinimized ? 'justify-center !px-0' : ''" @class([
+                    'flex items-center px-3.5 py-2.5 text-xs font-semibold rounded-xl transition-all duration-200 group relative',
+                    'bg-ink-900 text-white font-bold shadow-xs' => request()->routeIs('kepala_sekolah.dashboard'),
+                    'text-muted-600 hover:bg-surface-muted hover:text-ink-900' => !request()->routeIs('kepala_sekolah.dashboard'),
+                ])>
+                    <div class="flex-shrink-0 w-5 h-5 flex items-center justify-center">
+                        <x-komponen.ikon nama="dashboard" kelas="w-5 h-5 transition-transform duration-300 group-hover:scale-105" />
+                    </div>
+                    <span x-show="!sidebarMinimized" class="ml-3 whitespace-nowrap">Dashboard Pimpinan</span>
+                </a>
+
+                <h3 x-show="!sidebarMinimized" class="px-3 text-[10px] font-bold text-muted-400 uppercase tracking-[0.2em] mb-2 mt-5 flex items-center gap-1.5">
+                    Pemantauan Lembaga
+                </h3>
+                <a href="{{ route('kepala_sekolah.akademik') }}" :class="sidebarMinimized ? 'justify-center !px-0' : ''" @class([
+                    'flex items-center px-3.5 py-2.5 text-xs font-semibold rounded-xl transition-all duration-200 group relative',
+                    'bg-navy-950 text-white font-bold shadow-xs' => request()->routeIs('kepala_sekolah.akademik'),
+                    'text-muted-600 hover:bg-surface-muted hover:text-ink-900' => !request()->routeIs('kepala_sekolah.akademik'),
+                ])>
+                    <div class="flex-shrink-0 w-5 h-5 flex items-center justify-center">
+                        <x-komponen.ikon nama="academic" kelas="w-5 h-5 transition-transform duration-300 group-hover:scale-105" />
+                    </div>
+                    <span x-show="!sidebarMinimized" class="ml-3 whitespace-nowrap">Akademik & Rombel</span>
+                </a>
+
+                <a href="{{ route('kepala_sekolah.keuangan') }}" :class="sidebarMinimized ? 'justify-center !px-0' : ''" @class([
+                    'flex items-center px-3.5 py-2.5 text-xs font-semibold rounded-xl transition-all duration-200 group relative',
+                    'bg-navy-950 text-white font-bold shadow-xs' => request()->routeIs('kepala_sekolah.keuangan'),
+                    'text-muted-600 hover:bg-surface-muted hover:text-ink-900' => !request()->routeIs('kepala_sekolah.keuangan'),
+                ])>
+                    <div class="flex-shrink-0 w-5 h-5 flex items-center justify-center">
+                        <x-komponen.ikon nama="wallet" kelas="w-5 h-5 transition-transform duration-300 group-hover:scale-105" />
+                    </div>
+                    <span x-show="!sidebarMinimized" class="ml-3 whitespace-nowrap">Laporan Keuangan & BOSP</span>
+                </a>
+
+                <a href="{{ route('kepala_sekolah.akreditasi') }}" :class="sidebarMinimized ? 'justify-center !px-0' : ''" @class([
+                    'flex items-center px-3.5 py-2.5 text-xs font-semibold rounded-xl transition-all duration-200 group relative',
+                    'bg-navy-950 text-white font-bold shadow-xs' => request()->routeIs('kepala_sekolah.akreditasi'),
+                    'text-muted-600 hover:bg-surface-muted hover:text-ink-900' => !request()->routeIs('kepala_sekolah.akreditasi'),
+                ])>
+                    <div class="flex-shrink-0 w-5 h-5 flex items-center justify-center">
+                        <x-komponen.ikon nama="badge-check" kelas="w-5 h-5 transition-transform duration-300 group-hover:scale-105" />
+                    </div>
+                    <span x-show="!sidebarMinimized" class="ml-3 whitespace-nowrap">Kesiapan 8 Standar</span>
+                </a>
+
+                <h3 x-show="!sidebarMinimized" class="px-3 text-[10px] font-bold text-muted-400 uppercase tracking-[0.2em] mb-2 mt-5 flex items-center gap-1.5">
+                    Akun
+                </h3>
+                <a href="{{ route('kepala_sekolah.profil.index') }}" :class="sidebarMinimized ? 'justify-center !px-0' : ''" @class([
+                    'flex items-center px-3.5 py-2.5 text-xs font-semibold rounded-xl transition-all duration-200 group relative',
+                    'bg-navy-950 text-white font-bold shadow-xs' => request()->routeIs('kepala_sekolah.profil.*'),
+                    'text-muted-600 hover:bg-surface-muted hover:text-ink-900' => !request()->routeIs('kepala_sekolah.profil.*'),
+                ])>
+                    <div class="flex-shrink-0 w-5 h-5 flex items-center justify-center">
+                        <x-komponen.ikon nama="user" kelas="w-5 h-5 transition-transform duration-300 group-hover:scale-105" />
+                    </div>
+                    <span x-show="!sidebarMinimized" class="ml-3 whitespace-nowrap">Edit Profil Saya</span>
+                </a>
+
+            {{-- ============================================================
                  ROLE: TUTOR / PENGAJAR
                  ============================================================ --}}
             @elseif(auth()->user()->peran === 'tutor')
@@ -564,16 +630,16 @@
                 </a>
 
             {{-- ============================================================
-                 ROLE: SISWA / PESERTA DIDIK
+                 ROLE: MURID / WARGA BELAJAR
                  ============================================================ --}}
-            @elseif(auth()->user()->peran === 'peserta_didik')
+            @elseif(auth()->user()->isMurid())
                 <h3 x-show="!sidebarMinimized" class="px-3 text-[10px] font-bold text-muted-400 uppercase tracking-[0.2em] mb-2 mt-1 flex items-center gap-1.5">
                     Utama
                 </h3>
-                <a href="{{ route('siswa.dashboard') }}" :class="sidebarMinimized ? 'justify-center !px-0' : ''" @class([
+                <a href="{{ route('murid.dashboard') }}" :class="sidebarMinimized ? 'justify-center !px-0' : ''" @class([
                     'flex items-center px-3.5 py-2.5 text-xs font-semibold rounded-xl transition-all duration-200 group relative',
-                    'bg-navy-950 text-white font-bold shadow-xs' => request()->routeIs('siswa.dashboard'),
-                    'text-muted-600 hover:bg-surface-muted hover:text-ink-900' => !request()->routeIs('siswa.dashboard'),
+                    'bg-navy-950 text-white font-bold shadow-xs' => request()->routeIs('murid.dashboard'),
+                    'text-muted-600 hover:bg-surface-muted hover:text-ink-900' => !request()->routeIs('murid.dashboard'),
                 ])>
                     <div class="flex-shrink-0 w-5 h-5 flex items-center justify-center">
                         <x-komponen.ikon nama="home" kelas="w-5 h-5 transition-transform duration-300 group-hover:scale-105" />
@@ -584,20 +650,20 @@
                 <h3 x-show="!sidebarMinimized" class="px-3 text-[10px] font-bold text-muted-400 uppercase tracking-[0.2em] mb-2 mt-5 flex items-center gap-1.5">
                     Akademik
                 </h3>
-                <a href="{{ route('siswa.raport') }}" :class="sidebarMinimized ? 'justify-center !px-0' : ''" @class([
+                <a href="{{ route('murid.raport') }}" :class="sidebarMinimized ? 'justify-center !px-0' : ''" @class([
                     'flex items-center px-3.5 py-2.5 text-xs font-semibold rounded-xl transition-all duration-200 group relative',
-                    'bg-navy-950 text-white font-bold shadow-xs' => request()->routeIs('siswa.raport'),
-                    'text-muted-600 hover:bg-surface-muted hover:text-ink-900' => !request()->routeIs('siswa.raport'),
+                    'bg-navy-950 text-white font-bold shadow-xs' => request()->routeIs('murid.raport'),
+                    'text-muted-600 hover:bg-surface-muted hover:text-ink-900' => !request()->routeIs('murid.raport'),
                 ])>
                     <div class="flex-shrink-0 w-5 h-5 flex items-center justify-center">
                         <x-komponen.ikon nama="document" kelas="w-5 h-5 transition-transform duration-300 group-hover:scale-105" />
                     </div>
                     <span x-show="!sidebarMinimized" class="ml-3 whitespace-nowrap">e-Rapor Digital</span>
                 </a>
-                <a href="{{ route('siswa.kartu') }}" :class="sidebarMinimized ? 'justify-center !px-0' : ''" @class([
+                <a href="{{ route('murid.kartu') }}" :class="sidebarMinimized ? 'justify-center !px-0' : ''" @class([
                     'flex items-center px-3.5 py-2.5 text-xs font-semibold rounded-xl transition-all duration-200 group relative',
-                    'bg-navy-950 text-white font-bold shadow-xs' => request()->routeIs('siswa.kartu'),
-                    'text-muted-600 hover:bg-surface-muted hover:text-ink-900' => !request()->routeIs('siswa.kartu'),
+                    'bg-navy-950 text-white font-bold shadow-xs' => request()->routeIs('murid.kartu'),
+                    'text-muted-600 hover:bg-surface-muted hover:text-ink-900' => !request()->routeIs('murid.kartu'),
                 ])>
                     <div class="flex-shrink-0 w-5 h-5 flex items-center justify-center">
                         <x-komponen.ikon nama="user" kelas="w-5 h-5 transition-transform duration-300 group-hover:scale-105" />
@@ -608,10 +674,10 @@
                 <h3 x-show="!sidebarMinimized" class="px-3 text-[10px] font-bold text-muted-400 uppercase tracking-[0.2em] mb-2 mt-5 flex items-center gap-1.5">
                     Akun
                 </h3>
-                <a href="{{ route('siswa.profil.index') }}" :class="sidebarMinimized ? 'justify-center !px-0' : ''" @class([
+                <a href="{{ route('murid.profil.index') }}" :class="sidebarMinimized ? 'justify-center !px-0' : ''" @class([
                     'flex items-center px-3.5 py-2.5 text-xs font-semibold rounded-xl transition-all duration-200 group relative',
-                    'bg-navy-950 text-white font-bold shadow-xs' => request()->routeIs('siswa.profil.*'),
-                    'text-muted-600 hover:bg-surface-muted hover:text-ink-900' => !request()->routeIs('siswa.profil.*'),
+                    'bg-navy-950 text-white font-bold shadow-xs' => request()->routeIs('murid.profil.*'),
+                    'text-muted-600 hover:bg-surface-muted hover:text-ink-900' => !request()->routeIs('murid.profil.*'),
                 ])>
                     <div class="flex-shrink-0 w-5 h-5 flex items-center justify-center">
                         <x-komponen.ikon nama="user" kelas="w-5 h-5 transition-transform duration-300 group-hover:scale-105" />

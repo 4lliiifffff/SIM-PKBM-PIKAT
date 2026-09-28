@@ -34,31 +34,38 @@
           menuItems: [
               @if(auth()->user()->isAdmin())
                   { nama: 'Dashboard Admin', url: '{{ route('admin.dashboard') }}', kategori: 'Utama' },
-                  @if(auth()->user()->isSuperAdmin())
-                      { nama: 'Manajemen Pengguna (User Management)', url: '{{ route('admin.pengguna.index') }}', kategori: 'Super Admin' },
-                      { nama: 'Tambah Pengguna Baru', url: '{{ route('admin.pengguna.buat') }}', kategori: 'Super Admin' },
-                      { nama: 'Log Audit Aktivitas Sistem', url: '{{ route('admin.log_audit.index') }}', kategori: 'Super Admin' },
-                      { nama: 'Status & Pemeliharaan Cache Sistem', url: '{{ route('admin.sistem.status') }}', kategori: 'Super Admin' },
-                  @endif
-                  { nama: 'Buku Induk Register', url: '{{ route('admin.buku_induk.index') }}', kategori: 'Siswa' },
+                  { nama: 'Manajemen Pengguna (SDM & Akun)', url: '{{ route('admin.pengguna.index') }}', kategori: 'Administrator' },
+                  { nama: 'Tambah Pengguna Baru', url: '{{ route('admin.pengguna.buat') }}', kategori: 'Administrator' },
+                  { nama: 'Log Audit Aktivitas Sistem', url: '{{ route('admin.log_audit.index') }}', kategori: 'Administrator' },
+                  { nama: 'Status & Pemeliharaan Cache Sistem', url: '{{ route('admin.sistem.status') }}', kategori: 'Administrator' },
+                  { nama: 'Buku Induk Register', url: '{{ route('admin.buku_induk.index') }}', kategori: 'Warga Belajar' },
                   { nama: 'Penerimaan Murid Baru (PMB)', url: '{{ route('admin.pmb.index') }}', kategori: 'Pendaftaran' },
                   { nama: 'Master Data Akademik & Rombel', url: '{{ route('admin.akademik.index') }}', kategori: 'Akademik' },
                   { nama: 'Kartu Pelajar Digital', url: '{{ route('admin.kartu_pelajar.index') }}', kategori: 'Akademik' },
+                  { nama: 'Buku Besar & Keuangan', url: '{{ route('admin.keuangan.index') }}', kategori: 'Keuangan' },
+                  { nama: 'Kearsipan Bundel BOSP', url: '{{ route('admin.bosp.index') }}', kategori: 'Kearsipan' },
+                  { nama: 'Kesiapan 8 Standar Akreditasi', url: '{{ route('admin.akreditasi.dashboard') }}', kategori: 'Akreditasi' },
                   { nama: 'Inbox Pesan Masuk', url: '{{ route('admin.inbox.index') }}', kategori: 'Komunikasi' },
                   { nama: 'Berita & Pengumuman (CMS)', url: '{{ route('admin.cms.postingan.index') }}', kategori: 'CMS Website' },
                   { nama: 'Program Pendidikan (CMS)', url: '{{ route('admin.cms.program.index') }}', kategori: 'CMS Website' },
                   { nama: 'Pertanyaan FAQ (CMS)', url: '{{ route('admin.cms.faq.index') }}', kategori: 'CMS Website' },
                   { nama: 'Pengaturan Website', url: '{{ route('admin.cms.pengaturan.index') }}', kategori: 'Sistem' },
                   { nama: 'Edit Profil Saya', url: '{{ route('admin.profil.index') }}', kategori: 'Pengguna' },
+              @elseif(auth()->user()->peran === 'kepala_sekolah')
+                  { nama: 'Dashboard Pimpinan', url: '{{ route('kepala_sekolah.dashboard') }}', kategori: 'Utama' },
+                  { nama: 'Pemantauan Akademik & Rombel', url: '{{ route('kepala_sekolah.akademik') }}', kategori: 'Akademik' },
+                  { nama: 'Laporan Keuangan & BOSP', url: '{{ route('kepala_sekolah.keuangan') }}', kategori: 'Keuangan' },
+                  { nama: 'Kesiapan 8 Standar Akreditasi', url: '{{ route('kepala_sekolah.akreditasi') }}', kategori: 'Akreditasi' },
+                  { nama: 'Edit Profil Saya', url: '{{ route('kepala_sekolah.profil.index') }}', kategori: 'Pengguna' },
               @elseif(auth()->user()->peran === 'tutor')
                   { nama: 'Dashboard Tutor', url: '{{ route('tutor.dashboard') }}', kategori: 'Utama' },
-                  { nama: 'Penilaian Siswa', url: '{{ route('tutor.nilai') }}', kategori: 'Pembelajaran' },
+                  { nama: 'Penilaian Murid', url: '{{ route('tutor.nilai') }}', kategori: 'Pembelajaran' },
                   { nama: 'Edit Profil Saya', url: '{{ route('tutor.profil.index') }}', kategori: 'Sistem' },
-              @elseif(auth()->user()->peran === 'peserta_didik')
-                  { nama: 'Dashboard Siswa', url: '{{ route('siswa.dashboard') }}', kategori: 'Utama' },
-                  { nama: 'e-Raport', url: '{{ route('siswa.raport') }}', kategori: 'Akademik' },
-                  { nama: 'Kartu Pelajar', url: '{{ route('siswa.kartu') }}', kategori: 'Akademik' },
-                  { nama: 'Edit Profil Saya', url: '{{ route('siswa.profil.index') }}', kategori: 'Sistem' },
+              @elseif(auth()->user()->isMurid())
+                  { nama: 'Dashboard Murid', url: '{{ route('murid.dashboard') }}', kategori: 'Utama' },
+                  { nama: 'e-Rapor Digital', url: '{{ route('murid.raport') }}', kategori: 'Akademik' },
+                  { nama: 'Kartu Pelajar', url: '{{ route('murid.kartu') }}', kategori: 'Akademik' },
+                  { nama: 'Edit Profil Saya', url: '{{ route('murid.profil.index') }}', kategori: 'Sistem' },
               @elseif(auth()->user()->peran === 'orang_tua')
                   { nama: 'Dashboard Orang Tua', url: '{{ route('orangtua.dashboard') }}', kategori: 'Utama' },
                   { nama: 'Hasil Belajar Anak', url: '{{ route('orangtua.perkembangan') }}', kategori: 'Perkembangan' },

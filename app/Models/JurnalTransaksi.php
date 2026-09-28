@@ -10,7 +10,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
- * Model JurnalTransaksi — Header Jurnal Umum Akuntansi.
+ * Model JurnalTransaksi - Header Jurnal Umum Akuntansi.
  *
  * @property int    $id
  * @property string $nomor_transaksi

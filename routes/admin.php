@@ -146,10 +146,10 @@ Route::prefix('pengguna')->name('pengguna.')->group(function () {
 });
 
 /* ============================================================
-   RUTE KHUSUS SUPER ADMINISTRATOR (KONTROL SISTEM)
-   Middleware: role:super_admin
+   RUTE KHUSUS ADMINISTRATOR (KONTROL SISTEM)
+   Middleware: role:admin
    ============================================================ */
-Route::middleware(['role:super_admin'])->group(function () {
+Route::middleware(['role:admin'])->group(function () {
 
     // Log Audit Aktivitas Sistem
     Route::prefix('log-audit')->name('log_audit.')->group(function () {

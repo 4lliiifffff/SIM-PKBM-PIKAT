@@ -4,7 +4,7 @@
 
 @section('breadcrumb')
     <nav class="flex items-center gap-1.5 text-sm text-muted-600">
-        <a href="{{ route('siswa.dashboard') }}" class="hover:text-ink-900 transition-colors">Dashboard</a>
+        <a href="{{ route('murid.dashboard') }}" class="hover:text-ink-900 transition-colors">Dashboard</a>
         <span>/</span>
         <span class="font-medium text-ink-900">Kartu Pelajar</span>
     </nav>
@@ -328,7 +328,7 @@
                         <p class="text-xs text-muted-600 leading-relaxed mb-6">
                             Kartu pelajar digital Anda belum diterbitkan oleh bagian administrasi. Silakan hubungi admin PKBM Pintar Berbakat untuk meminta penerbitan kartu identitas resmi Anda.
                         </p>
-                        <x-komponen.ui.tombol tautan="{{ route('siswa.dashboard') }}" varian="secondary" ukuran="md" kelas="w-full justify-center">
+                        <x-komponen.ui.tombol tautan="{{ route('murid.dashboard') }}" varian="secondary" ukuran="md" kelas="w-full justify-center">
                             Kembali ke Dashboard
                         </x-komponen.ui.tombol>
                     </div>

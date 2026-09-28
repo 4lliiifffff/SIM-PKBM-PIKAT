@@ -21,18 +21,17 @@ class DateValidationTest extends TestCase
     {
         parent::setUp();
 
-        \Spatie\Permission\Models\Role::firstOrCreate(['name' => 'super_admin', 'guard_name' => 'web']);
         \Spatie\Permission\Models\Role::firstOrCreate(['name' => 'admin', 'guard_name' => 'web']);
 
         $this->admin = Pengguna::create([
-            'nama'          => 'Super Admin Test',
-            'nama_pengguna' => 'super_admin_test',
-            'email'         => 'superadmin_test@test.com',
+            'nama'          => 'Admin Test',
+            'nama_pengguna' => 'admin_test',
+            'email'         => 'admin_test@test.com',
             'kata_sandi'    => \Illuminate\Support\Facades\Hash::make('password123'),
-            'peran'         => 'super_admin',
+            'peran'         => 'admin',
             'status'        => 'aktif',
         ]);
-        $this->admin->assignRole('super_admin');
+        $this->admin->assignRole('admin');
 
         $this->ta = TahunAjaran::create([
             'kode'            => '2026/2027-1',

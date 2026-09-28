@@ -177,24 +177,28 @@ class SsoService
      */
     public function getDashboardUrl(Pengguna $pengguna): string
     {
-        if ($pengguna->isSuperAdmin() || $pengguna->isAdmin()) {
+        if ($pengguna->isAdmin()) {
             return route('admin.dashboard');
+        }
+
+        if ($pengguna->isKepalaSekolah()) {
+            return route('kepala_sekolah.dashboard');
+        }
+
+        if ($pengguna->isAsesor()) {
+            return route('asesor.dashboard');
         }
 
         if ($pengguna->isTutor()) {
             return route('tutor.dashboard');
         }
 
-        if ($pengguna->isPesertaDidik()) {
-            return route('siswa.dashboard');
+        if ($pengguna->isMurid()) {
+            return route('murid.dashboard');
         }
 
         if ($pengguna->isOrangTua()) {
             return route('orangtua.dashboard');
-        }
-
-        if ($pengguna->isAsesor()) {
-            return route('asesor.dashboard');
         }
 
         return route('beranda');

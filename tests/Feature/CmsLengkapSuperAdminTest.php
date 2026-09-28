@@ -29,29 +29,29 @@ class CmsLengkapSuperAdminTest extends TestCase
     {
         parent::setUp();
 
-        Role::firstOrCreate(['name' => 'super_admin', 'guard_name' => 'web']);
         Role::firstOrCreate(['name' => 'admin', 'guard_name' => 'web']);
+        Role::firstOrCreate(['name' => 'kepala_sekolah', 'guard_name' => 'web']);
         Role::firstOrCreate(['name' => 'tutor', 'guard_name' => 'web']);
 
         $this->superAdmin = Pengguna::create([
-            'nama'          => 'Super Admin CMS',
-            'nama_pengguna' => 'superadmin_cms',
-            'email'         => 'superadmin_cms@test.com',
-            'kata_sandi'    => Hash::make('password123'),
-            'peran'         => 'super_admin',
-            'status'        => 'aktif',
-        ]);
-        $this->superAdmin->assignRole('super_admin');
-
-        $this->adminBiasa = Pengguna::create([
             'nama'          => 'Admin CMS',
-            'nama_pengguna' => 'admin_cms',
-            'email'         => 'admin_cms@test.com',
+            'nama_pengguna' => 'admin_cms_utama',
+            'email'         => 'admin_cms_utama@test.com',
             'kata_sandi'    => Hash::make('password123'),
             'peran'         => 'admin',
             'status'        => 'aktif',
         ]);
-        $this->adminBiasa->assignRole('admin');
+        $this->superAdmin->assignRole('admin');
+
+        $this->adminBiasa = Pengguna::create([
+            'nama'          => 'Kepala Sekolah CMS',
+            'nama_pengguna' => 'kepsek_cms',
+            'email'         => 'kepsek_cms@test.com',
+            'kata_sandi'    => Hash::make('password123'),
+            'peran'         => 'kepala_sekolah',
+            'status'        => 'aktif',
+        ]);
+        $this->adminBiasa->assignRole('kepala_sekolah');
 
         $this->tutor = Pengguna::create([
             'nama'          => 'Tutor Test',
@@ -64,16 +64,15 @@ class CmsLengkapSuperAdminTest extends TestCase
         $this->tutor->assignRole('tutor');
     }
 
-    public function test_super_admin_dapat_mengakses_pusat_kendali_cms_hub(): void
+    public function test_admin_dapat_mengakses_pusat_kendali_cms_hub(): void
     {
         $response = $this->actingAs($this->superAdmin)->get('/admin/cms');
 
         $response->assertStatus(200);
         $response->assertSee('Pusat Kendali CMS');
-        $response->assertSee('Super Admin CMS Hub');
     }
 
-    public function test_super_admin_dapat_mengubah_pengaturan_situs_dan_identitas(): void
+    public function test_admin_dapat_mengubah_pengaturan_situs_dan_identitas(): void
     {
         $response = $this->actingAs($this->superAdmin)->post('/admin/cms/pengaturan', [
             'nama_lembaga'       => 'PKBM Pintar Berbakat Unggul',
@@ -90,7 +89,7 @@ class CmsLengkapSuperAdminTest extends TestCase
         $this->assertEquals('Dr. H. Ahmad Fauzi, M.Pd.', PengaturanSitus::ambil('nama_kepala_pkbm'));
     }
 
-    public function test_super_admin_dapat_mengelola_foto_galeri(): void
+    public function test_admin_dapat_mengelola_foto_galeri(): void
     {
         Storage::fake('public');
         $gambarMock = UploadedFile::fake()->image('kegiatan_outbound.jpg', 1200, 600);
@@ -136,7 +135,7 @@ class CmsLengkapSuperAdminTest extends TestCase
         $this->assertDatabaseMissing('galeri_media', ['id' => $foto->id]);
     }
 
-    public function test_super_admin_dapat_menerbitkan_berita_postingan(): void
+    public function test_admin_dapat_menerbitkan_berita_postingan(): void
     {
         $response = $this->actingAs($this->superAdmin)->post('/admin/cms/postingan', [
             'judul'    => 'Pengumuman Kelulusan Paket C 2026',
@@ -152,7 +151,7 @@ class CmsLengkapSuperAdminTest extends TestCase
         ]);
     }
 
-    public function test_super_admin_dapat_mengelola_program_pendidikan(): void
+    public function test_admin_dapat_mengelola_program_pendidikan(): void
     {
         $response = $this->actingAs($this->superAdmin)->post('/admin/cms/program', [
             'judul'             => 'Paket C Kesetaraan SMA',
@@ -165,7 +164,7 @@ class CmsLengkapSuperAdminTest extends TestCase
         ]);
     }
 
-    public function test_super_admin_dapat_mengelola_faq_publik(): void
+    public function test_admin_dapat_mengelola_faq_publik(): void
     {
         $response = $this->actingAs($this->superAdmin)->post('/admin/cms/faq', [
             'pertanyaan' => 'Apakah ijazah Kesetaraan PKBM diakui negara?',

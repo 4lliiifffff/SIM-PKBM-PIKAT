@@ -100,31 +100,48 @@ Route::prefix('sso')->name('sso.')->group(function () {
 });
 
 /* ============================================================
-   RUTE MODULAR PERAN (ROLES)
+   RUTE MODULAR PERAN (6 PERAN RESMI)
    ============================================================ */
-Route::middleware(['auth', 'role:super_admin|admin'])
+
+// 1. Role: Administrator Utama
+Route::middleware(['auth', 'role:admin'])
     ->prefix('admin')
     ->name('admin.')
     ->group(base_path('routes/admin.php'));
 
+// 2. Role: Kepala Sekolah / Pimpinan PKBM
+Route::middleware(['auth', 'role:kepala_sekolah|admin'])
+    ->prefix('kepala-sekolah')
+    ->name('kepala_sekolah.')
+    ->group(base_path('routes/kepala_sekolah.php'));
+
+// 3. Role: Murid / Warga Belajar Kesetaraan
+Route::middleware(['auth', 'role:murid|peserta_didik'])
+    ->prefix('murid')
+    ->name('murid.')
+    ->group(base_path('routes/murid.php'));
+
+// Pengalihan tautan lama /siswa ke /murid
+Route::get('/siswa', fn () => redirect()->route('murid.dashboard'));
+Route::get('/siswa/{any}', fn () => redirect()->route('murid.dashboard'))->where('any', '.*');
+
+// 4. Role: Tutor / Tenaga Pendidik
 Route::middleware(['auth', 'role:tutor'])
     ->prefix('tutor')
     ->name('tutor.')
     ->group(base_path('routes/tutor.php'));
 
-Route::middleware(['auth', 'role:peserta_didik'])
-    ->prefix('siswa')
-    ->name('siswa.')
-    ->group(base_path('routes/siswa.php'));
-
+// 5. Role: Orang Tua / Wali Murid
 Route::middleware(['auth', 'role:orang_tua'])
     ->prefix('orang-tua')
     ->name('orangtua.')
     ->group(base_path('routes/orangtua.php'));
 
+// 6. Role: Asesor Akreditasi
 Route::middleware(['auth', 'role:asesor'])
     ->prefix('asesor')
     ->name('asesor.')
     ->group(base_path('routes/asesor.php'));
+
 
 

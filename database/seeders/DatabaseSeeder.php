@@ -268,7 +268,7 @@ class FaqSeeder extends Seeder
         $faqs = [
             ['pertanyaan' => 'Apakah ijazah Paket C diakui untuk masuk perguruan tinggi?',         'jawaban' => 'Ya, ijazah Paket C setara SMA dan diakui secara nasional. Anda dapat mendaftar ke perguruan tinggi negeri (PTN) melalui jalur SNBP, SNBT, dan mandiri menggunakan ijazah Paket C.',          'kategori' => 'umum', 'urutan' => 1],
             ['pertanyaan' => 'Berapa lama waktu tempuh program Paket C?',                           'jawaban' => 'Program Paket C umumnya ditempuh dalam 3 tahun (6 semester). Namun, terdapat program akselerasi yang memungkinkan penyelesaian lebih cepat tergantung kemampuan dan kehadiran warga belajar.', 'kategori' => 'umum', 'urutan' => 2],
-            ['pertanyaan' => 'Apakah bisa belajar sambil bekerja?',                                 'jawaban' => 'Tentu saja. Jadwal pembelajaran kami dirancang fleksibel — tersedia kelas pagi, siang, dan malam. Banyak warga belajar kami yang berhasil menyelesaikan program sambil tetap bekerja penuh waktu.', 'kategori' => 'umum', 'urutan' => 3],
+            ['pertanyaan' => 'Apakah bisa belajar sambil bekerja?',                                 'jawaban' => 'Tentu saja. Jadwal pembelajaran kami dirancang fleksibel (tersedia kelas pagi, siang, dan malam). Banyak warga belajar kami yang berhasil menyelesaikan program sambil tetap bekerja penuh waktu.', 'kategori' => 'umum', 'urutan' => 3],
             ['pertanyaan' => 'Bagaimana cara mendaftar program pendidikan?',                        'jawaban' => 'Pendaftaran dapat dilakukan melalui: (1) WhatsApp langsung ke nomor admin, (2) Mengisi formulir kontak di website ini, atau (3) Datang langsung ke kantor PKBM. Tim kami akan menghubungi Anda dalam 1×24 jam.',      'kategori' => 'pmb',  'urutan' => 4],
             ['pertanyaan' => 'Apakah ada biaya pendidikan?',                                       'jawaban' => 'PKBM Pintar Berbakat memiliki kebijakan biaya yang transparan dan terjangkau. Terdapat juga program beasiswa untuk warga belajar yang memenuhi kriteria. Hubungi admin untuk informasi biaya terkini.',               'kategori' => 'pmb',  'urutan' => 5],
             ['pertanyaan' => 'Apakah program tersedia untuk WNI yang tinggal di luar negeri?',     'jawaban' => 'Ya! Kami melayani WNI yang bekerja atau menetap di luar negeri (TKI/TKW dan diaspora). Tersedia kelas online dengan jadwal yang menyesuaikan zona waktu. Hubungi kami untuk info lebih lanjut.',           'kategori' => 'umum', 'urutan' => 6],
@@ -289,26 +289,13 @@ class PenggunaSeeder extends Seeder
 {
     public function run(): void
     {
-        // 1. Buat Spatie Roles
-        $peranDaftar = ['super_admin', 'admin', 'tutor', 'peserta_didik', 'orang_tua', 'asesor'];
+        // 1. Buat Spatie Roles Resmi (Tepat 6 Role)
+        $peranDaftar = ['admin', 'kepala_sekolah', 'asesor', 'tutor', 'murid', 'orang_tua'];
         foreach ($peranDaftar as $namaPeran) {
             Role::firstOrCreate(['name' => $namaPeran, 'guard_name' => 'web']);
         }
 
-        // 2. Account Super Admin
-        $superAdmin = Pengguna::firstOrCreate(
-            ['nama_pengguna' => 'superadmin'],
-            [
-                'nama'         => 'Super Administrator SIMPIKAT',
-                'email'        => 'superadmin@simpikat.test',
-                'kata_sandi'   => Hash::make('12345678'),
-                'peran'        => 'super_admin',
-                'status'       => 'aktif',
-            ]
-        );
-        $superAdmin->assignRole('super_admin');
-
-        // 3. Account Admin
+        // 2. Account Administrator SIMPIKAT
         $admin = Pengguna::firstOrCreate(
             ['nama_pengguna' => 'admin'],
             [
@@ -319,35 +306,22 @@ class PenggunaSeeder extends Seeder
                 'status'       => 'aktif',
             ]
         );
-        $admin->assignRole('admin');
+        $admin->syncRoles(['admin']);
 
-        // 4. Account Tutor
-        $tutor = Pengguna::firstOrCreate(
-            ['nama_pengguna' => 'tutor'],
+        // 3. Account Kepala Sekolah PKBM
+        $kepalaSekolah = Pengguna::firstOrCreate(
+            ['nama_pengguna' => 'kepala_sekolah'],
             [
-                'nama'         => 'Tutor Pengajar Vokasi',
-                'email'        => 'tutor@simpikat.test',
+                'nama'         => 'Drs. H. Ahmad Dahlan, M.Pd.',
+                'email'        => 'kepala@simpikat.test',
                 'kata_sandi'   => Hash::make('12345678'),
-                'peran'        => 'tutor',
+                'peran'        => 'kepala_sekolah',
                 'status'       => 'aktif',
             ]
         );
-        $tutor->assignRole('tutor');
+        $kepalaSekolah->syncRoles(['kepala_sekolah']);
 
-        // 5. Account Orang Tua
-        $orangTua = Pengguna::firstOrCreate(
-            ['nama_pengguna' => 'orangtua'],
-            [
-                'nama'         => 'Orang Tua / Wali Murid',
-                'email'        => 'orangtua@simpikat.test',
-                'kata_sandi'   => Hash::make('12345678'),
-                'peran'        => 'orang_tua',
-                'status'       => 'aktif',
-            ]
-        );
-        $orangTua->assignRole('orang_tua');
-
-        // 6. Account Asesor BAN-PNF
+        // 4. Account Asesor BAN-PNF
         $asesor = Pengguna::firstOrCreate(
             ['nama_pengguna' => 'asesor'],
             [
@@ -359,6 +333,45 @@ class PenggunaSeeder extends Seeder
                 'nomor_nuptk'  => 'ASESOR-BAN-PNF-2026',
             ]
         );
-        $asesor->assignRole('asesor');
+        $asesor->syncRoles(['asesor']);
+
+        // 5. Account Tutor
+        $tutor = Pengguna::firstOrCreate(
+            ['nama_pengguna' => 'tutor'],
+            [
+                'nama'         => 'Tutor Pengajar Vokasi',
+                'email'        => 'tutor@simpikat.test',
+                'kata_sandi'   => Hash::make('12345678'),
+                'peran'        => 'tutor',
+                'status'       => 'aktif',
+            ]
+        );
+        $tutor->syncRoles(['tutor']);
+
+        // 6. Account Murid
+        $murid = Pengguna::firstOrCreate(
+            ['nama_pengguna' => 'murid'],
+            [
+                'nama'         => 'Budi Santoso',
+                'email'        => 'murid@simpikat.test',
+                'kata_sandi'   => Hash::make('12345678'),
+                'peran'        => 'murid',
+                'status'       => 'aktif',
+            ]
+        );
+        $murid->syncRoles(['murid']);
+
+        // 7. Account Orang Tua
+        $orangTua = Pengguna::firstOrCreate(
+            ['nama_pengguna' => 'orangtua'],
+            [
+                'nama'         => 'Orang Tua / Wali Murid',
+                'email'        => 'orangtua@simpikat.test',
+                'kata_sandi'   => Hash::make('12345678'),
+                'peran'        => 'orang_tua',
+                'status'       => 'aktif',
+            ]
+        );
+        $orangTua->syncRoles(['orang_tua']);
     }
 }

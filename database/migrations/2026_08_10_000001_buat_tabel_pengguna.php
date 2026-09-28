@@ -24,7 +24,7 @@ return new class extends Migration
             $table->string('email')->unique()->nullable();
             $table->timestamp('email_terverifikasi_pada')->nullable();
             $table->string('kata_sandi');
-            $table->enum('peran', ['super_admin', 'admin', 'tutor', 'peserta_didik', 'orang_tua', 'asesor'])->default('peserta_didik');
+            $table->enum('peran', ['admin', 'kepala_sekolah', 'asesor', 'tutor', 'murid', 'orang_tua'])->default('murid');
             $table->enum('status', ['aktif', 'nonaktif', 'diblokir'])->default('aktif');
             $table->string('foto')->nullable()->comment('Path file WebP');
             $table->rememberToken();

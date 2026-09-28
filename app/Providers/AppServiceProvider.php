@@ -25,9 +25,9 @@ class AppServiceProvider extends ServiceProvider
         Carbon::setLocale('id');
         setlocale(LC_TIME, 'id_ID.utf8', 'id_ID', 'id', 'Indonesian', 'Indonesian_indonesia.1252');
 
-        // Berikan semua izin secara otomatis ke peran super_admin
+        // Berikan semua izin secara otomatis ke peran admin (Administrator Utama)
         Gate::before(function ($pengguna, $ability) {
-            return method_exists($pengguna, 'isSuperAdmin') && $pengguna->isSuperAdmin() ? true : null;
+            return (method_exists($pengguna, 'isAdmin') && $pengguna->isAdmin()) ? true : null;
         });
 
         // Daftarkan folder resources/views/komponen sebagai komponen Blade bawaan

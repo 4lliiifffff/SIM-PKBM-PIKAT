@@ -16,7 +16,7 @@
         <div>
             <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-status-purple-bg text-status-purple text-[10px] font-bold tracking-wider uppercase mb-2">
                 <x-komponen.ikon nama="shield" kelas="w-3.5 h-3.5" />
-                Otoritas Super Admin
+                Otoritas Administrator
             </div>
             <h1 class="text-3xl sm:text-4xl font-serif italic text-ink-900 tracking-tight">
                 Manajemen Pengguna
@@ -39,24 +39,24 @@
             <p class="text-xl font-bold text-ink-900 mt-1">{{ $statistik['total'] }}</p>
         </div>
         <div class="bg-white p-3.5 rounded-lg border border-surface-border">
-            <p class="text-[10px] font-bold text-status-purple uppercase tracking-wider">Super Admin</p>
-            <p class="text-xl font-bold text-status-purple mt-1">{{ $statistik['super_admin'] }}</p>
+            <p class="text-[10px] font-bold text-status-purple uppercase tracking-wider">Administrator</p>
+            <p class="text-xl font-bold text-status-purple mt-1">{{ $statistik['admin'] }}</p>
         </div>
         <div class="bg-white p-3.5 rounded-lg border border-surface-border">
-            <p class="text-[10px] font-bold text-blue-800 uppercase tracking-wider">Admin</p>
-            <p class="text-xl font-bold text-blue-800 mt-1">{{ $statistik['admin'] }}</p>
+            <p class="text-[10px] font-bold text-blue-800 uppercase tracking-wider">Kepala Sekolah</p>
+            <p class="text-xl font-bold text-blue-800 mt-1">{{ $statistik['kepala_sekolah'] }}</p>
+        </div>
+        <div class="bg-white p-3.5 rounded-lg border border-surface-border">
+            <p class="text-[10px] font-bold text-teal-700 uppercase tracking-wider">Asesor</p>
+            <p class="text-xl font-bold text-teal-700 mt-1">{{ $statistik['asesor'] }}</p>
         </div>
         <div class="bg-white p-3.5 rounded-lg border border-surface-border">
             <p class="text-[10px] font-bold text-emerald-700 uppercase tracking-wider">Tutor</p>
             <p class="text-xl font-bold text-emerald-700 mt-1">{{ $statistik['tutor'] }}</p>
         </div>
         <div class="bg-white p-3.5 rounded-lg border border-surface-border">
-            <p class="text-[10px] font-bold text-amber-700 uppercase tracking-wider">Peserta Didik</p>
-            <p class="text-xl font-bold text-amber-700 mt-1">{{ $statistik['peserta_didik'] }}</p>
-        </div>
-        <div class="bg-white p-3.5 rounded-lg border border-surface-border">
-            <p class="text-[10px] font-bold text-rose-700 uppercase tracking-wider">Diblokir</p>
-            <p class="text-xl font-bold text-rose-700 mt-1">{{ $statistik['diblokir'] }}</p>
+            <p class="text-[10px] font-bold text-amber-700 uppercase tracking-wider">Murid</p>
+            <p class="text-xl font-bold text-amber-700 mt-1">{{ $statistik['murid'] }}</p>
         </div>
     </div>
 
@@ -75,10 +75,11 @@
             <div class="sm:col-span-3">
                 <select name="peran" class="w-full px-3 py-2 text-xs rounded-lg border border-surface-border focus:outline-none focus:border-ink-900 bg-surface-base">
                     <option value="">Semua Peran</option>
-                    <option value="super_admin" {{ request('peran') === 'super_admin' ? 'selected' : '' }}>Super Admin</option>
-                    <option value="admin" {{ request('peran') === 'admin' ? 'selected' : '' }}>Admin</option>
+                    <option value="admin" {{ request('peran') === 'admin' ? 'selected' : '' }}>Administrator</option>
+                    <option value="kepala_sekolah" {{ request('peran') === 'kepala_sekolah' ? 'selected' : '' }}>Kepala Sekolah</option>
+                    <option value="asesor" {{ request('peran') === 'asesor' ? 'selected' : '' }}>Asesor</option>
                     <option value="tutor" {{ request('peran') === 'tutor' ? 'selected' : '' }}>Tutor</option>
-                    <option value="peserta_didik" {{ request('peran') === 'peserta_didik' ? 'selected' : '' }}>Peserta Didik</option>
+                    <option value="murid" {{ in_array(request('peran'), ['murid', 'peserta_didik']) ? 'selected' : '' }}>Murid</option>
                     <option value="orang_tua" {{ request('peran') === 'orang_tua' ? 'selected' : '' }}>Orang Tua</option>
                 </select>
             </div>
@@ -142,22 +143,26 @@
 
                             {{-- Peran Badge --}}
                             <td class="px-6 py-4">
-                                @if($user->peran === 'super_admin')
+                                @if($user->peran === 'admin')
                                     <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-bold bg-status-purple-bg text-status-purple border border-status-purple-border">
                                         <x-komponen.ikon nama="shield" kelas="w-3 h-3" />
-                                        Super Admin
+                                        Administrator
                                     </span>
-                                @elseif($user->peran === 'admin')
-                                    <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold bg-indigo-100 text-indigo-800 border border-indigo-200">
-                                        Admin
+                                @elseif($user->peran === 'kepala_sekolah')
+                                    <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold bg-blue-100 text-blue-800 border border-blue-200">
+                                        Kepala Sekolah
+                                    </span>
+                                @elseif($user->peran === 'asesor')
+                                    <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold bg-teal-100 text-teal-800 border border-teal-200">
+                                        Asesor
                                     </span>
                                 @elseif($user->peran === 'tutor')
                                     <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-50 text-emerald-800 border border-status-success-border">
                                         Tutor
                                     </span>
-                                @elseif($user->peran === 'peserta_didik')
+                                @elseif($user->peran === 'murid' || $user->peran === 'peserta_didik')
                                     <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold bg-amber-100 text-amber-800 border border-status-warning-border">
-                                        Siswa
+                                        Murid
                                     </span>
                                 @else
                                     <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold bg-gray-100 text-gray-700 border border-gray-200">
@@ -200,8 +205,8 @@
 
                             {{-- Tombol Aksi --}}
                             <td class="px-6 py-4 text-right">
-                                @if($user->isSuperAdmin() && !auth()->user()->isSuperAdmin())
-                                    <span class="text-[10px] text-muted-400 italic">Terkunci (Super Admin)</span>
+                                @if($user->isAdmin() && !auth()->user()->isAdmin())
+                                    <span class="text-[10px] text-muted-400 italic">Terkunci (Administrator)</span>
                                 @else
                                     <div class="inline-flex items-center gap-1.5">
                                         {{-- Tombol Reset Password --}}
@@ -277,17 +282,19 @@
                     <div class="grid grid-cols-2 gap-2 text-xs py-2 px-3 bg-surface-base rounded-lg border border-surface-border">
                         <div>
                             <span class="text-[10px] font-bold text-muted-400 uppercase tracking-wider block">Peran</span>
-                            @if($user->peran === 'super_admin')
+                            @if($user->peran === 'admin')
                                 <span class="inline-flex items-center gap-1 font-bold text-status-purple text-xs mt-0.5">
                                     <x-komponen.ikon nama="shield" kelas="w-3 h-3" />
-                                    Super Admin
+                                    Administrator
                                 </span>
-                            @elseif($user->peran === 'admin')
-                                <span class="font-bold text-indigo-700 text-xs mt-0.5">Admin TU</span>
+                            @elseif($user->peran === 'kepala_sekolah')
+                                <span class="font-bold text-blue-700 text-xs mt-0.5">Kepala Sekolah</span>
+                            @elseif($user->peran === 'asesor')
+                                <span class="font-bold text-teal-700 text-xs mt-0.5">Asesor</span>
                             @elseif($user->peran === 'tutor')
                                 <span class="font-bold text-emerald-700 text-xs mt-0.5">Tutor</span>
-                            @elseif($user->peran === 'peserta_didik')
-                                <span class="font-bold text-amber-700 text-xs mt-0.5">Siswa</span>
+                            @elseif($user->peran === 'murid' || $user->peran === 'peserta_didik')
+                                <span class="font-bold text-amber-700 text-xs mt-0.5">Murid</span>
                             @else
                                 <span class="font-bold text-gray-700 text-xs mt-0.5">Orang Tua</span>
                             @endif
@@ -305,8 +312,8 @@
                     </div>
 
                     {{-- Tombol Aksi Mobile Touch-Friendly --}}
-                    @if($user->isSuperAdmin() && !auth()->user()->isSuperAdmin())
-                        <p class="text-[10px] text-muted-400 italic text-center py-1">Terkunci (Otoritas Super Admin)</p>
+                    @if($user->isAdmin() && !auth()->user()->isAdmin())
+                        <p class="text-[10px] text-muted-400 italic text-center py-1">Terkunci (Otoritas Administrator)</p>
                     @else
                         <div class="flex items-center gap-2 pt-2 border-t border-slate-100">
                             <x-komponen.ui.tombol tipe="button" @click="modalPasswordOpen = true; targetUser = { id: {{ $user->id }}, nama: '{{ addslashes($user->nama) }}', username: '{{ $user->nama_pengguna }}' }" varian="secondary" ukuran="sm" ikon="lock" kelas="flex-1">

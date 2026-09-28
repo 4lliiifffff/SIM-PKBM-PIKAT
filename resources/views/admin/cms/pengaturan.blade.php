@@ -18,7 +18,7 @@
             <div>
                 <div class="flex items-center gap-2 mb-1">
                     <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-status-purple-bg text-status-purple border border-status-purple-border">
-                        Super Admin CMS Hub
+                        Pusat Kendali CMS
                     </span>
                     <span class="text-xs text-muted-400 font-medium">• Kendali Terpadu & Satu Pintu</span>
                 </div>

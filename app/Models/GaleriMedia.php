@@ -9,7 +9,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
 /**
- * Model GaleriMedia — Mengelola Slider Hero & Galeri Foto Publik.
+ * Model GaleriMedia - Mengelola Slider Hero & Galeri Foto Publik.
  *
  * @property int $id
  * @property string $judul

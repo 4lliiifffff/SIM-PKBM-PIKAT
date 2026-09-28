@@ -36,12 +36,13 @@
             @php
                 $pengguna = auth()->user();
                 $dashboardRoute = match (true) {
-                    $pengguna->isAdmin()       => route('admin.dashboard'),
-                    $pengguna->isTutor()       => route('tutor.dashboard'),
-                    $pengguna->isPesertaDidik()=> route('siswa.dashboard'),
-                    $pengguna->isOrangTua()    => route('orangtua.dashboard'),
-                    $pengguna->isAsesor()      => route('asesor.dashboard'),
-                    default                    => route('beranda'),
+                    $pengguna->isAdmin()         => route('admin.dashboard'),
+                    $pengguna->isKepalaSekolah() => route('kepala_sekolah.dashboard'),
+                    $pengguna->isTutor()         => route('tutor.dashboard'),
+                    $pengguna->isMurid()         => route('murid.dashboard'),
+                    $pengguna->isOrangTua()      => route('orangtua.dashboard'),
+                    $pengguna->isAsesor()        => route('asesor.dashboard'),
+                    default                      => route('beranda'),
                 };
             @endphp
             <div class="nav-user-dropdown" x-data="{ open: false }" @click.outside="open = false" @keydown.escape.window="open = false">
@@ -92,17 +93,26 @@
                                 <x-komponen.ikon nama="cog" kelas="w-4 h-4 text-slate-500 shrink-0" />
                                 <span>Pengaturan CMS</span>
                             </a>
+                        @elseif($pengguna->isKepalaSekolah())
+                            <a href="{{ route('kepala_sekolah.akademik') }}" class="nav-user-item">
+                                <x-komponen.ikon nama="academic" kelas="w-4 h-4 text-slate-500 shrink-0" />
+                                <span>Akademik & Rombel</span>
+                            </a>
+                            <a href="{{ route('kepala_sekolah.akreditasi') }}" class="nav-user-item">
+                                <x-komponen.ikon nama="badge-check" kelas="w-4 h-4 text-slate-500 shrink-0" />
+                                <span>Kesiapan 8 Standar</span>
+                            </a>
                         @elseif($pengguna->isTutor())
                             <a href="{{ route('tutor.nilai') }}" class="nav-user-item">
                                 <x-komponen.ikon nama="check-circle" kelas="w-4 h-4 text-slate-500 shrink-0" />
-                                <span>Penilaian Siswa</span>
+                                <span>Penilaian Murid</span>
                             </a>
-                        @elseif($pengguna->isPesertaDidik())
-                            <a href="{{ route('siswa.raport') }}" class="nav-user-item">
+                        @elseif($pengguna->isMurid())
+                            <a href="{{ route('murid.raport') }}" class="nav-user-item">
                                 <x-komponen.ikon nama="document" kelas="w-4 h-4 text-slate-500 shrink-0" />
-                                <span>e-Raport Saya</span>
+                                <span>e-Rapor Saya</span>
                             </a>
-                            <a href="{{ route('siswa.kartu') }}" class="nav-user-item">
+                            <a href="{{ route('murid.kartu') }}" class="nav-user-item">
                                 <x-komponen.ikon nama="card" kelas="w-4 h-4 text-slate-500 shrink-0" />
                                 <span>Kartu Pelajar</span>
                             </a>
@@ -115,11 +125,12 @@
 
                         @php
                             $profilRoute = match (true) {
-                                $pengguna->isTutor()       => route('tutor.profil.index'),
-                                $pengguna->isPesertaDidik()=> route('siswa.profil.index'),
-                                $pengguna->isOrangTua()    => route('orangtua.profil.index'),
-                                $pengguna->isAdmin()       => route('admin.profil.index'),
-                                default                    => null,
+                                $pengguna->isAdmin()         => route('admin.profil.index'),
+                                $pengguna->isKepalaSekolah() => route('kepala_sekolah.profil.index'),
+                                $pengguna->isTutor()         => route('tutor.profil.index'),
+                                $pengguna->isMurid()         => route('murid.profil.index'),
+                                $pengguna->isOrangTua()      => route('orangtua.profil.index'),
+                                default                      => null,
                             };
                         @endphp
 

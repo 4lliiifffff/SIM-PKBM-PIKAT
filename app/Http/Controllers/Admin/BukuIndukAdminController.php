@@ -93,10 +93,10 @@ class BukuIndukAdminController extends Controller
                 'nama_pengguna' => $request->nama_pengguna,
                 'email'         => $request->email,
                 'kata_sandi'    => Hash::make($request->kata_sandi ?? 'password123'),
-                'peran'         => 'peserta_didik',
+                'peran'         => 'murid',
                 'status'        => 'aktif',
             ]);
-            $pengguna->assignRole('peserta_didik');
+            $pengguna->syncRoles(['murid']);
 
             // Handle pasfoto upload
             $pasfotoUrl = null;

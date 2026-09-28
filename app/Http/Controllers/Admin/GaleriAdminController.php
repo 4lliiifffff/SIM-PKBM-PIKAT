@@ -12,7 +12,7 @@ use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 /**
- * Controller Manajemen Galeri Media & Slider Hero Landing Page (CMS Super Admin).
+ * Controller Manajemen Galeri Media & Slider Hero Landing Page (CMS Administrator).
  */
 class GaleriAdminController extends Controller
 {

@@ -63,15 +63,9 @@
                             class="text-xs font-semibold text-ink-900 group-hover:text-ink-900 transition-colors leading-none mb-1">
                             {{ auth()->user()->nama ?? 'Administrator' }}
                         </p>
-                        @if(auth()->user()->isSuperAdmin())
-                            <span class="inline-block px-2 py-0.5 bg-status-purple-bg text-status-purple text-[10px] font-bold uppercase tracking-wider rounded border border-status-purple-border">
-                                Super Admin
-                            </span>
-                        @else
-                            <span class="inline-block px-2 py-0.5 bg-surface-alt text-slate-600 text-[10px] font-bold uppercase tracking-wider rounded border border-surface-border">
-                                {{ auth()->user()->label_peran ?? 'Admin' }}
-                            </span>
-                        @endif
+                        <span class="inline-block px-2 py-0.5 bg-surface-alt text-slate-600 text-[10px] font-bold uppercase tracking-wider rounded border border-surface-border">
+                            {{ auth()->user()->label_peran ?? 'Admin' }}
+                        </span>
                     </div>
                     <div class="relative">
                         @if(auth()->check() && auth()->user()->foto_url)
@@ -102,10 +96,11 @@
                     @php
                         $peranPengguna = auth()->user()->peran ?? 'admin';
                         $profilRoute = match ($peranPengguna) {
-                            'tutor'         => 'tutor.profil.index',
-                            'peserta_didik' => 'siswa.profil.index',
-                            'orang_tua'     => 'orangtua.profil.index',
-                            default         => 'admin.profil.index',
+                            'kepala_sekolah'         => 'kepala_sekolah.profil.index',
+                            'tutor'                  => 'tutor.profil.index',
+                            'murid', 'peserta_didik' => 'murid.profil.index',
+                            'orang_tua'              => 'orangtua.profil.index',
+                            default                  => 'admin.profil.index',
                         };
                     @endphp
                     <a href="{{ route($profilRoute) }}"

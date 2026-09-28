@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
 /**
- * Model PengaturanSitus — CMS konfigurasi global website.
+ * Model PengaturanSitus - CMS konfigurasi global website.
  *
  * @property int    $id
  * @property string $kunci

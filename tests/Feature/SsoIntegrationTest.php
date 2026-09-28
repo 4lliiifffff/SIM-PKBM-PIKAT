@@ -31,8 +31,11 @@ class SsoIntegrationTest extends TestCase
         config(['auth.sso.lapor_base_url' => 'https://lapor.pkbmpikat.com']);
 
         Role::firstOrCreate(['name' => 'admin', 'guard_name' => 'web']);
+        Role::firstOrCreate(['name' => 'kepala_sekolah', 'guard_name' => 'web']);
+        Role::firstOrCreate(['name' => 'asesor', 'guard_name' => 'web']);
         Role::firstOrCreate(['name' => 'tutor', 'guard_name' => 'web']);
-        Role::firstOrCreate(['name' => 'peserta_didik', 'guard_name' => 'web']);
+        Role::firstOrCreate(['name' => 'murid', 'guard_name' => 'web']);
+        Role::firstOrCreate(['name' => 'orang_tua', 'guard_name' => 'web']);
 
         $this->admin = Pengguna::create([
             'nama'          => 'Admin SSO Test',
@@ -59,10 +62,10 @@ class SsoIntegrationTest extends TestCase
             'nama_pengguna' => 'siswa_sso',
             'email'         => 'siswa_sso@example.com',
             'kata_sandi'    => Hash::make('secret123'),
-            'peran'         => 'peserta_didik',
+            'peran'         => 'murid',
             'status'        => 'aktif',
         ]);
-        $this->siswa->assignRole('peserta_didik');
+        $this->siswa->assignRole('murid');
 
         $this->ssoService = new SsoService();
     }
@@ -114,7 +117,7 @@ class SsoIntegrationTest extends TestCase
 
         $response = $this->get(route('sso.presensi', ['token' => $token]));
 
-        $response->assertRedirect(route('siswa.dashboard'));
+        $response->assertRedirect(route('murid.dashboard'));
         $response->assertSessionHas('sukses');
         $this->assertAuthenticatedAs($this->siswa);
     }
@@ -171,7 +174,7 @@ class SsoIntegrationTest extends TestCase
             'nama_pengguna' => 'user_nonaktif',
             'email'         => 'inactive@example.com',
             'kata_sandi'    => Hash::make('secret123'),
-            'peran'         => 'peserta_didik',
+            'peran'         => 'murid',
             'status'        => 'nonaktif',
         ]);
 

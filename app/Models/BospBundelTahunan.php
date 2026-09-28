@@ -9,7 +9,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
- * Model BospBundelTahunan — Hasil Kompilasi 1 File PDF Bundel Lengkap LPJ BOSP.
+ * Model BospBundelTahunan - Hasil Kompilasi 1 File PDF Bundel Lengkap LPJ BOSP.
  *
  * @property int    $id
  * @property int    $tahun_anggaran

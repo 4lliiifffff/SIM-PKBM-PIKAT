@@ -24,16 +24,20 @@ return Application::configure(basePath: dirname(__DIR__))
                     return route('auth.masuk');
                 }
 
-                if ($user->isSuperAdmin() || $user->isAdmin()) {
+                if ($user->isAdmin()) {
                     return route('admin.dashboard');
+                }
+
+                if ($user->isKepalaSekolah()) {
+                    return route('kepala_sekolah.dashboard');
                 }
 
                 if ($user->isTutor()) {
                     return route('tutor.dashboard');
                 }
 
-                if ($user->isPesertaDidik()) {
-                    return route('siswa.dashboard');
+                if ($user->isMurid()) {
+                    return route('murid.dashboard');
                 }
 
                 if ($user->isOrangTua()) {

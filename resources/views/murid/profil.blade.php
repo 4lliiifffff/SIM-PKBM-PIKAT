@@ -4,7 +4,7 @@
 
 @section('breadcrumb')
     <nav class="flex items-center gap-1.5 text-sm text-muted-600">
-        <a href="{{ route('siswa.dashboard') }}" class="hover:text-ink-900 transition-colors">Dashboard</a>
+        <a href="{{ route('murid.dashboard') }}" class="hover:text-ink-900 transition-colors">Dashboard</a>
         <span>/</span>
         <span class="font-medium text-ink-900">Profil Saya</span>
     </nav>
@@ -39,7 +39,7 @@
                     Informasi Akun
                 </h3>
 
-                <form action="{{ route('siswa.profil.perbarui') }}" method="POST" enctype="multipart/form-data" class="space-y-5" x-data="{
+                <form action="{{ route('murid.profil.perbarui') }}" method="POST" enctype="multipart/form-data" class="space-y-5" x-data="{
                     dragOver: false,
                     preview: null,
                     error: '',
@@ -206,7 +206,7 @@
                     Ganti Kata Sandi
                 </h3>
 
-                <form action="{{ route('siswa.profil.ganti-password') }}" method="POST" class="space-y-4">
+                <form action="{{ route('murid.profil.ganti-password') }}" method="POST" class="space-y-4">
                     @csrf
                     @method('PUT')
 

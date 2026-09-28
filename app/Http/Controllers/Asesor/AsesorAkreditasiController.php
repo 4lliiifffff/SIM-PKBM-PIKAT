@@ -348,7 +348,7 @@ class AsesorAkreditasiController extends Controller
             14, 49 => ['rombel' => Rombel::with('tutor')->get()],
             17   => ['presensi_tutor_count' => PresensiPendidik::count()],
             18, 19, 20 => ['tutor' => Pengguna::where('peran', 'tutor')->get()],
-            21, 22, 23 => ['tendik' => Pengguna::whereIn('peran', ['admin', 'super_admin'])->get()],
+            21, 22, 23 => ['tendik' => Pengguna::whereIn('peran', ['admin', 'kepala_sekolah'])->get()],
             24, 27 => ['alat' => InventarisPeralatan::all()],
             25, 26 => ['bahan_ajar' => BahanAjar::all()],
             28, 29 => ['ruangan' => Ruangan::all()],
@@ -375,7 +375,7 @@ class AsesorAkreditasiController extends Controller
                 'akun_pendapatan'  => AkunKeuangan::where('kategori', 'pendapatan')->get(),
                 'lampiran_rkas'    => BospLampiranPdf::where('kategori_lampiran', 'rkas')->get(),
             ],
-            61   => ['bendahara' => Pengguna::whereIn('peran', ['bendahara', 'admin', 'super_admin'])->get()],
+            61   => ['bendahara' => Pengguna::whereIn('peran', ['admin', 'kepala_sekolah'])->get()],
             62   => [
                 'kas_utama'       => AkunKeuangan::where('kode_akun', '1101')->first() ?? AkunKeuangan::where('kategori', 'aset')->first(),
                 'jurnal_terbaru'  => JurnalTransaksi::with('detail.akun')->latest('tanggal')->latest('id')->take(10)->get(),

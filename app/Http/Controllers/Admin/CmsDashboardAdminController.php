@@ -8,7 +8,7 @@ use App\Http\Controllers\Controller;
 use Illuminate\View\View;
 
 /**
- * Controller Pusat Kendali / Hub CMS Admin & Super Admin (Terpadu).
+ * Controller Pusat Kendali / Hub CMS Admin & Administrator (Terpadu).
  */
 class CmsDashboardAdminController extends Controller
 {

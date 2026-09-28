@@ -58,7 +58,7 @@ class Postingan extends Model
     }
 
     // =========================================================
-    // BOOT — Auto-generate slug
+    // BOOT - Auto-generate slug
     // =========================================================
 
     protected static function booted(): void

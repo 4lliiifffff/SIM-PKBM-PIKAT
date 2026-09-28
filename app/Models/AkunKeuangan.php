@@ -9,7 +9,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
- * Model AkunKeuangan — Bagan Akun (Chart of Accounts / COA).
+ * Model AkunKeuangan - Bagan Akun (Chart of Accounts / COA).
  *
  * @property int    $id
  * @property string $kode_akun

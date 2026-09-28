@@ -26,13 +26,13 @@ class AsesorPortalTest extends TestCase
     {
         parent::setUp();
 
-        // Roles
-        Role::firstOrCreate(['name' => 'super_admin', 'guard_name' => 'web']);
+        // Roles (6 Role Resmi)
         Role::firstOrCreate(['name' => 'admin', 'guard_name' => 'web']);
-        Role::firstOrCreate(['name' => 'tutor', 'guard_name' => 'web']);
-        Role::firstOrCreate(['name' => 'peserta_didik', 'guard_name' => 'web']);
-        Role::firstOrCreate(['name' => 'orang_tua', 'guard_name' => 'web']);
+        Role::firstOrCreate(['name' => 'kepala_sekolah', 'guard_name' => 'web']);
         Role::firstOrCreate(['name' => 'asesor', 'guard_name' => 'web']);
+        Role::firstOrCreate(['name' => 'tutor', 'guard_name' => 'web']);
+        Role::firstOrCreate(['name' => 'murid', 'guard_name' => 'web']);
+        Role::firstOrCreate(['name' => 'orang_tua', 'guard_name' => 'web']);
 
         $this->asesor = Pengguna::create([
             'nama'          => 'Dr. Bambang Asesor',
@@ -59,10 +59,10 @@ class AsesorPortalTest extends TestCase
             'nama_pengguna' => 'siswa_test',
             'email'         => 'siswa.test@pkbm.test',
             'kata_sandi'    => Hash::make('12345678'),
-            'peran'         => 'peserta_didik',
+            'peran'         => 'murid',
             'status'        => 'aktif',
         ]);
-        $this->siswaUser->assignRole('peserta_didik');
+        $this->siswaUser->assignRole('murid');
     }
 
     public function test_asesor_login_berhasil_dialihkan_ke_dashboard_asesor(): void

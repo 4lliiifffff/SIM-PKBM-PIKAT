@@ -208,7 +208,7 @@ class KeuanganAdminController extends Controller
         AkunKeuangan::create($validated);
 
         return redirect()->route('admin.keuangan.index', ['tab' => 'coa'])
-            ->with('sukses', "Bagan akun {$validated['kode_akun']} — {$validated['nama_akun']} berhasil ditambahkan.");
+            ->with('sukses', "Bagan akun {$validated['kode_akun']} - {$validated['nama_akun']} berhasil ditambahkan.");
     }
 
     /**

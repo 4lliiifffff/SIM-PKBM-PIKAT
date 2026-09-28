@@ -13,7 +13,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
 /**
- * Controller Status & Pemeliharaan Sistem — Khusus Super Admin.
+ * Controller Status & Pemeliharaan Sistem - Khusus Administrator.
  */
 class StatusSistemAdminController extends Controller
 {

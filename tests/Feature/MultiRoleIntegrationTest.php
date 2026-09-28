@@ -22,6 +22,7 @@ class MultiRoleIntegrationTest extends TestCase
     use RefreshDatabase;
 
     protected Pengguna $admin;
+    protected Pengguna $kepalaSekolah;
     protected Pengguna $tutor;
     protected Pengguna $siswaUser;
     protected Pengguna $orangTuaUser;
@@ -35,11 +36,12 @@ class MultiRoleIntegrationTest extends TestCase
     {
         parent::setUp();
 
-        // Buat semua peran Spatie
-        Role::firstOrCreate(['name' => 'super_admin', 'guard_name' => 'web']);
+        // Buat 6 peran resmi Spatie
         Role::firstOrCreate(['name' => 'admin', 'guard_name' => 'web']);
+        Role::firstOrCreate(['name' => 'kepala_sekolah', 'guard_name' => 'web']);
+        Role::firstOrCreate(['name' => 'asesor', 'guard_name' => 'web']);
         Role::firstOrCreate(['name' => 'tutor', 'guard_name' => 'web']);
-        Role::firstOrCreate(['name' => 'peserta_didik', 'guard_name' => 'web']);
+        Role::firstOrCreate(['name' => 'murid', 'guard_name' => 'web']);
         Role::firstOrCreate(['name' => 'orang_tua', 'guard_name' => 'web']);
 
         // 1. Akun Admin
@@ -75,16 +77,27 @@ class MultiRoleIntegrationTest extends TestCase
         ]);
         $this->orangTuaUser->assignRole('orang_tua');
 
-        // 4. Akun Siswa
+        // 4. Akun Murid
         $this->siswaUser = Pengguna::create([
             'nama' => 'Siswa Pintar',
             'nama_pengguna' => 'siswa_pintar',
             'email' => 'siswa@pkbm.test',
             'kata_sandi' => Hash::make('12345678'),
-            'peran' => 'peserta_didik',
+            'peran' => 'murid',
             'status' => 'aktif',
         ]);
-        $this->siswaUser->assignRole('peserta_didik');
+        $this->siswaUser->assignRole('murid');
+
+        // 5. Akun Kepala Sekolah
+        $this->kepalaSekolah = Pengguna::create([
+            'nama' => 'Kepala PKBM',
+            'nama_pengguna' => 'kepala_pkbm',
+            'email' => 'kepala@pkbm.test',
+            'kata_sandi' => Hash::make('12345678'),
+            'peran' => 'kepala_sekolah',
+            'status' => 'aktif',
+        ]);
+        $this->kepalaSekolah->assignRole('kepala_sekolah');
 
         // Data Akademik & Hubungan
         $this->tahunAjaran = TahunAjaran::create([
@@ -163,7 +176,15 @@ class MultiRoleIntegrationTest extends TestCase
         $responseAdmin->assertRedirect(route('admin.dashboard'));
         $this->post(route('auth.keluar'));
 
-        // 2. Tutor Login
+        // 2. Kepala Sekolah Login
+        $responseKepsek = $this->post(route('auth.masuk.proses'), [
+            'nama_pengguna' => 'kepala_pkbm',
+            'kata_sandi' => '12345678',
+        ]);
+        $responseKepsek->assertRedirect(route('kepala_sekolah.dashboard'));
+        $this->post(route('auth.keluar'));
+
+        // 3. Tutor Login
         $responseTutor = $this->post(route('auth.masuk.proses'), [
             'nama_pengguna' => 'tutor_budi',
             'kata_sandi' => '12345678',
@@ -171,15 +192,15 @@ class MultiRoleIntegrationTest extends TestCase
         $responseTutor->assertRedirect(route('tutor.dashboard'));
         $this->post(route('auth.keluar'));
 
-        // 3. Siswa Login
+        // 4. Murid Login
         $responseSiswa = $this->post(route('auth.masuk.proses'), [
             'nama_pengguna' => 'siswa_pintar',
             'kata_sandi' => '12345678',
         ]);
-        $responseSiswa->assertRedirect(route('siswa.dashboard'));
+        $responseSiswa->assertRedirect(route('murid.dashboard'));
         $this->post(route('auth.keluar'));
 
-        // 4. Orang Tua Login
+        // 5. Orang Tua Login
         $responseOrtu = $this->post(route('auth.masuk.proses'), [
             'nama_pengguna' => 'ortu_wali',
             'kata_sandi' => '12345678',
@@ -243,18 +264,18 @@ class MultiRoleIntegrationTest extends TestCase
         $this->actingAs($this->siswaUser);
 
         // Siswa Dashboard
-        $resDash = $this->get(route('siswa.dashboard'));
+        $resDash = $this->get(route('murid.dashboard'));
         $resDash->assertOk();
         $resDash->assertSee('REG-2026-0001');
 
         // Siswa e-Rapor
-        $resRapor = $this->get(route('siswa.raport'));
+        $resRapor = $this->get(route('murid.raport'));
         $resRapor->assertOk();
         $resRapor->assertSee('Matematika Terapan');
         $resRapor->assertSee('90');
 
         // Siswa Kartu Pelajar
-        $resKartu = $this->get(route('siswa.kartu'));
+        $resKartu = $this->get(route('murid.kartu'));
         $resKartu->assertOk();
         $resKartu->assertSee('Siswa Pintar');
         $resKartu->assertSee('0081234567');
@@ -339,6 +360,6 @@ class MultiRoleIntegrationTest extends TestCase
 
         // Siswa yang sudah login buka /portal/masuk
         $this->actingAs($this->siswaUser);
-        $this->get('/portal/masuk')->assertRedirect(route('siswa.dashboard'));
+        $this->get('/portal/masuk')->assertRedirect(route('murid.dashboard'));
     }
 }

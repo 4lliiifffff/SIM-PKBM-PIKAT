@@ -21,11 +21,12 @@ class ProfilController extends Controller
         $role = $user->peran;
 
         $viewName = match ($role) {
-            'admin' => 'admin.profil',
-            'tutor' => 'tutor.profil',
-            'peserta_didik' => 'siswa.profil',
-            'orang_tua' => 'orangtua.profil',
-            default => 'admin.profil',
+            'admin'          => 'admin.profil',
+            'kepala_sekolah' => 'admin.profil',
+            'tutor'          => 'tutor.profil',
+            'murid'          => 'murid.profil',
+            'orang_tua'      => 'orangtua.profil',
+            default          => 'admin.profil',
         };
 
         return view($viewName, compact('user'));

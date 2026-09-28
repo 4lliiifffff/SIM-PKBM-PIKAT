@@ -48,17 +48,17 @@ use Illuminate\View\View;
 class AkreditasiAdminController extends Controller
 {
     // =========================================================================
-    // FASE H: DASHBOARD AKREDITASI — Progress 72 Butir
+    // FASE H: DASHBOARD AKREDITASI - Progress 72 Butir
     // =========================================================================
 
     public function dashboard(): View
     {
         // Deteksi otomatis status per standar berdasarkan keberadaan data
         $cekData = [
-            // Standar 1 — SKL
+            // Standar 1 - SKL
             1  => ProgramPendidikan::whereNotNull('skl')->exists(),
             2  => ProgramPendidikan::whereNotNull('capaian_pembelajaran')->exists(),
-            // Standar 2 — Isi
+            // Standar 2 - Isi
             3  => ProgramPendidikan::count() >= 3,
             4  => DesaBinaan::exists(),
             5  => KurikulumProgram::exists(),
@@ -67,7 +67,7 @@ class AkreditasiAdminController extends Controller
             8  => KurikulumProgram::where('jam_tatap_muka', '>', 0)->exists(),
             9  => KurikulumProgram::where('persen_teori', '>', 0)->exists(),
             10 => KalenderPendidikan::exists(),
-            // Standar 3 — Proses
+            // Standar 3 - Proses
             11 => Silabus::exists(),
             12 => RencanaPembelajaran::exists(),
             13 => RencanaPembelajaran::exists(),
@@ -75,21 +75,21 @@ class AkreditasiAdminController extends Controller
             15 => RencanaPembelajaran::whereNotNull('metode_pembelajaran')->exists(),
             16 => \App\Models\RaporAkademik::where('hadir', '>', 0)->exists(),
             17 => PresensiPendidik::exists(),
-            // Standar 4 — PTK
+            // Standar 4 - PTK
             18 => Pengguna::whereNotNull('pendidikan_terakhir')->exists(),
             19 => Pengguna::whereNotNull('riwayat_sertifikasi')->exists(),
             20 => Pengguna::where('pengalaman_tahun', '>', 0)->exists(),
-            21 => Pengguna::whereNotNull('pendidikan_terakhir')->whereIn('peran', ['admin', 'super_admin'])->exists(),
+            21 => Pengguna::whereNotNull('pendidikan_terakhir')->whereIn('peran', ['admin', 'kepala_sekolah'])->exists(),
             22 => Pengguna::whereNotNull('riwayat_diklat')->exists(),
-            23 => Pengguna::where('pengalaman_tahun', '>', 0)->whereIn('peran', ['admin', 'super_admin'])->exists(),
-            // Standar 5 — Sarpras
+            23 => Pengguna::where('pengalaman_tahun', '>', 0)->whereIn('peran', ['admin', 'kepala_sekolah'])->exists(),
+            // Standar 5 - Sarpras
             24 => InventarisPeralatan::where('jenis', 'pembelajaran')->exists(),
             25 => BahanAjar::exists(),
             26 => BahanAjar::count() >= 5,
             27 => InventarisPeralatan::where('jenis', 'praktik')->exists(),
             28 => Ruangan::exists(),
             29 => \App\Models\KepemilikanGedung::exists(),
-            // Standar 6 — Pengelolaan
+            // Standar 6 - Pengelolaan
             30 => ProfilPimpinan::exists(),
             31 => ProfilPimpinan::whereNotNull('riwayat_diklat')->exists(),
             32 => ForumMasyarakat::exists(),
@@ -118,13 +118,13 @@ class AkreditasiAdminController extends Controller
             55 => JurnalTransaksi::exists() || AkunKeuangan::exists(),
             56 => BospBundelTahunan::exists() || BospLampiranPdf::exists(),
             57 => BospBundelTahunan::whereNotNull('file_bundel_pdf_path')->exists() || BospLampiranPdf::exists(),
-            // Standar 7 — Pembiayaan
+            // Standar 7 - Pembiayaan
             58 => SumberDana::exists() || AkunKeuangan::where('kategori', 'pendapatan')->exists(),
             59 => SumberDana::count() >= 2 || AkunKeuangan::where('kode_akun', 'like', '4%')->count() >= 2,
             60 => SumberDana::whereNotNull('dokumen_url')->exists() || BospLampiranPdf::where('kategori_lampiran', 'rkas')->exists(),
-            61 => Pengguna::whereIn('peran', ['bendahara', 'admin', 'super_admin'])->exists(),
+            61 => Pengguna::whereIn('peran', ['admin', 'kepala_sekolah'])->exists(),
             62 => JurnalTransaksi::exists() || AkunKeuangan::exists(),
-            // Standar 8 — Penilaian
+            // Standar 8 - Penilaian
             63 => MataPelajaran::where('kkm', '>', 0)->exists() || MataPelajaran::exists(),
             64 => \App\Models\NilaiAkademik::exists() || MataPelajaran::exists(),
             65 => KeikutsertaanUjianNasional::exists(),

@@ -25,10 +25,10 @@
                 </p>
             </div>
             <div class="flex flex-col sm:flex-row flex-wrap gap-2.5 w-full md:w-auto">
-                <x-komponen.ui.tombol tautan="{{ route('siswa.raport') }}" varian="primary" ukuran="md" ikon="document" kelas="w-full sm:w-auto justify-center">
+                <x-komponen.ui.tombol tautan="{{ route('murid.raport') }}" varian="primary" ukuran="md" ikon="document" kelas="w-full sm:w-auto justify-center">
                     Lihat e-Rapor
                 </x-komponen.ui.tombol>
-                <x-komponen.ui.tombol tautan="{{ route('siswa.kartu') }}" varian="secondary" ukuran="md" ikon="card" kelas="w-full sm:w-auto justify-center">
+                <x-komponen.ui.tombol tautan="{{ route('murid.kartu') }}" varian="secondary" ukuran="md" ikon="card" kelas="w-full sm:w-auto justify-center">
                     Kartu Pelajar
                 </x-komponen.ui.tombol>
             </div>

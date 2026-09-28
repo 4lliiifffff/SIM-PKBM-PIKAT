@@ -12,7 +12,7 @@ use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 /**
- * Controller autentikasi — login dan logout pengguna.
+ * Controller autentikasi - login dan logout pengguna.
  * Menggunakan guard 'web' dengan model Pengguna dan field nama_pengguna.
  */
 class MasukController extends Controller
@@ -115,8 +115,13 @@ class MasukController extends Controller
 
         $path = parse_url($intendedUrl, PHP_URL_PATH) ?? '';
 
-        // Jika intended URL adalah area admin, hanya izinkan Super Admin / Admin
-        if (str_starts_with($path, '/admin') && !($pengguna->isSuperAdmin() || $pengguna->isAdmin())) {
+        // Jika intended URL adalah area admin, hanya izinkan Admin
+        if (str_starts_with($path, '/admin') && !$pengguna->isAdmin()) {
+            return $dashboardUrl;
+        }
+
+        // Jika intended URL adalah area kepala sekolah
+        if (str_starts_with($path, '/kepala-sekolah') && !$pengguna->isKepalaSekolah()) {
             return $dashboardUrl;
         }
 
@@ -125,8 +130,8 @@ class MasukController extends Controller
             return $dashboardUrl;
         }
 
-        // Jika intended URL adalah area siswa, hanya izinkan Peserta Didik
-        if (str_starts_with($path, '/siswa') && !$pengguna->isPesertaDidik()) {
+        // Jika intended URL adalah area murid / siswa, hanya izinkan Murid
+        if ((str_starts_with($path, '/murid') || str_starts_with($path, '/siswa')) && !$pengguna->isMurid()) {
             return $dashboardUrl;
         }
 
@@ -148,16 +153,20 @@ class MasukController extends Controller
      */
     private function getDashboardUrl($pengguna): string
     {
-        if ($pengguna->isSuperAdmin() || $pengguna->isAdmin()) {
+        if ($pengguna->isAdmin()) {
             return route('admin.dashboard');
+        }
+
+        if ($pengguna->isKepalaSekolah()) {
+            return route('kepala_sekolah.dashboard');
         }
 
         if ($pengguna->isTutor()) {
             return route('tutor.dashboard');
         }
 
-        if ($pengguna->isPesertaDidik()) {
-            return route('siswa.dashboard');
+        if ($pengguna->isMurid()) {
+            return route('murid.dashboard');
         }
 
         if ($pengguna->isOrangTua()) {

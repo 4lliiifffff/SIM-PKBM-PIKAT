@@ -9,7 +9,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
- * Model JurnalDetail — Baris Mutasi Debit & Kredit Akuntansi.
+ * Model JurnalDetail - Baris Mutasi Debit & Kredit Akuntansi.
  *
  * @property int   $id
  * @property int   $jurnal_transaksi_id

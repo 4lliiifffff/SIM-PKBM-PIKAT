@@ -25,7 +25,7 @@ class BospLpjTest extends TestCase
     {
         parent::setUp();
 
-        Role::firstOrCreate(['name' => 'super_admin', 'guard_name' => 'web']);
+        
         Role::firstOrCreate(['name' => 'admin', 'guard_name' => 'web']);
         Role::firstOrCreate(['name' => 'tutor', 'guard_name' => 'web']);
 

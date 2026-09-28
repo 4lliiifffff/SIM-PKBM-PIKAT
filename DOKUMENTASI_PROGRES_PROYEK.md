@@ -113,10 +113,10 @@ graph TD
 - **Rute**: `asesor.dashboard`, `asesor.penilaian.simpan`, `asesor.berita_acara.cetak`.
 - **Status**: **Selesai (100%)**
 
-#### Modul 10: Manajemen SDM, Multi-Peran (RBAC 6 Peran) & Audit Log
-- **Fungsi Utama**: Pengelolaan 6 peran pengguna (Super Admin, Admin TU, Tutor/Pendidik, Peserta Didik, Orang Tua, Asesor), pencatatan jejak audit aktivitas (*LogAudit*), serta panel status & cache pemeliharaan sistem.
+#### Modul 10: Manajemen SDM, Multi-Peran (RBAC 6 Peran Resmi) & Audit Log
+- **Fungsi Utama**: Pengelolaan tepat 6 peran pengguna resmi (Admin, Kepala Sekolah, Asesor, Tutor, Murid, Orang Tua), pencatatan jejak audit aktivitas (*LogAudit*), integrasi Single Sign-On (SSO) ekosistem PKBM, serta panel status & cache pemeliharaan sistem.
 - **Model Eloquent**: `Pengguna`, `User`, `LogAudit`.
-- **Migrasi**: `2026_08_10_000000_buat_tabel_izin_spatie`, `2026_08_10_000001_buat_tabel_pengguna`, `2026_08_19_000001_tambah_role_super_admin`.
+- **Migrasi**: `2026_08_10_000000_buat_tabel_izin_spatie`, `2026_08_10_000001_buat_tabel_pengguna`, `2026_09_28_234000_standarisasi_enam_role_resmi`.
 - **Controller**: `Admin\PenggunaAdminController`, `Admin\LogAuditAdminController`, `Admin\StatusSistemAdminController`, `Admin\ProfilController`.
 - **Rute**: `admin.pengguna.*`, `admin.log_audit.*`, `admin.sistem.*`, `admin.profil.*`.
 - **Status**: **Selesai (100%)**
@@ -411,6 +411,76 @@ Setiap penambahan fitur atau penyesuaian kode **WAJIB** dicatat di bawah ini den
 - **Hasil Verifikasi**:
   - Build Vite & Blade Cache: **100% Sukses**.
   - Rangkaian Pengujian PHPUnit (87 Test, 279 Assertions): **100% Passed (Nol Redundansi)**.
+
+### [2026-09-28] Penyelarasan Peran Pengguna (Admin & Kepala Sekolah) dengan Arsitektur Ekosistem SSO Satelit
+- **Akar Masalah**:
+  1. Peran `super_admin` pada SIMPIKAT perlu diselaraskan menjadi `admin` (Administrator Utama), sedangkan peran `admin` lama diselaraskan menjadi `kepala_sekolah` (Kepala Sekolah / Pimpinan PKBM) agar kompatibel 100% dengan ekosistem Single Sign-On (SSO) aplikasi Presensi (`kehadiran.pkbmpikat.com` / `pengembangan-presensi-pikat`).
+  2. Struktur modul, controller, view, rute, model, dan otorisasi Spatie perlu dipertahankan tetap rapi, konsisten, dan modular.
+- **Perbaikan Kode**:
+  - [database/migrations/2026_09_28_233000_perbarui_peran_admin_dan_kepala_sekolah.php](file:///c:/laragon/www/SIMPIKAT/database/migrations/2026_09_28_233000_perbarui_peran_admin_dan_kepala_sekolah.php): Migrasi enum peran pengguna `('admin', 'kepala_sekolah', 'super_admin', 'tutor', 'peserta_didik', 'orang_tua', 'asesor')`, pemindahan data akun, serta pendaftaran Spatie Roles `admin` dan `kepala_sekolah`.
+  - [app/Models/Pengguna.php](file:///c:/laragon/www/SIMPIKAT/app/Models/Pengguna.php): Menambahkan method `isKepalaSekolah()`, menyelaraskan `isAdmin()` & `isSuperAdmin()`, serta memperbarui label peran antarmuka.
+  - [app/Providers/AppServiceProvider.php](file:///c:/laragon/www/SIMPIKAT/app/Providers/AppServiceProvider.php): Menyelaraskan `Gate::before` untuk memberikan hak akses penuh kepada `$pengguna->isAdmin()`.
+  - [routes/web.php](file:///c:/laragon/www/SIMPIKAT/routes/web.php) & [routes/admin.php](file:///c:/laragon/www/SIMPIKAT/routes/admin.php): Mengizinkan peran `admin`, `kepala_sekolah`, dan `super_admin` masuk ke panel `/admin`, serta membatasi rute kontrol sistem (`log-audit` dan `sistem/status`) khusus peran `admin`.
+  - [app/Http/Controllers/Admin/PenggunaAdminController.php](file:///c:/laragon/www/SIMPIKAT/app/Http/Controllers/Admin/PenggunaAdminController.php): Penyesuaian validasi peran, statistik, dan proteksi otorisasi berbasis `isAdmin()`.
+  - [resources/views/admin/pengguna/index.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/admin/pengguna/index.blade.php) & [form.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/admin/pengguna/form.blade.php): Opsi peran antarmuka (Administrator, Kepala Sekolah, Tutor, Siswa, Orang Tua, Asesor) serta badge status visual desktop dan mobile.
+  - [app/Services/SsoService.php](file:///c:/laragon/www/SIMPIKAT/app/Services/SsoService.php): Memastikan `getDashboardUrl` mengarahkan `admin` dan `kepala_sekolah` ke rute `admin.dashboard`.
+  - Penyelarasan indikator PTK akreditasi di `AkreditasiAdminController`, `DashboardAdminController`, `AsesorDashboardController`, dan `AsesorAkreditasiController`.
+  - [tests/Feature/SuperAdminTest.php](file:///c:/laragon/www/SIMPIKAT/tests/Feature/SuperAdminTest.php): Penyesuaian suite pengujian otorisasi untuk peran Administrator dan Kepala Sekolah.
+### [2026-09-28] Standarisasi Definitif 6 Peran Resmi Pengguna SIMPIKAT
+- **Akar Masalah**:
+  1. Peran pengguna perlu disederhanakan dan distandarisasikan secara definitif menjadi tepat 6 role resmi: `admin`, `kepala_sekolah`, `asesor`, `tutor`, `murid`, dan `orang_tua`.
+  2. Peran lama `super_admin` dihapus total dari database dan Spatie permission, sedangkan sebutan `peserta_didik` diselaraskan ke `murid`.
+- **Perbaikan Kode**:
+  - [database/migrations/2026_09_28_234000_standarisasi_enam_role_resmi.php](file:///c:/laragon/www/SIMPIKAT/database/migrations/2026_09_28_234000_standarisasi_enam_role_resmi.php): Mengonversi seluruh data `super_admin` ke `admin`, `peserta_didik` ke `murid`, menyetel enum kolom `peran` menjadi `['admin', 'kepala_sekolah', 'asesor', 'tutor', 'murid', 'orang_tua']`, dan menghapus role `super_admin` dari Spatie permission.
+  - [database/migrations/2026_08_10_000001_buat_tabel_pengguna.php](file:///c:/laragon/www/SIMPIKAT/database/migrations/2026_08_10_000001_buat_tabel_pengguna.php): Menyelaraskan skema awal enum untuk kompatibilitas pengujian in-memory SQLite.
+  - [app/Models/Pengguna.php](file:///c:/laragon/www/SIMPIKAT/app/Models/Pengguna.php): Menetapkan helper method resmi `isAdmin()`, `isKepalaSekolah()`, `isAsesor()`, `isTutor()`, `isMurid()`, dan `isOrangTua()`.
+  - [app/Services/SsoService.php](file:///c:/laragon/www/SIMPIKAT/app/Services/SsoService.php): Memetakan 6 role resmi ke endpoint dashboard masing-masing secara presisi.
+  - [app/Http/Controllers/Admin/PenggunaAdminController.php](file:///c:/laragon/www/SIMPIKAT/app/Http/Controllers/Admin/PenggunaAdminController.php): Penyelarasan filter, statistik 6 role, dan validasi simpan/perbarui akun pengguna.
+  - [resources/views/admin/pengguna/index.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/admin/pengguna/index.blade.php) & [form.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/admin/pengguna/form.blade.php): Pilihan formulir dan badge peran diselaraskan hanya untuk 6 role resmi.
+  - [database/seeders/DatabaseSeeder.php](file:///c:/laragon/www/SIMPIKAT/database/seeders/DatabaseSeeder.php): Inisialisasi awal tepat 6 role resmi Spatie beserta data seeder pengguna.
+  - Pemutakhiran suite pengujian di `SuperAdminTest.php`, `MultiRoleIntegrationTest.php`, `SsoIntegrationTest.php`, `AsesorPortalTest.php`, `CmsLengkapSuperAdminTest.php`, dan `DateValidationTest.php`.
+- **Hasil Verifikasi**:
+  - Build Vite & Blade Cache: **100% Sukses**.
+  - Rangkaian Pengujian PHPUnit: **100% Passed**.
+
+### [2026-09-28] Restrukturisasi Modular Arsitektur Folder Controller, Views, dan Routes untuk 6 Peran Resmi
+- **Akar Masalah**:
+  1. Peran Kepala Sekolah sebelumnya masih berbagi direktori Controller dan Views di bawah folder `Admin`.
+  2. Peran Murid sebelumnya masih menggunakan folder `views/siswa/` dan penanganan route closure di `routes/siswa.php`.
+- **Perbaikan Kode**:
+  - **Restrukturisasi Kepala Sekolah**:
+    - Controller terisolasi: [app/Http/Controllers/KepalaSekolah/KepalaSekolahDashboardController.php](file:///c:/laragon/www/SIMPIKAT/app/Http/Controllers/KepalaSekolah/KepalaSekolahDashboardController.php).
+    - Rute modular terisolasi: [routes/kepala_sekolah.php](file:///c:/laragon/www/SIMPIKAT/routes/kepala_sekolah.php) (`prefix: /kepala-sekolah`, `name: kepala_sekolah.`, middleware `role:kepala_sekolah|admin`).
+    - Views terisolasi: [resources/views/kepala-sekolah/](file:///c:/laragon/www/SIMPIKAT/resources/views/kepala-sekolah/) (`dashboard.blade.php`, `akademik.blade.php`, `keuangan.blade.php`, `akreditasi.blade.php`).
+  - **Restrukturisasi Murid**:
+    - Controller terisolasi: [app/Http/Controllers/Murid/MuridDashboardController.php](file:///c:/laragon/www/SIMPIKAT/app/Http/Controllers/Murid/MuridDashboardController.php).
+    - Rute modular terisolasi: [routes/murid.php](file:///c:/laragon/www/SIMPIKAT/routes/murid.php) (`prefix: /murid`, `name: murid.`, middleware `role:murid|peserta_didik`).
+    - Views terisolasi: [resources/views/murid/](file:///c:/laragon/www/SIMPIKAT/resources/views/murid/) (`dashboard.blade.php`, `raport.blade.php`, `kartu.blade.php`, `profil.blade.php`).
+    - Rute alias `/siswa` tetap dipertahankan sebagai fallback kompatibilitas mulus.
+  - **Penyelarasan Autentikasi & Navigasi**:
+    - [app/Http/Controllers/Auth/MasukController.php](file:///c:/laragon/www/SIMPIKAT/app/Http/Controllers/Auth/MasukController.php) & [app/Services/SsoService.php](file:///c:/laragon/www/SIMPIKAT/app/Services/SsoService.php): Smart redirect memetakan langsung `kepala_sekolah` ke `route('kepala_sekolah.dashboard')` dan `murid` ke `route('murid.dashboard')`.
+    - [resources/views/layouts/partials/sidebar.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/layouts/partials/sidebar.blade.php): Menambahkan blok menu kepemimpinan Kepala Sekolah dan menyelaraskan navigasi portal Murid.
+### [2026-09-29] Eliminasi Tuntas Sisa Istilah Super Admin dan Penyelarasan Murni Peran Murid
+- **Akar Masalah**:
+  1. Masih terdapat sisa penyebutan teks 'Super Admin' pada query kualifikasi tendik akreditasi, docblock controller, serta teks antarmuka navbar/spotlight.
+  2. Masih terdapat folder legacy `views/siswa/`, rute `siswa.php`, pemanggilan `route('siswa.*')` di navbar publik, serta method `isSuperAdmin()` di model Pengguna.
+- **Perbaikan Kode**:
+  - **Eliminasi Total Super Admin**:
+    - Membersihkan seluruh query kualifikasi pendidik di `DashboardAdminController`, `AkreditasiAdminController`, `AsesorDashboardController`, dan `AsesorAkreditasiController` menjadi hanya mengecek peran `admin` dan `kepala_sekolah`.
+    - Menghapus method `isSuperAdmin()` dari model [app/Models/Pengguna.php](file:///c:/laragon/www/SIMPIKAT/app/Models/Pengguna.php).
+    - Menyelaraskan seluruh docblock controller status sistem, log audit, pengguna, galeri, dan CMS menjadi Administrator.
+    - Menghilangkan kondisi `isSuperAdmin()` pada sidebar dan menyatukan menu Kontrol Sistem ke dalam hak akses `isAdmin()`.
+    - Membersihkan seluruh label teks "Super Admin" pada berkas view antarmuka.
+  - **Penyelarasan Murni Peran Murid**:
+    - Menghapus direktori legacy `resources/views/siswa/` dan berkas rute `routes/siswa.php`.
+    - Menyelaraskan [bootstrap/app.php](file:///c:/laragon/www/SIMPIKAT/bootstrap/app.php) dan [app/Http/Controllers/Admin/ProfilController.php](file:///c:/laragon/www/SIMPIKAT/app/Http/Controllers/Admin/ProfilController.php) ke `route('murid.dashboard')` dan `murid.profil`.
+    - Memperbarui navbar publik desktop [resources/views/komponen/publik/navbar.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/komponen/publik/navbar.blade.php) dan mobile [resources/views/layouts/publik.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/layouts/publik.blade.php) agar murni memanggil `route('murid.*')` dan `$pengguna->isMurid()`.
+    - Menyelaraskan command palette [resources/views/layouts/admin.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/layouts/admin.blade.php) ke rute `murid.*`.
+    - Mengalihkan permintaan URL legacy `/siswa` secara langsung ke `/murid`.
+    - Membersihkan seluruh suite test (`tests/Feature/`) dari istilah `super_admin` dan `route('siswa.*')`.
+- **Hasil Verifikasi**:
+  - Pindai Grep Repositori: **Nol Temuan (0 sisa super_admin / siswa view)**.
+  - Suite Pengujian PHPUnit: **100% Passed**.
 
 ---
 
