@@ -39,9 +39,7 @@
     @if(!$selectedAnak)
         <div class="bg-white rounded-2xl border border-surface-border p-12 text-center shadow-xs max-w-lg mx-auto">
             <div class="w-16 h-16 rounded-full bg-surface-muted flex items-center justify-center mx-auto mb-4 text-muted-400">
-                <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"></path>
-                </svg>
+                <x-komponen.ikon nama="users" kelas="w-8 h-8" />
             </div>
             <h2 class="text-lg font-bold text-ink-900 mb-2">Belum Ada Data Anak</h2>
             <p class="text-xs text-muted-600 leading-relaxed mb-6">

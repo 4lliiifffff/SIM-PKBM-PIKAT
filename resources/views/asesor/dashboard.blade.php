@@ -25,10 +25,8 @@
         </div>
         <div class="flex items-center gap-3 w-full md:w-auto">
             <a href="{{ route('asesor.laporan.index') }}" class="btn-primary w-full md:w-auto justify-center">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
-                </svg>
-                Berita Acara & Rekap Skor
+                <x-komponen.ikon nama="document" kelas="w-4 h-4" />
+                <span>Berita Acara & Rekap Skor</span>
             </a>
         </div>
     </div>
@@ -101,9 +99,7 @@
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 pb-4 border-b border-surface-border">
             <div>
                 <h3 class="text-lg font-bold text-ink-900 flex items-center gap-2">
-                    <svg class="w-5 h-5 text-gold-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
-                    </svg>
+                    <x-komponen.ikon nama="check" kelas="w-5 h-5 text-gold-600" />
                     Daftar 8 Standar Nasional Pendidikan (72 Butir)
                 </h3>
                 <p class="text-xs text-muted-600 mt-0.5">Klik standar untuk meninjau instrumen, memeriksa berkas bukti fisik sekolah, dan memasukkan nilai/catatan asesor.</p>

@@ -123,9 +123,9 @@
         {{-- Search Input Area --}}
         <div class="relative flex-none border-b border-gray-100 p-2">
             <form x-ref="searchForm" action="{{ route('berita.index') }}" method="GET" @submit.prevent="chooseSelected" class="relative flex items-center">
-                <svg class="absolute left-4 w-5 h-5 text-gray-400 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-                </svg>
+                <span class="absolute left-4 pointer-events-none text-gray-400">
+                    <x-komponen.ikon nama="search" kelas="w-5 h-5" strokeWidth="2.5" />
+                </span>
                 
                 <input x-ref="searchInput" 
                        type="text" 
@@ -140,14 +140,11 @@
                 
                 {{-- Loading Spinner --}}
                 <div x-show="loading" class="absolute right-14" style="display: none;">
-                    <svg class="animate-spin w-5 h-5 text-navy-800" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-                        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-                        <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-                    </svg>
+                    <x-komponen.ikon nama="refresh" kelas="animate-spin w-5 h-5 text-navy-800" />
                 </div>
 
                 <button type="button" @click="tutupModal()" class="absolute right-3 p-2 text-gray-400 hover:text-red-500 hover:bg-red-50 rounded-lg transition-colors cursor-pointer">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12"></path></svg>
+                    <x-komponen.ikon nama="x" kelas="w-5 h-5" strokeWidth="2.5" />
                 </button>
             </form>
         </div>
@@ -175,9 +172,9 @@
                                 </div>
                             </div>
 
-                            <svg class="w-4 h-4 text-gray-300" :class="selectedIndex === index ? 'text-navy-800 translate-x-1' : ''" class="transition-all" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"/>
-                            </svg>
+                            <span class="text-gray-300 transition-all" :class="selectedIndex === index ? 'text-navy-800 translate-x-1' : ''">
+                                <x-komponen.ikon nama="chevron-right" kelas="w-4 h-4" strokeWidth="2.5" />
+                            </span>
                         </a>
                     </template>
                 </div>
@@ -185,10 +182,8 @@
 
             <template x-if="!loading && suggestions.length === 0 && cariQuery.trim().length > 0">
                 <div class="py-12 text-center px-4">
-                    <div class="w-12 h-12 bg-gray-50 rounded-full flex items-center justify-center mx-auto mb-4 border border-gray-100">
-                        <svg class="w-6 h-6 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-                        </svg>
+                    <div class="w-12 h-12 bg-gray-50 rounded-full flex items-center justify-center mx-auto mb-4 border border-gray-100 text-gray-300">
+                        <x-komponen.ikon nama="search" kelas="w-6 h-6" strokeWidth="1.5" />
                     </div>
                     <h3 class="text-xs font-bold text-ink-900 mb-1">Tidak ditemukan</h3>
                     <p class="text-[11px] text-gray-400">Coba gunakan kata kunci lain untuk mencari berita atau program.</p>

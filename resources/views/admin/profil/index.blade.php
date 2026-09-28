@@ -154,9 +154,7 @@
                                 <div class="px-6 py-4 border-b border-surface-border flex items-center justify-between">
                                     <h3 class="text-xs font-bold uppercase tracking-wider text-ink-900">Atur Potongan Foto (1:1)</h3>
                                     <button type="button" @click="tutupModal()" class="p-2 rounded-xl text-muted-600 hover:bg-surface-base transition-colors">
-                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
-                                        </svg>
+                                        <x-komponen.ikon nama="x" kelas="w-4 h-4" />
                                     </button>
                                 </div>
 

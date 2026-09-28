@@ -267,18 +267,14 @@
                             <button type="button" 
                                     @click.stop="cropImageSrc = previewUrl; openCropper()"
                                     class="px-3 py-1.5 bg-navy-800 hover:bg-navy-700 text-white rounded-lg text-xs font-bold shadow-md flex items-center gap-1.5 transition-transform active:scale-95">
-                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
-                                </svg>
+                                <x-komponen.ikon nama="photo" kelas="w-3.5 h-3.5" />
                                 <span>Potong / Edit</span>
                             </button>
                         @endif
                         <button type="button" 
                                 @click.stop="removeFile($event)"
                                 class="px-3 py-1.5 bg-rose-600 hover:bg-rose-700 text-white rounded-lg text-xs font-bold shadow-md flex items-center gap-1.5 transition-transform active:scale-95">
-                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
-                            </svg>
+                            <x-komponen.ikon nama="trash" kelas="w-3.5 h-3.5" />
                             <span>Hapus</span>
                         </button>
                     </div>
@@ -287,9 +283,7 @@
 
             <template x-if="!previewUrl">
                 <div class="w-10 h-10 rounded-full bg-slate-100 flex items-center justify-center text-slate-500 group-hover:scale-110 transition-transform shadow-xs">
-                    <svg class="w-5 h-5 text-navy-950" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/>
-                    </svg>
+                    <x-komponen.ikon nama="upload" kelas="w-5 h-5 text-navy-950" />
                 </div>
             </template>
 
@@ -319,9 +313,7 @@
                 <div class="px-5 py-3.5 border-b border-surface-border flex items-center justify-between bg-slate-50">
                     <div class="flex items-center gap-2">
                         <span class="p-1.5 bg-navy-100 text-navy-800 rounded-lg">
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
-                            </svg>
+                            <x-komponen.ikon nama="photo" kelas="w-4 h-4" />
                         </span>
                         <div>
                             <h3 class="text-sm font-bold text-ink-900">Potong & Atur Gambar</h3>
@@ -329,9 +321,7 @@
                         </div>
                     </div>
                     <button type="button" @click="closeCropModal()" class="text-slate-400 hover:text-slate-600 p-1 rounded-lg hover:bg-slate-200 transition-colors">
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
-                        </svg>
+                        <x-komponen.ikon nama="x" kelas="w-5 h-5" />
                     </button>
                 </div>
 
@@ -349,9 +339,7 @@
                         <div class="flex items-center gap-2 flex-1 min-w-[240px]">
                             <span class="text-[10px] font-bold text-muted-600 uppercase tracking-wider min-w-[42px]">Zoom</span>
                             <button type="button" @click="zoomOut()" class="p-1.5 bg-white border border-surface-border hover:bg-slate-100 rounded-lg text-slate-700 shadow-2xs">
-                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 12H4"></path>
-                                </svg>
+                                <x-komponen.ikon nama="x" kelas="w-3.5 h-3.5" />
                             </button>
                             <input type="range" 
                                    min="0.1" 
@@ -361,9 +349,7 @@
                                    @input="handleZoomSlider($event)" 
                                    class="w-full accent-navy-800 cursor-pointer h-1.5 bg-slate-200 rounded-lg appearance-none">
                             <button type="button" @click="zoomIn()" class="p-1.5 bg-white border border-surface-border hover:bg-slate-100 rounded-lg text-slate-700 shadow-2xs">
-                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
-                                </svg>
+                                <x-komponen.ikon nama="plus" kelas="w-3.5 h-3.5" />
                             </button>
                             <span class="text-xs font-mono font-bold text-navy-900 w-10 text-right" x-text="Math.round(zoomLevel * 100) + '%'"></span>
                         </div>
@@ -392,17 +378,13 @@
                             {{-- Rotate Left --}}
                             <button type="button" @click="rotate(-90)" title="Putar Kiri 90°"
                                     class="px-2.5 py-1.5 bg-white border border-surface-border hover:bg-slate-100 rounded-lg text-xs font-medium text-slate-700 flex items-center gap-1 shadow-2xs">
-                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h10a8 8 0 018 8v2M3 10l6 6m-6-6l6-6"></path>
-                                </svg>
+                                <x-komponen.ikon nama="arrow-left" kelas="w-3.5 h-3.5" />
                                 <span>-90°</span>
                             </button>
                             {{-- Rotate Right --}}
                             <button type="button" @click="rotate(90)" title="Putar Kanan 90°"
                                     class="px-2.5 py-1.5 bg-white border border-surface-border hover:bg-slate-100 rounded-lg text-xs font-medium text-slate-700 flex items-center gap-1 shadow-2xs">
-                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 10H11a8 8 0 00-8 8v2m18-10l-6 6m6-6l-6-6"></path>
-                                </svg>
+                                <x-komponen.ikon nama="arrow-right" kelas="w-3.5 h-3.5" />
                                 <span>+90°</span>
                             </button>
                             {{-- Flip X --}}
@@ -430,9 +412,7 @@
                             </button>
                             <button type="button" @click="applyCrop()" 
                                     class="px-5 py-2 bg-navy-800 hover:bg-navy-700 text-white rounded-xl text-xs font-bold shadow-md transition-transform active:scale-95 flex items-center gap-1.5">
-                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
-                                </svg>
+                                <x-komponen.ikon nama="check" kelas="w-4 h-4" />
                                 <span>Terapkan Potongan</span>
                             </button>
                         </div>

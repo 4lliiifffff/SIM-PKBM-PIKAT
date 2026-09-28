@@ -27,23 +27,17 @@
         <div class="flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center gap-2.5">
             <a href="{{ route('admin.akreditasi.dashboard') }}"
                class="inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-xs font-bold uppercase tracking-wider shadow-xs transition-all duration-200 w-full sm:w-auto">
-                <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z"/>
-                </svg>
+                <x-komponen.ikon nama="shield" kelas="w-4 h-4 text-emerald-400" />
                 Audit 8 Standar SNP
             </a>
-            <a href="{{ route('admin.akreditasi.keuangan.index') }}"
+            <a href="{{ route('admin.keuangan.index') }}"
                class="inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-white hover:bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold uppercase tracking-wider text-slate-700 hover:text-black shadow-xs transition-all w-full sm:w-auto">
-                <svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
-                </svg>
-                Buku Kas & BOP
+                <x-komponen.ikon nama="wallet" kelas="w-4 h-4 text-emerald-600" />
+                Buku Besar & Keuangan
             </a>
             <a href="{{ route('admin.pmb.index') }}"
                class="inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-white hover:bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold uppercase tracking-wider text-slate-700 hover:text-black shadow-xs transition-all w-full sm:w-auto">
-                <svg class="w-4 h-4 text-amber-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z"/>
-                </svg>
+                <x-komponen.ikon nama="users" kelas="w-4 h-4 text-amber-500" />
                 PMB ({{ $statistik['pmb_baru'] }})
             </a>
         </div>
@@ -54,9 +48,7 @@
         <div class="mb-8">
             <div class="flex items-center justify-between mb-3">
                 <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 flex items-center gap-2">
-                    <svg class="w-4 h-4 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/>
-                    </svg>
+                    <x-komponen.ikon nama="bolt" kelas="w-4 h-4 text-indigo-600" />
                     Tindak Lanjut & Rekomendasi Keputusan Manajemen
                 </h3>
                 <span class="text-[11px] text-slate-400">{{ count($rekomendasiKeputusan) }} Rekomendasi Aktif</span>
@@ -94,9 +86,7 @@
         <div class="bg-white rounded-2xl border border-slate-200/80 p-5 hover:border-blue-300 hover:shadow-sm transition-all">
             <div class="flex items-center justify-between mb-3">
                 <div class="w-10 h-10 rounded-xl flex items-center justify-center bg-blue-50 text-blue-600 border border-blue-100">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
-                    </svg>
+                    <x-komponen.ikon nama="shield" kelas="w-5 h-5" />
                 </div>
                 <span class="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-emerald-50 text-emerald-700 border border-emerald-200">
                     {{ $statistik['predikat_akreditasi'] }}
@@ -114,9 +104,7 @@
         <div class="bg-white rounded-2xl border border-slate-200/80 p-5 hover:border-indigo-300 hover:shadow-sm transition-all">
             <div class="flex items-center justify-between mb-3">
                 <div class="w-10 h-10 rounded-xl flex items-center justify-center bg-indigo-50 text-indigo-600 border border-indigo-100">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"/>
-                    </svg>
+                    <x-komponen.ikon nama="users" kelas="w-5 h-5" />
                 </div>
                 <a href="{{ route('admin.buku_induk.index') }}" class="text-[11px] font-bold text-slate-400 hover:text-indigo-600">Buku Induk →</a>
             </div>
@@ -132,11 +120,9 @@
         <div class="bg-white rounded-2xl border border-slate-200/80 p-5 hover:border-emerald-300 hover:shadow-sm transition-all">
             <div class="flex items-center justify-between mb-3">
                 <div class="w-10 h-10 rounded-xl flex items-center justify-center bg-emerald-50 text-emerald-600 border border-emerald-100">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z"/>
-                    </svg>
+                    <x-komponen.ikon nama="cash" kelas="w-5 h-5" />
                 </div>
-                <a href="{{ route('admin.akreditasi.keuangan.index') }}" class="text-[11px] font-bold text-slate-400 hover:text-emerald-600">Keuangan →</a>
+                <a href="{{ route('admin.keuangan.index') }}" class="text-[11px] font-bold text-slate-400 hover:text-emerald-600">Keuangan →</a>
             </div>
             <div class="text-2xl sm:text-3xl font-black font-mono text-slate-900 tracking-tight">
                 Rp {{ number_format($statistik['saldo_kas'], 0, ',', '.') }}
@@ -151,9 +137,7 @@
         <div class="bg-white rounded-2xl border border-slate-200/80 p-5 hover:border-amber-300 hover:shadow-sm transition-all">
             <div class="flex items-center justify-between mb-3">
                 <div class="w-10 h-10 rounded-xl flex items-center justify-center bg-amber-50 text-amber-600 border border-amber-100">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/>
-                    </svg>
+                    <x-komponen.ikon nama="building" kelas="w-5 h-5" />
                 </div>
                 <a href="{{ route('admin.akreditasi.sarpras.index') }}" class="text-[11px] font-bold text-slate-400 hover:text-amber-600">Sarpras →</a>
             </div>
@@ -173,9 +157,7 @@
             <div class="mb-4 pb-4 border-b border-slate-100 flex items-center justify-between">
                 <div>
                     <h3 class="font-bold text-slate-900 text-base flex items-center gap-2">
-                        <svg class="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
-                        </svg>
+                        <x-komponen.ikon nama="chart" kelas="w-5 h-5 text-blue-600" />
                         Tingkat Kepatuhan 8 Standar SNP
                     </h3>
                     <p class="text-xs text-slate-500 mt-0.5">Evaluasi kesiapan per pilar Standar Nasional Pendidikan</p>
@@ -244,9 +226,7 @@
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-5 pb-4 border-b border-slate-100">
                 <div>
                     <h3 class="font-bold text-slate-900 text-base flex items-center gap-2">
-                        <svg class="w-5 h-5 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 12l3-3 3 3 4-4M8 21l4-4 4 4M3 4h18M4 4h16v12a1 1 0 01-1 1H5a1 1 0 01-1-1V4z"/>
-                        </svg>
+                        <x-komponen.ikon nama="chart" kelas="w-5 h-5 text-emerald-600" />
                         Arus Kas & Realisasi Anggaran Operasional ({{ date('Y') }})
                     </h3>
                     <p class="text-xs text-slate-500 mt-0.5">Analisis tren likuiditas: Penerimaan BOP/Swadana vs Belanja Operasional Lembaga</p>
@@ -271,10 +251,7 @@
             <div>
                 <div class="mb-4 pb-4 border-b border-slate-100">
                     <h3 class="font-bold text-slate-900 text-base flex items-center gap-2">
-                        <svg class="w-5 h-5 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 3.055A9.001 9.001 0 1020.945 13H11V3.055z"/>
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.488 9H15V3.512A9.025 9.025 0 0120.488 9z"/>
-                        </svg>
+                        <x-komponen.ikon nama="academic" kelas="w-5 h-5 text-indigo-600" />
                         Kapasitas & Alokasi Program
                     </h3>
                     <p class="text-xs text-slate-500 mt-0.5">Proporsi warga belajar per program layanan</p>

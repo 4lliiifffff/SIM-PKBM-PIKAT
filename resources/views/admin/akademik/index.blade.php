@@ -186,22 +186,22 @@
             <button @click="activeTab = 'paket'" 
                     :class="activeTab === 'paket' ? 'border-navy-800 text-navy-800 font-bold' : 'border-transparent text-muted-600 hover:text-ink-900'"
                     class="px-5 py-3 text-xs uppercase tracking-wider border-b-2 font-bold transition-all duration-200 whitespace-nowrap">
-                <span class="inline-flex items-center gap-1.5"><svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg> 1. Paket & Program</span>
+                <span class="inline-flex items-center gap-1.5"><x-komponen.ikon nama="book" kelas="w-3.5 h-3.5" /> 1. Paket & Program</span>
             </button>
             <button @click="activeTab = 'kelas'" 
                     :class="activeTab === 'kelas' ? 'border-navy-800 text-navy-800 font-bold' : 'border-transparent text-muted-600 hover:text-ink-900'"
                     class="px-5 py-3 text-xs uppercase tracking-wider border-b-2 font-bold transition-all duration-200 whitespace-nowrap">
-                <span class="inline-flex items-center gap-1.5"><svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"/></svg> 2. Kelas & Rombel</span>
+                <span class="inline-flex items-center gap-1.5"><x-komponen.ikon nama="users" kelas="w-3.5 h-3.5" /> 2. Kelas & Rombel</span>
             </button>
             <button @click="activeTab = 'mapel'" 
                     :class="activeTab === 'mapel' ? 'border-navy-800 text-navy-800 font-bold' : 'border-transparent text-muted-600 hover:text-ink-900'"
                     class="px-5 py-3 text-xs uppercase tracking-wider border-b-2 font-bold transition-all duration-200 whitespace-nowrap">
-                <span class="inline-flex items-center gap-1.5"><svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg> 3. Mata Pelajaran</span>
+                <span class="inline-flex items-center gap-1.5"><x-komponen.ikon nama="academic" kelas="w-3.5 h-3.5" /> 3. Mata Pelajaran</span>
             </button>
             <button @click="activeTab = 'tahun_ajaran'" 
                     :class="activeTab === 'tahun_ajaran' ? 'border-navy-800 text-navy-800 font-bold' : 'border-transparent text-muted-600 hover:text-ink-900'"
                     class="px-5 py-3 text-xs uppercase tracking-wider border-b-2 font-bold transition-all duration-200 whitespace-nowrap">
-                <span class="inline-flex items-center gap-1.5"><svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg> 4. Tahun Ajaran</span>
+                <span class="inline-flex items-center gap-1.5"><x-komponen.ikon nama="calendar" kelas="w-3.5 h-3.5" /> 4. Tahun Ajaran</span>
             </button>
         </div>
 
@@ -282,7 +282,7 @@
             <div class="flex justify-end">
                 <div class="relative w-full max-w-xs">
                     <span class="absolute inset-y-0 left-3 flex items-center pointer-events-none text-slate-400">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+                        <x-komponen.ikon nama="search" kelas="w-4 h-4" />
                     </span>
                     <input type="text" x-model="rombelSearch" placeholder="Cari rombel atau wali..." class="w-full pl-9 pr-4 py-2 text-xs border border-surface-border rounded-lg bg-white text-ink-900 focus:outline-none focus:border-ink-900 focus:ring-1 focus:ring-ink-900 placeholder-slate-400">
                 </div>
@@ -323,15 +323,15 @@
                                     <td class="px-6 py-4 text-right space-x-1 whitespace-nowrap">
                                         <a href="{{ route('admin.akademik.rombel.mapel', $r->id) }}"
                                            class="inline-flex items-center gap-1 px-2.5 py-1.5 bg-surface-base hover:bg-surface-muted text-muted-600 hover:text-ink-900 rounded-lg text-[10px] font-bold uppercase tracking-wider border border-surface-border transition-all duration-200">
-                                            <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/></svg> Mapel
+                                            <x-komponen.ikon nama="cog" kelas="w-3 h-3" /> Mapel
                                         </a>
                                         <button @click="bukaEditRombel({{ $r }})"
                                                 class="inline-flex items-center gap-1 px-2.5 py-1.5 bg-sky-50 hover:bg-sky-100 text-sky-700 rounded-lg text-[10px] font-bold uppercase tracking-wider border border-sky-200 transition-all duration-200">
-                                            <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg> Edit
+                                            <x-komponen.ikon nama="edit" kelas="w-3 h-3" /> Edit
                                         </button>
                                         <button @click="konfirmasiHapus('/admin/akademik/rombel/{{ $r->id }}', 'Apakah Anda yakin ingin menghapus rombongan belajar {{ $r->nama_rombel }}?')"
                                                 class="inline-flex items-center gap-1 px-2.5 py-1.5 bg-rose-50 hover:bg-rose-100 text-rose-700 rounded-lg text-[10px] font-bold uppercase tracking-wider border border-rose-200 transition-all duration-200">
-                                            <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg> Hapus
+                                            <x-komponen.ikon nama="trash" kelas="w-3 h-3" /> Hapus
                                         </button>
                                     </td>
                                 </tr>
@@ -375,7 +375,7 @@
             <div class="flex justify-end">
                 <div class="relative w-full max-w-xs">
                     <span class="absolute inset-y-0 left-3 flex items-center pointer-events-none text-slate-400">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+                        <x-komponen.ikon nama="search" kelas="w-4 h-4" />
                     </span>
                     <input type="text" x-model="mapelSearch" placeholder="Cari kode atau nama mapel..." class="w-full pl-9 pr-4 py-2 text-xs border border-surface-border rounded-lg bg-white text-ink-900 focus:outline-none focus:border-ink-900 focus:ring-1 focus:ring-ink-900 placeholder-slate-400">
                 </div>
@@ -408,11 +408,11 @@
                                     <td class="px-6 py-4 text-right space-x-1 whitespace-nowrap">
                                         <button @click="bukaEditMapel({{ $m }})"
                                                 class="inline-flex items-center gap-1 px-2.5 py-1.5 bg-sky-50 hover:bg-sky-100 text-sky-700 rounded-lg text-[10px] font-bold uppercase tracking-wider border border-sky-200 transition-all duration-200">
-                                            <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg> Edit
+                                            <x-komponen.ikon nama="edit" kelas="w-3 h-3" /> Edit
                                         </button>
                                         <button @click="konfirmasiHapus('/admin/akademik/mapel/{{ $m->id }}', 'Apakah Anda yakin ingin menghapus mata pelajaran {{ $m->nama_mapel }}?')"
                                                 class="inline-flex items-center gap-1 px-2.5 py-1.5 bg-rose-50 hover:bg-rose-100 text-rose-700 rounded-lg text-[10px] font-bold uppercase tracking-wider border border-rose-200 transition-all duration-200">
-                                            <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg> Hapus
+                                            <x-komponen.ikon nama="trash" kelas="w-3 h-3" /> Hapus
                                         </button>
                                     </td>
                                 </tr>
@@ -479,18 +479,18 @@
                                                 @csrf
                                                 <button type="submit" 
                                                         class="inline-flex items-center gap-1 px-2.5 py-1.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 rounded-lg text-[10px] font-bold uppercase tracking-wider border border-emerald-200 transition-all duration-200">
-                                                    <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg> Aktifkan
+                                                    <x-komponen.ikon nama="check" kelas="w-3 h-3" /> Aktifkan
                                                 </button>
                                             </form>
                                         @endif
                                         <button @click="bukaEditTa({{ $t }})"
                                                 class="inline-flex items-center gap-1 px-2.5 py-1.5 bg-sky-50 hover:bg-sky-100 text-sky-700 rounded-lg text-[10px] font-bold uppercase tracking-wider border border-sky-200 transition-all duration-200">
-                                            <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg> Edit
+                                            <x-komponen.ikon nama="edit" kelas="w-3 h-3" /> Edit
                                         </button>
                                         @if(!$t->is_aktif)
                                             <button @click="konfirmasiHapus('/admin/akademik/tahun-ajaran/{{ $t->id }}', 'Apakah Anda yakin ingin menghapus Tahun Ajaran {{ $t->kode }}?')"
                                                     class="inline-flex items-center gap-1 px-2.5 py-1.5 bg-rose-50 hover:bg-rose-100 text-rose-700 rounded-lg text-[10px] font-bold uppercase tracking-wider border border-rose-200 transition-all duration-200">
-                                                <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg> Hapus
+                                                <x-komponen.ikon nama="trash" kelas="w-3 h-3" /> Hapus
                                             </button>
                                         @endif
                                     </td>

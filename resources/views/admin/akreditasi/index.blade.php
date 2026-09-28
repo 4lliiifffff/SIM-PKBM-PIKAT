@@ -154,10 +154,7 @@
                             $warnaPersen = $persen >= 75 ? 'text-emerald-700 bg-emerald-50 border-emerald-200' : ($persen >= 40 ? 'text-amber-700 bg-amber-50 border-amber-200' : 'text-rose-700 bg-rose-50 border-rose-200');
                         @endphp
                         <span class="text-xs font-bold font-mono px-2.5 py-1 rounded-full border {{ $warnaPersen }}">{{ $persen }}%</span>
-                        <svg class="w-4 h-4 text-slate-400 transition-transform" :class="buka ? 'rotate-180' : ''"
-                            fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
-                        </svg>
+                        <x-komponen.ikon nama="chevron-down" kelas="w-4 h-4 text-slate-400 transition-transform" ::class="buka ? 'rotate-180' : ''" />
                     </div>
                 </button>
 
@@ -176,9 +173,9 @@
                                         <div class="flex items-center gap-2">
                                             <span class="w-5 h-5 rounded-full flex items-center justify-center flex-shrink-0 {{ $statusOk ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700' }}">
                                                 @if($statusOk)
-                                                    <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"/></svg>
+                                                    <x-komponen.ikon nama="check" kelas="w-3 h-3" />
                                                 @else
-                                                    <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12"/></svg>
+                                                    <x-komponen.ikon nama="x" kelas="w-3 h-3" />
                                                 @endif
                                             </span>
                                             <span class="text-xs font-bold font-mono text-slate-900">Butir {{ $butir }}</span>
@@ -195,7 +192,7 @@
                                     @if($subInfo)
                                         <a href="{{ $subInfo['url'] }}" class="inline-flex items-center gap-1 text-[11px] font-semibold text-slate-600 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 px-2 py-1 rounded-md transition-colors">
                                             <span>Kelola di {{ $subInfo['modul'] }}</span>
-                                            <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+                                            <x-komponen.ikon nama="external-link" kelas="w-3 h-3" />
                                         </a>
                                     @endif
 
@@ -205,7 +202,7 @@
                                             <a href="{{ asset('storage/' . $dokFisik->file_url) }}" target="_blank"
                                                class="inline-flex items-center gap-1 text-[11px] font-bold text-sky-700 bg-sky-50 border border-sky-200 hover:bg-sky-100 px-2.5 py-1 rounded-md transition-colors"
                                                title="{{ $dokFisik->judul }}">
-                                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                                                <x-komponen.ikon nama="document" kelas="w-3.5 h-3.5" />
                                                 <span>{{ Str::limit($dokFisik->judul, 16) }}</span>
                                                 <span class="text-[10px] text-sky-500 uppercase">({{ $dokFisik->tipe_file ?? 'FILE' }})</span>
                                             </a>
@@ -213,13 +210,13 @@
                                             <form action="{{ route('admin.akreditasi.dokumen.hapus', $dokFisik) }}" method="POST" onsubmit="return confirm('Hapus dokumen ini?');" class="inline">
                                                 @csrf @method('DELETE')
                                                 <button type="submit" class="text-slate-400 hover:text-rose-600 transition-colors p-1" title="Hapus Dokumen">
-                                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                                                    <x-komponen.ikon nama="trash" kelas="w-3.5 h-3.5" />
                                                 </button>
                                             </form>
                                         @else
                                             <button onclick="document.getElementById('modal-upload-{{ $butir }}').showModal()"
                                                 class="inline-flex items-center gap-1 text-[11px] font-semibold text-slate-500 hover:text-slate-900 border border-slate-200 hover:border-slate-400 px-2 py-1 rounded-md transition-colors">
-                                                <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+                                                <x-komponen.ikon nama="plus" kelas="w-3 h-3" />
                                                 <span>
                                                     Bukti Fisik</span>
                                             </button>
@@ -299,7 +296,7 @@
         <div class="flex items-center justify-between mb-4 pb-3 border-b border-slate-100">
             <div>
                 <h3 class="font-bold text-sm text-slate-900 flex items-center gap-2">
-                    <svg class="w-4 h-4 text-slate-700" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7v8a2 2 0 002 2h6M8 7V5a2 2 0 012-2h4.586a1 1 0 01.707.293l4.414 4.414a1 1 0 01.293.707V15a2 2 0 01-2 2h-2M8 7H6a2 2 0 00-2 2v10a2 2 0 002 2h8a2 2 0 002-2v-2"/></svg>
+                    <x-komponen.ikon nama="document" kelas="w-4 h-4 text-slate-700" />
                     Repositori Dokumen Bukti Fisik Akreditasi
                 </h3>
                 <p class="text-xs text-slate-500 mt-0.5">Seluruh berkas bukti fisik yang diunggah tersimpan aman di storage server dan dapat diunduh untuk audit BAN-PDM</p>
@@ -347,7 +344,7 @@
                                         <a href="{{ asset('storage/' . $dok->file_url) }}" target="_blank"
                                            class="inline-flex items-center gap-1 px-2.5 py-1 bg-slate-900 text-white rounded-md text-[11px] font-bold hover:bg-black transition-colors">
                                             <span>Unduh / Buka</span>
-                                            <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+                                            <x-komponen.ikon nama="external-link" kelas="w-3 h-3" />
                                         </a>
                                     @endif
                                     <form action="{{ route('admin.akreditasi.dokumen.hapus', $dok) }}" method="POST" onsubmit="return confirm('Hapus dokumen ini?');" class="inline">
@@ -448,7 +445,7 @@
                     </div>
                     <div class="mt-3 pt-2 border-t border-slate-200/60 flex items-center justify-end text-[11px] font-bold text-slate-700 group-hover:text-slate-900">
                         <span>Buka Modul</span>
-                        <svg class="w-3.5 h-3.5 ml-1 transition-transform group-hover:translate-x-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+                        <x-komponen.ikon nama="chevron-right" kelas="w-3.5 h-3.5 ml-1 transition-transform group-hover:translate-x-0.5" />
                     </div>
                 </a>
             @endforeach
@@ -458,7 +455,7 @@
     @if(session('sukses'))
         <div x-data="{ tampil: true }" x-show="tampil" x-init="setTimeout(() => tampil = false, 4000)"
              class="fixed bottom-6 right-6 z-50 bg-ink-900 text-white text-sm font-semibold px-5 py-3 rounded-lg shadow-xl flex items-center gap-2">
-            <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+            <x-komponen.ikon nama="check" kelas="w-4 h-4 text-emerald-400" />
             <span>{{ session('sukses') }}</span>
         </div>
     @endif

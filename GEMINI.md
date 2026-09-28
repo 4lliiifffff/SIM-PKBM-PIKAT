@@ -12,3 +12,13 @@ Dokumen ini mereferensikan dan menegakkan seluruh aturan resmi yang didefinisika
    - SRS wajib mengikuti struktur standar IEEE Std 830-1998 / ISO/IEC/IEEE 29148.
    - Diagram UML wajib standar resmi UML 2.5 (Use Case, Activity, Sequence, Class, ERD) disertai format lengkap **Use Case Scenario** (Prakondisi, Pascakondisi, Main Flow, Alternative Flow, Exception Flow).
 5. **Wajib Bahasa Indonesia**: Seluruh komunikasi, penjelasan teknis, dokumentasi, penamaan modul bisnis (misal: `BukuInduk`, `Akreditasi`, `Sarpras`, `WargaBelajar`, `Rombel`), dan antarmuka pengguna wajib menggunakan Bahasa Indonesia yang baku dan konsisten.
+6. **Wajib Pelacakan Progres Proyek & Sinkronisasi Spesifikasi (Project Progress & Specification Tracking)**:
+   - Wajib memelihara dan memperbarui berkas master [DOKUMENTASI_PROGRES_PROYEK.md](file:///c:/laragon/www/SIMPIKAT/DOKUMENTASI_PROGRES_PROYEK.md) sebagai *Single Source of Truth*.
+   - Setiap ada penambahan model, tabel, migrasi, rute, atau penyesuaian kode, wajib mencatat riwayat pembaruan (*Changelog*) dan memperbarui Matriks Keterlacakan Kebutuhan IEEE 830 (`REQ-XX`).
+   - Gunakan metadata kode di [DOKUMENTASI_PROGRES_PROYEK.md](file:///c:/laragon/www/SIMPIKAT/DOKUMENTASI_PROGRES_PROYEK.md) untuk menyusun dokumen formal (SRS, Use Case Scenario, Class Diagram, Activity Diagram, Sequence Diagram, dan ERD) secara presisi.
+7. **Wajib Standarisasi Ikon Antarmuka (Standardized SVG & Ionicons Brand Icons)**:
+   - Dilarang menggunakan ikon dekoratif yang tidak bermakna (*anti-decorative slop*).
+   - Ikon fungsional/fitur UI wajib menggunakan **inline SVG path terstandarisasi** (`viewBox="0 0 24 24"`, `stroke="currentColor"`) atau komponen `<x-komponen.ikon nama="..." />`.
+   - Ikon brand/sosial (seperti **WhatsApp**, **Google**, **Instagram**, **YouTube**, **Facebook**, **TikTok**, **LinkedIn**, **GitHub**) wajib menggunakan vektor resmi **Ionicons** (`viewBox="0 0 512 512"`, `fill="currentColor"`).
+
+

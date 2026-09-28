@@ -11,7 +11,7 @@
         @if($kartu && $kartu->status === 'aktif')
             <div class="kartu aniamsi-masuk p-10 text-center bg-[radial-gradient(ellipse_at_top_right,rgba(16,185,129,0.01),rgba(59,130,246,0.01))]">
                 <div class="w-16 h-16 rounded-full bg-status-success-bg color-status-success flex items-center justify-center mx-auto mb-6 border border-status-success-border">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                    <x-komponen.ikon nama="check-circle" kelas="w-8 h-8" strokeWidth="2.5" />
                 </div>
 
                 <h1 class="text-2xl font-extrabold text-ink-900 mb-2 tracking-tight">KARTU VALID & SAH</h1>
@@ -54,7 +54,7 @@
         @else
             <div class="kartu aniamsi-masuk p-10 text-center">
                 <div class="w-16 h-16 rounded-full bg-status-crimson-bg color-status-crimson flex items-center justify-center mx-auto mb-6 border border-rose-200">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z"/></svg>
+                    <x-komponen.ikon nama="alert" kelas="w-8 h-8" />
                 </div>
 
                 <h1 class="text-xl font-extrabold text-ink-900 mb-2 tracking-tight">KARTU TIDAK VALID</h1>

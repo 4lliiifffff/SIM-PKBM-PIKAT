@@ -38,9 +38,7 @@
 
         <div class="absolute right-4 opacity-0 group-hover:opacity-100 transition-opacity duration-300"
             x-show="!sidebarMinimized">
-            <svg class="w-4 h-4 text-muted-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 19l-7-7 7-7m8 14l-7-7 7-7" />
-            </svg>
+            <x-komponen.ikon nama="chevron-double-left" kelas="w-4 h-4 text-muted-600" />
         </div>
     </div>
 
@@ -61,9 +59,7 @@
                     'text-muted-600 hover:bg-surface-muted hover:text-ink-900' => !request()->routeIs('admin.dashboard'),
                 ])>
                     <div class="flex-shrink-0 w-5 h-5 flex items-center justify-center">
-                        <svg class="w-5 h-5 transition-transform duration-300 group-hover:scale-105" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
-                        </svg>
+                        <x-komponen.ikon nama="dashboard" kelas="w-5 h-5 transition-transform duration-300 group-hover:scale-105" />
                     </div>
                     <span x-show="!sidebarMinimized" class="ml-3 whitespace-nowrap">Dashboard</span>
                 </a>
@@ -77,9 +73,7 @@
                     'text-muted-600 hover:bg-surface-muted hover:text-ink-900' => !request()->routeIs('admin.pengguna.*'),
                 ])>
                     <div class="flex-shrink-0 w-5 h-5 flex items-center justify-center">
-                        <svg class="w-5 h-5 transition-transform duration-300 group-hover:scale-105" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
-                        </svg>
+                        <x-komponen.ikon nama="users" kelas="w-5 h-5 transition-transform duration-300 group-hover:scale-105" />
                     </div>
                     <span x-show="!sidebarMinimized" class="ml-3 whitespace-nowrap">SDM & Pengguna</span>
                 </a>
@@ -94,9 +88,7 @@
                         'text-muted-600 hover:bg-surface-muted hover:text-ink-900' => !request()->routeIs('admin.log_audit.*'),
                     ])>
                         <div class="flex-shrink-0 w-5 h-5 flex items-center justify-center">
-                            <svg class="w-5 h-5 transition-transform duration-300 group-hover:scale-105" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-                            </svg>
+                            <x-komponen.ikon nama="document" kelas="w-5 h-5 transition-transform duration-300 group-hover:scale-105" />
                         </div>
                         <span x-show="!sidebarMinimized" class="ml-3 whitespace-nowrap">Log Audit Aktivitas</span>
                     </a>
@@ -106,9 +98,7 @@
                         'text-muted-600 hover:bg-surface-muted hover:text-ink-900' => !request()->routeIs('admin.sistem.*'),
                     ])>
                         <div class="flex-shrink-0 w-5 h-5 flex items-center justify-center">
-                            <svg class="w-5 h-5 transition-transform duration-300 group-hover:scale-105" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
-                            </svg>
+                            <x-komponen.ikon nama="cog" kelas="w-5 h-5 transition-transform duration-300 group-hover:scale-105" />
                         </div>
                         <span x-show="!sidebarMinimized" class="ml-3 whitespace-nowrap">Status & Cache Sistem</span>
                     </a>
@@ -123,9 +113,7 @@
                     'text-muted-600 hover:bg-surface-muted hover:text-ink-900' => !request()->routeIs('admin.buku_induk.*'),
                 ])>
                     <div class="flex-shrink-0 w-5 h-5 flex items-center justify-center">
-                        <svg class="w-5 h-5 transition-transform duration-300 group-hover:scale-105" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
-                        </svg>
+                        <x-komponen.ikon nama="book" kelas="w-5 h-5 transition-transform duration-300 group-hover:scale-105" />
                     </div>
                     <span x-show="!sidebarMinimized" class="ml-3 whitespace-nowrap">Buku Induk Siswa</span>
                 </a>
@@ -139,9 +127,7 @@
                     'text-muted-600 hover:bg-surface-muted hover:text-ink-900' => !request()->routeIs('admin.pmb.*'),
                 ])>
                     <div class="flex-shrink-0 w-5 h-5 flex items-center justify-center relative">
-                        <svg class="w-5 h-5 transition-transform duration-300 group-hover:scale-105" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z" />
-                        </svg>
+                        <x-komponen.ikon nama="pmb" kelas="w-5 h-5 transition-transform duration-300 group-hover:scale-105" />
                     </div>
                     <span x-show="!sidebarMinimized" class="ml-3 whitespace-nowrap flex-1 flex items-center justify-between">
                         PMB Online
@@ -159,9 +145,7 @@
                     'text-muted-600 hover:bg-surface-muted hover:text-ink-900' => !request()->routeIs('admin.kartu_pelajar.*'),
                 ])>
                     <div class="flex-shrink-0 w-5 h-5 flex items-center justify-center">
-                        <svg class="w-5 h-5 transition-transform duration-300 group-hover:scale-105" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V8a2 2 0 00-2-2h-5m-4 0V5a2 2 0 012-2h2a2 2 0 012 2v1m-6 0h6" />
-                        </svg>
+                        <x-komponen.ikon nama="card" kelas="w-5 h-5 transition-transform duration-300 group-hover:scale-105" />
                     </div>
                     <span x-show="!sidebarMinimized" class="ml-3 whitespace-nowrap">Kartu Pelajar</span>
                 </a>
@@ -175,9 +159,7 @@
                     'text-muted-600 hover:bg-surface-muted hover:text-ink-900' => !request()->routeIs('admin.akademik.*'),
                 ])>
                     <div class="flex-shrink-0 w-5 h-5 flex items-center justify-center">
-                        <svg class="w-5 h-5 transition-transform duration-300 group-hover:scale-105" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5m0 0h4m-4 0V11m0 0h4" />
-                        </svg>
+                        <x-komponen.ikon nama="academic" kelas="w-5 h-5 transition-transform duration-300 group-hover:scale-105" />
                     </div>
                     <span x-show="!sidebarMinimized" class="ml-3 whitespace-nowrap">Rombel & Mapel</span>
                 </a>
@@ -191,9 +173,7 @@
                     'text-muted-600 hover:bg-surface-muted hover:text-ink-900' => !request()->routeIs('admin.keuangan.*'),
                 ])>
                     <div class="flex-shrink-0 w-5 h-5 flex items-center justify-center">
-                        <svg class="w-5 h-5 transition-transform duration-300 group-hover:scale-105" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
-                        </svg>
+                        <x-komponen.ikon nama="wallet" kelas="w-5 h-5 transition-transform duration-300 group-hover:scale-105" />
                     </div>
                     <span x-show="!sidebarMinimized" class="ml-3 whitespace-nowrap">Buku Besar Akuntansi</span>
                 </a>
@@ -204,9 +184,7 @@
                     'text-muted-600 hover:bg-surface-muted hover:text-ink-900' => !request()->routeIs('admin.bosp.*'),
                 ])>
                     <div class="flex-shrink-0 w-5 h-5 flex items-center justify-center">
-                        <svg class="w-5 h-5 transition-transform duration-300 group-hover:scale-105" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m2.25 0H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z" />
-                        </svg>
+                        <x-komponen.ikon nama="bosp" kelas="w-5 h-5 transition-transform duration-300 group-hover:scale-105" />
                     </div>
                     <span x-show="!sidebarMinimized" class="ml-3 whitespace-nowrap">Kearsipan & Bundel BOSP</span>
                 </a>
@@ -230,9 +208,7 @@
                            :class="sidebarMinimized ? 'justify-center !px-0 flex-1' : 'flex-1'"
                            class="flex items-center px-3.5 py-2.5 text-xs font-semibold rounded-xl group">
                             <div class="flex-shrink-0 w-5 h-5 flex items-center justify-center text-status-warning">
-                                <svg class="w-5 h-5 transition-transform duration-300 group-hover:scale-105" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
-                                </svg>
+                                <x-komponen.ikon nama="chart" kelas="w-5 h-5 transition-transform duration-300 group-hover:scale-105" />
                             </div>
                             <span x-show="!sidebarMinimized" class="ml-3 whitespace-nowrap font-bold text-ink-900">
                                 Kesiapan 8 Standar
@@ -246,9 +222,7 @@
                                 class="p-2 mr-1 rounded-lg hover:bg-black/5 text-muted-600 hover:text-ink-900 transition-transform duration-200"
                                 :title="akreditasiExpanded ? 'Kecilkan Sub-Menu (Minimize)' : 'Perluas Sub-Menu (Maximize)'"
                                 :class="akreditasiExpanded ? 'rotate-180' : ''">
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7"/>
-                            </svg>
+                            <x-komponen.ikon nama="chevron-down" kelas="w-4 h-4" />
                         </button>
                     </div>
 
@@ -267,9 +241,7 @@
                             'bg-gold-100 text-gold-700 font-bold' => request()->routeIs('admin.akreditasi.kurikulum.*'),
                             'text-muted-600 hover:bg-surface-muted hover:text-ink-900' => !request()->routeIs('admin.akreditasi.kurikulum.*'),
                         ])>
-                            <svg class="w-3.5 h-3.5 flex-shrink-0 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>
-                            </svg>
+                            <x-komponen.ikon nama="book" kelas="w-3.5 h-3.5 flex-shrink-0 text-slate-400" />
                             <span>Kurikulum & RPP (Std 1-3)</span>
                         </a>
 
@@ -278,9 +250,7 @@
                             'bg-gold-100 text-gold-700 font-bold' => request()->routeIs('admin.akreditasi.sarpras.*'),
                             'text-muted-600 hover:bg-surface-muted hover:text-ink-900' => !request()->routeIs('admin.akreditasi.sarpras.*'),
                         ])>
-                            <svg class="w-3.5 h-3.5 flex-shrink-0 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5m0 0h4m-4 0V11m0 0h4"/>
-                            </svg>
+                            <x-komponen.ikon nama="building" kelas="w-3.5 h-3.5 flex-shrink-0 text-slate-400" />
                             <span>Sarana & Prasarana (Std 5)</span>
                         </a>
 
@@ -289,9 +259,7 @@
                             'bg-gold-100 text-gold-700 font-bold' => request()->routeIs('admin.akreditasi.pengelolaan.*'),
                             'text-muted-600 hover:bg-surface-muted hover:text-ink-900' => !request()->routeIs('admin.akreditasi.pengelolaan.*'),
                         ])>
-                            <svg class="w-3.5 h-3.5 flex-shrink-0 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/>
-                            </svg>
+                            <x-komponen.ikon nama="document-check" kelas="w-3.5 h-3.5 flex-shrink-0 text-slate-400" />
                             <span>Pengelolaan Lembaga (Std 6)</span>
                         </a>
 
@@ -300,9 +268,7 @@
                             'bg-gold-100 text-gold-700 font-bold' => request()->routeIs('admin.akreditasi.keuangan.*'),
                             'text-muted-600 hover:bg-surface-muted hover:text-ink-900' => !request()->routeIs('admin.akreditasi.keuangan.*'),
                         ])>
-                            <svg class="w-3.5 h-3.5 flex-shrink-0 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
-                            </svg>
+                            <x-komponen.ikon nama="currency-dollar" kelas="w-3.5 h-3.5 flex-shrink-0 text-slate-400" />
                             <span>Keuangan & Penilaian (Std 7-8)</span>
                         </a>
 
@@ -311,9 +277,7 @@
                             'bg-gold-100 text-gold-700 font-bold' => request()->routeIs('admin.akreditasi.profil_pimpinan*'),
                             'text-muted-600 hover:bg-surface-muted hover:text-ink-900' => !request()->routeIs('admin.akreditasi.profil_pimpinan*'),
                         ])>
-                            <svg class="w-3.5 h-3.5 flex-shrink-0 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
-                            </svg>
+                            <x-komponen.ikon nama="user" kelas="w-3.5 h-3.5 flex-shrink-0 text-slate-400" />
                             <span>Profil Pimpinan (Std 4 & 6)</span>
                         </a>
 
@@ -322,9 +286,7 @@
                             'bg-gold-100 text-gold-700 font-bold' => request()->routeIs('admin.akreditasi.struktur_organisasi*'),
                             'text-muted-600 hover:bg-surface-muted hover:text-ink-900' => !request()->routeIs('admin.akreditasi.struktur_organisasi*'),
                         ])>
-                            <svg class="w-3.5 h-3.5 flex-shrink-0 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/>
-                            </svg>
+                            <x-komponen.ikon nama="structure" kelas="w-3.5 h-3.5 flex-shrink-0 text-slate-400" />
                             <span>Struktur Organisasi (Std 6)</span>
                         </a>
 
@@ -333,9 +295,7 @@
                             'bg-gold-100 text-gold-700 font-bold' => request()->routeIs('admin.akreditasi.forum_masyarakat*'),
                             'text-muted-600 hover:bg-surface-muted hover:text-ink-900' => !request()->routeIs('admin.akreditasi.forum_masyarakat*'),
                         ])>
-                            <svg class="w-3.5 h-3.5 flex-shrink-0 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"/>
-                            </svg>
+                            <x-komponen.ikon nama="user-group" kelas="w-3.5 h-3.5 flex-shrink-0 text-slate-400" />
                             <span>Forum Masyarakat (Std 6)</span>
                         </a>
 
@@ -344,9 +304,7 @@
                             'bg-gold-100 text-gold-700 font-bold' => request()->routeIs('admin.akreditasi.mitra_kerjasama*'),
                             'text-muted-600 hover:bg-surface-muted hover:text-ink-900' => !request()->routeIs('admin.akreditasi.mitra_kerjasama*'),
                         ])>
-                            <svg class="w-3.5 h-3.5 flex-shrink-0 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
-                            </svg>
+                            <x-komponen.ikon nama="briefcase" kelas="w-3.5 h-3.5 flex-shrink-0 text-slate-400" />
                             <span>Mitra Kerjasama / MoU (Std 6)</span>
                         </a>
                     </div>
@@ -366,13 +324,11 @@
                             
                             <div class="px-2 py-1.5 border-b border-surface-border mb-1.5 flex items-center justify-between">
                                 <span class="text-[11px] font-bold text-ink-900 flex items-center gap-1.5">
-                                    <svg class="w-3.5 h-3.5 text-status-warning" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138z"/>
-                                    </svg>
+                                    <x-komponen.ikon nama="badge-check" kelas="w-3.5 h-3.5 text-status-warning" />
                                     Kesiapan 8 Standar
                                 </span>
                                 <button type="button" @click="akreditasiFlyout = false" class="text-muted-400 hover:text-ink-900 p-0.5 rounded-lg hover:bg-surface-muted">
-                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                                    <x-komponen.ikon nama="x" kelas="w-3.5 h-3.5" />
                                 </button>
                             </div>
 
@@ -481,9 +437,7 @@
                     'text-muted-600 hover:bg-surface-muted hover:text-ink-900' => !request()->routeIs('admin.inbox.*'),
                 ])>
                     <div class="flex-shrink-0 w-5 h-5 flex items-center justify-center">
-                        <svg class="w-5 h-5 transition-transform duration-300 group-hover:scale-105" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
-                        </svg>
+                        <x-komponen.ikon nama="mail" kelas="w-5 h-5 transition-transform duration-300 group-hover:scale-105" />
                     </div>
                     <span x-show="!sidebarMinimized" class="ml-3 whitespace-nowrap flex-1 flex items-center justify-between">
                         Inbox Pesan
@@ -504,9 +458,7 @@
                     'text-muted-600 hover:bg-surface-muted hover:text-ink-900' => !request()->routeIs('admin.cms.pengaturan.*') && !request()->routeIs('admin.cms.index'),
                 ])>
                     <div class="flex-shrink-0 w-5 h-5 flex items-center justify-center">
-                        <svg class="w-5 h-5 transition-transform duration-300 group-hover:scale-105" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
-                        </svg>
+                        <x-komponen.ikon nama="cog" kelas="w-5 h-5 transition-transform duration-300 group-hover:scale-105" />
                     </div>
                     <span x-show="!sidebarMinimized" class="ml-3 whitespace-nowrap">Pengaturan CMS Website</span>
                 </a>
@@ -516,9 +468,7 @@
                     'text-muted-600 hover:bg-surface-muted hover:text-ink-900' => !request()->routeIs('admin.cms.galeri.*'),
                 ])>
                     <div class="flex-shrink-0 w-5 h-5 flex items-center justify-center">
-                        <svg class="w-5 h-5 transition-transform duration-300 group-hover:scale-105" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
-                        </svg>
+                        <x-komponen.ikon nama="photo" kelas="w-5 h-5 transition-transform duration-300 group-hover:scale-105" />
                     </div>
                     <span x-show="!sidebarMinimized" class="ml-3 whitespace-nowrap">Galeri & Slider Hero</span>
                 </a>
@@ -528,9 +478,7 @@
                     'text-muted-600 hover:bg-surface-muted hover:text-ink-900' => !request()->routeIs('admin.cms.postingan.*'),
                 ])>
                     <div class="flex-shrink-0 w-5 h-5 flex items-center justify-center">
-                        <svg class="w-5 h-5 transition-transform duration-300 group-hover:scale-105" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2m-4-3H9M7 16h6M7 8h6v4H7V8z" />
-                        </svg>
+                        <x-komponen.ikon nama="newspaper" kelas="w-5 h-5 transition-transform duration-300 group-hover:scale-105" />
                     </div>
                     <span x-show="!sidebarMinimized" class="ml-3 whitespace-nowrap">Berita & Artikel</span>
                 </a>
@@ -540,9 +488,7 @@
                     'text-muted-600 hover:bg-surface-muted hover:text-ink-900' => !request()->routeIs('admin.cms.program.*'),
                 ])>
                     <div class="flex-shrink-0 w-5 h-5 flex items-center justify-center">
-                        <svg class="w-5 h-5 transition-transform duration-300 group-hover:scale-105" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 14l9-5-9-5-9 5 9 5z" />
-                        </svg>
+                        <x-komponen.ikon nama="academic" kelas="w-5 h-5 transition-transform duration-300 group-hover:scale-105" />
                     </div>
                     <span x-show="!sidebarMinimized" class="ml-3 whitespace-nowrap">Program Layanan</span>
                 </a>
@@ -552,9 +498,7 @@
                     'text-muted-600 hover:bg-surface-muted hover:text-ink-900' => !request()->routeIs('admin.cms.faq.*'),
                 ])>
                     <div class="flex-shrink-0 w-5 h-5 flex items-center justify-center">
-                        <svg class="w-5 h-5 transition-transform duration-300 group-hover:scale-105" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                        </svg>
+                        <x-komponen.ikon nama="faq" kelas="w-5 h-5 transition-transform duration-300 group-hover:scale-105" />
                     </div>
                     <span x-show="!sidebarMinimized" class="ml-3 whitespace-nowrap">Pertanyaan FAQ</span>
                 </a>
@@ -568,9 +512,7 @@
                     'text-muted-600 hover:bg-surface-muted hover:text-ink-900' => !request()->routeIs('admin.profil.*'),
                 ])>
                     <div class="flex-shrink-0 w-5 h-5 flex items-center justify-center">
-                        <svg class="w-5 h-5 transition-transform duration-300 group-hover:scale-105" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
-                        </svg>
+                        <x-komponen.ikon nama="user" kelas="w-5 h-5 transition-transform duration-300 group-hover:scale-105" />
                     </div>
                     <span x-show="!sidebarMinimized" class="ml-3 whitespace-nowrap">Edit Profil Saya</span>
                 </a>
@@ -588,9 +530,7 @@
                     'text-muted-600 hover:bg-surface-muted hover:text-ink-900' => !request()->routeIs('tutor.dashboard'),
                 ])>
                     <div class="flex-shrink-0 w-5 h-5 flex items-center justify-center">
-                        <svg class="w-5 h-5 transition-transform duration-300 group-hover:scale-105" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
-                        </svg>
+                        <x-komponen.ikon nama="home" kelas="w-5 h-5 transition-transform duration-300 group-hover:scale-105" />
                     </div>
                     <span x-show="!sidebarMinimized" class="ml-3 whitespace-nowrap">Dashboard Tutor</span>
                 </a>
@@ -604,9 +544,7 @@
                     'text-muted-600 hover:bg-surface-muted hover:text-ink-900' => !request()->routeIs('tutor.nilai*'),
                 ])>
                     <div class="flex-shrink-0 w-5 h-5 flex items-center justify-center">
-                        <svg class="w-5 h-5 transition-transform duration-300 group-hover:scale-105" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                        </svg>
+                        <x-komponen.ikon nama="check-circle" kelas="w-5 h-5 transition-transform duration-300 group-hover:scale-105" />
                     </div>
                     <span x-show="!sidebarMinimized" class="ml-3 whitespace-nowrap">Penilaian & Rapor</span>
                 </a>
@@ -620,9 +558,7 @@
                     'text-muted-600 hover:bg-surface-muted hover:text-ink-900' => !request()->routeIs('tutor.profil.*'),
                 ])>
                     <div class="flex-shrink-0 w-5 h-5 flex items-center justify-center">
-                        <svg class="w-5 h-5 transition-transform duration-300 group-hover:scale-105" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
-                        </svg>
+                        <x-komponen.ikon nama="user" kelas="w-5 h-5 transition-transform duration-300 group-hover:scale-105" />
                     </div>
                     <span x-show="!sidebarMinimized" class="ml-3 whitespace-nowrap">Edit Profil Saya</span>
                 </a>
@@ -640,9 +576,7 @@
                     'text-muted-600 hover:bg-surface-muted hover:text-ink-900' => !request()->routeIs('siswa.dashboard'),
                 ])>
                     <div class="flex-shrink-0 w-5 h-5 flex items-center justify-center">
-                        <svg class="w-5 h-5 transition-transform duration-300 group-hover:scale-105" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
-                        </svg>
+                        <x-komponen.ikon nama="home" kelas="w-5 h-5 transition-transform duration-300 group-hover:scale-105" />
                     </div>
                     <span x-show="!sidebarMinimized" class="ml-3 whitespace-nowrap">Dashboard Belajar</span>
                 </a>
@@ -656,9 +590,7 @@
                     'text-muted-600 hover:bg-surface-muted hover:text-ink-900' => !request()->routeIs('siswa.raport'),
                 ])>
                     <div class="flex-shrink-0 w-5 h-5 flex items-center justify-center">
-                        <svg class="w-5 h-5 transition-transform duration-300 group-hover:scale-105" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-                        </svg>
+                        <x-komponen.ikon nama="document" kelas="w-5 h-5 transition-transform duration-300 group-hover:scale-105" />
                     </div>
                     <span x-show="!sidebarMinimized" class="ml-3 whitespace-nowrap">e-Rapor Digital</span>
                 </a>
@@ -668,9 +600,7 @@
                     'text-muted-600 hover:bg-surface-muted hover:text-ink-900' => !request()->routeIs('siswa.kartu'),
                 ])>
                     <div class="flex-shrink-0 w-5 h-5 flex items-center justify-center">
-                        <svg class="w-5 h-5 transition-transform duration-300 group-hover:scale-105" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M15 9a2 2 0 10-4 0 2 2 0 004 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
-                        </svg>
+                        <x-komponen.ikon nama="user" kelas="w-5 h-5 transition-transform duration-300 group-hover:scale-105" />
                     </div>
                     <span x-show="!sidebarMinimized" class="ml-3 whitespace-nowrap">Kartu Pelajar</span>
                 </a>
@@ -684,9 +614,7 @@
                     'text-muted-600 hover:bg-surface-muted hover:text-ink-900' => !request()->routeIs('siswa.profil.*'),
                 ])>
                     <div class="flex-shrink-0 w-5 h-5 flex items-center justify-center">
-                        <svg class="w-5 h-5 transition-transform duration-300 group-hover:scale-105" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
-                        </svg>
+                        <x-komponen.ikon nama="user" kelas="w-5 h-5 transition-transform duration-300 group-hover:scale-105" />
                     </div>
                     <span x-show="!sidebarMinimized" class="ml-3 whitespace-nowrap">Edit Profil Saya</span>
                 </a>
@@ -704,9 +632,7 @@
                     'text-muted-600 hover:bg-surface-muted hover:text-ink-900' => !request()->routeIs('orangtua.dashboard'),
                 ])>
                     <div class="flex-shrink-0 w-5 h-5 flex items-center justify-center">
-                        <svg class="w-5 h-5 transition-transform duration-300 group-hover:scale-105" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
-                        </svg>
+                        <x-komponen.ikon nama="home" kelas="w-5 h-5 transition-transform duration-300 group-hover:scale-105" />
                     </div>
                     <span x-show="!sidebarMinimized" class="ml-3 whitespace-nowrap">Dashboard</span>
                 </a>
@@ -717,9 +643,7 @@
                     'text-muted-600 hover:bg-surface-muted hover:text-ink-900' => !request()->routeIs('orangtua.pendaftaran'),
                 ])>
                     <div class="flex-shrink-0 w-5 h-5 flex items-center justify-center">
-                        <svg class="w-5 h-5 transition-transform duration-300 group-hover:scale-105" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z" />
-                        </svg>
+                        <x-komponen.ikon nama="pmb" kelas="w-5 h-5 transition-transform duration-300 group-hover:scale-105" />
                     </div>
                     <span x-show="!sidebarMinimized" class="ml-3 whitespace-nowrap">Daftar Anak Baru</span>
                 </a>
@@ -733,9 +657,7 @@
                     'text-muted-600 hover:bg-surface-muted hover:text-ink-900' => !request()->routeIs('orangtua.perkembangan'),
                 ])>
                     <div class="flex-shrink-0 w-5 h-5 flex items-center justify-center">
-                        <svg class="w-5 h-5 transition-transform duration-300 group-hover:scale-105" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
-                        </svg>
+                        <x-komponen.ikon nama="book" kelas="w-5 h-5 transition-transform duration-300 group-hover:scale-105" />
                     </div>
                     <span x-show="!sidebarMinimized" class="ml-3 whitespace-nowrap">Hasil Belajar</span>
                 </a>
@@ -745,9 +667,7 @@
                     'text-muted-600 hover:bg-surface-muted hover:text-ink-900' => !request()->routeIs('orangtua.kehadiran'),
                 ])>
                     <div class="flex-shrink-0 w-5 h-5 flex items-center justify-center">
-                        <svg class="w-5 h-5 transition-transform duration-300 group-hover:scale-105" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
-                        </svg>
+                        <x-komponen.ikon nama="clipboard-check" kelas="w-5 h-5 transition-transform duration-300 group-hover:scale-105" />
                     </div>
                     <span x-show="!sidebarMinimized" class="ml-3 whitespace-nowrap">Kehadiran Presensi</span>
                 </a>
@@ -761,9 +681,7 @@
                     'text-muted-600 hover:bg-surface-muted hover:text-ink-900' => !request()->routeIs('orangtua.profil.*'),
                 ])>
                     <div class="flex-shrink-0 w-5 h-5 flex items-center justify-center">
-                        <svg class="w-5 h-5 transition-transform duration-300 group-hover:scale-105" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
-                        </svg>
+                        <x-komponen.ikon nama="user" kelas="w-5 h-5 transition-transform duration-300 group-hover:scale-105" />
                     </div>
                     <span x-show="!sidebarMinimized" class="ml-3 whitespace-nowrap">Edit Profil Saya</span>
                 </a>
@@ -781,9 +699,7 @@
                     'text-muted-600 hover:bg-surface-muted hover:text-ink-900' => !request()->routeIs('asesor.dashboard'),
                 ])>
                     <div class="flex-shrink-0 w-5 h-5 flex items-center justify-center">
-                        <svg class="w-5 h-5 transition-transform duration-300 group-hover:scale-105" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
-                        </svg>
+                        <x-komponen.ikon nama="chart" kelas="w-5 h-5 transition-transform duration-300 group-hover:scale-105" />
                     </div>
                     <span x-show="!sidebarMinimized" class="ml-3 whitespace-nowrap">Dashboard Asesmen</span>
                 </a>
@@ -828,9 +744,7 @@
                     'text-muted-600 hover:bg-surface-muted hover:text-ink-900' => !request()->routeIs('asesor.buku_induk.*'),
                 ])>
                     <div class="flex-shrink-0 w-5 h-5 flex items-center justify-center">
-                        <svg class="w-5 h-5 transition-transform duration-300 group-hover:scale-105" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>
-                        </svg>
+                        <x-komponen.ikon nama="book" kelas="w-5 h-5 transition-transform duration-300 group-hover:scale-105" />
                     </div>
                     <span x-show="!sidebarMinimized" class="ml-3 whitespace-nowrap">Buku Induk Warga Belajar</span>
                 </a>
@@ -841,9 +755,7 @@
                     'text-muted-600 hover:bg-surface-muted hover:text-ink-900' => !request()->routeIs('asesor.laporan.*'),
                 ])>
                     <div class="flex-shrink-0 w-5 h-5 flex items-center justify-center">
-                        <svg class="w-5 h-5 transition-transform duration-300 group-hover:scale-105" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
-                        </svg>
+                        <x-komponen.ikon nama="document" kelas="w-5 h-5 transition-transform duration-300 group-hover:scale-105" />
                     </div>
                     <span x-show="!sidebarMinimized" class="ml-3 whitespace-nowrap">Berita Acara & Hasil</span>
                 </a>
@@ -861,30 +773,22 @@
                 {{-- Presensi Pikat --}}
                 <a href="{{ route('sso.ke-presensi') }}" target="_blank" rel="noopener noreferrer" :class="sidebarMinimized ? 'justify-center !px-0' : ''" class="flex items-center px-3.5 py-2.5 text-xs font-semibold rounded-xl text-muted-600 hover:bg-surface-muted hover:text-ink-900 transition-all duration-200 group relative">
                     <div class="flex-shrink-0 w-5 h-5 flex items-center justify-center text-emerald-600 group-hover:scale-105 transition-transform">
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-                        </svg>
+                        <x-komponen.ikon nama="clock" kelas="w-5 h-5" />
                     </div>
                     <span x-show="!sidebarMinimized" class="ml-3 whitespace-nowrap flex items-center gap-1.5">
                         Presensi Pikat
-                        <svg class="w-3 h-3 text-muted-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
-                        </svg>
+                        <x-komponen.ikon nama="external-link" kelas="w-3 h-3 text-muted-400" />
                     </span>
                 </a>
 
                 {{-- Lapor Pikat --}}
                 <a href="{{ route('sso.ke-lapor') }}" target="_blank" rel="noopener noreferrer" :class="sidebarMinimized ? 'justify-center !px-0' : ''" class="flex items-center px-3.5 py-2.5 text-xs font-semibold rounded-xl text-muted-600 hover:bg-surface-muted hover:text-ink-900 transition-all duration-200 group relative">
                     <div class="flex-shrink-0 w-5 h-5 flex items-center justify-center text-rose-500 group-hover:scale-105 transition-transform">
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
-                        </svg>
+                        <x-komponen.ikon nama="shield" kelas="w-5 h-5" />
                     </div>
                     <span x-show="!sidebarMinimized" class="ml-3 whitespace-nowrap flex items-center gap-1.5">
                         Lapor Pikat
-                        <svg class="w-3 h-3 text-muted-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
-                        </svg>
+                        <x-komponen.ikon nama="external-link" kelas="w-3 h-3 text-muted-400" />
                     </span>
                 </a>
             </div>
@@ -898,9 +802,7 @@
             @csrf
             <button type="submit"
                     class="w-full flex items-center justify-center gap-2 px-3.5 py-2.5 bg-transparent hover:bg-status-crimson-bg text-muted-600 hover:text-status-crimson rounded-xl text-xs font-semibold transition-all border border-surface-border hover:border-status-crimson-border">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/>
-                </svg>
+                <x-komponen.ikon nama="logout" kelas="w-4 h-4" />
                 <span x-show="sidebarMinimized ? false : true">Keluar Sistem</span>
             </button>
         </form>

@@ -1,0 +1,220 @@
+# Buku Induk Progres & Matriks Spesifikasi Proyek SIMPIKAT
+> **Sistem Informasi Manajemen PKBM Pintar Berbakat**  
+> *Dokumen Sumber Kebenaran Tunggal (Single Source of Truth) untuk Pelacakan Fitur, Arsitektur Kode, Matriks SRS (IEEE 830 / ISO/IEC/IEEE 29148), dan Diagram UML 2.5.*
+
+---
+
+## 1. Metadata Proyek & Informasi Umum
+
+| Parameter | Keterangan |
+| :--- | :--- |
+| **Nama Sistem** | **SIMPIKAT** (*Sistem Informasi Manajemen PKBM Pintar Berbakat*) |
+| **Domain Operasional** | ERP & Sistem Manajemen Pendidikan Non-Formal (Kesetaraan Paket A, Paket B, Paket C, Vokasi/Kursus) |
+| **Teknologi Utama** | PHP 8.2+, Laravel 11/12 (MVC), MySQL 8.0, Blade Engine, Tailwind CSS, Alpine.js, Vanilla JS |
+| **Pustaka Utama** | `spatie/laravel-permission` (RBAC), `setasign/fpdi` & `setasign/fpdf` (PDF Engine & Merger) |
+| **Terakhir Diperbarui** | 2026-09-28 |
+| **Status Keseluruhan** | **Produksi & Terintegrasi Penuh (100% Fitur Inti Beroperasi)** |
+
+---
+
+## 2. Arsitektur Modul Sistem (Katalog Lengkap 10 Modul)
+
+```mermaid
+graph TD
+    SIMPIKAT[Sistem Terintegrasi SIMPIKAT]
+    
+    SIMPIKAT --> M1[1. CMS & Portal Publik]
+    SIMPIKAT --> M2[2. Penerimaan Murid Baru / PMB]
+    SIMPIKAT --> M3[3. Buku Induk Register Abadi]
+    SIMPIKAT --> M4[4. Akademik, Rombel & e-Rapor]
+    SIMPIKAT --> M5[5. Kartu Pelajar Digital ID-1]
+    SIMPIKAT --> M6[6. Kesiapan 8 Standar Akreditasi BAN-PDM]
+    SIMPIKAT --> M7[7. Keuangan & Buku Besar Akuntansi]
+    SIMPIKAT --> M8[8. Pusat Kearsipan & PDF Compiler BOSP]
+    SIMPIKAT --> M9[9. Portal Asesor Terisolasi]
+    SIMPIKAT --> M10[10. Manajemen SDM, RBAC & Audit Log]
+```
+
+---
+
+### Detail Spesifikasi Modul
+
+#### Modul 1: CMS & Portal Publik Lembaga
+- **Fungsi Utama**: Profil lembaga, program kesetaraan/kursus, artikel berita, testimoni, FAQ dinamis, dan widget WhatsApp konsultasi interaktif.
+- **Model Eloquent**: `PengaturanSitus`, `ProgramPendidikan`, `Postingan`, `Faq`, `GaleriMedia`, `PesanMasuk`.
+- **Migrasi**: `2026_08_10_000002_buat_tabel_pengaturan_situs`, `2026_08_10_000003_buat_tabel_pesan_masuk`, `2026_08_10_000004_buat_tabel_program_pendidikan`, `2026_08_10_000005_buat_tabel_postingan`, `2026_08_10_000006_buat_tabel_faq`, `2026_09_10_000000_buat_tabel_galeri_media`.
+- **Controller**: `Publik\BerandaController`, `Admin\PengaturanSitusAdminController`, `Admin\ProgramAdminController`, `Admin\PostinganAdminController`, `Admin\FaqAdminController`, `Admin\GaleriAdminController`, `Admin\InboxPesanAdminController`.
+- **Rute**: `publik.beranda`, `publik.program.*`, `publik.artikel.*`, `publik.kontak.*`, `admin.pengaturan.*`, `admin.program.*`, `admin.postingan.*`, `admin.faq.*`, `admin.galeri.*`, `admin.pesan.*`.
+- **Status**: **Selesai (100%)**
+
+#### Modul 2: Penerimaan Murid Baru (PMB) Online
+- **Fungsi Utama**: Formulir pendaftaran calon warga belajar online multi-tahap, unggah berkas persyaratan (Ijazah, KK, Akta, KTP), verifikasi berkas oleh Admin TU, dan konversi calon siswa ke Buku Induk.
+- **Model Eloquent**: `PendaftaranPmb`, `DokumenPesertaDidik`.
+- **Migrasi**: `2026_08_10_000007_buat_tabel_pmb_dan_buku_induk`, `2026_09_09_000001_tambah_relasi_pmb_di_dokumen_peserta_didik`.
+- **Controller**: `Publik\PmbController`, `Admin\PmbAdminController`.
+- **Rute**: `pmb.daftar`, `pmb.status`, `admin.pmb.index`, `admin.pmb.verifikasi`, `admin.pmb.terima`, `admin.pmb.tolak`.
+- **Status**: **Selesai (100%)**
+
+#### Modul 3: Buku Induk Register Abadi Warga Belajar
+- **Fungsi Utama**: Perekaman data abadi warga belajar sesuai format resmi Kemendikbudristek Bagian A s.d. L, penomoran register otomatis (`REG-YYYY-XXXX`), validasi unik NIK 16 digit & NISN 10 digit, riwayat mutasi/kelulusan, cetak lembar buku induk A4, dan mekanisme *Integrity Locking*.
+- **Model Eloquent**: `PesertaDidik`, `DokumenPesertaDidik`, `PemeriksaanBukuInduk`.
+- **Migrasi**: `2026_08_10_000007_buat_tabel_pmb_dan_buku_induk`, `2026_08_13_110000_tambah_kolom_buku_induk_dan_nilai`.
+- **Controller**: `Admin\BukuIndukAdminController`.
+- **Rute**: `admin.buku_induk.index`, `admin.buku_induk.buat`, `admin.buku_induk.simpan`, `admin.buku_induk.detail`, `admin.buku_induk.edit`, `admin.buku_induk.cetak`, `admin.buku_induk.kunci_integritas`.
+- **Status**: **Selesai (100%)**
+
+#### Modul 4: Akademik, Kurikulum, Rombel & e-Rapor
+- **Fungsi Utama**: Pengelolaan tahun ajaran, paket pendidikan, rombongan belajar (Rombel), pemetaan mata pelajaran, penugasan tutor, input penilaian capaian pembelajaran, dan penerbitan e-Rapor format resmi cetak A4.
+- **Model Eloquent**: `TahunAjaran`, `Rombel`, `MataPelajaran`, `NilaiAkademik`, `RaporAkademik`.
+- **Migrasi**: `2026_08_10_000008_buat_tabel_akademik_dan_raport`, `2026_08_12_000000_buat_tabel_rombel_mata_pelajaran`.
+- **Controller**: `Admin\AkademikAdminController`, `Tutor\NilaiTutorController`.
+- **Rute**: `admin.akademik.*`, `tutor.penilaian.*`, `admin.akademik.rapor.cetak`.
+- **Status**: **Selesai (100%)**
+
+#### Modul 5: Kartu Pelajar Digital (ID-1 Standard)
+- **Fungsi Utama**: Penomoran kartu otomatis, integrasi pasfoto siswa, pembangkitan Barcode 1D / QR Code verifikasi keabsahan, dan cetak massal/tunggal berstandar kartu ID-1 (85.60 x 53.98 mm).
+- **Model Eloquent**: `KartuPelajarDigital`, `PesertaDidik`.
+- **Migrasi**: `2026_08_10_000009_buat_tabel_kartu_pelajar_digital`.
+- **Controller**: `Admin\KartuPelajarAdminController`.
+- **Rute**: `admin.kartu_pelajar.index`, `admin.kartu_pelajar.terbitkan`, `admin.kartu_pelajar.cetak_massal`.
+- **Status**: **Selesai (100%)**
+
+#### Modul 6: Kesiapan 8 Standar Akreditasi BAN-PDM (72 Butir)
+- **Fungsi Utama**: Manajemen instrumen bukti fisik akreditasi digital (Standar 1 s.d. 8) mencakup Profil Pimpinan, Legalitas, Sarana Prasarana (Gedung, Ruangan, Bahan Ajar), Pengelolaan (Rencana Kerja, IKBM, Jadwal, Monev), dan Dokumen Akreditasi.
+- **Model Eloquent**: `ProfilPimpinan`, `StrukturOrganisasi`, `ForumMasyarakat`, `MitraKerjasama`, `DesaBinaan`, `KepemilikanGedung`, `Ruangan`, `BahanAjar`, `InventarisPeralatan`, `RencanaKerja`, `IdentifikasiKebutuhanBelajar`, `JadwalKegiatan`, `MonevInternal`, `DokumenAkreditasi`, `Silabus`, `RencanaPembelajaran`, `PresensiPendidik`, `KalenderPendidikan`.
+- **Migrasi**: `2026_08_19_100000` s.d. `2026_08_19_100007` (Fase A s.d. Fase G).
+- **Controller**: `Admin\AkreditasiAdminController`, `Admin\KurikulumAdminController`, `Admin\SarprasAdminController`, `Admin\PengelolaanAdminController`.
+- **Rute**: `admin.akreditasi.*`, `admin.akreditasi.kurikulum.*`, `admin.akreditasi.sarpras.*`, `admin.akreditasi.pengelolaan.*`.
+- **Status**: **Selesai (100%)**
+
+#### Modul 7: Keuangan Lembaga (Buku Besar Akuntansi & Jurnal Umum)
+- **Fungsi Utama**: Sistem akuntansi lembaga berbasis *double-entry balancing*, Chart of Accounts (COA) 21 akun standar PKBM, Buku Besar per akun dengan riwayat saldo berjalan, Jurnal Umum, serta Laporan Keuangan Cetak A4 (Laba Rugi, Neraca Saldo, Arus Kas).
+- **Model Eloquent**: `AkunKeuangan`, `JurnalTransaksi`, `JurnalDetail`, `SumberDana`, `Penghargaan`, `KeikutsertaanUjianNasional`.
+- **Migrasi**: `2026_09_28_200000_buat_tabel_keuangan_buku_besar_dan_bosp_lampiran`.
+- **Seeder**: `database/seeders/KeuanganAkuntansiSeeder.php`.
+- **Controller**: `Admin\KeuanganAdminController`.
+- **Rute**: `admin.keuangan.index`, `admin.keuangan.jurnal.simpan`, `admin.keuangan.jurnal.hapus`, `admin.keuangan.akun.*`, `admin.keuangan.cetak_laporan`.
+- **Status**: **Selesai (100%)**
+
+#### Modul 8: Pusat Kearsipan & PDF Compiler BOSP LPJ Kesetaraan
+- **Fungsi Utama**: Pusat repositori berkas pertanggungjawaban dana BOSP per tahun & tahap (8 kategori slot PDF: SK Tim, SPTJM, RKAS, Rekening Koran, Kuitansi, Pajak NTPN, BAST, Laporan Realisasi), progress tracker kelengkapan berkas wajib, dan mesin kompilasi 1-klik (*LayananPenggabungPdf*) yang menggabungkan seluruh dokumen PDF menjadi 1 Berkas Bundel LPJ Resmi ber-Cover A4.
+- **Model Eloquent**: `BospLampiranPdf`, `BospBundelTahunan`.
+- **Migrasi**: `2026_09_28_200000_buat_tabel_keuangan_buku_besar_dan_bosp_lampiran`.
+- **Layanan / Engine**: `app/Services/LayananPenggabungPdf.php` (FPDF + FPDI).
+- **Controller**: `Admin\BospLpjAdminController`.
+- **Rute**: `admin.bosp.index`, `admin.bosp.lampiran.simpan`, `admin.bosp.lampiran.hapus`, `admin.bosp.gabungkan_pdf`, `admin.bosp.unduh_bundel`, `admin.bosp.download_zip`.
+- **Status**: **Selesai (100%)**
+
+#### Modul 9: Portal Asesor Terisolasi (`/asesor`)
+- **Fungsi Utama**: Portal khusus asesor akreditasi dalam mode *Read-Only* ketat untuk menguji 72 butir instrumen, penilaian skor instrumen (0 - 100), input catatan rekomendasi visitasi, dan penerbitan Berita Acara Visitasi resmi.
+- **Model Eloquent**: `PenilaianAkreditasiAsesor`, `DokumenAkreditasi`.
+- **Migrasi**: `2026_08_20_000001_buat_tabel_penilaian_akreditasi_asesor`.
+- **Controller**: `Asesor\AsesorDashboardController`.
+- **Rute**: `asesor.dashboard`, `asesor.penilaian.simpan`, `asesor.berita_acara.cetak`.
+- **Status**: **Selesai (100%)**
+
+#### Modul 10: Manajemen SDM, Multi-Peran (RBAC 6 Peran) & Audit Log
+- **Fungsi Utama**: Pengelolaan 6 peran pengguna (Super Admin, Admin TU, Tutor/Pendidik, Peserta Didik, Orang Tua, Asesor), pencatatan jejak audit aktivitas (*LogAudit*), serta panel status & cache pemeliharaan sistem.
+- **Model Eloquent**: `Pengguna`, `User`, `LogAudit`.
+- **Migrasi**: `2026_08_10_000000_buat_tabel_izin_spatie`, `2026_08_10_000001_buat_tabel_pengguna`, `2026_08_19_000001_tambah_role_super_admin`.
+- **Controller**: `Admin\PenggunaAdminController`, `Admin\LogAuditAdminController`, `Admin\StatusSistemAdminController`, `Admin\ProfilController`.
+- **Rute**: `admin.pengguna.*`, `admin.log_audit.*`, `admin.sistem.*`, `admin.profil.*`.
+- **Status**: **Selesai (100%)**
+
+---
+
+## 3. Matriks Keterlacakan Kebutuhan (*Traceability Matrix* — IEEE 830 SRS Mapping)
+
+| ID Kebutuhan | Deskripsi Kebutuhan Fungsional | Komponen Controller & Service | Model Eloquent Terkait | Rute Utama | Status |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **REQ-01** | Informasi Profil, Program PKBM, dan Artikel CMS | `Publik\BerandaController`, `Admin\PostinganAdminController` | `PengaturanSitus`, `ProgramPendidikan`, `Postingan` | `/`, `/artikel` | Selesai |
+| **REQ-02** | Widget Konsultasi WA & Formulir Pesan Masuk | `Publik\BerandaController`, `Admin\InboxPesanAdminController` | `PesanMasuk` | `/pesan-kontak` | Selesai |
+| **REQ-03** | Pendaftaran PMB Multi-Tahap Online | `Publik\PmbController` | `PendaftaranPmb`, `DokumenPesertaDidik` | `/pmb/daftar` | Selesai |
+| **REQ-04** | Verifikasi Berkas PMB & Konversi Siswa | `Admin\PmbAdminController` | `PendaftaranPmb`, `PesertaDidik` | `admin.pmb.*` | Selesai |
+| **REQ-05** | Pengelolaan Buku Induk Warga Belajar Bagian A-L | `Admin\BukuIndukAdminController` | `PesertaDidik`, `PemeriksaanBukuInduk` | `admin.buku_induk.*` | Selesai |
+| **REQ-06** | Nomor Register Abadi Otomatis & Kunci Integritas | `Admin\BukuIndukAdminController` | `PesertaDidik` | `admin.buku_induk.kunci_integritas` | Selesai |
+| **REQ-07** | Manajemen Akademik, Rombel & Pemetaan Tutor | `Admin\AkademikAdminController` | `TahunAjaran`, `Rombel`, `MataPelajaran` | `admin.akademik.*` | Selesai |
+| **REQ-08** | Penilaian Hasil Belajar & Cetak e-Rapor A4 | `Tutor\NilaiTutorController`, `Admin\AkademikAdminController` | `NilaiAkademik`, `RaporAkademik` | `admin.akademik.rapor.cetak` | Selesai |
+| **REQ-09** | Kartu Pelajar Digital ID-1 dengan Barcode/QR | `Admin\KartuPelajarAdminController` | `KartuPelajarDigital` | `admin.kartu_pelajar.*` | Selesai |
+| **REQ-10** | Bukti Fisik Akreditasi 8 Standar (72 Butir) | `Admin\AkreditasiAdminController`, `Admin\SarprasAdminController` | `DokumenAkreditasi`, `Ruangan`, `BahanAjar` | `admin.akreditasi.*` | Selesai |
+| **REQ-11** | Portal Asesor Mode *Read-Only* & Berita Acara | `Asesor\AsesorDashboardController` | `PenilaianAkreditasiAsesor` | `/asesor` | Selesai |
+| **REQ-12** | Chart of Accounts (COA) & General Ledger Akuntansi | `Admin\KeuanganAdminController` | `AkunKeuangan`, `JurnalTransaksi`, `JurnalDetail` | `admin.keuangan.*` | Selesai |
+| **REQ-13** | Jurnal Umum Double-Entry Balancing & Laporan A4 | `Admin\KeuanganAdminController` | `JurnalTransaksi`, `JurnalDetail` | `admin.keuangan.cetak_laporan` | Selesai |
+| **REQ-14** | Unggah Lampiran Kearsipan Berkas BOSP (8 Kategori) | `Admin\BospLpjAdminController` | `BospLampiranPdf` | `admin.bosp.lampiran.simpan` | Selesai |
+| **REQ-15** | Kompilasi Otomatis Bundel PDF LPJ BOSP (1-Click) | `Admin\BospLpjAdminController`, `LayananPenggabungPdf` | `BospBundelTahunan`, `BospLampiranPdf` | `admin.bosp.gabungkan_pdf` | Selesai |
+| **REQ-16** | Kontrol Akses Berbasis Peran (RBAC 6 Peran) | `Admin\PenggunaAdminController` | `Pengguna`, `User` | `admin.pengguna.*` | Selesai |
+| **REQ-17** | Log Audit Jejak Aktivitas & Keamanan Sistem | `Admin\LogAuditAdminController` | `LogAudit` | `admin.log_audit.*` | Selesai |
+
+---
+
+## 4. Skema Relasi Basis Data Inti (Entity Relationship)
+
+```mermaid
+erDiagram
+    PENGGUNA ||--o{ LOG_AUDIT : "mencatat aktivitas"
+    PENGGUNA ||--o{ PENDAFTARAN_PMB : "membuat/memverifikasi"
+    PENDAFTARAN_PMB ||--o| PESERTA_DIDIK : "dikonversi menjadi"
+    PESERTA_DIDIK ||--o{ DOKUMEN_PESERTA_DIDIK : "memiliki berkas"
+    PESERTA_DIDIK ||--o| KARTU_PELAJAR_DIGITAL : "memiliki kartu"
+    PESERTA_DIDIK ||--o{ NILAI_AKADEMIK : "memperoleh nilai"
+    
+    ROMBEL ||--o{ PESERTA_DIDIK : "menampung siswa"
+    ROMBEL ||--o{ MATA_PELAJARAN : "memiliki mapel"
+    TAHUN_AJARAN ||--o{ ROMBEL : "menaungi"
+    
+    AKUN_KEUANGAN ||--o{ JURNAL_DETAIL : "menjadi akun debit/kredit"
+    JURNAL_TRANSAKSI ||--|{ JURNAL_DETAIL : "memiliki rincian berimbang"
+    
+    BOSP_BUNDEL_TAHUNAN ||--o{ BOSP_LAMPIRAN_PDF : "menggabungkan lampiran"
+    PENGGUNA ||--o{ BOSP_LAMPIRAN_PDF : "mengunggah lampiran"
+```
+
+---
+
+## 5. Log Riwayat Pembaruan & Penyesuaian Arsitektur Kode (*Changelog*)
+
+Setiap penambahan fitur atau penyesuaian kode **WAJIB** dicatat di bawah ini dengan format terstruktur:
+
+### [2026-09-28] Standarisasi Penuh Ikon SVG & Brand Ionicons (100% Zero Raw Inline SVG)
+- **Tujuan**: Menghilangkan seluruh raw inline SVG `<path>` dan ikon dekoratif tidak bermakna di semua view Blade SIMPIKAT, memusatkannya pada komponen Blade `<x-komponen.ikon nama="..." kelas="..." />` (Heroicons 24x24 fungsional dan Ionicons 512x512 resmi untuk brand).
+- **Master Icon Dictionary**: `resources/views/komponen/ikon.blade.php` (Mendukung >40 ikon fungsional UI dan seluruh brand sosial resmi).
+- **Registrasi Provider**: Mendaftarkan path `Blade::anonymousComponentPath(resource_path('views/komponen'), 'komponen')` dan alias `Blade::component('komponen.ikon', 'ikon')` di `AppServiceProvider.php`.
+- **Cakupan Refactoring (100% Bersih dari Raw SVG)**:
+  - **Layouts & Core Components**: `layouts/publik.blade.php`, `layouts/admin.blade.php`, `layouts/auth.blade.php`, `admin/partials/sidebar.blade.php`, `admin/partials/navbar.blade.php`, `komponen/sidebar-admin.blade.php`, `komponen/navbar-publik.blade.php`, `komponen/footer-publik.blade.php`, `komponen/search-filter.blade.php`, `komponen/modal-konfirmasi.blade.php`, `komponen/notifikasi-alert.blade.php`, `komponen/drag-drop-upload.blade.php`.
+  - **Modul Admin**: Dashboard, Buku Induk, Keuangan & Buku Besar, BOSP (Index, Cetak LPJ, Tab Kearsipan), Kartu Pelajar, Akademik, Pengguna, Inbox, Audit Log, Status Sistem, Profil Admin, CMS (Pengaturan, Galeri), Akreditasi 8 Standar (Dashboard, Profil Pimpinan, Organisasi, Sarpras, Kurikulum, Pengelolaan, Keuangan, Forum Masyarakat, Mitra Kerjasama).
+  - **Modul Asesor**: Dashboard, Penilaian 72 Butir, Laporan Visitasi, Buku Induk Asesor.
+  - **Modul Auth**: Halaman Masuk, Lupa Kata Sandi.
+  - **Modul Siswa, Tutor & Orang Tua**: Dashboard Siswa, Kartu Pelajar Siswa, e-Rapor Siswa, Dashboard Tutor, Penilaian Tutor, Dashboard Orang Tua, Kehadiran, Pendaftaran, Perkembangan Anak.
+  - **Modul Publik**: Beranda, Detail Program, Index Program, Index Berita, Detail Berita, Galeri Foto, Kontak Lembaga, Verifikasi Kartu Pelajar Digital, Modal Pencarian.
+- **Hasil Verifikasi**:
+  - `grep_search` pada `resources/views`: **0 file** di luar `komponen/ikon.blade.php` yang mengandung tag `<svg` / `<path`.
+  - Kompilasi Blade (`php artisan view:clear` & `php artisan view:cache`): **100% Sukses (0 error)**.
+- **Regulasi Terintegrasi**: Bagian 7 pada [AGENTS.md](file:///c:/laragon/www/SIMPIKAT/AGENTS.md) dan Prinsip 7 pada [GEMINI.md](file:///c:/laragon/www/SIMPIKAT/GEMINI.md).
+
+### [2026-09-28] Pemisahan Modul Keuangan (Akuntansi) & Modul BOSP (PDF Compiler)
+- **Tujuan**: Memisahkan Buku Besar Keuangan Lembaga dari Kearsipan BOSP agar sesuai prinsip akuntansi dan mempermudah pelaporan BOSP tahunan.
+- **Tabel Baru**: `akun_keuangan`, `jurnal_transaksi`, `jurnal_detail`, `bosp_lampiran_pdf`, `bosp_bundel_tahunan` via migrasi `2026_09_28_200000`.
+- **Model Baru**: `AkunKeuangan.php`, `JurnalTransaksi.php`, `JurnalDetail.php`, `BospLampiranPdf.php`, `BospBundelTahunan.php`.
+- **Layanan Baru**: `app/Services/LayananPenggabungPdf.php` (Pustaka FPDF + FPDI).
+- **Controller Baru/Disesuaikan**:
+  - `Admin\KeuanganAdminController.php` (Buku Besar, Jurnal Umum Balancing, COA, Laporan Keuangan A4).
+  - `Admin\BospLpjAdminController.php` (8 Kategori Slot PDF, Progress Tracker, 1-Click Compiler, Download Bundel & ZIP).
+- **Form Requests**: `Admin\SimpanJurnalRequest.php`, `Admin\SimpanAkunKeuanganRequest.php`.
+- **Views**:
+  - `resources/views/admin/keuangan/index.blade.php` & `cetak_laporan.blade.php`.
+  - `resources/views/admin/bosp/index.blade.php`.
+  - Pembaruan `resources/views/admin/partials/sidebar.blade.php`.
+- **Rute**: Pemisahan mandiri rute `admin.keuangan.*` dan `admin.bosp.*` di [routes/admin.php](file:///c:/laragon/www/SIMPIKAT/routes/admin.php).
+
+---
+
+## 6. Panduan Penggunaan Dokumen Ini untuk Pembuatan Dokumen Formal
+
+1. **Pembuatan Dokumen SRS (Software Requirements Specification - IEEE 830)**:
+   - Gunakan tabel pada **Bab 3 (Matriks Keterlacakan Kebutuhan)** sebagai acuan bab Kebutuhan Fungsional (`REQ-01` s.d. `REQ-17`).
+   - Gunakan daftar aktor pada **Modul 10** untuk bab Karakteristik Pengguna (*User Classes*).
+2. **Pembuatan Dokumen Diagram UML 2.5 & Use Case Scenarios**:
+   - Gunakan diagram Mermaid pada **Bab 2** dan **Bab 4** untuk menyusun Class Diagram, Sequence Diagram, dan Use Case Diagram.
+   - Ambil daftar method Controller dan Model untuk mendefinisikan *Operations & Attributes* pada Class Diagram secara presisi.
+3. **Audit Kepatuhan & Evaluasi Fitur**:
+   - Setiap fitur baru yang diusulkan oleh pengguna harus dicek terhadap katalog modul ini untuk mencegah redundansi (*DRY principle*).

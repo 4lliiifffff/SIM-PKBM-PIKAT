@@ -15,9 +15,7 @@
     <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-8">
         <div>
             <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-status-purple-bg text-status-purple text-[10px] font-bold tracking-wider uppercase mb-2">
-                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
-                </svg>
+                <x-komponen.ikon nama="shield" kelas="w-3.5 h-3.5" />
                 Otoritas Super Admin
             </div>
             <h1 class="text-3xl sm:text-4xl font-serif italic text-ink-900 tracking-tight">
@@ -30,9 +28,7 @@
         <div>
             <a href="{{ route('admin.pengguna.buat') }}" 
                class="btn-primary">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
-                </svg>
+                <x-komponen.ikon nama="plus" kelas="w-4 h-4" />
                 <span>Tambah Pengguna</span>
             </a>
         </div>
@@ -75,9 +71,7 @@
                        value="{{ request('q') }}"
                        placeholder="Cari nama, username, atau email..."
                        class="w-full pl-9 pr-3 py-2 text-xs rounded-lg border border-surface-border focus:outline-none focus:border-ink-900 bg-surface-base">
-                <svg class="w-4 h-4 text-muted-600 absolute left-3 top-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-                </svg>
+                <x-komponen.ikon nama="search" kelas="w-4 h-4 text-muted-600 absolute left-3 top-2.5" />
             </div>
 
             <div class="sm:col-span-3">
@@ -150,7 +144,7 @@
                             <td class="px-6 py-4">
                                 @if($user->peran === 'super_admin')
                                     <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-bold bg-status-purple-bg text-status-purple border border-status-purple-border">
-                                        <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" /></svg>
+                                        <x-komponen.ikon nama="shield" kelas="w-3 h-3" />
                                         Super Admin
                                     </span>
                                 @elseif($user->peran === 'admin')
@@ -215,9 +209,7 @@
                                                 type="button"
                                                 class="btn-action-edit"
                                                 title="Reset Kata Sandi">
-                                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z" />
-                                            </svg>
+                                            <x-komponen.ikon nama="lock" kelas="w-3.5 h-3.5" />
                                             <span>Reset</span>
                                         </button>
 
@@ -225,9 +217,7 @@
                                         <a href="{{ route('admin.pengguna.edit', $user) }}"
                                            class="btn-action-edit"
                                            title="Edit Akun">
-                                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
-                                            </svg>
+                                            <x-komponen.ikon nama="edit" kelas="w-3.5 h-3.5" />
                                             <span>Edit</span>
                                         </a>
 
@@ -237,9 +227,7 @@
                                                 @csrf
                                                 @method('DELETE')
                                                 <button type="submit" class="btn-action-delete" title="Hapus Akun">
-                                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-                                                    </svg>
+                                                    <x-komponen.ikon nama="trash" kelas="w-3.5 h-3.5" />
                                                     <span>Hapus</span>
                                                 </button>
                                             </form>
@@ -286,9 +274,7 @@
                 <div class="flex items-center justify-between mb-4 pb-3 border-b border-surface-border">
                     <div class="flex items-center gap-2">
                         <div class="w-8 h-8 rounded-lg bg-status-purple-bg text-status-purple flex items-center justify-center">
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z" />
-                            </svg>
+                            <x-komponen.ikon nama="lock" kelas="w-4 h-4" />
                         </div>
                         <div>
                             <h3 class="text-sm font-bold text-ink-900">Reset Kata Sandi</h3>

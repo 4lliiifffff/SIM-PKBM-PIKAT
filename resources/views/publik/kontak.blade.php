@@ -84,7 +84,7 @@
                         <label for="nomor_wa" class="label-form">Nomor WhatsApp <span class="text-rose-700">*</span></label>
                         <div class="grup-input">
                             <span class="ikon-input">
-                                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
+                                <x-komponen.ikon nama="phone" kelas="w-4 h-4" />
                             </span>
                             <input type="tel" id="nomor_wa" name="nomor_wa"
                                    class="input-form {{ $errors->has('nomor_wa') ? 'error' : '' }}"
@@ -163,7 +163,7 @@
 
                     {{-- Submit --}}
                     <button type="submit" id="btn-kirim-kontak" class="btn btn-primer btn-lg w-full justify-center" data-btn-kirim>
-                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4.5 h-4.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/></svg>
+                        <x-komponen.ikon nama="mail" kelas="w-4.5 h-4.5" />
                         <span data-teks-btn>Kirim Pesan</span>
                         <span data-spinner-btn class="hidden w-4 h-4 border-2 border-[rgba(255,255,255,0.3)] border-t-white rounded-full animate-spin" aria-hidden="true"></span>
                     </button>
@@ -183,7 +183,7 @@
                         @if(setting('alamat_lembaga'))
                         <div class="flex gap-3.5 items-start">
                             <div class="text-ink-900 shrink-0 mt-0.5">
-                                <svg xmlns="http://www.w3.org/2000/svg" class="w-4.5 h-4.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75"><path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                                <x-komponen.ikon nama="location" kelas="w-4.5 h-4.5" strokeWidth="1.75" />
                             </div>
                             <div>
                                 <p class="text-[10px] font-bold text-muted-400 tracking-widest uppercase mb-1">Alamat</p>
@@ -195,7 +195,7 @@
                         @if(setting('jam_operasional'))
                         <div class="flex gap-3.5 items-start">
                             <div class="text-ink-900 shrink-0 mt-0.5">
-                                <svg xmlns="http://www.w3.org/2000/svg" class="w-4.5 h-4.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                                <x-komponen.ikon nama="clock" kelas="w-4.5 h-4.5" strokeWidth="1.75" />
                             </div>
                             <div>
                                 <p class="text-[10px] font-bold text-muted-400 tracking-widest uppercase mb-1">Jam Operasional</p>
@@ -207,7 +207,7 @@
                         @if(setting('telepon_lembaga'))
                         <div class="flex gap-3.5 items-start">
                             <div class="text-ink-900 shrink-0 mt-0.5">
-                                <svg xmlns="http://www.w3.org/2000/svg" class="w-4.5 h-4.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75"><path stroke-linecap="round" stroke-linejoin="round" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"/></svg>
+                                <x-komponen.ikon nama="phone" kelas="w-4.5 h-4.5" strokeWidth="1.75" />
                             </div>
                             <div>
                                 <p class="text-[10px] font-bold text-muted-400 tracking-widest uppercase mb-1">Telepon</p>
@@ -219,7 +219,7 @@
                         @if(setting('email_lembaga'))
                         <div class="flex gap-3.5 items-start">
                             <div class="text-ink-900 shrink-0 mt-0.5">
-                                <svg xmlns="http://www.w3.org/2000/svg" class="w-4.5 h-4.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75"><path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+                                <x-komponen.ikon nama="mail" kelas="w-4.5 h-4.5" strokeWidth="1.75" />
                             </div>
                             <div>
                                 <p class="text-[10px] font-bold text-muted-400 tracking-widest uppercase mb-1">Email</p>
@@ -234,7 +234,7 @@
                 <div class="kartu p-6 sm:p-7 bg-[rgba(52,101,56,0.02)] border-[rgba(52,101,56,0.15)]">
                     <div class="flex items-start gap-3.5">
                         <div class="text-status-success shrink-0 mt-0.5">
-                            <svg width="24" height="24" fill="currentColor" viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/><path d="M12 0C5.373 0 0 5.373 0 12c0 2.116.553 4.104 1.523 5.825L0 24l6.335-1.652A11.954 11.954 0 0 0 12 24c6.627 0 12-5.373 12-12S18.627 0 12 0zm0 22c-1.893 0-3.668-.516-5.194-1.416l-.372-.22-3.854 1.006 1.03-3.745-.243-.386A9.937 9.937 0 0 1 2 12C2 6.477 6.477 2 12 2s10 4.477 10 10-4.477 10-10 10z"/></svg>
+                            <x-komponen.ikon nama="whatsapp" kelas="w-6 h-6 text-emerald-600" />
                         </div>
                         <div>
                             <h3 class="text-[15px] font-bold text-ink-900 mb-1">Chat Langsung via WA</h3>
@@ -251,7 +251,7 @@
                 {{-- Response Time --}}
                 <div class="kartu p-4.5 flex items-center gap-3.5">
                     <div class="w-8 h-8 rounded-lg bg-surface-base border border-surface-border text-ink-900 flex items-center justify-center shrink-0">
-                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+                        <x-komponen.ikon nama="bolt" kelas="w-4 h-4" />
                     </div>
                     <div>
                         <p class="text-sm font-semibold text-ink-900">Respons Cepat</p>
@@ -267,10 +267,7 @@
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-5 pb-4 border-b border-surface-border">
                     <div>
                         <h2 class="text-lg font-bold text-ink-900 flex items-center gap-2">
-                            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-status-crimson shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
-                            </svg>
+                            <x-komponen.ikon nama="location" kelas="w-5 h-5 text-status-crimson shrink-0" />
                             Lokasi & Peta Belajar {{ setting('nama_lembaga', 'PKBM Pintar Berbakat') }}
                         </h2>
                         <p class="text-xs text-muted-600 mt-1">

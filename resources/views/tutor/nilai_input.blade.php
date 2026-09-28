@@ -53,7 +53,7 @@
             <h3 class="font-bold text-ink-900 text-base">Matriks Nilai Rapor Siswa</h3>
             <div class="relative w-full sm:max-w-xs">
                 <span class="absolute inset-y-0 left-3 flex items-center pointer-events-none text-slate-400">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+                    <x-komponen.ikon nama="search" kelas="w-4 h-4" strokeWidth="2.5" />
                 </span>
                 <input type="text" x-model="studentSearch" placeholder="Cari nama siswa..." class="w-full pl-9 pr-4 py-2 text-xs border border-surface-border rounded-lg bg-white text-ink-900 focus:outline-none focus:border-ink-900 focus:ring-1 focus:ring-ink-900 placeholder-muted-400">
             </div>
@@ -114,9 +114,7 @@
                             <tr>
                                 <td colspan="5" class="px-6 py-12 text-center text-muted-400 font-medium">
                                     <div class="w-12 h-12 rounded-full bg-surface-muted flex items-center justify-center mx-auto mb-3 text-muted-400">
-                                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"></path>
-                                        </svg>
+                                        <x-komponen.ikon nama="users" kelas="w-6 h-6" />
                                     </div>
                                     Belum ada siswa yang terdaftar di rombongan belajar ini.
                                 </td>
@@ -131,9 +129,7 @@
                     <span>Batal</span>
                 </a>
                 <button type="submit" class="btn-primary">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
-                    </svg>
+                    <x-komponen.ikon nama="check" kelas="w-4 h-4" />
                     <span>Simpan Nilai Rapor</span>
                 </button>
             </div>

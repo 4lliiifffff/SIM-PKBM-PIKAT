@@ -32,7 +32,7 @@
             <div class="flex items-center gap-2">
                 <button @click="modalTambah = true"
                         class="inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-navy-950 hover:bg-black text-white rounded-xl text-xs font-bold transition-all duration-200 shadow-sm cursor-pointer">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+                    <x-komponen.ikon nama="plus" kelas="w-4 h-4" />
                     + Unggah Foto Galeri
                 </button>
             </div>
@@ -42,7 +42,7 @@
         @if(session('sukses'))
             <div class="mb-6 p-4 rounded-xl bg-status-emerald-bg border border-status-emerald-border text-status-emerald flex items-center justify-between text-xs font-semibold">
                 <div class="flex items-center gap-2">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+                    <x-komponen.ikon nama="check" kelas="w-4 h-4" />
                     <span>{{ session('sukses') }}</span>
                 </div>
             </div>
@@ -91,7 +91,7 @@
             @if($fotoGaleri->isEmpty())
                 <div class="bg-white rounded-2xl border border-surface-border p-12 text-center">
                     <div class="w-16 h-16 rounded-full bg-surface-muted text-muted-400 mx-auto flex items-center justify-center mb-3">
-                        <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></svg>
+                        <x-komponen.ikon nama="photo" kelas="w-8 h-8" />
                     </div>
                     <h3 class="text-base font-bold text-ink-900">Belum Ada Foto Galeri</h3>
                     <p class="text-xs text-muted-500 max-w-sm mx-auto mt-1 mb-4">Unggah foto dokumentasi kegiatan PKBM Pintar Berbakat untuk dipublikasikan.</p>

@@ -48,7 +48,7 @@
                 @endif
                 <input type="text" name="cari" value="{{ $cari ?? '' }}" placeholder="Cari galeri foto..." class="w-full px-3.5 py-2 pl-9 text-xs border border-surface-border rounded-xl bg-white text-ink-900 focus:outline-none focus:border-navy-800 focus:ring-1 focus:ring-navy-800">
                 <span class="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+                    <x-komponen.ikon nama="search" kelas="w-4 h-4" />
                 </span>
                 @if(!empty($cari))
                     <a href="{{ route('galeri.index', array_filter(['kategori' => $kategori])) }}" class="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-muted-600 hover:text-ink-900 font-bold">✕</a>
@@ -89,9 +89,7 @@
                             {{-- Zoom Icon Hover --}}
                             <div class="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity z-10">
                                 <div class="w-10 h-10 rounded-full bg-black/60 border border-white/30 text-white flex items-center justify-center shadow-lg">
-                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0zM10 7v6m3-3H7"/>
-                                    </svg>
+                                    <x-komponen.ikon nama="eye" kelas="w-5 h-5" />
                                 </div>
                             </div>
                         </div>
@@ -126,9 +124,7 @@
             {{-- Empty State --}}
             <div class="text-center py-20 px-6 bg-surface-subtle border border-surface-border rounded-2xl w-full">
                 <div class="w-16 h-16 mx-auto mb-4 rounded-2xl bg-white border border-surface-border flex items-center justify-center text-muted-400 shadow-xs">
-                    <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>
-                    </svg>
+                    <x-komponen.ikon nama="photo" kelas="w-8 h-8" strokeWidth="1.5" />
                 </div>
                 <h3 class="text-lg font-bold text-ink-900 mb-1">Belum Ada Foto Galeri</h3>
                 <p class="text-xs text-muted-600 max-w-sm mx-auto leading-relaxed mb-6">

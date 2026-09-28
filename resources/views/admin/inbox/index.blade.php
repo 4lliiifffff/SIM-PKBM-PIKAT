@@ -68,7 +68,7 @@
                                 <div class="font-semibold text-ink-900">{{ $p->nama_pengirim }}</div>
                                 <div class="text-xs font-mono text-muted-600">{{ $p->nomor_wa }}</div>
                                 @if($p->daerah_asal)
-                                    <div class="text-xs text-muted-600"><svg class="w-3.5 h-3.5 inline-block text-muted-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg> <span>{{ $p->daerah_asal }}</span></div>
+                                    <div class="text-xs text-muted-600 flex items-center gap-1 mt-0.5"><x-komponen.ikon nama="location" kelas="w-3.5 h-3.5 inline-block text-muted-500" /> <span>{{ $p->daerah_asal }}</span></div>
                                 @endif
                             </td>
                             <td class="px-6 py-4">

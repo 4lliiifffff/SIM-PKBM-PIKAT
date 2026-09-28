@@ -196,7 +196,7 @@
             <span style="font-size: 11px; opacity: 0.8; margin-left: 10px;">(Standar Format Cetak Resmi A4 Lengkap 3 Bagian & 11 Lampiran)</span>
         </div>
         <button onclick="window.print()" class="btn-print" style="display: flex; align-items: center; gap: 6px;">
-            <svg style="width: 16px; height: 16px;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
+            <x-komponen.ikon nama="printer" kelas="w-4 h-4" />
             <span>Cetak Dokumen / Simpan PDF</span>
         </button>
     </div>

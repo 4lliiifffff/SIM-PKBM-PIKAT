@@ -121,3 +121,31 @@ Setiap Use Case **WAJIB** didokumentasikan dengan tabel/format skenario resmi:
    - Dalam kode sumber (Laravel):
      - Penamaan *Model*, *Controller*, *Migration*, *Route*, dan *View* mengikuti konvensi domain Indonesia yang sudah ada di proyek (contoh: `AkreditasiAdminController`, `KeuanganAdminController`, `WargaBelajarController`, migrasi `buat_tabel_akreditasi_fase_g`, rute `admin.akreditasi.sarpras.index`, dsb.).
      - Komentar kode (*code comments*) dan *docblocks* ditulis dalam Bahasa Indonesia.
+
+---
+
+## 6. Aturan Wajib: Pelacakan Progres Proyek & Sinkronisasi Dokumen Formal (Project Progress & Specification Tracking)
+
+Setiap AI-Agent **WAJIB** memelihara dan memperbarui berkas master [DOKUMENTASI_PROGRES_PROYEK.md](file:///c:/laragon/www/SIMPIKAT/DOKUMENTASI_PROGRES_PROYEK.md) sebagai sumber kebenaran tunggal (*Single Source of Truth*):
+1. **Inspeksi Status Sebelum Memulai Tugas**:
+   - Baca [DOKUMENTASI_PROGRES_PROYEK.md](file:///c:/laragon/www/SIMPIKAT/DOKUMENTASI_PROGRES_PROYEK.md) untuk memahami modul yang sudah selesai, model/migrasi yang tersedia, dan pemetaan ID Kebutuhan SRS (`REQ-XX`).
+2. **Pembaruan Otomatis Pasca-Modifikasi Kode**:
+   - Setiap kali membuat model baru, migrasi baru, kontroler baru, rute baru, atau melakukan perubahan alur bisnis, AI-Agent **WAJIB memperbarui**:
+     - Katalog Modul Terpasang (Bab 2).
+     - Matriks Keterlacakan Kebutuhan SRS (Bab 3) dengan ID Kebutuhan baru atau pembaruan status.
+     - Skema Relasi Entity Relationship (Bab 4).
+     - Riwayat Pembaruan / Changelog Berkesinambungan (Bab 5).
+3. **Penyusunan Dokumen Formal (SRS, UML, Use Case Scenario)**:
+   - Dalam pembuatan dokumen formal (seperti dokumen IEEE 830 SRS, skenario usecase, diagram sequence, ERD), AI-Agent **WAJIB melampirkan metadata kode terkini** yang tercatat di [DOKUMENTASI_PROGRES_PROYEK.md](file:///c:/laragon/www/SIMPIKAT/DOKUMENTASI_PROGRES_PROYEK.md) (nama tabel, nama kolom, class controller, form request, nama method, dan rute URI) sehingga dokumen teknis 100% akurat dan dapat diverifikasi langsung terhadap kode sumber yang hidup.
+
+---
+
+## 7. Aturan Wajib: Standarisasi Ikon Antarmuka (Standardized SVG Paths & Ionicons Brand Icons)
+
+Setiap AI-Agent **DILARANG KERAS** menggunakan ikon dekoratif yang tidak bermakna (*visual noise / UI slop*) atau menggunakan pustaka font icon yang membebani kinerja sistem. AI-Agent **WAJIB**:
+1. **Gunakan Ikon Fungsional Terstandarisasi (*Standardized SVG Paths*)**:
+   - Untuk ikon aksi, navigasi, dan fitur sistem (seperti simpan, edit, hapus, unggah, unduh, cari, filter, buku induk, rombel, rapor, kartu pelajar, keuangan, bosp), gunakan **inline SVG terstandarisasi** (`viewBox="0 0 24 24"`, `stroke="currentColor"`, `stroke-width="2"`, `fill="none"`) atau gunakan komponen terpusat `<x-komponen.ikon nama="..." kelas="..." />` / `@include('komponen.ikon', ['nama' => '...'])`.
+2. **Gunakan Vektor Resmi Ionicons untuk Brand / Platform**:
+   - Untuk seluruh ikon merek, platform, atau media sosial (seperti **WhatsApp**, **Google**, **Instagram**, **YouTube**, **Facebook**, **TikTok**, **LinkedIn**, **GitHub**), **WAJIB menggunakan vektor SVG resmi Ionicons** (`viewBox="0 0 512 512"`, `fill="currentColor"`) melalui komponen terpusat [resources/views/komponen/ikon.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/komponen/ikon.blade.php).
+3. **Anti-Decorative Slop**:
+   - Setiap ikon harus memiliki fungsi semantik yang jelas (misal: memberikan petunjuk visual pada tombol aksi, navigasi menu, atau indikator status). Jangan menyisipkan ikon dekoratif tanpa tujuan fungsional.

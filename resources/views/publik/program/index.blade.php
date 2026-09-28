@@ -22,7 +22,7 @@
             <form action="{{ route('program.index') }}" method="GET" class="relative max-w-xs w-full">
                 <input type="text" name="cari" value="{{ $cari ?? '' }}" placeholder="Cari program..." class="w-full px-3.5 py-2 pl-9 text-xs border border-surface-border rounded-lg bg-white text-ink-900 focus:outline-none focus:border-navy-800 focus:ring-1 focus:ring-navy-800">
                 <span class="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+                    <x-komponen.ikon nama="search" kelas="w-4 h-4" strokeWidth="2.5" />
                 </span>
                 @if(!empty($cari))
                     <a href="{{ route('program.index') }}" class="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-muted-600 hover:text-ink-900 font-bold">✕</a>
@@ -31,12 +31,7 @@
         </div>
 
         @php
-            $programIcons = [
-                '<path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>',
-                '<path stroke-linecap="round" stroke-linejoin="round" d="M12 14l9-5-9-5-9 5 9 5z M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0112 20.904a11.952 11.952 0 01-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z M12 14v6.5"/>',
-                '<path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z"/>',
-                '<path stroke-linecap="round" stroke-linejoin="round" d="M11.42 15.17L17.25 21A2.652 2.652 0 0021 17.25l-5.877-5.877M11.42 15.17l2.496-3.03c.317-.384.74-.626 1.208-.766M11.42 15.17l-4.655 5.653a2.548 2.548 0 11-3.586-3.586l5.654-4.654m0 0l3.03-2.496c.385-.317.627-.74.767-1.208M9.833 9.833l5.877-5.877a2.652 2.652 0 013.75 3.75l-5.877 5.877"/>'
-            ];
+            $programIconNames = ['book', 'academic', 'briefcase', 'star'];
         @endphp
 
         @if(count($program) > 0)
@@ -57,7 +52,7 @@
                     <article class="kartu aniamsi-masuk delay-{{ ($index+1)*150 }} p-9 flex flex-col gap-6 justify-between h-full">
                         {{-- Icon --}}
                         <div class="w-10 h-10 rounded-lg bg-surface-base border border-surface-border flex items-center justify-center text-ink-900 shrink-0">
-                            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75">{!! $programIcons[$index % 4] !!}</svg>
+                            <x-komponen.ikon :nama="$programIconNames[$index % 4]" kelas="w-5 h-5" strokeWidth="1.75" />
                         </div>
 
                         {{-- Content --}}
@@ -99,7 +94,7 @@
             {{-- Empty State --}}
             <div class="text-center py-20 px-6 aniamsi-masuk w-full">
                 <div class="w-14 h-14 mx-auto mb-5 rounded-lg bg-surface-base border border-surface-border flex items-center justify-center text-muted-400">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" /></svg>
+                    <x-komponen.ikon nama="search" kelas="w-6 h-6" strokeWidth="1.5" />
                 </div>
                 <h2 class="text-lg font-semibold text-ink-900 mb-2">Program Tidak Ditemukan</h2>
                 <p class="text-xs text-muted-600 mb-6 max-w-[24rem] mx-auto leading-relaxed">

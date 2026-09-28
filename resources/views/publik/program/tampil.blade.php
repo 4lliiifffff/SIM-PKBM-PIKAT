@@ -56,7 +56,7 @@
                             @foreach($program->syarat_json as $syarat)
                                 <li class="flex items-start gap-3.5">
                                     <span class="w-6 h-6 rounded-lg bg-status-success-bg border border-status-success-border flex items-center justify-center shrink-0 text-status-success mt-0.5">
-                                        <svg xmlns="http://www.w3.org/2000/svg" class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                                        <x-komponen.ikon nama="check" kelas="w-3 h-3" />
                                     </span>
                                     <span class="text-[15px] text-muted-600 leading-relaxed">{{ $syarat }}</span>
                                 </li>
@@ -71,7 +71,7 @@
                 {{-- CTA Card --}}
                 <div class="kartu animasi-masuk-kanan p-8 text-center bg-[radial-gradient(ellipse_at_top_right,rgba(59,130,246,0.01),rgba(16,185,129,0.01))]">
                     <div class="w-12 h-12 mx-auto mb-4 rounded-lg bg-surface-base border border-surface-border flex items-center justify-center text-ink-900">
-                        <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75"><path stroke-linecap="round" stroke-linejoin="round" d="M4.26 10.147a60.436 60.436 0 00-.491 6.347A48.627 48.627 0 0112 20.904a48.627 48.627 0 018.232-4.41 60.46 60.46 0 00-.491-6.347m-15.482 0a50.57 50.57 0 00-2.658-.813A59.905 59.905 0 0112 3.493a59.902 59.902 0 0110.399 5.84 50.58 50.58 0 00-2.658.814m-15.482 0A50.697 50.697 0 0112 13.489a50.702 50.702 0 017.74-3.342"/></svg>
+                        <x-komponen.ikon nama="academic" kelas="w-6 h-6" />
                     </div>
                     <h3 class="h-card text-ink-900 mb-2">Siap Daftar?</h3>
                     <p class="text-xs text-muted-600 leading-relaxed mb-6">
@@ -97,7 +97,7 @@
                                 <a href="{{ route('program.tampil', $lain->slug) }}"
                                    class="flex items-center gap-3 p-2.5 rounded-lg text-decoration-none hover:bg-surface-subtle transition-colors group">
                                     <div class="w-8 h-8 rounded-lg bg-surface-base border border-surface-border text-ink-900 flex items-center justify-center shrink-0">
-                                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-muted-600 group-hover:text-ink-900 transition-colors" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+                                        <x-komponen.ikon nama="book" kelas="w-4 h-4 text-muted-600 group-hover:text-ink-900 transition-colors" />
                                     </div>
                                     <span class="text-sm font-semibold text-muted-600 group-hover:text-ink-900 transition-colors">{{ $lain->judul }}</span>
                                 </a>

@@ -38,7 +38,7 @@
             {{-- Tombol Catat Jurnal Baru --}}
             <button onclick="document.getElementById('modal-catat-jurnal').showModal()"
                     class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl shadow-sm shadow-emerald-600/20 transition-all flex items-center gap-2">
-                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/></svg>
+                <x-komponen.ikon nama="plus" kelas="w-4 h-4" />
                 <span>+ Catat Jurnal Umum</span>
             </button>
         </div>
@@ -78,25 +78,25 @@
             <button @click="tabAktif = 'buku_besar'"
                     :class="tabAktif === 'buku_besar' ? 'border-emerald-600 text-emerald-700 font-bold' : 'border-transparent text-slate-500 hover:text-slate-800'"
                     class="px-4 py-3 text-xs sm:text-sm border-b-2 transition-colors whitespace-nowrap flex items-center gap-2">
-                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+                <x-komponen.ikon nama="book" kelas="w-4 h-4" />
                 <span>Buku Besar Akuntansi (General Ledger)</span>
             </button>
             <button @click="tabAktif = 'jurnal_umum'"
                     :class="tabAktif === 'jurnal_umum' ? 'border-emerald-600 text-emerald-700 font-bold' : 'border-transparent text-slate-500 hover:text-slate-800'"
                     class="px-4 py-3 text-xs sm:text-sm border-b-2 transition-colors whitespace-nowrap flex items-center gap-2">
-                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                <x-komponen.ikon nama="newspaper" kelas="w-4 h-4" />
                 <span>Jurnal Umum Transaksi</span>
             </button>
             <button @click="tabAktif = 'coa'"
                     :class="tabAktif === 'coa' ? 'border-emerald-600 text-emerald-700 font-bold' : 'border-transparent text-slate-500 hover:text-slate-800'"
                     class="px-4 py-3 text-xs sm:text-sm border-b-2 transition-colors whitespace-nowrap flex items-center gap-2">
-                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 12h16.5m-16.5 3.75h16.5M3.75 19.5h16.5M5.625 4.5h12.75a1.875 1.875 0 010 3.75H5.625a1.875 1.875 0 010-3.75z"/></svg>
+                <x-komponen.ikon nama="grid" kelas="w-4 h-4" />
                 <span>Bagan Akun (Chart of Accounts)</span>
             </button>
             <button @click="tabAktif = 'laporan'"
                     :class="tabAktif === 'laporan' ? 'border-emerald-600 text-emerald-700 font-bold' : 'border-transparent text-slate-500 hover:text-slate-800'"
                     class="px-4 py-3 text-xs sm:text-sm border-b-2 transition-colors whitespace-nowrap flex items-center gap-2">
-                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m2.25 0H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z"/></svg>
+                <x-komponen.ikon nama="wallet" kelas="w-4 h-4" />
                 <span>Laporan Keuangan Resmi</span>
             </button>
         </div>
@@ -281,7 +281,7 @@
                                 @if($jurnal->dokumen_bukti_url)
                                     <a href="{{ asset('storage/' . $jurnal->dokumen_bukti_url) }}" target="_blank"
                                        class="px-2.5 py-1 rounded-lg bg-sky-50 text-sky-700 border border-sky-200 text-xs font-semibold hover:bg-sky-100 flex items-center gap-1">
-                                        <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13"/></svg>
+                                        <x-komponen.ikon nama="download" kelas="w-3.5 h-3.5" />
                                         Bukti
                                     </a>
                                 @endif
@@ -290,7 +290,7 @@
                                     @csrf
                                     @method('DELETE')
                                     <button type="submit" class="p-1.5 rounded-lg text-rose-500 hover:bg-rose-50 hover:text-rose-700" title="Hapus Jurnal">
-                                        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                                        <x-komponen.ikon nama="trash" kelas="w-4 h-4" />
                                     </button>
                                 </form>
                             </div>
@@ -400,13 +400,13 @@
                                     <td class="px-4 py-3 text-center">
                                         @include('komponen.badge-status', ['status' => $ak->is_aktif ? 'aktif' : 'nonaktif'])
                                     </td>
-                                    <td class="px-4 py-3 text-center">
+                                     <td class="px-4 py-3 text-center">
                                         <form action="{{ route('admin.keuangan.akun.hapus', $ak) }}" method="POST"
                                               onsubmit="return confirm('Hapus akun perkiraan {{ $ak->kode_akun }} - {{ $ak->nama_akun }}?')">
                                             @csrf
                                             @method('DELETE')
                                             <button type="submit" class="p-1 rounded text-rose-500 hover:text-rose-700 hover:bg-rose-50" title="Hapus Akun">
-                                                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                                                <x-komponen.ikon nama="trash" kelas="w-4 h-4" />
                                             </button>
                                         </form>
                                     </td>
@@ -427,7 +427,7 @@
                 <div class="bg-white border border-slate-200 rounded-3xl p-6 shadow-sm flex flex-col justify-between">
                     <div>
                         <div class="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center mb-4">
-                            <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 013 19.875v-6.75zM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V8.625zM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V4.125z"/></svg>
+                            <x-komponen.ikon nama="chart" kelas="w-6 h-6" />
                         </div>
                         <h4 class="text-base font-bold text-slate-900">Laporan Laba Rugi / Surplus Defisit</h4>
                         <p class="text-xs text-slate-500 mt-1">Perhitungan pendapatan lembaga dikurangi beban operasional untuk melihat surplus/defisit bersih.</p>
@@ -445,7 +445,7 @@
                 <div class="bg-white border border-slate-200 rounded-3xl p-6 shadow-sm flex flex-col justify-between">
                     <div>
                         <div class="w-12 h-12 rounded-2xl bg-sky-50 text-sky-600 flex items-center justify-center mb-4">
-                            <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v17.25m0 0c-1.472 0-2.882.265-4.185.75M12 20.25c1.472 0 2.882.265 4.185.75M18.75 4.97A48.416 48.416 0 0012 4.5c-2.291 0-4.545.16-6.75.47m13.5 0c1.01.143 2.01.317 3 .52m-3-.52l2.62 10.726c.122.499-.106 1.028-.589 1.202a5.988 5.988 0 01-2.031.352 5.988 5.988 0 01-2.031-.352c-.483-.174-.711-.703-.59-1.202L18.75 4.971zm-16.5.52c.99-.203 1.99-.377 3-.52m0 0l2.62 10.726c.122.499-.106 1.028-.589 1.202a5.989 5.989 0 01-2.031.352 5.989 5.989 0 01-2.031-.352c-.483-.174-.711-.703-.59-1.202L5.25 5.491z"/></svg>
+                            <x-komponen.ikon nama="wallet" kelas="w-6 h-6" />
                         </div>
                         <h4 class="text-base font-bold text-slate-900">Neraca Saldo (Trial Balance)</h4>
                         <p class="text-xs text-slate-500 mt-1">Daftar seluruh saldo debit dan kredit dari setiap akun perkiraan untuk memverifikasi keseimbangan buku besar.</p>
@@ -463,7 +463,7 @@
                 <div class="bg-white border border-slate-200 rounded-3xl p-6 shadow-sm flex flex-col justify-between">
                     <div>
                         <div class="w-12 h-12 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center mb-4">
-                            <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 18.75a60.07 60.07 0 0115.797 2.101c.727.198 1.453-.342 1.453-1.096V18.75M3.75 4.5v.75A.75.75 0 013 6h-.75m0 0v-.375c0-.621.504-1.125 1.125-1.125H20.25M2.25 6v9m18-10.5v.75c0 .414.336.75.75.75h.75m-1.5-1.5h.375c.621 0 1.125.504 1.125 1.125v9.75c0 .621-.504 1.125-1.125 1.125h-.375m1.5-1.5H21a.75.75 0 00-.75.75v.75m0 0H3.75m0 0h-.375a1.125 1.125 0 01-1.125-1.125V15m1.5 1.5v-.75A.75.75 0 003 15h-.75M15 10.5a3 3 0 11-6 0 3 3 0 016 0zm3 0h.008v.008H18V10.5zm-12 0h.008v.008H6V10.5z"/></svg>
+                            <x-komponen.ikon nama="cash" kelas="w-6 h-6" />
                         </div>
                         <h4 class="text-base font-bold text-slate-900">Laporan Arus Kas (Cash Flow)</h4>
                         <p class="text-xs text-slate-500 mt-1">Rincian mutasi penerimaan dan pengeluaran kas tunai & bank institusi secara periodik.</p>

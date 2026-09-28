@@ -16,9 +16,7 @@
     {{-- Header --}}
     <div class="mb-8">
         <a href="{{ route('admin.pengguna.index') }}" class="inline-flex items-center gap-1.5 text-xs font-semibold text-muted-600 hover:text-ink-900 transition-colors mb-3">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
-            </svg>
+            <x-komponen.ikon nama="arrow-left" kelas="w-4 h-4" />
             Kembali ke Daftar Pengguna
         </a>
         <h1 class="text-3xl sm:text-4xl font-serif italic text-ink-900 tracking-tight">

@@ -133,16 +133,12 @@
             <button @click="kembali()"
                     class="absolute left-4 top-1/2 -translate-y-1/2 z-20 w-11 h-11 rounded-full bg-white/10 hover:bg-white/25 border border-white/15 text-white flex items-center justify-center transition-all duration-200 active:scale-90 cursor-pointer"
                     aria-label="Slide sebelumnya">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M15 19l-7-7 7-7" />
-                </svg>
+                <x-komponen.ikon nama="chevron-left" kelas="w-5 h-5" />
             </button>
             <button @click="lanjut()"
                     class="absolute right-4 top-1/2 -translate-y-1/2 z-20 w-11 h-11 rounded-full bg-white/10 hover:bg-white/25 border border-white/15 text-white flex items-center justify-center transition-all duration-200 active:scale-90 cursor-pointer"
                     aria-label="Slide berikutnya">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7" />
-                </svg>
+                <x-komponen.ikon nama="chevron-right" kelas="w-5 h-5" />
             </button>
         </div>
     </template>
@@ -171,17 +167,17 @@
         <div class="grid grid-cols-2 md:grid-cols-4 gap-6 stagger-children">
             @php
                 $statistik = [
-                    ['angka' => 1500, 'suffix' => '+', 'label' => 'Lulusan', 'svg' => '<path stroke-linecap="round" stroke-linejoin="round" d="M12 14l9-5-9-5-9 5 9 5z"/><path stroke-linecap="round" stroke-linejoin="round" d="M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0112 20.055a11.952 11.952 0 01-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z"/>'],
-                    ['angka' => $programPendidikan->count() ?: 4, 'suffix' => '', 'label' => 'Program Pendidikan', 'svg' => '<path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>'],
-                    ['angka' => 15,   'suffix' => '+', 'label' => 'Tahun Pengalaman', 'svg' => '<path stroke-linecap="round" stroke-linejoin="round" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z"/>'],
-                    ['angka' => 98,   'suffix' => '%', 'label' => 'Tingkat Kelulusan', 'svg' => '<path stroke-linecap="round" stroke-linejoin="round" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/>'],
+                    ['angka' => 1500, 'suffix' => '+', 'label' => 'Lulusan', 'ikon' => 'academic'],
+                    ['angka' => $programPendidikan->count() ?: 4, 'suffix' => '', 'label' => 'Program Pendidikan', 'ikon' => 'book'],
+                    ['angka' => 15,   'suffix' => '+', 'label' => 'Tahun Pengalaman', 'ikon' => 'star'],
+                    ['angka' => 98,   'suffix' => '%', 'label' => 'Tingkat Kelulusan', 'ikon' => 'shield'],
                 ];
             @endphp
 
             @foreach($statistik as $i => $stat)
                 <div class="kartu-statistik text-center items-center">
                     <div class="ikon-wrapper mx-auto bg-surface-subtle border border-surface-border text-ink-900">
-                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4.5 h-4.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75">{!! $stat['svg'] !!}</svg>
+                        <x-komponen.ikon :nama="$stat['ikon']" kelas="w-4.5 h-4.5" />
                     </div>
                     <div class="angka-besar text-ink-900 font-sans"
                          data-counter="{{ $stat['angka'] }}"
@@ -226,12 +222,7 @@
                 $gridClass = 'grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8';
             }
 
-            $programIcons = [
-                '<path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>',
-                '<path stroke-linecap="round" stroke-linejoin="round" d="M12 14l9-5-9-5-9 5 9 5z M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0112 20.055a11.952 11.952 0 01-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z M12 14v6.5"/>',
-                '<path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z"/>',
-                '<path stroke-linecap="round" stroke-linejoin="round" d="M11.42 15.17L17.25 21A2.652 2.652 0 0021 17.25l-5.877-5.877M11.42 15.17l2.496-3.03c.317-.384.74-.626 1.208-.766M11.42 15.17l-4.655 5.653a2.548 2.548 0 11-3.586-3.586l5.654-4.654m0 0l3.03-2.496c.385-.317.627-.74.767-1.208M9.833 9.833l5.877-5.877a2.652 2.652 0 013.75 3.75l-5.877 5.877"/>'
-            ];
+            $programIconNames = ['book', 'academic', 'newspaper', 'shield'];
             $ikonKelas = ['ikon-navy', 'ikon-merah', 'ikon-jingga', 'ikon-hijau'];
         @endphp
 
@@ -249,7 +240,7 @@
                     {{-- Icon & Status --}}
                     <div class="flex items-start justify-between gap-4">
                         <div class="w-10 h-10 rounded-lg {{ $ikonKelas[$index % 4] }} flex items-center justify-center shrink-0">
-                            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75">{!! $programIcons[$index % 4] !!}</svg>
+                            <x-komponen.ikon :nama="$programIconNames[$index % 4]" kelas="w-5 h-5" />
                         </div>
                         <span class="lencana lencana-emerald text-[11px]">
                             {{ $program->is_aktif ? 'Buka Pendaftaran' : 'Segera Hadir' }}
@@ -316,10 +307,10 @@
                     <div class="flex flex-col gap-5 stagger-children">
                         @php
                             $fitur = [
-                                ['svg' => '<path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>', 'judul' => 'Kurikulum Terstandar', 'uraian' => 'Mengikuti standar Kemendikbudristek dengan adaptasi kebutuhan lokal.'],
-                                ['svg' => '<path stroke-linecap="round" stroke-linejoin="round" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z"/>', 'judul' => 'Portal Digital Siswa',  'uraian' => 'Akses e-Raport, Kartu Pelajar Digital, dan riwayat akademik dari mana saja.'],
-                                ['svg' => '<path stroke-linecap="round" stroke-linejoin="round" d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064"/>', 'judul' => 'Layanan WNI Luar Negeri', 'uraian' => 'Kelas online khusus untuk TKI/TKW dan diaspora di seluruh dunia.'],
-                                ['svg' => '<path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>', 'judul' => 'Ijazah Diakui Nasional', 'uraian' => 'Ijazah Paket C dapat digunakan masuk PTN melalui SNBP dan SNBT.'],
+                                ['ikon' => 'check', 'judul' => 'Kurikulum Terstandar', 'uraian' => 'Mengikuti standar Kemendikbudristek dengan adaptasi kebutuhan lokal.'],
+                                ['ikon' => 'card', 'judul' => 'Portal Digital Siswa',  'uraian' => 'Akses e-Raport, Kartu Pelajar Digital, dan riwayat akademik dari mana saja.'],
+                                ['ikon' => 'location', 'judul' => 'Layanan WNI Luar Negeri', 'uraian' => 'Kelas online khusus untuk TKI/TKW dan diaspora di seluruh dunia.'],
+                                ['ikon' => 'academic', 'judul' => 'Ijazah Diakui Nasional', 'uraian' => 'Ijazah Paket C dapat digunakan masuk PTN melalui SNBP dan SNBT.'],
                             ];
                         @endphp
 
@@ -329,7 +320,7 @@
                                     $fiturKelas = ['ikon-navy', 'ikon-jingga', 'ikon-navy', 'ikon-jingga'];
                                 @endphp
                                 <div class="w-9 h-9 rounded-lg {{ $fiturKelas[$i % 4] }} flex items-center justify-center shrink-0">
-                                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4.5 h-4.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75">{!! $f['svg'] !!}</svg>
+                                    <x-komponen.ikon :nama="$f['ikon']" kelas="w-4.5 h-4.5" />
                                 </div>
                                 <div>
                                     <p class="font-semibold text-ink-900 mb-1 text-[15px]">{{ $f['judul'] }}</p>
@@ -345,7 +336,7 @@
                 <div class="kartu p-12">
                     <div class="text-center mb-8">
                         <div class="w-14 h-14 mx-auto mb-4 rounded-lg bg-surface-base border border-surface-border flex items-center justify-center text-ink-900">
-                            <svg xmlns="http://www.w3.org/2000/svg" class="w-7 h-7" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M16.5 18.75h-9m9 0a3 3 0 013 3h-15a3 3 0 013-3m9 0v-3.375c0-.621-.504-1.125-1.125-1.125h-6.75a1.125 1.125 0 00-1.125 1.125v3.375m9 0h3m-15 0h-3m12-11.25a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                            <x-komponen.ikon nama="users" kelas="w-7 h-7" />
                         </div>
                         <h3 class="h-card text-ink-900">Dipercaya ribuan keluarga Indonesia</h3>
                     </div>
@@ -353,7 +344,7 @@
                     <div class="grid grid-cols-2 gap-4">
                         @php
                             $pencapaian = [
-                                ['angka' => '1.500+', 'label' => 'Lulusan Akt' . 'if'],
+                                ['angka' => '1.500+', 'label' => 'Lulusan Aktif'],
                                 ['angka' => '98%',    'label' => 'Tingkat Kelulusan'],
                                 ['angka' => '15+',    'label' => 'Tahun Beroperasi'],
                                 ['angka' => '12+',    'label' => 'Mitra Lembaga'],
@@ -391,10 +382,7 @@
             <div class="kartu p-8 flex flex-col justify-between h-full border-t-4 border-t-navy-800">
                 <div>
                     <div class="w-12 h-12 rounded-xl bg-navy-50 text-navy-800 flex items-center justify-center mb-6">
-                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
-                        </svg>
+                        <x-komponen.ikon nama="eye" kelas="w-6 h-6" />
                     </div>
                     <span class="text-[10px] font-bold text-muted-400 uppercase tracking-widest block mb-1">Arah Masa Depan</span>
                     <h3 class="h-card text-ink-900 mb-4">Visi Lembaga</h3>
@@ -408,9 +396,7 @@
             <div class="kartu p-8 flex flex-col justify-between h-full border-t-4 border-t-gold-500">
                 <div>
                     <div class="w-12 h-12 rounded-xl bg-amber-50 text-gold-600 flex items-center justify-center mb-6">
-                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"></path>
-                        </svg>
+                        <x-komponen.ikon nama="book" kelas="w-6 h-6" />
                     </div>
                     <span class="text-[10px] font-bold text-muted-400 uppercase tracking-widest block mb-1">Langkah Strategis</span>
                     <h3 class="h-card text-ink-900 mb-4">Misi Lembaga</h3>
@@ -424,9 +410,7 @@
             <div class="kartu p-8 flex flex-col justify-between h-full border-t-4 border-t-emerald-600">
                 <div>
                     <div class="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center mb-6">
-                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
-                        </svg>
+                        <x-komponen.ikon nama="shield" kelas="w-6 h-6" />
                     </div>
                     <span class="text-[10px] font-bold text-muted-400 uppercase tracking-widest block mb-1">Capaian Lembaga</span>
                     <h3 class="h-card text-ink-900 mb-4">Tujuan Pendidikan</h3>
@@ -560,9 +544,9 @@
                             <span class="text-[15px] font-semibold text-ink-900 leading-snug">
                                 {{ $faq->pertanyaan }}
                             </span>
-                            <svg data-faq-chevron xmlns="http://www.w3.org/2000/svg" class="w-4.5 h-4.5 shrink-0 text-muted-400 transition-transform duration-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5" />
-                            </svg>
+                            <span data-faq-chevron class="w-4.5 h-4.5 shrink-0 text-muted-400 transition-transform duration-300 inline-flex items-center justify-center" aria-hidden="true">
+                                <x-komponen.ikon nama="chevron-down" kelas="w-4.5 h-4.5" />
+                            </span>
                         </button>
                         <div data-faq-jawaban class="max-h-0 overflow-hidden">
                             <div class="pb-6 pt-1">

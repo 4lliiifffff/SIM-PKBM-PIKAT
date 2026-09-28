@@ -17,10 +17,7 @@
         {{-- Kotak Pencarian --}}
         <div class="relative w-full sm:flex-1 min-w-[200px]">
             <span class="absolute inset-y-0 left-3 flex items-center pointer-events-none text-slate-400">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"
-                          d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
-                </svg>
+                <x-komponen.ikon nama="search" kelas="w-4 h-4" />
             </span>
             <input type="text"
                    name="{{ $nameCari }}"
@@ -48,20 +45,14 @@
         <div class="w-full sm:w-auto flex items-center gap-2">
             <button type="submit"
                     class="px-5 py-2 bg-ink-900 hover:bg-ink-700 text-white text-xs font-semibold uppercase tracking-wider rounded-lg transition-colors flex items-center justify-center gap-1.5 cursor-pointer">
-                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"
-                          d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
-                </svg>
+                <x-komponen.ikon nama="search" kelas="w-3.5 h-3.5" />
                 Cari
             </button>
 
             @if($filterAktif)
                 <a href="{{ $actionUrl }}"
                    class="px-4 py-2 bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-semibold uppercase tracking-wider rounded-lg transition-colors flex items-center justify-center gap-1 cursor-pointer">
-                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"
-                              d="M6 18L18 6M6 6l12 12"/>
-                    </svg>
+                    <x-komponen.ikon nama="x" kelas="w-3.5 h-3.5" />
                     Reset
                 </a>
             @endif
@@ -73,10 +64,7 @@
     @if($filterAktif)
         <div class="mt-3 pt-3 border-t border-surface-border flex items-center gap-2 flex-wrap">
             <span class="inline-flex items-center gap-1 px-2.5 py-0.5 bg-amber-50 border border-amber-200 text-amber-700 rounded text-[10px] font-bold uppercase tracking-wider">
-                <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                          d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2a1 1 0 01-.293.707L13 13.414V19a1 1 0 01-.553.894l-4 2A1 1 0 017 21v-7.586L3.293 6.707A1 1 0 013 6V4z"/>
-                </svg>
+                <x-komponen.ikon nama="filter" kelas="w-3 h-3" />
                 Filter Aktif
             </span>
             @if($totalHasil !== null)

@@ -5,7 +5,7 @@
         <div>
             <div class="flex items-center gap-2">
                 <span class="p-2 rounded-xl bg-blue-50 text-blue-600 border border-blue-100">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4" /></svg>
+                    <x-komponen.ikon nama="archive" kelas="w-5 h-5" />
                 </span>
                 <div>
                     <h3 class="text-base font-bold text-ink-900">Arsip Dokumen Scan BOSP Tahunan — {{ $tahun }}</h3>
@@ -18,14 +18,14 @@
             {{-- Tombol Unduh ZIP --}}
             @if($arsipTahunan->isNotEmpty())
                 <a href="{{ route('admin.bosp.arsip.download_zip', $tahun) }}" class="px-3.5 py-2 bg-white border border-surface-border text-ink-900 text-xs font-bold rounded-xl hover:bg-surface-muted shadow-xs flex items-center gap-1.5 transition-all">
-                    <svg class="w-4 h-4 text-muted-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+                    <x-komponen.ikon nama="download" kelas="w-4 h-4 text-muted-600" />
                     <span>Unduh Bundel ZIP ({{ $tahun }})</span>
                 </a>
             @endif
 
             {{-- Tombol Unggah Scan --}}
             <button onclick="bukaModalUploadArsip('', '')" class="px-4 py-2 bg-ink-900 text-white text-xs font-bold rounded-xl hover:bg-ink-700 shadow-xs flex items-center gap-1.5 transition-all">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+                <x-komponen.ikon nama="plus" kelas="w-4 h-4" />
                 <span>+ Unggah Dokumen Scan</span>
             </button>
         </div>
@@ -71,7 +71,7 @@
             <span class="text-[10px] uppercase font-bold text-muted-500 tracking-wider">Kesiapan Audit / Akreditasi</span>
             <div class="mt-2">
                 <div class="text-xs font-bold text-ink-900 flex items-center gap-1.5">
-                    <svg class="w-4 h-4 text-emerald-600" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>
+                    <x-komponen.ikon nama="check" kelas="w-4 h-4 text-emerald-600" />
                     <span>Standar 6: Pembiayaan & Pengelolaan</span>
                 </div>
                 <span class="text-[11px] text-muted-500 block mt-1">Terhubung langsung ke instrumen audit Asesor BAN-PDM / Pengawas Dinas Pendidikan.</span>
@@ -112,7 +112,7 @@
                     @if($berkasItem)
                         <div class="mt-3 p-2.5 rounded-lg bg-surface-base border border-surface-border text-xs space-y-1">
                             <div class="font-bold text-ink-900 flex items-center gap-1.5" title="{{ $berkasItem->judul_dokumen }}">
-                                <svg class="w-3.5 h-3.5 text-blue-600 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                                <x-komponen.ikon nama="document" kelas="w-3.5 h-3.5 text-blue-600 flex-shrink-0" />
                                 <span class="truncate">{{ $berkasItem->judul_dokumen }}</span>
                             </div>
                             @if($berkasItem->nomor_dokumen)
@@ -133,7 +133,7 @@
                             {{-- Tombol Preview In-Browser --}}
                             <button type="button" onclick="bukaPreviewScan('{{ asset('storage/' . $berkasItem->file_url) }}', '{{ addslashes($berkasItem->judul_dokumen) }}', '{{ $berkasItem->isPdf() ? 'pdf' : 'image' }}')"
                                     class="text-xs text-blue-600 font-bold hover:underline flex items-center gap-1">
-                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+                                <x-komponen.ikon nama="eye" kelas="w-3.5 h-3.5" />
                                 <span>Lihat Scan</span>
                             </button>
                             <a href="{{ asset('storage/' . $berkasItem->file_url) }}" download class="text-xs text-muted-600 hover:text-ink-900 font-medium">Unduh</a>
@@ -146,7 +146,7 @@
                     @else
                         <button type="button" onclick="bukaModalUploadArsip('{{ $kodeKat }}', '{{ addslashes($infoKat['label']) }}')"
                                 class="text-xs text-ink-900 font-bold hover:underline flex items-center gap-1">
-                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+                            <x-komponen.ikon nama="upload" kelas="w-3.5 h-3.5" />
                             <span>+ Unggah Scan</span>
                         </button>
                         <span class="text-[10px] text-muted-400 italic">Belum diunggah</span>
@@ -161,11 +161,11 @@
         <div class="p-6">
             <div class="flex items-center justify-between pb-3 border-b border-surface-border mb-4">
                 <h3 class="font-bold text-sm text-ink-900 flex items-center gap-2">
-                    <svg class="w-4 h-4 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/></svg>
+                    <x-komponen.ikon nama="upload" kelas="w-4 h-4 text-blue-600" />
                     <span>Unggah Dokumen Scan BOSP Tahunan</span>
                 </h3>
                 <button type="button" onclick="document.getElementById('modal-upload-arsip').close()" class="text-muted-400 hover:text-ink-900 p-1 rounded-lg">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                    <x-komponen.ikon nama="x" kelas="w-4 h-4" />
                 </button>
             </div>
 
@@ -251,7 +251,7 @@
                         Buka di Tab Baru ↗
                     </a>
                     <button type="button" onclick="document.getElementById('modal-preview-scan').close()" class="text-muted-400 hover:text-ink-900 p-1 rounded-lg">
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                        <x-komponen.ikon nama="x" kelas="w-5 h-5" />
                     </button>
                 </div>
             </div>

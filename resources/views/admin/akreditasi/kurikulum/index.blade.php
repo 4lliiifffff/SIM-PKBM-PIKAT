@@ -59,13 +59,9 @@
                     <div @click="tab = '{{ $item['tab'] }}'" class="cursor-pointer p-2.5 rounded-xl border {{ $item['status'] ? 'border-emerald-100 bg-emerald-50/40 hover:bg-emerald-50' : 'border-amber-200 bg-amber-50/80 hover:bg-amber-100' }} transition-all flex items-start gap-2">
                         <div class="mt-0.5">
                             @if($item['status'])
-                                <svg class="w-4 h-4 text-emerald-600 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/>
-                                </svg>
+                                <x-komponen.ikon nama="check" kelas="w-4 h-4 text-emerald-600 flex-shrink-0" />
                             @else
-                                <svg class="w-4 h-4 text-amber-600 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
-                                </svg>
+                                <x-komponen.ikon nama="warning" kelas="w-4 h-4 text-amber-600 flex-shrink-0" />
                             @endif
                         </div>
                         <div class="min-w-0 flex-1">
@@ -114,7 +110,7 @@
                 <span class="text-xs text-muted-600">Daftar kurikulum per program layanan beserta jam & proporsi teori-praktik</span>
                 <button onclick="document.getElementById('modal-kurikulum').showModal()"
                     class="btn-primary">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+                    <x-komponen.ikon nama="plus" kelas="w-4 h-4" />
                     <span>Tambah Kurikulum</span>
                 </button>
             </div>
@@ -142,7 +138,7 @@
                                 <td class="px-4 py-3">
                                     @if($k->dokumen_url)
                                         <a href="{{ asset('storage/'.$k->dokumen_url) }}" target="_blank" class="btn-action-download">
-                                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+                                            <x-komponen.ikon nama="download" kelas="w-3.5 h-3.5" />
                                             <span>Unduh</span>
                                         </a>
                                     @else
@@ -151,13 +147,13 @@
                                 </td>
                                 <td class="px-4 py-3 text-right flex items-center justify-end gap-2">
                                     <button onclick="editKurikulum({{ $k->toJson() }})" class="btn-action-edit">
-                                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+                                        <x-komponen.ikon nama="edit" kelas="w-3.5 h-3.5" />
                                         <span>Edit</span>
                                     </button>
                                     <form action="{{ route('admin.akreditasi.kurikulum.hapus', $k) }}" method="POST" onsubmit="return confirm('Hapus kurikulum ini?')">
                                         @csrf @method('DELETE')
                                         <button type="submit" class="btn-action-delete">
-                                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                                            <x-komponen.ikon nama="trash" kelas="w-3.5 h-3.5" />
                                             <span>Hapus</span>
                                         </button>
                                     </form>
@@ -209,7 +205,7 @@
                 <span class="text-xs text-muted-600">Dokumen silabus mata pelajaran (Butir 11)</span>
                 <button onclick="document.getElementById('modal-silabus').showModal()"
                     class="btn-primary">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+                    <x-komponen.ikon nama="plus" kelas="w-4 h-4" />
                     <span>Tambah Silabus</span>
                 </button>
             </div>
@@ -233,7 +229,7 @@
                                 <td class="px-4 py-3">
                                     @if($s->dokumen_url)
                                         <a href="{{ asset('storage/'.$s->dokumen_url) }}" target="_blank" class="btn-action-download">
-                                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+                                            <x-komponen.ikon nama="download" kelas="w-3.5 h-3.5" />
                                             <span>Unduh</span>
                                         </a>
                                     @else
@@ -242,13 +238,13 @@
                                 </td>
                                 <td class="px-4 py-3 text-right flex items-center justify-end gap-2">
                                     <button onclick="editSilabus({{ $s->toJson() }})" class="btn-action-edit">
-                                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+                                        <x-komponen.ikon nama="edit" kelas="w-3.5 h-3.5" />
                                         <span>Edit</span>
                                     </button>
                                     <form action="{{ route('admin.akreditasi.silabus.hapus', $s) }}" method="POST" onsubmit="return confirm('Hapus silabus?')">
                                         @csrf @method('DELETE')
                                         <button type="submit" class="btn-action-delete">
-                                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                                            <x-komponen.ikon nama="trash" kelas="w-3.5 h-3.5" />
                                             <span>Hapus</span>
                                         </button>
                                     </form>
@@ -269,7 +265,7 @@
                 <span class="text-xs text-muted-600">Rencana Pelaksanaan Pembelajaran (Butir 12, 13, 15)</span>
                 <button onclick="document.getElementById('modal-rpp').showModal()"
                     class="btn-primary">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+                    <x-komponen.ikon nama="plus" kelas="w-4 h-4" />
                     <span>Tambah RPP</span>
                 </button>
             </div>
@@ -293,7 +289,7 @@
                                 <td class="px-4 py-3">
                                     @if($r->dokumen_url)
                                         <a href="{{ asset('storage/'.$r->dokumen_url) }}" target="_blank" class="btn-action-download">
-                                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+                                            <x-komponen.ikon nama="download" kelas="w-3.5 h-3.5" />
                                             <span>Unduh</span>
                                         </a>
                                     @else
@@ -302,13 +298,13 @@
                                 </td>
                                 <td class="px-4 py-3 text-right flex items-center justify-end gap-2">
                                     <button onclick="editRpp({{ $r->toJson() }})" class="btn-action-edit">
-                                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+                                        <x-komponen.ikon nama="edit" kelas="w-3.5 h-3.5" />
                                         <span>Edit</span>
                                     </button>
                                     <form action="{{ route('admin.akreditasi.rpp.hapus', $r) }}" method="POST" onsubmit="return confirm('Hapus RPP?')">
                                         @csrf @method('DELETE')
                                         <button type="submit" class="btn-action-delete">
-                                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                                            <x-komponen.ikon nama="trash" kelas="w-3.5 h-3.5" />
                                             <span>Hapus</span>
                                         </button>
                                     </form>
@@ -329,7 +325,7 @@
                 <span class="text-xs text-muted-600">Kalender Pendidikan Akademik (Butir 10)</span>
                 <button onclick="document.getElementById('modal-kalender').showModal()"
                     class="btn-primary">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+                    <x-komponen.ikon nama="plus" kelas="w-4 h-4" />
                     <span>Tambah Agenda</span>
                 </button>
             </div>
@@ -355,13 +351,13 @@
                                 <td class="px-4 py-3 text-xs text-muted-600">{{ $kal->tahunAjaran->nama ?? '—' }}</td>
                                 <td class="px-4 py-3 text-right flex items-center justify-end gap-2">
                                     <button onclick="editKalender({{ $kal->toJson() }})" class="btn-action-edit">
-                                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+                                        <x-komponen.ikon nama="edit" kelas="w-3.5 h-3.5" />
                                         <span>Edit</span>
                                     </button>
                                     <form action="{{ route('admin.akreditasi.kalender.hapus', $kal) }}" method="POST" onsubmit="return confirm('Hapus kegiatan ini?')">
                                         @csrf @method('DELETE')
                                         <button type="submit" class="btn-action-delete">
-                                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                                            <x-komponen.ikon nama="trash" kelas="w-3.5 h-3.5" />
                                             <span>Hapus</span>
                                         </button>
                                     </form>
@@ -381,7 +377,7 @@
                 <span class="text-xs text-muted-600">Kepemilikan / Keberadaan Desa Binaan (Butir 4 & 37)</span>
                 <button onclick="document.getElementById('modal-desa').showModal()"
                     class="btn-primary">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+                    <x-komponen.ikon nama="plus" kelas="w-4 h-4" />
                     <span>Tambah Desa Binaan</span>
                 </button>
             </div>
@@ -398,13 +394,13 @@
                         @endif
                         <div class="flex gap-2">
                             <button onclick="editDesa({{ $d->toJson() }})" class="btn-action-edit flex-1">
-                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+                                <x-komponen.ikon nama="edit" kelas="w-3.5 h-3.5" />
                                 <span>Edit</span>
                             </button>
                             <form action="{{ route('admin.akreditasi.desa_binaan.hapus', $d) }}" method="POST" class="flex-1" onsubmit="return confirm('Hapus desa binaan?')">
                                 @csrf @method('DELETE')
                                 <button type="submit" class="btn-action-delete w-full">
-                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                                    <x-komponen.ikon nama="trash" kelas="w-3.5 h-3.5" />
                                     <span>Hapus</span>
                                 </button>
                             </form>
