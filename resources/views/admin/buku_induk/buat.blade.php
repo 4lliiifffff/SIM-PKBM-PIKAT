@@ -177,7 +177,7 @@
 
             {{-- Submit --}}
             <div class="flex flex-col-reverse sm:flex-row items-center justify-end gap-2 pt-4 border-t border-surface-border">
-                <x-komponen.ui.tombol tipe="reset" varian="secondary" ukuran="sm" kelas="w-full sm:w-auto">
+                <x-komponen.ui.tombol tipe="reset" varian="secondary" ukuran="sm" ikon="refresh" kelas="w-full sm:w-auto">
                     Reset Form
                 </x-komponen.ui.tombol>
                 <x-komponen.ui.tombol tipe="submit" varian="primary" ukuran="sm" ikon="check" kelas="w-full sm:w-auto">

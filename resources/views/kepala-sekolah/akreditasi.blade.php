@@ -42,13 +42,13 @@
                 <tbody class="divide-y divide-surface-border">
                     @forelse($dokumenList as $dok)
                         <tr class="hover:bg-slate-50/50">
-                            <td class="py-3 px-4 font-bold text-ink-900">{{ $dok->nama_dokumen }}</td>
+                            <td class="py-3 px-4 font-bold text-ink-900">{{ $dok->judul }}</td>
                             <td class="py-3 px-4">
                                 <span class="px-2 py-0.5 rounded bg-slate-100 text-ink-900 font-mono text-[11px] font-semibold">
-                                    Butir {{ $dok->butir_akreditasi_id }}
+                                    Standar {{ $dok->standar }} - Butir {{ $dok->butir_ke }}
                                 </span>
                             </td>
-                            <td class="py-3 px-4 text-muted-600">{{ $dok->petugas->nama ?? 'Sistem' }}</td>
+                            <td class="py-3 px-4 text-muted-600">{{ $dok->pengunggah->nama ?? 'Sistem' }}</td>
                             <td class="py-3 px-4 text-center text-muted-500 font-mono">{{ $dok->created_at ? $dok->created_at->format('d/m/Y') : '-' }}</td>
                         </tr>
                     @empty
@@ -65,13 +65,13 @@
             @forelse($dokumenList as $dok)
                 <div class="p-3.5 rounded-xl border border-surface-border bg-slate-50 space-y-1.5">
                     <div class="flex items-center justify-between">
-                        <span class="text-xs font-bold text-ink-900">{{ $dok->nama_dokumen }}</span>
+                        <span class="text-xs font-bold text-ink-900">{{ $dok->judul }}</span>
                         <span class="text-[10px] font-bold font-mono px-1.5 py-0.5 bg-slate-200 rounded">
-                            Butir {{ $dok->butir_akreditasi_id }}
+                            Std {{ $dok->standar }} - Butir {{ $dok->butir_ke }}
                         </span>
                     </div>
                     <div class="text-[11px] text-muted-500 flex items-center justify-between">
-                        <span>Oleh: {{ $dok->petugas->nama ?? 'Sistem' }}</span>
+                        <span>Oleh: {{ $dok->pengunggah->nama ?? 'Sistem' }}</span>
                         <span class="font-mono">{{ $dok->created_at ? $dok->created_at->format('d/m/Y') : '-' }}</span>
                     </div>
                 </div>

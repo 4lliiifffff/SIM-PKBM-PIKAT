@@ -172,6 +172,37 @@ class BukuIndukAdminController extends Controller
         ]);
     }
 
+    public function cetak(PesertaDidik $siswa): View
+    {
+        $siswa->load([
+            'pengguna',
+            'wali',
+            'rapor.tahunAjaran',
+            'rapor.rombel',
+            'rapor.nilai.mataPelajaran',
+            'pemeriksaanBukuInduk.pemeriksa',
+        ]);
+
+        $pengaturan = [
+            'nama_lembaga'   => \App\Models\PengaturanSitus::ambil('nama_sekolah', 'PKBM PINTAR BERBAKAT'),
+            'npsn'           => \App\Models\PengaturanSitus::ambil('npsn', 'P9997451'),
+            'ijin_operasional' => \App\Models\PengaturanSitus::ambil('ijin_operasional', '421.9/015/DISDIK-PNFI/2020'),
+            'akreditasi'     => \App\Models\PengaturanSitus::ambil('status_akreditasi', 'Terakreditasi B (BAN-PDM)'),
+            'alamat'         => \App\Models\PengaturanSitus::ambil('site_address', 'Jl. Raya Pendidikan No. 45, Kecamatan Sukamaju, Kota'),
+            'telepon'        => \App\Models\PengaturanSitus::ambil('site_phone', '0812-3456-7890'),
+            'email'          => \App\Models\PengaturanSitus::ambil('site_email', 'pkbmpikat@gmail.com'),
+            'website'        => \App\Models\PengaturanSitus::ambil('site_url', url('/')),
+            'kepala_sekolah' => \App\Models\PengaturanSitus::ambil('nama_kepala_sekolah', 'H. Muhammad Ali, M.Pd.'),
+            'nip_kepala'     => \App\Models\PengaturanSitus::ambil('nip_kepala_sekolah', '197508152000031002'),
+            'nuptk_kepala'   => \App\Models\PengaturanSitus::ambil('nuptk_kepala_sekolah', '4837753655200012'),
+        ];
+
+        return view('admin.buku_induk.cetak', [
+            'siswa'      => $siswa,
+            'pengaturan' => $pengaturan,
+        ]);
+    }
+
     public function edit(PesertaDidik $siswa): View
     {
         $paketList = ProgramPendidikan::orderBy('urutan')->get();

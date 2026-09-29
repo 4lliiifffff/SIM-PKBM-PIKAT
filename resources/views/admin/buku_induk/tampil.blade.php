@@ -91,22 +91,22 @@
                     </p>
                 </div>
             </div>
-            <div class="flex flex-wrap items-center gap-2.5">
-                <a href="{{ route('admin.buku_induk.edit', $siswa->id) }}"
-                   class="inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-white hover:bg-surface-muted border border-surface-border rounded-lg text-xs font-semibold uppercase tracking-wider text-muted-600 hover:text-ink-900 transition-all duration-200">
-                    Edit Buku Induk
-                </a>
-                <form method="POST" action="{{ route('admin.buku_induk.kunci', $siswa->id) }}">
+            <div class="flex flex-wrap items-center gap-2">
+                <x-komponen.ui.tombol tautan="{{ route('admin.buku_induk.cetak', $siswa->id) }}" target="_blank" varian="primary" ukuran="sm" ikon="printer">
+                    Cetak Buku Induk
+                </x-komponen.ui.tombol>
+                <x-komponen.ui.tombol tautan="{{ route('admin.buku_induk.edit', $siswa->id) }}" varian="secondary" ukuran="sm" ikon="edit">
+                    Edit Data
+                </x-komponen.ui.tombol>
+                <form method="POST" action="{{ route('admin.buku_induk.kunci', $siswa->id) }}" class="inline">
                     @csrf
-                    <button type="submit"
-                            class="inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-ink-900 hover:bg-ink-800 text-white rounded-lg text-xs font-semibold uppercase tracking-wider transition-all duration-200">
+                    <x-komponen.ui.tombol tipe="submit" varian="{{ $siswa->is_dikunci ? 'amber' : 'emerald' }}" ukuran="sm" ikon="{{ $siswa->is_dikunci ? 'unlock' : 'lock' }}">
                         {{ $siswa->is_dikunci ? 'Buka Kunci Berkas' : 'Kunci Berkas & Sahkan' }}
-                    </button>
+                    </x-komponen.ui.tombol>
                 </form>
-                <a href="{{ route('admin.buku_induk.index') }}"
-                   class="inline-flex items-center justify-center gap-2 px-4 py-2 bg-transparent hover:bg-surface-muted border border-surface-border rounded-lg text-xs font-semibold uppercase tracking-wider text-muted-600 hover:text-ink-900 transition-all duration-200">
-                    ← Kembali
-                </a>
+                <x-komponen.ui.tombol tautan="{{ route('admin.buku_induk.index') }}" varian="ghost" ukuran="sm" ikon="arrow-left">
+                    Kembali
+                </x-komponen.ui.tombol>
             </div>
         </div>
 

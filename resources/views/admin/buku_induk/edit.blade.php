@@ -540,7 +540,7 @@
 
             {{-- Submit --}}
             <div class="flex flex-col-reverse sm:flex-row items-center justify-end gap-2 pt-4 border-t border-surface-border">
-                <x-komponen.ui.tombol tautan="{{ route('admin.buku_induk.tampil', $siswa->id) }}" varian="secondary" ukuran="sm" kelas="w-full sm:w-auto">
+                <x-komponen.ui.tombol tautan="{{ route('admin.buku_induk.tampil', $siswa->id) }}" varian="secondary" ukuran="sm" ikon="arrow-left" kelas="w-full sm:w-auto">
                     Batalkan
                 </x-komponen.ui.tombol>
                 <x-komponen.ui.tombol tipe="submit" varian="primary" ukuran="sm" ikon="check" kelas="w-full sm:w-auto">

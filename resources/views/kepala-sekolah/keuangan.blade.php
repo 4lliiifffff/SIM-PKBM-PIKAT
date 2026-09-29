@@ -43,7 +43,7 @@
                             <td class="py-3 px-4 font-medium text-ink-900">{{ $akun->nama_akun }}</td>
                             <td class="py-3 px-4 text-muted-600 capitalize">{{ str_replace('_', ' ', $akun->kategori) }}</td>
                             <td class="py-3 px-4 text-right font-mono font-bold text-ink-900">
-                                Rp {{ number_format((float)$akun->saldo_berjalan, 0, ',', '.') }}
+                                Rp {{ number_format((float)$akun->saldo_akhir, 0, ',', '.') }}
                             </td>
                         </tr>
                     @empty
@@ -64,7 +64,7 @@
                         <span class="text-[10px] text-muted-500 capitalize">{{ str_replace('_', ' ', $akun->kategori) }}</span>
                     </div>
                     <span class="text-xs font-mono font-bold text-ink-900">
-                        Rp {{ number_format((float)$akun->saldo_berjalan, 0, ',', '.') }}
+                        Rp {{ number_format((float)$akun->saldo_akhir, 0, ',', '.') }}
                     </span>
                 </div>
             @empty

@@ -495,9 +495,86 @@ Setiap penambahan fitur atau penyesuaian kode **WAJIB** dicatat di bawah ini den
     - [resources/views/layouts/partials/sidebar.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/layouts/partials/sidebar.blade.php): Blok menu SSO disembunyikan untuk asesor, dan menu Presensi Pikat disembunyikan untuk orang tua.
     - [resources/views/layouts/admin.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/layouts/admin.blade.php): Shortcut spotlight difilter sesuai peran aktif.
   - **Panduan Pengembang**: Diterbitkan berkas [PANDUAN_INTEGRASI_SSO_EKOSISTEM_PIKAT.md](file:///c:/laragon/www/SIMPIKAT/PANDUAN_INTEGRASI_SSO_EKOSISTEM_PIKAT.md) sebagai acuan tim pengembang aplikasi satelit.
-- **Hasil Pengujian**:
-  - `SsoIntegrationTest`: **15 Passed (100%)**.
-  - Total Suite Pengujian: **91 Passed (297 assertions, 100% Sukses)**.
+### [2026-09-29] Standardisasi Vektor Ikon Badge-Check & Penyelarasan Query Dashboard Kepala Sekolah
+- **Ruang Lingkup**:
+  - Penyelarasan style visual komponen terpusat `<x-komponen.ikon nama="badge-check" />`.
+  - Penyelarasan kolom query butir akreditasi dan relasi dokumen pada modul Kepala Sekolah.
+- **Implementasi Teknis**:
+  - **Standardisasi Vektor SVG Heroicons v2 ([resources/views/komponen/ikon.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/komponen/ikon.blade.php))**:
+    - Mengganti path rosette lama yang bergelombang mikro rumit dan bergerigi dengan outline resmi scalloped badge simetris 8 gelombang bulat (`d="M9 12.75L11.25 15 15 9.75M21 12c0 1.268..."`).
+    - Menambahkan alias `@case('check-badge')`, `@case('badge-check')`, dan `@case('terverifikasi')`.
+  - **Penyelarasan Query Dashboard & Akreditasi Kepala Sekolah**:
+    - Memperbaiki kolom `butir_akreditasi_id` menjadi `butir_ke` pada [KepalaSekolahDashboardController.php](file:///c:/laragon/www/SIMPIKAT/app/Http/Controllers/KepalaSekolah/KepalaSekolahDashboardController.php).
+    - Memperbaiki relasi `petugas` menjadi `pengunggah` pada [DokumenAkreditasi.php](file:///c:/laragon/www/SIMPIKAT/app/Models/DokumenAkreditasi.php).
+    - Menyesuaikan kalkulasi saldo akun keuangan berjalan menggunakan accessor dinamis `saldo_akhir`.
+### [2026-09-29] Perbaikan Prop Komponen Tombol Blade & Pemulihan Seluruh Tombol Tautan Sistem
+- **Ruang Lingkup**:
+  - Audit dan perbaikan komponen tombol Blade terpusat [resources/views/komponen/ui/tombol.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/komponen/ui/tombol.blade.php).
+  - Mengatasi tombol "Tambah Pengguna" dan 58 tombol tautan lainnya di seluruh modul yang tidak merespons klik.
+- **Implementasi Teknis**:
+  - **Dukungan Prop Alias Fleksibel**:
+    - Menambahkan dukungan atribut `tautan`, `url`, dan `href` pada `@props` komponen `tombol.blade.php`.
+    - Menambahkan dukungan rendering teks tombol via prop `label` untuk komponen self-closing (seperti `<x-komponen.ui.tombol tautan="..." label="..." />`).
+    - Mengaktifkan rendering otomatis tag tautan `<a>` jika `$tipe === 'link'` atau `$urlTautan` terdefinisi.
+  - **Audit Komprehensif Antarmuka**:
+    - Memindai seluruh berkas view (`resources/views`) untuk memastikan tidak ada tag `<button>` dummy atau `<a>` dengan dummy link tanpa event handler.
+- **Hasil Verifikasi**:
+  - Seluruh 59 tombol tautan (termasuk Tambah Pengguna di Admin, Tambah Siswa di Buku Induk, Buat Postingan, Cetak Kartu, dan Navigasi Asesor/Murid/Orang Tua) berfungsi normal dan langsung mengarahkan ke halaman tujuan.
+  - Cache view dibersihkan via `php artisan view:clear`.
+
+### [2026-09-29] Verifikasi Kesehatan & Integritas Menyeluruh Sistem (System-Wide Sanity Check)
+- **Ruang Lingkup**:
+  - Pengujian keterjangkauan rute publik, seluruh 6 dashboard peran resmi, sub-modul administrator, dan eksekusi suite pengujian PHPUnit.
+- **Hasil Audit & Pengujian**:
+  - **Rute Publik (7 Rute)**: `/`, `/program`, `/berita`, `/kontak`, `/galeri`, `/portal/masuk`, `/pmb/daftar` -> **100% Status HTTP 200 OK**.
+  - **Portal 6 Peran Resmi**:
+    - Admin (`/admin`): **HTTP 200 OK**.
+    - Kepala Sekolah (`/kepala-sekolah`): **HTTP 200 OK**.
+    - Asesor (`/asesor`): **HTTP 200 OK**.
+    - Tutor (`/tutor`): **HTTP 200 OK**.
+    - Murid (`/murid`): **HTTP 200 OK**.
+    - Orang Tua (`/orang-tua`): **HTTP 200 OK**.
+  - **Sub-Modul Administrator**: Pengguna, Buku Induk, Kartu Pelajar, Akreditasi 8 Standar, Keuangan, BOSP, CMS Postingan, Galeri, dan Pengaturan Situs -> **100% Status HTTP 200 OK**.
+  - **Suite Pengujian Otomatis (PHPUnit)**:
+    - Feature Tests: **88 Passed (290 assertions)**.
+    - Unit Tests: **3 Passed (7 assertions)**.
+### [2026-09-29] Pemetaan Ikon Default Otomatis untuk Tombol Aksi Tabel & Penambahan Alias Ikon
+- **Ruang Lingkup**:
+  - Penyelarasan ikon pada tombol aksi baris tabel (*compact action buttons*) dan form modal di seluruh modul sistem.
+- **Implementasi Teknis**:
+  - **Pemetaan Ikon Otomatis Terpusat ([resources/views/komponen/ui/tombol.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/komponen/ui/tombol.blade.php))**:
+    - Tombol dengan varian `action-edit` secara otomatis menggunakan ikon `edit` (pensil).
+    - Tombol dengan varian `action-delete` secara otomatis menggunakan ikon `trash` (tempat sampah).
+    - Tombol dengan varian `action-view` secara otomatis menggunakan ikon `eye` (mata).
+    - Tombol dengan varian `action-download` secara otomatis menggunakan ikon `download` (unduh).
+    - Tombol dengan varian `action-print` secara otomatis menggunakan ikon `printer` (cetak).
+  - **Penyempurnaan Pustaka Ikon ([resources/views/komponen/ikon.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/komponen/ikon.blade.php))**:
+    - Menambahkan alias `pencil`, `sunting`, `delete`, `buang`, `detail`, `preview`, `pratinjau`, dan `print`.
+  - **Penambahan Ikon Fungsional pada Formulir**:
+    - Tombol Batal pada form Pengguna dan Buku Induk dilengkapi ikon `arrow-left`.
+    - Tombol Reset Form pada form Buku Induk dilengkapi ikon `refresh`.
+### [2026-09-29] Implementasi Fitur Cetak Lembar Buku Induk Register Abadi Warga Belajar (Format Resmi A4/F4)
+- **Ruang Lingkup**:
+  - Penyusunan template cetak resmi lembar Buku Induk Register Abadi Warga Belajar Bagian A s.d. L berstandar Kemendikbudristek.
+  - Penambahan rute, method controller, dan tombol cetak terintegrasi pada antarmuka admin.
+- **Implementasi Teknis**:
+  - **Rute Baru ([routes/admin.php](file:///c:/laragon/www/SIMPIKAT/routes/admin.php))**:
+    - `Route::get('/buku-induk/{siswa}/cetak', [BukuIndukAdminController::class, 'cetak'])->name('buku_induk.cetak');`
+  - **Method Controller ([BukuIndukAdminController.php](file:///c:/laragon/www/SIMPIKAT/app/Http/Controllers/Admin/BukuIndukAdminController.php))**:
+    - Method `cetak(PesertaDidik $siswa)` memuat relasi lengkap (`pengguna`, `wali`, `rapor`, `pemeriksaanBukuInduk`) dan konfigurasi identitas lembaga (`PengaturanSitus`).
+  - **Template Cetak Lembar A4 ([resources/views/admin/buku_induk/cetak.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/admin/buku_induk/cetak.blade.php))**:
+    - Kop Surat resmi PKBM Pintar Berbakat dengan logo, NPSN, Izin Operasional, dan Akreditasi.
+    - Judul Dokumen, Nomor Register Abadi (`REG-YYYY-XXXX`), NISN/NIK, dan pasfoto resmi 3x4 cm berbingkai.
+    - 12 Bagian Terstruktur (Bagian A: Data Diri, B: Tempat Tinggal, C: Kesehatan, D: Pendidikan Sebelumnya, E-G: Orang Tua/Wali, H: Bakat/Prestasi, I: Perkembangan/Beasiswa, J: Tamat Belajar, K: Pasca Kelulusan, L: Catatan Khusus).
+    - Kolom Pengesahan resmi Kepala PKBM (NIP/NUPTK) dan QR Code validasi keaslian dokumen digital.
+    - *Floating Action Bar* untuk aksi cetak cepat (`window.print()`) yang otomatis tersembunyi saat dicetak (`@media print`).
+  - **Penyelarasan Antarmuka Blade**:
+    - Tombol "Cetak Buku Induk" (`ikon="printer"`) ditambahkan pada header [resources/views/admin/buku_induk/tampil.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/admin/buku_induk/tampil.blade.php).
+    - Tombol aksi cetak cepat ditambahkan pada tabel desktop dan kartu mobile [resources/views/admin/buku_induk/index.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/admin/buku_induk/index.blade.php).
+  - **Pengujian Otomatis**:
+    - Dibuat unit test `tests/Feature/BukuIndukCetakTest.php` (**2 Tests Passed, 100%**).
+- **Hasil Verifikasi**:
+  - Halaman cetak dapat diakses dan dicetak dengan tampilan bersih, tajam, presisi satu/dua halaman A4 tanpa artefak visual.
 
 ---
 

@@ -75,6 +75,7 @@ class SsoService
             'peran_label'     => $pengguna->label_peran,
             'identitas_nomor' => $identitasNomor,
             'target_app'      => $targetApp,
+            'app'             => $targetApp,
             'nonce'           => bin2hex(random_bytes(8)),
             'iat'             => time(),
             'exp'             => time() + $ttlSeconds,

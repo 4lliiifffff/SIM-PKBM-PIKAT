@@ -106,6 +106,7 @@
                             </td>
                             <td class="px-6 py-4 text-right">
                                 <div class="flex items-center justify-end gap-1.5">
+                                    <x-komponen.ui.tombol tautan="{{ route('admin.buku_induk.cetak', $s->id) }}" target="_blank" varian="action-print" ukuran="xs" hanyaIkon title="Cetak Lembar Buku Induk" />
                                     <x-komponen.ui.tombol tautan="{{ route('admin.buku_induk.tampil', $s->id) }}" varian="action-view" ukuran="xs" hanyaIkon title="Detail Siswa" />
                                     <x-komponen.ui.tombol tautan="{{ route('admin.buku_induk.edit', $s->id) }}" varian="action-edit" ukuran="xs" hanyaIkon title="Edit Data" />
                                     <form method="POST" action="{{ route('admin.buku_induk.hapus', $s->id) }}"
@@ -179,6 +180,9 @@
 
                     {{-- Aksi Mobile: Tombol Ramah Sentuh --}}
                     <div class="flex items-center gap-2 pt-1 border-t border-slate-100">
+                        <x-komponen.ui.tombol tautan="{{ route('admin.buku_induk.cetak', $s->id) }}" target="_blank" varian="secondary" ukuran="sm" ikon="printer">
+                            Cetak
+                        </x-komponen.ui.tombol>
                         <x-komponen.ui.tombol tautan="{{ route('admin.buku_induk.tampil', $s->id) }}" varian="secondary" ukuran="sm" ikon="eye" kelas="flex-1">
                             Detail
                         </x-komponen.ui.tombol>

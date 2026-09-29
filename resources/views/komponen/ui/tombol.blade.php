@@ -11,6 +11,9 @@
 @props([
     'tipe'       => 'button', // 'button', 'submit', 'reset', 'link'
     'href'       => null,
+    'tautan'     => null,
+    'url'        => null,
+    'label'      => null,
     'varian'     => 'primary', // 'primary', 'secondary', 'danger', 'emerald', 'amber', 'ghost', 'action-edit', 'action-delete', 'action-view', 'action-download'
     'ukuran'     => 'sm', // 'xs', 'sm', 'md', 'lg'
     'ikon'       => null,
@@ -21,6 +24,22 @@
 ])
 
 @php
+    $urlTautan = $href ?? $tautan ?? $url ?? null;
+    $teksTombol = trim((string) $slot) !== '' ? $slot : ($label ?? '');
+    $isLink = ($tipe === 'link' || !empty($urlTautan));
+
+    // Pemetaan Ikon Default Otomatis Berdasarkan Varian Aksi
+    if (empty($ikon)) {
+        $defaultIkonMap = [
+            'action-edit'     => 'edit',
+            'action-delete'   => 'trash',
+            'action-view'     => 'eye',
+            'action-download' => 'download',
+            'action-print'    => 'printer',
+        ];
+        $ikon = $defaultIkonMap[$varian] ?? null;
+    }
+
     // Basis Layout & Ergonomi
     $baseKelas = "inline-flex items-center justify-center font-bold tracking-normal transition-all duration-150 select-none focus:outline-none focus:ring-2 focus:ring-offset-1 disabled:opacity-50 disabled:pointer-events-none active:scale-[0.98]";
 
@@ -77,13 +96,13 @@
     $finalClass = "{$baseKelas} {$ukuranClass} {$varianClass} {$kelas}";
 @endphp
 
-@if($tipe === 'link' || $href)
-    <a href="{{ $href }}" {{ $attributes->merge(['class' => $finalClass]) }}>
+@if($isLink)
+    <a href="{{ $urlTautan }}" {{ $attributes->merge(['class' => $finalClass]) }}>
         @if($ikon && $posisiIkon === 'kiri')
             <x-komponen.ikon :nama="$ikon" :kelas="$ikonClass" />
         @endif
-        @if(!$hanyaIkon)
-            <span>{{ $slot }}</span>
+        @if(!$hanyaIkon && $teksTombol !== '')
+            <span>{{ $teksTombol }}</span>
         @endif
         @if($ikon && $posisiIkon === 'kanan')
             <x-komponen.ikon :nama="$ikon" :kelas="$ikonClass" />
@@ -94,8 +113,8 @@
         @if($ikon && $posisiIkon === 'kiri')
             <x-komponen.ikon :nama="$ikon" :kelas="$ikonClass" />
         @endif
-        @if(!$hanyaIkon)
-            <span>{{ $slot }}</span>
+        @if(!$hanyaIkon && $teksTombol !== '')
+            <span>{{ $teksTombol }}</span>
         @endif
         @if($ikon && $posisiIkon === 'kanan')
             <x-komponen.ikon :nama="$ikon" :kelas="$ikonClass" />
