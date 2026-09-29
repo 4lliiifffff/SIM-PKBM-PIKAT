@@ -6,33 +6,78 @@ namespace App\Services;
 
 use App\Models\Pengguna;
 use App\Models\PesertaDidik;
+use Illuminate\Auth\Access\AuthorizationException;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
 
 /**
  * Service Single Sign-On (SSO) Terpadu SIMPIKAT.
  * Menangani pembuatan token SSO keluar (outbound) dan verifikasi token SSO masuk (inbound)
- * berbasis One-Time HMAC-SHA256 Signed Token.
+ * berbasis One-Time HMAC-SHA256 Signed Token dengan pengamanan peran ketat dan proteksi Anti-Replay.
  */
 class SsoService
 {
     /**
-     * Buat URL-safe signed SSO token untuk target aplikasi tertentu.
+     * Pemetaan peran yang diizinkan untuk setiap aplikasi satelit ekosistem.
+     */
+    protected array $daftarPeranDiizinkan = [
+        'presensi' => ['admin', 'kepala_sekolah', 'tutor', 'murid', 'peserta_didik'],
+        'lapor'    => ['admin', 'kepala_sekolah', 'tutor', 'murid', 'peserta_didik', 'orang_tua'],
+    ];
+
+    /**
+     * Periksa apakah pengguna memiliki hak akses ke aplikasi target tertentu.
      *
-     * @param  Pengguna  $pengguna  Akun pengguna sumber
-     * @param  string    $targetApp Nama aplikasi tujuan ('presensi' atau 'lapor')
-     * @param  int|null  $ttl       Masa berlaku token dalam detik (default dari config)
+     * @param  Pengguna  $pengguna   Pengguna yang akan diperiksa
+     * @param  string    $targetApp  'presensi' atau 'lapor'
+     * @return bool
+     */
+    public function canAccessApp(Pengguna $pengguna, string $targetApp): bool
+    {
+        $targetApp = strtolower(trim($targetApp));
+        if (!isset($this->daftarPeranDiizinkan[$targetApp])) {
+            return false;
+        }
+
+        $peranPengguna = strtolower((string) ($pengguna->peran ?? ''));
+        return in_array($peranPengguna, $this->daftarPeranDiizinkan[$targetApp], true);
+    }
+
+    /**
+     * Buat URL-safe signed SSO token untuk target aplikasi tertentu dengan payload lengkap.
+     *
+     * @param  Pengguna  $pengguna   Akun pengguna sumber
+     * @param  string    $targetApp  Nama aplikasi tujuan ('presensi' atau 'lapor')
+     * @param  int|null  $ttl        Masa berlaku token dalam detik (default dari config)
      * @return string
+     * @throws AuthorizationException
      */
     public function generateToken(Pengguna $pengguna, string $targetApp, ?int $ttl = null): string
     {
+        if (!$this->canAccessApp($pengguna, $targetApp)) {
+            throw new AuthorizationException("Peran {$pengguna->label_peran} tidak memiliki izin akses ke aplikasi {$targetApp}.");
+        }
+
         $secret = (string) config('auth.sso.secret', config('app.key'));
         $ttlSeconds = $ttl ?? (int) config('auth.sso.ttl', 120);
 
+        // Ambil nomor identitas unik (NUPTK / NIP untuk pendidik/tendik, NISN / Nomor Induk untuk murid)
+        $identitasNomor = $pengguna->nomor_nuptk
+            ?? $pengguna->pesertaDidik?->nisn
+            ?? $pengguna->pesertaDidik?->nomor_induk
+            ?? null;
+
         $payload = [
-            'identifier' => $pengguna->nama_pengguna,
-            'app'        => $targetApp,
-            'nonce'      => bin2hex(random_bytes(8)),
-            'exp'        => time() + $ttlSeconds,
+            'identifier'      => $pengguna->nama_pengguna,
+            'nama'            => $pengguna->nama,
+            'email'           => $pengguna->email,
+            'peran'           => $pengguna->peran,
+            'peran_label'     => $pengguna->label_peran,
+            'identitas_nomor' => $identitasNomor,
+            'target_app'      => $targetApp,
+            'nonce'           => bin2hex(random_bytes(8)),
+            'iat'             => time(),
+            'exp'             => time() + $ttlSeconds,
         ];
 
         $encodedPayload = $this->base64UrlEncode((string) json_encode($payload));
@@ -42,11 +87,11 @@ class SsoService
     }
 
     /**
-     * Verifikasi integritas tanda tangan kriptografis dan masa berlaku SSO token masuk.
+     * Verifikasi integritas tanda tangan kriptografis, masa berlaku, dan pencegahan replay token.
      *
      * @param  string  $token        Signed token format payload.signature
      * @param  string  $expectedApp  Identitas aplikasi target penerima ('sim')
-     * @return string|null           Identifier pengguna jika valid, null jika gagal/tampered/expired
+     * @return string|null           Identifier pengguna jika valid, null jika gagal/tampered/expired/replayed
      */
     public function verifyToken(string $token, string $expectedApp = 'sim'): ?string
     {
@@ -84,12 +129,28 @@ class SsoService
         }
 
         // Validasi target aplikasi (mencegah token reuse lintas aplikasi)
-        if (!isset($payload['app']) || $payload['app'] !== $expectedApp) {
+        $targetApp = $payload['target_app'] ?? $payload['app'] ?? null;
+        if ($targetApp !== $expectedApp) {
             Log::warning('[SSO SIMPIKAT] Target aplikasi tidak sesuai.', [
                 'expected' => $expectedApp,
-                'actual'   => $payload['app'] ?? null,
+                'actual'   => $targetApp,
             ]);
             return null;
+        }
+
+        // Proteksi Anti-Replay: Nonce tracking berbasis cache
+        if (!empty($payload['nonce']) && is_string($payload['nonce'])) {
+            $nonceKey = "sso_used_nonce_{$payload['nonce']}";
+            if (Cache::has($nonceKey)) {
+                Log::warning('[SSO SIMPIKAT] Token nonce sudah pernah digunakan (Replay attack dicegah).', [
+                    'nonce' => $payload['nonce'],
+                ]);
+                return null;
+            }
+
+            // Catat nonce ke cache sampai masa exp token berakhir
+            $remainingTtl = max(1, (int) $payload['exp'] - time());
+            Cache::put($nonceKey, true, $remainingTtl);
         }
 
         // Ambil identifier
@@ -154,9 +215,14 @@ class SsoService
      * @param  Pengguna  $pengguna   Pengguna yang sedang login
      * @param  string    $targetApp  'presensi' atau 'lapor'
      * @return string
+     * @throws AuthorizationException
      */
     public function getOutboundUrl(Pengguna $pengguna, string $targetApp): string
     {
+        if (!$this->canAccessApp($pengguna, $targetApp)) {
+            throw new AuthorizationException("Peran {$pengguna->label_peran} tidak diizinkan mengakses aplikasi {$targetApp}.");
+        }
+
         $baseUrl = match ($targetApp) {
             'presensi' => config('auth.sso.presensi_base_url', 'https://kehadiran.pkbmpikat.com'),
             'lapor'    => config('auth.sso.lapor_base_url', 'https://lapor.pkbmpikat.com'),

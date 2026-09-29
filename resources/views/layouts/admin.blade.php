@@ -84,8 +84,12 @@
                   { nama: 'Buku Induk Warga Belajar', url: '{{ route('asesor.buku_induk.index') }}', kategori: 'Audit' },
                   { nama: 'Berita Acara & Lembar Hasil Asesmen', url: '{{ route('asesor.laporan.index') }}', kategori: 'Laporan' },
               @endif
-              { nama: 'Buka Presensi Pikat (SSO Otomatis)', url: '{{ route('sso.ke-presensi') }}', kategori: 'Ekosistem' },
-              { nama: 'Buka Lapor Pikat (SSO Pengaduan)', url: '{{ route('sso.ke-lapor') }}', kategori: 'Ekosistem' },
+              @if(auth()->user()->peran !== 'asesor')
+                  @if(auth()->user()->peran !== 'orang_tua')
+                      { nama: 'Buka Presensi Pikat (SSO Otomatis)', url: '{{ route('sso.ke-presensi') }}', kategori: 'Ekosistem' },
+                  @endif
+                  { nama: 'Buka Lapor Pikat (SSO Pengaduan)', url: '{{ route('sso.ke-lapor') }}', kategori: 'Ekosistem' },
+              @endif
           ],
           get filteredMenuItems() {
               if (!this.searchQuery.trim()) return this.menuItems;

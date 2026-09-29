@@ -17,8 +17,11 @@ class SsoIntegrationTest extends TestCase
     use RefreshDatabase;
 
     protected Pengguna $admin;
+    protected Pengguna $kepalaSekolah;
     protected Pengguna $tutor;
-    protected Pengguna $siswa;
+    protected Pengguna $murid;
+    protected Pengguna $orangTua;
+    protected Pengguna $asesor;
     protected SsoService $ssoService;
 
     protected function setUp(): void
@@ -47,6 +50,16 @@ class SsoIntegrationTest extends TestCase
         ]);
         $this->admin->assignRole('admin');
 
+        $this->kepalaSekolah = Pengguna::create([
+            'nama'          => 'Kepsek SSO Test',
+            'nama_pengguna' => 'kepsek_sso',
+            'email'         => 'kepsek_sso@example.com',
+            'kata_sandi'    => Hash::make('secret123'),
+            'peran'         => 'kepala_sekolah',
+            'status'        => 'aktif',
+        ]);
+        $this->kepalaSekolah->assignRole('kepala_sekolah');
+
         $this->tutor = Pengguna::create([
             'nama'          => 'Tutor SSO Test',
             'nama_pengguna' => 'tutor_sso',
@@ -57,15 +70,35 @@ class SsoIntegrationTest extends TestCase
         ]);
         $this->tutor->assignRole('tutor');
 
-        $this->siswa = Pengguna::create([
-            'nama'          => 'Siswa SSO Test',
-            'nama_pengguna' => 'siswa_sso',
-            'email'         => 'siswa_sso@example.com',
+        $this->murid = Pengguna::create([
+            'nama'          => 'Murid SSO Test',
+            'nama_pengguna' => 'murid_sso',
+            'email'         => 'murid_sso@example.com',
             'kata_sandi'    => Hash::make('secret123'),
             'peran'         => 'murid',
             'status'        => 'aktif',
         ]);
-        $this->siswa->assignRole('murid');
+        $this->murid->assignRole('murid');
+
+        $this->orangTua = Pengguna::create([
+            'nama'          => 'Orang Tua SSO Test',
+            'nama_pengguna' => 'orangtua_sso',
+            'email'         => 'orangtua_sso@example.com',
+            'kata_sandi'    => Hash::make('secret123'),
+            'peran'         => 'orang_tua',
+            'status'        => 'aktif',
+        ]);
+        $this->orangTua->assignRole('orang_tua');
+
+        $this->asesor = Pengguna::create([
+            'nama'          => 'Asesor SSO Test',
+            'nama_pengguna' => 'asesor_sso',
+            'email'         => 'asesor_sso@example.com',
+            'kata_sandi'    => Hash::make('secret123'),
+            'peran'         => 'asesor',
+            'status'        => 'aktif',
+        ]);
+        $this->asesor->assignRole('asesor');
 
         $this->ssoService = new SsoService();
     }
@@ -73,13 +106,13 @@ class SsoIntegrationTest extends TestCase
     /**
      * Helper untuk membuat token masuk ke SIMPIKAT (app = 'sim').
      */
-    private function createInboundToken(string $identifier, int $ttl = 120, string $targetApp = 'sim'): string
+    private function createInboundToken(string $identifier, int $ttl = 120, string $targetApp = 'sim', ?string $nonce = null): string
     {
         $secret = (string) config('auth.sso.secret');
         $payload = [
             'identifier' => $identifier,
-            'app'        => $targetApp,
-            'nonce'      => bin2hex(random_bytes(8)),
+            'target_app' => $targetApp,
+            'nonce'      => $nonce ?? bin2hex(random_bytes(8)),
             'exp'        => time() + $ttl,
         ];
 
@@ -111,15 +144,15 @@ class SsoIntegrationTest extends TestCase
         $this->assertAuthenticatedAs($this->tutor);
     }
 
-    public function test_inbound_sso_valid_token_authenticates_siswa_and_redirects_to_siswa_dashboard(): void
+    public function test_inbound_sso_valid_token_authenticates_murid_and_redirects_to_murid_dashboard(): void
     {
-        $token = $this->createInboundToken($this->siswa->nama_pengguna);
+        $token = $this->createInboundToken($this->murid->nama_pengguna);
 
         $response = $this->get(route('sso.presensi', ['token' => $token]));
 
         $response->assertRedirect(route('murid.dashboard'));
         $response->assertSessionHas('sukses');
-        $this->assertAuthenticatedAs($this->siswa);
+        $this->assertAuthenticatedAs($this->murid);
     }
 
     public function test_inbound_sso_expired_token_is_rejected(): void
@@ -187,7 +220,24 @@ class SsoIntegrationTest extends TestCase
         $this->assertGuest();
     }
 
-    public function test_outbound_sso_authenticated_user_redirects_to_presensi_with_valid_token(): void
+    public function test_inbound_sso_replay_nonce_is_rejected_on_second_attempt(): void
+    {
+        $nonce = 'unique-nonce-123456';
+        $token = $this->createInboundToken($this->admin->nama_pengguna, 120, 'sim', $nonce);
+
+        // Percobaan 1: Sukses
+        $res1 = $this->get(route('sso.presensi', ['token' => $token]));
+        $res1->assertRedirect(route('admin.dashboard'));
+
+        Auth::logout();
+
+        // Percobaan 2 dengan token/nonce yang sama persis: Ditolak
+        $res2 = $this->get(route('sso.presensi', ['token' => $token]));
+        $res2->assertRedirect(route('auth.masuk'));
+        $res2->assertSessionHas('error');
+    }
+
+    public function test_outbound_sso_authenticated_tutor_redirects_to_presensi_with_valid_token(): void
     {
         $this->actingAs($this->tutor);
 
@@ -206,7 +256,7 @@ class SsoIntegrationTest extends TestCase
         $this->assertEquals($this->tutor->nama_pengguna, $verifiedIdentifier);
     }
 
-    public function test_outbound_sso_authenticated_user_redirects_to_lapor_with_valid_token(): void
+    public function test_outbound_sso_authenticated_admin_redirects_to_lapor_with_valid_token(): void
     {
         $this->actingAs($this->admin);
 
@@ -223,6 +273,43 @@ class SsoIntegrationTest extends TestCase
 
         $verifiedIdentifier = $this->ssoService->verifyToken($queryParams['token'], 'lapor');
         $this->assertEquals($this->admin->nama_pengguna, $verifiedIdentifier);
+    }
+
+    public function test_outbound_sso_orang_tua_is_rejected_from_presensi_and_redirected_to_dashboard(): void
+    {
+        $this->actingAs($this->orangTua);
+
+        $response = $this->get(route('sso.ke-presensi'));
+
+        $response->assertRedirect(route('orangtua.dashboard'));
+        $response->assertSessionHas('error');
+    }
+
+    public function test_outbound_sso_orang_tua_is_allowed_to_access_lapor(): void
+    {
+        $this->actingAs($this->orangTua);
+
+        $response = $this->get(route('sso.ke-lapor'));
+
+        $response->assertStatus(302);
+        $targetUrl = $response->headers->get('Location');
+        $this->assertNotNull($targetUrl);
+        $this->assertStringStartsWith('https://lapor.pkbmpikat.com/sso/simpikat?token=', $targetUrl);
+    }
+
+    public function test_outbound_sso_asesor_is_rejected_from_presensi_and_lapor(): void
+    {
+        $this->actingAs($this->asesor);
+
+        // Akses ke Presensi ditolak
+        $resPresensi = $this->get(route('sso.ke-presensi'));
+        $resPresensi->assertRedirect(route('asesor.dashboard'));
+        $resPresensi->assertSessionHas('error');
+
+        // Akses ke Lapor ditolak
+        $resLapor = $this->get(route('sso.ke-lapor'));
+        $resLapor->assertRedirect(route('asesor.dashboard'));
+        $resLapor->assertSessionHas('error');
     }
 
     public function test_outbound_sso_guest_user_is_redirected_to_login(): void

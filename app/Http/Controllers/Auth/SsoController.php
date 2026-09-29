@@ -6,6 +6,7 @@ namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
 use App\Services\SsoService;
+use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -44,9 +45,15 @@ class SsoController extends Controller
         /** @var \App\Models\Pengguna $pengguna */
         $pengguna = Auth::user();
 
-        $targetUrl = $ssoService->getOutboundUrl($pengguna, 'presensi');
-
-        return redirect()->away($targetUrl);
+        try {
+            $targetUrl = $ssoService->getOutboundUrl($pengguna, 'presensi');
+            return redirect()->away($targetUrl);
+        } catch (AuthorizationException $e) {
+            $dashboardUrl = $ssoService->getDashboardUrl($pengguna);
+            return redirect()
+                ->to($dashboardUrl)
+                ->with('error', 'Akses ke Presensi Pikat hanya diperuntukkan bagi Admin, Kepala Sekolah, Tutor, dan Murid. Pantau kehadiran anak langsung di menu SIMPIKAT.');
+        }
     }
 
     /**
@@ -58,9 +65,15 @@ class SsoController extends Controller
         /** @var \App\Models\Pengguna $pengguna */
         $pengguna = Auth::user();
 
-        $targetUrl = $ssoService->getOutboundUrl($pengguna, 'lapor');
-
-        return redirect()->away($targetUrl);
+        try {
+            $targetUrl = $ssoService->getOutboundUrl($pengguna, 'lapor');
+            return redirect()->away($targetUrl);
+        } catch (AuthorizationException $e) {
+            $dashboardUrl = $ssoService->getDashboardUrl($pengguna);
+            return redirect()
+                ->to($dashboardUrl)
+                ->with('error', 'Peran Anda tidak memiliki izin akses ke portal Lapor Pikat.');
+        }
     }
 
     /**

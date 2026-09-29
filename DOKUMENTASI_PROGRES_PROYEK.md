@@ -482,6 +482,23 @@ Setiap penambahan fitur atau penyesuaian kode **WAJIB** dicatat di bawah ini den
   - Pindai Grep Repositori: **Nol Temuan (0 sisa super_admin / siswa view)**.
   - Suite Pengujian PHPUnit: **100% Passed**.
 
+### [2026-09-29] Penguatan Protokol Single Sign-On (SSO) Terpadu & Penegakan Hak Akses Peran Ekosistem Pikat
+- **Ruang Lingkup**:
+  - Penguatan integrasi SSO antara SIMPIKAT (Identity Provider) dengan *Presensi Pikat* (`pengembangan-presensi-pikat`) dan *Lapor Pikat* (`lapor-pikat`).
+- **Implementasi Teknis**:
+  - **Otorisasi Peran Ketat (*Strict Role Guard*)**:
+    - Presensi Pikat: Hanya mengizinkan peran `admin`, `kepala_sekolah`, `tutor`, dan `murid`. Peran `orang_tua` dan `asesor` ditolak otomatis.
+    - Lapor Pikat: Mengizinkan peran `admin`, `kepala_sekolah`, `tutor`, `murid`, dan `orang_tua`. Peran `asesor` ditolak otomatis.
+  - **Pengayaan Payload Kriptografis HMAC-SHA256**: Payload signed token membawa `identifier`, `nama`, `email`, `peran`, `peran_label`, `identitas_nomor` (NUPTK/NISN), `target_app`, `nonce`, `iat`, dan `exp` untuk *Just-In-Time Provisioning*.
+  - **Proteksi Anti-Replay Nonce**: Verifikasi token masuk mencatat `nonce` ke cache backend untuk mencegah serangan replay token.
+  - **Penyelarasan Antarmuka**:
+    - [resources/views/layouts/partials/sidebar.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/layouts/partials/sidebar.blade.php): Blok menu SSO disembunyikan untuk asesor, dan menu Presensi Pikat disembunyikan untuk orang tua.
+    - [resources/views/layouts/admin.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/layouts/admin.blade.php): Shortcut spotlight difilter sesuai peran aktif.
+  - **Panduan Pengembang**: Diterbitkan berkas [PANDUAN_INTEGRASI_SSO_EKOSISTEM_PIKAT.md](file:///c:/laragon/www/SIMPIKAT/PANDUAN_INTEGRASI_SSO_EKOSISTEM_PIKAT.md) sebagai acuan tim pengembang aplikasi satelit.
+- **Hasil Pengujian**:
+  - `SsoIntegrationTest`: **15 Passed (100%)**.
+  - Total Suite Pengujian: **91 Passed (297 assertions, 100% Sukses)**.
+
 ---
 
 ## 6. Panduan Penggunaan Dokumen Ini untuk Pembuatan Dokumen Formal
