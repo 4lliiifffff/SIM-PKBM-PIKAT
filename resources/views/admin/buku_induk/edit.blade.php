@@ -99,19 +99,19 @@
                         </div>
                         <div>
                             <label class="block text-xs font-semibold text-muted-600 mb-1">Anak Keberapa</label>
-                            <input type="number" name="anak_keberapa" value="{{ old('anak_keberapa', $siswa->anak_keberapa) }}" class="w-full px-3 py-2 text-xs border border-surface-border rounded-lg bg-surface-base focus:outline-none">
+                            <input type="number" name="anak_keberapa" min="1" value="{{ old('anak_keberapa', $siswa->anak_keberapa) }}" class="w-full px-3 py-2 text-xs border border-surface-border rounded-lg bg-surface-base focus:outline-none">
                         </div>
                         <div>
                             <label class="block text-xs font-semibold text-muted-600 mb-1">Jumlah Saudara Kandung</label>
-                            <input type="number" name="jumlah_saudara_kandung" value="{{ old('jumlah_saudara_kandung', $siswa->jumlah_saudara_kandung) }}" class="w-full px-3 py-2 text-xs border border-surface-border rounded-lg bg-surface-base focus:outline-none">
+                            <input type="number" name="jumlah_saudara_kandung" min="0" value="{{ old('jumlah_saudara_kandung', $siswa->jumlah_saudara_kandung) }}" class="w-full px-3 py-2 text-xs border border-surface-border rounded-lg bg-surface-base focus:outline-none">
                         </div>
                         <div>
                             <label class="block text-xs font-semibold text-muted-600 mb-1">Jumlah Saudara Tiri</label>
-                            <input type="number" name="jumlah_saudara_tiri" value="{{ old('jumlah_saudara_tiri', $siswa->jumlah_saudara_tiri) }}" class="w-full px-3 py-2 text-xs border border-surface-border rounded-lg bg-surface-base focus:outline-none">
+                            <input type="number" name="jumlah_saudara_tiri" min="0" value="{{ old('jumlah_saudara_tiri', $siswa->jumlah_saudara_tiri) }}" class="w-full px-3 py-2 text-xs border border-surface-border rounded-lg bg-surface-base focus:outline-none">
                         </div>
                         <div>
                             <label class="block text-xs font-semibold text-muted-600 mb-1">Jumlah Saudara Angkat</label>
-                            <input type="number" name="jumlah_saudara_angkat" value="{{ old('jumlah_saudara_angkat', $siswa->jumlah_saudara_angkat) }}" class="w-full px-3 py-2 text-xs border border-surface-border rounded-lg bg-surface-base focus:outline-none">
+                            <input type="number" name="jumlah_saudara_angkat" min="0" value="{{ old('jumlah_saudara_angkat', $siswa->jumlah_saudara_angkat) }}" class="w-full px-3 py-2 text-xs border border-surface-border rounded-lg bg-surface-base focus:outline-none">
                         </div>
                         <div>
                             <label class="block text-xs font-semibold text-muted-600 mb-1">Anak Yatim / Yatim Piatu</label>
@@ -179,8 +179,8 @@
                         <div>
                             <label class="block text-xs font-semibold text-muted-600 mb-1">Tinggi & Berat Badan</label>
                             <div class="flex items-center gap-2">
-                                <input type="number" name="tinggi_badan" value="{{ old('tinggi_badan', $siswa->tinggi_badan) }}" placeholder="Tinggi (cm)" class="w-full px-3 py-2 text-xs border border-surface-border rounded-lg bg-surface-base focus:outline-none">
-                                <input type="number" name="berat_badan" value="{{ old('berat_badan', $siswa->berat_badan) }}" placeholder="Berat (kg)" class="w-full px-3 py-2 text-xs border border-surface-border rounded-lg bg-surface-base focus:outline-none">
+                                <input type="number" name="tinggi_badan" min="0" max="300" value="{{ old('tinggi_badan', $siswa->tinggi_badan) }}" placeholder="Tinggi (cm)" class="w-full px-3 py-2 text-xs border border-surface-border rounded-lg bg-surface-base focus:outline-none">
+                                <input type="number" name="berat_badan" min="0" max="500" value="{{ old('berat_badan', $siswa->berat_badan) }}" placeholder="Berat (kg)" class="w-full px-3 py-2 text-xs border border-surface-border rounded-lg bg-surface-base focus:outline-none">
                             </div>
                         </div>
                         <div class="sm:col-span-2">

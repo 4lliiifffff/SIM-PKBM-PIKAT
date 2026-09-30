@@ -343,7 +343,7 @@
                 <div class="grid grid-cols-2 gap-2">
                     <div>
                         <label class="text-[10px] font-bold text-muted-600 uppercase">Tahun Pengadaan</label>
-                        <input type="number" name="tahun_pengadaan" value="{{ date('Y') }}" class="mt-1 w-full border border-surface-border rounded-lg px-3 py-1.5 text-xs">
+                        <input type="number" name="tahun_pengadaan" min="1900" max="2100" value="{{ date('Y') }}" class="mt-1 w-full border border-surface-border rounded-lg px-3 py-1.5 text-xs">
                     </div>
                     <div>
                         <label class="text-[10px] font-bold text-muted-600 uppercase">Sumber</label>
@@ -400,7 +400,7 @@
                 <div class="grid grid-cols-2 gap-2">
                     <div>
                         <label class="text-[10px] font-bold text-muted-600 uppercase">Tahun Pengadaan</label>
-                        <input type="number" id="edit-inv-tahun" name="tahun_pengadaan" class="mt-1 w-full border border-surface-border rounded-lg px-3 py-1.5 text-xs">
+                        <input type="number" id="edit-inv-tahun" name="tahun_pengadaan" min="1900" max="2100" class="mt-1 w-full border border-surface-border rounded-lg px-3 py-1.5 text-xs">
                     </div>
                     <div>
                         <label class="text-[10px] font-bold text-muted-600 uppercase">Sumber</label>
@@ -554,11 +554,11 @@
                 <div class="grid grid-cols-2 gap-2">
                     <div>
                         <label class="text-[10px] font-bold text-muted-600 uppercase">Luas (m²)</label>
-                        <input type="number" step="0.1" name="luas_m2" placeholder="48" class="mt-1 w-full border border-surface-border rounded-lg px-3 py-1.5 text-xs">
+                        <input type="number" step="0.1" name="luas_m2" min="0" placeholder="48" class="mt-1 w-full border border-surface-border rounded-lg px-3 py-1.5 text-xs">
                     </div>
                     <div>
                         <label class="text-[10px] font-bold text-muted-600 uppercase">Kapasitas (Orang)</label>
-                        <input type="number" name="kapasitas" placeholder="30" class="mt-1 w-full border border-surface-border rounded-lg px-3 py-1.5 text-xs">
+                        <input type="number" name="kapasitas" min="0" placeholder="30" class="mt-1 w-full border border-surface-border rounded-lg px-3 py-1.5 text-xs">
                     </div>
                 </div>
                 <div class="flex flex-col-reverse sm:flex-row items-center justify-end gap-2 pt-3 border-t border-slate-100 mt-4">
@@ -604,11 +604,11 @@
                 <div class="grid grid-cols-2 gap-2">
                     <div>
                         <label class="text-[10px] font-bold text-muted-600 uppercase">Luas (m²)</label>
-                        <input type="number" step="0.1" id="edit-rng-luas" name="luas_m2" class="mt-1 w-full border border-surface-border rounded-lg px-3 py-1.5 text-xs">
+                        <input type="number" step="0.1" id="edit-rng-luas" name="luas_m2" min="0" class="mt-1 w-full border border-surface-border rounded-lg px-3 py-1.5 text-xs">
                     </div>
                     <div>
                         <label class="text-[10px] font-bold text-muted-600 uppercase">Kapasitas (Orang)</label>
-                        <input type="number" id="edit-rng-kapasitas" name="kapasitas" class="mt-1 w-full border border-surface-border rounded-lg px-3 py-1.5 text-xs">
+                        <input type="number" id="edit-rng-kapasitas" name="kapasitas" min="0" class="mt-1 w-full border border-surface-border rounded-lg px-3 py-1.5 text-xs">
                     </div>
                 </div>
                 <div class="flex flex-col-reverse sm:flex-row items-center justify-end gap-2 pt-3 border-t border-slate-100 mt-4">
@@ -642,11 +642,11 @@
                 <div class="grid grid-cols-2 gap-2">
                     <div>
                         <label class="text-[10px] font-bold text-muted-600 uppercase">Luas Tanah (m²)</label>
-                        <input type="number" step="0.1" name="luas_tanah_m2" class="mt-1 w-full border border-surface-border rounded-lg px-3 py-1.5 text-xs">
+                        <input type="number" step="0.1" name="luas_tanah_m2" min="0" class="mt-1 w-full border border-surface-border rounded-lg px-3 py-1.5 text-xs">
                     </div>
                     <div>
                         <label class="text-[10px] font-bold text-muted-600 uppercase">Luas Bangunan (m²)</label>
-                        <input type="number" step="0.1" name="luas_bangunan_m2" class="mt-1 w-full border border-surface-border rounded-lg px-3 py-1.5 text-xs">
+                        <input type="number" step="0.1" name="luas_bangunan_m2" min="0" class="mt-1 w-full border border-surface-border rounded-lg px-3 py-1.5 text-xs">
                     </div>
                 </div>
                 <div>
@@ -692,11 +692,11 @@
                 <div class="grid grid-cols-2 gap-2">
                     <div>
                         <label class="text-[10px] font-bold text-muted-600 uppercase">Luas Tanah (m²)</label>
-                        <input type="number" step="0.1" id="edit-gd-tanah" name="luas_tanah_m2" class="mt-1 w-full border border-surface-border rounded-lg px-3 py-1.5 text-xs">
+                        <input type="number" step="0.1" id="edit-gd-tanah" name="luas_tanah_m2" min="0" class="mt-1 w-full border border-surface-border rounded-lg px-3 py-1.5 text-xs">
                     </div>
                     <div>
                         <label class="text-[10px] font-bold text-muted-600 uppercase">Luas Bangunan (m²)</label>
-                        <input type="number" step="0.1" id="edit-gd-bangunan" name="luas_bangunan_m2" class="mt-1 w-full border border-surface-border rounded-lg px-3 py-1.5 text-xs">
+                        <input type="number" step="0.1" id="edit-gd-bangunan" name="luas_bangunan_m2" min="0" class="mt-1 w-full border border-surface-border rounded-lg px-3 py-1.5 text-xs">
                     </div>
                 </div>
                 <div>

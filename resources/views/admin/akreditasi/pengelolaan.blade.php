@@ -302,7 +302,7 @@
                 </div>
                 <div>
                     <label class="text-[10px] font-bold text-muted-600 uppercase">Tahun *</label>
-                    <input type="number" name="tahun" value="{{ date('Y') }}" required class="mt-1 w-full border border-surface-border rounded-lg px-3 py-1.5 text-xs">
+                    <input type="number" name="tahun" min="1900" max="2100" value="{{ date('Y') }}" required class="mt-1 w-full border border-surface-border rounded-lg px-3 py-1.5 text-xs">
                 </div>
                 <div>
                     <label class="text-[10px] font-bold text-muted-600 uppercase">Judul Dokumen *</label>
@@ -310,7 +310,7 @@
                 </div>
                 <div>
                     <label class="text-[10px] font-bold text-muted-600 uppercase">Total Anggaran (Rp)</label>
-                    <input type="number" name="anggaran_total" placeholder="150000000" class="mt-1 w-full border border-surface-border rounded-lg px-3 py-1.5 text-xs">
+                    <input type="number" name="anggaran_total" min="0" placeholder="150000000" class="mt-1 w-full border border-surface-border rounded-lg px-3 py-1.5 text-xs">
                 </div>
                 <div>
                     @include('komponen.ui.drag-drop-upload', [
@@ -343,7 +343,7 @@
                 </div>
                 <div>
                     <label class="text-[10px] font-bold text-muted-600 uppercase">Tahun *</label>
-                    <input type="number" id="edit-rk-tahun" name="tahun" required class="mt-1 w-full border border-surface-border rounded-lg px-3 py-1.5 text-xs">
+                    <input type="number" id="edit-rk-tahun" name="tahun" min="1900" max="2100" required class="mt-1 w-full border border-surface-border rounded-lg px-3 py-1.5 text-xs">
                 </div>
                 <div>
                     <label class="text-[10px] font-bold text-muted-600 uppercase">Judul Dokumen *</label>
@@ -351,7 +351,7 @@
                 </div>
                 <div>
                     <label class="text-[10px] font-bold text-muted-600 uppercase">Total Anggaran (Rp)</label>
-                    <input type="number" id="edit-rk-anggaran" name="anggaran_total" class="mt-1 w-full border border-surface-border rounded-lg px-3 py-1.5 text-xs">
+                    <input type="number" id="edit-rk-anggaran" name="anggaran_total" min="0" class="mt-1 w-full border border-surface-border rounded-lg px-3 py-1.5 text-xs">
                 </div>
                 <div>
                     @include('komponen.ui.drag-drop-upload', [
@@ -397,7 +397,7 @@
                 </div>
                 <div>
                     <label class="text-[10px] font-bold text-muted-600 uppercase">Jumlah Peserta Warga</label>
-                    <input type="number" name="jumlah_peserta_masyarakat" placeholder="50" class="mt-1 w-full border border-surface-border rounded-lg px-3 py-1.5 text-xs">
+                    <input type="number" name="jumlah_peserta_masyarakat" min="0" placeholder="50" class="mt-1 w-full border border-surface-border rounded-lg px-3 py-1.5 text-xs">
                 </div>
                 <div>
                     <label class="text-[10px] font-bold text-muted-600 uppercase">Hasil Identifikasi & Kebutuhan (Butir 40)</label>
@@ -447,7 +447,7 @@
                 </div>
                 <div>
                     <label class="text-[10px] font-bold text-muted-600 uppercase">Jumlah Peserta Warga</label>
-                    <input type="number" id="edit-ikbm-peserta" name="jumlah_peserta_masyarakat" class="mt-1 w-full border border-surface-border rounded-lg px-3 py-1.5 text-xs">
+                    <input type="number" id="edit-ikbm-peserta" name="jumlah_peserta_masyarakat" min="0" class="mt-1 w-full border border-surface-border rounded-lg px-3 py-1.5 text-xs">
                 </div>
                 <div>
                     <label class="text-[10px] font-bold text-muted-600 uppercase">Hasil Identifikasi & Kebutuhan (Butir 40)</label>

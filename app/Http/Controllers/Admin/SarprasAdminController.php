@@ -49,7 +49,7 @@ class SarprasAdminController extends Controller
             'jenis'             => ['required', 'in:pembelajaran,praktik,kantor,lainnya'],
             'jumlah'            => ['required', 'integer', 'min:1'],
             'kondisi'           => ['required', 'in:baik,rusak_ringan,rusak_berat'],
-            'tahun_pengadaan'   => ['nullable', 'integer', 'min:1990', 'max:' . date('Y')],
+            'tahun_pengadaan'   => ['nullable', 'integer', 'min:1900', 'max:' . (date('Y') + 1)],
             'sumber_pengadaan'  => ['nullable', 'string', 'max:255'],
             'keterangan'        => ['nullable', 'string'],
         ]);
@@ -68,7 +68,7 @@ class SarprasAdminController extends Controller
             'jenis'             => ['required', 'in:pembelajaran,praktik,kantor,lainnya'],
             'jumlah'            => ['required', 'integer', 'min:1'],
             'kondisi'           => ['required', 'in:baik,rusak_ringan,rusak_berat'],
-            'tahun_pengadaan'   => ['nullable', 'integer'],
+            'tahun_pengadaan'   => ['nullable', 'integer', 'min:1900', 'max:' . (date('Y') + 1)],
             'sumber_pengadaan'  => ['nullable', 'string', 'max:255'],
             'keterangan'        => ['nullable', 'string'],
         ]);

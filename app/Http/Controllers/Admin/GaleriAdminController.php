@@ -66,7 +66,7 @@ class GaleriAdminController extends Controller
             'deskripsi' => ['nullable', 'string'],
             'link_url'  => ['nullable', 'string', 'max:255'],
             'kategori'  => ['nullable', 'string', 'max:100'],
-            'urutan'    => ['nullable', 'integer'],
+            'urutan'    => ['nullable', 'integer', 'min:1'],
         ]);
 
         $tipe = $request->input('tipe', 'foto_galeri');
@@ -99,7 +99,7 @@ class GaleriAdminController extends Controller
             'deskripsi' => ['nullable', 'string'],
             'link_url'  => ['nullable', 'string', 'max:255'],
             'kategori'  => ['nullable', 'string', 'max:100'],
-            'urutan'    => ['nullable', 'integer'],
+            'urutan'    => ['nullable', 'integer', 'min:1'],
         ]);
 
         $data = [

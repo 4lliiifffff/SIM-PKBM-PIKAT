@@ -167,7 +167,7 @@
 
                     <div>
                         <label class="block text-[10px] font-bold text-muted-600 uppercase tracking-wider mb-1">Urutan Tampil (Angka)</label>
-                        <input type="number" name="urutan" value="1" class="w-full px-3 py-2 text-xs border border-surface-border rounded-lg bg-white text-ink-900 focus:outline-none focus:border-ink-900">
+                        <input type="number" name="urutan" min="1" value="1" class="w-full px-3 py-2 text-xs border border-surface-border rounded-lg bg-white text-ink-900 focus:outline-none focus:border-ink-900">
                     </div>
 
                     <div class="flex items-center justify-end gap-2 pt-3 border-t border-surface-border">
@@ -218,7 +218,7 @@
 
                     <div>
                         <label class="block text-[10px] font-bold text-muted-600 uppercase tracking-wider mb-1">Urutan Tampil (Angka)</label>
-                        <input type="number" name="urutan" x-model="editItem.urutan" class="w-full px-3 py-2 text-xs border border-surface-border rounded-lg bg-white text-ink-900 focus:outline-none focus:border-ink-900">
+                        <input type="number" name="urutan" min="1" x-model="editItem.urutan" class="w-full px-3 py-2 text-xs border border-surface-border rounded-lg bg-white text-ink-900 focus:outline-none focus:border-ink-900">
                     </div>
 
                     <div class="flex items-center justify-end gap-2 pt-3 border-t border-surface-border">

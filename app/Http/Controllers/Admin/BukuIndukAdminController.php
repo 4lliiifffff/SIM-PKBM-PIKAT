@@ -216,14 +216,20 @@ class BukuIndukAdminController extends Controller
     public function update(Request $request, PesertaDidik $siswa): RedirectResponse
     {
         $request->validate([
-            'nama_lengkap'       => ['required', 'string', 'max:255'],
-            'jenis_kelamin'      => ['required', 'in:L,P'],
-            'tempat_lahir'       => ['required', 'string', 'max:255'],
-            'tanggal_lahir'      => ['required', 'date'],
-            'nomor_wa'           => ['required', 'string', 'max:50'],
-            'program_pendidikan' => ['required', 'string'],
-            'tingkat_kelas'      => ['required', 'string'],
-            'pasfoto'            => ['nullable', 'image', 'mimes:jpeg,png,webp', 'max:2048'],
+            'nama_lengkap'           => ['required', 'string', 'max:255'],
+            'jenis_kelamin'          => ['required', 'in:L,P'],
+            'tempat_lahir'           => ['required', 'string', 'max:255'],
+            'tanggal_lahir'          => ['required', 'date'],
+            'nomor_wa'               => ['required', 'string', 'max:50'],
+            'program_pendidikan'     => ['required', 'string'],
+            'tingkat_kelas'          => ['required', 'string'],
+            'pasfoto'                => ['nullable', 'image', 'mimes:jpeg,png,webp', 'max:2048'],
+            'anak_keberapa'          => ['nullable', 'integer', 'min:1'],
+            'jumlah_saudara_kandung' => ['nullable', 'integer', 'min:0'],
+            'jumlah_saudara_tiri'    => ['nullable', 'integer', 'min:0'],
+            'jumlah_saudara_angkat'  => ['nullable', 'integer', 'min:0'],
+            'tinggi_badan'           => ['nullable', 'integer', 'min:0', 'max:300'],
+            'berat_badan'            => ['nullable', 'integer', 'min:0', 'max:500'],
         ]);
 
         try {

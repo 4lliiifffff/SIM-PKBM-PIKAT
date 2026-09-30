@@ -682,6 +682,24 @@ Setiap penambahan fitur atau penyesuaian kode **WAJIB** dicatat di bawah ini den
   - Kompilasi `php artisan view:cache`: **100% Passed**.
   - Build aset Vite `npm run build`: **100% Sukses**.
 
+### [2026-09-30] Standarisasi Menyeluruh Input Numerik/Integer & Validasi Non-Negatif Sistem
+- **Ruang Lingkup**:
+  - Penegakan integritas data pada semua input numerik (`<input type="number">`) dan lapisan validasi backend agar tidak memungkinkan pengisian nilai integer negatif yang bertentangan dengan domain logika bisnis.
+- **Implementasi Teknis**:
+  - **Standarisasi Form Blade (Frontend)**:
+    - `admin/buku_induk/edit.blade.php`: Menambahkan atribut `min="1"` pada `anak_keberapa`, `min="0"` pada `jumlah_saudara_*`, serta `min="0" max="300/500"` pada `tinggi_badan` dan `berat_badan`.
+    - `admin/cms/pengaturan.blade.php`: Menambahkan atribut `min="1"` pada input `urutan` hero slide (tambah dan edit).
+    - `admin/cms/galeri/index.blade.php`: Menambahkan atribut `min="1"` pada input `urutan` foto galeri (tambah dan edit).
+    - `admin/akreditasi/pengelolaan.blade.php`: Menambahkan atribut `min="1900" max="2100"` pada input `tahun`, `min="0"` pada `anggaran_total`, dan `min="0"` pada `jumlah_peserta_masyarakat`.
+    - `admin/akreditasi/sarpras.blade.php`: Menambahkan atribut `min="1900" max="2100"` pada `tahun_pengadaan`, serta `min="0"` pada `luas_m2`, `kapasitas`, `luas_tanah_m2`, dan `luas_bangunan_m2`.
+  - **Standarisasi Validasi Backend (FormRequest & Controller)**:
+    - [BukuIndukAdminController.php](file:///c:/laragon/www/SIMPIKAT/app/Http/Controllers/Admin/BukuIndukAdminController.php): Menambahkan aturan `['nullable', 'integer', 'min:1']` untuk `anak_keberapa`, `min:0` untuk `jumlah_saudara_*`, dan `min:0, max:300/500` untuk data antropometri.
+    - [GaleriAdminController.php](file:///c:/laragon/www/SIMPIKAT/app/Http/Controllers/Admin/GaleriAdminController.php): Menambahkan aturan `['nullable', 'integer', 'min:1']` untuk `urutan`.
+    - [SarprasAdminController.php](file:///c:/laragon/www/SIMPIKAT/app/Http/Controllers/Admin/SarprasAdminController.php): Menambahkan aturan `min:1900` dan `max:(Y+1)` untuk `tahun_pengadaan`.
+- **Hasil Verifikasi**:
+  - Pemindaian seluruh form Blade: **100% input number memiliki batasan batas bawah (min) dan batas atas (max) yang sesuai**.
+  - Kompilasi view cache: **100% Passed tanpa error**.
+
 ---
 
 ## 6. Panduan Penggunaan Dokumen Ini untuk Pembuatan Dokumen Formal
