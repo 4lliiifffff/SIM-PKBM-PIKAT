@@ -313,8 +313,12 @@
                     <input type="number" name="anggaran_total" placeholder="150000000" class="mt-1 w-full border border-surface-border rounded-lg px-3 py-1.5 text-xs">
                 </div>
                 <div>
-                    <label class="text-[10px] font-bold text-muted-600 uppercase">Dokumen Rencana Kerja (PDF)</label>
-                    <input type="file" name="dokumen" accept=".pdf,.doc,.docx" class="mt-1 w-full text-xs text-muted-600">
+                    @include('komponen.ui.drag-drop-upload', [
+                        'name' => 'dokumen',
+                        'label' => 'Dokumen Rencana Kerja (PDF)',
+                        'accept' => '.pdf,.doc,.docx',
+                        'height' => 'h-24'
+                    ])
                 </div>
                 <div class="flex flex-col-reverse sm:flex-row items-center justify-end gap-2 pt-3 border-t border-slate-100 mt-4">
                     <x-komponen.ui.tombol tipe="button" onclick="document.getElementById('modal-rencana').close()" varian="ghost" ukuran="sm" label="Batal" />
@@ -350,8 +354,12 @@
                     <input type="number" id="edit-rk-anggaran" name="anggaran_total" class="mt-1 w-full border border-surface-border rounded-lg px-3 py-1.5 text-xs">
                 </div>
                 <div>
-                    <label class="text-[10px] font-bold text-muted-600 uppercase">Ganti Dokumen (PDF)</label>
-                    <input type="file" name="dokumen" accept=".pdf,.doc,.docx" class="mt-1 w-full text-xs text-muted-600">
+                    @include('komponen.ui.drag-drop-upload', [
+                        'name' => 'dokumen',
+                        'label' => 'Ganti Dokumen Rencana Kerja (PDF)',
+                        'accept' => '.pdf,.doc,.docx',
+                        'height' => 'h-24'
+                    ])
                 </div>
                 <div class="flex flex-col-reverse sm:flex-row items-center justify-end gap-2 pt-3 border-t border-slate-100 mt-4">
                     <x-komponen.ui.tombol tipe="button" onclick="document.getElementById('modal-edit-rencana').close()" varian="ghost" ukuran="sm" label="Batal" />
@@ -396,8 +404,12 @@
                     <textarea name="hasil_identifikasi" rows="2" class="mt-1 w-full border border-surface-border rounded-lg px-3 py-2 text-xs focus:outline-none focus:border-ink-900"></textarea>
                 </div>
                 <div>
-                    <label class="text-[10px] font-bold text-muted-600 uppercase">Dokumen Laporan IKBM (PDF)</label>
-                    <input type="file" name="dokumen" accept=".pdf,.doc,.docx" class="mt-1 w-full text-xs text-muted-600">
+                    @include('komponen.ui.drag-drop-upload', [
+                        'name' => 'dokumen',
+                        'label' => 'Dokumen Laporan IKBM (PDF)',
+                        'accept' => '.pdf,.doc,.docx',
+                        'height' => 'h-24'
+                    ])
                 </div>
                 <div class="flex flex-col-reverse sm:flex-row items-center justify-end gap-2 pt-3 border-t border-slate-100 mt-4">
                     <x-komponen.ui.tombol tipe="button" onclick="document.getElementById('modal-ikbm').close()" varian="ghost" ukuran="sm" label="Batal" />
@@ -442,8 +454,12 @@
                     <textarea id="edit-ikbm-hasil" name="hasil_identifikasi" rows="2" class="mt-1 w-full border border-surface-border rounded-lg px-3 py-2 text-xs focus:outline-none focus:border-ink-900"></textarea>
                 </div>
                 <div>
-                    <label class="text-[10px] font-bold text-muted-600 uppercase">Ganti Dokumen (PDF)</label>
-                    <input type="file" name="dokumen" accept=".pdf,.doc,.docx" class="mt-1 w-full text-xs text-muted-600">
+                    @include('komponen.ui.drag-drop-upload', [
+                        'name' => 'dokumen',
+                        'label' => 'Ganti Dokumen IKBM (PDF)',
+                        'accept' => '.pdf,.doc,.docx',
+                        'height' => 'h-24'
+                    ])
                 </div>
                 <div class="flex flex-col-reverse sm:flex-row items-center justify-end gap-2 pt-3 border-t border-slate-100 mt-4">
                     <x-komponen.ui.tombol tipe="button" onclick="document.getElementById('modal-edit-ikbm').close()" varian="ghost" ukuran="sm" label="Batal" />
@@ -484,8 +500,12 @@
                     </div>
                 </div>
                 <div>
-                    <label class="text-[10px] font-bold text-muted-600 uppercase">Dokumentasi / Foto Kegiatan</label>
-                    <input type="file" name="dokumentasi" accept="image/*,.pdf" class="mt-1 w-full text-xs text-muted-600">
+                    @include('komponen.ui.drag-drop-upload', [
+                        'name' => 'dokumentasi',
+                        'label' => 'Dokumentasi / Foto Kegiatan',
+                        'accept' => 'image/*,.pdf',
+                        'height' => 'h-24'
+                    ])
                 </div>
                 <div class="flex flex-col-reverse sm:flex-row items-center justify-end gap-2 pt-3 border-t border-slate-100 mt-4">
                     <x-komponen.ui.tombol tipe="button" onclick="document.getElementById('modal-jadwal').close()" varian="ghost" ukuran="sm" label="Batal" />
@@ -526,8 +546,12 @@
                     </div>
                 </div>
                 <div>
-                    <label class="text-[10px] font-bold text-muted-600 uppercase">Ganti Dokumentasi / Foto</label>
-                    <input type="file" name="dokumentasi" accept="image/*,.pdf" class="mt-1 w-full text-xs text-muted-600">
+                    @include('komponen.ui.drag-drop-upload', [
+                        'name' => 'dokumentasi',
+                        'label' => 'Ganti Dokumentasi / Foto Kegiatan',
+                        'accept' => 'image/*,.pdf',
+                        'height' => 'h-24'
+                    ])
                 </div>
                 <div class="flex flex-col-reverse sm:flex-row items-center justify-end gap-2 pt-3 border-t border-slate-100 mt-4">
                     <x-komponen.ui.tombol tipe="button" onclick="document.getElementById('modal-edit-jadwal').close()" varian="ghost" ukuran="sm" label="Batal" />
@@ -580,8 +604,12 @@
                     <textarea name="rekomendasi" rows="2" class="mt-1 w-full border border-surface-border rounded-lg px-3 py-2 text-xs focus:outline-none focus:border-ink-900"></textarea>
                 </div>
                 <div>
-                    <label class="text-[10px] font-bold text-muted-600 uppercase">Upload Laporan Monev (PDF)</label>
-                    <input type="file" name="laporan" accept=".pdf,.doc,.docx" class="mt-1 w-full text-xs text-muted-600">
+                    @include('komponen.ui.drag-drop-upload', [
+                        'name' => 'laporan',
+                        'label' => 'Upload Laporan Monev (PDF)',
+                        'accept' => '.pdf,.doc,.docx',
+                        'height' => 'h-24'
+                    ])
                 </div>
                 <div class="flex flex-col-reverse sm:flex-row items-center justify-end gap-2 pt-3 border-t border-slate-100 mt-4">
                     <x-komponen.ui.tombol tipe="button" onclick="document.getElementById('modal-monev').close()" varian="ghost" ukuran="sm" label="Batal" />
@@ -634,8 +662,12 @@
                     <textarea id="edit-mnv-rekomendasi" name="rekomendasi" rows="2" class="mt-1 w-full border border-surface-border rounded-lg px-3 py-2 text-xs focus:outline-none focus:border-ink-900"></textarea>
                 </div>
                 <div>
-                    <label class="text-[10px] font-bold text-muted-600 uppercase">Ganti Laporan (PDF)</label>
-                    <input type="file" name="laporan" accept=".pdf,.doc,.docx" class="mt-1 w-full text-xs text-muted-600">
+                    @include('komponen.ui.drag-drop-upload', [
+                        'name' => 'laporan',
+                        'label' => 'Ganti Dokumen Laporan Monev (PDF)',
+                        'accept' => '.pdf,.doc,.docx',
+                        'height' => 'h-24'
+                    ])
                 </div>
                 <div class="flex flex-col-reverse sm:flex-row items-center justify-end gap-2 pt-3 border-t border-slate-100 mt-4">
                     <x-komponen.ui.tombol tipe="button" onclick="document.getElementById('modal-edit-monev').close()" varian="ghost" ukuran="sm" label="Batal" />

@@ -264,11 +264,14 @@
                                                     class="mt-1 w-full border border-slate-200 rounded-lg px-3 py-2 text-xs focus:outline-none focus:border-slate-900">{{ $dokFisik?->deskripsi }}</textarea>
                                             </div>
                                             <div>
-                                                <label class="text-[10px] font-bold text-slate-500 uppercase">Pilih File Berkas (PDF, DOCX, XLSX, JPG, PNG)</label>
-                                                <input type="file" name="file_dokumen" {{ $dokFisik ? '' : 'required' }}
-                                                    accept=".pdf,.jpg,.jpeg,.png,.webp,.xlsx,.docx"
-                                                    class="mt-1 w-full text-xs text-slate-500 file:mr-3 file:py-1.5 file:px-3 file:border file:border-slate-200 file:rounded-lg file:text-xs file:font-semibold file:bg-slate-100 file:text-slate-800 hover:file:bg-slate-200">
-                                                <span class="text-[10px] text-slate-400">Maksimal 10 MB per file</span>
+                                                @include('komponen.ui.drag-drop-upload', [
+                                                    'name' => 'file_dokumen',
+                                                    'label' => 'Pilih File Berkas Bukti Fisik',
+                                                    'accept' => '.pdf,.jpg,.jpeg,.png,.webp,.xlsx,.docx',
+                                                    'required' => $dokFisik ? false : true,
+                                                    'hint' => 'Format: PDF, DOCX, XLSX, JPG, PNG (Maks. 10MB)',
+                                                    'height' => 'h-24'
+                                                ])
                                             </div>
                                             <div class="flex flex-col-reverse sm:flex-row sm:items-center sm:justify-end gap-2 pt-3 border-t border-slate-100">
                                                 <x-komponen.ui.tombol tipe="button" onclick="document.getElementById('modal-upload-{{ $butir }}').close()" varian="secondary" ukuran="sm" kelas="w-full sm:w-auto">

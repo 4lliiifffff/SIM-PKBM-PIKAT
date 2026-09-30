@@ -38,3 +38,10 @@ Route::prefix('laporan')->name('laporan.')->group(function () {
     Route::get('/',      [AsesorAkreditasiController::class, 'laporan'])->name('index');
     Route::get('/cetak', [AsesorAkreditasiController::class, 'cetakLaporan'])->name('cetak');
 });
+
+// Profil Asesor & Ganti Kata Sandi
+Route::prefix('profil')->name('profil.')->group(function () {
+    Route::get('/',         [\App\Http\Controllers\Admin\ProfilController::class, 'index'])->name('index');
+    Route::put('/',         [\App\Http\Controllers\Admin\ProfilController::class, 'perbaruiProfil'])->name('perbarui');
+    Route::put('/password', [\App\Http\Controllers\Admin\ProfilController::class, 'gantiPassword'])->name('ganti-password');
+});

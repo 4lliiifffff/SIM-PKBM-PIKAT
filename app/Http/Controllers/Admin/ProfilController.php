@@ -26,6 +26,7 @@ class ProfilController extends Controller
             'tutor'          => 'tutor.profil',
             'murid'          => 'murid.profil',
             'orang_tua'      => 'orangtua.profil',
+            'asesor'         => 'asesor.profil',
             default          => 'admin.profil',
         };
 
@@ -37,13 +38,20 @@ class ProfilController extends Controller
         $user = auth()->user();
 
         $request->validate([
-            'nama'  => ['required', 'string', 'max:100'],
-            'email' => ['required', 'email', 'max:150', 'unique:pengguna,email,' . $user->id],
-            'foto'  => ['nullable', 'image', 'mimes:jpeg,png,webp,gif', 'max:2048'],
+            'nama'                 => ['required', 'string', 'max:100'],
+            'email'                => ['required', 'email', 'max:150', 'unique:pengguna,email,' . $user->id],
+            'foto'                 => ['nullable', 'image', 'mimes:jpeg,png,webp,gif', 'max:2048'],
+            'nomor_nuptk'          => ['nullable', 'string', 'max:50'],
+            'institusi_pendidikan' => ['nullable', 'string', 'max:150'],
         ]);
 
-        $data = $request->only('nama', 'email');
-        $lama = ['nama' => $user->nama, 'email' => $user->email];
+        $data = $request->only('nama', 'email', 'nomor_nuptk', 'institusi_pendidikan');
+        $lama = [
+            'nama'                 => $user->nama,
+            'email'                => $user->email,
+            'nomor_nuptk'          => $user->nomor_nuptk,
+            'institusi_pendidikan' => $user->institusi_pendidikan,
+        ];
 
         if ($request->hasFile('foto')) {
             // Hapus foto lama jika ada

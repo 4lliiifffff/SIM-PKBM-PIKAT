@@ -83,6 +83,7 @@
                   { nama: 'Standar 8 - Penilaian', url: '{{ route('asesor.standar.tampil', 8) }}', kategori: 'Akreditasi' },
                   { nama: 'Buku Induk Warga Belajar', url: '{{ route('asesor.buku_induk.index') }}', kategori: 'Audit' },
                   { nama: 'Berita Acara & Lembar Hasil Asesmen', url: '{{ route('asesor.laporan.index') }}', kategori: 'Laporan' },
+                  { nama: 'Edit Profil Saya', url: '{{ route('asesor.profil.index') }}', kategori: 'Pengguna' },
               @endif
               @if(auth()->user()->peran !== 'asesor')
                   @if(auth()->user()->peran !== 'orang_tua')

@@ -202,6 +202,22 @@ Setiap penambahan fitur atau penyesuaian kode **WAJIB** dicatat di bawah ini den
   12. **Buku Besar Keuangan** ([resources/views/admin/keuangan/index.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/admin/keuangan/index.blade.php)): Kartu mutasi transaksi debit/kredit dengan saldo berjalan (*running balance*) otomatis.
 - **Validasi Kualitas**: Kompilasi Blade (`php artisan view:cache`) 100% lulus tanpa error sintaks. Semua teks mematuhi PUEBI baku dan bebas dari karakter em-dash (`—`).
 
+### [2026-09-30] Standarisasi Penuh Fitur Upload Drag & Drop Berstandar PMB (100% Zero Raw File Input)
+- **Tujuan**: Menstandarisasikan seluruh fitur pengunggahan berkas (foto, dokumen PDF, berkas akreditasi, bukti transaksi keuangan, lampiran BOSP, dan avatar profil) ke dalam satu komponen terpusat berbasis standar PMB (`resources/views/komponen/ui/drag-drop-upload.blade.php`).
+- **Penyempurnaan Komponen Terpusat**:
+  - Mendukung berkas gambar dengan preview instan, modal potong/cropper terintegrasi (CropperJS), rotasi, zoom slider, dan opsi rasio aspek.
+  - Mendukung berkas dokumen / PDF dengan kartu preview interaktif, nama berkas, ukuran format dinamis (*bytes/KB/MB*), dan tombol hapus/ganti berkas yang elegan.
+  - Bebas efek *backdrop-blur* (menggunakan overlay gelap bersih `bg-slate-950/80`).
+- **Cakupan Refactoring (100% Menggunakan Komponen Terpusat)**:
+  - **PMB & Orang Tua**: `publik/pmb/daftar.blade.php`, `orangtua/pendaftaran.blade.php`, `orangtua/dashboard.blade.php`.
+  - **Profil Semua Peran**: `admin/profil.blade.php`, `tutor/profil.blade.php`, `murid/profil.blade.php`, `orangtua/profil.blade.php`.
+  - **Keuangan & BOSP**: `admin/keuangan/index.blade.php`, `admin/bosp/index.blade.php`, `admin/bosp/partials/tab_arsip_tahunan.blade.php`.
+  - **Akreditasi 8 Standar**: `admin/akreditasi/kurikulum.blade.php`, `admin/akreditasi/pengelolaan.blade.php`, `admin/akreditasi/sarpras.blade.php`, `admin/akreditasi/mitra_kerjasama.blade.php`, `admin/akreditasi/forum_masyarakat.blade.php`, `admin/akreditasi/index.blade.php`, `admin/akreditasi/struktur_organisasi.blade.php`, `admin/akreditasi/profil_pimpinan.blade.php`.
+  - **Buku Induk & CMS**: `admin/buku_induk/buat.blade.php`, `admin/buku_induk/edit.blade.php`, `admin/cms/pengaturan.blade.php`, `admin/cms/postingan/`, `admin/cms/galeri/`, `admin/pengguna/form.blade.php`.
+- **Hasil Verifikasi**:
+  - `grep_search` pada seluruh `resources/views`: **0 file** di luar `komponen/ui/drag-drop-upload.blade.php` yang mengandung tag `<input type="file"`.
+  - Kompilasi Blade (`php artisan view:cache`): **100% Sukses (0 error)**.
+
 ### [2026-09-30] Standarisasi Template Cetak Berbasis Modul Domain (Domain-Driven Co-location)
 - **Tujuan**: Menerapkan standarisasi view cetak dan PDF berbasis modul domain (*Domain-Driven View Co-location*), menghilangkan folder terpisah `resources/views/pdf/`, memindahkan template cetak langsung ke direktori modul pemiliknya, dan memastikan kebersihan kode serta kepatuhan aturan SIMPIKAT.
 - **Pemetaan Relokasi Modul Cetak**:
@@ -629,8 +645,26 @@ Setiap penambahan fitur atau penyesuaian kode **WAJIB** dicatat di bawah ini den
     - Catatan Wali Kelas/Tutor, Keputusan Kenaikan/Kelulusan, serta Pengesahan Tiga Pihak (Orang Tua, Tutor Wali Rombel, dan Kepala PKBM).
   - **Toolbar Aksi Cetak Cepat Dinamis**:
     - Menyediakan tombol pemilih mode cetak: *Lengkap (Buku Induk + Rapor)*, *Hanya Biodata (Bagian A-L)*, atau *Hanya Rapor Akademik*.
+### [2026-09-30] Implementasi Halaman Profil Asesor & Standarisasi Navigasi Akun 6 Peran Pengguna
+- **Ruang Lingkup**:
+  - Penambahan halaman profil mandiri untuk peran Asesor Akreditasi (`/asesor/profil`), penyelarasan navigasi dropdown navbar, sidebar menu, serta pencarian command palette.
+- **Implementasi Teknis**:
+  - **Controller Terpusat ([ProfilController.php](file:///c:/laragon/www/SIMPIKAT/app/Http/Controllers/Admin/ProfilController.php))**:
+    - Menambahkan pemetaan peran `'asesor' => 'asesor.profil'` pada method `index()`.
+    - Menambahkan penerimaan dan validasi kolom `nomor_nuptk` (Nomor Induk Asesor / NIA) dan `institusi_pendidikan` (Balai Akreditasi BAN-PDM) pada method `perbaruiProfil()`.
+  - **Rute Asesor ([routes/asesor.php](file:///c:/laragon/www/SIMPIKAT/routes/asesor.php))**:
+    - Mendaftarkan grup rute `asesor.profil.index`, `asesor.profil.perbarui`, dan `asesor.profil.ganti-password`.
+  - **Antarmuka Profil Asesor ([resources/views/asesor/profil.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/asesor/profil.blade.php))**:
+    - Mengintegrasikan komponen drag & drop avatar 1:1 (`<x-komponen.ui.drag-drop-upload>`) dengan modal crop, zoom, dan rotasi.
+    - Form identitas: Nama lengkap, email resmi, Nomor Induk Asesor (NIA / NUPTK), dan Asal Instansi BAN-PDM.
+    - Form ganti kata sandi mandiri dengan validasi kecocokan password lama dan konfirmasi password baru.
+  - **Penyelarasan Navigasi Sistem**:
+    - [resources/views/layouts/partials/navbar.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/layouts/partials/navbar.blade.php): Memetakan `'asesor' => 'asesor.profil.index'` untuk mencegah *403 Forbidden*.
+    - [resources/views/layouts/partials/sidebar.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/layouts/partials/sidebar.blade.php): Menambahkan menu "Akun -> Edit Profil Saya" pada bilah navigasi asesor.
+    - [resources/views/layouts/admin.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/layouts/admin.blade.php): Menambahkan item "Edit Profil Saya" pada command palette pencarian cepat peran asesor.
 - **Hasil Verifikasi**:
-  - Seluruh lembar buku induk dan rapor ter-render rapi dan lulus uji otomatis 100% (2 tests, 8 assertions).
+  - Pengecekan rute `php artisan route:list --name=asesor.profil`: **3 Rute Aktif (GET, PUT profil, PUT password)**.
+  - Kompilasi `php artisan view:cache`: **100% Sukses tanpa error**.
 
 ---
 

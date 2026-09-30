@@ -215,11 +215,14 @@
                 </div>
 
                 <div>
-                    <label class="text-[10px] font-bold text-muted-600 uppercase">File Berkas Scan (PDF / JPG / PNG / WebP, Maks. 25MB) *</label>
-                    <div class="mt-1 border-2 border-dashed border-surface-border rounded-xl p-3 text-center bg-slate-50/50 hover:bg-slate-50 transition-colors">
-                        <input type="file" name="berkas" accept=".pdf,image/*" required class="w-full text-xs text-muted-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-ink-900 file:text-white hover:file:bg-ink-700">
-                        <p class="text-[10px] text-muted-400 mt-1.5">Pastikan dokumen terbaca dengan jelas (resolusi minimal 150-300 DPI) dan telah memuat tanda tangan/cap basah.</p>
-                    </div>
+                    @include('komponen.ui.drag-drop-upload', [
+                        'name' => 'berkas',
+                        'label' => 'File Berkas Scan Dokumen',
+                        'accept' => 'application/pdf,image/*',
+                        'required' => true,
+                        'hint' => 'Format: PDF / JPG / PNG (Maks. 25MB). Tanda tangan & cap basah terbaca jelas.',
+                        'height' => 'h-28'
+                    ])
                 </div>
 
                 <div>

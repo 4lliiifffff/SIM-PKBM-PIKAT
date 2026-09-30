@@ -452,8 +452,12 @@
                     </div>
                 </div>
                 <div>
-                    <label class="text-[10px] font-bold text-muted-600 uppercase">Upload Berkas / Sampul</label>
-                    <input type="file" name="file_dokumen" class="mt-1 w-full text-xs text-muted-600">
+                    @include('komponen.ui.drag-drop-upload', [
+                        'name' => 'file_dokumen',
+                        'label' => 'Upload Berkas / Sampul Bahan Ajar',
+                        'accept' => 'image/*,.pdf',
+                        'height' => 'h-24'
+                    ])
                 </div>
                 <div class="flex flex-col-reverse sm:flex-row items-center justify-end gap-2 pt-3 border-t border-slate-100 mt-4">
                     <x-komponen.ui.tombol tipe="button" onclick="document.getElementById('modal-bahan').close()" varian="ghost" ukuran="sm" label="Batal" />
@@ -500,8 +504,12 @@
                     </div>
                 </div>
                 <div>
-                    <label class="text-[10px] font-bold text-muted-600 uppercase">Ganti Berkas / Sampul</label>
-                    <input type="file" name="file_dokumen" class="mt-1 w-full text-xs text-muted-600">
+                    @include('komponen.ui.drag-drop-upload', [
+                        'name' => 'file_dokumen',
+                        'label' => 'Ganti Berkas / Sampul Bahan Ajar',
+                        'accept' => 'image/*,.pdf',
+                        'height' => 'h-24'
+                    ])
                 </div>
                 <div class="flex flex-col-reverse sm:flex-row items-center justify-end gap-2 pt-3 border-t border-slate-100 mt-4">
                     <x-komponen.ui.tombol tipe="button" onclick="document.getElementById('modal-edit-bahan').close()" varian="ghost" ukuran="sm" label="Batal" />
@@ -646,8 +654,12 @@
                     <input type="text" name="nomor_sertifikat" class="mt-1 w-full border border-surface-border rounded-lg px-3 py-1.5 text-xs">
                 </div>
                 <div>
-                    <label class="text-[10px] font-bold text-muted-600 uppercase">Upload Bukti Sertifikat / Surat (PDF)</label>
-                    <input type="file" name="dokumen" accept=".pdf,.jpg,.png" class="mt-1 w-full text-xs text-muted-600">
+                    @include('komponen.ui.drag-drop-upload', [
+                        'name' => 'dokumen',
+                        'label' => 'Upload Bukti Sertifikat / Surat (PDF)',
+                        'accept' => '.pdf,.jpg,.png',
+                        'height' => 'h-24'
+                    ])
                 </div>
                 <div class="flex flex-col-reverse sm:flex-row items-center justify-end gap-2 pt-3 border-t border-slate-100 mt-4">
                     <x-komponen.ui.tombol tipe="button" onclick="document.getElementById('modal-gedung').close()" varian="ghost" ukuran="sm" label="Batal" />
@@ -692,8 +704,12 @@
                     <input type="text" id="edit-gd-nomor" name="nomor_sertifikat" class="mt-1 w-full border border-surface-border rounded-lg px-3 py-1.5 text-xs">
                 </div>
                 <div>
-                    <label class="text-[10px] font-bold text-muted-600 uppercase">Ganti Bukti Dokumen (PDF)</label>
-                    <input type="file" name="dokumen" accept=".pdf,.jpg,.png" class="mt-1 w-full text-xs text-muted-600">
+                    @include('komponen.ui.drag-drop-upload', [
+                        'name' => 'dokumen',
+                        'label' => 'Ganti Bukti Dokumen (PDF)',
+                        'accept' => '.pdf,.jpg,.png',
+                        'height' => 'h-24'
+                    ])
                 </div>
                 <div class="flex flex-col-reverse sm:flex-row items-center justify-end gap-2 pt-3 border-t border-slate-100 mt-4">
                     <x-komponen.ui.tombol tipe="button" onclick="document.getElementById('modal-edit-gedung').close()" varian="ghost" ukuran="sm" label="Batal" />

@@ -31,149 +31,19 @@
                     @csrf
                     @method('PUT')
 
-                    {{-- Upload Foto Profil (Alpine.js Preview & Crop) --}}
-                    <div x-data="{
-                                dragOver: false,
-                                preview: null,
-                                error: '',
-                                showModal: false,
-                                cropper: null,
-                                pilihGambar(e) {
-                                    const file = e.target.files ? e.target.files[0] : (e.dataTransfer ? e.dataTransfer.files[0] : null);
-                                    if (!file) return;
-
-                                    const maxSize = 2 * 1024 * 1024; // 2MB
-                                    const allowedTypes = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
-
-                                    if (!allowedTypes.includes(file.type)) {
-                                        this.error = 'Format gambar tidak didukung. Gunakan JPG, PNG, WebP, atau GIF.';
-                                        return;
-                                    }
-
-                                    if (file.size > maxSize) {
-                                        this.error = 'Ukuran gambar terlalu besar. Maksimal 2MB.';
-                                        return;
-                                    }
-
-                                    this.error = '';
-                                    const reader = new FileReader();
-                                    reader.onload = (evt) => {
-                                        this.showModal = true;
-                                        this.$nextTick(() => {
-                                            const img = this.$refs.cropperImg;
-                                            img.src = evt.target.result;
-
-                                            if (this.cropper) {
-                                                this.cropper.destroy();
-                                            }
-
-                                            this.cropper = new Cropper(img, {
-                                                aspectRatio: 1, // 1:1 ratio
-                                                viewMode: 1,
-                                                autoCropArea: 1,
-                                                responsive: true,
-                                                restore: false,
-                                                checkCrossOrigin: false,
-                                            });
-                                        });
-                                    };
-                                    reader.readAsDataURL(file);
-                                },
-                                simpanCrop() {
-                                    if (!this.cropper) return;
-
-                                    const canvas = this.cropper.getCroppedCanvas({
-                                        width: 400,
-                                        height: 400,
-                                        imageSmoothingEnabled: true,
-                                        imageSmoothingQuality: 'high',
-                                    });
-
-                                    canvas.toBlob((blob) => {
-                                        if (!blob) return;
-
-                                        this.preview = URL.createObjectURL(blob);
-
-                                        const file = new File([blob], 'cropped_profil.jpg', { type: 'image/jpeg' });
-                                        const container = new DataTransfer();
-                                        container.items.add(file);
-                                        this.$refs.fotoInput.files = container.files;
-
-                                        this.tutupModal();
-                                    }, 'image/jpeg', 0.9);
-                                },
-                                tutupModal() {
-                                    this.showModal = false;
-                                    if (this.cropper) {
-                                        this.cropper.destroy();
-                                        this.cropper = null;
-                                    }
-                                    if (!this.preview) {
-                                        this.$refs.fotoInput.value = '';
-                                    }
-                                }
-                            }">
-                        <label class="block text-xs font-bold uppercase tracking-wider text-muted-600 mb-2">Foto Profil</label>
-                        <div @dragover.prevent="dragOver = true" @dragleave.prevent="dragOver = false"
-                            @drop.prevent="dragOver = false; pilihGambar($event)" @click="$refs.fotoInput.click()"
-                            :class="dragOver ? 'border-navy-800 bg-navy-100/10' : 'border-surface-border bg-surface-base/50 hover:bg-surface-base'"
-                            class="border-2 border-dashed rounded-3xl p-6 transition-all duration-300 flex flex-col items-center justify-center text-center cursor-pointer relative group min-h-[160px]">
-
-                            <input type="file" name="foto" x-ref="fotoInput" @change="pilihGambar($event)" class="hidden" accept="image/*">
-
-                            <div class="flex flex-col items-center justify-center space-y-3">
-                                {{-- Preview foto profil --}}
-                                <div class="w-20 h-20 rounded-2xl border border-surface-border bg-surface-base flex items-center justify-center overflow-hidden shadow-inner group-hover:scale-[1.02] transition-transform duration-300">
-                                    <template x-if="preview">
-                                        <img :src="preview" class="w-full h-full object-cover">
-                                    </template>
-                                    <template x-if="!preview">
-                                        <img src="{{ $user->foto_url }}" class="w-full h-full object-cover">
-                                    </template>
-                                </div>
-                                <div class="text-xs text-muted-600 font-medium">
-                                    <span class="font-bold text-navy-800 hover:text-navy-700 transition-colors">Klik untuk mengganti</span> atau seret foto baru ke sini
-                                </div>
-                                <p class="text-[10px] text-muted-600 font-medium">Rasio 1:1 (Kotak). JPG, PNG, WebP · Maks. 2MB.</p>
-                                <p class="text-xs text-rose-500 font-bold" x-text="error" x-show="error" @click.stop></p>
-                            </div>
-                        </div>
-
-                        <!-- Modal Crop Overlay -->
-                        <div x-show="showModal" x-transition:enter="transition ease-out duration-300"
-                            x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100"
-                            x-transition:leave="transition ease-in duration-200" x-transition:leave-start="opacity-100"
-                            x-transition:leave-end="opacity-0"
-                            class="fixed inset-0 z-[999] flex items-center justify-center p-4 bg-black/80"
-                            style="display: none;" x-cloak @click.stop>
-
-                            <div class="bg-white rounded-3xl border border-surface-border shadow-2xl w-full max-w-lg flex flex-col max-h-[90vh]"
-                                @click.away="tutupModal()">
-
-                                <!-- Modal Header -->
-                                <div class="px-6 py-4 border-b border-surface-border flex items-center justify-between">
-                                    <h3 class="text-xs font-bold uppercase tracking-wider text-ink-900">Atur Potongan Foto (1:1)</h3>
-                                    <button type="button" @click="tutupModal()" class="p-2 rounded-xl text-muted-600 hover:bg-surface-base transition-colors">
-                                        <x-komponen.ikon nama="x" kelas="w-4 h-4" />
-                                    </button>
-                                </div>
-
-                                <!-- Modal Body -->
-                                <div class="p-6 flex-1 overflow-y-auto flex items-center justify-center bg-surface-base min-h-[280px]">
-                                    <img x-ref="cropperImg" class="max-w-full max-h-[40vh] block object-contain">
-                                </div>
-
-                                <!-- Modal Footer -->
-                                <div class="px-6 py-4 border-t border-surface-border flex gap-3 justify-end bg-white">
-                                    <button type="button" @click="tutupModal()"
-                                        class="px-5 py-2.5 bg-white border border-surface-border text-muted-600 text-xs font-bold uppercase tracking-wider rounded-xl transition-colors hover:bg-surface-base">Batal</button>
-                                    <button type="button" @click="simpanCrop()"
-                                        class="px-5 py-2.5 bg-navy-800 hover:bg-navy-700 text-white text-xs font-bold uppercase tracking-wider rounded-xl shadow-xs transition-colors">Terapkan Potongan</button>
-                                </div>
-                            </div>
-                        </div>
+                    {{-- Upload Foto Profil --}}
+                    <div>
+                        @include('komponen.ui.drag-drop-upload', [
+                            'name' => 'foto',
+                            'label' => 'Foto Profil',
+                            'default' => $user->foto_url,
+                            'aspectRatio' => '1:1',
+                            'hint' => 'Rasio 1:1 (Kotak). Format: JPG, PNG, WebP (Maks. 2MB)',
+                            'height' => 'h-32'
+                        ])
                         @error('foto')
-                        <p class="text-xs text-rose-500 font-bold mt-1.5">{{ $message }}</p> @enderror
+                            <p class="text-xs text-rose-500 font-bold mt-1.5">{{ $message }}</p>
+                        @enderror
                     </div>
 
                     {{-- Nama --}}

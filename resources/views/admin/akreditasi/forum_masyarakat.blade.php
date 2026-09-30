@@ -75,8 +75,12 @@
                     <textarea name="keterangan" rows="2" class="mt-1 w-full border border-surface-border rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-ink-900"></textarea>
                 </div>
                 <div>
-                    <label class="text-[10px] font-bold text-muted-600 uppercase tracking-wider">Upload SK Pembentukan (PDF)</label>
-                    <input type="file" name="dokumen_sk" accept=".pdf,.jpg,.jpeg,.png" class="mt-1 w-full text-xs text-muted-600 file:mr-3 file:py-1.5 file:px-3 file:border file:border-surface-border file:rounded file:text-xs file:font-semibold file:bg-surface-subtle file:text-ink-900">
+                    @include('komponen.ui.drag-drop-upload', [
+                        'name' => 'dokumen_sk',
+                        'label' => 'Upload SK Pembentukan (PDF)',
+                        'accept' => '.pdf,.jpg,.jpeg,.png',
+                        'height' => 'h-24'
+                    ])
                 </div>
                 <div class="flex flex-col-reverse sm:flex-row items-center justify-end gap-2 pt-3 border-t border-slate-100 mt-4">
                     <x-komponen.ui.tombol tipe="button" onclick="document.getElementById('modal-tambah').close()" varian="ghost" ukuran="sm" label="Batal" />
@@ -105,8 +109,12 @@
                     <textarea id="edit-keterangan" name="keterangan" rows="2" class="mt-1 w-full border border-surface-border rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-ink-900"></textarea>
                 </div>
                 <div>
-                    <label class="text-[10px] font-bold text-muted-600 uppercase tracking-wider">Ganti Dokumen SK (PDF)</label>
-                    <input type="file" name="dokumen_sk" accept=".pdf,.jpg,.jpeg,.png" class="mt-1 w-full text-xs text-muted-600 file:mr-3 file:py-1.5 file:px-3 file:border file:border-surface-border file:rounded file:text-xs file:font-semibold file:bg-surface-subtle file:text-ink-900">
+                    @include('komponen.ui.drag-drop-upload', [
+                        'name' => 'dokumen_sk',
+                        'label' => 'Ganti Dokumen SK (PDF)',
+                        'accept' => '.pdf,.jpg,.jpeg,.png',
+                        'height' => 'h-24'
+                    ])
                 </div>
                 <div class="flex flex-col-reverse sm:flex-row items-center justify-end gap-2 pt-3 border-t border-slate-100 mt-4">
                     <x-komponen.ui.tombol tipe="button" onclick="document.getElementById('modal-edit').close()" varian="ghost" ukuran="sm" label="Batal" />

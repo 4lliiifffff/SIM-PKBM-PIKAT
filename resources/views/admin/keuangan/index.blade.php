@@ -656,10 +656,13 @@
                     <input type="text" name="nomor_referensi" placeholder="e.g. KW/2026/001, INV-88"
                            class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs font-medium text-slate-900 focus:ring-2 focus:ring-emerald-500">
                 </div>
-                <div>
-                    <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Unggah Nota / Bukti (Opsional)</label>
-                    <input type="file" name="dokumen_bukti" accept="application/pdf,image/*"
-                           class="w-full text-xs text-slate-500 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-slate-100 file:text-slate-700 hover:file:bg-slate-200">
+                <div class="sm:col-span-3">
+                    @include('komponen.ui.drag-drop-upload', [
+                        'name' => 'dokumen_bukti',
+                        'label' => 'Unggah Nota / Bukti Pembayaran (Opsional)',
+                        'accept' => 'application/pdf,image/*',
+                        'height' => 'h-28'
+                    ])
                 </div>
             </div>
 

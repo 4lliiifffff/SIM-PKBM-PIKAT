@@ -4,7 +4,7 @@
     'default' => null,
     'accept' => 'image/*',
     'required' => false,
-    'hint' => 'Tarik & lepas file di sini, atau klik untuk memilih file',
+    'hint' => null,
     'height' => 'h-36',
     'crop' => true,
     'aspectRatio' => null,
@@ -16,9 +16,10 @@
     $defaultPreview = $default ?? null;
     $acceptTypes = $accept ?? 'image/*';
     $isRequired = isset($required) && $required;
-    $hintText = $hint ?? 'Format: JPG, PNG, WebP (Maks 5MB)';
+    $isImageOnly = str_contains($acceptTypes, 'image') && !str_contains($acceptTypes, 'pdf') && !str_contains($acceptTypes, 'doc') && !str_contains($acceptTypes, '*/*');
+    $hintText = $hint ?? ($isImageOnly ? 'Format: JPG, PNG, WebP (Maks. 5MB)' : 'Format: PDF, JPG, PNG (Maks. 5MB)');
     $heightClass = $height ?? 'h-36';
-    $enableCrop = filter_var($crop ?? true, FILTER_VALIDATE_BOOLEAN);
+    $enableCrop = filter_var($crop ?? true, FILTER_VALIDATE_BOOLEAN) && $isImageOnly;
     $initialAspect = $aspectRatio ?? 'free';
 @endphp
 
@@ -26,7 +27,9 @@
         isHovering: false,
         previewUrl: '{{ $defaultPreview }}',
         fileName: '',
+        fileSize: '',
         fileType: 'image/jpeg',
+        isDocFile: false,
         showCropModal: false,
         cropper: null,
         cropImageSrc: '',
@@ -63,6 +66,15 @@
             }
         },
 
+        formatBytes(bytes, decimals = 1) {
+            if (!+bytes) return '0 B';
+            const k = 1024;
+            const dm = decimals < 0 ? 0 : decimals;
+            const sizes = ['B', 'KB', 'MB', 'GB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            return `${parseFloat((bytes / Math.pow(k, i)).toFixed(dm))} ${sizes[i]}`;
+        },
+
         handleDrop(e) {
             this.isHovering = false;
             if (e.dataTransfer.files.length > 0) {
@@ -79,8 +91,11 @@
 
         processFile(file) {
             this.fileName = file.name;
-            this.fileType = file.type || 'image/jpeg';
+            this.fileSize = this.formatBytes(file.size);
+            this.fileType = file.type || '';
+
             if (file.type.startsWith('image/')) {
+                this.isDocFile = false;
                 const reader = new FileReader();
                 reader.onload = (e) => {
                     this.cropImageSrc = e.target.result;
@@ -95,6 +110,7 @@
                 };
                 reader.readAsDataURL(file);
             } else {
+                this.isDocFile = true;
                 this.previewUrl = '';
                 const container = new DataTransfer();
                 container.items.add(file);
@@ -206,17 +222,17 @@
 
             if (!canvas) return;
 
-            const dataUrl = canvas.toDataURL(this.fileType, 0.92);
+            const dataUrl = canvas.toDataURL(this.fileType || 'image/jpeg', 0.92);
             this.previewUrl = dataUrl;
 
             canvas.toBlob((blob) => {
                 if (blob) {
-                    const croppedFile = new File([blob], this.fileName || 'cropped_image.jpg', { type: this.fileType });
+                    const croppedFile = new File([blob], this.fileName || 'cropped_image.jpg', { type: this.fileType || 'image/jpeg' });
                     const container = new DataTransfer();
                     container.items.add(croppedFile);
                     this.$refs.fileInput.files = container.files;
                 }
-            }, this.fileType, 0.92);
+            }, this.fileType || 'image/jpeg', 0.92);
 
             this.closeCropModal();
         },
@@ -233,20 +249,27 @@
             e.stopPropagation();
             this.previewUrl = '';
             this.fileName = '';
+            this.fileSize = '';
+            this.isDocFile = false;
             this.$refs.fileInput.value = '';
         }
     }"
     class="w-full">
 
     @if($inputLabel)
-        <label class="block text-[10px] font-bold text-muted-600 uppercase tracking-wider mb-1.5">{{ $inputLabel }}</label>
+        <label class="block text-[11px] font-bold text-muted-600 uppercase tracking-wider mb-1.5">
+            {{ $inputLabel }}
+            @if($isRequired)
+                <span class="text-rose-500">*</span>
+            @endif
+        </label>
     @endif
 
     <div @dragover.prevent="isHovering = true"
          @dragleave.prevent="isHovering = false"
          @drop.prevent="handleDrop($event)"
-         class="relative border-2 border-dashed rounded-xl p-4 text-center transition-all cursor-pointer overflow-hidden group"
-         :class="isHovering ? 'border-navy-950 bg-navy-50/70 ring-2 ring-navy-950/20 scale-[1.01]' : 'border-surface-border bg-surface-base hover:border-slate-400 hover:bg-slate-50/60'">
+         class="relative border-2 border-dashed rounded-2xl p-4 text-center transition-all cursor-pointer overflow-hidden group min-h-[110px] flex flex-col items-center justify-center"
+         :class="isHovering ? 'border-navy-900 bg-navy-50/80 ring-4 ring-navy-900/10 scale-[1.01]' : 'border-surface-border bg-slate-50/70 hover:border-navy-800 hover:bg-slate-100/80'">
 
         <input type="file"
                x-ref="fileInput"
@@ -256,45 +279,67 @@
                class="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10"
                {{ $isRequired ? 'required' : '' }}>
 
-        <div class="flex flex-col items-center justify-center space-y-2">
-            <template x-if="previewUrl">
-                <div class="relative w-full {{ $heightClass }} rounded-lg overflow-hidden border border-surface-border bg-slate-900 shadow-xs group/preview">
-                    <img :src="previewUrl" class="w-full h-full object-cover">
-                    
-                    {{-- Overlay Options --}}
-                    <div class="absolute inset-0 bg-black/60 flex flex-wrap items-center justify-center gap-2 opacity-0 group-hover/preview:opacity-100 transition-opacity p-2 z-20">
-                        @if($enableCrop)
-                            <button type="button" 
-                                    @click.stop="cropImageSrc = previewUrl; openCropper()"
-                                    class="px-3 py-1.5 bg-navy-800 hover:bg-navy-700 text-white rounded-lg text-xs font-bold shadow-md flex items-center gap-1.5 transition-transform active:scale-95">
-                                <x-komponen.ikon nama="photo" kelas="w-3.5 h-3.5" />
-                                <span>Potong / Edit</span>
-                            </button>
-                        @endif
+        {{-- Preview Gambar --}}
+        <template x-if="previewUrl && !isDocFile">
+            <div class="relative w-full {{ $heightClass }} rounded-xl overflow-hidden border border-surface-border bg-slate-900 shadow-sm group/preview">
+                <img :src="previewUrl" class="w-full h-full object-cover">
+                
+                {{-- Overlay Opsi Foto --}}
+                <div class="absolute inset-0 bg-black/60 flex flex-wrap items-center justify-center gap-2 opacity-0 group-hover/preview:opacity-100 transition-opacity p-2 z-20">
+                    @if($enableCrop)
                         <button type="button" 
-                                @click.stop="removeFile($event)"
-                                class="px-3 py-1.5 bg-rose-600 hover:bg-rose-700 text-white rounded-lg text-xs font-bold shadow-md flex items-center gap-1.5 transition-transform active:scale-95">
-                            <x-komponen.ikon nama="trash" kelas="w-3.5 h-3.5" />
-                            <span>Hapus</span>
+                                @click.stop="cropImageSrc = previewUrl; openCropper()"
+                                class="min-h-[36px] px-3 py-1.5 bg-navy-800 hover:bg-navy-700 text-white rounded-lg text-xs font-bold shadow-md flex items-center gap-1.5 transition-transform active:scale-95">
+                            <x-komponen.ikon nama="photo" kelas="w-3.5 h-3.5" />
+                            <span>Potong / Edit</span>
                         </button>
+                    @endif
+                    <button type="button" 
+                            @click.stop="removeFile($event)"
+                            class="min-h-[36px] px-3 py-1.5 bg-rose-600 hover:bg-rose-700 text-white rounded-lg text-xs font-bold shadow-md flex items-center gap-1.5 transition-transform active:scale-95">
+                        <x-komponen.ikon nama="trash" kelas="w-3.5 h-3.5" />
+                        <span>Hapus</span>
+                    </button>
+                </div>
+            </div>
+        </template>
+
+        {{-- Preview Dokumen / PDF Terpilih --}}
+        <template x-if="fileName && isDocFile">
+            <div class="w-full py-3 px-4 bg-white border border-emerald-200 rounded-xl flex items-center justify-between gap-3 shadow-2xs z-20">
+                <div class="flex items-center gap-3 min-w-0 text-left">
+                    <div class="w-9 h-9 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200 flex items-center justify-center flex-shrink-0">
+                        <x-komponen.ikon nama="check" kelas="w-5 h-5" />
+                    </div>
+                    <div class="min-w-0 flex-1">
+                        <p class="text-xs font-bold text-ink-900 truncate" x-text="fileName"></p>
+                        <p class="text-[10px] text-muted-500 font-mono" x-text="fileSize ? fileSize : 'Dokumen Terlampir'"></p>
                     </div>
                 </div>
-            </template>
+                <button type="button" 
+                        @click.stop="removeFile($event)"
+                        class="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors flex-shrink-0"
+                        title="Hapus Dokumen">
+                    <x-komponen.ikon nama="trash" kelas="w-4 h-4" />
+                </button>
+            </div>
+        </template>
 
-            <template x-if="!previewUrl">
-                <div class="w-10 h-10 rounded-full bg-slate-100 flex items-center justify-center text-slate-500 group-hover:scale-110 transition-transform shadow-xs">
-                    <x-komponen.ikon nama="upload" kelas="w-5 h-5 text-navy-950" />
+        {{-- Tampilan Standar Belum Ada File --}}
+        <template x-if="!previewUrl && !fileName">
+            <div class="flex flex-col items-center justify-center space-y-2 pointer-events-none">
+                <div class="w-10 h-10 rounded-full bg-white border border-surface-border flex items-center justify-center text-navy-900 group-hover:scale-110 transition-transform shadow-2xs">
+                    <x-komponen.ikon nama="upload" kelas="w-5 h-5 text-navy-900" />
                 </div>
-            </template>
-
-            <p class="text-xs font-semibold text-ink-900 leading-tight">
-                <span class="text-navy-950 font-bold">Tarik & Lepas Gambar</span> atau <span class="text-gold-600 underline">Pilih File</span>
-            </p>
-            <p class="text-[10px] text-muted-500 truncate max-w-full px-2" x-text="fileName ? fileName : '{{ $hintText }}'"></p>
-        </div>
+                <p class="text-xs font-semibold text-ink-900 leading-tight">
+                    <span class="text-navy-900 font-bold">Tarik & Lepas Berkas</span> atau <span class="text-gold-600 underline">Pilih File</span>
+                </p>
+                <p class="text-[10px] text-muted-500 truncate max-w-full px-2" x-text="'{{ $hintText }}'"></p>
+            </div>
+        </template>
     </div>
 
-    {{-- CROPPER MODAL --}}
+    {{-- CROPPER MODAL (BEBAS DARI BACKDROP BLUR) --}}
     @if($enableCrop)
         <div x-show="showCropModal"
              x-cloak
@@ -304,7 +349,7 @@
              x-transition:leave="transition ease-in duration-150"
              x-transition:leave-start="opacity-100"
              x-transition:leave-end="opacity-0"
-             class="fixed inset-0 z-[999] overflow-y-auto bg-slate-950/85 flex items-center justify-center p-4">
+             class="fixed inset-0 z-[999] overflow-y-auto bg-slate-950/80 flex items-center justify-center p-4">
             
             <div @click.outside="closeCropModal()"
                  class="bg-white rounded-2xl shadow-2xl border border-surface-border w-full max-w-3xl overflow-hidden flex flex-col max-h-[90vh]">
@@ -407,11 +452,11 @@
                         {{-- Apply & Cancel Buttons --}}
                         <div class="flex items-center gap-2">
                             <button type="button" @click="closeCropModal()" 
-                                    class="px-4 py-2 border border-surface-border hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold transition-colors">
+                                    class="min-h-[44px] px-4 py-2 border border-surface-border hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold transition-colors">
                                 Batal
                             </button>
                             <button type="button" @click="applyCrop()" 
-                                    class="px-5 py-2 bg-navy-800 hover:bg-navy-700 text-white rounded-xl text-xs font-bold shadow-md transition-transform active:scale-95 flex items-center gap-1.5">
+                                    class="min-h-[44px] px-5 py-2 bg-navy-800 hover:bg-navy-700 text-white rounded-xl text-xs font-bold shadow-md transition-transform active:scale-95 flex items-center gap-1.5">
                                 <x-komponen.ikon nama="check" kelas="w-4 h-4" />
                                 <span>Terapkan Potongan</span>
                             </button>

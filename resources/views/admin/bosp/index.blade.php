@@ -543,9 +543,14 @@
 
             {{-- File Upload --}}
             <div>
-                <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Pilih Berkas PDF <span class="text-rose-500">* (Maks 25MB)</span></label>
-                <input type="file" name="berkas_pdf" accept="application/pdf" required
-                       class="w-full text-xs text-slate-500 file:mr-3 file:py-1.5 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-slate-900 file:text-white hover:file:bg-slate-800">
+                @include('komponen.ui.drag-drop-upload', [
+                    'name' => 'berkas_pdf',
+                    'label' => 'Pilih Berkas PDF',
+                    'accept' => 'application/pdf',
+                    'required' => true,
+                    'hint' => 'Format: Dokumen PDF resmi (Maks. 25MB)',
+                    'height' => 'h-28'
+                ])
             </div>
 
             <div class="flex flex-col-reverse sm:flex-row sm:items-center sm:justify-end gap-2 pt-3 border-t border-slate-100">
@@ -632,9 +637,14 @@
 
             {{-- Ganti File PDF (Opsional) --}}
             <div>
-                <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Ganti Berkas PDF <span class="text-slate-400">(Opsional)</span></label>
-                <input type="file" name="berkas_pdf" accept="application/pdf"
-                       class="w-full text-xs text-slate-500 file:mr-3 file:py-1.5 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-slate-900 file:text-white hover:file:bg-slate-800">
+                @include('komponen.ui.drag-drop-upload', [
+                    'name' => 'berkas_pdf',
+                    'label' => 'Ganti Berkas PDF (Opsional)',
+                    'accept' => 'application/pdf',
+                    'required' => false,
+                    'hint' => 'Kosongkan jika tidak ingin mengganti berkas (Maks. 25MB)',
+                    'height' => 'h-28'
+                ])
             </div>
 
             <div class="flex flex-col-reverse sm:flex-row sm:items-center sm:justify-end gap-2 pt-3 border-t border-slate-100">
