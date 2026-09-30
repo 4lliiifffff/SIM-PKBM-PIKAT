@@ -65,4 +65,9 @@ class RaporAkademik extends Model
     {
         return $this->hasMany(NilaiAkademik::class, 'rapor_akademik_id');
     }
+
+    public function nilai(): HasMany
+    {
+        return $this->nilaiAkademik();
+    }
 }

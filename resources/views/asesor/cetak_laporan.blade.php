@@ -108,7 +108,7 @@
     <div class="no-print" style="background: #1e293b; color: #fff; padding: 12px 20px; text-align: right; margin-bottom: 20px; font-family: sans-serif;">
         <span style="font-size: 12px; margin-right: 15px;">Lembar Berita Acara Visitasi / Asesmen Akreditasi PNF (Siap Cetak A4)</span>
         <button onclick="window.print()" style="background: #059669; color: #fff; border: none; padding: 8px 16px; border-radius: 6px; font-weight: bold; cursor: pointer;">
-            🖨 Cetak Dokumen (PDF)
+            Cetak Dokumen (PDF)
         </button>
     </div>
 
@@ -116,7 +116,7 @@
     <div class="header">
         <h1>Badan Akreditasi Nasional Pendidikan Nonformal (BAN-PNF)</h1>
         <h2>BERITA ACARA ASESMEN VISITASI SATUAN PKBM</h2>
-        <p>{{ setting('nama_lembaga', 'PKBM Pintar Berbakat') }} • {{ setting('alamat_lembaga', 'Jakarta, Indonesia') }}</p>
+        <p>{{ setting('nama_lembaga', 'PKBM Pintar Berbakat') }} : {{ setting('alamat_lembaga', 'Jakarta, Indonesia') }}</p>
     </div>
 
     <div class="title-doc">

@@ -13,7 +13,7 @@
             color: #111;
         }
 
-        /* ── Action Bar (screen only) ── */
+        /* Action Bar (screen only) */
         .action-bar {
             display: flex;
             align-items: center;
@@ -66,7 +66,7 @@
         }
         .btn-back:hover { background: #f5f5f5; color: #111; }
 
-        /* ── A4 page (210mm × 297mm) ── */
+        /* A4 page (210mm x 297mm) */
         .preview-wrap { padding: 2rem; }
 
         .a4-page {
@@ -83,7 +83,7 @@
             box-shadow: 0 4px 24px rgba(0,0,0,.12);
         }
 
-        /* ── Kartu CR80 (86mm × 54mm) ── */
+        /* Kartu CR80 (86mm x 54mm) */
         .kartu {
             width: 86mm;
             height: 54mm;
@@ -209,13 +209,13 @@
             line-height: 1.1;
         }
 
-        /* ── Empty state ── */
+        /* Empty state */
         .empty-state {
             grid-column: 1 / -1;
             text-align: center; padding: 40px; color: #787774;
         }
 
-        /* ── Print rules ── */
+        /* Print rules */
         @media print {
             html, body {
                 margin: 0; padding: 0; background: #fff;
@@ -242,10 +242,10 @@
 <div class="action-bar">
     <div>
         <h2>Cetak Massal Kartu Pelajar</h2>
-        <p>{{ $kartu->count() }} kartu siap dicetak · Layout 2 kolom, kertas A4</p>
+        <p>{{ $kartu->count() }} kartu siap dicetak - Layout 2 kolom, kertas A4</p>
     </div>
     <div style="display:flex;gap:.75rem;align-items:center;">
-        <a href="{{ route('admin.kartu_pelajar.index') }}" class="btn-back">← Kembali</a>
+        <a href="{{ route('admin.kartu_pelajar.index') }}" class="btn-back">&larr; Kembali</a>
         <button onclick="window.print()" class="btn-print">Cetak Sekarang</button>
     </div>
 </div>
@@ -314,10 +314,10 @@
                             <div class="kartu-lbl">No. Register</div>
                             <div class="kartu-val mono">{{ $s->nomor_register ?? '-' }}</div>
                         </div>
-                        @if($s && $s->program_keahlian)
+                        @if($s && $s->program_pendidikan)
                         <div>
                             <div class="kartu-lbl">Program</div>
-                            <div class="kartu-val">{{ $s->program_keahlian }}</div>
+                            <div class="kartu-val">{{ $s->program_pendidikan }}</div>
                         </div>
                         @endif
                         @if($s && $s->tempat_lahir && $s->tanggal_lahir)
@@ -347,13 +347,6 @@
     @endif
 
 </div>
-
-<script>
-    // Auto-open print dialog saat halaman siap
-    window.addEventListener('load', function () {
-        setTimeout(function () { window.print(); }, 800);
-    });
-</script>
 
 </body>
 </html>

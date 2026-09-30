@@ -33,7 +33,7 @@
 
     <div class="no-print" style="background: #f8fafc; padding: 10px; border-bottom: 1px solid #e2e8f0; margin-bottom: 20px; text-align: right;">
         <button onclick="window.print()" style="padding: 8px 16px; background: #059669; color: #fff; border: none; border-radius: 6px; font-weight: bold; cursor: pointer;">
-            🖨️ Cetak / Simpan PDF (A4)
+            Cetak / Simpan PDF (A4)
         </button>
     </div>
 

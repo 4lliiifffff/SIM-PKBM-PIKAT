@@ -60,8 +60,8 @@ class BukuIndukCetakTest extends TestCase
         $response->assertSee('LEMBAR BUKU INDUK REGISTER ABADI WARGA BELAJAR');
         $response->assertSee('REG-2026-0001');
         $response->assertSee('Ahmad Fulan');
-        $response->assertSee('A. Keterangan Tentang Diri Peserta Didik');
-        $response->assertSee('Pratinjau Cetak Buku Induk');
+        $response->assertSee('A. KETERANGAN TENTANG DIRI PESERTA DIDIK');
+        $response->assertSee('Format Resmi Kemendikbud');
     }
 
     public function test_tamu_tidak_dapat_mengakses_lembar_cetak_buku_induk(): void

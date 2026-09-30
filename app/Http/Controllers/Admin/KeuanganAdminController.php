@@ -255,7 +255,7 @@ class KeuanganAdminController extends Controller
         $akunKewajiban = AkunKeuangan::where('kategori', 'kewajiban')->orderBy('kode_akun')->get();
         $akunEkuitas = AkunKeuangan::where('kategori', 'ekuitas')->orderBy('kode_akun')->get();
 
-        return view('pdf.keuangan_laporan_a4', compact(
+        return view('admin.keuangan.cetak', compact(
             'tahun',
             'jenis',
             'akunPendapatan',

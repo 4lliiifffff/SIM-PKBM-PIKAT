@@ -178,8 +178,9 @@ class BukuIndukAdminController extends Controller
             'pengguna',
             'wali',
             'rapor.tahunAjaran',
-            'rapor.rombel',
-            'rapor.nilai.mataPelajaran',
+            'rapor.rombel.waliTutor',
+            'rapor.nilaiAkademik.mataPelajaran',
+            'rapor.nilaiAkademik.tutor',
             'pemeriksaanBukuInduk.pemeriksa',
         ]);
 

@@ -202,6 +202,24 @@ Setiap penambahan fitur atau penyesuaian kode **WAJIB** dicatat di bawah ini den
   12. **Buku Besar Keuangan** ([resources/views/admin/keuangan/index.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/admin/keuangan/index.blade.php)): Kartu mutasi transaksi debit/kredit dengan saldo berjalan (*running balance*) otomatis.
 - **Validasi Kualitas**: Kompilasi Blade (`php artisan view:cache`) 100% lulus tanpa error sintaks. Semua teks mematuhi PUEBI baku dan bebas dari karakter em-dash (`—`).
 
+### [2026-09-30] Standarisasi Template Cetak Berbasis Modul Domain (Domain-Driven Co-location)
+- **Tujuan**: Menerapkan standarisasi view cetak dan PDF berbasis modul domain (*Domain-Driven View Co-location*), menghilangkan folder terpisah `resources/views/pdf/`, memindahkan template cetak langsung ke direktori modul pemiliknya, dan memastikan kebersihan kode serta kepatuhan aturan SIMPIKAT.
+- **Pemetaan Relokasi Modul Cetak**:
+  - `resources/views/pdf/kartu_pelajar_massal_a4.blade.php` dipindahkan ke `resources/views/admin/kartu_pelajar/cetak_massal.blade.php`.
+  - `resources/views/pdf/keuangan_laporan_a4.blade.php` dipindahkan ke `resources/views/admin/keuangan/cetak.blade.php`.
+  - `resources/views/pdf/asesor_laporan_visitasi_a4.blade.php` dipindahkan ke `resources/views/asesor/cetak_laporan.blade.php`.
+  - `resources/views/pdf/e_raport.blade.php` dipindahkan ke `resources/views/admin/akademik/cetak_rapor.blade.php`.
+- **Pembaruan Controller**:
+  - `Admin\KartuPelajarAdminController::cetakMassal` -> me-render `admin.kartu_pelajar.cetak_massal`.
+  - `Admin\KeuanganAdminController::cetakLaporan` -> me-render `admin.keuangan.cetak`.
+  - `Asesor\AsesorAkreditasiController::cetakLaporan` -> me-render `asesor.cetak_laporan`.
+- **Pembersihan Direktori**:
+  - Menghapus folder `resources/views/pdf/` secara menyeluruh.
+- **Validasi Kualitas & Kestabilan**:
+  - Pengujian view render: 100% lulus (0 error).
+  - Pengujian eksekusi controller cetak: 100% lulus (0 error).
+  - Kompilasi Blade (`php artisan view:cache`): 100% lulus.
+
 ### [2026-09-28] Restrukturisasi Arsitektur Folder Views (Layouts Partials, Komponen UI & PDF)
 - **Tujuan**: Merapikan arsitektur folder antarmuka Blade, memisahkan komponen UI fungsional ke dalam subkategori, merelokasi sidebar/navbar portal ke master layouts, dan menyatukan seluruh format cetak resmi ke modul PDF.
 - **Relokasi Layouts Partials**:
@@ -575,6 +593,44 @@ Setiap penambahan fitur atau penyesuaian kode **WAJIB** dicatat di bawah ini den
     - Dibuat unit test `tests/Feature/BukuIndukCetakTest.php` (**2 Tests Passed, 100%**).
 - **Hasil Verifikasi**:
   - Halaman cetak dapat diakses dan dicetak dengan tampilan bersih, tajam, presisi satu/dua halaman A4 tanpa artefak visual.
+
+### [2026-09-29] Standarisasi Seeder Akun Pengguna dan Buku Induk Siswa Berstandar Kemendikbudristek RI
+- **Ruang Lingkup**:
+  - Penyesuaian total seeder master Buku Induk ([database/seeders/BukuIndukSeeder.php](file:///c:/laragon/www/SIMPIKAT/database/seeders/BukuIndukSeeder.php)) dan orkestrator database ([database/seeders/DatabaseSeeder.php](file:///c:/laragon/www/SIMPIKAT/database/seeders/DatabaseSeeder.php)).
+  - Pembuatan data 10 Warga Belajar representatif (Paket A, Paket B, Paket C) dengan data lengkap Bagian A s.d. L standar Kemendikbudristek RI.
+- **Implementasi Teknis**:
+  - **Akun Pengguna Otentikasi Ganda (Siswa & Orang Tua)**:
+    - Setiap siswa memiliki akun terautentikasi (peran `murid`, kata sandi `12345678`).
+    - Setiap wali/orang tua memiliki akun terautentikasi (peran `orang_tua`, kata sandi `12345678`) yang langsung terhubung ke relasi `wali_id` pada `PesertaDidik`.
+  - **Kelengkapan Data Bagian A s.d. L**:
+    - Nomor register abadi otomatis berformat `REG-2026-00001` s.d. `REG-2026-00010`.
+    - NIK 16 digit valid, NISN 10 digit valid.
+    - Riwayat kesehatan, pendidikan sebelumnya, data komparatif orang tua dan wali lengkap.
+    - Catatan kelulusan, mutasi, pekerjaan, melanjutkan kuliah, dan riwayat audit pemeriksaan buku induk oleh pimpinan lembaga.
+  - **Dokumen Peserta Didik & Kartu Pelajar Digital**:
+    - Auto-seed 4 dokumen persyaratan resmi (Ijazah, KK, Akta Kelahiran, KTP).
+    - Auto-generate Kartu Pelajar Digital dengan token QR unik.
+  - **Rapor & Nilai Akademik**:
+    - Terhubung otomatis ke Tahun Ajaran aktif, Rombel, Mata Pelajaran, dan Tutor pembimbing.
+- **Hasil Verifikasi**:
+  - Perintah `php artisan db:seed` dan `php artisan db:seed --class=BukuIndukSeeder` sukses dieksekusi 100% tanpa error.
+  - Seluruh pengujian fitur cetak buku induk lulus 100% (2 tests, 8 assertions).
+
+### [2026-09-29] Integrasi Penuh Lembar Hasil Belajar Akademik (e-Rapor) ke Dokumen Cetak Buku Induk
+- **Ruang Lingkup**:
+  - Penggabungan lembar Biodata Register Abadi (Bagian A s.d. L) dengan Lembar Nilai Hasil Belajar / e-Rapor Akademik per Semester dalam satu cetakan terpadu standar Kemendikbudristek RI.
+- **Implementasi Teknis**:
+  - **Eager Loading Controller ([BukuIndukAdminController.php](file:///c:/laragon/www/SIMPIKAT/app/Http/Controllers/Admin/BukuIndukAdminController.php))**:
+    - Memuat relasi lengkap `rapor.tahunAjaran`, `rapor.rombel.waliTutor`, `rapor.nilaiAkademik.mataPelajaran`, dan `rapor.nilaiAkademik.tutor`.
+  - **Penyusunan Lembar Hasil Belajar Lanjutan ([resources/views/admin/buku_induk/cetak.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/admin/buku_induk/cetak.blade.php))**:
+    - Setiap semester disajikan pada lembar terpisah dengan pemisah halaman resmi (`page-break-before: always;`).
+    - Format Capaian Nilai Akademik: Nilai Pengetahuan & Keterampilan (Angka & Predikat), Sikap (Dalam & Antar Mapel), dan Deskripsi Capaian Kompetensi.
+    - Ekstrakurikuler, Prestasi, Sikap/Budi Pekerti, dan Rekapitulasi Kehadiran (Sakit, Izin, Alpa).
+    - Catatan Wali Kelas/Tutor, Keputusan Kenaikan/Kelulusan, serta Pengesahan Tiga Pihak (Orang Tua, Tutor Wali Rombel, dan Kepala PKBM).
+  - **Toolbar Aksi Cetak Cepat Dinamis**:
+    - Menyediakan tombol pemilih mode cetak: *Lengkap (Buku Induk + Rapor)*, *Hanya Biodata (Bagian A-L)*, atau *Hanya Rapor Akademik*.
+- **Hasil Verifikasi**:
+  - Seluruh lembar buku induk dan rapor ter-render rapi dan lulus uji otomatis 100% (2 tests, 8 assertions).
 
 ---
 
