@@ -3,27 +3,29 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Lembar Buku Induk & Hasil Belajar - {{ $siswa->nomor_register }} - {{ $siswa->nama_lengkap }}</title>
+    <title>Lembar Buku Induk Siswa - {{ $siswa->nomor_induk ?? $siswa->nomor_register }} - {{ $siswa->nama_lengkap }}</title>
     
     {{-- Google Fonts: Inter & Times New Roman Fallback --}}
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
 
     {{-- Tailwind CSS Vite --}}
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 
     <style>
-        /* Standarisasi Dokumen Cetak Dinas Negara Republik Indonesia */
+        /* Format Baku Cetak Buku Induk Fisik Standar Nasional Republik Indonesia */
         @page {
             size: A4 portrait;
-            margin: 10mm 12mm 12mm 12mm;
+            margin: 8mm 10mm 8mm 10mm;
         }
 
         body {
-            font-family: 'Times New Roman', Times, 'Inter', serif;
+            font-family: 'Times New Roman', Times, 'Liberation Serif', serif;
             color: #000000;
             background-color: #f1f5f9;
+            font-size: 10pt;
+            line-height: 1.25;
             -webkit-print-color-adjust: exact;
             print-color-adjust: exact;
         }
@@ -36,59 +38,55 @@
             font-family: 'JetBrains Mono', 'Courier New', Courier, monospace;
         }
 
-        /* Garis Kop Surat Standar Tata Naskah Dinas Republik Indonesia */
-        .kop-border {
-            border-top: 2.5px solid #000000;
-            border-bottom: 1px solid #000000;
-            height: 4px;
-            margin-top: 4px;
-            margin-bottom: 12px;
+        /* Garis isian titik-titik formal */
+        .dot-fill {
+            border-bottom: 1px dotted #000000;
+            min-height: 14px;
+            display: inline-block;
+            vertical-align: bottom;
         }
 
-        .border-doc {
-            border: 1px solid #000000;
-        }
-
-        .table-dinas {
+        .dot-line-full {
+            border-bottom: 1px dotted #000000;
+            height: 18px;
             width: 100%;
-            border-collapse: collapse;
-            font-size: 11px;
-            line-height: 1.35;
-        }
-
-        .table-dinas th, .table-dinas td {
-            padding: 3px 5px;
-            vertical-align: top;
-        }
-
-        .table-dinas-bordered {
-            width: 100%;
-            border-collapse: collapse;
-            font-size: 10.5px;
-            border: 1px solid #000000;
-        }
-
-        .table-dinas-bordered th, .table-dinas-bordered td {
-            border: 1px solid #000000;
-            padding: 3.5px 6px;
-            vertical-align: top;
-        }
-
-        .section-header {
-            font-size: 11px;
-            font-weight: bold;
-            text-transform: uppercase;
-            background-color: #f1f5f9;
-            border-top: 1px solid #000000;
-            border-bottom: 1px solid #000000;
-            padding: 2.5px 6px;
-            margin-top: 8px;
+            display: block;
             margin-bottom: 4px;
         }
 
-        .page-break-doc {
+        /* Tabel Standar Nilai & Prestasi */
+        .table-matrix {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 8.5pt;
+            border: 1px solid #000000;
+        }
+
+        .table-matrix th, .table-matrix td {
+            border: 1px solid #000000;
+            padding: 2.5px 4px;
+            vertical-align: middle;
+        }
+
+        .page-sheet {
+            background-color: #ffffff;
+            width: 210mm;
+            min-height: 297mm;
+            margin: 0 auto 20px auto;
+            padding: 10mm 12mm;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            box-sizing: border-box;
+            position: relative;
+        }
+
+        .page-break {
             page-break-before: always;
             break-before: page;
+        }
+
+        .avoid-break {
+            break-inside: avoid;
+            page-break-inside: avoid;
         }
 
         @media print {
@@ -103,52 +101,43 @@
                 display: none !important;
             }
 
-            .print-wrapper {
+            .page-sheet {
                 box-shadow: none !important;
                 border: none !important;
                 padding: 0 !important;
                 margin: 0 !important;
-                max-width: 100% !important;
                 width: 100% !important;
+                min-height: auto !important;
             }
 
-            .section-header {
-                background-color: #e2e8f0 !important;
-            }
-
-            .avoid-break {
-                break-inside: avoid;
-                page-break-inside: avoid;
-            }
-
-            .page-break-doc {
-                page-break-before: always;
-                break-before: page;
+            .page-break {
+                page-break-before: always !important;
+                break-before: page !important;
             }
         }
     </style>
 </head>
-<body class="py-6 sm:py-10 selection:bg-slate-900 selection:text-white" x-data="{ modeCetak: 'semua' }">
+<body class="py-6 sm:py-8 selection:bg-slate-900 selection:text-white" x-data="{ modeCetak: 'semua' }">
 
     {{-- =========================================================================
-         FLOATING ACTION BAR (Hanya Tampil di Layar, Tersembunyi Saat Dicetak)
+         FLOATING ACTION BAR (Hanya Tampil di Layar Monitor, Otomatis Sembunyi Saat Cetak)
          ========================================================================= --}}
     <aside aria-label="Aksi Cetak Dokumen" class="no-print fixed bottom-6 left-1/2 -translate-x-1/2 z-50 flex flex-wrap items-center gap-3 px-5 py-3 bg-slate-900 text-white rounded-2xl shadow-2xl border border-slate-700 font-sans-ui max-w-full">
         <div class="flex items-center gap-2 pr-3 border-r border-slate-700">
             <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
-            <span class="text-xs font-semibold text-slate-200">Format Resmi Kemendikbud</span>
+            <span class="text-xs font-semibold text-slate-200">Format Buku Induk Fisik Standar</span>
         </div>
         
         {{-- Pilihan Mode Tampilan Cetak --}}
         <div class="flex items-center gap-1 bg-slate-800 p-1 rounded-xl text-xs">
             <button type="button" @click="modeCetak = 'semua'" :class="modeCetak === 'semua' ? 'bg-emerald-600 text-white font-bold' : 'text-slate-300 hover:text-white'" class="px-2.5 py-1.5 rounded-lg transition-all cursor-pointer">
-                Lengkap (Buku Induk + Rapor)
+                Lengkap (Buku Induk + Lembar Nilai)
             </button>
             <button type="button" @click="modeCetak = 'biodata'" :class="modeCetak === 'biodata' ? 'bg-emerald-600 text-white font-bold' : 'text-slate-300 hover:text-white'" class="px-2.5 py-1.5 rounded-lg transition-all cursor-pointer">
-                Biodata (Bagian A-L)
+                Biodata Saja (Bagian A - L)
             </button>
-            <button type="button" @click="modeCetak = 'rapor'" :class="modeCetak === 'rapor' ? 'bg-emerald-600 text-white font-bold' : 'text-slate-300 hover:text-white'" class="px-2.5 py-1.5 rounded-lg transition-all cursor-pointer">
-                Rapor Akademik ({{ $siswa->rapor->count() }})
+            <button type="button" @click="modeCetak = 'nilai'" :class="modeCetak === 'nilai' ? 'bg-emerald-600 text-white font-bold' : 'text-slate-300 hover:text-white'" class="px-2.5 py-1.5 rounded-lg transition-all cursor-pointer">
+                Data Nilai Siswa
             </button>
         </div>
 
@@ -165,664 +154,1009 @@
     </aside>
 
     {{-- =========================================================================
-         DOKUMEN UTAMA: LEMBAR BUKU INDUK RESMI REPUBLIK INDONESIA
+         HALAMAN 1: II. LEMBAR BUKU INDUK SISWA (BAGIAN A S.D. F & 4 PASFOTO 3X4)
          ========================================================================= --}}
-    <main class="print-wrapper max-w-[210mm] mx-auto bg-white p-8 sm:p-12 shadow-2xl border border-slate-300">
+    <div x-show="modeCetak === 'semua' || modeCetak === 'biodata'" class="page-sheet">
         
-        {{-- =========================================================================
-             HALAMAN 1: LEMBAR REGISTER ABADI WARGA BELAJAR (BAGIAN A S.D. L)
-             ========================================================================= --}}
-        <div x-show="modeCetak === 'semua' || modeCetak === 'biodata'">
-            {{-- KOP NASKAH DINAS PENDIDIKAN RESMI --}}
-            <header class="text-center">
-                <div class="flex items-center justify-between gap-4">
-                    {{-- Logo Lembaga --}}
-                    <div class="w-20 h-20 flex-shrink-0 flex items-center justify-center">
-                        <img src="{{ asset('aset/gambar/logo-pkbm-pikat.png') }}" 
-                             alt="Logo Lembaga" 
-                             class="max-w-full max-h-full object-contain"
-                             onerror="this.src='{{ asset('favicon.ico') }}'; this.onerror=null;">
-                    </div>
+        {{-- Header Judul Dokumen --}}
+        <div class="relative text-center mb-4">
+            <div class="absolute right-0 top-0 text-[9.5pt] font-normal">
+                Lembar ke : <span class="dot-fill w-16 text-center font-bold">1</span>
+            </div>
+            <h1 class="text-[13pt] font-bold tracking-tight uppercase">
+                II. LEMBAR BUKU INDUK SISWA
+            </h1>
+            
+            <div class="mt-2 text-[10pt] max-w-lg mx-auto space-y-1">
+                <div class="flex items-baseline justify-center">
+                    <span class="w-56 text-left font-normal">Nomor Induk Siswa</span>
+                    <span class="mx-1">:</span>
+                    <span class="dot-fill flex-1 text-left px-2 font-bold">{{ $siswa->nomor_induk ?? $siswa->nomor_register }}</span>
+                </div>
+                <div class="flex items-baseline justify-center">
+                    <span class="w-56 text-left font-normal">Nomor Induk Siswa Nasional</span>
+                    <span class="mx-1">:</span>
+                    <span class="dot-fill flex-1 text-left px-2 font-bold">{{ $siswa->nisn ?? '-' }}</span>
+                </div>
+            </div>
+        </div>
 
-                    {{-- Teks Header Instansi --}}
-                    <div class="flex-1 text-center px-1">
-                        <h3 class="text-xs font-bold tracking-wider uppercase text-black">
-                            KEMENTERIAN PENDIDIKAN, KEBUDAYAAN, RISET, DAN TEKNOLOGI
-                        </h3>
-                        <h4 class="text-xs font-bold tracking-wider uppercase text-black">
-                            DINAS PENDIDIKAN DAN KEBUDAYAAN
-                        </h4>
-                        <h1 class="text-lg sm:text-xl font-bold uppercase tracking-tight text-black mt-0.5">
-                            {{ $pengaturan['nama_lembaga'] }}
-                        </h1>
-                        <p class="text-[10.5px] font-semibold text-black leading-tight mt-0.5">
-                            NPSN: {{ $pengaturan['npsn'] ?? '-' }} &bull; IZIN OPERASIONAL: {{ $pengaturan['ijin_operasional'] ?? $pengaturan['izin_operasional'] ?? '-' }} &bull; AKREDITASI: {{ $pengaturan['akreditasi'] ?? '-' }}
-                        </p>
-                        <p class="text-[9.5px] text-black leading-tight mt-0.5">
-                            {{ $pengaturan['alamat'] ?? '-' }} &bull; Telp: {{ $pengaturan['telepon'] ?? '-' }} &bull; Email: {{ $pengaturan['email'] ?? '-' }} &bull; Laman: {{ $pengaturan['website'] ?? '-' }}
-                        </p>
-                    </div>
-
-                    {{-- Lambang Garuda / Tut Wuri Handayani Placeholder --}}
-                    <div class="w-20 h-20 flex-shrink-0 flex items-center justify-center p-1 text-center border border-black rounded">
-                        <div class="text-[8px] font-bold leading-tight uppercase font-sans-ui">
-                            <span>STANDAR</span><br>
-                            <span class="font-mono-doc text-[9px] text-emerald-800 font-bold">KEMENDIKBUD</span><br>
-                            <span>REGISTER ABADI</span>
+        {{-- Konten Dua Kolom: Kiri Daftar Bagian A-F, Kanan 4 Pasfoto 3x4 --}}
+        <div class="flex gap-4 items-start">
+            
+            {{-- KOLOM KIRI (BAGIAN A S.D. F) --}}
+            <div class="flex-1 text-[9pt] leading-tight space-y-2">
+                
+                {{-- A. KETERANGAN TENTANG DIRI SISWA --}}
+                <div>
+                    <div class="font-bold uppercase text-[9.5pt] mb-1">A. KETERANGAN TENTANG DIRI SISWA</div>
+                    <div class="pl-2 space-y-1">
+                        <div class="flex items-baseline">
+                            <span class="w-5 text-left">1.</span>
+                            <span class="w-52">Nama Siswa</span>
+                            <span>:</span>
+                        </div>
+                        <div class="flex items-baseline pl-5">
+                            <span class="w-4">a.</span>
+                            <span class="w-48">Nama Lengkap</span>
+                            <span class="mx-1">:</span>
+                            <span class="dot-fill flex-1 font-bold px-1">{{ $siswa->nama_lengkap }}</span>
+                        </div>
+                        <div class="flex items-baseline pl-5">
+                            <span class="w-4">b.</span>
+                            <span class="w-48">Nama Panggilan</span>
+                            <span class="mx-1">:</span>
+                            <span class="dot-fill flex-1 px-1">{{ $siswa->nama_panggilan ?? '-' }}</span>
+                        </div>
+                        <div class="flex items-baseline">
+                            <span class="w-5 text-left">2.</span>
+                            <span class="w-52">Jenis Kelamin</span>
+                            <span class="mx-1">:</span>
+                            <span class="dot-fill flex-1 px-1">
+                                {{ $siswa->jenis_kelamin === 'L' ? 'Laki-Laki' : 'Perempuan' }}
+                            </span>
+                        </div>
+                        <div class="flex items-baseline">
+                            <span class="w-5 text-left">3.</span>
+                            <span class="w-52">Tempat dan Tanggal Lahir</span>
+                            <span class="mx-1">:</span>
+                            <span class="dot-fill flex-1 px-1 font-medium">
+                                {{ $siswa->tempat_lahir ?? '-' }}, {{ $siswa->tanggal_lahir ? $siswa->tanggal_lahir->translatedFormat('d F Y') : '-' }}
+                            </span>
+                        </div>
+                        <div class="flex items-baseline">
+                            <span class="w-5 text-left">4.</span>
+                            <span class="w-52">Agama</span>
+                            <span class="mx-1">:</span>
+                            <span class="dot-fill flex-1 px-1">{{ $siswa->agama ?? 'Islam' }}</span>
+                        </div>
+                        <div class="flex items-baseline">
+                            <span class="w-5 text-left">5.</span>
+                            <span class="w-52">Kewarganegaraan</span>
+                            <span class="mx-1">:</span>
+                            <span class="dot-fill flex-1 px-1">{{ $siswa->kewarganegaraan ?? 'Indonesia' }}</span>
+                        </div>
+                        <div class="flex items-baseline">
+                            <span class="w-5 text-left">6.</span>
+                            <span class="w-52">Anak Keberapa</span>
+                            <span class="mx-1">:</span>
+                            <span class="dot-fill flex-1 px-1">{{ $siswa->anak_keberapa ?? '-' }}</span>
+                        </div>
+                        <div class="flex items-baseline">
+                            <span class="w-5 text-left">7.</span>
+                            <span class="w-52">Jumlah Saudara Kandung</span>
+                            <span class="mx-1">:</span>
+                            <span class="dot-fill flex-1 px-1">{{ $siswa->jumlah_saudara_kandung ?? '-' }}</span>
+                        </div>
+                        <div class="flex items-baseline">
+                            <span class="w-5 text-left">8.</span>
+                            <span class="w-52">Jumlah Saudara Tiri</span>
+                            <span class="mx-1">:</span>
+                            <span class="dot-fill flex-1 px-1">{{ $siswa->jumlah_saudara_tiri ?? '-' }}</span>
+                        </div>
+                        <div class="flex items-baseline">
+                            <span class="w-5 text-left">9.</span>
+                            <span class="w-52">Jumlah Saudara Angkat</span>
+                            <span class="mx-1">:</span>
+                            <span class="dot-fill flex-1 px-1">{{ $siswa->jumlah_saudara_angkat ?? '-' }}</span>
+                        </div>
+                        <div class="flex items-baseline">
+                            <span class="w-5 text-left">10.</span>
+                            <span class="w-52">Anak Yatim / Yatim Piatu</span>
+                            <span class="mx-1">:</span>
+                            <span class="dot-fill flex-1 px-1">
+                                {{ $siswa->status_yatim ? ucfirst(str_replace('_', ' ', $siswa->status_yatim)) : '-' }}
+                            </span>
+                        </div>
+                        <div class="flex items-baseline">
+                            <span class="w-5 text-left">11.</span>
+                            <span class="w-52">Bahasa Sehari-hari Dirumah</span>
+                            <span class="mx-1">:</span>
+                            <span class="dot-fill flex-1 px-1">{{ $siswa->bahasa_harian ?? 'Bahasa Indonesia' }}</span>
                         </div>
                     </div>
                 </div>
 
-                {{-- Garis Ganda Pembatas Kop Surat Dinas --}}
-                <div class="kop-border"></div>
-            </header>
+                {{-- B. KETERANGAN TEMPAT TINGGAL --}}
+                <div>
+                    <div class="font-bold uppercase text-[9.5pt] mb-1">B. KETERANGAN TEMPAT TINGGAL</div>
+                    <div class="pl-2 space-y-1">
+                        <div class="flex items-baseline">
+                            <span class="w-5 text-left">12.</span>
+                            <span class="w-52">Alamat</span>
+                            <span class="mx-1">:</span>
+                            <span class="dot-fill flex-1 px-1">{{ $siswa->alamat_lengkap ?? '-' }}</span>
+                        </div>
+                        <div class="flex items-baseline">
+                            <span class="w-5 text-left">13.</span>
+                            <span class="w-52">Nomor Telepon</span>
+                            <span class="mx-1">:</span>
+                            <span class="dot-fill flex-1 px-1 font-mono-doc">{{ $siswa->nomor_wa ?? '-' }}</span>
+                        </div>
+                        <div class="flex items-baseline">
+                            <span class="w-5 text-left">14.</span>
+                            <span class="w-52">Tinggal Dengan Orang Tua / Saudara / Di Asrama / Kost</span>
+                            <span class="mx-1">:</span>
+                            <span class="dot-fill flex-1 px-1">{{ $siswa->tinggal_dengan ?? 'Orang Tua' }}</span>
+                        </div>
+                        <div class="flex items-baseline">
+                            <span class="w-5 text-left">15.</span>
+                            <span class="w-52">Jarak Tempat Tinggal ke Sekolah</span>
+                            <span class="mx-1">:</span>
+                            <span class="dot-fill flex-1 px-1">{{ $siswa->jarak_sekolah ?? '-' }}</span>
+                        </div>
+                    </div>
+                </div>
 
-            {{-- JUDUL DOKUMEN & KOTAK IDENTITAS REGISTER --}}
-            <section class="text-center mb-3">
-                <h2 class="text-sm sm:text-base font-bold uppercase tracking-wide underline text-black">
-                    LEMBAR BUKU INDUK REGISTER ABADI WARGA BELAJAR
-                </h2>
-                <p class="text-[11px] font-semibold text-black mt-0.5 uppercase">
-                    PENDIDIKAN NON-FORMAL & KESETARAAN (PAKET A / PAKET B / PAKET C / VOKASI)
-                </p>
+                {{-- C. KETERANGAN KESEHATAN --}}
+                <div>
+                    <div class="font-bold uppercase text-[9.5pt] mb-1">C. KETERANGAN KESEHATAN</div>
+                    <div class="pl-2 space-y-1">
+                        <div class="flex items-baseline">
+                            <span class="w-5 text-left">16.</span>
+                            <span class="w-52">Golongan Darah</span>
+                            <span class="mx-1">:</span>
+                            <span class="dot-fill flex-1 px-1 font-bold">{{ $siswa->golongan_darah ?? '-' }}</span>
+                        </div>
+                        <div class="flex items-baseline">
+                            <span class="w-5 text-left">17.</span>
+                            <span class="w-52">Penyakit Yang Pernah Diderita: TBC / Cacar / Malaria dan Lain-lain</span>
+                            <span class="mx-1">:</span>
+                            <span class="dot-fill flex-1 px-1">{{ $siswa->penyakit_diderita ?? '-' }}</span>
+                        </div>
+                        <div class="flex items-baseline">
+                            <span class="w-5 text-left">18.</span>
+                            <span class="w-52">Kelainan Jasmani</span>
+                            <span class="mx-1">:</span>
+                            <span class="dot-fill flex-1 px-1">{{ $siswa->kelainan_jasmani ?? '-' }}</span>
+                        </div>
+                        <div class="flex items-baseline">
+                            <span class="w-5 text-left">19.</span>
+                            <span class="w-52">Tinggi dan Berat Badan</span>
+                            <span class="mx-1">:</span>
+                            <span class="dot-fill flex-1 px-1">
+                                {{ $siswa->tinggi_badan ? $siswa->tinggi_badan.' cm' : '... cm' }} / {{ $siswa->berat_badan ? $siswa->berat_badan.' kg' : '... kg' }}
+                            </span>
+                        </div>
+                    </div>
+                </div>
 
-                {{-- Kotak Ringkasan Registrasi --}}
-                <div class="mt-2.5 border border-black p-2 bg-slate-50/50 flex flex-wrap items-center justify-between text-[11px] leading-tight font-sans-ui">
-                    <div class="text-left px-2">
-                        <span class="text-[9px] uppercase font-bold text-slate-600 block">Nomor Register Abadi:</span>
-                        <span class="font-mono-doc font-bold text-black text-xs">{{ $siswa->nomor_register }}</span>
+                {{-- D. KETERANGAN PENDIDIKAN --}}
+                <div>
+                    <div class="font-bold uppercase text-[9.5pt] mb-1">D. KETERANGAN PENDIDIKAN</div>
+                    <div class="pl-2 space-y-1">
+                        <div class="flex items-baseline">
+                            <span class="w-5 text-left">20.</span>
+                            <span class="w-52">Pendidikan Sebelumnya</span>
+                            <span>:</span>
+                        </div>
+                        <div class="flex items-baseline pl-5">
+                            <span class="w-4">a.</span>
+                            <span class="w-48">Lulusan Dari</span>
+                            <span class="mx-1">:</span>
+                            <span class="dot-fill flex-1 px-1">{{ $siswa->pendidikan_sebelumnya_lulusan ?? '-' }}</span>
+                        </div>
+                        <div class="flex items-baseline pl-5">
+                            <span class="w-4">b.</span>
+                            <span class="w-48">Tanggal dan Nomor STTB</span>
+                            <span class="mx-1">:</span>
+                            <span class="dot-fill flex-1 px-1">
+                                {{ $siswa->pendidikan_sebelumnya_nomor_sttb ?? '-' }} {{ $siswa->pendidikan_sebelumnya_tanggal_sttb ? '('.$siswa->pendidikan_sebelumnya_tanggal_sttb->translatedFormat('d/m/Y').')' : '' }}
+                            </span>
+                        </div>
+                        <div class="flex items-baseline pl-5">
+                            <span class="w-4">c.</span>
+                            <span class="w-48">Lama Belajar</span>
+                            <span class="mx-1">:</span>
+                            <span class="dot-fill flex-1 px-1">{{ $siswa->pendidikan_sebelumnya_lama_belajar ?? '-' }}</span>
+                        </div>
+                        <div class="flex items-baseline">
+                            <span class="w-5 text-left">21.</span>
+                            <span class="w-52">Pindahan</span>
+                            <span>:</span>
+                        </div>
+                        <div class="flex items-baseline pl-5">
+                            <span class="w-4">a.</span>
+                            <span class="w-48">Dari Sekolah</span>
+                            <span class="mx-1">:</span>
+                            <span class="dot-fill flex-1 px-1">{{ $siswa->pindahan_dari_sekolah ?? '-' }}</span>
+                        </div>
+                        <div class="flex items-baseline pl-5">
+                            <span class="w-4">b.</span>
+                            <span class="w-48">Alasan</span>
+                            <span class="mx-1">:</span>
+                            <span class="dot-fill flex-1 px-1">{{ $siswa->pindahan_alasan ?? '-' }}</span>
+                        </div>
+                        <div class="flex items-baseline">
+                            <span class="w-5 text-left">22.</span>
+                            <span class="w-52">Diterima Disekolah ini</span>
+                            <span>:</span>
+                        </div>
+                        <div class="flex items-baseline pl-5">
+                            <span class="w-4">a.</span>
+                            <span class="w-48">Di Tingkat</span>
+                            <span class="mx-1">:</span>
+                            <span class="dot-fill flex-1 px-1">{{ $siswa->tingkat_kelas ?? $siswa->diterima_di_tingkat ?? '-' }}</span>
+                        </div>
+                        <div class="flex items-baseline pl-5">
+                            <span class="w-4">b.</span>
+                            <span class="w-48">Kelompok</span>
+                            <span class="mx-1">:</span>
+                            <span class="dot-fill flex-1 px-1">{{ $siswa->program_pendidikan ?? $siswa->diterima_di_kelompok ?? '-' }}</span>
+                        </div>
+                        <div class="flex items-baseline pl-5">
+                            <span class="w-4">c.</span>
+                            <span class="w-48">Jurusan</span>
+                            <span class="mx-1">:</span>
+                            <span class="dot-fill flex-1 px-1">{{ $siswa->diterima_di_jurusan ?? '-' }}</span>
+                        </div>
+                        <div class="flex items-baseline pl-5">
+                            <span class="w-4">d.</span>
+                            <span class="w-48">Tanggal</span>
+                            <span class="mx-1">:</span>
+                            <span class="dot-fill flex-1 px-1">
+                                {{ $siswa->diterima_di_tanggal ? $siswa->diterima_di_tanggal->translatedFormat('d F Y') : ($siswa->created_at ? $siswa->created_at->translatedFormat('d F Y') : '-') }}
+                            </span>
+                        </div>
                     </div>
-                    <div class="text-left px-2 border-l border-black">
-                        <span class="text-[9px] uppercase font-bold text-slate-600 block">NISN / NIK:</span>
-                        <span class="font-mono-doc font-bold text-black text-xs">{{ $siswa->nisn ?? '-' }} / {{ $siswa->nik ?? '-' }}</span>
+                </div>
+
+                {{-- E. KETERANGAN TENTANG AYAH KANDUNG --}}
+                <div>
+                    <div class="font-bold uppercase text-[9.5pt] mb-1">E. KETERANGAN TENTANG AYAH KANDUNG</div>
+                    <div class="pl-2 space-y-1">
+                        <div class="flex items-baseline">
+                            <span class="w-5 text-left">23.</span>
+                            <span class="w-52">Nama</span>
+                            <span class="mx-1">:</span>
+                            <span class="dot-fill flex-1 font-bold px-1">{{ $siswa->nama_ayah ?? '-' }}</span>
+                        </div>
+                        <div class="flex items-baseline">
+                            <span class="w-5 text-left">24.</span>
+                            <span class="w-52">Tempat dan Tanggal Lahir</span>
+                            <span class="mx-1">:</span>
+                            <span class="dot-fill flex-1 px-1">
+                                {{ $siswa->tempat_lahir_ayah ?? '-' }}{{ $siswa->tanggal_lahir_ayah ? ', '.$siswa->tanggal_lahir_ayah->translatedFormat('d F Y') : '' }}
+                            </span>
+                        </div>
+                        <div class="flex items-baseline">
+                            <span class="w-5 text-left">25.</span>
+                            <span class="w-52">Agama</span>
+                            <span class="mx-1">:</span>
+                            <span class="dot-fill flex-1 px-1">{{ $siswa->agama_ayah ?? '-' }}</span>
+                        </div>
+                        <div class="flex items-baseline">
+                            <span class="w-5 text-left">26.</span>
+                            <span class="w-52">Kewarganegaraan</span>
+                            <span class="mx-1">:</span>
+                            <span class="dot-fill flex-1 px-1">{{ $siswa->kewarganegaraan_ayah ?? 'Indonesia' }}</span>
+                        </div>
+                        <div class="flex items-baseline">
+                            <span class="w-5 text-left">27.</span>
+                            <span class="w-52">Pendidikan</span>
+                            <span class="mx-1">:</span>
+                            <span class="dot-fill flex-1 px-1">{{ $siswa->pendidikan_ayah ?? '-' }}</span>
+                        </div>
+                        <div class="flex items-baseline">
+                            <span class="w-5 text-left">28.</span>
+                            <span class="w-52">Pekerjaan</span>
+                            <span class="mx-1">:</span>
+                            <span class="dot-fill flex-1 px-1">{{ $siswa->pekerjaan_ayah ?? '-' }}</span>
+                        </div>
+                        <div class="flex items-baseline">
+                            <span class="w-5 text-left">29.</span>
+                            <span class="w-52">Penghasilan per Bulan</span>
+                            <span class="mx-1">:</span>
+                            <span class="dot-fill flex-1 px-1">{{ $siswa->penghasilan_ayah ?? '-' }}</span>
+                        </div>
+                        <div class="flex items-baseline">
+                            <span class="w-5 text-left">30.</span>
+                            <span class="w-52">Alamat Rumah / Nomor Telepon</span>
+                            <span class="mx-1">:</span>
+                            <span class="dot-fill flex-1 px-1">{{ $siswa->alamat_ayah ?? '-' }}{{ $siswa->telepon_ayah ? ' / '.$siswa->telepon_ayah : '' }}</span>
+                        </div>
+                        <div class="flex items-baseline">
+                            <span class="w-5 text-left">31.</span>
+                            <span class="w-52">Masih Hidup / Meninggal Dunia Tahun</span>
+                            <span class="mx-1">:</span>
+                            <span class="dot-fill flex-1 px-1">{{ $siswa->status_hidup_ayah ?? 'Masih Hidup' }}</span>
+                        </div>
                     </div>
-                    <div class="text-left px-2 border-l border-black">
-                        <span class="text-[9px] uppercase font-bold text-slate-600 block">Program Pendidikan:</span>
-                        <span class="font-bold text-black text-xs uppercase">{{ $siswa->program_pendidikan }} (Tingkat {{ $siswa->tingkat_kelas }})</span>
+                </div>
+
+                {{-- F. KETERANGAN TENTANG IBU KANDUNG --}}
+                <div>
+                    <div class="font-bold uppercase text-[9.5pt] mb-1">F. KETERANGAN TENTANG IBU KANDUNG</div>
+                    <div class="pl-2 space-y-1">
+                        <div class="flex items-baseline">
+                            <span class="w-5 text-left">32.</span>
+                            <span class="w-52">Nama</span>
+                            <span class="mx-1">:</span>
+                            <span class="dot-fill flex-1 font-bold px-1">{{ $siswa->nama_ibu ?? '-' }}</span>
+                        </div>
+                        <div class="flex items-baseline">
+                            <span class="w-5 text-left">33.</span>
+                            <span class="w-52">Tempat dan Tanggal Lahir</span>
+                            <span class="mx-1">:</span>
+                            <span class="dot-fill flex-1 px-1">
+                                {{ $siswa->tempat_lahir_ibu ?? '-' }}{{ $siswa->tanggal_lahir_ibu ? ', '.$siswa->tanggal_lahir_ibu->translatedFormat('d F Y') : '' }}
+                            </span>
+                        </div>
+                        <div class="flex items-baseline">
+                            <span class="w-5 text-left">34.</span>
+                            <span class="w-52">Agama</span>
+                            <span class="mx-1">:</span>
+                            <span class="dot-fill flex-1 px-1">{{ $siswa->agama_ibu ?? '-' }}</span>
+                        </div>
+                        <div class="flex items-baseline">
+                            <span class="w-5 text-left">35.</span>
+                            <span class="w-52">Kewarganegaraan</span>
+                            <span class="mx-1">:</span>
+                            <span class="dot-fill flex-1 px-1">{{ $siswa->kewarganegaraan_ibu ?? 'Indonesia' }}</span>
+                        </div>
+                        <div class="flex items-baseline">
+                            <span class="w-5 text-left">36.</span>
+                            <span class="w-52">Pendidikan</span>
+                            <span class="mx-1">:</span>
+                            <span class="dot-fill flex-1 px-1">{{ $siswa->pendidikan_ibu ?? '-' }}</span>
+                        </div>
+                        <div class="flex items-baseline">
+                            <span class="w-5 text-left">37.</span>
+                            <span class="w-52">Pekerjaan</span>
+                            <span class="mx-1">:</span>
+                            <span class="dot-fill flex-1 px-1">{{ $siswa->pekerjaan_ibu ?? '-' }}</span>
+                        </div>
+                        <div class="flex items-baseline">
+                            <span class="w-5 text-left">38.</span>
+                            <span class="w-52">Penghasilan per Bulan</span>
+                            <span class="mx-1">:</span>
+                            <span class="dot-fill flex-1 px-1">{{ $siswa->penghasilan_ibu ?? '-' }}</span>
+                        </div>
+                        <div class="flex items-baseline">
+                            <span class="w-5 text-left">39.</span>
+                            <span class="w-52">Alamat Rumah / Nomor Telepon</span>
+                            <span class="mx-1">:</span>
+                            <span class="dot-fill flex-1 px-1">{{ $siswa->alamat_ibu ?? '-' }}{{ $siswa->telepon_ibu ? ' / '.$siswa->telepon_ibu : '' }}</span>
+                        </div>
+                        <div class="flex items-baseline">
+                            <span class="w-5 text-left">40.</span>
+                            <span class="w-52">Masih Hidup / Meninggal Dunia Tahun</span>
+                            <span class="mx-1">:</span>
+                            <span class="dot-fill flex-1 px-1">{{ $siswa->status_hidup_ibu ?? 'Masih Hidup' }}</span>
+                        </div>
                     </div>
-                    <div class="text-left px-2 border-l border-black">
-                        <span class="text-[9px] uppercase font-bold text-slate-600 block">Status Register:</span>
-                        <span class="font-bold {{ $siswa->is_dikunci ? 'text-emerald-800' : 'text-amber-800' }} text-xs uppercase">
-                            {{ $siswa->is_dikunci ? 'SAH & TERKUNCI' : 'DRAFT BUKU INDUK' }}
+                </div>
+
+            </div>
+
+            {{-- KOLOM KANAN: 1 KOTAK PASFOTO 3X4 TUNGGAL DENGAN PANDUAN CAP TIGA JARI --}}
+            <div class="w-36 flex-shrink-0 flex flex-col items-center pt-2 text-center text-[7.5pt] leading-tight">
+                <div class="w-full flex flex-col items-center">
+                    <div class="w-[30mm] h-[40mm] border border-black p-0.5 bg-white flex items-center justify-center overflow-hidden">
+                        @if($siswa->pasfoto_url)
+                            <img src="{{ asset('storage/' . $siswa->pasfoto_url) }}" alt="Pasfoto" class="w-full h-full object-cover">
+                        @else
+                            <span class="text-[8.5pt] text-slate-500 font-serif">Pas Photo<br>3 x 4</span>
+                        @endif
+                    </div>
+                    <p class="mt-2 text-[7pt] text-slate-800 max-w-[34mm]">
+                        Cap tiga jari tengah tangan kiri di atas pas photo bagian bawah waktu diterima di sekolah
+                    </p>
+                    <p class="mt-1 text-[7pt] text-slate-700">tanda tangan siswa</p>
+                    <div class="w-32 dot-fill mt-8"></div>
+                </div>
+            </div>
+
+        </div>
+
+        {{-- LANJUTAN BAGIAN G S.D. L DALAM SATU LEMBAR TERPADU --}}
+        <div class="text-[9pt] leading-tight space-y-2 mt-2 pt-2 border-t border-slate-200">
+            
+            {{-- G. KETERANGAN TENTANG WALI --}}
+            <div>
+                <div class="font-bold uppercase text-[9.5pt] mb-1">G. KETERANGAN TENTANG WALI</div>
+                <div class="pl-2 space-y-1">
+                    <div class="flex items-baseline">
+                        <span class="w-6 text-left">41.</span>
+                        <span class="w-64">Nama</span>
+                        <span class="mx-1">:</span>
+                        <span class="dot-fill flex-1 font-bold px-1">{{ $siswa->nama_wali ?? '-' }}</span>
+                    </div>
+                    <div class="flex items-baseline">
+                        <span class="w-6 text-left">42.</span>
+                        <span class="w-64">Tempat dan Tanggal Lahir</span>
+                        <span class="mx-1">:</span>
+                        <span class="dot-fill flex-1 px-1">
+                            {{ $siswa->tempat_lahir_wali ?? '-' }}{{ $siswa->tanggal_lahir_wali ? ', '.$siswa->tanggal_lahir_wali->translatedFormat('d F Y') : '' }}
                         </span>
                     </div>
-                </div>
-            </section>
-
-            {{-- BAGIAN A. KETERANGAN TENTANG DIRI PESERTA DIDIK --}}
-            <section class="avoid-break">
-                <div class="section-header">A. KETERANGAN TENTANG DIRI PESERTA DIDIK</div>
-                
-                <div class="flex gap-4 items-start">
-                    <table class="table-dinas flex-1">
-                        <tbody>
-                            <tr>
-                                <td class="w-6 text-center font-bold">1.</td>
-                                <td class="w-64 font-medium">Nama Lengkap Peserta Didik</td>
-                                <td class="w-3 text-center">:</td>
-                                <td class="font-bold text-black">{{ $siswa->nama_lengkap }}</td>
-                            </tr>
-                            <tr>
-                                <td class="text-center font-bold">2.</td>
-                                <td class="font-medium">Nama Panggilan</td>
-                                <td class="text-center">:</td>
-                                <td>{{ $siswa->nama_panggilan ?? '-' }}</td>
-                            </tr>
-                            <tr>
-                                <td class="text-center font-bold">3.</td>
-                                <td class="font-medium">Jenis Kelamin</td>
-                                <td class="text-center">:</td>
-                                <td>{{ $siswa->jenis_kelamin === 'L' ? 'Laki-laki (L)' : 'Perempuan (P)' }}</td>
-                            </tr>
-                            <tr>
-                                <td class="text-center font-bold">4.</td>
-                                <td class="font-medium">Tempat dan Tanggal Lahir</td>
-                                <td class="text-center">:</td>
-                                <td>{{ $siswa->tempat_lahir ?? '-' }}, {{ $siswa->tanggal_lahir ? $siswa->tanggal_lahir->translatedFormat('d F Y') : '-' }}</td>
-                            </tr>
-                            <tr>
-                                <td class="text-center font-bold">5.</td>
-                                <td class="font-medium">Agama</td>
-                                <td class="text-center">:</td>
-                                <td>{{ $siswa->agama ?? 'Islam' }}</td>
-                            </tr>
-                            <tr>
-                                <td class="text-center font-bold">6.</td>
-                                <td class="font-medium">Kewarganegaraan</td>
-                                <td class="text-center">:</td>
-                                <td>{{ $siswa->kewarganegaraan ?? 'WNI' }}</td>
-                            </tr>
-                            <tr>
-                                <td class="text-center font-bold">7.</td>
-                                <td class="font-medium">Anak Nomor Ke- / Dari Bersaudara</td>
-                                <td class="text-center">:</td>
-                                <td>Anak ke-{{ $siswa->anak_keberapa ?? '1' }} dari {{ $siswa->jumlah_saudara_kandung ?? '1' }} bersaudara</td>
-                            </tr>
-                            <tr>
-                                <td class="text-center font-bold">8.</td>
-                                <td class="font-medium">Status Dalam Keluarga</td>
-                                <td class="text-center">:</td>
-                                <td>{{ $siswa->status_yatim ? ucfirst(str_replace('_', ' ', $siswa->status_yatim)) : 'Lengkap (Bukan Yatim/Piatu)' }}</td>
-                            </tr>
-                            <tr>
-                                <td class="text-center font-bold">9.</td>
-                                <td class="font-medium">Bahasa Sehari-hari di Rumah</td>
-                                <td class="text-center">:</td>
-                                <td>{{ $siswa->bahasa_harian ?? 'Bahasa Indonesia' }}</td>
-                            </tr>
-                        </tbody>
-                    </table>
-
-                    {{-- Kotak Pasfoto Resmi Standar Dinas --}}
-                    <div class="w-28 flex flex-col items-center justify-center p-1 border border-black bg-white text-center flex-shrink-0">
-                        <div class="w-24 h-32 border border-dashed border-black flex items-center justify-center overflow-hidden bg-slate-50 relative">
-                            @if($siswa->pasfoto_url)
-                                <img src="{{ asset('storage/' . $siswa->pasfoto_url) }}" alt="Pasfoto" class="w-full h-full object-cover">
-                            @else
-                                <div class="text-center p-1 text-[8px] text-slate-500 leading-tight font-sans-ui">
-                                    <span>PASFOTO</span><br>
-                                    <span>3 x 4 cm</span><br>
-                                    <span class="text-[7px] text-slate-400 mt-1 block">(Cap Tiga Jari Kiri)</span>
-                                </div>
-                            @endif
-                        </div>
-                        <span class="text-[7.5px] font-mono-doc font-bold text-black mt-1">{{ $siswa->nomor_register }}</span>
+                    <div class="flex items-baseline">
+                        <span class="w-6 text-left">43.</span>
+                        <span class="w-64">Agama</span>
+                        <span class="mx-1">:</span>
+                        <span class="dot-fill flex-1 px-1">{{ $siswa->agama_wali ?? '-' }}</span>
+                    </div>
+                    <div class="flex items-baseline">
+                        <span class="w-6 text-left">44.</span>
+                        <span class="w-64">Kewarganegaraan</span>
+                        <span class="mx-1">:</span>
+                        <span class="dot-fill flex-1 px-1">{{ $siswa->kewarganegaraan_wali ?? 'Indonesia' }}</span>
+                    </div>
+                    <div class="flex items-baseline">
+                        <span class="w-6 text-left">45.</span>
+                        <span class="w-64">Pendidikan</span>
+                        <span class="mx-1">:</span>
+                        <span class="dot-fill flex-1 px-1">{{ $siswa->pendidikan_wali ?? '-' }}</span>
+                    </div>
+                    <div class="flex items-baseline">
+                        <span class="w-6 text-left">46.</span>
+                        <span class="w-64">Pekerjaan</span>
+                        <span class="mx-1">:</span>
+                        <span class="dot-fill flex-1 px-1">{{ $siswa->pekerjaan_wali ?? '-' }}</span>
+                    </div>
+                    <div class="flex items-baseline">
+                        <span class="w-6 text-left">47.</span>
+                        <span class="w-64">Penghasilan per Bulan</span>
+                        <span class="mx-1">:</span>
+                        <span class="dot-fill flex-1 px-1">{{ $siswa->penghasilan_wali ?? '-' }}</span>
+                    </div>
+                    <div class="flex items-baseline">
+                        <span class="w-6 text-left">48.</span>
+                        <span class="w-64">Alamat Rumah / Nomor Telepon</span>
+                        <span class="mx-1">:</span>
+                        <span class="dot-fill flex-1 px-1">{{ $siswa->alamat_wali ?? '-' }}{{ $siswa->telepon_wali ? ' / '.$siswa->telepon_wali : '' }}</span>
                     </div>
                 </div>
-            </section>
+            </div>
 
-            {{-- BAGIAN B. KETERANGAN TEMPAT TINGGAL --}}
-            <section class="avoid-break">
-                <div class="section-header">B. KETERANGAN TEMPAT TINGGAL</div>
-                <table class="table-dinas">
-                    <tbody>
-                        <tr>
-                            <td class="w-6 text-center font-bold">10.</td>
-                            <td class="w-64 font-medium">Alamat Tempat Tinggal Lengkap</td>
-                            <td class="w-3 text-center">:</td>
-                            <td>{{ $siswa->alamat_lengkap ?? '-' }}</td>
-                        </tr>
-                        <tr>
-                            <td class="text-center font-bold">11.</td>
-                            <td class="font-medium">Nomor Telepon / WhatsApp / HP</td>
-                            <td class="text-center">:</td>
-                            <td class="font-mono-doc">{{ $siswa->nomor_wa ?? '-' }}</td>
-                        </tr>
-                        <tr>
-                            <td class="text-center font-bold">12.</td>
-                            <td class="font-medium">Tinggal Bersama</td>
-                            <td class="text-center">:</td>
-                            <td>{{ $siswa->tinggal_dengan ?? 'Orang Tua' }}</td>
-                        </tr>
-                        <tr>
-                            <td class="text-center font-bold">13.</td>
-                            <td class="font-medium">Jarak Tempat Tinggal ke Sekolah</td>
-                            <td class="text-center">:</td>
-                            <td>{{ $siswa->jarak_sekolah ?? '-' }}</td>
-                        </tr>
-                    </tbody>
-                </table>
-            </section>
+            {{-- H. KEGEMARAN SISWA --}}
+            <div>
+                <div class="font-bold uppercase text-[10pt] mb-1">H. KEGEMARAN SISWA</div>
+                <div class="pl-2 space-y-1">
+                    <div class="flex items-baseline">
+                        <span class="w-6 text-left">49.</span>
+                        <span class="w-64">Kesenian</span>
+                        <span class="mx-1">:</span>
+                        <span class="dot-fill flex-1 px-1">{{ $siswa->hobi_kesenian ?? '-' }}</span>
+                    </div>
+                    <div class="flex items-baseline">
+                        <span class="w-6 text-left">50.</span>
+                        <span class="w-64">Olah Raga</span>
+                        <span class="mx-1">:</span>
+                        <span class="dot-fill flex-1 px-1">{{ $siswa->hobi_olahraga ?? '-' }}</span>
+                    </div>
+                    <div class="flex items-baseline">
+                        <span class="w-6 text-left">51.</span>
+                        <span class="w-64">Kemasyarakatan / Organisasi</span>
+                        <span class="mx-1">:</span>
+                        <span class="dot-fill flex-1 px-1">{{ $siswa->hobi_organisasi ?? '-' }}</span>
+                    </div>
+                    <div class="flex items-baseline">
+                        <span class="w-6 text-left">52.</span>
+                        <span class="w-64">Lain - lain</span>
+                        <span class="mx-1">:</span>
+                        <span class="dot-fill flex-1 px-1">{{ $siswa->hobi_lainnya ?? '-' }}</span>
+                    </div>
+                </div>
+            </div>
 
-            {{-- BAGIAN C. KETERANGAN KESEHATAN --}}
-            <section class="avoid-break">
-                <div class="section-header">C. KETERANGAN KESEHATAN</div>
-                <table class="table-dinas">
-                    <tbody>
-                        <tr>
-                            <td class="w-6 text-center font-bold">14.</td>
-                            <td class="w-64 font-medium">Golongan Darah</td>
-                            <td class="w-3 text-center">:</td>
-                            <td class="font-bold">{{ $siswa->golongan_darah ?? '-' }}</td>
-                        </tr>
-                        <tr>
-                            <td class="text-center font-bold">15.</td>
-                            <td class="font-medium">Keadaan Jasmani (Tinggi / Berat Badan)</td>
-                            <td class="text-center">:</td>
-                            <td>{{ $siswa->tinggi_badan ? $siswa->tinggi_badan.' cm' : '-' }} / {{ $siswa->berat_badan ? $siswa->berat_badan.' kg' : '-' }}</td>
-                        </tr>
-                        <tr>
-                            <td class="text-center font-bold">16.</td>
-                            <td class="font-medium">Penyakit yang Pernah Diderita</td>
-                            <td class="text-center">:</td>
-                            <td>{{ $siswa->penyakit_diderita ?? 'Tidak ada' }}</td>
-                        </tr>
-                        <tr>
-                            <td class="text-center font-bold">17.</td>
-                            <td class="font-medium">Kelainan Jasmani / Disabilitas Fisik</td>
-                            <td class="text-center">:</td>
-                            <td>{{ $siswa->kelainan_jasmani ?? 'Tidak ada' }}</td>
-                        </tr>
-                    </tbody>
-                </table>
-            </section>
+            {{-- I. KETERANGAN PERKEMBANGAN SISWA --}}
+            <div>
+                <div class="font-bold uppercase text-[10pt] mb-1">I. KETERANGAN PERKEMBANGAN SISWA</div>
+                <div class="pl-2 space-y-1.5">
+                    <div>
+                        <div class="flex items-baseline">
+                            <span class="w-6 text-left">53.</span>
+                            <span class="w-64">Menerima Bea Siswa</span>
+                            <span class="mx-1">:</span>
+                            <span class="flex-1">
+                                <span class="flex items-baseline gap-2 mb-1">
+                                    Tahun <span class="dot-fill w-20 text-center font-mono-doc">{{ $siswa->perkembangan_beasiswa ? '2025/2026' : '' }}</span> / TK <span class="dot-fill w-20 text-center">{{ $siswa->perkembangan_beasiswa ? $siswa->tingkat_kelas : '' }}</span> dan <span class="dot-fill flex-1 px-1">{{ $siswa->perkembangan_beasiswa ?? '' }}</span>
+                                </span>
+                                <span class="flex items-baseline gap-2 mb-1">
+                                    Tahun <span class="dot-fill w-20 text-center"></span> / TK <span class="dot-fill w-20 text-center"></span> dan <span class="dot-fill flex-1"></span>
+                                </span>
+                                <span class="flex items-baseline gap-2">
+                                    Tahun <span class="dot-fill w-20 text-center"></span> / TK <span class="dot-fill w-20 text-center"></span> dan <span class="dot-fill flex-1"></span>
+                                </span>
+                            </span>
+                        </div>
+                    </div>
+                    <div>
+                        <div class="flex items-baseline">
+                            <span class="w-6 text-left">54.</span>
+                            <span class="w-64">Meninggalkan Sekolah</span>
+                            <span>:</span>
+                        </div>
+                        <div class="flex items-baseline pl-6">
+                            <span class="w-4">a.</span>
+                            <span class="w-60">Tanggal Meninggalkan Sekolah</span>
+                            <span class="mx-1">:</span>
+                            <span class="dot-fill flex-1 px-1">
+                                {{ $siswa->meninggalkan_sekolah_tanggal ? $siswa->meninggalkan_sekolah_tanggal->translatedFormat('d F Y') : '-' }}
+                            </span>
+                        </div>
+                        <div class="flex items-baseline pl-6">
+                            <span class="w-4">b.</span>
+                            <span class="w-60">Alasan</span>
+                            <span class="mx-1">:</span>
+                            <span class="dot-fill flex-1 px-1">{{ $siswa->meninggalkan_sekolah_alasan ?? '-' }}</span>
+                        </div>
+                    </div>
+                    <div>
+                        <div class="flex items-baseline">
+                            <span class="w-6 text-left">55.</span>
+                            <span class="w-64">Akhir Pendidikan</span>
+                            <span>:</span>
+                        </div>
+                        <div class="flex items-baseline pl-6">
+                            <span class="w-4">a.</span>
+                            <span class="w-60">Tamat Belajar</span>
+                            <span class="mx-1">:</span>
+                            <span class="dot-fill flex-1 px-1">{{ $siswa->akhir_pendidikan_tamat ?? '-' }}</span>
+                        </div>
+                        <div class="flex items-baseline pl-6">
+                            <span class="w-4">b.</span>
+                            <span class="w-60">STTB Nomor</span>
+                            <span class="mx-1">:</span>
+                            <span class="dot-fill flex-1 px-1">{{ $siswa->akhir_pendidikan_nomor_sttb ?? '-' }}</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
 
-            {{-- BAGIAN D. KETERANGAN PENDIDIKAN SEBELUMNYA & PENERIMAAN --}}
-            <section class="avoid-break">
-                <div class="section-header">D. PENDIDIKAN SEBELUMNYA & PENERIMAAN PADA LEMBAGA INI</div>
-                <table class="table-dinas">
-                    <tbody>
-                        <tr>
-                            <td class="w-6 text-center font-bold">18.</td>
-                            <td class="w-64 font-medium">Lulusan Dari Jenjang / Sekolah</td>
-                            <td class="w-3 text-center">:</td>
-                            <td class="font-semibold">{{ $siswa->pendidikan_sebelumnya_lulusan ?? '-' }}</td>
-                        </tr>
-                        <tr>
-                            <td class="text-center font-bold">19.</td>
-                            <td class="font-medium">Nomor dan Tanggal Ijazah / STTB</td>
-                            <td class="text-center">:</td>
-                            <td>{{ $siswa->pendidikan_sebelumnya_nomor_sttb ?? '-' }} (Tanggal: {{ $siswa->pendidikan_sebelumnya_tanggal_sttb ? $siswa->pendidikan_sebelumnya_tanggal_sttb->translatedFormat('d F Y') : '-' }})</td>
-                        </tr>
-                        <tr>
-                            <td class="text-center font-bold">20.</td>
-                            <td class="font-medium">Pindahan Dari Sekolah / Alasan Pindah</td>
-                            <td class="text-center">:</td>
-                            <td>{{ $siswa->pindahan_dari_sekolah ?? '-' }} (Alasan: {{ $siswa->pindahan_alasan ?? '-' }})</td>
-                        </tr>
-                        <tr>
-                            <td class="text-center font-bold">21.</td>
-                            <td class="font-medium">Diterima pada Lembaga Ini</td>
-                            <td class="text-center">:</td>
-                            <td class="font-bold">
-                                Tingkat / Kelas {{ $siswa->tingkat_kelas }} ({{ $siswa->program_pendidikan }}) pada tanggal {{ $siswa->created_at ? $siswa->created_at->translatedFormat('d F Y') : '-' }}
-                            </td>
-                        </tr>
-                    </tbody>
-                </table>
-            </section>
+            {{-- J. KETERANGAN SETELAH SELESAI PENDIDIKAN --}}
+            <div>
+                <div class="font-bold uppercase text-[10pt] mb-1">J. KETERANGAN SETELAH SELESAI PENDIDIKAN</div>
+                <div class="pl-2 space-y-1">
+                    <div class="flex items-baseline">
+                        <span class="w-6 text-left">56.</span>
+                        <span class="w-64">Melanjutkan di</span>
+                        <span class="mx-1">:</span>
+                        <span class="dot-fill flex-1 px-1">{{ $siswa->selesai_melanjutkan_di ?? '-' }}</span>
+                    </div>
+                    <div>
+                        <div class="flex items-baseline">
+                            <span class="w-6 text-left">57.</span>
+                            <span class="w-64">Bekerja</span>
+                            <span>:</span>
+                        </div>
+                        <div class="flex items-baseline pl-6">
+                            <span class="w-4">a.</span>
+                            <span class="w-60">Tanggal Mulai Bekerja</span>
+                            <span class="mx-1">:</span>
+                            <span class="dot-fill flex-1 px-1">
+                                {{ $siswa->selesai_bekerja_tanggal ? $siswa->selesai_bekerja_tanggal->translatedFormat('d F Y') : '-' }}
+                            </span>
+                        </div>
+                        <div class="flex items-baseline pl-6">
+                            <span class="w-4">b.</span>
+                            <span class="w-60">Nama Perusahaan / Lembaga / dan Lain-lain</span>
+                            <span class="mx-1">:</span>
+                            <span class="dot-fill flex-1 px-1">{{ $siswa->selesai_bekerja_perusahaan ?? '-' }}</span>
+                        </div>
+                        <div class="flex items-baseline pl-6">
+                            <span class="w-4">c.</span>
+                            <span class="w-60">Penghasilan</span>
+                            <span class="mx-1">:</span>
+                            <span class="dot-fill flex-1 px-1">{{ $siswa->selesai_bekerja_penghasilan ?? '-' }}</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
 
-            {{-- BAGIAN E, F, G. KETERANGAN ORANG TUA KANDUNG & WALI --}}
-            <section class="avoid-break">
-                <div class="section-header">E, F, G. KETERANGAN TENTANG ORANG TUA KANDUNG & WALI</div>
-                <table class="table-dinas-bordered">
+            {{-- K. CATATAN PRESTASI --}}
+            <div>
+                <div class="font-bold uppercase text-[10pt]">K. CATATAN PRESTASI</div>
+                <div class="text-[9pt] font-semibold tracking-wider uppercase mb-1 pl-2">CATATAN YANG PENTING</div>
+                
+                <table class="table-matrix">
                     <thead>
-                        <tr class="bg-slate-100 text-center font-bold">
-                            <th class="w-6">No.</th>
-                            <th class="w-1/4 text-left">Rincian Keterangan</th>
-                            <th class="w-1/4">E. Ayah Kandung</th>
-                            <th class="w-1/4">F. Ibu Kandung</th>
-                            <th class="w-1/4">G. Wali Murid</th>
+                        <tr class="text-center font-bold">
+                            <th class="w-12 py-1">NO</th>
+                            <th class="py-1">PRESTASI YANG PERNAH DICAPAI</th>
                         </tr>
                     </thead>
                     <tbody>
-                        <tr>
-                            <td class="text-center font-bold">22.</td>
-                            <td class="font-semibold">Nama Lengkap</td>
-                            <td class="font-bold">{{ $siswa->nama_ayah ?? '-' }}</td>
-                            <td class="font-bold">{{ $siswa->nama_ibu ?? '-' }}</td>
-                            <td class="font-bold">{{ $siswa->nama_wali ?? '-' }}</td>
-                        </tr>
-                        <tr>
-                            <td class="text-center font-bold">23.</td>
-                            <td>Tempat & Tgl. Lahir</td>
-                            <td>{{ $siswa->tempat_lahir_ayah ?? '-' }}, {{ $siswa->tanggal_lahir_ayah ? $siswa->tanggal_lahir_ayah->translatedFormat('d/m/Y') : '-' }}</td>
-                            <td>{{ $siswa->tempat_lahir_ibu ?? '-' }}, {{ $siswa->tanggal_lahir_ibu ? $siswa->tanggal_lahir_ibu->translatedFormat('d/m/Y') : '-' }}</td>
-                            <td>{{ $siswa->tempat_lahir_wali ?? '-' }}, {{ $siswa->tanggal_lahir_wali ? $siswa->tanggal_lahir_wali->translatedFormat('d/m/Y') : '-' }}</td>
-                        </tr>
-                        <tr>
-                            <td class="text-center font-bold">24.</td>
-                            <td>Agama & Kewarganegaraan</td>
-                            <td>{{ $siswa->agama_ayah ?? '-' }} / {{ $siswa->kewarganegaraan_ayah ?? 'WNI' }}</td>
-                            <td>{{ $siswa->agama_ibu ?? '-' }} / {{ $siswa->kewarganegaraan_ibu ?? 'WNI' }}</td>
-                            <td>{{ $siswa->agama_wali ?? '-' }} / {{ $siswa->kewarganegaraan_wali ?? 'WNI' }}</td>
-                        </tr>
-                        <tr>
-                            <td class="text-center font-bold">25.</td>
-                            <td>Pendidikan Terakhir</td>
-                            <td>{{ $siswa->pendidikan_ayah ?? '-' }}</td>
-                            <td>{{ $siswa->pendidikan_ibu ?? '-' }}</td>
-                            <td>{{ $siswa->pendidikan_wali ?? '-' }}</td>
-                        </tr>
-                        <tr>
-                            <td class="text-center font-bold">26.</td>
-                            <td>Pekerjaan Utama</td>
-                            <td>{{ $siswa->pekerjaan_ayah ?? '-' }}</td>
-                            <td>{{ $siswa->pekerjaan_ibu ?? '-' }}</td>
-                            <td>{{ $siswa->pekerjaan_wali ?? '-' }}</td>
-                        </tr>
-                        <tr>
-                            <td class="text-center font-bold">27.</td>
-                            <td>Penghasilan per Bulan</td>
-                            <td>{{ $siswa->penghasilan_ayah ?? '-' }}</td>
-                            <td>{{ $siswa->penghasilan_ibu ?? '-' }}</td>
-                            <td>{{ $siswa->penghasilan_wali ?? '-' }}</td>
-                        </tr>
-                        <tr>
-                            <td class="text-center font-bold">28.</td>
-                            <td>Alamat Rumah & Telepon</td>
-                            <td>{{ $siswa->alamat_ayah ?? '-' }} ({{ $siswa->telepon_ayah ?? '-' }})</td>
-                            <td>{{ $siswa->alamat_ibu ?? '-' }} ({{ $siswa->telepon_ibu ?? '-' }})</td>
-                            <td>{{ $siswa->alamat_wali ?? '-' }} ({{ $siswa->telepon_wali ?? '-' }})</td>
-                        </tr>
-                    </tbody>
-                </table>
-            </section>
-
-            {{-- BAGIAN H, I, J, K, L. BAKAT, PERKEMBANGAN & AKHIR PENDIDIKAN --}}
-            <section class="avoid-break">
-                <div class="section-header">H, I, J, K, L. BAKAT KEGEMARAN, PERKEMBANGAN & CATATAN KELULUSAN</div>
-                <table class="table-dinas">
-                    <tbody>
-                        <tr>
-                            <td class="w-6 text-center font-bold">29.</td>
-                            <td class="w-64 font-medium">H. Bakat dan Kegemaran</td>
-                            <td class="w-3 text-center">:</td>
-                            <td>Kesenian: {{ $siswa->hobi_kesenian ?? '-' }} &bull; Olahraga: {{ $siswa->hobi_olahraga ?? '-' }} &bull; Organisasi: {{ $siswa->hobi_organisasi ?? '-' }}</td>
-                        </tr>
-                        <tr>
-                            <td class="text-center font-bold">30.</td>
-                            <td class="font-medium">I. Beasiswa / Bantuan Pendidikan</td>
-                            <td class="text-center">:</td>
-                            <td>{{ $siswa->perkembangan_beasiswa ?? 'Tidak ada' }}</td>
-                        </tr>
-                        <tr>
-                            <td class="text-center font-bold">31.</td>
-                            <td class="font-medium">J. Meninggalkan Sekolah / Mutasi</td>
-                            <td class="text-center">:</td>
-                            <td>Tanggal: {{ $siswa->meninggalkan_sekolah_tanggal ? $siswa->meninggalkan_sekolah_tanggal->translatedFormat('d F Y') : '-' }} &bull; Alasan: {{ $siswa->meninggalkan_sekolah_alasan ?? '-' }}</td>
-                        </tr>
-                        <tr>
-                            <td class="text-center font-bold">32.</td>
-                            <td class="font-medium">K. Akhir Pendidikan (Tamat Belajar)</td>
-                            <td class="text-center">:</td>
-                            <td>Tahun Kelulusan: {{ $siswa->akhir_pendidikan_tamat ?? '-' }} &bull; Nomor Seri Ijazah/STTB: {{ $siswa->akhir_pendidikan_nomor_sttb ?? '-' }}</td>
-                        </tr>
-                        <tr>
-                            <td class="text-center font-bold">33.</td>
-                            <td class="font-medium">L. Melanjutkan Pendidikan / Bekerja</td>
-                            <td class="text-center">:</td>
-                            <td>Melanjutkan di: {{ $siswa->selesai_melanjutkan_di ?? '-' }} &bull; Bekerja di: {{ $siswa->selesai_bekerja_perusahaan ?? '-' }}</td>
-                        </tr>
-                        <tr>
-                            <td class="text-center font-bold">34.</td>
-                            <td class="font-medium">Catatan Integritas Register</td>
-                            <td class="text-center">:</td>
-                            <td>{{ $siswa->lain_lain ?? 'Data Warga Belajar ini tercatat secara permanen dan sah pada Buku Induk Register Abadi SIMPIKAT berstandar Kemendikbudristek.' }}</td>
-                        </tr>
-                    </tbody>
-                </table>
-            </section>
-
-            {{-- KOLOM PENGESAHAN KEPALA PKBM & VERIFIKASI DIGITAL --}}
-            <footer class="mt-6 pt-3 border-t border-black flex justify-between items-end avoid-break">
-                {{-- Verifikasi QR Digital --}}
-                <div class="flex items-center gap-2.5">
-                    <div class="w-16 h-16 border border-black p-0.5 bg-white flex items-center justify-center flex-shrink-0">
-                        <img src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&data={{ urlencode(route('admin.buku_induk.tampil', $siswa->id)) }}" 
-                             alt="QR Validasi Dokumen" 
-                             class="w-full h-full object-contain">
-                    </div>
-                    <div class="text-[9px] leading-tight font-sans-ui">
-                        <span class="font-bold text-black uppercase block">Keabsahan Dokumen Digital:</span>
-                        <span class="text-slate-600 block">Pindai QR-Code untuk memeriksa integritas data di pangkalan data resmi SIMPIKAT.</span>
-                        <span class="font-mono-doc text-[8.5px] text-black font-semibold mt-0.5 block">{{ $siswa->nomor_register }}</span>
-                    </div>
-                </div>
-
-                {{-- Tanda Tangan Kepala PKBM --}}
-                <div class="text-center w-64 text-[11px] leading-normal font-sans-ui">
-                    <p>
-                        Ditetapkan di: {{ $pengaturan['kota'] ?? 'Kota' }}<br>
-                        Pada tanggal: {{ \Carbon\Carbon::now()->translatedFormat('d F Y') }}
-                    </p>
-                    <p class="font-bold uppercase mt-1">
-                        Kepala {{ $pengaturan['nama_lembaga'] }}
-                    </p>
-                    
-                    {{-- Ruang Tanda Tangan & Cap Stempel Dinas --}}
-                    <div class="h-16 flex items-center justify-center">
-                        <span class="text-[8px] text-slate-400 italic">( Tanda Tangan & Cap Lembaga )</span>
-                    </div>
-
-                    <p class="font-bold text-black underline uppercase text-xs tracking-wider">
-                        {{ $pengaturan['kepala_sekolah'] ?? $pengaturan['nama_pimpinan'] ?? 'Drs. H. Ahmad Sudrajat, M.Pd.' }}
-                    </p>
-                    <p class="text-[10px] font-mono-doc text-black">
-                        NIP. {{ $pengaturan['nip_kepala'] ?? '-' }} / NUPTK. {{ $pengaturan['nuptk_kepala'] ?? '-' }}
-                    </p>
-                </div>
-            </footer>
-        </div>
-
-        {{-- =========================================================================
-             HALAMAN 2+: LEMBAR HASIL BELAJAR AKADEMIK (RAPOR SISWA PER SEMESTER)
-             ========================================================================= --}}
-        <div x-show="modeCetak === 'semua' || modeCetak === 'rapor'">
-            @if($siswa->rapor && $siswa->rapor->isNotEmpty())
-                @foreach($siswa->rapor as $rIdx => $raporItem)
-                    <div class="page-break-doc pt-4">
-                        
-                        {{-- KOP MINI LAPORAN HASIL BELAJAR RAPOR --}}
-                        <header class="text-center mb-3">
-                            <div class="flex items-center justify-between gap-4">
-                                <div class="w-16 h-16 flex-shrink-0 flex items-center justify-center">
-                                    <img src="{{ asset('aset/gambar/logo-pkbm-pikat.png') }}" 
-                                         alt="Logo Lembaga" 
-                                         class="max-w-full max-h-full object-contain"
-                                         onerror="this.src='{{ asset('favicon.ico') }}'; this.onerror=null;">
-                                </div>
-                                <div class="flex-1 text-center px-1">
-                                    <h3 class="text-[11px] font-bold tracking-wider uppercase text-black">
-                                        KEMENTERIAN PENDIDIKAN, KEBUDAYAAN, RISET, DAN TEKNOLOGI
-                                    </h3>
-                                    <h2 class="text-sm sm:text-base font-bold uppercase tracking-tight text-black">
-                                        {{ $pengaturan['nama_lembaga'] }}
-                                    </h2>
-                                    <p class="text-[9.5px] font-semibold text-black leading-tight">
-                                        NPSN: {{ $pengaturan['npsn'] ?? '-' }} &bull; IZIN: {{ $pengaturan['ijin_operasional'] ?? $pengaturan['izin_operasional'] ?? '-' }} &bull; AKREDITASI: {{ $pengaturan['akreditasi'] ?? '-' }}
-                                    </p>
-                                </div>
-                                <div class="w-16 h-16 flex-shrink-0 flex items-center justify-center p-1 text-center border border-black rounded">
-                                    <div class="text-[7.5px] font-bold leading-tight uppercase font-sans-ui">
-                                        <span>LEMBAR</span><br>
-                                        <span class="font-mono-doc text-[8.5px] text-emerald-800 font-bold">E-RAPOR</span><br>
-                                        <span>BUKU INDUK</span>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="kop-border"></div>
-
-                            <h2 class="text-sm font-bold uppercase tracking-wide underline text-black mt-1">
-                                LEMBAR HASIL BELAJAR PESERTA DIDIK (RAPOR AKADEMIK)
-                            </h2>
-                            <p class="text-[10.5px] font-semibold text-black mt-0.5">
-                                TAHUN AJARAN {{ $raporItem->tahunAjaran->nama ?? '2025/2026' }} - SEMESTER {{ strtoupper($raporItem->tahunAjaran->semester ?? 'GANJIL') }}
-                            </p>
-                        </header>
-
-                        {{-- RINGKASAN IDENTITAS SISWA PADA RAPOR --}}
-                        <div class="border border-black p-2 bg-slate-50/50 mb-3 text-[10.5px] leading-tight font-sans-ui grid grid-cols-2 gap-x-4 gap-y-1">
-                            <div><span class="font-bold">Nama Warga Belajar:</span> {{ $siswa->nama_lengkap }}</div>
-                            <div><span class="font-bold">Rombongan Belajar:</span> {{ $raporItem->rombel->nama_rombel ?? $siswa->program_pendidikan }}</div>
-                            <div><span class="font-bold">Nomor Register / NISN:</span> <span class="font-mono-doc font-bold">{{ $siswa->nomor_register }}</span> / {{ $siswa->nisn ?? '-' }}</div>
-                            <div><span class="font-bold">Tingkat / Semester:</span> Tingkat {{ $siswa->tingkat_kelas }} (Semester {{ ucfirst($raporItem->tahunAjaran->semester ?? 'Ganjil') }})</div>
-                        </div>
-
-                        {{-- TABEL NILAI AKADEMIS MATA PELAJARAN --}}
-                        <section class="avoid-break mb-3">
-                            <div class="section-header">A. CAPAIAN KOMPETENSI MATA PELAJARAN</div>
-                            <table class="table-dinas-bordered">
-                                <thead>
-                                    <tr class="bg-slate-100 text-center font-bold">
-                                        <th class="w-6" rowspan="2">No</th>
-                                        <th class="text-left" rowspan="2">Mata Pelajaran</th>
-                                        <th class="w-10" rowspan="2">KKM</th>
-                                        <th class="w-24" colspan="2">Pengetahuan</th>
-                                        <th class="w-24" colspan="2">Keterampilan</th>
-                                        <th class="w-16" colspan="2">Sikap</th>
-                                        <th class="text-left" rowspan="2">Deskripsi Capaian Kompetensi</th>
-                                    </tr>
-                                    <tr class="bg-slate-50 text-center text-[9px] font-bold">
-                                        <th class="w-12">Angka</th>
-                                        <th class="w-12">Pred</th>
-                                        <th class="w-12">Angka</th>
-                                        <th class="w-12">Pred</th>
-                                        <th class="w-8">Mapel</th>
-                                        <th class="w-8">Antar</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    @forelse($raporItem->nilaiAkademik as $nIdx => $nilai)
-                                        <tr>
-                                            <td class="text-center font-bold">{{ $nIdx + 1 }}.</td>
-                                            <td class="font-semibold">
-                                                {{ $nilai->mataPelajaran->nama_mapel ?? 'Mata Pelajaran' }}
-                                                @if($nilai->tutor)
-                                                    <span class="text-[9px] text-slate-500 block font-normal">Tutor: {{ $nilai->tutor->nama }}</span>
-                                                @endif
-                                            </td>
-                                            <td class="text-center font-bold">{{ $nilai->mataPelajaran->kkm ?? 75 }}</td>
-                                            <td class="text-center font-bold">{{ $nilai->nilai_pengetahuan }}</td>
-                                            <td class="text-center font-bold">{{ $nilai->predikat_pengetahuan }}</td>
-                                            <td class="text-center font-bold">{{ $nilai->nilai_keterampilan }}</td>
-                                            <td class="text-center font-bold">{{ $nilai->predikat_keterampilan }}</td>
-                                            <td class="text-center font-bold">{{ $nilai->sikap_dalam_mapel ?? 'A' }}</td>
-                                            <td class="text-center font-bold">{{ $nilai->sikap_antar_mapel ?? 'A' }}</td>
-                                            <td class="text-[9.5px] leading-tight">{{ $nilai->deskripsi_capaian ?: 'Telah menguasai seluruh capaian kompetensi dasar dengan baik.' }}</td>
-                                        </tr>
-                                    @empty
-                                        <tr>
-                                            <td colspan="10" class="text-center py-3 text-slate-500 italic">Belum ada nilai mata pelajaran yang tercatat pada rapor semester ini.</td>
-                                        </tr>
-                                    @endforelse
-                                </tbody>
-                            </table>
-                        </section>
-
-                        {{-- EKSTRAKURIKULER, PRESTASI & KEHADIRAN --}}
-                        <div class="grid grid-cols-2 gap-3 mb-3 avoid-break">
-                            {{-- Ekstrakurikuler & Prestasi --}}
-                            <div>
-                                <div class="section-header">B. KEGIATAN EKSTRAKURIKULER & PRESTASI</div>
-                                <table class="table-dinas-bordered">
-                                    <thead>
-                                        <tr class="bg-slate-100 text-center font-bold">
-                                            <th class="w-6">No</th>
-                                            <th class="text-left">Nama Kegiatan / Prestasi</th>
-                                            <th class="w-12">Nilai</th>
-                                            <th class="text-left">Keterangan</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        @if($raporItem->ekstrakurikuler && is_array($raporItem->ekstrakurikuler) && count($raporItem->ekstrakurikuler) > 0)
-                                            @foreach($raporItem->ekstrakurikuler as $eIdx => $ekskul)
-                                                <tr>
-                                                    <td class="text-center">{{ $eIdx + 1 }}</td>
-                                                    <td class="font-semibold">{{ $ekskul['nama'] ?? '-' }}</td>
-                                                    <td class="text-center font-bold">{{ $ekskul['nilai'] ?? '-' }}</td>
-                                                    <td class="text-[9px]">{{ $ekskul['keterangan'] ?? '-' }}</td>
-                                                </tr>
-                                            @endforeach
-                                        @else
-                                            <tr>
-                                                <td colspan="4" class="text-center text-[9.5px] py-1 text-slate-500 italic">Tidak ada catatan ekstrakurikuler khusus.</td>
-                                            </tr>
-                                        @endif
-                                    </tbody>
-                                </table>
-                            </div>
-
-                            {{-- Rekapitulasi Kehadiran & Akhlak --}}
-                            <div>
-                                <div class="section-header">C. KEHADIRAN & PENGEMBANGAN DIRI</div>
-                                <table class="table-dinas-bordered">
-                                    <tbody>
-                                        <tr>
-                                            <td class="font-semibold w-36">1. Sakit</td>
-                                            <td class="text-center font-bold w-12">{{ $raporItem->sakit ?? 0 }}</td>
-                                            <td>Hari</td>
-                                        </tr>
-                                        <tr>
-                                            <td class="font-semibold">2. Izin</td>
-                                            <td class="text-center font-bold">{{ $raporItem->izin ?? 0 }}</td>
-                                            <td>Hari</td>
-                                        </tr>
-                                        <tr>
-                                            <td class="font-semibold">3. Tanpa Keterangan</td>
-                                            <td class="text-center font-bold">{{ $raporItem->alpa ?? 0 }}</td>
-                                            <td>Hari</td>
-                                        </tr>
-                                        <tr>
-                                            <td class="font-semibold">4. Akhlak & Budi Pekerti</td>
-                                            <td class="text-center font-bold">{{ $raporItem->akhlak_nilai ?? 'A' }}</td>
-                                            <td class="text-[9px]">{{ $raporItem->akhlak_keterangan ?? 'Sangat Baik' }}</td>
-                                        </tr>
-                                    </tbody>
-                                </table>
-                            </div>
-                        </div>
-
-                        {{-- CATATAN WALI KELAS & KEPUTUSAN KENAIKAN / KELULUSAN --}}
-                        <div class="border border-black p-2.5 mb-4 text-[10.5px] leading-tight avoid-break font-sans-ui bg-slate-50/30">
-                            <div class="mb-2">
-                                <span class="font-bold uppercase text-[9.5px] text-slate-700 block">Catatan Wali Tutor / Kelas:</span>
-                                <p class="italic text-black font-medium mt-0.5">"{{ $raporItem->catatan_wali ?: 'Tingkatkan terus ketekunan belajar dan keaktifan dalam modul tutorial mandiri.' }}"</p>
-                            </div>
-                            @if($raporItem->keputusan_akhir || $raporItem->kenaikan_keputusan)
-                                <div class="pt-2 border-t border-slate-300 flex justify-between items-center">
-                                    <div>
-                                        <span class="font-bold uppercase text-[9.5px] text-slate-700 block">Keputusan Akhir Semester / Tahun Ajaran:</span>
-                                        <span class="font-bold text-black text-xs uppercase">{{ $raporItem->keputusan_akhir ?: $raporItem->kenaikan_keputusan }}</span>
-                                    </div>
-                                    @if($raporItem->tanggal_terbit)
-                                        <span class="text-[10px] text-slate-600 font-medium">Tanggal Penerbitan Rapor: {{ \Carbon\Carbon::parse($raporItem->tanggal_terbit)->translatedFormat('d F Y') }}</span>
+                        @php
+                            $prestasiArray = is_array($siswa->catatan_prestasi) ? $siswa->catatan_prestasi : [];
+                        @endphp
+                        @for($p = 1; $p <= 3; $p++)
+                            @php
+                                $itemP = $prestasiArray[$p - 1] ?? null;
+                                $teksPrestasi = is_array($itemP) ? ($itemP['nama'] ?? '') . (isset($itemP['tahun']) && $itemP['tahun'] ? ' (Tahun '.$itemP['tahun'].')' : '') . (isset($itemP['keterangan']) && $itemP['keterangan'] ? ' - '.$itemP['keterangan'] : '') : (is_string($itemP) ? $itemP : '');
+                            @endphp
+                            <tr class="h-16">
+                                <td class="text-center font-bold align-top pt-2">{{ $p }}</td>
+                                <td class="align-top pt-2 px-3">
+                                    @if($teksPrestasi)
+                                        <p class="font-semibold text-black">{{ $teksPrestasi }}</p>
+                                    @else
+                                        <div class="dot-line-full"></div>
+                                        <div class="dot-line-full"></div>
                                     @endif
-                                </div>
-                            @endif
-                        </div>
+                                </td>
+                            </tr>
+                        @endfor
+                    </tbody>
+                </table>
+            </div>
 
-                        {{-- PENGESAHAN TIGA PIHAK (ORANG TUA, TUTOR, KEPALA PKBM) --}}
-                        <div class="grid grid-cols-3 gap-3 text-center text-[10.5px] font-sans-ui avoid-break pt-2 border-t border-black">
-                            <div>
-                                <p class="font-medium">Mengetahui,<br>Orang Tua / Wali Murid</p>
-                                <div class="h-16 flex items-center justify-center">
-                                    <span class="text-[7.5px] text-slate-400 italic">( Tanda Tangan )</span>
-                                </div>
-                                <p class="font-bold text-black underline">
-                                    {{ $siswa->nama_ayah ?? ($siswa->nama_wali ?? '.........................................') }}
-                                </p>
-                            </div>
-                            <div>
-                                <p class="font-medium">Wali Rombel / Tutor Pembimbing,</p>
-                                <div class="h-16 flex items-center justify-center">
-                                    <span class="text-[7.5px] text-slate-400 italic">( Tanda Tangan )</span>
-                                </div>
-                                <p class="font-bold text-black underline">
-                                    {{ $raporItem->rombel->waliTutor->nama ?? 'Tutor Pembimbing' }}
-                                </p>
-                                <p class="text-[9px] font-mono-doc">
-                                    NUPTK. {{ $raporItem->rombel->waliTutor->nomor_nuptk ?? '-' }}
-                                </p>
-                            </div>
-                            <div>
-                                <p class="font-medium">
-                                    {{ $pengaturan['kota'] ?? 'Kota' }}, {{ $raporItem->tanggal_terbit ? \Carbon\Carbon::parse($raporItem->tanggal_terbit)->translatedFormat('d F Y') : \Carbon\Carbon::now()->translatedFormat('d F Y') }}<br>
-                                    Kepala {{ $pengaturan['nama_lembaga'] }}
-                                </p>
-                                <div class="h-16 flex items-center justify-center">
-                                    <span class="text-[7.5px] text-slate-400 italic">( TTD & Cap Satuan )</span>
-                                </div>
-                                <p class="font-bold text-black underline">
-                                    {{ $pengaturan['kepala_sekolah'] ?? $pengaturan['nama_pimpinan'] ?? 'Drs. H. Ahmad Sudrajat, M.Pd.' }}
-                                </p>
-                                <p class="text-[9px] font-mono-doc">
-                                    NIP. {{ $pengaturan['nip_kepala'] ?? '-' }}
-                                </p>
-                            </div>
-                        </div>
-
-                    </div>
-                @endforeach
-            @else
-                <div class="page-break-doc pt-6 text-center py-12 border border-dashed border-slate-400 rounded-lg">
-                    <p class="text-xs font-semibold text-slate-600">Belum ada riwayat lembar rapor akademik yang diterbitkan untuk warga belajar ini.</p>
-                    <p class="text-[10px] text-slate-400 mt-1">Nilai rapor dapat diisi melalui menu Penilaian & e-Rapor pada dashboard admin/tutor.</p>
+            {{-- L. LAIN-LAIN --}}
+            <div>
+                <div class="font-bold uppercase text-[10pt]">L. LAIN-LAIN</div>
+                <div class="text-[9pt] font-semibold tracking-wider uppercase mb-1 pl-2">CATATAN YANG PENTING</div>
+                
+                <div class="pt-1 space-y-2">
+                    @if($siswa->lain_lain)
+                        <p class="px-2 font-medium">{{ $siswa->lain_lain }}</p>
+                    @endif
+                    <div class="dot-line-full"></div>
+                    <div class="dot-line-full"></div>
+                    <div class="dot-line-full"></div>
+                    <div class="dot-line-full"></div>
                 </div>
-            @endif
+            </div>
+
         </div>
 
-    </main>
+    </div>
+
+    {{-- =========================================================================
+         HALAMAN 3+: DATA NILAI SISWA (LEMBAR RAPOR MATRIKS SEMESTER SESUAI GAMBAR 3 & 4)
+         ========================================================================= --}}
+    <div x-show="modeCetak === 'semua' || modeCetak === 'nilai'">
+        @php
+            // Ambil pasangan rapor semester 1 dan semester 2 jika ada
+            $raporGanjil = $siswa->rapor->filter(fn($r) => str_contains(strtolower($r->tahunAjaran->semester ?? ''), '1') || str_contains(strtolower($r->tahunAjaran->semester ?? ''), 'ganjil'))->first() ?? $siswa->rapor->first();
+            $raporGenap  = $siswa->rapor->filter(fn($r) => str_contains(strtolower($r->tahunAjaran->semester ?? ''), '2') || str_contains(strtolower($r->tahunAjaran->semester ?? ''), 'genap'))->first();
+            
+            // Mapel Kelompok A & B
+            $listMapel = \App\Models\MataPelajaran::orderBy('urutan')->get();
+            $mapelKelompokA = $listMapel->filter(fn($m) => ($m->kategori ?? 'A') === 'A' || str_contains(strtolower($m->nama_mapel), 'agama') || str_contains(strtolower($m->nama_mapel), 'pancasila') || str_contains(strtolower($m->nama_mapel), 'indonesia') || str_contains(strtolower($m->nama_mapel), 'matematika') || str_contains(strtolower($m->nama_mapel), 'alam') || str_contains(strtolower($m->nama_mapel), 'sosial') || str_contains(strtolower($m->nama_mapel), 'inggris'));
+            $mapelKelompokB = $listMapel->filter(fn($m) => ! $mapelKelompokA->contains('id', $m->id));
+        @endphp
+
+        <div class="page-sheet page-break">
+            
+            {{-- Header Lembar Data Nilai Siswa --}}
+            <div class="text-center mb-3">
+                <h2 class="text-[12pt] font-bold uppercase tracking-tight">
+                    DATA NILAI SISWA {{ strtoupper($siswa->program_pendidikan) }}
+                </h2>
+                
+                <div class="flex justify-between items-start mt-2 text-[9pt] leading-tight px-1">
+                    <div class="text-left space-y-0.5 w-1/2">
+                        <div class="flex items-baseline">
+                            <span class="w-24 font-normal">NAMA SISWA</span>
+                            <span class="mx-1">:</span>
+                            <span class="dot-fill flex-1 font-bold px-1">{{ $siswa->nama_lengkap }}</span>
+                        </div>
+                        <div class="flex items-baseline">
+                            <span class="w-24 font-normal">NO INDUK</span>
+                            <span class="mx-1">:</span>
+                            <span class="dot-fill flex-1 font-bold px-1">{{ $siswa->nomor_induk ?? $siswa->nomor_register }}</span>
+                        </div>
+                    </div>
+                    <div class="text-left space-y-0.5 w-5/12">
+                        <div class="flex items-baseline">
+                            <span class="w-48 font-normal">NO INDUK SISWA NASIONAL</span>
+                            <span class="mx-1">:</span>
+                            <span class="dot-fill flex-1 font-bold px-1">{{ $siswa->nisn ?? '-' }}</span>
+                        </div>
+                        <div class="flex items-baseline">
+                            <span class="w-48 font-normal">TAHUN PELAJARAN</span>
+                            <span class="mx-1">:</span>
+                            <span class="dot-fill flex-1 px-1">{{ $raporGanjil->tahunAjaran->nama ?? '2025/2026' }}</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            {{-- TABEL MATRIKS DATA NILAI SISWA GANDA (SEMESTER 1 & SEMESTER 2) --}}
+            <table class="table-matrix text-[7.5pt] leading-tight">
+                <thead>
+                    <tr class="text-center font-bold bg-slate-50">
+                        <th class="w-6" rowspan="4">NO</th>
+                        <th class="text-left w-52" rowspan="4">MATA PELAJARAN</th>
+                        <th colspan="7" class="border-b">
+                            <div class="flex justify-around items-center text-[8pt]">
+                                <span>KELAS : {{ $raporGanjil->rombel->nama_rombel ?? 'VII' }}</span>
+                                <span>SEMESTER : {{ strtoupper($raporGanjil->tahunAjaran->semester ?? '1') }}</span>
+                            </div>
+                        </th>
+                        <th colspan="7" class="border-b">
+                            <div class="flex justify-around items-center text-[8pt]">
+                                <span>KELAS : {{ $raporGenap->rombel->nama_rombel ?? ($raporGanjil->rombel->nama_rombel ?? 'VII') }}</span>
+                                <span>SEMESTER : {{ $raporGenap ? strtoupper($raporGenap->tahunAjaran->semester ?? '2') : '2' }}</span>
+                            </div>
+                        </th>
+                    </tr>
+                    <tr class="text-center font-bold bg-slate-50 text-[7pt]">
+                        <th colspan="3" class="w-24">NILAI RAPORT</th>
+                        <th colspan="2" class="w-24">SIKAP SPIRITUAL DAN SOSIAL (KI-1 DAN KI-2)</th>
+                        <th colspan="2" class="w-12">KET</th>
+                        <th colspan="3" class="w-24">NILAI RAPORT</th>
+                        <th colspan="2" class="w-24">SIKAP SPIRITUAL DAN SOSIAL (KI-1 DAN KI-2)</th>
+                        <th colspan="2" class="w-12">KET</th>
+                    </tr>
+                    <tr class="text-center text-[6.5pt] bg-slate-50">
+                        <th class="w-8" rowspan="2">KKM</th>
+                        <th class="w-8" rowspan="2">ANGKA</th>
+                        <th class="w-8" rowspan="2">PRED</th>
+                        <th class="w-12" rowspan="2">DALAM MAPEL</th>
+                        <th class="w-12" rowspan="2">ANTAR MAPEL</th>
+                        <th class="w-6" rowspan="2">S</th>
+                        <th class="w-6" rowspan="2">P</th>
+                        <th class="w-8" rowspan="2">KKM</th>
+                        <th class="w-8" rowspan="2">ANGKA</th>
+                        <th class="w-8" rowspan="2">PRED</th>
+                        <th class="w-12" rowspan="2">DALAM MAPEL</th>
+                        <th class="w-12" rowspan="2">ANTAR MAPEL</th>
+                        <th class="w-6" rowspan="2">S</th>
+                        <th class="w-6" rowspan="2">P</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    
+                    {{-- KELOMPOK A --}}
+                    <tr class="font-bold bg-slate-100/70">
+                        <td class="text-center">NO</td>
+                        <td colspan="15" class="uppercase">KELOMPOK A</td>
+                    </tr>
+                    @php $noA = 1; @endphp
+                    @foreach($mapelKelompokA as $mapel)
+                        @php
+                            $nilaiSmt1 = $raporGanjil?->nilaiAkademik?->firstWhere('mata_pelajaran_id', $mapel->id);
+                            $nilaiSmt2 = $raporGenap?->nilaiAkademik?->firstWhere('mata_pelajaran_id', $mapel->id);
+                        @endphp
+                        <tr>
+                            <td class="text-center font-semibold">{{ $noA++ }}</td>
+                            <td class="font-medium">{{ $mapel->nama_mapel }}</td>
+                            {{-- Smt 1 --}}
+                            <td class="text-center">{{ $mapel->kkm ?? 75 }}</td>
+                            <td class="text-center font-bold">{{ $nilaiSmt1->nilai_pengetahuan ?? ($nilaiSmt1 ? round(($nilaiSmt1->nilai_pengetahuan + $nilaiSmt1->nilai_keterampilan)/2) : '-') }}</td>
+                            <td class="text-center">{{ $nilaiSmt1->predikat_pengetahuan ?? '-' }}</td>
+                            <td class="text-center text-[6pt]">{{ $nilaiSmt1->sikap_dalam_mapel ?? 'A' }}</td>
+                            <td class="text-center text-[6pt]">{{ $nilaiSmt1->sikap_antar_mapel ?? 'A' }}</td>
+                            <td class="text-center">-</td>
+                            <td class="text-center">-</td>
+                            {{-- Smt 2 --}}
+                            <td class="text-center">{{ $mapel->kkm ?? 75 }}</td>
+                            <td class="text-center font-bold">{{ $nilaiSmt2->nilai_pengetahuan ?? ($nilaiSmt2 ? round(($nilaiSmt2->nilai_pengetahuan + $nilaiSmt2->nilai_keterampilan)/2) : '-') }}</td>
+                            <td class="text-center">{{ $nilaiSmt2->predikat_pengetahuan ?? '-' }}</td>
+                            <td class="text-center text-[6pt]">{{ $nilaiSmt2->sikap_dalam_mapel ?? ($nilaiSmt2 ? 'A' : '-') }}</td>
+                            <td class="text-center text-[6pt]">{{ $nilaiSmt2->sikap_antar_mapel ?? ($nilaiSmt2 ? 'A' : '-') }}</td>
+                            <td class="text-center">-</td>
+                            <td class="text-center">-</td>
+                        </tr>
+                    @endforeach
+
+                    {{-- KELOMPOK B --}}
+                    <tr class="font-bold bg-slate-100/70">
+                        <td class="text-center">NO</td>
+                        <td colspan="15" class="uppercase">KELOMPOK B</td>
+                    </tr>
+                    @php $noB = 1; @endphp
+                    @foreach($mapelKelompokB as $mapel)
+                        @php
+                            $nilaiSmt1 = $raporGanjil?->nilaiAkademik?->firstWhere('mata_pelajaran_id', $mapel->id);
+                            $nilaiSmt2 = $raporGenap?->nilaiAkademik?->firstWhere('mata_pelajaran_id', $mapel->id);
+                        @endphp
+                        <tr>
+                            <td class="text-center font-semibold">{{ $noB++ }}</td>
+                            <td class="font-medium">{{ $mapel->nama_mapel }}</td>
+                            {{-- Smt 1 --}}
+                            <td class="text-center">{{ $mapel->kkm ?? 75 }}</td>
+                            <td class="text-center font-bold">{{ $nilaiSmt1->nilai_pengetahuan ?? ($nilaiSmt1 ? round(($nilaiSmt1->nilai_pengetahuan + $nilaiSmt1->nilai_keterampilan)/2) : '-') }}</td>
+                            <td class="text-center">{{ $nilaiSmt1->predikat_pengetahuan ?? '-' }}</td>
+                            <td class="text-center text-[6pt]">{{ $nilaiSmt1->sikap_dalam_mapel ?? 'A' }}</td>
+                            <td class="text-center text-[6pt]">{{ $nilaiSmt1->sikap_antar_mapel ?? 'A' }}</td>
+                            <td class="text-center">-</td>
+                            <td class="text-center">-</td>
+                            {{-- Smt 2 --}}
+                            <td class="text-center">{{ $mapel->kkm ?? 75 }}</td>
+                            <td class="text-center font-bold">{{ $nilaiSmt2->nilai_pengetahuan ?? ($nilaiSmt2 ? round(($nilaiSmt2->nilai_pengetahuan + $nilaiSmt2->nilai_keterampilan)/2) : '-') }}</td>
+                            <td class="text-center">{{ $nilaiSmt2->predikat_pengetahuan ?? '-' }}</td>
+                            <td class="text-center text-[6pt]">{{ $nilaiSmt2->sikap_dalam_mapel ?? ($nilaiSmt2 ? 'A' : '-') }}</td>
+                            <td class="text-center text-[6pt]">{{ $nilaiSmt2->sikap_antar_mapel ?? ($nilaiSmt2 ? 'A' : '-') }}</td>
+                            <td class="text-center">-</td>
+                            <td class="text-center">-</td>
+                        </tr>
+                    @endforeach
+
+                    {{-- EKSTRA KURIKULER --}}
+                    <tr class="font-bold bg-slate-100/70">
+                        <td class="text-center">NO</td>
+                        <td>EXTRA KURIKULER</td>
+                        <td colspan="3" class="text-center">NILAI</td>
+                        <td colspan="4" class="text-center">KETERANGAN</td>
+                        <td colspan="3" class="text-center">NILAI</td>
+                        <td colspan="4" class="text-center">KETERANGAN</td>
+                    </tr>
+                    @php
+                        $ekskulList = [
+                            ['no' => 1, 'nama' => 'Praja Muda Karana (Pramuka)'],
+                            ['no' => 2, 'nama' => 'Usaha Kesehatan Sekolah (UKS)'],
+                            ['no' => 3, 'nama' => 'Palang Merah Remaja (PMR) / Kesenian'],
+                        ];
+                    @endphp
+                    @foreach($ekskulList as $ekskul)
+                        @php
+                            $eData1 = ($raporGanjil->ekstrakurikuler ?? [])[$ekskul['no'] - 1] ?? null;
+                            $eData2 = ($raporGenap->ekstrakurikuler ?? [])[$ekskul['no'] - 1] ?? null;
+                        @endphp
+                        <tr>
+                            <td class="text-center">{{ $ekskul['no'] }}</td>
+                            <td>{{ $ekskul['nama'] }}</td>
+                            <td colspan="3" class="text-center font-bold">{{ $eData1['nilai'] ?? 'A' }}</td>
+                            <td colspan="4" class="text-[6.5pt]">{{ $eData1['keterangan'] ?? 'Baik & Aktif' }}</td>
+                            <td colspan="3" class="text-center font-bold">{{ $eData2['nilai'] ?? ($raporGenap ? 'A' : '-') }}</td>
+                            <td colspan="4" class="text-[6.5pt]">{{ $eData2['keterangan'] ?? ($raporGenap ? 'Baik & Aktif' : '-') }}</td>
+                        </tr>
+                    @endforeach
+
+                    {{-- PRESTASI YANG PERNAH DIRAIH --}}
+                    <tr class="font-bold bg-slate-100/70">
+                        <td class="text-center">NO</td>
+                        <td>PRESTASI YANG PERNAH DI RAIH</td>
+                        <td colspan="3" class="text-center">NILAI</td>
+                        <td colspan="4" class="text-center">KETERANGAN</td>
+                        <td colspan="3" class="text-center">NILAI</td>
+                        <td colspan="4" class="text-center">KETERANGAN</td>
+                    </tr>
+                    @for($pr = 1; $pr <= 2; $pr++)
+                        <tr>
+                            <td class="text-center">{{ $pr }}</td>
+                            <td>{{ $pr === 1 ? 'Juara Lomba Keterampilan / Karya Vokasi' : 'Juara Baca Puisi / Olahraga' }}</td>
+                            <td colspan="3" class="text-center">-</td>
+                            <td colspan="4" class="text-[6.5pt]">-</td>
+                            <td colspan="3" class="text-center">-</td>
+                            <td colspan="4" class="text-[6.5pt]">-</td>
+                        </tr>
+                    @endfor
+
+                    {{-- AKHLAK DAN KETERAMPILAN --}}
+                    <tr class="font-bold bg-slate-100/70">
+                        <td colspan="2" class="text-center">AKHLAK DAN KETERAMPILAN</td>
+                        <td colspan="3" class="text-center">NILAI</td>
+                        <td colspan="4" class="text-center">KETERANGAN</td>
+                        <td colspan="3" class="text-center">NILAI</td>
+                        <td colspan="4" class="text-center">KETERANGAN</td>
+                    </tr>
+                    <tr>
+                        <td class="text-center">1</td>
+                        <td>AKHLAK</td>
+                        <td colspan="3" class="text-center font-bold">{{ $raporGanjil->akhlak_nilai ?? 'A' }}</td>
+                        <td colspan="4" class="text-[6.5pt]">{{ $raporGanjil->akhlak_keterangan ?? 'Terpuji & Sopan' }}</td>
+                        <td colspan="3" class="text-center font-bold">{{ $raporGenap->akhlak_nilai ?? ($raporGenap ? 'A' : '-') }}</td>
+                        <td colspan="4" class="text-[6.5pt]">{{ $raporGenap->akhlak_keterangan ?? ($raporGenap ? 'Terpuji & Sopan' : '-') }}</td>
+                    </tr>
+                    <tr>
+                        <td class="text-center">2</td>
+                        <td>KETERAMPILAN</td>
+                        <td colspan="3" class="text-center font-bold">A</td>
+                        <td colspan="4" class="text-[6.5pt]">Kreatif & Mandiri</td>
+                        <td colspan="3" class="text-center font-bold">{{ $raporGenap ? 'A' : '-' }}</td>
+                        <td colspan="4" class="text-[6.5pt]">{{ $raporGenap ? 'Kreatif & Mandiri' : '-' }}</td>
+                    </tr>
+
+                    {{-- KETIDAKHADIRAN --}}
+                    <tr class="font-bold bg-slate-100/70">
+                        <td colspan="2" class="text-center">KETIDAKHADIRAN</td>
+                        <td colspan="7" class="text-center">SEMESTER I</td>
+                        <td colspan="7" class="text-center">SEMESTER II</td>
+                    </tr>
+                    <tr>
+                        <td class="text-center">1</td>
+                        <td>SAKIT</td>
+                        <td colspan="7" class="text-center font-bold">{{ $raporGanjil->sakit ?? 0 }} HARI</td>
+                        <td colspan="7" class="text-center font-bold">{{ $raporGenap ? ($raporGenap->sakit ?? 0).' HARI' : '- HARI' }}</td>
+                    </tr>
+                    <tr>
+                        <td class="text-center">2</td>
+                        <td>IZIN</td>
+                        <td colspan="7" class="text-center font-bold">{{ $raporGanjil->izin ?? 0 }} HARI</td>
+                        <td colspan="7" class="text-center font-bold">{{ $raporGenap ? ($raporGenap->izin ?? 0).' HARI' : '- HARI' }}</td>
+                    </tr>
+                    <tr>
+                        <td class="text-center">3</td>
+                        <td>TANPA KETERANGAN</td>
+                        <td colspan="7" class="text-center font-bold">{{ $raporGanjil->alpa ?? 0 }} HARI</td>
+                        <td colspan="7" class="text-center font-bold">{{ $raporGenap ? ($raporGenap->alpa ?? 0).' HARI' : '- HARI' }}</td>
+                    </tr>
+
+                    {{-- KEPUTUSAN HASIL SEMESTER I DAN II --}}
+                    <tr class="font-bold bg-slate-100/70">
+                        <td colspan="16" class="text-center">KEPUTUSAN HASIL SEMESTER I DAN II</td>
+                    </tr>
+                    <tr>
+                        <td colspan="2" class="font-bold">KENAIKAN</td>
+                        <td colspan="14" class="p-2 space-y-1">
+                            <div class="flex items-baseline gap-2">
+                                <span>NAIK KE KELAS</span>
+                                <span>:</span>
+                                <span class="dot-fill flex-1 font-bold px-1">
+                                    {{ $raporGenap->kenaikan_keputusan ?? ($siswa->tingkat_kelas ? ((int)$siswa->tingkat_kelas + 1) : 'VIII') }}
+                                </span>
+                            </div>
+                            <div class="flex items-baseline gap-2">
+                                <span>TINGGAL DI KELAS</span>
+                                <span>:</span>
+                                <span class="dot-fill flex-1 px-1"></span>
+                            </div>
+                            <div class="flex items-baseline gap-2">
+                                <span>Keputusan Berdasarkan hasil belajar yang dicapai pada semester I dan II Siswa ditetapkan :</span>
+                                <span class="dot-fill flex-1 font-bold px-1">NAIK KE KELAS TINGKAT LANJUT</span>
+                            </div>
+                            <div class="grid grid-cols-3 gap-2 pt-1">
+                                <div class="flex items-baseline">
+                                    <span>Tinggal di kelas</span>
+                                    <span class="mx-1">:</span>
+                                    <span class="dot-fill flex-1"></span>
+                                </div>
+                                <div class="flex items-baseline">
+                                    <span>Nilai Ijazah</span>
+                                    <span class="mx-1">:</span>
+                                    <span class="dot-fill flex-1"></span>
+                                </div>
+                                <div class="flex items-baseline">
+                                    <span>No. Ijazah</span>
+                                    <span class="mx-1">:</span>
+                                    <span class="dot-fill flex-1"></span>
+                                </div>
+                            </div>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+
+            {{-- FOOTER PENGESAHAN DOKUMEN NILAI --}}
+            <div class="mt-4 flex justify-between items-end text-[8.5pt] leading-tight px-4 avoid-break">
+                <div class="text-left space-y-1">
+                    <p>
+                        TANGGAL : <span class="dot-fill w-12 text-center font-bold">{{ date('d') }}</span>
+                        BULAN : <span class="dot-fill w-24 text-center font-bold">{{ \Carbon\Carbon::now()->translatedFormat('F') }}</span>
+                        TAHUN : <span class="dot-fill w-16 text-center font-bold">{{ date('Y') }}</span>
+                    </p>
+                </div>
+                <div class="text-center w-64 space-y-1">
+                    <p>Mengetahui,</p>
+                    <p class="font-bold uppercase">Kepala Sekolah :</p>
+                    <div class="h-14 flex items-center justify-center">
+                        <span class="text-[7pt] text-slate-400 italic">( Tanda Tangan & Cap Stempel )</span>
+                    </div>
+                    <p class="font-bold underline text-[9pt]">
+                        {{ $pengaturan['kepala_sekolah'] ?? $pengaturan['nama_pimpinan'] ?? 'H. Muhammad Ali, M.Pd.' }}
+                    </p>
+                    <p class="font-mono-doc text-[8pt]">
+                        NIP : {{ $pengaturan['nip_kepala'] ?? '-' }}
+                    </p>
+                </div>
+            </div>
+
+        </div>
+    </div>
 
 </body>
 </html>

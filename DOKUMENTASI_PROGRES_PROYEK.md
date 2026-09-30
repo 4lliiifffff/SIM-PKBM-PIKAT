@@ -700,6 +700,21 @@ Setiap penambahan fitur atau penyesuaian kode **WAJIB** dicatat di bawah ini den
   - Pemindaian seluruh form Blade: **100% input number memiliki batasan batas bawah (min) dan batas atas (max) yang sesuai**.
   - Kompilasi view cache: **100% Passed tanpa error**.
 
+### [2026-09-30] Rekonstruksi Penuh Lembar Cetak Buku Induk & Data Nilai Siswa Sesuai Standar Format Fisik Resmi
+- **Ruang Lingkup**:
+  - Penyesuaian tata letak, tipografi, dan struktur lembar cetak Buku Induk Siswa per peserta didik di [cetak.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/admin/buku_induk/cetak.blade.php) agar 100% identik dengan standar buku induk fisik Kemendikbudristek RI sesuai sampel foto fisik.
+- **Implementasi Teknis**:
+  - **Lembar Biodata Terpadu (II. LEMBAR BUKU INDUK SISWA - Bagian A s.d. L)**:
+    - Header atas: Judul resmi, nomor induk siswa, NISN, dan penomoran lembar.
+    - Bagian A s.d. F berkolom dengan 1 slot pasfoto resmi 3x4 cm tunggal di sisi kanan atas lengkap dengan panduan cap 3 jari tengah dan tanda tangan.
+    - Bagian G (Keterangan Wali), H (Kegemaran Siswa), I (Perkembangan Siswa & Beasiswa), J (Setelah Selesai Pendidikan), K (Tabel Catatan Prestasi 1-3), dan L (Catatan Lain-Lain) disatukan langsung secara kontinyu tanpa potongan halaman.
+  - **Lembar Data Nilai Terpisah (DATA NILAI SISWA SMP / PAKET A / B / C / VOKASI)**:
+    - Header identitas: Nama siswa, No Induk, NISN, dan Tahun Pelajaran.
+    - Tabel matriks ganda (Semester 1 & Semester 2 bersebelahan) dicetak pada lembar tersendiri (*page-break*) mencakup Kelompok A, Kelompok B, Ekstrakurikuler, Prestasi, Akhlak, Kehadiran, Keputusan Kenaikan/Kelulusan, serta tanda tangan pengesahan Kepala Sekolah.
+- **Hasil Verifikasi**:
+  - Kompilasi `php artisan view:clear; php artisan view:cache`: **100% Sukses**.
+  - Responsivitas mode cetak: Floating action bar memfasilitasi pilihan cetak Lengkap, Biodata Saja (A-L), atau Data Nilai Siswa.
+
 ---
 
 ## 6. Panduan Penggunaan Dokumen Ini untuk Pembuatan Dokumen Formal
