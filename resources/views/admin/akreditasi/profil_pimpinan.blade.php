@@ -115,6 +115,8 @@
                         'name' => 'foto',
                         'label' => 'Foto (Opsional)',
                         'accept' => 'image/*',
+                        'aspectRatio' => '1:1',
+                        'hint' => 'Rasio 1:1 (Kotak). Format: JPG, PNG, WebP (Maks. 2MB)',
                         'height' => 'h-28'
                     ])
                 </div>
@@ -166,6 +168,8 @@
                         'name' => 'foto',
                         'label' => 'Ganti Foto (Opsional)',
                         'accept' => 'image/*',
+                        'aspectRatio' => '1:1',
+                        'hint' => 'Rasio 1:1 (Kotak). Format: JPG, PNG, WebP (Maks. 2MB)',
                         'height' => 'h-28'
                     ])
                 </div>

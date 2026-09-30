@@ -97,6 +97,8 @@
                                 'name' => 'berkas_pasfoto',
                                 'label' => 'Pas Foto Anak (3x4/4x6)',
                                 'accept' => 'image/*',
+                                'aspectRatio' => '3:4',
+                                'hint' => 'Rasio 3:4 (Pasfoto). Format: JPG, PNG, WebP (Maks. 5MB)',
                                 'height' => 'h-28'
                             ])
                         </div>

@@ -179,8 +179,9 @@
                                 'name' => 'logo_situs',
                                 'label' => 'Logo Lembaga (Ganti - WebP)',
                                 'default' => logo_situs(),
+                                'aspectRatio' => '1:1',
                                 'height' => 'h-24',
-                                'hint' => 'Tarik & lepas logo baru di sini'
+                                'hint' => 'Rasio 1:1 (Kotak) atau bebas. Format: JPG, PNG, WebP (Maks. 2MB)'
                             ])
                         </div>
 
@@ -189,8 +190,9 @@
                                 'name' => 'favicon_situs',
                                 'label' => 'Favicon Situs (Ganti - WebP)',
                                 'default' => favicon_situs(),
+                                'aspectRatio' => '1:1',
                                 'height' => 'h-24',
-                                'hint' => 'Tarik & lepas favicon baru di sini'
+                                'hint' => 'Rasio 1:1 (Kotak). Format: ICO, PNG, WebP (Maks. 1MB)'
                             ])
                         </div>
                     </div>
@@ -590,8 +592,9 @@
                             'name' => 'gambar',
                             'label' => 'Foto Banner (Otomatis Dikonversi ke WebP)',
                             'required' => true,
+                            'aspectRatio' => '16:9',
                             'height' => 'h-36',
-                            'hint' => 'Tarik & lepas gambar banner hero di sini'
+                            'hint' => 'Rasio 16:9 disarankan untuk Banner Hero. Format: JPG, PNG, WebP'
                         ])
                     </div>
 
@@ -641,8 +644,9 @@
                             'name' => 'gambar',
                             'label' => 'Ganti Foto Banner (Opsional - WebP)',
                             'required' => false,
+                            'aspectRatio' => '16:9',
                             'height' => 'h-36',
-                            'hint' => 'Tarik & lepas foto banner baru di sini'
+                            'hint' => 'Rasio 16:9 disarankan untuk Banner Hero. Format: JPG, PNG, WebP'
                         ])
                     </div>
 

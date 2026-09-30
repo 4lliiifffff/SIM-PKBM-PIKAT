@@ -116,6 +116,8 @@
                                 'name' => 'berkas_pasfoto',
                                 'label' => 'Pas Foto (3x4 / 4x6)',
                                 'accept' => 'image/jpeg,image/png,image/webp',
+                                'aspectRatio' => '3:4',
+                                'hint' => 'Rasio 3:4 (Pasfoto). Format: JPG, PNG, WebP (Maks. 5MB)',
                                 'height' => 'h-32'
                             ])
                         </div>

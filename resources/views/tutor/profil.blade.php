@@ -10,10 +10,6 @@
     </nav>
 @endsection
 
-@push('head')
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.2/cropper.min.css">
-@endpush
-
 @section('konten')
     <div class="mb-8">
         <h1 class="text-3xl font-serif italic text-ink-900 tracking-tight">Profil Saya</h1>
@@ -128,7 +124,3 @@
         </div>
     </div>
 @endsection
-
-@push('scripts')
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.2/cropper.min.js"></script>
-@endpush

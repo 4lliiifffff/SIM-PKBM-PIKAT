@@ -666,6 +666,22 @@ Setiap penambahan fitur atau penyesuaian kode **WAJIB** dicatat di bawah ini den
   - Pengecekan rute `php artisan route:list --name=asesor.profil`: **3 Rute Aktif (GET, PUT profil, PUT password)**.
   - Kompilasi `php artisan view:cache`: **100% Sukses tanpa error**.
 
+### [2026-09-30] Audit & Standarisasi Menyeluruh Engine Pemotong Gambar (Cropper.js On-Demand)
+- **Ruang Lingkup**:
+  - Audit dan pembersihan seluruh implementasi Cropper.js di proyek SIMPIKAT untuk memastikan satu sumber kebenaran tunggal (*Single Source of Truth*) melalui komponen master [drag-drop-upload.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/komponen/ui/drag-drop-upload.blade.php).
+- **Implementasi Teknis**:
+  - **Pemusatan Engine Cropper.js v1.6.2**:
+    - Komponen `<x-komponen.ui.drag-drop-upload>` mengelola pemuatan stylesheet dan skrip secara asinkron (*lazy-load on-demand* via `ensureCropperLoaded`), pemotongan interaktif, rasio aspek dinamis (1:1, 3:4, 4:3, 16:9, Bebas), kontrol zoom/slider, rotasi 90 derajat, flip horizontal/vertikal, reset, dan konversi ke Blob input file asli.
+  - **Eliminasi Redundansi Script Legacy**:
+    - Menghapus 130+ baris script manual dan modal Cropper.js 1.5.13 duplikat di [admin/buku_induk/buat.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/admin/buku_induk/buat.blade.php) dan [admin/buku_induk/edit.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/admin/buku_induk/edit.blade.php).
+    - Menyetel `'aspectRatio' => '3:4'` pada komponen pasfoto buku induk.
+  - **Eliminasi Push Script Manual di 5 Halaman Profil**:
+    - Menghapus tag `@push('head')` / `@push('styles')` dan `@push('scripts')` manual di `admin/profil.blade.php`, `tutor/profil.blade.php`, `murid/profil.blade.php`, `orangtua/profil.blade.php`, dan `asesor/profil.blade.php`.
+- **Hasil Verifikasi**:
+  - Pemindaian Grep seluruh direktori `resources/`: **Hanya 1 lokasi master yang memanggil library Cropper.js (100% Terstandarisasi)**.
+  - Kompilasi `php artisan view:cache`: **100% Passed**.
+  - Build aset Vite `npm run build`: **100% Sukses**.
+
 ---
 
 ## 6. Panduan Penggunaan Dokumen Ini untuk Pembuatan Dokumen Formal

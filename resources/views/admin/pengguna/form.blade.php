@@ -171,6 +171,8 @@
                     'name' => 'foto',
                     'label' => 'Foto Profil (Opsional)',
                     'accept' => 'image/png,image/jpeg,image/jpg,image/webp',
+                    'aspectRatio' => '1:1',
+                    'hint' => 'Rasio 1:1 (Kotak). Format: JPG, PNG, WebP (Maks. 2MB)',
                     'default' => ($isEdit && $pengguna->foto_url) ? $pengguna->foto_url : null,
                     'height' => 'h-32'
                 ])
