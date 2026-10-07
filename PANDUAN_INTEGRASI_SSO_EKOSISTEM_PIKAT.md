@@ -20,24 +20,68 @@ LAPOR_BASE_URL=https://lapor.pkbmpikat.com
 ```
 
 ---
+PRESENSI_BASE_URL=https://kehadiran.pkbmpikat.com
+LAPOR_BASE_URL=https://lapor.pkbmpikat.com
+```
+
+---
 
 ## 2. Struktur Payload Token SSO Keluar dari SIMPIKAT
 
 Token dikirim via parameter query URL: `https://[aplikasi-target]/sso/simpikat?token=[PAYLOAD_BASE64URL].[SIGNATURE_HMAC]`
 
-Saat di-decode, payload berisi data profil lengkap:
+### A. Contoh Payload Siswa / Warga Belajar (Lengkap dengan Paket & Kelas):
+```json
+{
+  "identifier": "santoso_c10",
+  "nama": "Santoso Pratama",
+  "email": "santoso@siswa.pkbmpikat.sch.id",
+  "peran": "murid",
+  "peran_label": "Murid",
+  "identitas_nomor": "0081234567",
+  "akademik": {
+    "peran_akademik": "murid",
+    "program_pendidikan": "Paket C",
+    "tingkat_kelas": "10",
+    "rombel_id": 4,
+    "rombel_nama": "Paket C Kelas 10",
+    "tahun_ajaran": "2025/2026",
+    "semester": "ganjil"
+  },
+  "target_app": "presensi",
+  "app": "presensi",
+  "nonce": "e3b0c44298fc1c14",
+  "iat": 1759230000,
+  "exp": 1759230120
+}
+```
+
+### B. Contoh Payload Tutor / Tenaga Pendidik (Lengkap dengan Daftar Rombel):
 ```json
 {
   "identifier": "budi_santoso",
   "nama": "Budi Santoso, S.Pd.",
   "email": "budi@pkbmpikat.sch.id",
   "peran": "tutor",
-  "peran_label": "Tutor / Tenaga Pendidik",
+  "peran_label": "Tutor",
   "identitas_nomor": "198801012020121001",
+  "akademik": {
+    "peran_akademik": "tutor",
+    "daftar_rombel": [
+      {
+        "id": 4,
+        "nama_rombel": "Paket C Kelas 10",
+        "program": "Paket C",
+        "tingkat": "10",
+        "tahun_ajaran": "2025/2026"
+      }
+    ]
+  },
   "target_app": "presensi",
+  "app": "presensi",
   "nonce": "a7b8c9d0e1f23456",
-  "iat": 1759100000,
-  "exp": 1759100120
+  "iat": 1759230000,
+  "exp": 1759230120
 }
 ```
 
@@ -56,9 +100,9 @@ Saat di-decode, payload berisi data profil lengkap:
 
 ---
 
-## 4. Contoh Kode Endpoint Penerima di Presensi Pikat & Lapor Pikat (Laravel)
+## 4. Contoh Kode Endpoint Penerima di Presensi Pikat (`kehadiran.pkbmpikat.com`)
 
-Buat route di `routes/web.php` aplikasi satelit:
+Buat route di `routes/web.php` aplikasi Presensi:
 ```php
 Route::get('/sso/simpikat', [App\Http\Controllers\SsoConsumerController::class, 'handleSsoLogin'])->name('sso.consumer');
 ```
@@ -72,6 +116,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers;
 
 use App\Models\User;
+use App\Models\Kelas;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Cache;
@@ -119,8 +164,8 @@ class SsoConsumerController extends Controller
         }
 
         // 4. Validasi Target Aplikasi (presensi atau lapor)
-        $expectedTargetApp = config('app.sso_target_name', 'presensi'); // atau 'lapor'
-        if (($payload['target_app'] ?? '') !== $expectedTargetApp) {
+        $expectedTargetApp = config('app.sso_target_name', 'presensi');
+        if (($payload['target_app'] ?? $payload['app'] ?? '') !== $expectedTargetApp) {
             return redirect('/login')->with('error', 'Target aplikasi token tidak sesuai.');
         }
 
@@ -134,7 +179,7 @@ class SsoConsumerController extends Controller
             Cache::put($nonceKey, true, max(1, $payload['exp'] - time()));
         }
 
-        // 6. Just-In-Time User Provisioning / Login
+        // 6. Just-In-Time User Provisioning / Sinkronisasi Akun
         $user = User::where('username', $payload['identifier'])
             ->orWhere('email', $payload['email'])
             ->first();
@@ -148,11 +193,36 @@ class SsoConsumerController extends Controller
                 'password' => Hash::make(Str::random(32)),
             ]);
         } else {
-            // Sinkronkan data terbaru dari SIMPIKAT
             $user->update([
                 'name' => $payload['nama'],
                 'role' => $payload['peran'],
             ]);
+        }
+
+        // 7. Sinkronisasi Otomatis Paket & Kelas untuk Murid
+        if (!empty($payload['akademik']) && in_array($payload['peran'], ['murid', 'peserta_didik'])) {
+            $akademik = $payload['akademik'];
+
+            if (class_exists(Kelas::class) && !empty($akademik['rombel_nama'])) {
+                // Temukan atau buat Rombel / Kelas di database Presensi
+                $kelas = Kelas::firstOrCreate(
+                    [
+                        'nama_kelas' => $akademik['rombel_nama'],
+                    ],
+                    [
+                        'paket'   => $akademik['program_pendidikan'] ?? 'Kesetaraan',
+                        'tingkat' => $akademik['tingkat_kelas'] ?? '10',
+                        'periode' => $akademik['tahun_ajaran'] ?? null,
+                    ]
+                );
+
+                // Tautkan user ke kelas yang bersangkutan
+                $user->update([
+                    'kelas_id'           => $kelas->id,
+                    'program_pendidikan' => $akademik['program_pendidikan'] ?? null,
+                    'tingkat_kelas'      => $akademik['tingkat_kelas'] ?? null,
+                ]);
+            }
         }
 
         Auth::login($user, remember: true);

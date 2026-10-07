@@ -67,6 +67,8 @@ class SsoService
             ?? $pengguna->pesertaDidik?->nomor_induk
             ?? null;
 
+        $akademik = $this->getAcademicPayload($pengguna);
+
         $payload = [
             'identifier'      => $pengguna->nama_pengguna,
             'nama'            => $pengguna->nama,
@@ -74,6 +76,7 @@ class SsoService
             'peran'           => $pengguna->peran,
             'peran_label'     => $pengguna->label_peran,
             'identitas_nomor' => $identitasNomor,
+            'akademik'        => $akademik,
             'target_app'      => $targetApp,
             'app'             => $targetApp,
             'nonce'           => bin2hex(random_bytes(8)),
@@ -85,6 +88,79 @@ class SsoService
         $signature = hash_hmac('sha256', $encodedPayload, $secret);
 
         return $encodedPayload . '.' . $signature;
+    }
+
+    /**
+     * Susun metadata akademik pengguna (paket pendidikan, tingkat kelas, rombel, tahun ajaran) untuk SSO.
+     *
+     * @param  Pengguna  $pengguna
+     * @return array|null
+     */
+    public function getAcademicPayload(Pengguna $pengguna): ?array
+    {
+        if ($pengguna->isMurid()) {
+            $pesertaDidik = $pengguna->pesertaDidik;
+            if (!$pesertaDidik) {
+                $pesertaDidik = PesertaDidik::where('pengguna_id', $pengguna->id)
+                    ->orWhere('email', $pengguna->email)
+                    ->first();
+            }
+
+            // Cari data rombel dari rapor akademik terbaru
+            $raporTerakhir = $pesertaDidik?->raporAkademik()
+                ->latest('id')
+                ->with('rombel.tahunAjaran')
+                ->first();
+
+            $rombel = $raporTerakhir?->rombel;
+            $tahunAjaran = $raporTerakhir?->tahunAjaran;
+
+            // Jika belum memiliki rapor, cari rombel yang cocok berdasarkan program dan tingkat
+            if (!$rombel && $pesertaDidik && $pesertaDidik->program_pendidikan) {
+                $rombel = \App\Models\Rombel::where('program', $pesertaDidik->program_pendidikan)
+                    ->where('tingkat', $pesertaDidik->tingkat_kelas)
+                    ->latest('id')
+                    ->with('tahunAjaran')
+                    ->first();
+                $tahunAjaran = $rombel?->tahunAjaran;
+            }
+
+            $program = $pesertaDidik?->program_pendidikan ?? 'Kesetaraan';
+            $tingkat = (string) ($pesertaDidik?->tingkat_kelas ?? '');
+            $namaRombel = $rombel?->nama_rombel ?? trim("{$program} Kelas {$tingkat}");
+
+            return [
+                'peran_akademik'     => 'murid',
+                'program_pendidikan' => $program,
+                'tingkat_kelas'      => $tingkat,
+                'rombel_id'          => $rombel?->id,
+                'rombel_nama'        => $namaRombel,
+                'tahun_ajaran'       => $tahunAjaran?->nama,
+                'semester'           => $tahunAjaran?->semester,
+            ];
+        }
+
+        if ($pengguna->isTutor()) {
+            $rombelWali = \App\Models\Rombel::where('tutor_id', $pengguna->id)
+                ->with('tahunAjaran')
+                ->get()
+                ->map(fn ($r) => [
+                    'id'           => $r->id,
+                    'nama_rombel'  => $r->nama_rombel,
+                    'program'      => $r->program,
+                    'tingkat'      => $r->tingkat,
+                    'tahun_ajaran' => $r->tahunAjaran?->nama,
+                ])
+                ->values()
+                ->toArray();
+
+            return [
+                'peran_akademik' => 'tutor',
+                'daftar_rombel'  => $rombelWali,
+            ];
+        }
+
+        return null;
     }
 
     /**

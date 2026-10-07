@@ -715,6 +715,24 @@ Setiap penambahan fitur atau penyesuaian kode **WAJIB** dicatat di bawah ini den
   - Kompilasi `php artisan view:clear; php artisan view:cache`: **100% Sukses**.
   - Responsivitas mode cetak: Floating action bar memfasilitasi pilihan cetak Lengkap, Biodata Saja (A-L), atau Data Nilai Siswa.
 
+### [2026-09-30] Integrasi Metadata Paket Pendidikan & Rombel Kelas pada Single Sign-On (SSO) Ekosistem PIKAT
+- **Ruang Lingkup**:
+  - Pengayaan (*payload enrichment*) token HMAC-SHA256 SSO SIMPIKAT dengan metadata akademik (program/paket, tingkat kelas, rombel, tahun ajaran/semester) agar saat login ke aplikasi satelit (`kehadiran.pkbmpikat.com`), akun siswa dan tutor langsung terpetakan ke kelas dan paket masing-masing secara otomatis.
+- **Implementasi Teknis**:
+  - **Pembaruan Model Pengguna ([Pengguna.php](file:///c:/laragon/www/SIMPIKAT/app/Models/Pengguna.php))**:
+    - Menambahkan relasi `pesertaDidik(): HasOne` dan `rombelWali(): HasMany`.
+  - **Pembaruan Service SSO ([SsoService.php](file:///c:/laragon/www/SIMPIKAT/app/Services/SsoService.php))**:
+    - Menambahkan method `getAcademicPayload(Pengguna $pengguna): ?array`.
+    - Menyisipkan objek metadata `akademik` ke dalam signed token JWT-like HMAC-SHA256.
+    - Untuk peran `murid`: menyertakan `program_pendidikan`, `tingkat_kelas`, `rombel_id`, `rombel_nama`, `tahun_ajaran`, dan `semester`.
+    - Untuk peran `tutor`: menyertakan `daftar_rombel` yang diwalikan.
+  - **Pembaruan Panduan Integrasi ([PANDUAN_INTEGRASI_SSO_EKOSISTEM_PIKAT.md](file:///c:/laragon/www/SIMPIKAT/PANDUAN_INTEGRASI_SSO_EKOSISTEM_PIKAT.md))**:
+    - Menambahkan struktur payload terbaru dan contoh implementasi consumer controller untuk otomatisasi `Kelas::firstOrCreate` dan penautan `kelas_id` pada user di `kehadiran.pkbmpikat.com`.
+  - **Pengujian Terpadu ([SsoIntegrationTest.php](file:///c:/laragon/www/SIMPIKAT/tests/Feature/SsoIntegrationTest.php))**:
+    - Menambahkan unit test `test_outbound_sso_murid_token_includes_academic_package_and_class_payload` dan `test_outbound_sso_tutor_token_includes_assigned_rombel_payload`.
+- **Hasil Verifikasi**:
+  - Seluruh pengujian SSO lulus dengan status hijau.
+
 ---
 
 ## 6. Panduan Penggunaan Dokumen Ini untuk Pembuatan Dokumen Formal

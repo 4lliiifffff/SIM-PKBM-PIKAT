@@ -7,7 +7,8 @@ Dokumen ini mereferensikan dan menegakkan seluruh aturan resmi yang didefinisika
 2. **Wajib Analisis Struktur & Anti-Redundansi (Code Reuse)**:
    - Selalu inspeksi struktur folder/file (`app/Models`, `app/Http/Controllers`, `database/migrations`, `resources/views`, `resources/views/komponen`, `routes`) sebelum membuat kode baru.
    - Standardisasikan komponen UI yang dapat digunakan kembali (*reusable components*) seperti **Sidebar**, **Navbar**, **Footer**, **Tombol Aksi**, **Modal Dialog**, **Badge Status**, **Filter Pencarian**, dan **Form Upload** ke dalam `resources/views/komponen/*` atau `<x-... />`. Dilarang membuat kode redundan.
-3. **Memori Proyek SIMPIKAT**: Memahami secara utuh domain sistem *Sistem Informasi Manajemen PKBM Pintar Berbakat* (8 Standar SNP / BAN-PNF, Buku Induk, PMB, Akademik, e-Rapor, Keuangan, Portal Asesor).
+3. **Memori Proyek SIMPIKAT & Kebaruan Kurikulum**: Memahami secara utuh domain *SIM PKBM Pintar Berbakat* yang berfokus murni pada **Pendidikan Kesetaraan (Paket A, Paket B, dan Paket C)**. Mengikuti regulasi Kurikulum Merdeka terbaru (Permendikbudristek No. 12 Tahun 2024) di mana **sudah tidak ada penjurusan IPA dan IPS pada Paket C**, serta pada PKBM objek penelitian **TIDAK ADA program kecakapan hidup, kursus, maupun pelatihan vokasi**.
+
 4. **Standarisasi Dokumen & UML**:
    - SRS wajib mengikuti struktur standar IEEE Std 830-1998 / ISO/IEC/IEEE 29148.
    - Diagram UML wajib standar resmi UML 2.5 (Use Case, Activity, Sequence, Class, ERD) disertai format lengkap **Use Case Scenario** (Prakondisi, Pascakondisi, Main Flow, Alternative Flow, Exception Flow).
@@ -32,6 +33,16 @@ Dokumen ini mereferensikan dan menegakkan seluruh aturan resmi yang didefinisika
 10. **Wajib Larangan Efek Backdrop Blur & Standardisasi Drop Overlay Hitam Beropacity**:
     - Dilarang keras menggunakan `backdrop-blur`, `backdrop-filter: blur(...)`, atau sejenisnya pada modal, drawer, maupun popup.
     - Gunakan drop overlay hitam polos dengan opacity yang tegas dan bersih (`bg-black/60` atau `rgba(0, 0, 0, 0.65)`).
+11. **Wajib Standardisasi Styling app.css & Ekosistem Komponen Reusable**:
+    - Seluruh antarmuka wajib mengikuti token warna resmi Tricolor PKBM Pintar Berbakat (Navy `#1B3A78`, Red `#E31E24`, Gold `#F5A017`, Emerald, Slate), tipografi Satoshi/Geist/JetBrains Mono, Button Architecture, Double-Bezel Card, dan Bento Grids dari `app.css`.
+    - Wajib memusatkan komponen yang dapat digunakan kembali ke dalam `resources/views/komponen/*` dan dilarang menduplikasi kode UI antar-view.
+12. **Wajib Pencatatan Perubahan Signifikan & Penulisan Laporan Proyek Akhir di Folder docs/**:
+    - Setiap penambahan fitur penting, modul baru, skema database/tabel baru, dan rute utama wajib dicatat ke dalam [docs/LAPORAN_PROYEK_AKHIR_IMPLEMENTASI_SISTEM.md](file:///c:/laragon/www/SIMPIKAT/docs/LAPORAN_PROYEK_AKHIR_IMPLEMENTASI_SISTEM.md) dan [DOKUMENTASI_PROGRES_PROYEK.md](file:///c:/laragon/www/SIMPIKAT/DOKUMENTASI_PROGRES_PROYEK.md).
+    - **Standar Multi-Paragraf Mendalam**: Setiap bab/sub-bab wajib diuraikan sejelas-jelasnya dengan susunan multi-paragraf komprehensif (dilarang hanya merangkum dalam satu paragraf pendek).
+    - **Standar DOI Valid Mutlak**: Seluruh referensi jurnal/paper ilmiah dalam Daftar Pustaka wajib memiliki DOI yang valid dan dapat diakses (`https://doi.org/...`) tanpa adanya DOI halusinasi/palsu (*zero fake DOIs*).
+    - Struktur dokumen laporan akhir wajib terstruktur rapi mengikuti skema 5 Bab (BAB I Pendahuluan, BAB II Tinjauan Pustaka, BAB III Metodologi, BAB IV Hasil dan Pembahasan [Use Case, ERD, Implementasi Database, Tampilan Sistem, Hosting], BAB V Kesimpulan & Saran, Daftar Pustaka, Lampiran).
+
+
 
 
 

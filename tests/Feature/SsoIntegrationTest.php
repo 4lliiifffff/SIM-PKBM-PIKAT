@@ -318,4 +318,75 @@ class SsoIntegrationTest extends TestCase
 
         $response->assertRedirect(route('auth.masuk'));
     }
+
+    public function test_outbound_sso_murid_token_includes_academic_package_and_class_payload(): void
+    {
+        // Hubungkan akun murid dengan Peserta Didik
+        $pesertaDidik = \App\Models\PesertaDidik::create([
+            'pengguna_id'        => $this->murid->id,
+            'nomor_register'     => 'REG-2026-00001',
+            'nomor_induk'        => 'IND-2026-001',
+            'nisn'               => '0087654321',
+            'nik'                => '3201234567890001',
+            'nama_lengkap'       => 'Murid SSO Test',
+            'jenis_kelamin'      => 'L',
+            'tempat_lahir'       => 'Jakarta',
+            'tanggal_lahir'      => '2008-01-01',
+            'nomor_wa'           => '081234567890',
+            'alamat_lengkap'     => 'Jl. Pendidikan No. 123',
+            'program_pendidikan' => 'Paket C',
+            'tingkat_kelas'      => '10',
+            'status'             => 'aktif',
+        ]);
+
+        $token = $this->ssoService->generateToken($this->murid, 'presensi');
+        [$encodedPayload] = explode('.', $token);
+        
+        $remainder = strlen($encodedPayload) % 4;
+        if ($remainder) {
+            $encodedPayload .= str_repeat('=', 4 - $remainder);
+        }
+        $payload = json_decode(base64_decode(strtr($encodedPayload, '-_', '+/')), true);
+
+        $this->assertIsArray($payload);
+        $this->assertArrayHasKey('akademik', $payload);
+        $this->assertEquals('murid', $payload['akademik']['peran_akademik']);
+        $this->assertEquals('Paket C', $payload['akademik']['program_pendidikan']);
+        $this->assertEquals('10', $payload['akademik']['tingkat_kelas']);
+        $this->assertEquals('Paket C Kelas 10', $payload['akademik']['rombel_nama']);
+    }
+
+    public function test_outbound_sso_tutor_token_includes_assigned_rombel_payload(): void
+    {
+        $tahunAjaran = \App\Models\TahunAjaran::create([
+            'kode'       => '2025/2026-GANJIL',
+            'nama'       => '2025/2026',
+            'semester'   => 'ganjil',
+            'is_aktif'   => true,
+        ]);
+
+        \App\Models\Rombel::create([
+            'tahun_ajaran_id' => $tahunAjaran->id,
+            'tutor_id'        => $this->tutor->id,
+            'nama_rombel'     => 'Paket B Kelas 8',
+            'program'         => 'Paket B',
+            'tingkat'         => '8',
+        ]);
+
+        $token = $this->ssoService->generateToken($this->tutor, 'presensi');
+        [$encodedPayload] = explode('.', $token);
+        
+        $remainder = strlen($encodedPayload) % 4;
+        if ($remainder) {
+            $encodedPayload .= str_repeat('=', 4 - $remainder);
+        }
+        $payload = json_decode(base64_decode(strtr($encodedPayload, '-_', '+/')), true);
+
+        $this->assertIsArray($payload);
+        $this->assertArrayHasKey('akademik', $payload);
+        $this->assertEquals('tutor', $payload['akademik']['peran_akademik']);
+        $this->assertCount(1, $payload['akademik']['daftar_rombel']);
+        $this->assertEquals('Paket B Kelas 8', $payload['akademik']['daftar_rombel'][0]['nama_rombel']);
+        $this->assertEquals('Paket B', $payload['akademik']['daftar_rombel'][0]['program']);
+    }
 }

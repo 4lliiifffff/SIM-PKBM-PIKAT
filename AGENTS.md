@@ -35,17 +35,21 @@ Setiap AI-Agent **DILARANG KERAS** langsung menulis kode sebelum memahami strukt
 
 ### 3.1 Identitas & Deskripsi Proyek
 - **Nama Sistem**: **SIMPIKAT** (*Sistem Informasi Manajemen PKBM Pintar Berbakat*).
-- **Jenis Sistem**: Sistem Informasi Manajemen & ERP Pendidikan Non-Formal (Kesetaraan Paket A, Paket B, Paket C IPA/IPS, serta Kursus & Pelatihan Vokasi).
-- **Teknologi Utama**: PHP 8.2+, Laravel 11/12 (MVC), MySQL Relational Database, Blade Template Engine, Bootstrap 5 / Tailwind CSS, JavaScript Vanilla, Spatie Role-Based Access Control (RBAC).
+- **Jenis Sistem**: Sistem Informasi Manajemen & ERP Pendidikan Non-Formal (Fokus Murni: Pendidikan Kesetaraan Paket A, Paket B, dan Paket C).
+- **Kebaruan Regulasi Kurikulum**:
+  - Sesuai dengan **Kurikulum Merdeka** (Permendikbudristek No. 12 Tahun 2024), pada jenjang Paket C **sudah tidak ada penjurusan IPA dan IPS**. Struktur kurikulum menggunakan Fase E (Kelas X / Umum) dan Fase F (Kelas XI & XII / Mata Pelajaran Pilihan sesuai minat dan bakat).
+  - Pada PKBM Pintar Berbakat sebagai objek penelitian, **TIDAK ADA program kecakapan hidup, kursus, maupun pelatihan vokasi**. Seluruh proses bisnis dan dokumentasi berfokus secara eksklusif pada Pendidikan Kesetaraan Paket A, B, dan C.
+- **Teknologi Utama**: PHP 8.2+, Laravel 11/12 (MVC), MySQL Relational Database, Blade Template Engine, Tailwind CSS v4, JavaScript Vanilla, Spatie Role-Based Access Control (RBAC).
 - **Pilar Modul Utama**:
-  1. **CMS & Portal Publik**: Profil lembaga, program, berita, testimoni, FAQ, dan widget kontak WhatsApp dinamis.
+  1. **CMS & Portal Publik**: Profil lembaga, program kesetaraan, berita, testimoni, FAQ, dan widget kontak WhatsApp dinamis.
   2. **Penerimaan Murid Baru (PMB) Online**: Alur pendaftaran multi-tahap, verifikasi berkas, dan konversi pesan konsultasi.
   3. **Buku Induk Register Abadi Warga Belajar**: Standar Kemendikbudristek Bagian A s.d. L, validasi NIK/NISN, nomor register otomatis (`REG-YYYY-XXXX`), dan *Integrity Locking*.
-  4. **Akademik, Kurikulum & Rombel**: Tahun ajaran, struktur kurikulum, rombongan belajar, penugasan tutor, dan e-Rapor format cetak A4.
+  4. **Akademik, Kurikulum & Rombel**: Tahun ajaran, struktur Kurikulum Merdeka (Fase A s.d. F), rombongan belajar, penugasan tutor, dan e-Rapor format cetak A4.
   5. **Kartu Pelajar Digital**: Standar kartu ID-1 dengan pasfoto dan barcode/QR.
   6. **Kesiapan 8 Standar Akreditasi BAN-PDM / BAN-PNF**: 72 butir instrumen digital (Profil Pimpinan, Legalitas, Sarpras, Keuangan/BOSP/RAPB/Buku Kas, Kurikulum, RPP, Monev IKBM, Prestasi).
   7. **Portal Asesor Terisolasi (`/asesor`)**: Mode *Read-Only* ketat, penilaian instrumen 72 butir (0-100), dan penerbitan Berita Acara Visitasi.
   8. **Manajemen 6 Peran Pengguna (RBAC)**: Super Admin, Admin TU, Tutor/Pendidik, Peserta Didik (Warga Belajar), Orang Tua/Wali, dan Asesor Akreditasi.
+
 
 ---
 
@@ -200,5 +204,42 @@ Setiap AI-Agent **DILARANG KERAS** menggunakan efek kaca kabur (*backdrop-blur*,
    - Pada elemen `<dialog>`, gunakan `dialog::backdrop { background-color: rgba(0, 0, 0, 0.65); backdrop-filter: none !important; }` atau kelas Blade `backdrop:bg-black/60`.
 3. **Kontras & Kejelasan Fokus Visual**:
    - Overlay gelap dengan transparansi murni memberikan pemisahan layer yang jelas antara konten latar belakang dan modal aktif di atasnya tanpa distorsi blur.
+
+---
+
+## 11. Aturan Wajib: Standardisasi Styling app.css & Ekosistem Komponen Reusable
+
+Setiap perancangan antarmuka, pembaruan layout, dan pembuatan halaman Blade **WAJIB**:
+1. **Mematuhi Desain Terstandarisasi app.css**:
+   - Seluruh token warna wajib menggunakan **Tricolor Identity PKBM Pintar Berbakat**: Primary Navy (`#1B3A78`), Accent Red (`#E31E24`), Accent Gold/Orange (`#F5A017`), Status Emerald (`#10B981`), dan Netral Slate/Ink.
+   - Tipografi wajib terstandarisasi: Font Utama `'Satoshi', 'Geist'` dan Font Monospace `'JetBrains Mono'`.
+   - Gunakan Button Architecture, Double-Bezel Card System, dan Bento Grid yang telah dikonfigurasi di `resources/css/app.css`.
+2. **Membangun & Menggunakan Ekosistem Komponen Terpusat**:
+   - Setiap elemen UI yang dipakai berulang wajib diletakkan di `resources/views/komponen/` (seperti `ikon.blade.php`, `modal-konfirmasi`, `badge-status`, `search-filter`, `upload-berkas`, `stat-card`).
+   - Dilarang melakukan duplikasi kode HTML/CSS antar-view.
+
+---
+
+## 12. Aturan Wajib: Pencatatan Perubahan Signifikan & Penulisan Laporan Proyek Akhir di Folder docs/
+
+Setiap kali AI-Agent membuat atau memodifikasi fitur penting, modul baru, skema database (tabel/migrasi baru), rute utama, atau perombakan sistem, AI-Agent **WAJIB**:
+1. **Mencatat Perubahan Signifikan**:
+   - Mencatat penambahan fitur penting, skema tabel, dan rute baru ke dalam file dokumen [docs/LAPORAN_PROYEK_AKHIR_IMPLEMENTASI_SISTEM.md](file:///c:/laragon/www/SIMPIKAT/docs/LAPORAN_PROYEK_AKHIR_IMPLEMENTASI_SISTEM.md) serta [DOKUMENTASI_PROGRES_PROYEK.md](file:///c:/laragon/www/SIMPIKAT/DOKUMENTASI_PROGRES_PROYEK.md).
+2. **Kualitas Penulisan Paragraf Mendalam (Multi-Paragraph Standard)**:
+   - Setiap pembahasan sub-bab dalam laporan proyek akhir wajib diuraikan sejelas-jelasnya dan mendalam dengan susunan **multi-paragraf** (tidak dibatasi hanya dalam satu paragraf ringkas).
+3. **Standar Daftar Pustaka dengan DOI Valid (Zero Fake/Hallucinated DOIs)**:
+   - Seluruh referensi jurnal dan prosiding ilmiah **WAJIB menyertakan Digital Object Identifier (DOI) yang valid dan aktif** (`https://doi.org/10.xxxx/...`). Dilarang keras membuat DOI palsu (*DOI gaib*).
+   - Sumber buku dan regulasi pemerintah (Permendikbudristek) wajib menyertakan penerbit resmi atau tautan aktif JDIH Kemendikbudristek.
+4. **Menjaga Struktur Skema Proyek Akhir Terstandarisasi**:
+   - Dokumen proyek akhir di folder `docs/` wajib selalu mencerminkan status implementasi aktual dengan sistematika:
+     - **BAB I PENDAHULUAN** (Latar Belakang, Rumusan Masalah, Tujuan, Batasan Masalah, Manfaat).
+     - **BAB II TINJAUAN PUSTAKA** (Teori SIM, Konsep ERP Pendidikan Kesetaraan & Vokasi PKBM, 8 Standar BAN-PDM/BAN-PNF, Laravel MVC, Blade, MySQL, SSO).
+     - **BAB III METODOLOGI** (Teknik Pengumpulan Data, Analisis Sistem yang Berjalan As-Is, Siklus Agile).
+     - **BAB IV HASIL DAN PEMBAHASAN** (Gambaran Umum Sistem, Analisis Kebutuhan Pengguna, Fungsional REQ-XX, Non-Fungsional, Perancangan Sistem: Use Case Diagram, Use Case Skenario, ERD Crow's Foot, Struktur Menu RBAC, Implementasi Database, Implementasi Tampilan Sistem berbasis `app.css` & Komponen, serta Hosting/Deployment).
+     - **BAB V KESIMPULAN DAN SARAN** (Kesimpulan Implementasi, Saran Pengembangan Lanjutan).
+     - **DAFTAR PUSTAKA** (Jurnal dengan DOI Valid, Buku, Regulasi Permendikbudristek Resmi).
+     - **LAMPIRAN** (Log Perubahan Signifikan Sistem, Struktur Rute, Matriks Hak Akses RBAC).
+
+
 
 

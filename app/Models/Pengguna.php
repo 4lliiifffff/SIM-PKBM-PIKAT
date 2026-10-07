@@ -111,6 +111,22 @@ class Pengguna extends Authenticatable
         return $this->hasMany(Postingan::class, 'penulis_id');
     }
 
+    /**
+     * Profil Peserta Didik (jika pengguna adalah Murid/Peserta Didik).
+     */
+    public function pesertaDidik(): \Illuminate\Database\Eloquent\Relations\HasOne
+    {
+        return $this->hasOne(PesertaDidik::class, 'pengguna_id');
+    }
+
+    /**
+     * Rombongan Belajar yang diwalikan oleh pengguna ini (jika pengguna adalah Tutor).
+     */
+    public function rombelWali(): HasMany
+    {
+        return $this->hasMany(Rombel::class, 'tutor_id');
+    }
+
     // =========================================================
     // HELPER METHODS (6 ROLE RESMI)
     // =========================================================
