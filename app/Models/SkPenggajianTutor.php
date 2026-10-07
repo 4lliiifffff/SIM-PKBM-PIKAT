@@ -1,0 +1,61 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+
+class SkPenggajianTutor extends Model
+{
+    use HasFactory;
+
+    protected $table = 'sk_penggajian_tutor';
+
+    protected $fillable = [
+        'nomor_sk',
+        'judul_sk',
+        'berlaku_mulai',
+        'berlaku_sampai',
+        'is_aktif',
+        'catatan',
+    ];
+
+    protected $casts = [
+        'berlaku_mulai'   => 'date',
+        'berlaku_sampai'  => 'date',
+        'is_aktif'        => 'boolean',
+    ];
+
+    /**
+     * Relasi ke butir-butir tarif item SK.
+     */
+    public function items(): HasMany
+    {
+        return $this->hasMany(SkPenggajianItem::class, 'sk_penggajian_tutor_id')->orderBy('urutan');
+    }
+
+    /**
+     * Relasi ke data penggajian yang merujuk SK ini.
+     */
+    public function penggajian(): HasMany
+    {
+        return $this->hasMany(PenggajianTutor::class, 'sk_penggajian_tutor_id');
+    }
+
+    /**
+     * Dapatkan SK yang sedang aktif saat ini.
+     */
+    public static function getSkAktif(): ?self
+    {
+        return self::where('is_aktif', true)
+            ->whereDate('berlaku_mulai', '<=', now())
+            ->where(function ($q) {
+                $q->whereNull('berlaku_sampai')->orWhereDate('berlaku_sampai', '>=', now());
+            })
+            ->latest('berlaku_mulai')
+            ->first();
+    }
+}

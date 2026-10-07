@@ -268,16 +268,39 @@ Route::prefix('akreditasi')->name('akreditasi.')->group(function () {
 });
 
 // ============================================================
-// MODUL KEUANGAN (BUKU BESAR AKUNTANSI & JURNAL UMUM)
+// MODUL KEUANGAN (KAS SEDERHANA, BUKU BESAR & AKUNTANSI)
 // ============================================================
 Route::prefix('keuangan')->name('keuangan.')->group(function () {
     Route::get('/',                                    [KeuanganAdminController::class, 'index'])->name('index');
+    Route::post('/kas-sederhana',                      [KeuanganAdminController::class, 'simpanKasSederhana'])->name('kas_sederhana.simpan');
+    Route::delete('/kas-sederhana/{transaksi}',         [KeuanganAdminController::class, 'hapusKasSederhana'])->name('kas_sederhana.hapus');
     Route::post('/jurnal',                             [KeuanganAdminController::class, 'simpanJurnal'])->name('jurnal.simpan');
     Route::delete('/jurnal/{jurnal}',                  [KeuanganAdminController::class, 'hapusJurnal'])->name('jurnal.hapus');
     Route::post('/akun',                               [KeuanganAdminController::class, 'simpanAkun'])->name('akun.simpan');
     Route::put('/akun/{akun}',                         [KeuanganAdminController::class, 'updateAkun'])->name('akun.update');
     Route::delete('/akun/{akun}',                      [KeuanganAdminController::class, 'hapusAkun'])->name('akun.hapus');
     Route::get('/cetak-laporan',                       [KeuanganAdminController::class, 'cetakLaporan'])->name('cetak_laporan');
+});
+
+// ============================================================
+// MODUL PENGGAJIAN TUTOR TERPADU (SK DINAMIS & PRESENSI PIKAT)
+// ============================================================
+use App\Http\Controllers\Admin\PenggajianAdminController;
+
+Route::prefix('penggajian')->name('penggajian.')->group(function () {
+    Route::get('/',                                    [PenggajianAdminController::class, 'index'])->name('index');
+    Route::post('/draf',                               [PenggajianAdminController::class, 'buatDraf'])->name('buat_draf');
+    Route::get('/sk',                                  [PenggajianAdminController::class, 'skIndex'])->name('sk.index');
+    Route::post('/sk',                                 [PenggajianAdminController::class, 'skSimpan'])->name('sk.simpan');
+    Route::get('/sk/{sk}',                             [PenggajianAdminController::class, 'skDetail'])->name('sk.detail');
+    Route::post('/sk/{sk}/item',                       [PenggajianAdminController::class, 'skItemSimpan'])->name('sk.item.simpan');
+    Route::delete('/sk/item/{item}',                   [PenggajianAdminController::class, 'skItemHapus'])->name('sk.item.hapus');
+    Route::get('/{penggajian}',                        [PenggajianAdminController::class, 'detail'])->name('detail');
+    Route::post('/{penggajian}/import-presensi',       [PenggajianAdminController::class, 'importPresensi'])->name('import_presensi');
+    Route::post('/{penggajian}/item',                  [PenggajianAdminController::class, 'tambahItem'])->name('item.simpan');
+    Route::delete('/item/{detail}',                    [PenggajianAdminController::class, 'hapusItem'])->name('item.hapus');
+    Route::post('/{penggajian}/setujui',               [PenggajianAdminController::class, 'setujui'])->name('setujui');
+    Route::get('/{penggajian}/cetak-slip',             [PenggajianAdminController::class, 'cetakSlip'])->name('cetak_slip');
 });
 
 // ============================================================

@@ -41,6 +41,11 @@ Dokumen ini mereferensikan dan menegakkan seluruh aturan resmi yang didefinisika
     - **Standar Multi-Paragraf Mendalam**: Setiap bab/sub-bab wajib diuraikan sejelas-jelasnya dengan susunan multi-paragraf komprehensif (dilarang hanya merangkum dalam satu paragraf pendek).
     - **Standar DOI Valid Mutlak**: Seluruh referensi jurnal/paper ilmiah dalam Daftar Pustaka wajib memiliki DOI yang valid dan dapat diakses (`https://doi.org/...`) tanpa adanya DOI halusinasi/palsu (*zero fake DOIs*).
     - Struktur dokumen laporan akhir wajib terstruktur rapi mengikuti skema 5 Bab (BAB I Pendahuluan, BAB II Tinjauan Pustaka, BAB III Metodologi, BAB IV Hasil dan Pembahasan [Use Case, ERD, Implementasi Database, Tampilan Sistem, Hosting], BAB V Kesimpulan & Saran, Daftar Pustaka, Lampiran).
+13. **Wajib Arsitektur Keuangan Sederhana & Penggajian Tutor Terpadu**:
+    - Keuangan harian menggunakan pendekatan ramah non-akuntan: **Jenis (Pemasukan/Pengeluaran) + Label Kategori + Nilai (Rp) + Bukti**. Pemetaan ke BKU BOSP berjalan otomatis di belakang layar.
+    - Penggajian tutor memadukan durasi mengajar riil dari `presensi-pikat-v2` (Poin 1 & 2) dengan poin-poin SK lainnya (Poin 3 s.d. 9) di SIMPIKAT berbasis SK berversi (*SK Versioning Engine*). Grand total otomatis dibukukan ke kas keuangan SIMPIKAT dengan label "Honorarium Tutor".
+    - Panduan rencana implementasi: [docs/RENCANA_IMPLEMENTASI_KEUANGAN_DAN_PENGGAJIAN_TUTOR.md](file:///c:/laragon/www/SIMPIKAT/docs/RENCANA_IMPLEMENTASI_KEUANGAN_DAN_PENGGAJIAN_TUTOR.md).
+
 
 
 

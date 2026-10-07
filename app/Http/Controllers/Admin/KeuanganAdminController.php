@@ -92,6 +92,20 @@ class KeuanganAdminController extends Controller
             'surplus_defisit'  => $surplusDefisit,
         ];
 
+        // 4. Data Pencatatan Kas Harian Sederhana (Label & Nilai)
+        $daftarKasHarian = \App\Models\KeuanganTransaksiKas::with(['kategoriLabel', 'pembuat'])
+            ->whereYear('tanggal', $tahun)
+            ->orderByDesc('tanggal')
+            ->orderByDesc('id')
+            ->paginate(20, ['*'], 'halaman_kas');
+
+        $kategoriMasuk = \App\Models\KeuanganKategoriLabel::pemasukan()->get();
+        $kategoriKeluar = \App\Models\KeuanganKategoriLabel::pengeluaran()->get();
+
+        $totalKasMasuk = (float) \App\Models\KeuanganTransaksiKas::whereYear('tanggal', $tahun)->where('jenis', 'masuk')->sum('nominal');
+        $totalKasKeluar = (float) \App\Models\KeuanganTransaksiKas::whereYear('tanggal', $tahun)->where('jenis', 'keluar')->sum('nominal');
+        $saldoKasHarian = $totalKasMasuk - $totalKasKeluar;
+
         return view('admin.keuangan.index', compact(
             'tab',
             'tahun',
@@ -103,7 +117,13 @@ class KeuanganAdminController extends Controller
             'totalKreditBuku',
             'saldoAkhirBuku',
             'daftarJurnal',
-            'ringkasan'
+            'ringkasan',
+            'daftarKasHarian',
+            'kategoriMasuk',
+            'kategoriKeluar',
+            'totalKasMasuk',
+            'totalKasKeluar',
+            'saldoKasHarian'
         ));
     }
 
@@ -264,5 +284,62 @@ class KeuanganAdminController extends Controller
             'akunKewajiban',
             'akunEkuitas'
         ));
+    }
+
+    /**
+     * Simpan Transaksi Kas Sederhana (Label & Nilai).
+     */
+    public function simpanKasSederhana(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'tanggal'           => 'required|date',
+            'jenis'             => 'required|in:masuk,keluar',
+            'kategori_label_id' => 'required|exists:keuangan_kategori_label,id',
+            'nominal'           => 'required|numeric|min:1',
+            'keterangan'        => 'nullable|string|max:500',
+            'nama_pihak'        => 'nullable|string|max:150',
+            'file_bukti'        => 'nullable|file|mimes:jpeg,jpg,png,pdf|max:3072',
+        ]);
+
+        $kategori = \App\Models\KeuanganKategoriLabel::findOrFail($validated['kategori_label_id']);
+        $filePath = null;
+
+        if ($request->hasFile('file_bukti')) {
+            $filePath = $request->file('file_bukti')->store('bukti_kas', 'public');
+        }
+
+        $nomorTrx = \App\Models\KeuanganTransaksiKas::generateNomorTransaksi($validated['jenis']);
+
+        \App\Models\KeuanganTransaksiKas::create([
+            'nomor_transaksi'   => $nomorTrx,
+            'tanggal'           => $validated['tanggal'],
+            'jenis'             => $validated['jenis'],
+            'kategori_label_id' => $kategori->id,
+            'label_kategori'    => $kategori->nama_label,
+            'nominal'           => (float) $validated['nominal'],
+            'keterangan'        => $validated['keterangan'] ?? null,
+            'nama_pihak'        => $validated['nama_pihak'] ?? null,
+            'file_bukti'        => $filePath,
+            'created_by'        => auth()->id(),
+        ]);
+
+        return redirect()->route('admin.keuangan.index', ['tab' => 'kas_harian'])
+            ->with('sukses', "Transaksi kas {$nomorTrx} sebesar Rp " . number_format((float) $validated['nominal'], 0, ',', '.') . " berhasil dicatat.");
+    }
+
+    /**
+     * Hapus Transaksi Kas Sederhana.
+     */
+    public function hapusKasSederhana(\App\Models\KeuanganTransaksiKas $transaksi): RedirectResponse
+    {
+        if ($transaksi->file_bukti && Storage::disk('public')->exists($transaksi->file_bukti)) {
+            Storage::disk('public')->delete($transaksi->file_bukti);
+        }
+
+        $nomorTrx = $transaksi->nomor_transaksi;
+        $transaksi->delete();
+
+        return redirect()->route('admin.keuangan.index', ['tab' => 'kas_harian'])
+            ->with('sukses', "Transaksi kas {$nomorTrx} berhasil dihapus.");
     }
 }

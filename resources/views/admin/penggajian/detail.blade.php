@@ -1,0 +1,518 @@
+@extends('layouts.admin')
+
+@section('judul_halaman', 'Rincian Honorarium Tutor - ' . $penggajian->tutor->nama)
+
+@section('konten')
+<div class="space-y-6">
+
+    {{-- Breadcrumb Navigation --}}
+    <nav class="flex items-center gap-2 text-xs font-medium text-slate-500">
+        <a href="{{ route('admin.dashboard') }}" class="hover:text-navy-700 transition-colors">Dashboard</a>
+        <x-komponen.ikon nama="chevron-right" kelas="w-3.5 h-3.5 text-slate-400" />
+        <a href="{{ route('admin.penggajian.index', ['bulan' => $penggajian->periode_bulan, 'tahun' => $penggajian->periode_tahun]) }}" class="hover:text-navy-700 transition-colors">Penggajian Tutor</a>
+        <x-komponen.ikon nama="chevron-right" kelas="w-3.5 h-3.5 text-slate-400" />
+        <span class="text-slate-900 font-bold">{{ $penggajian->tutor->nama }}</span>
+    </nav>
+
+    {{-- Profil Banner & Ringkasan Penggajian --}}
+    <div class="bg-white p-5 sm:p-6 rounded-2xl border border-slate-200 shadow-xs flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+        <div class="flex items-start sm:items-center gap-4">
+            <div class="w-14 h-14 rounded-2xl bg-navy-950 text-white font-black flex items-center justify-center text-xl flex-shrink-0 shadow-sm">
+                {{ substr($penggajian->tutor->nama, 0, 2) }}
+            </div>
+            <div>
+                <div class="flex flex-wrap items-center gap-2">
+                    <h1 class="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">{{ $penggajian->tutor->nama }}</h1>
+                    @if($penggajian->status === 'draf')
+                        <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-50 text-amber-700 border border-amber-200 flex items-center gap-1.5">
+                            <span class="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span>
+                            Draf Kerja
+                        </span>
+                    @elseif($penggajian->status === 'disetujui')
+                        <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 flex items-center gap-1">
+                            <x-komponen.ikon nama="check-circle" kelas="w-3.5 h-3.5 text-emerald-600" />
+                            Disetujui & Dibukukan
+                        </span>
+                    @else
+                        <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-blue-50 text-blue-700 border border-blue-200 flex items-center gap-1">
+                            <x-komponen.ikon nama="check-circle" kelas="w-3.5 h-3.5 text-blue-600" />
+                            Telah Dibayarkan
+                        </span>
+                    @endif
+                </div>
+                <div class="text-xs text-slate-500 mt-1 flex flex-wrap items-center gap-x-3 gap-y-1">
+                    <span>Periode: <strong>{{ \Carbon\Carbon::create(2024, $penggajian->periode_bulan, 1)->translatedFormat('F') }} {{ $penggajian->periode_tahun }}</strong></span>
+                    <span>•</span>
+                    <span>Dasar Tarif: <strong>{{ $penggajian->sk->nomor_sk ?? 'SK Standar' }}</strong></span>
+                    @if($penggajian->disetujui_pada)
+                        <span>•</span>
+                        <span>Disetujui oleh: <strong>{{ $penggajian->approver->nama ?? 'Admin' }}</strong> ({{ $penggajian->disetujui_pada->format('d/m/Y H:i') }})</span>
+                    @endif
+                </div>
+            </div>
+        </div>
+
+        {{-- Action Buttons --}}
+        <div class="flex flex-wrap items-center gap-2.5">
+            <a href="{{ route('admin.penggajian.cetak_slip', $penggajian->id) }}" target="_blank" class="inline-flex items-center gap-2 px-3.5 py-2 text-xs font-bold text-slate-700 bg-white hover:bg-slate-50 border border-slate-200 rounded-xl transition-colors shadow-xs">
+                <x-komponen.ikon nama="printer" kelas="w-4 h-4 text-slate-600" />
+                <span>Cetak Slip Gaji</span>
+            </a>
+
+            @if($penggajian->status === 'draf')
+                <button type="button" onclick="document.getElementById('modal-import-presensi').showModal()" class="inline-flex items-center gap-2 px-3.5 py-2 text-xs font-bold text-navy-800 bg-navy-50 hover:bg-navy-100 border border-navy-200 rounded-xl transition-colors">
+                    <x-komponen.ikon nama="arrow-down-tray" kelas="w-4 h-4 text-navy-700" />
+                    <span>Impor Presensi Pikat</span>
+                </button>
+                <button type="button" onclick="document.getElementById('modal-tambah-item').showModal()" class="inline-flex items-center gap-2 px-3.5 py-2 text-xs font-bold text-slate-700 bg-white hover:bg-slate-50 border border-slate-200 rounded-xl transition-colors shadow-xs">
+                    <x-komponen.ikon nama="plus" kelas="w-4 h-4 text-slate-600" />
+                    <span>+ Tambah Komponen</span>
+                </button>
+                <button type="button" onclick="document.getElementById('modal-setujui-payroll').showModal()" class="inline-flex items-center gap-2 px-4 py-2 text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl transition-colors shadow-sm">
+                    <x-komponen.ikon nama="check" kelas="w-4 h-4" />
+                    <span>Finalisasi & Buku Kas</span>
+                </button>
+            @endif
+        </div>
+    </div>
+
+    {{-- Ringkasan 4 Kartu Bento --}}
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="bg-white p-4.5 rounded-2xl border border-slate-200 shadow-xs">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Total Jam Mengajar</span>
+            <div class="text-xl font-black text-slate-900 mt-1">
+                {{ round($penggajian->total_menit_mengajar / 60, 1) }} Jam
+                <span class="text-xs font-semibold text-slate-400">({{ $penggajian->total_menit_mengajar }} Menit)</span>
+            </div>
+            <p class="text-[11px] text-slate-400 mt-0.5">Komunitas & Distance Learning</p>
+        </div>
+
+        <div class="bg-white p-4.5 rounded-2xl border border-slate-200 shadow-xs">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Honor Durasi Mengajar</span>
+            <div class="text-xl font-black text-slate-900 mt-1">
+                Rp {{ number_format($penggajian->total_honor_mengajar, 0, ',', '.') }}
+            </div>
+            <p class="text-[11px] text-slate-400 mt-0.5">Sesuai tarif SK Poin 1 & 2</p>
+        </div>
+
+        <div class="bg-white p-4.5 rounded-2xl border border-slate-200 shadow-xs">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Honor Tugas & Lainnya</span>
+            <div class="text-xl font-black text-slate-900 mt-1">
+                Rp {{ number_format($penggajian->total_tugas_tambahan, 0, ',', '.') }}
+            </div>
+            <p class="text-[11px] text-slate-400 mt-0.5">Asesmen, Rapor, Rapat & Outing</p>
+        </div>
+
+        <div class="bg-navy-950 text-white p-4.5 rounded-2xl shadow-sm flex flex-col justify-between">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Grand Total Bersih</span>
+            <div>
+                <div class="text-2xl font-black text-amber-400">
+                    Rp {{ number_format($penggajian->grand_total_diterima, 0, ',', '.') }}
+                </div>
+                <p class="text-[11px] text-slate-300 mt-0.5">Total dibayarkan ke pendidik</p>
+            </div>
+        </div>
+    </div>
+
+    {{-- BAGIAN 1: Rincian Sesi Mengajar (Poin 1 Komunitas & Poin 2 Distance Learning) --}}
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+        <div class="p-5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-slate-50/60">
+            <div>
+                <div class="flex items-center gap-2">
+                    <span class="w-6 h-6 rounded-lg bg-navy-100 text-navy-800 font-bold text-xs flex items-center justify-center">1-2</span>
+                    <h2 class="text-sm font-bold text-slate-900">Honor Durasi Mengajar (Presensi Pikat)</h2>
+                </div>
+                <p class="text-xs text-slate-500 mt-0.5">Rekonsiliasi sesi Tutorial Komunitas & Distance Learning.</p>
+            </div>
+            @if($penggajian->status === 'draf')
+                <button type="button" onclick="document.getElementById('modal-import-presensi').showModal()" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold text-navy-800 bg-white hover:bg-slate-50 border border-slate-200 rounded-xl transition-colors shadow-xs">
+                    <x-komponen.ikon nama="arrow-down-tray" kelas="w-3.5 h-3.5" />
+                    <span>Upload CSV / JSON Presensi</span>
+                </button>
+            @endif
+        </div>
+
+        @php
+            $itemMengajar = $penggajian->details->filter(fn($d) => in_array($d->jenis_kegiatan, ['komunitas', 'distance_learning']));
+        @endphp
+
+        @if($itemMengajar->count() > 0)
+            {{-- Tabel Desktop --}}
+            <div class="hidden md:block overflow-x-auto">
+                <table class="w-full text-left text-xs text-slate-600">
+                    <thead class="bg-slate-50 text-[11px] font-bold uppercase tracking-wider text-slate-500 border-b border-slate-200">
+                        <tr>
+                            <th class="px-5 py-3">Tanggal / Sesi</th>
+                            <th class="px-4 py-3">Jenis Kegiatan</th>
+                            <th class="px-4 py-3">Durasi</th>
+                            <th class="px-4 py-3">Karakteristik Kelas</th>
+                            <th class="px-4 py-3 text-right">Tarif Satuan (SK)</th>
+                            <th class="px-4 py-3 text-right">Jumlah Honor</th>
+                            @if($penggajian->status === 'draf')
+                                <th class="px-5 py-3 text-center">Aksi</th>
+                            @endif
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100">
+                        @foreach($itemMengajar as $item)
+                            <tr class="hover:bg-slate-50/50">
+                                <td class="px-5 py-3.5 font-semibold text-slate-800">
+                                    {{ $item->tanggal_kegiatan ? $item->tanggal_kegiatan->format('d/m/Y') : 'Sesi Terjadwal' }}
+                                    @if($item->deskripsi)
+                                        <div class="text-[11px] text-slate-400 font-normal">{{ $item->deskripsi }}</div>
+                                    @endif
+                                </td>
+                                <td class="px-4 py-3.5">
+                                    @if($item->jenis_kegiatan === 'komunitas')
+                                        <span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-blue-50 text-blue-700 border border-blue-200">
+                                            Komunitas (Tatap Muka)
+                                        </span>
+                                    @else
+                                        <span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-purple-50 text-purple-700 border border-purple-200">
+                                            Distance Learning (Online)
+                                        </span>
+                                    @endif
+                                </td>
+                                <td class="px-4 py-3.5 font-medium text-slate-700">
+                                    {{ $item->durasi_menit ?? 0 }} Menit
+                                </td>
+                                <td class="px-4 py-3.5">
+                                    @if($item->is_abk)
+                                        <span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-amber-50 text-amber-700 border border-amber-200">
+                                            Kelas ABK (Khusus)
+                                        </span>
+                                    @else
+                                        <span class="text-slate-500 text-[11px]">Kelas Reguler</span>
+                                    @endif
+                                    @if($item->jumlah_rombel > 1)
+                                        <span class="ml-1 text-[10px] text-slate-400">({{ $item->jumlah_rombel }} Rombel Gabungan)</span>
+                                    @endif
+                                </td>
+                                <td class="px-4 py-3.5 text-right font-semibold text-slate-700">
+                                    Rp {{ number_format($item->tarif_satuan, 0, ',', '.') }}
+                                </td>
+                                <td class="px-4 py-3.5 text-right font-black text-slate-900">
+                                    Rp {{ number_format($item->subtotal, 0, ',', '.') }}
+                                </td>
+                                @if($penggajian->status === 'draf')
+                                    <td class="px-5 py-3.5 text-center">
+                                        <form method="POST" action="{{ route('admin.penggajian.hapus_item', $item->id) }}" onsubmit="return confirm('Hapus sesi ini?')">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button type="submit" class="text-rose-500 hover:text-rose-700 p-1 rounded-lg hover:bg-rose-50 transition-colors">
+                                                <x-komponen.ikon nama="trash" kelas="w-4 h-4" />
+                                            </button>
+                                        </form>
+                                    </td>
+                                @endif
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            </div>
+
+            {{-- Kartu Mobile --}}
+            <div class="block md:hidden divide-y divide-slate-100">
+                @foreach($itemMengajar as $item)
+                    <div class="p-4 space-y-2 text-xs">
+                        <div class="flex items-center justify-between">
+                            <span class="font-bold text-slate-900">
+                                {{ $item->tanggal_kegiatan ? $item->tanggal_kegiatan->format('d M Y') : 'Sesi Terjadwal' }}
+                            </span>
+                            <span class="font-black text-slate-900">
+                                Rp {{ number_format($item->subtotal, 0, ',', '.') }}
+                            </span>
+                        </div>
+                        <div class="flex items-center gap-2 text-[11px] text-slate-500">
+                            <span>{{ $item->jenis_kegiatan === 'komunitas' ? 'Komunitas' : 'Distance Learning' }}</span>
+                            <span>•</span>
+                            <span>{{ $item->durasi_menit }} mnt</span>
+                            @if($item->is_abk)
+                                <span>•</span>
+                                <span class="text-amber-600 font-bold">ABK</span>
+                            @endif
+                        </div>
+                        @if($penggajian->status === 'draf')
+                            <div class="pt-1 flex justify-end">
+                                <form method="POST" action="{{ route('admin.penggajian.hapus_item', $item->id) }}" onsubmit="return confirm('Hapus?')">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button type="submit" class="text-rose-500 text-[11px] font-bold">Hapus Sesi</button>
+                                </form>
+                            </div>
+                        @endif
+                    </div>
+                @endforeach
+            </div>
+        @else
+            <div class="p-8 text-center">
+                <div class="w-12 h-12 rounded-2xl bg-slate-100 text-slate-400 mx-auto flex items-center justify-center mb-3">
+                    <x-komponen.ikon nama="clock" kelas="w-6 h-6" />
+                </div>
+                <h3 class="text-xs font-bold text-slate-700">Belum Ada Rekapitulasi Sesi Mengajar</h3>
+                <p class="text-xs text-slate-400 mt-1 max-w-sm mx-auto">
+                    Impor rekonsiliasi durasi mengajar dari file CSV/JSON presensi-pikat-v2 atau tambahkan komponen manual.
+                </p>
+                @if($penggajian->status === 'draf')
+                    <div class="mt-4">
+                        <button type="button" onclick="document.getElementById('modal-import-presensi').showModal()" class="inline-flex items-center gap-2 px-4 py-2 text-xs font-bold text-white bg-navy-900 hover:bg-navy-800 rounded-xl transition-colors">
+                            <x-komponen.ikon nama="arrow-down-tray" kelas="w-4 h-4" />
+                            <span>Unggah Berkas Presensi Pikat</span>
+                        </button>
+                    </div>
+                @endif
+            </div>
+        @endif
+    </div>
+
+    {{-- BAGIAN 2: Komponen Tugas Tambahan, Asesmen, e-Rapor, & Honor Lainnya (Poin 3 s.d. 9) --}}
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+        <div class="p-5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-slate-50/60">
+            <div>
+                <div class="flex items-center gap-2">
+                    <span class="w-6 h-6 rounded-lg bg-emerald-100 text-emerald-800 font-bold text-xs flex items-center justify-center">3-9</span>
+                    <h2 class="text-sm font-bold text-slate-900">Tugas Tambahan, Asesmen, e-Rapor & Komponen Lainnya</h2>
+                </div>
+                <p class="text-xs text-slate-500 mt-0.5">Matrikulasi, Kasus Khusus, Soal/Periksa STS/SAS/SAT, e-Rapor, Rapat, Outing, dan Tugas Lembaga.</p>
+            </div>
+            @if($penggajian->status === 'draf')
+                <button type="button" onclick="document.getElementById('modal-tambah-item').showModal()" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold text-emerald-800 bg-white hover:bg-slate-50 border border-slate-200 rounded-xl transition-colors shadow-xs">
+                    <x-komponen.ikon nama="plus" kelas="w-3.5 h-3.5" />
+                    <span>+ Tambah Komponen Poin 3-9</span>
+                </button>
+            @endif
+        </div>
+
+        @php
+            $itemLain = $penggajian->details->filter(fn($d) => !in_array($d->jenis_kegiatan, ['komunitas', 'distance_learning']));
+        @endphp
+
+        @if($itemLain->count() > 0)
+            <div class="divide-y divide-slate-100">
+                @foreach($itemLain as $item)
+                    <div class="p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-slate-50/50 transition-colors">
+                        <div class="space-y-1">
+                            <div class="flex items-center gap-2">
+                                <span class="px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider {{ $item->tipe_nilai === 'pengurang' ? 'bg-rose-50 text-rose-700 border border-rose-200' : 'bg-slate-100 text-slate-700 border border-slate-200' }}">
+                                    {{ $item->jenis_kegiatan }}
+                                </span>
+                                <span class="text-xs font-bold text-slate-900">{{ $item->deskripsi }}</span>
+                            </div>
+                            <div class="text-[11px] text-slate-500 flex items-center gap-2">
+                                <span>Volume: <strong>{{ $item->volume }}</strong></span>
+                                <span>×</span>
+                                <span>Tarif: <strong>Rp {{ number_format($item->tarif_satuan, 0, ',', '.') }}</strong></span>
+                                @if($item->tanggal_kegiatan)
+                                    <span>•</span>
+                                    <span>Tgl: {{ $item->tanggal_kegiatan->format('d/m/Y') }}</span>
+                                @endif
+                            </div>
+                        </div>
+
+                        <div class="flex items-center justify-between sm:justify-end gap-4">
+                            <div class="text-right">
+                                <div class="text-sm font-black {{ $item->tipe_nilai === 'pengurang' ? 'text-rose-600' : 'text-slate-900' }}">
+                                    {{ $item->tipe_nilai === 'pengurang' ? '-' : '' }}Rp {{ number_format($item->subtotal, 0, ',', '.') }}
+                                </div>
+                                <span class="text-[10px] text-slate-400">{{ $item->tipe_nilai === 'pengurang' ? 'Potongan' : 'Penambah' }}</span>
+                            </div>
+                            @if($penggajian->status === 'draf')
+                                <form method="POST" action="{{ route('admin.penggajian.hapus_item', $item->id) }}" onsubmit="return confirm('Hapus komponen ini?')">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button type="submit" class="text-rose-500 hover:text-rose-700 p-1.5 rounded-lg hover:bg-rose-50 transition-colors">
+                                        <x-komponen.ikon nama="trash" kelas="w-4 h-4" />
+                                    </button>
+                                </form>
+                            @endif
+                        </div>
+                    </div>
+                @endforeach
+            </div>
+        @else
+            <div class="p-8 text-center text-xs text-slate-400">
+                Belum ada rincian tugas tambahan atau asesmen. Klik <strong>+ Tambah Komponen</strong> untuk menambahkan.
+            </div>
+        @endif
+    </div>
+
+</div>
+
+{{-- MODAL 1: Impor Berkas Presensi Pikat --}}
+<dialog id="modal-import-presensi" class="rounded-2xl shadow-2xl p-0 w-full max-w-lg backdrop:bg-black/60 border border-slate-200 m-auto">
+    <div class="p-5 border-b border-slate-100 flex items-center justify-between bg-slate-50">
+        <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2">
+            <x-komponen.ikon nama="arrow-down-tray" kelas="w-5 h-5 text-navy-700" />
+            <span>Impor Data Presensi Mengajar (Poin 1 & 2)</span>
+        </h3>
+        <button type="button" onclick="document.getElementById('modal-import-presensi').close()" class="text-slate-400 hover:text-slate-700">
+            <x-komponen.ikon nama="x-mark" kelas="w-5 h-5" />
+        </button>
+    </div>
+    <form method="POST" action="{{ route('admin.penggajian.import_presensi', $penggajian->id) }}" enctype="multipart/form-data" class="p-5 space-y-4">
+        @csrf
+        <div class="text-xs text-slate-600 bg-slate-50 p-3.5 rounded-xl border border-slate-200 leading-relaxed">
+            <div class="font-bold text-slate-800 mb-1">Format Berkas yang Didukung:</div>
+            <p>1. <strong>JSON File</strong>: Ekspor data sesi presensi mengajar dari <code>presensi-pikat-v2</code>.</p>
+            <p>2. <strong>CSV File</strong>: Format kolom: <code>tanggal, jenis (komunitas/distance_learning), durasi_menit, is_abk (0/1), jumlah_rombel, keterangan</code></p>
+        </div>
+
+        <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1.5">Pilih Berkas (.csv / .json) *</label>
+            <input type="file" name="file_presensi" required accept=".csv,.json,.txt" class="w-full text-xs text-slate-700 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-navy-50 file:text-navy-700 hover:file:bg-navy-100 border border-slate-300 rounded-xl p-2">
+        </div>
+
+        <div class="pt-3 border-t border-slate-100 flex items-center justify-end gap-2">
+            <button type="button" onclick="document.getElementById('modal-import-presensi').close()" class="px-4 py-2 text-xs font-bold text-slate-600 hover:bg-slate-100 rounded-xl transition-colors">
+                Batal
+            </button>
+            <button type="submit" class="px-4 py-2 text-xs font-bold text-white bg-navy-900 hover:bg-navy-800 rounded-xl transition-colors shadow-sm">
+                Mulai Impor & Kalkulasi SK
+            </button>
+        </div>
+    </form>
+</dialog>
+
+{{-- MODAL 2: Tambah Komponen Upah Manual (Poin 3-9 / Custom) --}}
+<dialog id="modal-tambah-item" class="rounded-2xl shadow-2xl p-0 w-full max-w-lg backdrop:bg-black/60 border border-slate-200 m-auto">
+    <div class="p-5 border-b border-slate-100 flex items-center justify-between bg-slate-50">
+        <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2">
+            <x-komponen.ikon nama="plus-circle" kelas="w-5 h-5 text-emerald-600" />
+            <span>Tambah Komponen Upah / Tugas Tambahan</span>
+        </h3>
+        <button type="button" onclick="document.getElementById('modal-tambah-item').close()" class="text-slate-400 hover:text-slate-700">
+            <x-komponen.ikon nama="x-mark" kelas="w-5 h-5" />
+        </button>
+    </div>
+    <form method="POST" action="{{ route('admin.penggajian.tambah_item', $penggajian->id) }}" class="p-5 space-y-4">
+        @csrf
+
+        {{-- Pilih Template dari Butir SK --}}
+        <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1.5">Pilih dari Butir SK Kepala Sekolah (Opsional)</label>
+            <select id="select-sk-template" onchange="applySkTemplate(this)" class="w-full text-xs font-semibold text-slate-800 bg-slate-50 border border-slate-300 rounded-xl px-3 py-2.5 focus:ring-1 focus:ring-navy-600 focus:border-navy-600">
+                <option value="">-- Input Bebas / Kustom --</option>
+                @foreach($skItems as $item)
+                    <option value="{{ $item->id }}" data-kode="{{ $item->kode_item }}" data-kategori="{{ $item->kategori }}" data-nama="{{ $item->nama_layanan }}" data-tarif="{{ $item->nominal_tarif }}">
+                        [{{ $item->kode_item }}] {{ $item->nama_layanan }} - Rp {{ number_format($item->nominal_tarif, 0, ',', '.') }}/{{ $item->satuan }}
+                    </option>
+                @endforeach
+            </select>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+            <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1.5">Jenis Kegiatan *</label>
+                <select name="jenis_kegiatan" id="input-jenis-kegiatan" required class="w-full text-xs font-semibold text-slate-800 bg-white border border-slate-300 rounded-xl px-3 py-2.5 focus:ring-1 focus:ring-navy-600 focus:border-navy-600">
+                    <option value="asesmen">Asesmen (STS / SAS / SAT)</option>
+                    <option value="matrikulasi">Matrikulasi</option>
+                    <option value="kasus_khusus">Kasus Khusus</option>
+                    <option value="rapor">Penyusunan e-Rapor</option>
+                    <option value="rapat">Rapat Kerja Tutor</option>
+                    <option value="outing">Outing / Kunjungan Belajar</option>
+                    <option value="tugas_tambahan">Tugas Tambahan / Akreditasi</option>
+                    <option value="potongan">Potongan / Penyesuaian</option>
+                </select>
+            </div>
+            <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1.5">Sifat Nilai *</label>
+                <select name="tipe_nilai" id="input-tipe-nilai" required class="w-full text-xs font-semibold text-slate-800 bg-white border border-slate-300 rounded-xl px-3 py-2.5 focus:ring-1 focus:ring-navy-600 focus:border-navy-600">
+                    <option value="penambah">Penambah Honor (+)</option>
+                    <option value="pengurang">Pengurang / Potongan (-)</option>
+                </select>
+            </div>
+        </div>
+
+        <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1.5">Deskripsi / Keterangan Tugas *</label>
+            <input type="text" name="deskripsi" id="input-deskripsi" required placeholder="Contoh: Pembuatan Soal & Pemeriksaan SAS Genap Paket C" class="w-full text-xs font-semibold text-slate-800 bg-white border border-slate-300 rounded-xl px-3 py-2.5 focus:ring-1 focus:ring-navy-600 focus:border-navy-600">
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+            <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1.5">Volume (Frekuensi / Jumlah) *</label>
+                <input type="number" name="volume" id="input-volume" value="1" min="1" required class="w-full text-xs font-semibold text-slate-800 bg-white border border-slate-300 rounded-xl px-3 py-2.5 focus:ring-1 focus:ring-navy-600 focus:border-navy-600">
+            </div>
+            <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1.5">Tarif Satuan (Rp) *</label>
+                <input type="number" name="tarif_satuan" id="input-tarif" value="50000" min="0" required class="w-full text-xs font-semibold text-slate-800 bg-white border border-slate-300 rounded-xl px-3 py-2.5 focus:ring-1 focus:ring-navy-600 focus:border-navy-600">
+            </div>
+        </div>
+
+        <input type="hidden" name="sk_penggajian_item_id" id="input-sk-item-id">
+
+        <div class="pt-3 border-t border-slate-100 flex items-center justify-end gap-2">
+            <button type="button" onclick="document.getElementById('modal-tambah-item').close()" class="px-4 py-2 text-xs font-bold text-slate-600 hover:bg-slate-100 rounded-xl transition-colors">
+                Batal
+            </button>
+            <button type="submit" class="px-4 py-2 text-xs font-bold text-white bg-navy-900 hover:bg-navy-800 rounded-xl transition-colors shadow-sm">
+                Simpan Komponen
+            </button>
+        </div>
+    </form>
+</dialog>
+
+{{-- MODAL 3: Finalisasi & Persetujuan Payroll --}}
+<dialog id="modal-setujui-payroll" class="rounded-2xl shadow-2xl p-0 w-full max-w-md backdrop:bg-black/60 border border-slate-200 m-auto">
+    <div class="p-5 border-b border-slate-100 flex items-center justify-between bg-slate-50">
+        <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2">
+            <x-komponen.ikon nama="check-circle" kelas="w-5 h-5 text-emerald-600" />
+            <span>Finalisasi & Persetujuan Penggajian</span>
+        </h3>
+        <button type="button" onclick="document.getElementById('modal-setujui-payroll').close()" class="text-slate-400 hover:text-slate-700">
+            <x-komponen.ikon nama="x-mark" kelas="w-5 h-5" />
+        </button>
+    </div>
+    <form method="POST" action="{{ route('admin.penggajian.setujui', $penggajian->id) }}" class="p-5 space-y-4">
+        @csrf
+        <div class="bg-emerald-50 text-emerald-900 p-3.5 rounded-xl border border-emerald-200 text-xs leading-relaxed">
+            <div class="font-bold mb-1">Otomasi Pembukuan Kas:</div>
+            <p>Setelah disetujui, sistem akan secara otomatis:</p>
+            <ul class="list-disc ml-4 mt-1 space-y-0.5">
+                <li>Mengunci rincian honor tutor periode ini (Integrity Locking).</li>
+                <li>Membukukan pengeluaran kas sebesar <strong>Rp {{ number_format($penggajian->grand_total_diterima, 0, ',', '.') }}</strong> dengan label <em>"Honorarium Tutor"</em>.</li>
+            </ul>
+        </div>
+
+        <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1.5">Catatan Administrator / Pimpinan</label>
+            <textarea name="catatan_admin" rows="2" placeholder="Catatan opsional persetujuan payroll..." class="w-full text-xs font-semibold text-slate-800 bg-white border border-slate-300 rounded-xl p-3 focus:ring-1 focus:ring-navy-600 focus:border-navy-600"></textarea>
+        </div>
+
+        <div class="pt-3 border-t border-slate-100 flex items-center justify-end gap-2">
+            <button type="button" onclick="document.getElementById('modal-setujui-payroll').close()" class="px-4 py-2 text-xs font-bold text-slate-600 hover:bg-slate-100 rounded-xl transition-colors">
+                Batal
+            </button>
+            <button type="submit" class="px-4 py-2 text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl transition-colors shadow-sm">
+                Setujui & Terbitkan Pengeluaran Kas
+            </button>
+        </div>
+    </form>
+</dialog>
+
+<script>
+function applySkTemplate(selectElem) {
+    const selectedOption = selectElem.options[selectElem.selectedIndex];
+    if (!selectedOption || !selectedOption.value) {
+        document.getElementById('input-sk-item-id').value = '';
+        return;
+    }
+
+    const kategori = selectedOption.getAttribute('data-kategori');
+    const nama = selectedOption.getAttribute('data-nama');
+    const tarif = selectedOption.getAttribute('data-tarif');
+
+    document.getElementById('input-sk-item-id').value = selectedOption.value;
+    document.getElementById('input-deskripsi').value = nama;
+    document.getElementById('input-tarif').value = tarif;
+
+    const jenisSelect = document.getElementById('input-jenis-kegiatan');
+    if (kategori === 'asesmen') jenisSelect.value = 'asesmen';
+    else if (kategori === 'rapor') jenisSelect.value = 'rapor';
+    else if (kategori === 'matrikulasi') jenisSelect.value = 'matrikulasi';
+    else if (kategori === 'rapat') jenisSelect.value = 'rapat';
+    else if (kategori === 'outing') jenisSelect.value = 'outing';
+    else jenisSelect.value = 'tugas_tambahan';
+}
+</script>
+@endsection

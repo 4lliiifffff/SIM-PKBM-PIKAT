@@ -1,0 +1,77 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+
+class KeuanganTransaksiKas extends Model
+{
+    use HasFactory;
+
+    protected $table = 'keuangan_transaksi_kas';
+
+    protected $fillable = [
+        'nomor_transaksi',
+        'tanggal',
+        'jenis',
+        'kategori_label_id',
+        'label_kategori',
+        'nominal',
+        'keterangan',
+        'nama_pihak',
+        'file_bukti',
+        'created_by',
+    ];
+
+    protected $casts = [
+        'tanggal' => 'date',
+        'nominal' => 'float',
+    ];
+
+    /**
+     * Relasi ke kategori label transaksi.
+     */
+    public function kategoriLabel(): BelongsTo
+    {
+        return $this->belongsTo(KeuanganKategoriLabel::class, 'kategori_label_id');
+    }
+
+    /**
+     * Relasi ke pengguna pencatat transaksi.
+     */
+    public function pembuat(): BelongsTo
+    {
+        return $this->belongsTo(Pengguna::class, 'created_by');
+    }
+
+    /**
+     * Scope filter pemasukan.
+     */
+    public function scopePemasukan($query)
+    {
+        return $query->where('jenis', 'masuk');
+    }
+
+    /**
+     * Scope filter pengeluaran.
+     */
+    public function scopePengeluaran($query)
+    {
+        return $query->where('jenis', 'keluar');
+    }
+
+    /**
+     * Helper generate nomor transaksi otomatis: TRX-YYYYMMDD-XXXX
+     */
+    public static function generateNomorTransaksi(string $jenis = 'masuk'): string
+    {
+        $prefix = ($jenis === 'masuk') ? 'KM' : 'KK'; // Kas Masuk / Kas Keluar
+        $tgl = date('Ymd');
+        $random = strtoupper(bin2hex(random_bytes(2)));
+        return "{$prefix}-{$tgl}-{$random}";
+    }
+}

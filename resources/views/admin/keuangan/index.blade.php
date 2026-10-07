@@ -82,6 +82,12 @@
     {{-- Navigasi Tab Utama --}}
     <div x-data="{ tabAktif: '{{ $tab }}' }" class="space-y-6">
         <div class="flex border-b border-slate-200 gap-2 overflow-x-auto pb-px">
+            <button @click="tabAktif = 'kas_harian'"
+                    :class="tabAktif === 'kas_harian' ? 'border-navy-800 text-navy-900 font-bold bg-navy-50/50' : 'border-transparent text-slate-500 hover:text-slate-800'"
+                    class="px-4 py-3 text-xs sm:text-sm border-b-2 rounded-t-lg transition-colors whitespace-nowrap flex items-center gap-2">
+                <x-komponen.ikon nama="cash" kelas="w-4 h-4 text-navy-800" />
+                <span class="font-bold text-navy-900">Kas Harian Sederhana (Label & Nilai)</span>
+            </button>
             <button @click="tabAktif = 'buku_besar'"
                     :class="tabAktif === 'buku_besar' ? 'border-emerald-600 text-emerald-700 font-bold' : 'border-transparent text-slate-500 hover:text-slate-800'"
                     class="px-4 py-3 text-xs sm:text-sm border-b-2 transition-colors whitespace-nowrap flex items-center gap-2">
@@ -106,6 +112,194 @@
                 <x-komponen.ikon nama="wallet" kelas="w-4 h-4" />
                 <span>Laporan Keuangan Resmi</span>
             </button>
+        </div>
+
+        {{-- ========================================================
+             TAB 0: KAS HARIAN SEDERHANA (LABEL & NILAI)
+             ======================================================== --}}
+        <div x-show="tabAktif === 'kas_harian'" class="space-y-6">
+            
+            {{-- Toolbar Kas Harian Sederhana --}}
+            <div class="bg-white border border-slate-200/80 rounded-2xl p-4 sm:p-5 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                    <h3 class="text-base sm:text-lg font-black text-slate-900 flex items-center gap-2">
+                        <x-komponen.ikon nama="cash" kelas="w-5 h-5 text-navy-800" />
+                        <span>Pencatatan Kas Masuk & Kas Keluar</span>
+                    </h3>
+                    <p class="text-xs text-slate-500 mt-0.5">Catat uang masuk atau keluar dengan mudah cukup memilih label kategori dan nominal tanpa rumus akuntansi rumit.</p>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2">
+                    <button type="button" onclick="bukaModalKas('masuk')"
+                            class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition-all shadow-xs flex items-center gap-1.5 cursor-pointer">
+                        <x-komponen.ikon nama="plus-circle" kelas="w-4 h-4 text-white" />
+                        <span>+ Catat Uang Masuk</span>
+                    </button>
+                    <button type="button" onclick="bukaModalKas('keluar')"
+                            class="px-3.5 py-2 rounded-xl bg-merah-600 hover:bg-merah-700 text-white text-xs font-bold transition-all shadow-xs flex items-center gap-1.5 cursor-pointer">
+                        <x-komponen.ikon nama="arrow-up-right" kelas="w-4 h-4 text-white" />
+                        <span>- Catat Uang Keluar</span>
+                    </button>
+                    <a href="{{ route('admin.penggajian.index') }}"
+                       class="px-3.5 py-2 rounded-xl bg-navy-800 hover:bg-navy-900 text-white text-xs font-bold transition-all shadow-xs flex items-center gap-1.5">
+                        <x-komponen.ikon nama="wallet" kelas="w-4 h-4 text-white" />
+                        <span>Penggajian Tutor</span>
+                    </a>
+                </div>
+            </div>
+
+            {{-- Ringkasan 3 Metrik Kas Sederhana --}}
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div class="bg-white border border-emerald-200/80 rounded-2xl p-4 shadow-xs flex items-center gap-3.5">
+                    <div class="w-11 h-11 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
+                        <x-komponen.ikon nama="arrow-down-left" kelas="w-6 h-6" />
+                    </div>
+                    <div>
+                        <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">Total Kas Masuk ({{ $tahun }})</span>
+                        <div class="text-lg sm:text-xl font-black text-emerald-600 font-mono mt-0.5">Rp {{ number_format($totalKasMasuk, 0, ',', '.') }}</div>
+                    </div>
+                </div>
+
+                <div class="bg-white border border-merah-200/80 rounded-2xl p-4 shadow-xs flex items-center gap-3.5">
+                    <div class="w-11 h-11 rounded-xl bg-merah-50 text-merah-600 flex items-center justify-center shrink-0">
+                        <x-komponen.ikon nama="arrow-up-right" kelas="w-6 h-6" />
+                    </div>
+                    <div>
+                        <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">Total Kas Keluar ({{ $tahun }})</span>
+                        <div class="text-lg sm:text-xl font-black text-merah-600 font-mono mt-0.5">Rp {{ number_format($totalKasKeluar, 0, ',', '.') }}</div>
+                    </div>
+                </div>
+
+                <div class="bg-white border border-navy-200/80 rounded-2xl p-4 shadow-xs flex items-center gap-3.5">
+                    <div class="w-11 h-11 rounded-xl bg-navy-50 text-navy-800 flex items-center justify-center shrink-0">
+                        <x-komponen.ikon nama="cash" kelas="w-6 h-6" />
+                    </div>
+                    <div>
+                        <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">Saldo Kas Bersih</span>
+                        <div class="text-lg sm:text-xl font-black font-mono mt-0.5 {{ $saldoKasHarian >= 0 ? 'text-navy-900' : 'text-merah-600' }}">
+                            {{ $saldoKasHarian >= 0 ? 'Rp ' : '-Rp ' }}{{ number_format(abs($saldoKasHarian), 0, ',', '.') }}
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            {{-- Tabel Mutasi Kas Sederhana (Dual Desktop/Mobile View) --}}
+            <div class="bg-white border border-slate-200/80 rounded-2xl shadow-xs overflow-hidden">
+                <div class="p-4 sm:p-5 border-b border-slate-100 flex items-center justify-between">
+                    <h4 class="text-sm sm:text-base font-bold text-slate-900">Riwayat Mutasi Kas Harian</h4>
+                    <span class="text-xs text-slate-400 font-medium">Total {{ $daftarKasHarian->total() }} transaksi tercatat</span>
+                </div>
+
+                {{-- Tampilan Desktop --}}
+                <div class="hidden md:block overflow-x-auto">
+                    <table class="w-full text-left text-xs sm:text-sm text-slate-700">
+                        <thead class="bg-slate-50 text-slate-600 text-xs uppercase font-bold border-b border-slate-200">
+                            <tr>
+                                <th class="py-3 px-4">No. Transaksi / Tgl</th>
+                                <th class="py-3 px-4">Jenis</th>
+                                <th class="py-3 px-4">Kategori / Label</th>
+                                <th class="py-3 px-4">Pihak / Keterangan</th>
+                                <th class="py-3 px-4 text-right">Nominal (Rp)</th>
+                                <th class="py-3 px-4 text-center">Bukti</th>
+                                <th class="py-3 px-4 text-center">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-100">
+                            @forelse($daftarKasHarian as $kas)
+                                <tr class="hover:bg-slate-50/75 transition-colors">
+                                    <td class="py-3 px-4">
+                                        <span class="font-mono font-bold text-navy-900">{{ $kas->nomor_transaksi }}</span>
+                                        <div class="text-xs text-slate-400">{{ \Carbon\Carbon::parse($kas->tanggal)->translatedFormat('d M Y') }}</div>
+                                    </td>
+                                    <td class="py-3 px-4">
+                                        @if($kas->jenis === 'masuk')
+                                            <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                                                Masuk
+                                            </span>
+                                        @else
+                                            <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-bold bg-merah-50 text-merah-700 border border-merah-200">
+                                                Keluar
+                                            </span>
+                                        @endif
+                                    </td>
+                                    <td class="py-3 px-4">
+                                        <span class="font-bold text-slate-800">{{ $kas->label_kategori }}</span>
+                                    </td>
+                                    <td class="py-3 px-4">
+                                        @if($kas->nama_pihak)
+                                            <div class="font-semibold text-slate-700">{{ $kas->nama_pihak }}</div>
+                                        @endif
+                                        <div class="text-xs text-slate-500">{{ $kas->keterangan ?? '-' }}</div>
+                                    </td>
+                                    <td class="py-3 px-4 text-right font-mono font-bold text-sm {{ $kas->jenis === 'masuk' ? 'text-emerald-600' : 'text-merah-600' }}">
+                                        {{ $kas->jenis === 'masuk' ? '+' : '-' }}Rp {{ number_format($kas->nominal, 0, ',', '.') }}
+                                    </td>
+                                    <td class="py-3 px-4 text-center">
+                                        @if($kas->file_bukti)
+                                            <a href="{{ asset('storage/' . $kas->file_bukti) }}" target="_blank"
+                                               class="inline-flex items-center gap-1 text-xs text-navy-800 hover:text-navy-900 font-bold underline">
+                                                <x-komponen.ikon nama="document" kelas="w-3.5 h-3.5" />
+                                                <span>Lihat</span>
+                                            </a>
+                                        @else
+                                            <span class="text-slate-300 text-xs">-</span>
+                                        @endif
+                                    </td>
+                                    <td class="py-3 px-4 text-center">
+                                        <form method="POST" action="{{ route('admin.keuangan.kas_sederhana.hapus', $kas->id) }}"
+                                              onsubmit="return confirm('Hapus catatan transaksi kas {{ $kas->nomor_transaksi }}?')">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button type="submit" class="p-1.5 text-slate-400 hover:text-merah-600 hover:bg-merah-50 rounded-lg transition-colors cursor-pointer" title="Hapus">
+                                                <x-komponen.ikon nama="trash" kelas="w-4 h-4" />
+                                            </button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            @empty
+                                <tr>
+                                    <td colspan="7" class="py-8 text-center text-slate-400 text-sm">
+                                        Belum ada riwayat transaksi kas tercatat untuk tahun {{ $tahun }}.
+                                    </td>
+                                </tr>
+                            @endforelse
+                        </tbody>
+                    </table>
+                </div>
+
+                {{-- Tampilan Mobile (Stacked Card View) --}}
+                <div class="block md:hidden divide-y divide-slate-100 p-3 space-y-3">
+                    @forelse($daftarKasHarian as $kas)
+                        <div class="p-3.5 rounded-xl border border-slate-200 bg-white shadow-xs space-y-2">
+                            <div class="flex items-center justify-between">
+                                <span class="font-mono text-xs font-bold text-navy-900">{{ $kas->nomor_transaksi }}</span>
+                                @if($kas->jenis === 'masuk')
+                                    <span class="px-2 py-0.5 rounded-full text-2xs font-bold bg-emerald-50 text-emerald-700">Masuk</span>
+                                @else
+                                    <span class="px-2 py-0.5 rounded-full text-2xs font-bold bg-merah-50 text-merah-700">Keluar</span>
+                                @endif
+                            </div>
+                            <div class="text-sm font-bold text-slate-900">{{ $kas->label_kategori }}</div>
+                            <div class="text-xs text-slate-500">{{ $kas->keterangan ?? '-' }}</div>
+                            <div class="flex items-center justify-between pt-2 border-t border-slate-100">
+                                <span class="text-xs text-slate-400">{{ \Carbon\Carbon::parse($kas->tanggal)->translatedFormat('d M Y') }}</span>
+                                <span class="font-mono font-black text-sm {{ $kas->jenis === 'masuk' ? 'text-emerald-600' : 'text-merah-600' }}">
+                                    {{ $kas->jenis === 'masuk' ? '+' : '-' }}Rp {{ number_format($kas->nominal, 0, ',', '.') }}
+                                </span>
+                            </div>
+                        </div>
+                    @empty
+                        <div class="py-6 text-center text-slate-400 text-xs">Belum ada transaksi kas tahun {{ $tahun }}.</div>
+                    @endforelse
+                </div>
+
+                @if($daftarKasHarian->hasPages())
+                    <div class="p-4 border-t border-slate-100">
+                        {{ $daftarKasHarian->links() }}
+                    </div>
+                @endif
+            </div>
+
         </div>
 
         {{-- ========================================================
@@ -830,4 +1024,144 @@
     </div>
 </dialog>
 
+{{-- ========================================================
+     MODAL DIALOG: CATAT TRANSAKSI KAS SEDERHANA (NO-ACCOUNTING)
+     ======================================================== --}}
+<dialog id="modal-catat-kas" class="p-0 rounded-2xl bg-white shadow-2xl backdrop:bg-black/60 max-w-lg w-full m-auto overflow-hidden">
+    <div class="p-5 sm:p-6 space-y-4">
+        <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+            <div class="flex items-center gap-2">
+                <div id="modal-kas-icon-bg" class="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center font-bold">
+                    <x-komponen.ikon nama="cash" kelas="w-4 h-4" />
+                </div>
+                <div>
+                    <h3 id="modal-kas-title" class="text-base font-black text-slate-900">Catat Transaksi Kas</h3>
+                    <p class="text-xs text-slate-500">Pilih label kategori dan masukkan nominal uang.</p>
+                </div>
+            </div>
+            <button onclick="document.getElementById('modal-catat-kas').close()" class="text-slate-400 hover:text-slate-700 p-1 rounded-lg">
+                <x-komponen.ikon nama="x-mark" kelas="w-5 h-5" />
+            </button>
+        </div>
+
+        <form method="POST" action="{{ route('admin.keuangan.kas_sederhana.simpan') }}" enctype="multipart/form-data" class="space-y-4">
+            @csrf
+
+            {{-- Pilihan Jenis Kas: Masuk vs Keluar --}}
+            <div>
+                <label class="block text-xs font-bold text-slate-700 uppercase mb-1.5">Jenis Transaksi Kas <span class="text-rose-500">*</span></label>
+                <div class="grid grid-cols-2 gap-3">
+                    <label class="flex items-center gap-2.5 p-3 rounded-xl border border-slate-200 cursor-pointer has-checked:border-emerald-600 has-checked:bg-emerald-50/60 transition-all">
+                        <input type="radio" name="jenis" id="radio-kas-masuk" value="masuk" onchange="updateOpsiKategori('masuk')" class="text-emerald-600 focus:ring-emerald-500">
+                        <span class="text-xs font-bold text-slate-800 flex items-center gap-1.5">
+                            <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                            <span>Uang Masuk (Pemasukan)</span>
+                        </span>
+                    </label>
+                    <label class="flex items-center gap-2.5 p-3 rounded-xl border border-slate-200 cursor-pointer has-checked:border-merah-600 has-checked:bg-merah-50/60 transition-all">
+                        <input type="radio" name="jenis" id="radio-kas-keluar" value="keluar" onchange="updateOpsiKategori('keluar')" class="text-merah-600 focus:ring-merah-500">
+                        <span class="text-xs font-bold text-slate-800 flex items-center gap-1.5">
+                            <span class="w-2 h-2 rounded-full bg-merah-500"></span>
+                            <span>Uang Keluar (Pengeluaran)</span>
+                        </span>
+                    </label>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Tanggal Transaksi <span class="text-rose-500">*</span></label>
+                    <input type="date" name="tanggal" value="{{ date('Y-m-d') }}" required
+                           class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs font-bold text-slate-900 focus:ring-2 focus:ring-navy-800">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Nominal (Rp) <span class="text-rose-500">*</span></label>
+                    <input type="number" min="1" step="any" name="nominal" placeholder="e.g. 500000" required
+                           class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs font-mono font-bold text-slate-900 focus:ring-2 focus:ring-navy-800 text-right">
+                </div>
+            </div>
+
+            <div>
+                <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Kategori / Label Transaksi <span class="text-rose-500">*</span></label>
+                <select name="kategori_label_id" id="select-kategori-kas" required
+                        class="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-xs font-bold text-slate-900 focus:ring-2 focus:ring-navy-800 bg-white">
+                    <option value="">-- Pilih Label Kategori --</option>
+                </select>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Nama Pihak (Pembayar/Penerima)</label>
+                    <input type="text" name="nama_pihak" placeholder="e.g. Wali Santoso, Budi Santoso, Toko ATK"
+                           class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs text-slate-900 focus:ring-2 focus:ring-navy-800">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Unggah Foto Kwitansi / Nota</label>
+                    <input type="file" name="file_bukti" accept="image/*,application/pdf"
+                           class="w-full text-xs text-slate-500 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-slate-100 file:text-slate-700 hover:file:bg-slate-200">
+                </div>
+            </div>
+
+            <div>
+                <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Keterangan / Catatan Transaksi</label>
+                <textarea name="keterangan" rows="2" placeholder="Uraian ringkas tujuan pembayaran atau penerimaan..."
+                          class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs text-slate-800 focus:ring-2 focus:ring-navy-800"></textarea>
+            </div>
+
+            <div class="flex flex-col-reverse sm:flex-row sm:items-center sm:justify-end gap-2 pt-3 border-t border-slate-100">
+                <button type="button" onclick="document.getElementById('modal-catat-kas').close()"
+                        class="px-4 py-2 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50 text-xs font-bold transition-all">
+                    Batal
+                </button>
+                <button type="submit"
+                        class="px-4 py-2 rounded-xl bg-navy-800 hover:bg-navy-900 text-white text-xs font-bold transition-all shadow-xs flex items-center justify-center gap-1.5 cursor-pointer">
+                    <x-komponen.ikon nama="check" kelas="w-4 h-4 text-white" />
+                    <span>Simpan Transaksi Kas</span>
+                </button>
+            </div>
+        </form>
+    </div>
+</dialog>
+
+<script>
+    const kategoriMasukList = @json($kategoriMasuk);
+    const kategoriKeluarList = @json($kategoriKeluar);
+
+    function updateOpsiKategori(jenis) {
+        const select = document.getElementById('select-kategori-kas');
+        select.innerHTML = '<option value="">-- Pilih Label Kategori --</option>';
+        const list = (jenis === 'masuk') ? kategoriMasukList : kategoriKeluarList;
+
+        list.forEach(item => {
+            const opt = document.createElement('option');
+            opt.value = item.id;
+            opt.textContent = item.nama_label + (item.kategori_bosp ? ` (${item.kategori_bosp})` : '');
+            select.appendChild(opt);
+        });
+    }
+
+    function bukaModalKas(jenis = 'masuk') {
+        const modal = document.getElementById('modal-catat-kas');
+        const radioMasuk = document.getElementById('radio-kas-masuk');
+        const radioKeluar = document.getElementById('radio-kas-keluar');
+        const title = document.getElementById('modal-kas-title');
+        const iconBg = document.getElementById('modal-kas-icon-bg');
+
+        if (jenis === 'masuk') {
+            radioMasuk.checked = true;
+            title.textContent = 'Catat Uang Masuk (Pemasukan)';
+            iconBg.className = 'w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center font-bold';
+            updateOpsiKategori('masuk');
+        } else {
+            radioKeluar.checked = true;
+            title.textContent = 'Catat Uang Keluar (Pengeluaran)';
+            iconBg.className = 'w-8 h-8 rounded-lg bg-merah-50 text-merah-600 flex items-center justify-center font-bold';
+            updateOpsiKategori('keluar');
+        }
+
+        modal.showModal();
+    }
+</script>
+
 @endsection
+

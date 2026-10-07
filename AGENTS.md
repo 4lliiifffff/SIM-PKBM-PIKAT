@@ -240,6 +240,22 @@ Setiap kali AI-Agent membuat atau memodifikasi fitur penting, modul baru, skema 
      - **DAFTAR PUSTAKA** (Jurnal dengan DOI Valid, Buku, Regulasi Permendikbudristek Resmi).
      - **LAMPIRAN** (Log Perubahan Signifikan Sistem, Struktur Rute, Matriks Hak Akses RBAC).
 
+---
+
+## 13. Aturan Wajib: Arsitektur Modul Keuangan Sederhana & Penggajian Tutor Terpadu
+
+Setiap perancangan dan implementasi fitur keuangan dan penggajian tutor **WAJIB** mengikuti arsitektur:
+1. **Penyederhanaan Keuangan (*No-Accounting Cashflow*)**:
+   - Form pencatatan kas harian menggunakan pendekatan **Jenis (Pemasukan/Pengeluaran) + Label Kategori + Nilai (Rp) + Bukti**. Dilarang membebani staf TU dengan istilah akuntansi rumit (debit/kredit).
+   - Pemetaan ke Buku Kas Umum (BKU) dan laporan BOSP berjalan otomatis di balik layar untuk memenuhi Standar 7 BAN-PDM.
+2. **Penggajian Tutor Terpadu (Presensi Pikat + SIMPIKAT + SK Dinamis)**:
+   - File ekspor dari `presensi-pikat-v2` hanya memuat **Durasi Tutor Mengajar** (Poin 1: Komunitas dan Poin 2: Distance Learning).
+   - Seluruh poin upah lainnya dikelola di SIMPIKAT: Poin 3 (Matrikulasi), Poin 4 (Kasus Khusus), Poin 5 (Asesmen STS/SAS/SAT), Poin 6 (Penyusunan Rapor), Poin 7 (Rapat), Poin 8 (Outing), Poin 9 (Tugas Tambahan/Akreditasi), serta baris dinamis `+ Tambah Upah` / `- Potongan`.
+   - **SK Berversi (*SK Versioning*)**: Tarif disimpan dalam tabel `sk_penggajian_tutor` dan `sk_penggajian_item` (dilarang hardcode) agar riwayat penggajian lama tidak berubah saat ada SK baru.
+   - **Otomasi Jurnal Kas**: Penggajian yang disetujui otomatis tercatat sebagai pengeluaran kas di SIMPIKAT dengan label **"Honorarium Tutor"**.
+   - Dokumen acuan lengkap: [docs/RENCANA_IMPLEMENTASI_KEUANGAN_DAN_PENGGAJIAN_TUTOR.md](file:///c:/laragon/www/SIMPIKAT/docs/RENCANA_IMPLEMENTASI_KEUANGAN_DAN_PENGGAJIAN_TUTOR.md).
+
+
 
 
 

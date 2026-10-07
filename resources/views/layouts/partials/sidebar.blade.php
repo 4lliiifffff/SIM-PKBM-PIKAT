@@ -173,7 +173,18 @@
                     <div class="flex-shrink-0 w-5 h-5 flex items-center justify-center">
                         <x-komponen.ikon nama="wallet" kelas="w-5 h-5 transition-transform duration-300 group-hover:scale-105" />
                     </div>
-                    <span x-show="!sidebarMinimized" class="ml-3 whitespace-nowrap">Buku Besar Akuntansi</span>
+                    <span x-show="!sidebarMinimized" class="ml-3 whitespace-nowrap">Keuangan & Kas</span>
+                </a>
+
+                <a href="{{ route('admin.penggajian.index') }}" :class="sidebarMinimized ? 'justify-center !px-0' : ''" @class([
+                    'flex items-center px-3.5 py-2.5 text-xs font-semibold rounded-xl transition-all duration-200 group relative',
+                    'bg-navy-950 text-white font-bold shadow-xs' => request()->routeIs('admin.penggajian.*'),
+                    'text-muted-600 hover:bg-surface-muted hover:text-ink-900' => !request()->routeIs('admin.penggajian.*'),
+                ])>
+                    <div class="flex-shrink-0 w-5 h-5 flex items-center justify-center">
+                        <x-komponen.ikon nama="banknotes" kelas="w-5 h-5 transition-transform duration-300 group-hover:scale-105" />
+                    </div>
+                    <span x-show="!sidebarMinimized" class="ml-3 whitespace-nowrap">Penggajian Tutor</span>
                 </a>
 
                 <a href="{{ route('admin.bosp.index') }}" :class="sidebarMinimized ? 'justify-center !px-0' : ''" @class([
