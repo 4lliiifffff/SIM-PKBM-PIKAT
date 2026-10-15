@@ -147,86 +147,76 @@
 </div>
 
 {{-- MODAL TAMBAH BUTIR TARIF --}}
-<dialog id="modal-tambah-butir" class="rounded-2xl shadow-2xl p-0 w-full max-w-lg backdrop:bg-black/60 border border-slate-200 m-auto">
-    <div class="p-5 border-b border-slate-100 flex items-center justify-between bg-slate-50">
-        <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2">
-            <x-komponen.ikon nama="plus-circle" kelas="w-5 h-5 text-navy-700" />
-            <span>Tambah Butir Tarif SK Baru</span>
-        </h3>
-        <button type="button" onclick="document.getElementById('modal-tambah-butir').close()" class="text-slate-400 hover:text-slate-700">
-            <x-komponen.ikon nama="x-mark" kelas="w-5 h-5" />
-        </button>
-    </div>
-    <form method="POST" action="{{ route('admin.penggajian.sk.item_simpan', $sk->id) }}" class="p-5 space-y-4">
-        @csrf
-        <div class="grid grid-cols-2 gap-3">
-            <div>
-                <label class="block text-xs font-bold text-slate-700 mb-1.5">Kode Item (Unik) *</label>
-                <input type="text" name="kode_item" required placeholder="Contoh: KOM-2H" class="w-full text-xs font-semibold text-slate-800 bg-white border border-slate-300 rounded-xl px-3 py-2.5 focus:ring-1 focus:ring-navy-600 focus:border-navy-600">
-            </div>
-            <div>
-                <x-komponen.ui.dropdown-searchable 
-                    name="kategori" 
-                    label="Kategori *" 
-                    :opsi="[
-                        'komunitas' => 'Tutorial Komunitas',
-                        'distance_learning' => 'Distance Learning (DL)',
-                        'matrikulasi' => 'Matrikulasi',
-                        'kasus_khusus' => 'Kasus Khusus',
-                        'asesmen' => 'Asesmen (STS / SAS / SAT)',
-                        'rapor' => 'Penyusunan e-Rapor',
-                        'rapat' => 'Rapat Kerja',
-                        'outing' => 'Outing / Kunjungan Belajar',
-                        'tugas_tambahan' => 'Tugas Tambahan / Akreditasi',
-                    ]" 
-                    value="komunitas" 
-                    :required="true" 
-                    placeholder="Pilih Kategori"
-                />
-            </div>
-        </div>
+<x-komponen.ui.modal-operasional
+    id="modal-tambah-butir"
+    judul="Tambah Butir Tarif SK Baru"
+    subjudul="Konfigurasi nominal honor per pertemuan, mapel, atau kegiatan"
+    ikon="plus-circle"
+    warnaIkon="navy"
+    lebar="lg"
+    :formAction="route('admin.penggajian.sk.item_simpan', $sk->id)"
+    formMethod="POST"
+    teksSubmit="Simpan Butir Tarif"
+    varianSubmit="primary">
 
+    <div class="grid grid-cols-2 gap-3">
         <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1.5">Nama Layanan / Uraian Tugas *</label>
-            <input type="text" name="nama_layanan" required placeholder="Contoh: Tutorial Komunitas Durasi 2 Jam" class="w-full text-xs font-semibold text-slate-800 bg-white border border-slate-300 rounded-xl px-3 py-2.5 focus:ring-1 focus:ring-navy-600 focus:border-navy-600">
+            <label class="block text-xs font-bold text-slate-700 mb-1.5">Kode Item (Unik) *</label>
+            <input type="text" name="kode_item" required placeholder="Contoh: KOM-2H" class="w-full text-xs font-semibold text-slate-800 bg-white border border-slate-300 rounded-xl px-3 py-2.5 focus:ring-1 focus:ring-navy-600 focus:border-navy-600">
         </div>
+        <div>
+            <x-komponen.ui.dropdown-searchable 
+                name="kategori" 
+                label="Kategori *" 
+                :opsi="[
+                    'komunitas' => 'Tutorial Komunitas',
+                    'distance_learning' => 'Distance Learning (DL)',
+                    'matrikulasi' => 'Matrikulasi',
+                    'kasus_khusus' => 'Kasus Khusus',
+                    'asesmen' => 'Asesmen (STS / SAS / SAT)',
+                    'rapor' => 'Penyusunan e-Rapor',
+                    'rapat' => 'Rapat Kerja',
+                    'outing' => 'Outing / Kunjungan Belajar',
+                    'tugas_tambahan' => 'Tugas Tambahan / Akreditasi',
+                ]" 
+                value="komunitas" 
+                :required="true" 
+                placeholder="Pilih Kategori"
+            />
+        </div>
+    </div>
 
-        <div class="grid grid-cols-2 gap-3">
-            <div>
-                <label class="block text-xs font-bold text-slate-700 mb-1.5">Nominal Tarif (Rp) *</label>
-                <input type="number" name="nominal_tarif" required value="75000" min="0" class="w-full text-xs font-semibold text-slate-800 bg-white border border-slate-300 rounded-xl px-3 py-2.5 focus:ring-1 focus:ring-navy-600 focus:border-navy-600">
-            </div>
-            <div>
-                <label class="block text-xs font-bold text-slate-700 mb-1.5">Satuan *</label>
-                <input type="text" name="satuan" required value="pertemuan" placeholder="pertemuan / mapel / siswa / kegiatan" class="w-full text-xs font-semibold text-slate-800 bg-white border border-slate-300 rounded-xl px-3 py-2.5 focus:ring-1 focus:ring-navy-600 focus:border-navy-600">
-            </div>
-        </div>
+    <div>
+        <label class="block text-xs font-bold text-slate-700 mb-1.5">Nama Layanan / Uraian Tugas *</label>
+        <input type="text" name="nama_layanan" required placeholder="Contoh: Tutorial Komunitas Durasi 2 Jam" class="w-full text-xs font-semibold text-slate-800 bg-white border border-slate-300 rounded-xl px-3 py-2.5 focus:ring-1 focus:ring-navy-600 focus:border-navy-600">
+    </div>
 
-        <div class="grid grid-cols-2 gap-3">
-            <div>
-                <label class="block text-xs font-bold text-slate-700 mb-1.5">Durasi (Menit)</label>
-                <input type="number" name="durasi_menit" placeholder="120" class="w-full text-xs font-semibold text-slate-800 bg-white border border-slate-300 rounded-xl px-3 py-2.5 focus:ring-1 focus:ring-navy-600 focus:border-navy-600">
-            </div>
-            <div class="flex items-center gap-4 pt-6">
-                <label class="flex items-center gap-2 text-xs font-semibold text-slate-700 cursor-pointer">
-                    <input type="checkbox" name="is_abk" value="1" class="rounded text-navy-600 focus:ring-navy-500">
-                    <span>Kelas ABK</span>
-                </label>
-                <label class="flex items-center gap-2 text-xs font-semibold text-slate-700 cursor-pointer">
-                    <input type="checkbox" name="is_custom_nominal" value="1" class="rounded text-navy-600 focus:ring-navy-500">
-                    <span>Nominal Menyesuaikan</span>
-                </label>
-            </div>
+    <div class="grid grid-cols-2 gap-3">
+        <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1.5">Nominal Tarif (Rp) *</label>
+            <input type="number" name="nominal_tarif" required value="75000" min="0" class="w-full text-xs font-semibold text-slate-800 bg-white border border-slate-300 rounded-xl px-3 py-2.5 focus:ring-1 focus:ring-navy-600 focus:border-navy-600">
         </div>
+        <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1.5">Satuan *</label>
+            <input type="text" name="satuan" required value="pertemuan" placeholder="pertemuan / mapel / siswa / kegiatan" class="w-full text-xs font-semibold text-slate-800 bg-white border border-slate-300 rounded-xl px-3 py-2.5 focus:ring-1 focus:ring-navy-600 focus:border-navy-600">
+        </div>
+    </div>
 
-        <div class="pt-3 border-t border-slate-100 flex items-center justify-end gap-2">
-            <button type="button" onclick="document.getElementById('modal-tambah-butir').close()" class="px-4 py-2 text-xs font-bold text-slate-600 hover:bg-slate-100 rounded-xl transition-colors">
-                Batal
-            </button>
-            <button type="submit" class="px-4 py-2 text-xs font-bold text-white bg-navy-900 hover:bg-navy-800 rounded-xl transition-colors shadow-sm">
-                Simpan Butir Tarif
-            </button>
+    <div class="grid grid-cols-2 gap-3">
+        <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1.5">Durasi (Menit)</label>
+            <input type="number" name="durasi_menit" placeholder="120" class="w-full text-xs font-semibold text-slate-800 bg-white border border-slate-300 rounded-xl px-3 py-2.5 focus:ring-1 focus:ring-navy-600 focus:border-navy-600">
         </div>
-    </form>
-</dialog>
+        <div class="flex items-center gap-4 pt-6">
+            <label class="flex items-center gap-2 text-xs font-semibold text-slate-700 cursor-pointer">
+                <input type="checkbox" name="is_abk" value="1" class="rounded text-navy-600 focus:ring-navy-500">
+                <span>Kelas ABK</span>
+            </label>
+            <label class="flex items-center gap-2 text-xs font-semibold text-slate-700 cursor-pointer">
+                <input type="checkbox" name="is_custom_nominal" value="1" class="rounded text-navy-600 focus:ring-navy-500">
+                <span>Nominal Menyesuaikan</span>
+            </label>
+        </div>
+    </div>
+</x-komponen.ui.modal-operasional>
 @endsection

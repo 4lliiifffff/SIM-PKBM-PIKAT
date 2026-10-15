@@ -750,6 +750,29 @@ Setiap penambahan fitur atau penyesuaian kode **WAJIB** dicatat di bawah ini den
     - Mengimpor 92 Peserta Didik riil ke Buku Induk Register Abadi Kemendikbudristek dengan penugasan tutor pembimbing langsung (pengampuan 1-to-N).
     - Menerbitkan 92 akun login siswa (role `murid`), 92 akun orang tua/wali (role `orang_tua`), penempatan pada e-Rapor aktif, dan penerbitan Kartu Pelajar Digital ber-QR Token.
 
+### [2026-10-15] Standardisasi Komponen Modal Operasional & Transformasi Bottom Sheet Mobile (Gaya Presensi-Pikat-v2)
+- **Latar Belakang & Masalah**:
+  - Modal operasional sebelumnya menggunakan dialog mengambang di tengah layar (*centered dialog*) yang di layar smartphone sering terpotong oleh keyboard virtual atau address bar, tidak memiliki handle bar, dan tidak konsisten antar-halaman.
+- **Pembangunan Komponen Reusable ([resources/views/komponen/ui/modal-operasional.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/komponen/ui/modal-operasional.blade.php))**:
+  - Menyediakan komponen Blade terpusat `<x-komponen.ui.modal-operasional>` dengan dukungan props lengkap (`id`, `judul`, `subjudul`, `ikon`, `warnaIkon`, `lebar`, `formAction`, `formMethod`, `enctype`, `teksSubmit`, `teksBatal`, `varianSubmit`, `idForm`).
+  - **Di Mobile (< 640px)**: Bertransformasi menjadi **Bottom Sheet Drawer** menempel di bagian bawah layar dengan Pill Grabber / Handle Bar di atas, sudut melengkung atas (`rounded-t-[28px] rounded-b-none`), tinggi maksimal adaptif (`max-h-[92vh] overflow-y-auto`), animasi *slide up* mulus dari bawah (`presensiSheetSlideUp`), serta tombol aksi vertikal terbalik berukuran sentuh nyaman minimal 44x44px.
+  - **Di Desktop (>= 640px)**: Tampil sebagai dialog elegan di tengah layar (*centered modal*) dengan variasi lebar terukur (`sm` s.d. `4xl`) dan animasi *zoom in* halus (`presensiModalZoomIn`).
+  - Mendukung penutupan instan saat klik backdrop luar (*backdrop dismiss*) dan tombol Escape.
+  - Mematuhi aturan 100% bebas backdrop blur dengan overlay gelap bersih `backdrop:bg-black/60`.
+- **Integrasi CSS Global ([resources/css/app.css](file:///c:/laragon/www/SIMPIKAT/resources/css/app.css))**:
+  - Mengonfigurasi selektor global `dialog.modal`, `dialog.modal-sheet-mobile`, dan `dialog[id^="modal-"]` dengan breakpoint `@media (max-width: 639.98px)` dan `@keyframes presensiSheetSlideUp` sehingga seluruh dialog operasional di sistem otomatis mengadopsi gaya bottom sheet drawer mobile.
+- **Refaktorisasi Halaman Terkait**:
+  - [resources/views/admin/keuangan/index.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/admin/keuangan/index.blade.php): Modal Catat Uang Masuk dan Modal Catat Uang Keluar.
+  - [resources/views/admin/penggajian/index.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/admin/penggajian/index.blade.php): Modal Buat Draf Payroll Tutor.
+  - [resources/views/admin/penggajian/detail.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/admin/penggajian/detail.blade.php): Modal Impor Berkas Presensi Pikat, Modal Tambah Komponen Upah/Tugas Tambahan, dan Modal Setujui Payroll.
+  - [resources/views/admin/penggajian/sk_index.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/admin/penggajian/sk_index.blade.php): Modal Tambah Dokumen SK Baru.
+  - [resources/views/admin/penggajian/sk_detail.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/admin/penggajian/sk_detail.blade.php): Modal Tambah Butir Tarif SK.
+  - [resources/views/admin/bosp/partials/modal_scanner.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/admin/bosp/partials/modal_scanner.blade.php): Modal Pemindai Dokumen Fisik Kamera BOSP.
+  - [resources/views/admin/bosp/index.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/admin/bosp/index.blade.php): Modal Unggah Lampiran dan Modal Edit Lampiran BOSP.
+- **Registrasi Provider & Dokumentasi**:
+  - Didaftarkan resmi di [AppServiceProvider.php](file:///c:/laragon/www/SIMPIKAT/app/Providers/AppServiceProvider.php) sebagai `<x-komponen.ui.modal-operasional>` dan `<x-modal-operasional>`.
+  - Dicatat dalam katalog master [docs/STANDARISASI_STYLE_DAN_EKOSISTEM_KOMPONEN.md](file:///c:/laragon/www/SIMPIKAT/docs/STANDARISASI_STYLE_DAN_EKOSISTEM_KOMPONEN.md).
+
 ### [2026-10-15] Refactoring Halaman Keuangan & Otomatisasi Pencatatan Kas Sederhana Non-Akuntan
 - **Latar Belakang & Masalah**:
   - Halaman keuangan sebelumnya menampilkan tabel debit/kredit, jurnal penyesuaian seimbang, dan bagan akun COA secara langsung yang terlalu rumit dan membingungkan bagi staf Tata Usaha PKBM non-akuntan.

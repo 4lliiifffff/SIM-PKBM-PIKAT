@@ -379,187 +379,157 @@
 </div>
 
 {{-- MODAL 1: Impor Berkas Presensi Pikat --}}
-<dialog id="modal-import-presensi" class="rounded-2xl shadow-2xl p-0 w-full max-w-lg backdrop:bg-black/60 border border-slate-200 m-auto">
-    <div class="p-5 border-b border-slate-100 flex items-center justify-between bg-slate-50">
-        <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2">
-            <x-komponen.ikon nama="arrow-down-tray" kelas="w-5 h-5 text-navy-700" />
-            <span>Impor Data Presensi Mengajar (Poin 1 & 2)</span>
-        </h3>
-        <button type="button" onclick="document.getElementById('modal-import-presensi').close()" class="text-slate-400 hover:text-slate-700">
-            <x-komponen.ikon nama="x-mark" kelas="w-5 h-5" />
-        </button>
+<x-komponen.ui.modal-operasional
+    id="modal-import-presensi"
+    judul="Impor Data Presensi Mengajar (Poin 1 & 2)"
+    subjudul="Integrasi durasi mengajar riil dari presensi-pikat-v2"
+    ikon="arrow-down-tray"
+    warnaIkon="navy"
+    lebar="lg"
+    :formAction="route('admin.penggajian.import_presensi', $penggajian->id)"
+    formMethod="POST"
+    enctype="multipart/form-data"
+    teksSubmit="Mulai Impor & Kalkulasi SK"
+    varianSubmit="primary">
+
+    <div class="text-xs text-slate-600 bg-slate-50 p-3.5 rounded-xl border border-slate-200 leading-relaxed">
+        <div class="font-bold text-slate-800 mb-1">Format Berkas yang Didukung:</div>
+        <p>1. <strong>JSON File</strong>: Ekspor data sesi presensi mengajar dari <code>presensi-pikat-v2</code>.</p>
+        <p>2. <strong>CSV File</strong>: Format kolom: <code>tanggal, jenis (komunitas/distance_learning), durasi_menit, is_abk (0/1), jumlah_rombel, keterangan</code></p>
     </div>
-    <form method="POST" action="{{ route('admin.penggajian.import_presensi', $penggajian->id) }}" enctype="multipart/form-data" class="p-5 space-y-4">
-        @csrf
-        <div class="text-xs text-slate-600 bg-slate-50 p-3.5 rounded-xl border border-slate-200 leading-relaxed">
-            <div class="font-bold text-slate-800 mb-1">Format Berkas yang Didukung:</div>
-            <p>1. <strong>JSON File</strong>: Ekspor data sesi presensi mengajar dari <code>presensi-pikat-v2</code>.</p>
-            <p>2. <strong>CSV File</strong>: Format kolom: <code>tanggal, jenis (komunitas/distance_learning), durasi_menit, is_abk (0/1), jumlah_rombel, keterangan</code></p>
-        </div>
 
-        <div>
-            <x-komponen.ui.drag-drop-upload 
-                name="file_presensi" 
-                label="Unggah Berkas Presensi Pikat" 
-                accept=".csv,.json,.txt" 
-                :required="true" 
-                hint="Mendukung berkas CSV atau JSON hasil ekspor (Maks. 5MB)" 
-                height="h-32" 
-                :crop="false" 
-            />
-        </div>
-
-        <div class="pt-3 border-t border-slate-100 flex items-center justify-end gap-2">
-            <button type="button" onclick="document.getElementById('modal-import-presensi').close()" class="px-4 py-2 text-xs font-bold text-slate-600 hover:bg-slate-100 rounded-xl transition-colors">
-                Batal
-            </button>
-            <button type="submit" class="px-4 py-2 text-xs font-bold text-white bg-navy-900 hover:bg-navy-800 rounded-xl transition-colors shadow-sm">
-                Mulai Impor & Kalkulasi SK
-            </button>
-        </div>
-    </form>
-</dialog>
+    <div>
+        <x-komponen.ui.drag-drop-upload 
+            name="file_presensi" 
+            label="Unggah Berkas Presensi Pikat" 
+            accept=".csv,.json,.txt" 
+            :required="true" 
+            hint="Mendukung berkas CSV atau JSON hasil ekspor (Maks. 5MB)" 
+            height="h-32" 
+            :crop="false" 
+        />
+    </div>
+</x-komponen.ui.modal-operasional>
 
 {{-- MODAL 2: Tambah Komponen Upah Manual (Poin 3-9 / Custom) --}}
-<dialog id="modal-tambah-item" class="rounded-2xl shadow-2xl p-0 w-full max-w-lg backdrop:bg-black/60 border border-slate-200 m-auto">
-    <div class="p-5 border-b border-slate-100 flex items-center justify-between bg-slate-50">
-        <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2">
-            <x-komponen.ikon nama="plus-circle" kelas="w-5 h-5 text-emerald-600" />
-            <span>Tambah Komponen Upah / Tugas Tambahan</span>
-        </h3>
-        <button type="button" onclick="document.getElementById('modal-tambah-item').close()" class="text-slate-400 hover:text-slate-700">
-            <x-komponen.ikon nama="x-mark" kelas="w-5 h-5" />
-        </button>
+<x-komponen.ui.modal-operasional
+    id="modal-tambah-item"
+    judul="Tambah Komponen Upah / Tugas Tambahan"
+    subjudul="Pilih butir SK Kepala Sekolah atau input tugas tambahan khusus"
+    ikon="plus-circle"
+    warnaIkon="emerald"
+    lebar="lg"
+    :formAction="route('admin.penggajian.tambah_item', $penggajian->id)"
+    formMethod="POST"
+    teksSubmit="Simpan Komponen"
+    varianSubmit="primary">
+
+    {{-- Pilih Template dari Butir SK --}}
+    @php
+        $opsiTemplateSk = [];
+        foreach ($skItems as $item) {
+            $opsiTemplateSk[] = [
+                'value' => (string) $item->id,
+                'label' => '[' . $item->kode_item . '] ' . $item->nama_layanan,
+                'subtext' => 'Rp ' . number_format($item->nominal_tarif, 0, ',', '.') . ' / ' . $item->satuan,
+            ];
+        }
+    @endphp
+
+    <div>
+        <x-komponen.ui.dropdown-searchable 
+            name="template_sk_selector" 
+            id="select-sk-template"
+            label="Pilih dari Butir SK Kepala Sekolah (Opsional)" 
+            :opsi="$opsiTemplateSk" 
+            placeholder="-- Input Bebas / Kustom --"
+            searchPlaceholder="Ketik butir SK..."
+        />
     </div>
-    <form method="POST" action="{{ route('admin.penggajian.tambah_item', $penggajian->id) }}" class="p-5 space-y-4">
-        @csrf
 
-        {{-- Pilih Template dari Butir SK --}}
-        @php
-            $opsiTemplateSk = [];
-            foreach ($skItems as $item) {
-                $opsiTemplateSk[] = [
-                    'value' => (string) $item->id,
-                    'label' => '[' . $item->kode_item . '] ' . $item->nama_layanan,
-                    'subtext' => 'Rp ' . number_format($item->nominal_tarif, 0, ',', '.') . ' / ' . $item->satuan,
-                ];
-            }
-        @endphp
-
+    <div class="grid grid-cols-2 gap-3">
         <div>
             <x-komponen.ui.dropdown-searchable 
-                name="template_sk_selector" 
-                id="select-sk-template"
-                label="Pilih dari Butir SK Kepala Sekolah (Opsional)" 
-                :opsi="$opsiTemplateSk" 
-                placeholder="-- Input Bebas / Kustom --"
-                searchPlaceholder="Ketik butir SK..."
+                name="jenis_kegiatan" 
+                id="input-jenis-kegiatan"
+                label="Jenis Kegiatan *" 
+                :opsi="[
+                    'asesmen' => 'Asesmen (STS / SAS / SAT)',
+                    'matrikulasi' => 'Matrikulasi',
+                    'kasus_khusus' => 'Kasus Khusus',
+                    'rapor' => 'Penyusunan e-Rapor',
+                    'rapat' => 'Rapat Kerja Tutor',
+                    'outing' => 'Outing / Kunjungan Belajar',
+                    'tugas_tambahan' => 'Tugas Tambahan / Akreditasi',
+                    'potongan' => 'Potongan / Penyesuaian',
+                ]" 
+                value="asesmen" 
+                :required="true" 
+                placeholder="Pilih Jenis"
             />
         </div>
-
-        <div class="grid grid-cols-2 gap-3">
-            <div>
-                <x-komponen.ui.dropdown-searchable 
-                    name="jenis_kegiatan" 
-                    id="input-jenis-kegiatan"
-                    label="Jenis Kegiatan *" 
-                    :opsi="[
-                        'asesmen' => 'Asesmen (STS / SAS / SAT)',
-                        'matrikulasi' => 'Matrikulasi',
-                        'kasus_khusus' => 'Kasus Khusus',
-                        'rapor' => 'Penyusunan e-Rapor',
-                        'rapat' => 'Rapat Kerja Tutor',
-                        'outing' => 'Outing / Kunjungan Belajar',
-                        'tugas_tambahan' => 'Tugas Tambahan / Akreditasi',
-                        'potongan' => 'Potongan / Penyesuaian',
-                    ]" 
-                    value="asesmen" 
-                    :required="true" 
-                    placeholder="Pilih Jenis"
-                />
-            </div>
-            <div>
-                <x-komponen.ui.dropdown-searchable 
-                    name="tipe_nilai" 
-                    id="input-tipe-nilai"
-                    label="Sifat Nilai *" 
-                    :opsi="[
-                        'penambah' => 'Penambah Honor (+)',
-                        'pengurang' => 'Pengurang / Potongan (-)',
-                    ]" 
-                    value="penambah" 
-                    :required="true" 
-                    placeholder="Pilih Sifat"
-                />
-            </div>
-        </div>
-
         <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1.5">Deskripsi / Keterangan Tugas *</label>
-            <input type="text" name="deskripsi" id="input-deskripsi" required placeholder="Contoh: Pembuatan Soal & Pemeriksaan SAS Genap Paket C" class="w-full text-xs font-semibold text-slate-800 bg-white border border-slate-300 rounded-xl px-3 py-2.5 focus:ring-1 focus:ring-navy-600 focus:border-navy-600">
+            <x-komponen.ui.dropdown-searchable 
+                name="tipe_nilai" 
+                id="input-tipe-nilai"
+                label="Sifat Nilai *" 
+                :opsi="[
+                    'penambah' => 'Penambah Honor (+)',
+                    'pengurang' => 'Pengurang / Potongan (-)',
+                ]" 
+                value="penambah" 
+                :required="true" 
+                placeholder="Pilih Sifat"
+            />
         </div>
+    </div>
 
-        <div class="grid grid-cols-2 gap-3">
-            <div>
-                <label class="block text-xs font-bold text-slate-700 mb-1.5">Volume (Frekuensi / Jumlah) *</label>
-                <input type="number" name="volume" id="input-volume" value="1" min="1" required class="w-full text-xs font-semibold text-slate-800 bg-white border border-slate-300 rounded-xl px-3 py-2.5 focus:ring-1 focus:ring-navy-600 focus:border-navy-600">
-            </div>
-            <div>
-                <label class="block text-xs font-bold text-slate-700 mb-1.5">Tarif Satuan (Rp) *</label>
-                <input type="number" name="tarif_satuan" id="input-tarif" value="50000" min="0" required class="w-full text-xs font-semibold text-slate-800 bg-white border border-slate-300 rounded-xl px-3 py-2.5 focus:ring-1 focus:ring-navy-600 focus:border-navy-600">
-            </div>
+    <div>
+        <label class="block text-xs font-bold text-slate-700 mb-1.5">Deskripsi / Keterangan Tugas *</label>
+        <input type="text" name="deskripsi" id="input-deskripsi" required placeholder="Contoh: Pembuatan Soal & Pemeriksaan SAS Genap Paket C" class="w-full text-xs font-semibold text-slate-800 bg-white border border-slate-300 rounded-xl px-3 py-2.5 focus:ring-1 focus:ring-navy-600 focus:border-navy-600">
+    </div>
+
+    <div class="grid grid-cols-2 gap-3">
+        <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1.5">Volume (Frekuensi / Jumlah) *</label>
+            <input type="number" name="volume" id="input-volume" value="1" min="1" required class="w-full text-xs font-semibold text-slate-800 bg-white border border-slate-300 rounded-xl px-3 py-2.5 focus:ring-1 focus:ring-navy-600 focus:border-navy-600">
         </div>
-
-        <input type="hidden" name="sk_penggajian_item_id" id="input-sk-item-id">
-
-        <div class="pt-3 border-t border-slate-100 flex items-center justify-end gap-2">
-            <button type="button" onclick="document.getElementById('modal-tambah-item').close()" class="px-4 py-2 text-xs font-bold text-slate-600 hover:bg-slate-100 rounded-xl transition-colors">
-                Batal
-            </button>
-            <button type="submit" class="px-4 py-2 text-xs font-bold text-white bg-navy-900 hover:bg-navy-800 rounded-xl transition-colors shadow-sm">
-                Simpan Komponen
-            </button>
+        <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1.5">Tarif Satuan (Rp) *</label>
+            <input type="number" name="tarif_satuan" id="input-tarif" value="50000" min="0" required class="w-full text-xs font-semibold text-slate-800 bg-white border border-slate-300 rounded-xl px-3 py-2.5 focus:ring-1 focus:ring-navy-600 focus:border-navy-600">
         </div>
-    </form>
-</dialog>
+    </div>
+
+    <input type="hidden" name="sk_penggajian_item_id" id="input-sk-item-id">
+</x-komponen.ui.modal-operasional>
 
 {{-- MODAL 3: Finalisasi & Persetujuan Payroll --}}
-<dialog id="modal-setujui-payroll" class="rounded-2xl shadow-2xl p-0 w-full max-w-md backdrop:bg-black/60 border border-slate-200 m-auto">
-    <div class="p-5 border-b border-slate-100 flex items-center justify-between bg-slate-50">
-        <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2">
-            <x-komponen.ikon nama="check-circle" kelas="w-5 h-5 text-emerald-600" />
-            <span>Finalisasi & Persetujuan Penggajian</span>
-        </h3>
-        <button type="button" onclick="document.getElementById('modal-setujui-payroll').close()" class="text-slate-400 hover:text-slate-700">
-            <x-komponen.ikon nama="x-mark" kelas="w-5 h-5" />
-        </button>
+<x-komponen.ui.modal-operasional
+    id="modal-setujui-payroll"
+    judul="Finalisasi & Persetujuan Penggajian"
+    subjudul="Penguncian data dan pembukuan pengeluaran kas otomatis"
+    ikon="check-circle"
+    warnaIkon="emerald"
+    lebar="md"
+    :formAction="route('admin.penggajian.setujui', $penggajian->id)"
+    formMethod="POST"
+    teksSubmit="Setujui & Terbitkan Pengeluaran Kas"
+    varianSubmit="emerald">
+
+    <div class="bg-emerald-50 text-emerald-900 p-3.5 rounded-xl border border-emerald-200 text-xs leading-relaxed">
+        <div class="font-bold mb-1">Otomasi Pembukuan Kas:</div>
+        <p>Setelah disetujui, sistem akan secara otomatis:</p>
+        <ul class="list-disc ml-4 mt-1 space-y-0.5">
+            <li>Mengunci rincian honor tutor periode ini (Integrity Locking).</li>
+            <li>Membukukan pengeluaran kas sebesar <strong>Rp {{ number_format($penggajian->grand_total_diterima, 0, ',', '.') }}</strong> dengan label <em>"Honorarium Tutor"</em>.</li>
+        </ul>
     </div>
-    <form method="POST" action="{{ route('admin.penggajian.setujui', $penggajian->id) }}" class="p-5 space-y-4">
-        @csrf
-        <div class="bg-emerald-50 text-emerald-900 p-3.5 rounded-xl border border-emerald-200 text-xs leading-relaxed">
-            <div class="font-bold mb-1">Otomasi Pembukuan Kas:</div>
-            <p>Setelah disetujui, sistem akan secara otomatis:</p>
-            <ul class="list-disc ml-4 mt-1 space-y-0.5">
-                <li>Mengunci rincian honor tutor periode ini (Integrity Locking).</li>
-                <li>Membukukan pengeluaran kas sebesar <strong>Rp {{ number_format($penggajian->grand_total_diterima, 0, ',', '.') }}</strong> dengan label <em>"Honorarium Tutor"</em>.</li>
-            </ul>
-        </div>
 
-        <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1.5">Catatan Administrator / Pimpinan</label>
-            <textarea name="catatan_admin" rows="2" placeholder="Catatan opsional persetujuan payroll..." class="w-full text-xs font-semibold text-slate-800 bg-white border border-slate-300 rounded-xl p-3 focus:ring-1 focus:ring-navy-600 focus:border-navy-600"></textarea>
-        </div>
-
-        <div class="pt-3 border-t border-slate-100 flex items-center justify-end gap-2">
-            <button type="button" onclick="document.getElementById('modal-setujui-payroll').close()" class="px-4 py-2 text-xs font-bold text-slate-600 hover:bg-slate-100 rounded-xl transition-colors">
-                Batal
-            </button>
-            <button type="submit" class="px-4 py-2 text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl transition-colors shadow-sm">
-                Setujui & Terbitkan Pengeluaran Kas
-            </button>
-        </div>
-    </form>
-</dialog>
+    <div>
+        <label class="block text-xs font-bold text-slate-700 mb-1.5">Catatan Administrator / Pimpinan</label>
+        <textarea name="catatan_admin" rows="2" placeholder="Catatan opsional persetujuan payroll..." class="w-full text-xs font-semibold text-slate-800 bg-white border border-slate-300 rounded-xl p-3 focus:ring-1 focus:ring-navy-600 focus:border-navy-600"></textarea>
+    </div>
+</x-komponen.ui.modal-operasional>
 
 <script>
 const dataSkItems = @json($skItems->keyBy('id'));

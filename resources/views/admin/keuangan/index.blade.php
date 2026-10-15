@@ -512,162 +512,154 @@
 </div>
 
 {{-- MODAL 1: CATAT PEMASUKAN KAS --}}
-<dialog id="modal-catat-masuk" class="rounded-2xl p-0 w-full max-w-lg bg-white shadow-2xl backdrop:bg-black/60 border border-slate-200">
-    <div class="p-6 space-y-4">
-        <div class="flex items-center justify-between pb-3 border-b border-slate-100">
-            <div class="flex items-center gap-2">
-                <span class="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center">
-                    <x-komponen.ikon nama="plus" kelas="w-5 h-5 text-emerald-600" />
-                </span>
-                <div>
-                    <h2 class="text-lg font-black text-slate-900">Catat Uang Masuk</h2>
-                    <p class="text-xs text-slate-500">Penerimaan kas harian (BOSP, SPP, pendaftaran, donasi).</p>
-                </div>
-            </div>
-            <button onclick="document.getElementById('modal-catat-masuk').close()" class="p-1 text-slate-400 hover:text-slate-600 rounded-lg min-h-[44px] flex items-center">
-                <x-komponen.ikon nama="x" kelas="w-5 h-5 text-slate-400" />
-            </button>
-        </div>
+<x-komponen.ui.modal-operasional
+    id="modal-catat-masuk"
+    judul="Catat Uang Masuk"
+    subjudul="Penerimaan kas harian (BOSP, SPP, pendaftaran, donasi sahabat PKBM)"
+    ikon="plus"
+    warnaIkon="emerald"
+    lebar="lg"
+    :formAction="route('admin.keuangan.kas_sederhana.simpan')"
+    formMethod="POST"
+    enctype="multipart/form-data"
+    teksSubmit="Simpan Pemasukan"
+    varianSubmit="emerald">
 
-        <form method="POST" action="{{ route('admin.keuangan.kas_sederhana.simpan') }}" enctype="multipart/form-data" class="space-y-4">
-            @csrf
-            <input type="hidden" name="jenis" value="masuk">
+    <input type="hidden" name="jenis" value="masuk">
 
-            {{-- Tanggal --}}
-            <div>
-                <label class="block text-xs font-bold text-slate-700 mb-1">Tanggal Transaksi <span class="text-rose-500">*</span></label>
-                <input type="date" name="tanggal" value="{{ date('Y-m-d') }}" required class="w-full text-xs rounded-xl border-slate-200 focus:border-emerald-600 focus:ring-emerald-600 py-2.5 min-h-[44px]">
-            </div>
-
-            {{-- Kategori Label Pemasukan --}}
-            <div>
-                <label class="block text-xs font-bold text-slate-700 mb-1">Kategori Pemasukan <span class="text-rose-500">*</span></label>
-                <select name="kategori_label_id" required class="w-full text-xs rounded-xl border-slate-200 focus:border-emerald-600 focus:ring-emerald-600 py-2.5 min-h-[44px]">
-                    <option value="">Pilih Kategori Pemasukan...</option>
-                    @foreach($kategoriMasuk as $km)
-                        <option value="{{ $km->id }}">{{ $km->nama_label }}</option>
-                    @endforeach
-                </select>
-            </div>
-
-            {{-- Nominal --}}
-            <div>
-                <label class="block text-xs font-bold text-slate-700 mb-1">Nominal Penerimaan (Rp) <span class="text-rose-500">*</span></label>
-                <div class="relative">
-                    <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-xs font-bold text-slate-400">Rp</span>
-                    <input type="number" name="nominal" min="1" step="1000" placeholder="0" required class="w-full text-sm font-mono font-bold rounded-xl border-slate-200 pl-9 pr-3 py-2.5 focus:border-emerald-600 focus:ring-emerald-600 min-h-[44px]">
-                </div>
-            </div>
-
-            {{-- Diterima Dari --}}
-            <div>
-                <label class="block text-xs font-bold text-slate-700 mb-1">Diterima Dari (Pihak Pembayar / Instansi)</label>
-                <input type="text" name="nama_pihak" placeholder="Contoh: Orang Tua Warga Belajar / Kemendikbudristek" class="w-full text-xs rounded-xl border-slate-200 focus:border-emerald-600 focus:ring-emerald-600 py-2.5 min-h-[44px]">
-            </div>
-
-            {{-- Keterangan / Uraian --}}
-            <div>
-                <label class="block text-xs font-bold text-slate-700 mb-1">Keterangan / Uraian Singkat</label>
-                <textarea name="keterangan" rows="2" placeholder="Catatan transaksi..." class="w-full text-xs rounded-xl border-slate-200 focus:border-emerald-600 focus:ring-emerald-600 p-2.5"></textarea>
-            </div>
-
-            {{-- Unggah Bukti Transaksi --}}
-            <div>
-                <label class="block text-xs font-bold text-slate-700 mb-1">Unggah Bukti Kuitansi / Transfer (Opsional)</label>
-                <input type="file" name="file_bukti" accept="image/jpeg,image/png,application/pdf" class="w-full text-xs text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-emerald-50 file:text-emerald-700 hover:file:bg-emerald-100">
-                <p class="text-[10px] text-slate-400 mt-1">Format: JPG, PNG, PDF. Maksimal 3MB.</p>
-            </div>
-
-            {{-- Tombol Aksi --}}
-            <div class="flex items-center justify-end gap-2 pt-3 border-t border-slate-100">
-                <button type="button" onclick="document.getElementById('modal-catat-masuk').close()" class="px-4 py-2 text-xs font-bold text-slate-600 hover:text-slate-800 rounded-xl min-h-[44px]">
-                    Batal
-                </button>
-                <x-komponen.ui.tombol type="submit" varian="emerald" ukuran="sm" ikon="check">
-                    Simpan Pemasukan
-                </x-komponen.ui.tombol>
-            </div>
-        </form>
+    {{-- Tanggal --}}
+    <div>
+        <label class="block text-xs font-bold text-slate-700 mb-1">Tanggal Transaksi <span class="text-rose-500">*</span></label>
+        <input type="date" name="tanggal" value="{{ date('Y-m-d') }}" required class="w-full text-xs rounded-xl border-slate-200 focus:border-emerald-600 focus:ring-emerald-600 py-2.5 min-h-[44px]">
     </div>
-</dialog>
+
+    {{-- Kategori Label Pemasukan --}}
+    @php
+        $opsiKatMasuk = [];
+        foreach($kategoriMasuk as $km) {
+            $opsiKatMasuk[$km->id] = $km->nama_label;
+        }
+    @endphp
+    <div>
+        <x-komponen.ui.dropdown-searchable
+            name="kategori_label_id"
+            id="pilih-kategori-masuk"
+            label="Kategori Pemasukan *"
+            :opsi="$opsiKatMasuk"
+            :required="true"
+            placeholder="Pilih Kategori Pemasukan..."
+            searchPlaceholder="Ketik nama kategori..."
+        />
+    </div>
+
+    {{-- Nominal --}}
+    <div>
+        <label class="block text-xs font-bold text-slate-700 mb-1">Nominal Penerimaan (Rp) <span class="text-rose-500">*</span></label>
+        <div class="relative">
+            <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-xs font-bold text-slate-400">Rp</span>
+            <input type="number" name="nominal" min="1" step="1000" placeholder="0" required class="w-full text-sm font-mono font-bold rounded-xl border-slate-200 pl-10 pr-3 py-2.5 focus:border-emerald-600 focus:ring-emerald-600 min-h-[44px]">
+        </div>
+    </div>
+
+    {{-- Diterima Dari --}}
+    <div>
+        <label class="block text-xs font-bold text-slate-700 mb-1">Diterima Dari (Pihak Pembayar / Instansi)</label>
+        <input type="text" name="nama_pihak" placeholder="Contoh: Orang Tua Warga Belajar / Kemendikbudristek" class="w-full text-xs rounded-xl border-slate-200 focus:border-emerald-600 focus:ring-emerald-600 py-2.5 min-h-[44px]">
+    </div>
+
+    {{-- Keterangan / Uraian --}}
+    <div>
+        <label class="block text-xs font-bold text-slate-700 mb-1">Keterangan / Uraian Singkat</label>
+        <textarea name="keterangan" rows="2" placeholder="Catatan transaksi..." class="w-full text-xs rounded-xl border-slate-200 focus:border-emerald-600 focus:ring-emerald-600 p-2.5"></textarea>
+    </div>
+
+    {{-- Unggah Bukti Transaksi --}}
+    <div>
+        <x-komponen.ui.drag-drop-upload
+            name="file_bukti"
+            label="Unggah Bukti Kuitansi / Transfer (Opsional)"
+            accept="image/jpeg,image/png,application/pdf"
+            :required="false"
+            hint="Format: JPG, PNG, PDF (Maksimal 3MB)"
+            height="h-28"
+            :crop="false"
+        />
+    </div>
+</x-komponen.ui.modal-operasional>
 
 {{-- MODAL 2: CATAT PENGELUARAN KAS --}}
-<dialog id="modal-catat-keluar" class="rounded-2xl p-0 w-full max-w-lg bg-white shadow-2xl backdrop:bg-black/60 border border-slate-200">
-    <div class="p-6 space-y-4">
-        <div class="flex items-center justify-between pb-3 border-b border-slate-100">
-            <div class="flex items-center gap-2">
-                <span class="w-8 h-8 rounded-lg bg-rose-50 text-rose-600 flex items-center justify-center">
-                    <x-komponen.ikon nama="minus" kelas="w-5 h-5 text-rose-600" />
-                </span>
-                <div>
-                    <h2 class="text-lg font-black text-slate-900">Catat Uang Keluar</h2>
-                    <p class="text-xs text-slate-500">Pengeluaran kas operasional (Honor tutor, ATK, modul, utilitas).</p>
-                </div>
-            </div>
-            <button onclick="document.getElementById('modal-catat-keluar').close()" class="p-1 text-slate-400 hover:text-slate-600 rounded-lg min-h-[44px] flex items-center">
-                <x-komponen.ikon nama="x" kelas="w-5 h-5 text-slate-400" />
-            </button>
-        </div>
+<x-komponen.ui.modal-operasional
+    id="modal-catat-keluar"
+    judul="Catat Uang Keluar"
+    subjudul="Pengeluaran operasional (Honor tutor, ATK, modul, wifi, perawatan sarpras)"
+    ikon="minus"
+    warnaIkon="rose"
+    lebar="lg"
+    :formAction="route('admin.keuangan.kas_sederhana.simpan')"
+    formMethod="POST"
+    enctype="multipart/form-data"
+    teksSubmit="Simpan Pengeluaran"
+    varianSubmit="danger">
 
-        <form method="POST" action="{{ route('admin.keuangan.kas_sederhana.simpan') }}" enctype="multipart/form-data" class="space-y-4">
-            @csrf
-            <input type="hidden" name="jenis" value="keluar">
+    <input type="hidden" name="jenis" value="keluar">
 
-            {{-- Tanggal --}}
-            <div>
-                <label class="block text-xs font-bold text-slate-700 mb-1">Tanggal Transaksi <span class="text-rose-500">*</span></label>
-                <input type="date" name="tanggal" value="{{ date('Y-m-d') }}" required class="w-full text-xs rounded-xl border-slate-200 focus:border-rose-600 focus:ring-rose-600 py-2.5 min-h-[44px]">
-            </div>
-
-            {{-- Kategori Label Pengeluaran --}}
-            <div>
-                <label class="block text-xs font-bold text-slate-700 mb-1">Kategori Pengeluaran <span class="text-rose-500">*</span></label>
-                <select name="kategori_label_id" required class="w-full text-xs rounded-xl border-slate-200 focus:border-rose-600 focus:ring-rose-600 py-2.5 min-h-[44px]">
-                    <option value="">Pilih Kategori Pengeluaran...</option>
-                    @foreach($kategoriKeluar as $kk)
-                        <option value="{{ $kk->id }}">{{ $kk->nama_label }}</option>
-                    @endforeach
-                </select>
-            </div>
-
-            {{-- Nominal --}}
-            <div>
-                <label class="block text-xs font-bold text-slate-700 mb-1">Nominal Belanja / Biaya (Rp) <span class="text-rose-500">*</span></label>
-                <div class="relative">
-                    <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-xs font-bold text-slate-400">Rp</span>
-                    <input type="number" name="nominal" min="1" step="1000" placeholder="0" required class="w-full text-sm font-mono font-bold rounded-xl border-slate-200 pl-9 pr-3 py-2.5 focus:border-rose-600 focus:ring-rose-600 min-h-[44px]">
-                </div>
-            </div>
-
-            {{-- Diserahkan Kepada --}}
-            <div>
-                <label class="block text-xs font-bold text-slate-700 mb-1">Diserahkan Kepada (Penerima / Nama Toko / Vendor)</label>
-                <input type="text" name="nama_pihak" placeholder="Contoh: Toko ATK Sinar Jaya / PLN / Nama Tutor" class="w-full text-xs rounded-xl border-slate-200 focus:border-rose-600 focus:ring-rose-600 py-2.5 min-h-[44px]">
-            </div>
-
-            {{-- Keterangan / Uraian --}}
-            <div>
-                <label class="block text-xs font-bold text-slate-700 mb-1">Keterangan / Uraian Belanja</label>
-                <textarea name="keterangan" rows="2" placeholder="Rincian belanja barang atau jasa..." class="w-full text-xs rounded-xl border-slate-200 focus:border-rose-600 focus:ring-rose-600 p-2.5"></textarea>
-            </div>
-
-            {{-- Unggah Bukti Transaksi --}}
-            <div>
-                <label class="block text-xs font-bold text-slate-700 mb-1">Unggah Bukti Struk / Nota / Faktur (Opsional)</label>
-                <input type="file" name="file_bukti" accept="image/jpeg,image/png,application/pdf" class="w-full text-xs text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-rose-50 file:text-rose-700 hover:file:bg-rose-100">
-                <p class="text-[10px] text-slate-400 mt-1">Format: JPG, PNG, PDF. Maksimal 3MB.</p>
-            </div>
-
-            {{-- Tombol Aksi --}}
-            <div class="flex items-center justify-end gap-2 pt-3 border-t border-slate-100">
-                <button type="button" onclick="document.getElementById('modal-catat-keluar').close()" class="px-4 py-2 text-xs font-bold text-slate-600 hover:text-slate-800 rounded-xl min-h-[44px]">
-                    Batal
-                </button>
-                <x-komponen.ui.tombol type="submit" varian="merah" ukuran="sm" ikon="check">
-                    Simpan Pengeluaran
-                </x-komponen.ui.tombol>
-            </div>
-        </form>
+    {{-- Tanggal --}}
+    <div>
+        <label class="block text-xs font-bold text-slate-700 mb-1">Tanggal Transaksi <span class="text-rose-500">*</span></label>
+        <input type="date" name="tanggal" value="{{ date('Y-m-d') }}" required class="w-full text-xs rounded-xl border-slate-200 focus:border-rose-600 focus:ring-rose-600 py-2.5 min-h-[44px]">
     </div>
-</dialog>
+
+    {{-- Kategori Label Pengeluaran --}}
+    @php
+        $opsiKatKeluar = [];
+        foreach($kategoriKeluar as $kk) {
+            $opsiKatKeluar[$kk->id] = $kk->nama_label;
+        }
+    @endphp
+    <div>
+        <x-komponen.ui.dropdown-searchable
+            name="kategori_label_id"
+            id="pilih-kategori-keluar"
+            label="Kategori Pengeluaran *"
+            :opsi="$opsiKatKeluar"
+            :required="true"
+            placeholder="Pilih Kategori Pengeluaran..."
+            searchPlaceholder="Ketik nama kategori..."
+        />
+    </div>
+
+    {{-- Nominal --}}
+    <div>
+        <label class="block text-xs font-bold text-slate-700 mb-1">Nominal Belanja / Biaya (Rp) <span class="text-rose-500">*</span></label>
+        <div class="relative">
+            <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-xs font-bold text-slate-400">Rp</span>
+            <input type="number" name="nominal" min="1" step="1000" placeholder="0" required class="w-full text-sm font-mono font-bold rounded-xl border-slate-200 pl-10 pr-3 py-2.5 focus:border-rose-600 focus:ring-rose-600 min-h-[44px]">
+        </div>
+    </div>
+
+    {{-- Diserahkan Kepada --}}
+    <div>
+        <label class="block text-xs font-bold text-slate-700 mb-1">Diserahkan Kepada (Penerima / Nama Toko / Vendor)</label>
+        <input type="text" name="nama_pihak" placeholder="Contoh: Toko ATK Sinar Jaya / PLN / Nama Tutor" class="w-full text-xs rounded-xl border-slate-200 focus:border-rose-600 focus:ring-rose-600 py-2.5 min-h-[44px]">
+    </div>
+
+    {{-- Keterangan / Uraian --}}
+    <div>
+        <label class="block text-xs font-bold text-slate-700 mb-1">Keterangan / Uraian Belanja</label>
+        <textarea name="keterangan" rows="2" placeholder="Rincian belanja barang atau jasa..." class="w-full text-xs rounded-xl border-slate-200 focus:border-rose-600 focus:ring-rose-600 p-2.5"></textarea>
+    </div>
+
+    {{-- Unggah Bukti Transaksi --}}
+    <div>
+        <x-komponen.ui.drag-drop-upload
+            name="file_bukti"
+            label="Unggah Bukti Struk / Nota / Faktur (Opsional)"
+            accept="image/jpeg,image/png,application/pdf"
+            :required="false"
+            hint="Format: JPG, PNG, PDF (Maksimal 3MB)"
+            height="h-28"
+            :crop="false"
+        />
+    </div>
+</x-komponen.ui.modal-operasional>
 @endsection

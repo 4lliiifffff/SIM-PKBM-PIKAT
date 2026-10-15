@@ -480,7 +480,12 @@
 {{-- =========================================================================
      MODAL UNGGAH LAMPIRAN PDF BARU (MENDUKUNG KATEGORI BEBAS & URUTAN DINAMIS)
      ========================================================================= --}}
-<dialog id="modal-upload-lampiran" class="modal rounded-2xl sm:rounded-3xl p-0 shadow-2xl backdrop:bg-black/60 border border-slate-200 max-w-lg w-[95vw] sm:w-full max-h-[90vh] overflow-y-auto m-auto">
+<dialog id="modal-upload-lampiran" class="modal modal-sheet-mobile rounded-t-[28px] sm:rounded-3xl p-0 shadow-2xl backdrop:bg-black/60 border-t sm:border border-slate-200 max-w-lg w-full max-h-[92vh] sm:max-h-[90vh] overflow-y-auto m-0 mt-auto sm:m-auto">
+    {{-- Handle Bar Grabber khusus mode Mobile (Bottom Sheet Presensi Pikat Style) --}}
+    <div class="block sm:hidden pt-3 pb-1 shrink-0 bg-slate-50 border-b border-slate-100/60 rounded-t-[28px]">
+        <div class="w-12 h-1.5 bg-slate-300 rounded-full mx-auto"></div>
+    </div>
+
     <div class="bg-white p-5 sm:p-6 space-y-4">
         <div class="flex items-center justify-between border-b border-slate-100 pb-3">
             <div class="min-w-0 flex-1 pr-2">
@@ -577,7 +582,12 @@
 {{-- =========================================================================
      MODAL EDIT METADATA & URUTAN LAMPIRAN PDF
      ========================================================================= --}}
-<dialog id="modal-edit-lampiran" class="modal rounded-2xl sm:rounded-3xl p-0 shadow-2xl backdrop:bg-black/60 border border-slate-200 max-w-lg w-[95vw] sm:w-full max-h-[90vh] overflow-y-auto m-auto">
+<dialog id="modal-edit-lampiran" class="modal modal-sheet-mobile rounded-t-[28px] sm:rounded-3xl p-0 shadow-2xl backdrop:bg-black/60 border-t sm:border border-slate-200 max-w-lg w-full max-h-[92vh] sm:max-h-[90vh] overflow-y-auto m-0 mt-auto sm:m-auto">
+    {{-- Handle Bar Grabber khusus mode Mobile (Bottom Sheet Presensi Pikat Style) --}}
+    <div class="block sm:hidden pt-3 pb-1 shrink-0 bg-slate-50 border-b border-slate-100/60 rounded-t-[28px]">
+        <div class="w-12 h-1.5 bg-slate-300 rounded-full mx-auto"></div>
+    </div>
+
     <div class="bg-white p-5 sm:p-6 space-y-4">
         <div class="flex items-center justify-between border-b border-slate-100 pb-3">
             <div class="min-w-0 flex-1 pr-2">

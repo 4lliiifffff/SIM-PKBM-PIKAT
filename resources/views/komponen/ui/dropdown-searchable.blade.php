@@ -64,7 +64,7 @@
     })"
     @keydown.escape.window="buka = false"
     @click.away="buka = false"
-    class="relative w-full {{ $class }}"
+    class="relative w-full max-w-full {{ $class }}"
     id="{{ $id }}"
 >
     {{-- Label Lapangan jika disertakan --}}
@@ -125,7 +125,7 @@
         </div>
     </button>
 
-    {{-- Dropdown Container: Desktop Popover / Mobile Adaptive Drawer Sheet --}}
+    {{-- Dropdown Container: Mengikuti persis lebar tombol trigger di mobile agar tidak memicu overflow horizontal --}}
     <div
         x-show="buka"
         x-transition:enter="transition ease-out duration-150"
@@ -135,7 +135,7 @@
         x-transition:leave-start="opacity-100 translate-y-0 scale-100"
         x-transition:leave-end="opacity-0 translate-y-1 scale-95"
         x-cloak
-        class="absolute z-50 mt-1.5 w-full min-w-[240px] max-w-[95vw] sm:max-w-none bg-white rounded-2xl shadow-xl border border-slate-200 overflow-hidden"
+        class="absolute z-50 mt-1.5 inset-x-0 w-full min-w-0 max-w-full bg-white rounded-2xl shadow-xl border border-slate-200 overflow-hidden sm:inset-auto sm:left-0 sm:w-full"
         style="display: none;"
     >
         {{-- Kotak Pencarian Terintegrasi --}}

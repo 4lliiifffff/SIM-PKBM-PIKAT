@@ -409,60 +409,50 @@
 </div>
 
 {{-- Modal Buat Penggajian Baru --}}
-<dialog id="modal-buat-draf" class="rounded-2xl shadow-2xl p-0 w-full max-w-md backdrop:bg-black/60 border border-slate-200 m-auto">
-    <div class="p-5 border-b border-slate-100 flex items-center justify-between bg-slate-50">
-        <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2">
-            <x-komponen.ikon nama="wallet" kelas="w-5 h-5 text-navy-700" />
-            <span>Mulai Draf Penggajian Tutor</span>
-        </h3>
-        <button type="button" onclick="document.getElementById('modal-buat-draf').close()" class="text-slate-400 hover:text-slate-700">
-            <x-komponen.ikon nama="x-mark" kelas="w-5 h-5" />
-        </button>
+<x-komponen.ui.modal-operasional
+    id="modal-buat-draf"
+    judul="Mulai Draf Penggajian Tutor"
+    subjudul="Pilih pendidik dan periode honorarium bulanan"
+    ikon="wallet"
+    warnaIkon="navy"
+    lebar="md"
+    :formAction="route('admin.penggajian.buat_draf')"
+    formMethod="POST"
+    teksSubmit="Buka Lembar Kerja"
+    varianSubmit="primary">
+
+    <div>
+        <x-komponen.ui.dropdown-searchable 
+            name="tutor_id" 
+            label="Pilih Tutor / Pendidik *" 
+            :opsi="$opsiTutor" 
+            :required="true" 
+            placeholder="Cari atau pilih tutor..."
+            searchPlaceholder="Ketik nama tutor..."
+        />
     </div>
-    <form method="POST" action="{{ route('admin.penggajian.buat_draf') }}" class="p-5 space-y-4">
-        @csrf
+
+    <div class="grid grid-cols-2 gap-3">
         <div>
             <x-komponen.ui.dropdown-searchable 
-                name="tutor_id" 
-                label="Pilih Tutor / Pendidik *" 
-                :opsi="$opsiTutor" 
+                name="bulan" 
+                label="Bulan *" 
+                :opsi="$opsiBulan" 
+                :value="$bulan" 
                 :required="true" 
-                placeholder="Cari atau pilih tutor..."
-                searchPlaceholder="Ketik nama tutor..."
+                placeholder="Pilih Bulan"
             />
         </div>
-
-        <div class="grid grid-cols-2 gap-3">
-            <div>
-                <x-komponen.ui.dropdown-searchable 
-                    name="bulan" 
-                    label="Bulan *" 
-                    :opsi="$opsiBulan" 
-                    :value="$bulan" 
-                    :required="true" 
-                    placeholder="Pilih Bulan"
-                />
-            </div>
-            <div>
-                <x-komponen.ui.dropdown-searchable 
-                    name="tahun" 
-                    label="Tahun *" 
-                    :opsi="$opsiTahun" 
-                    :value="$tahun" 
-                    :required="true" 
-                    placeholder="Pilih Tahun"
-                />
-            </div>
+        <div>
+            <x-komponen.ui.dropdown-searchable 
+                name="tahun" 
+                label="Tahun *" 
+                :opsi="$opsiTahun" 
+                :value="$tahun" 
+                :required="true" 
+                placeholder="Pilih Tahun"
+            />
         </div>
-
-        <div class="pt-3 border-t border-slate-100 flex items-center justify-end gap-2">
-            <button type="button" onclick="document.getElementById('modal-buat-draf').close()" class="px-4 py-2 text-xs font-bold text-slate-600 hover:bg-slate-100 rounded-xl transition-colors">
-                Batal
-            </button>
-            <button type="submit" class="px-4 py-2 text-xs font-bold text-white bg-navy-900 hover:bg-navy-800 rounded-xl transition-colors shadow-sm">
-                Buka Lembar Kerja
-            </button>
-        </div>
-    </form>
-</dialog>
+    </div>
+</x-komponen.ui.modal-operasional>
 @endsection

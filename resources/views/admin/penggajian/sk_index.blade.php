@@ -95,46 +95,36 @@
 </div>
 
 {{-- MODAL TAMBAH SK BARU --}}
-<dialog id="modal-tambah-sk" class="rounded-2xl shadow-2xl p-0 w-full max-w-lg backdrop:bg-black/60 border border-slate-200 m-auto">
-    <div class="p-5 border-b border-slate-100 flex items-center justify-between bg-slate-50">
-        <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2">
-            <x-komponen.ikon nama="document-plus" kelas="w-5 h-5 text-navy-700" />
-            <span>Tambah Dokumen SK Baru</span>
-        </h3>
-        <button type="button" onclick="document.getElementById('modal-tambah-sk').close()" class="text-slate-400 hover:text-slate-700">
-            <x-komponen.ikon nama="x-mark" kelas="w-5 h-5" />
-        </button>
+<x-komponen.ui.modal-operasional
+    id="modal-tambah-sk"
+    judul="Tambah Dokumen SK Baru"
+    subjudul="Penerbitan surat keputusan standar tarif honorarium pendidik"
+    ikon="document-text"
+    warnaIkon="navy"
+    lebar="lg"
+    :formAction="route('admin.penggajian.sk.simpan')"
+    formMethod="POST"
+    teksSubmit="Terbitkan SK"
+    varianSubmit="primary">
+
+    <div>
+        <label class="block text-xs font-bold text-slate-700 mb-1.5">Nomor SK Resmi *</label>
+        <input type="text" name="nomor_sk" required placeholder="Contoh: SK/001/PKBM-PB/VII/2024" class="w-full text-xs font-semibold text-slate-800 bg-white border border-slate-300 rounded-xl px-3 py-2.5 focus:ring-1 focus:ring-navy-600 focus:border-navy-600">
     </div>
-    <form method="POST" action="{{ route('admin.penggajian.sk.simpan') }}" class="p-5 space-y-4">
-        @csrf
-        <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1.5">Nomor SK Resmi *</label>
-            <input type="text" name="nomor_sk" required placeholder="Contoh: SK/001/PKBM-PB/VII/2024" class="w-full text-xs font-semibold text-slate-800 bg-white border border-slate-300 rounded-xl px-3 py-2.5 focus:ring-1 focus:ring-navy-600 focus:border-navy-600">
-        </div>
 
-        <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1.5">Judul Dokumen SK *</label>
-            <input type="text" name="judul_sk" required placeholder="Contoh: Standar Upah Tutor Homeschooling Smart Talent Bandung" class="w-full text-xs font-semibold text-slate-800 bg-white border border-slate-300 rounded-xl px-3 py-2.5 focus:ring-1 focus:ring-navy-600 focus:border-navy-600">
-        </div>
+    <div>
+        <label class="block text-xs font-bold text-slate-700 mb-1.5">Judul Dokumen SK *</label>
+        <input type="text" name="judul_sk" required placeholder="Contoh: Standar Upah Tutor Homeschooling Smart Talent Bandung" class="w-full text-xs font-semibold text-slate-800 bg-white border border-slate-300 rounded-xl px-3 py-2.5 focus:ring-1 focus:ring-navy-600 focus:border-navy-600">
+    </div>
 
-        <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1.5">Tanggal Berlaku Mulai *</label>
-            <input type="date" name="berlaku_mulai" required value="{{ date('Y-m-d') }}" class="w-full text-xs font-semibold text-slate-800 bg-white border border-slate-300 rounded-xl px-3 py-2.5 focus:ring-1 focus:ring-navy-600 focus:border-navy-600">
-        </div>
+    <div>
+        <label class="block text-xs font-bold text-slate-700 mb-1.5">Tanggal Berlaku Mulai *</label>
+        <input type="date" name="berlaku_mulai" required value="{{ date('Y-m-d') }}" class="w-full text-xs font-semibold text-slate-800 bg-white border border-slate-300 rounded-xl px-3 py-2.5 focus:ring-1 focus:ring-navy-600 focus:border-navy-600">
+    </div>
 
-        <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1.5">Catatan / Keterangan SK</label>
-            <textarea name="catatan" rows="2" placeholder="Catatan mengenai perubahan tarif atau ketentuan khusus..." class="w-full text-xs font-semibold text-slate-800 bg-white border border-slate-300 rounded-xl p-3 focus:ring-1 focus:ring-navy-600 focus:border-navy-600"></textarea>
-        </div>
-
-        <div class="pt-3 border-t border-slate-100 flex items-center justify-end gap-2">
-            <button type="button" onclick="document.getElementById('modal-tambah-sk').close()" class="px-4 py-2 text-xs font-bold text-slate-600 hover:bg-slate-100 rounded-xl transition-colors">
-                Batal
-            </button>
-            <button type="submit" class="px-4 py-2 text-xs font-bold text-white bg-navy-900 hover:bg-navy-800 rounded-xl transition-colors shadow-sm">
-                Terbitkan SK
-            </button>
-        </div>
-    </form>
-</dialog>
+    <div>
+        <label class="block text-xs font-bold text-slate-700 mb-1.5">Catatan / Keterangan SK</label>
+        <textarea name="catatan" rows="2" placeholder="Catatan mengenai perubahan tarif atau ketentuan khusus..." class="w-full text-xs font-semibold text-slate-800 bg-white border border-slate-300 rounded-xl p-3 focus:ring-1 focus:ring-navy-600 focus:border-navy-600"></textarea>
+    </div>
+</x-komponen.ui.modal-operasional>
 @endsection

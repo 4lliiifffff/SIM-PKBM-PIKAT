@@ -2,7 +2,12 @@
      MODAL SCANNER DOKUMEN FISIK BOSP OTOMATIS JADI PDF
      Memanfaatkan WebRTC Camera, Canvas Image Enhancer & PDF Compiler Terintegrasi
      ========================================================================= --}}
-<dialog id="modal-scanner-bosp" class="modal rounded-2xl sm:rounded-3xl p-0 shadow-2xl backdrop:bg-black/60 border border-slate-200 max-w-4xl w-[96vw] max-h-[94vh] overflow-y-auto m-auto">
+<dialog id="modal-scanner-bosp" class="modal modal-sheet-mobile rounded-t-[28px] sm:rounded-3xl p-0 shadow-2xl backdrop:bg-black/60 border-t sm:border border-slate-200 max-w-4xl w-full sm:w-[96vw] max-h-[94vh] overflow-y-auto m-0 mt-auto sm:m-auto">
+    {{-- Handle Bar Grabber khusus mode Mobile (Bottom Sheet Presensi Pikat Style) --}}
+    <div class="block sm:hidden pt-3 pb-1 shrink-0 bg-slate-50 border-b border-slate-100/60 rounded-t-[28px]">
+        <div class="w-12 h-1.5 bg-slate-300 rounded-full mx-auto"></div>
+    </div>
+
     <div class="bg-white p-3.5 sm:p-6 space-y-4">
         
         {{-- Header Modal --}}

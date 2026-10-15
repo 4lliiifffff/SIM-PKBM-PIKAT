@@ -37,6 +37,8 @@ class AppServiceProvider extends ServiceProvider
         \Illuminate\Support\Facades\Blade::component('komponen.ui.tombol', 'komponen.ui.tombol');
         \Illuminate\Support\Facades\Blade::component('komponen.ui.badge-status', 'komponen.ui.badge-status');
         \Illuminate\Support\Facades\Blade::component('komponen.ui.modal-konfirmasi', 'komponen.ui.modal-konfirmasi');
+        \Illuminate\Support\Facades\Blade::component('komponen.ui.modal-operasional', 'komponen.ui.modal-operasional');
+        \Illuminate\Support\Facades\Blade::component('komponen.ui.modal-operasional', 'modal-operasional');
         \Illuminate\Support\Facades\Blade::component('komponen.ui.search-filter', 'komponen.ui.search-filter');
         \Illuminate\Support\Facades\Blade::component('komponen.ui.drag-drop-upload', 'komponen.ui.drag-drop-upload');
         \Illuminate\Support\Facades\Blade::component('komponen.ui.dropdown-searchable', 'komponen.ui.dropdown-searchable');
