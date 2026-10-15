@@ -26,7 +26,7 @@
             {{-- Tombol Unggah Scan --}}
             <button onclick="bukaModalUploadArsip('', '')" class="px-4 py-2 bg-ink-900 text-white text-xs font-bold rounded-xl hover:bg-ink-700 shadow-xs flex items-center gap-1.5 transition-all">
                 <x-komponen.ikon nama="plus" kelas="w-4 h-4" />
-                <span>+ Unggah Dokumen Scan</span>
+                <span>Unggah Dokumen Scan</span>
             </button>
         </div>
     </div>
@@ -147,7 +147,7 @@
                         <button type="button" onclick="bukaModalUploadArsip('{{ $kodeKat }}', '{{ addslashes($infoKat['label']) }}')"
                                 class="text-xs text-ink-900 font-bold hover:underline flex items-center gap-1">
                             <x-komponen.ikon nama="upload" kelas="w-3.5 h-3.5" />
-                            <span>+ Unggah Scan</span>
+                            <span>Unggah Scan</span>
                         </button>
                         <span class="text-[10px] text-muted-400 italic">Belum diunggah</span>
                     @endif

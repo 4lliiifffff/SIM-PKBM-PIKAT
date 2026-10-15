@@ -110,47 +110,92 @@
                 <span class="text-xs text-muted-600">Daftar kurikulum per program layanan beserta jam & proporsi teori-praktik</span>
                 <x-komponen.ui.tombol tipe="button" onclick="document.getElementById('modal-kurikulum').showModal()" varian="primary" ukuran="sm" ikon="plus" label="Tambah Kurikulum" />
             </div>
-            <div class="bg-white border border-surface-border rounded-lg overflow-hidden">
-                <table class="w-full text-sm">
-                    <thead class="bg-surface-subtle border-b border-surface-border">
-                        <tr>
-                            <th class="text-left px-4 py-3 text-[10px] font-bold uppercase text-muted-600">Program</th>
-                            <th class="text-left px-4 py-3 text-[10px] font-bold uppercase text-muted-600">Nama Kurikulum</th>
-                            <th class="text-left px-4 py-3 text-[10px] font-bold uppercase text-muted-600">Acuan Regulasi</th>
-                            <th class="text-center px-4 py-3 text-[10px] font-bold uppercase text-muted-600">Jam (TM/Tut/Man)</th>
-                            <th class="text-center px-4 py-3 text-[10px] font-bold uppercase text-muted-600">Teori / Praktik</th>
-                            <th class="text-left px-4 py-3 text-[10px] font-bold uppercase text-muted-600">Dokumen</th>
-                            <th class="px-4 py-3"></th>
-                        </tr>
-                    </thead>
-                    <tbody class="divide-y divide-surface-alt">
-                        @forelse($kurikulum as $k)
-                            <tr class="hover:bg-surface-base">
-                                <td class="px-4 py-3 font-semibold text-ink-900">{{ $k->programPendidikan->nama ?? '-' }}</td>
-                                <td class="px-4 py-3 text-ink-900">{{ $k->nama_kurikulum }}</td>
-                                <td class="px-4 py-3 text-xs text-muted-600">{{ $k->acuan_regulasi ?? '-' }}</td>
-                                <td class="px-4 py-3 text-center text-xs font-mono text-ink-900">{{ $k->jam_tatap_muka }} / {{ $k->jam_tutorial }} / {{ $k->jam_mandiri }}</td>
-                                <td class="px-4 py-3 text-center text-xs font-semibold text-ink-900">{{ $k->persen_teori }}% / {{ $k->persen_praktik }}%</td>
-                                <td class="px-4 py-3">
-                                    @if($k->dokumen_url)
-                                        <x-komponen.ui.tombol tautan="{{ asset('storage/'.$k->dokumen_url) }}" target="_blank" varian="action-download" ukuran="xs" ikon="download" label="Unduh" />
-                                    @else
-                                        <span class="text-xs text-muted-400">-</span>
-                                    @endif
-                                </td>
-                                <td class="px-4 py-3 text-right flex items-center justify-end gap-2">
-                                    <x-komponen.ui.tombol tipe="button" onclick="editKurikulum({{ $k->toJson() }})" varian="action-edit" ukuran="xs" ikon="edit" label="Edit" />
-                                    <form action="{{ route('admin.akreditasi.kurikulum.hapus', $k) }}" method="POST" onsubmit="return confirm('Hapus kurikulum ini?')">
-                                        @csrf @method('DELETE')
-                                        <x-komponen.ui.tombol tipe="submit" varian="action-delete" ukuran="xs" ikon="trash" label="Hapus" />
-                                    </form>
-                                </td>
+            <div class="bg-white border border-surface-border rounded-xl overflow-hidden shadow-xs">
+                {{-- Desktop Table View --}}
+                <div class="hidden md:block overflow-x-auto">
+                    <table class="w-full text-sm">
+                        <thead class="bg-surface-subtle border-b border-surface-border">
+                            <tr>
+                                <th class="text-left px-4 py-3 text-[10px] font-bold uppercase text-muted-600">Program</th>
+                                <th class="text-left px-4 py-3 text-[10px] font-bold uppercase text-muted-600">Nama Kurikulum</th>
+                                <th class="text-left px-4 py-3 text-[10px] font-bold uppercase text-muted-600">Acuan Regulasi</th>
+                                <th class="text-center px-4 py-3 text-[10px] font-bold uppercase text-muted-600">Jam (TM/Tut/Man)</th>
+                                <th class="text-center px-4 py-3 text-[10px] font-bold uppercase text-muted-600">Teori / Praktik</th>
+                                <th class="text-left px-4 py-3 text-[10px] font-bold uppercase text-muted-600">Dokumen</th>
+                                <th class="px-4 py-3"></th>
                             </tr>
-                        @empty
-                            <tr><td colspan="7" class="px-4 py-8 text-center text-xs text-muted-400">Belum ada kurikulum.</td></tr>
-                        @endforelse
-                    </tbody>
-                </table>
+                        </thead>
+                        <tbody class="divide-y divide-surface-alt">
+                            @forelse($kurikulum as $k)
+                                <tr class="hover:bg-surface-base">
+                                    <td class="px-4 py-3 font-semibold text-ink-900">{{ $k->programPendidikan->nama ?? '-' }}</td>
+                                    <td class="px-4 py-3 text-ink-900">{{ $k->nama_kurikulum }}</td>
+                                    <td class="px-4 py-3 text-xs text-muted-600">{{ $k->acuan_regulasi ?? '-' }}</td>
+                                    <td class="px-4 py-3 text-center text-xs font-mono text-ink-900">{{ $k->jam_tatap_muka }} / {{ $k->jam_tutorial }} / {{ $k->jam_mandiri }}</td>
+                                    <td class="px-4 py-3 text-center text-xs font-semibold text-ink-900">{{ $k->persen_teori }}% / {{ $k->persen_praktik }}%</td>
+                                    <td class="px-4 py-3">
+                                        @if($k->dokumen_url)
+                                            <x-komponen.ui.tombol tautan="{{ asset('storage/'.$k->dokumen_url) }}" target="_blank" varian="action-download" ukuran="xs" ikon="download" label="Unduh" />
+                                        @else
+                                            <span class="text-xs text-muted-400">-</span>
+                                        @endif
+                                    </td>
+                                    <td class="px-4 py-3 text-right flex items-center justify-end gap-2">
+                                        <x-komponen.ui.tombol tipe="button" onclick="editKurikulum({{ $k->toJson() }})" varian="action-edit" ukuran="xs" ikon="edit" label="Edit" />
+                                        <form action="{{ route('admin.akreditasi.kurikulum.hapus', $k) }}" method="POST" onsubmit="return confirm('Hapus kurikulum ini?')">
+                                            @csrf @method('DELETE')
+                                            <x-komponen.ui.tombol tipe="submit" varian="action-delete" ukuran="xs" ikon="trash" label="Hapus" />
+                                        </form>
+                                    </td>
+                                </tr>
+                            @empty
+                                <tr><td colspan="7" class="px-4 py-8 text-center text-xs text-muted-400">Belum ada kurikulum.</td></tr>
+                            @endforelse
+                        </tbody>
+                    </table>
+                </div>
+
+                {{-- Mobile Card View --}}
+                <div class="block md:hidden divide-y divide-surface-border">
+                    @forelse($kurikulum as $k)
+                        <div class="p-4 space-y-3 bg-white">
+                            <div class="flex items-start justify-between gap-2">
+                                <div>
+                                    <span class="inline-block px-2 py-0.5 rounded text-[10px] font-bold uppercase bg-brand-primary/10 text-brand-primary mb-1">
+                                        {{ $k->programPendidikan->nama ?? 'Program' }}
+                                    </span>
+                                    <h4 class="text-sm font-bold text-ink-900 leading-snug">{{ $k->nama_kurikulum }}</h4>
+                                </div>
+                            </div>
+                            <div class="grid grid-cols-2 gap-2 text-xs text-muted-600 bg-surface-base p-2.5 rounded-lg border border-surface-border/60">
+                                <div>
+                                    <span class="text-[10px] text-muted-400 block uppercase font-bold">Acuan Regulasi</span>
+                                    <span class="text-ink-900 font-medium text-[11px]">{{ $k->acuan_regulasi ?? '-' }}</span>
+                                </div>
+                                <div>
+                                    <span class="text-[10px] text-muted-400 block uppercase font-bold">Proporsi Teori/Praktik</span>
+                                    <span class="text-ink-900 font-semibold text-[11px]">{{ $k->persen_teori }}% / {{ $k->persen_praktik }}%</span>
+                                </div>
+                                <div class="col-span-2 pt-1 border-t border-surface-border/50">
+                                    <span class="text-[10px] text-muted-400 block uppercase font-bold">Alokasi Jam (TM / Tut / Man)</span>
+                                    <span class="font-mono text-ink-900 font-medium text-[11px]">{{ $k->jam_tatap_muka }} / {{ $k->jam_tutorial }} / {{ $k->jam_mandiri }} Jam</span>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-2 pt-1">
+                                @if($k->dokumen_url)
+                                    <x-komponen.ui.tombol tautan="{{ asset('storage/'.$k->dokumen_url) }}" target="_blank" varian="action-download" ukuran="sm" ikon="download" label="Unduh" kelas="flex-1 justify-center min-h-[44px]" />
+                                @endif
+                                <x-komponen.ui.tombol tipe="button" onclick="editKurikulum({{ $k->toJson() }})" varian="action-edit" ukuran="sm" ikon="edit" label="Edit" kelas="flex-1 justify-center min-h-[44px]" />
+                                <form action="{{ route('admin.akreditasi.kurikulum.hapus', $k) }}" method="POST" onsubmit="return confirm('Hapus kurikulum ini?')" class="flex-1">
+                                    @csrf @method('DELETE')
+                                    <x-komponen.ui.tombol tipe="submit" varian="action-delete" ukuran="sm" ikon="trash" label="Hapus" kelas="w-full justify-center min-h-[44px]" />
+                                </form>
+                            </div>
+                        </div>
+                    @empty
+                        <div class="p-6 text-center text-xs text-muted-400">Belum ada kurikulum.</div>
+                    @endforelse
+                </div>
             </div>
         </div>
 
@@ -192,43 +237,77 @@
                 <span class="text-xs text-muted-600">Dokumen silabus mata pelajaran (Butir 11)</span>
                 <x-komponen.ui.tombol tipe="button" onclick="document.getElementById('modal-silabus').showModal()" varian="primary" ukuran="sm" ikon="plus" label="Tambah Silabus" />
             </div>
-            <div class="bg-white border border-surface-border rounded-lg overflow-hidden">
-                <table class="w-full text-sm">
-                    <thead class="bg-surface-subtle border-b border-surface-border">
-                        <tr>
-                            <th class="text-left px-4 py-3 text-[10px] font-bold uppercase text-muted-600">Mata Pelajaran</th>
-                            <th class="text-left px-4 py-3 text-[10px] font-bold uppercase text-muted-600">Judul Silabus</th>
-                            <th class="text-center px-4 py-3 text-[10px] font-bold uppercase text-muted-600">Alokasi (Jam)</th>
-                            <th class="text-left px-4 py-3 text-[10px] font-bold uppercase text-muted-600">Dokumen</th>
-                            <th class="px-4 py-3"></th>
-                        </tr>
-                    </thead>
-                    <tbody class="divide-y divide-surface-alt">
-                        @forelse($silabus as $s)
-                            <tr class="hover:bg-surface-base">
-                                <td class="px-4 py-3 font-semibold text-ink-900">{{ $s->mataPelajaran->nama ?? '-' }}</td>
-                                <td class="px-4 py-3 text-ink-900">{{ $s->judul_silabus }}</td>
-                                <td class="px-4 py-3 text-center font-mono text-xs">{{ $s->alokasi_waktu }} jam</td>
-                                <td class="px-4 py-3">
-                                    @if($s->dokumen_url)
-                                        <x-komponen.ui.tombol tautan="{{ asset('storage/'.$s->dokumen_url) }}" target="_blank" varian="action-download" ukuran="xs" ikon="download" label="Unduh" />
-                                    @else
-                                        <span class="text-xs text-muted-400">-</span>
-                                    @endif
-                                </td>
-                                <td class="px-4 py-3 text-right flex items-center justify-end gap-2">
-                                    <x-komponen.ui.tombol tipe="button" onclick="editSilabus({{ $s->toJson() }})" varian="action-edit" ukuran="xs" ikon="edit" label="Edit" />
-                                    <form action="{{ route('admin.akreditasi.silabus.hapus', $s) }}" method="POST" onsubmit="return confirm('Hapus silabus?')">
-                                        @csrf @method('DELETE')
-                                        <x-komponen.ui.tombol tipe="submit" varian="action-delete" ukuran="xs" ikon="trash" label="Hapus" />
-                                    </form>
-                                </td>
+            <div class="bg-white border border-surface-border rounded-xl overflow-hidden shadow-xs">
+                {{-- Desktop Table View --}}
+                <div class="hidden md:block overflow-x-auto">
+                    <table class="w-full text-sm">
+                        <thead class="bg-surface-subtle border-b border-surface-border">
+                            <tr>
+                                <th class="text-left px-4 py-3 text-[10px] font-bold uppercase text-muted-600">Mata Pelajaran</th>
+                                <th class="text-left px-4 py-3 text-[10px] font-bold uppercase text-muted-600">Judul Silabus</th>
+                                <th class="text-center px-4 py-3 text-[10px] font-bold uppercase text-muted-600">Alokasi (Jam)</th>
+                                <th class="text-left px-4 py-3 text-[10px] font-bold uppercase text-muted-600">Dokumen</th>
+                                <th class="px-4 py-3"></th>
                             </tr>
-                        @empty
-                            <tr><td colspan="5" class="px-4 py-8 text-center text-xs text-muted-400">Belum ada silabus.</td></tr>
-                        @endforelse
-                    </tbody>
-                </table>
+                        </thead>
+                        <tbody class="divide-y divide-surface-alt">
+                            @forelse($silabus as $s)
+                                <tr class="hover:bg-surface-base">
+                                    <td class="px-4 py-3 font-semibold text-ink-900">{{ $s->mataPelajaran->nama ?? '-' }}</td>
+                                    <td class="px-4 py-3 text-ink-900">{{ $s->judul_silabus }}</td>
+                                    <td class="px-4 py-3 text-center font-mono text-xs">{{ $s->alokasi_waktu }} jam</td>
+                                    <td class="px-4 py-3">
+                                        @if($s->dokumen_url)
+                                            <x-komponen.ui.tombol tautan="{{ asset('storage/'.$s->dokumen_url) }}" target="_blank" varian="action-download" ukuran="xs" ikon="download" label="Unduh" />
+                                        @else
+                                            <span class="text-xs text-muted-400">-</span>
+                                        @endif
+                                    </td>
+                                    <td class="px-4 py-3 text-right flex items-center justify-end gap-2">
+                                        <x-komponen.ui.tombol tipe="button" onclick="editSilabus({{ $s->toJson() }})" varian="action-edit" ukuran="xs" ikon="edit" label="Edit" />
+                                        <form action="{{ route('admin.akreditasi.silabus.hapus', $s) }}" method="POST" onsubmit="return confirm('Hapus silabus?')">
+                                            @csrf @method('DELETE')
+                                            <x-komponen.ui.tombol tipe="submit" varian="action-delete" ukuran="xs" ikon="trash" label="Hapus" />
+                                        </form>
+                                    </td>
+                                </tr>
+                            @empty
+                                <tr><td colspan="5" class="px-4 py-8 text-center text-xs text-muted-400">Belum ada silabus.</td></tr>
+                            @endforelse
+                        </tbody>
+                    </table>
+                </div>
+
+                {{-- Mobile Card View --}}
+                <div class="block md:hidden divide-y divide-surface-border">
+                    @forelse($silabus as $s)
+                        <div class="p-4 space-y-3 bg-white">
+                            <div class="flex items-start justify-between gap-2">
+                                <div>
+                                    <span class="inline-block px-2 py-0.5 rounded text-[10px] font-bold uppercase bg-surface-alt text-muted-600 mb-1">
+                                        {{ $s->mataPelajaran->nama ?? 'Umum' }}
+                                    </span>
+                                    <h4 class="text-sm font-bold text-ink-900 leading-snug">{{ $s->judul_silabus }}</h4>
+                                </div>
+                                <span class="text-xs font-mono font-bold text-ink-900 px-2 py-1 bg-surface-base rounded border border-surface-border whitespace-nowrap">
+                                    {{ $s->alokasi_waktu }} jam
+                                </span>
+                            </div>
+                            <div class="flex items-center gap-2 pt-1">
+                                @if($s->dokumen_url)
+                                    <x-komponen.ui.tombol tautan="{{ asset('storage/'.$s->dokumen_url) }}" target="_blank" varian="action-download" ukuran="sm" ikon="download" label="Unduh" kelas="flex-1 justify-center min-h-[44px]" />
+                                @endif
+                                <x-komponen.ui.tombol tipe="button" onclick="editSilabus({{ $s->toJson() }})" varian="action-edit" ukuran="sm" ikon="edit" label="Edit" kelas="flex-1 justify-center min-h-[44px]" />
+                                <form action="{{ route('admin.akreditasi.silabus.hapus', $s) }}" method="POST" onsubmit="return confirm('Hapus silabus?')" class="flex-1">
+                                    @csrf @method('DELETE')
+                                    <x-komponen.ui.tombol tipe="submit" varian="action-delete" ukuran="sm" ikon="trash" label="Hapus" kelas="w-full justify-center min-h-[44px]" />
+                                </form>
+                            </div>
+                        </div>
+                    @empty
+                        <div class="p-6 text-center text-xs text-muted-400">Belum ada silabus.</div>
+                    @endforelse
+                </div>
             </div>
             {{ $silabus->links() }}
         </div>
@@ -239,43 +318,78 @@
                 <span class="text-xs text-muted-600">Rencana Pelaksanaan Pembelajaran (Butir 12, 13, 15)</span>
                 <x-komponen.ui.tombol tipe="button" onclick="document.getElementById('modal-rpp').showModal()" varian="primary" ukuran="sm" ikon="plus" label="Tambah RPP" />
             </div>
-            <div class="bg-white border border-surface-border rounded-lg overflow-hidden">
-                <table class="w-full text-sm">
-                    <thead class="bg-surface-subtle border-b border-surface-border">
-                        <tr>
-                            <th class="text-left px-4 py-3 text-[10px] font-bold uppercase text-muted-600">Judul RPP</th>
-                            <th class="text-left px-4 py-3 text-[10px] font-bold uppercase text-muted-600">Mapel</th>
-                            <th class="text-left px-4 py-3 text-[10px] font-bold uppercase text-muted-600">Tutor / Rombel</th>
-                            <th class="text-left px-4 py-3 text-[10px] font-bold uppercase text-muted-600">Dokumen</th>
-                            <th class="px-4 py-3"></th>
-                        </tr>
-                    </thead>
-                    <tbody class="divide-y divide-surface-alt">
-                        @forelse($rpp as $r)
-                            <tr class="hover:bg-surface-base">
-                                <td class="px-4 py-3 font-semibold text-ink-900">{{ $r->judul_rpp }}</td>
-                                <td class="px-4 py-3 text-muted-600">{{ $r->mataPelajaran->nama ?? '-' }}</td>
-                                <td class="px-4 py-3 text-xs text-muted-600">{{ $r->tutor->nama ?? 'Admin' }} | {{ $r->rombel->nama ?? 'Umum' }}</td>
-                                <td class="px-4 py-3">
-                                    @if($r->dokumen_url)
-                                        <x-komponen.ui.tombol tautan="{{ asset('storage/'.$r->dokumen_url) }}" target="_blank" varian="action-download" ukuran="xs" ikon="download" label="Unduh" />
-                                    @else
-                                        <span class="text-xs text-muted-400">-</span>
-                                    @endif
-                                </td>
-                                <td class="px-4 py-3 text-right flex items-center justify-end gap-2">
-                                    <x-komponen.ui.tombol tipe="button" onclick="editRpp({{ $r->toJson() }})" varian="action-edit" ukuran="xs" ikon="edit" label="Edit" />
-                                    <form action="{{ route('admin.akreditasi.rpp.hapus', $r) }}" method="POST" onsubmit="return confirm('Hapus RPP?')">
-                                        @csrf @method('DELETE')
-                                        <x-komponen.ui.tombol tipe="submit" varian="action-delete" ukuran="xs" ikon="trash" label="Hapus" />
-                                    </form>
-                                </td>
+            <div class="bg-white border border-surface-border rounded-xl overflow-hidden shadow-xs">
+                {{-- Desktop Table View --}}
+                <div class="hidden md:block overflow-x-auto">
+                    <table class="w-full text-sm">
+                        <thead class="bg-surface-subtle border-b border-surface-border">
+                            <tr>
+                                <th class="text-left px-4 py-3 text-[10px] font-bold uppercase text-muted-600">Judul RPP</th>
+                                <th class="text-left px-4 py-3 text-[10px] font-bold uppercase text-muted-600">Mapel</th>
+                                <th class="text-left px-4 py-3 text-[10px] font-bold uppercase text-muted-600">Tutor / Rombel</th>
+                                <th class="text-left px-4 py-3 text-[10px] font-bold uppercase text-muted-600">Dokumen</th>
+                                <th class="px-4 py-3"></th>
                             </tr>
-                        @empty
-                            <tr><td colspan="5" class="px-4 py-8 text-center text-xs text-muted-400">Belum ada RPP.</td></tr>
-                        @endforelse
-                    </tbody>
-                </table>
+                        </thead>
+                        <tbody class="divide-y divide-surface-alt">
+                            @forelse($rpp as $r)
+                                <tr class="hover:bg-surface-base">
+                                    <td class="px-4 py-3 font-semibold text-ink-900">{{ $r->judul_rpp }}</td>
+                                    <td class="px-4 py-3 text-muted-600">{{ $r->mataPelajaran->nama ?? '-' }}</td>
+                                    <td class="px-4 py-3 text-xs text-muted-600">{{ $r->tutor->nama ?? 'Admin' }} | {{ $r->rombel->nama ?? 'Umum' }}</td>
+                                    <td class="px-4 py-3">
+                                        @if($r->dokumen_url)
+                                            <x-komponen.ui.tombol tautan="{{ asset('storage/'.$r->dokumen_url) }}" target="_blank" varian="action-download" ukuran="xs" ikon="download" label="Unduh" />
+                                        @else
+                                            <span class="text-xs text-muted-400">-</span>
+                                        @endif
+                                    </td>
+                                    <td class="px-4 py-3 text-right flex items-center justify-end gap-2">
+                                        <x-komponen.ui.tombol tipe="button" onclick="editRpp({{ $r->toJson() }})" varian="action-edit" ukuran="xs" ikon="edit" label="Edit" />
+                                        <form action="{{ route('admin.akreditasi.rpp.hapus', $r) }}" method="POST" onsubmit="return confirm('Hapus RPP?')">
+                                            @csrf @method('DELETE')
+                                            <x-komponen.ui.tombol tipe="submit" varian="action-delete" ukuran="xs" ikon="trash" label="Hapus" />
+                                        </form>
+                                    </td>
+                                </tr>
+                            @empty
+                                <tr><td colspan="5" class="px-4 py-8 text-center text-xs text-muted-400">Belum ada RPP.</td></tr>
+                            @endforelse
+                        </tbody>
+                    </table>
+                </div>
+
+                {{-- Mobile Card View --}}
+                <div class="block md:hidden divide-y divide-surface-border">
+                    @forelse($rpp as $r)
+                        <div class="p-4 space-y-3 bg-white">
+                            <div class="flex items-start justify-between gap-2">
+                                <div>
+                                    <span class="inline-block px-2 py-0.5 rounded text-[10px] font-bold uppercase bg-surface-alt text-muted-600 mb-1">
+                                        {{ $r->mataPelajaran->nama ?? 'Mapel' }}
+                                    </span>
+                                    <h4 class="text-sm font-bold text-ink-900 leading-snug">{{ $r->judul_rpp }}</h4>
+                                </div>
+                            </div>
+                            <div class="text-xs text-muted-600 bg-surface-base p-2.5 rounded-lg border border-surface-border/60">
+                                <span class="text-[10px] text-muted-400 block uppercase font-bold">Tutor & Rombel</span>
+                                <span class="text-ink-900 font-medium text-[11px]">{{ $r->tutor->nama ?? 'Admin' }} | {{ $r->rombel->nama ?? 'Umum' }}</span>
+                            </div>
+                            <div class="flex items-center gap-2 pt-1">
+                                @if($r->dokumen_url)
+                                    <x-komponen.ui.tombol tautan="{{ asset('storage/'.$r->dokumen_url) }}" target="_blank" varian="action-download" ukuran="sm" ikon="download" label="Unduh" kelas="flex-1 justify-center min-h-[44px]" />
+                                @endif
+                                <x-komponen.ui.tombol tipe="button" onclick="editRpp({{ $r->toJson() }})" varian="action-edit" ukuran="sm" ikon="edit" label="Edit" kelas="flex-1 justify-center min-h-[44px]" />
+                                <form action="{{ route('admin.akreditasi.rpp.hapus', $r) }}" method="POST" onsubmit="return confirm('Hapus RPP?')" class="flex-1">
+                                    @csrf @method('DELETE')
+                                    <x-komponen.ui.tombol tipe="submit" varian="action-delete" ukuran="sm" ikon="trash" label="Hapus" kelas="w-full justify-center min-h-[44px]" />
+                                </form>
+                            </div>
+                        </div>
+                    @empty
+                        <div class="p-6 text-center text-xs text-muted-400">Belum ada RPP.</div>
+                    @endforelse
+                </div>
             </div>
             {{ $rpp->links() }}
         </div>
@@ -286,39 +400,77 @@
                 <span class="text-xs text-muted-600">Kalender Pendidikan Akademik (Butir 10)</span>
                 <x-komponen.ui.tombol tipe="button" onclick="document.getElementById('modal-kalender').showModal()" varian="primary" ukuran="sm" ikon="plus" label="Tambah Agenda" />
             </div>
-            <div class="bg-white border border-surface-border rounded-lg overflow-hidden">
-                <table class="w-full text-sm">
-                    <thead class="bg-surface-subtle border-b border-surface-border">
-                        <tr>
-                            <th class="text-left px-4 py-3 text-[10px] font-bold uppercase text-muted-600">Tanggal</th>
-                            <th class="text-left px-4 py-3 text-[10px] font-bold uppercase text-muted-600">Kegiatan</th>
-                            <th class="text-left px-4 py-3 text-[10px] font-bold uppercase text-muted-600">Jenis</th>
-                            <th class="text-left px-4 py-3 text-[10px] font-bold uppercase text-muted-600">Tahun Ajaran</th>
-                            <th class="px-4 py-3"></th>
-                        </tr>
-                    </thead>
-                    <tbody class="divide-y divide-surface-alt">
-                        @forelse($kalender as $kal)
-                            <tr class="hover:bg-surface-base">
-                                <td class="px-4 py-3 font-mono text-xs text-ink-900">{{ $kal->tanggal_mulai->format('d/m/Y') }} {{ $kal->tanggal_selesai ? '- ' . $kal->tanggal_selesai->format('d/m/Y') : '' }}</td>
-                                <td class="px-4 py-3 font-semibold text-ink-900">{{ $kal->nama_kegiatan }}</td>
-                                <td class="px-4 py-3">
-                                    <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-surface-alt text-muted-600">{{ ucfirst($kal->jenis) }}</span>
-                                </td>
-                                <td class="px-4 py-3 text-xs text-muted-600">{{ $kal->tahunAjaran->nama ?? '-' }}</td>
-                                <td class="px-4 py-3 text-right flex items-center justify-end gap-2">
-                                    <x-komponen.ui.tombol tipe="button" onclick="editKalender({{ $kal->toJson() }})" varian="action-edit" ukuran="xs" ikon="edit" label="Edit" />
-                                    <form action="{{ route('admin.akreditasi.kalender.hapus', $kal) }}" method="POST" onsubmit="return confirm('Hapus kegiatan ini?')">
-                                        @csrf @method('DELETE')
-                                        <x-komponen.ui.tombol tipe="submit" varian="action-delete" ukuran="xs" ikon="trash" label="Hapus" />
-                                    </form>
-                                </td>
+            <div class="bg-white border border-surface-border rounded-xl overflow-hidden shadow-xs">
+                {{-- Desktop Table View --}}
+                <div class="hidden md:block overflow-x-auto">
+                    <table class="w-full text-sm">
+                        <thead class="bg-surface-subtle border-b border-surface-border">
+                            <tr>
+                                <th class="text-left px-4 py-3 text-[10px] font-bold uppercase text-muted-600">Tanggal</th>
+                                <th class="text-left px-4 py-3 text-[10px] font-bold uppercase text-muted-600">Kegiatan</th>
+                                <th class="text-left px-4 py-3 text-[10px] font-bold uppercase text-muted-600">Jenis</th>
+                                <th class="text-left px-4 py-3 text-[10px] font-bold uppercase text-muted-600">Tahun Ajaran</th>
+                                <th class="px-4 py-3"></th>
                             </tr>
-                        @empty
-                            <tr><td colspan="5" class="px-4 py-8 text-center text-xs text-muted-400">Belum ada kalender pendidikan.</td></tr>
-                        @endforelse
-                    </tbody>
-                </table>
+                        </thead>
+                        <tbody class="divide-y divide-surface-alt">
+                            @forelse($kalender as $kal)
+                                <tr class="hover:bg-surface-base">
+                                    <td class="px-4 py-3 font-mono text-xs text-ink-900">{{ $kal->tanggal_mulai->format('d/m/Y') }} {{ $kal->tanggal_selesai ? '- ' . $kal->tanggal_selesai->format('d/m/Y') : '' }}</td>
+                                    <td class="px-4 py-3 font-semibold text-ink-900">{{ $kal->nama_kegiatan }}</td>
+                                    <td class="px-4 py-3">
+                                        <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-surface-alt text-muted-600">{{ ucfirst($kal->jenis) }}</span>
+                                    </td>
+                                    <td class="px-4 py-3 text-xs text-muted-600">{{ $kal->tahunAjaran->nama ?? '-' }}</td>
+                                    <td class="px-4 py-3 text-right flex items-center justify-end gap-2">
+                                        <x-komponen.ui.tombol tipe="button" onclick="editKalender({{ $kal->toJson() }})" varian="action-edit" ukuran="xs" ikon="edit" label="Edit" />
+                                        <form action="{{ route('admin.akreditasi.kalender.hapus', $kal) }}" method="POST" onsubmit="return confirm('Hapus kegiatan ini?')">
+                                            @csrf @method('DELETE')
+                                            <x-komponen.ui.tombol tipe="submit" varian="action-delete" ukuran="xs" ikon="trash" label="Hapus" />
+                                        </form>
+                                    </td>
+                                </tr>
+                            @empty
+                                <tr><td colspan="5" class="px-4 py-8 text-center text-xs text-muted-400">Belum ada kalender pendidikan.</td></tr>
+                            @endforelse
+                        </tbody>
+                    </table>
+                </div>
+
+                {{-- Mobile Card View --}}
+                <div class="block md:hidden divide-y divide-surface-border">
+                    @forelse($kalender as $kal)
+                        <div class="p-4 space-y-3 bg-white">
+                            <div class="flex items-start justify-between gap-2">
+                                <div>
+                                    <span class="inline-block px-2 py-0.5 rounded text-[10px] font-bold uppercase bg-surface-alt text-muted-600 mb-1">
+                                        {{ ucfirst($kal->jenis) }}
+                                    </span>
+                                    <h4 class="text-sm font-bold text-ink-900 leading-snug">{{ $kal->nama_kegiatan }}</h4>
+                                </div>
+                            </div>
+                            <div class="grid grid-cols-2 gap-2 text-xs text-muted-600 bg-surface-base p-2.5 rounded-lg border border-surface-border/60">
+                                <div>
+                                    <span class="text-[10px] text-muted-400 block uppercase font-bold">Tanggal</span>
+                                    <span class="font-mono text-ink-900 font-medium text-[11px]">{{ $kal->tanggal_mulai->format('d/m/Y') }} {{ $kal->tanggal_selesai ? '- ' . $kal->tanggal_selesai->format('d/m/Y') : '' }}</span>
+                                </div>
+                                <div>
+                                    <span class="text-[10px] text-muted-400 block uppercase font-bold">Tahun Ajaran</span>
+                                    <span class="text-ink-900 font-medium text-[11px]">{{ $kal->tahunAjaran->nama ?? '-' }}</span>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-2 pt-1">
+                                <x-komponen.ui.tombol tipe="button" onclick="editKalender({{ $kal->toJson() }})" varian="action-edit" ukuran="sm" ikon="edit" label="Edit" kelas="flex-1 justify-center min-h-[44px]" />
+                                <form action="{{ route('admin.akreditasi.kalender.hapus', $kal) }}" method="POST" onsubmit="return confirm('Hapus kegiatan ini?')" class="flex-1">
+                                    @csrf @method('DELETE')
+                                    <x-komponen.ui.tombol tipe="submit" varian="action-delete" ukuran="sm" ikon="trash" label="Hapus" kelas="w-full justify-center min-h-[44px]" />
+                                </form>
+                            </div>
+                        </div>
+                    @empty
+                        <div class="p-6 text-center text-xs text-muted-400">Belum ada kalender pendidikan.</div>
+                    @endforelse
+                </div>
             </div>
         </div>
 

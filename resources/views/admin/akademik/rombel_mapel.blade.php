@@ -67,53 +67,91 @@
                 <form action="{{ route('admin.akademik.rombel.mapel.save', $rombel->id) }}" method="POST" class="p-6 space-y-6">
                     @csrf
 
-                    <div class="overflow-x-auto -mx-6">
-                        <table class="w-full text-left text-sm text-muted-600">
-                            <thead class="bg-surface-base text-[10px] font-bold uppercase tracking-wider text-muted-600 border-b border-surface-border">
-                                <tr>
-                                    <th class="px-6 py-3.5 w-12 text-center">Aktif</th>
-                                    <th class="px-6 py-3.5">Mata Pelajaran</th>
-                                    <th class="px-6 py-3.5 w-64">Tutor Pengajar</th>
-                                </tr>
-                            </thead>
-                            <tbody class="divide-y divide-surface-border" x-data="{
-                                mapelStatus: {}
-                            }">
-                                @forelse($mataPelajaran as $m)
-                                    @php
-                                        $isMapped = array_key_exists($m->id, $mappedMapel);
-                                        $tutorId = $isMapped ? $mappedMapel[$m->id] : null;
-                                    @endphp
-                                    <tr class="hover:bg-surface-subtle transition-colors" x-init="mapelStatus[{{ $m->id }}] = {{ $isMapped ? 'true' : 'false' }}">
-                                        <td class="px-6 py-4 text-center">
-                                            <input type="checkbox" name="mapel[]" value="{{ $m->id }}" 
-                                                   x-model="mapelStatus[{{ $m->id }}]"
-                                                   class="w-4.5 h-4.5 text-navy-800 border-surface-border rounded focus:ring-navy-800">
-                                        </td>
-                                        <td class="px-6 py-4 font-semibold text-ink-900">
-                                            <div>{{ $m->nama_mapel }}</div>
-                                            <div class="text-[10px] text-muted-400 font-mono mt-0.5">{{ $m->kode_mapel }} · KKM: {{ $m->kkm }}</div>
-                                        </td>
-                                        <td class="px-6 py-4">
-                                            <select name="tutor_{{ $m->id }}" 
-                                                    :disabled="!mapelStatus[{{ $m->id }}]"
-                                                    class="w-full px-3 py-2 border border-surface-border rounded-xl text-xs bg-white text-ink-900 focus:border-navy-800 focus:ring-4 focus:ring-navy-800/5 outline-none disabled:bg-surface-muted disabled:text-muted-400 disabled:cursor-not-allowed transition-all duration-300 font-medium">
-                                                <option value="">-- Pilih Tutor Pengajar --</option>
-                                                @foreach($tutors as $tutor)
-                                                    <option value="{{ $tutor->id }}" {{ $tutorId == $tutor->id ? 'selected' : '' }}>
-                                                        {{ $tutor->nama }}
-                                                    </option>
-                                                @endforeach
-                                            </select>
-                                        </td>
-                                    </tr>
-                                @empty
+                    <div x-data="{ mapelStatus: {} }">
+                        {{-- TAMPILAN DESKTOP (TABEL) --}}
+                        <div class="hidden md:block overflow-x-auto -mx-6">
+                            <table class="w-full text-left text-sm text-muted-600">
+                                <thead class="bg-surface-base text-[10px] font-bold uppercase tracking-wider text-muted-600 border-b border-surface-border">
                                     <tr>
-                                        <td colspan="3" class="px-6 py-8 text-center text-muted-400 font-medium">Belum ada mata pelajaran untuk program {{ $rombel->program }}.</td>
+                                        <th class="px-6 py-3.5 w-12 text-center">Aktif</th>
+                                        <th class="px-6 py-3.5">Mata Pelajaran</th>
+                                        <th class="px-6 py-3.5 w-64">Tutor Pengajar</th>
                                     </tr>
-                                @endforelse
-                            </tbody>
-                        </table>
+                                </thead>
+                                <tbody class="divide-y divide-surface-border">
+                                    @forelse($mataPelajaran as $m)
+                                        @php
+                                            $isMapped = array_key_exists($m->id, $mappedMapel);
+                                            $tutorId = $isMapped ? $mappedMapel[$m->id] : null;
+                                        @endphp
+                                        <tr class="hover:bg-surface-subtle transition-colors" x-init="mapelStatus[{{ $m->id }}] = {{ $isMapped ? 'true' : 'false' }}">
+                                            <td class="px-6 py-4 text-center">
+                                                <input type="checkbox" name="mapel[]" value="{{ $m->id }}" 
+                                                       x-model="mapelStatus[{{ $m->id }}]"
+                                                       class="w-4.5 h-4.5 text-navy-800 border-surface-border rounded focus:ring-navy-800">
+                                            </td>
+                                            <td class="px-6 py-4 font-semibold text-ink-900">
+                                                <div>{{ $m->nama_mapel }}</div>
+                                                <div class="text-[10px] text-muted-400 font-mono mt-0.5">{{ $m->kode_mapel }} · KKM: {{ $m->kkm }}</div>
+                                            </td>
+                                            <td class="px-6 py-4">
+                                                <select name="tutor_{{ $m->id }}" 
+                                                        :disabled="!mapelStatus[{{ $m->id }}]"
+                                                        class="w-full px-3 py-2 border border-surface-border rounded-xl text-xs bg-white text-ink-900 focus:border-navy-800 focus:ring-4 focus:ring-navy-800/5 outline-none disabled:bg-surface-muted disabled:text-muted-400 disabled:cursor-not-allowed transition-all duration-300 font-medium min-h-[44px]">
+                                                    <option value="">-- Pilih Tutor Pengajar --</option>
+                                                    @foreach($tutors as $tutor)
+                                                        <option value="{{ $tutor->id }}" {{ $tutorId == $tutor->id ? 'selected' : '' }}>
+                                                            {{ $tutor->nama }}
+                                                        </option>
+                                                    @endforeach
+                                                </select>
+                                            </td>
+                                        </tr>
+                                    @empty
+                                        <tr>
+                                            <td colspan="3" class="px-6 py-8 text-center text-muted-400 font-medium">Belum ada mata pelajaran untuk program {{ $rombel->program }}.</td>
+                                        </tr>
+                                    @endforelse
+                                </tbody>
+                            </table>
+                        </div>
+
+                        {{-- TAMPILAN MOBILE (CARD VIEW) --}}
+                        <div class="block md:hidden divide-y divide-surface-border -mx-6 -my-6">
+                            @forelse($mataPelajaran as $m)
+                                @php
+                                    $isMapped = array_key_exists($m->id, $mappedMapel);
+                                    $tutorId = $isMapped ? $mappedMapel[$m->id] : null;
+                                @endphp
+                                <div class="p-4 space-y-3 bg-white" x-init="mapelStatus[{{ $m->id }}] = {{ $isMapped ? 'true' : 'false' }}">
+                                    <label class="flex items-start gap-3 cursor-pointer select-none">
+                                        <input type="checkbox" name="mapel[]" value="{{ $m->id }}" 
+                                               x-model="mapelStatus[{{ $m->id }}]"
+                                               class="w-5 h-5 text-navy-800 border-surface-border rounded focus:ring-navy-800 mt-0.5 shrink-0">
+                                        <div class="flex-1 min-w-0">
+                                            <div class="font-bold text-sm text-ink-900">{{ $m->nama_mapel }}</div>
+                                            <div class="text-[11px] text-muted-500 font-mono mt-0.5">{{ $m->kode_mapel }} · KKM: <span class="font-bold text-emerald-700">{{ $m->kkm }}</span></div>
+                                        </div>
+                                    </label>
+
+                                    <div class="pl-8">
+                                        <label class="block text-[10px] font-bold uppercase text-muted-400 mb-1">Tutor Pengampu</label>
+                                        <select name="tutor_{{ $m->id }}" 
+                                                :disabled="!mapelStatus[{{ $m->id }}]"
+                                                class="w-full px-3 py-2.5 border border-surface-border rounded-xl text-xs bg-white text-ink-900 focus:border-navy-800 focus:ring-2 focus:ring-navy-800/10 outline-none disabled:bg-surface-muted disabled:text-muted-400 disabled:cursor-not-allowed transition-all font-medium min-h-[44px]">
+                                            <option value="">-- Pilih Tutor Pengajar --</option>
+                                            @foreach($tutors as $tutor)
+                                                <option value="{{ $tutor->id }}" {{ $tutorId == $tutor->id ? 'selected' : '' }}>
+                                                    {{ $tutor->nama }}
+                                                </option>
+                                            @endforeach
+                                        </select>
+                                    </div>
+                                </div>
+                            @empty
+                                <div class="p-6 text-center text-muted-400 text-xs font-medium">Belum ada mata pelajaran untuk program {{ $rombel->program }}.</div>
+                            @endforelse
+                        </div>
                     </div>
 
                     <div class="pt-4 border-t border-surface-border flex items-center justify-end gap-3">

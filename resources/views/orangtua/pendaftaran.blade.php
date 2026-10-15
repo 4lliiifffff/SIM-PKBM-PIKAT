@@ -217,7 +217,8 @@
                 <div class="px-6 py-5 border-b border-surface-border">
                     <h3 class="font-bold text-ink-900 text-base">Riwayat Pendaftaran Calon Murid</h3>
                 </div>
-                <div class="overflow-x-auto">
+                {{-- Desktop Table View --}}
+                <div class="hidden md:block overflow-x-auto">
                     <table class="w-full text-left text-sm text-muted-600 border-collapse">
                         <thead class="bg-surface-base text-[10px] font-bold uppercase tracking-wider text-muted-600 border-b border-surface-border">
                             <tr>
@@ -258,6 +259,41 @@
                             @endforelse
                         </tbody>
                     </table>
+                </div>
+
+                {{-- Mobile Card View --}}
+                <div class="block md:hidden divide-y divide-surface-border">
+                    @forelse($pmbList as $pmb)
+                        <div class="p-4 space-y-2.5 bg-white">
+                            <div class="flex items-start justify-between gap-2">
+                                <span class="font-mono text-xs font-bold text-ink-900">{{ $pmb->nomor_pendaftaran }}</span>
+                                @if($pmb->status == 'baru')
+                                    <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase bg-blue-50 text-blue-700 border border-blue-200">Baru</span>
+                                @elseif($pmb->status == 'diproses')
+                                    <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase bg-amber-50 text-amber-700 border border-amber-200">Proses</span>
+                                @elseif($pmb->status == 'diterima')
+                                    <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase bg-emerald-50 text-emerald-700 border border-emerald-200">Diterima</span>
+                                @else
+                                    <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase bg-rose-50 text-rose-700 border border-rose-200">Ditolak</span>
+                                @endif
+                            </div>
+                            <h4 class="text-sm font-bold text-ink-900">{{ $pmb->nama_lengkap }}</h4>
+                            <div class="grid grid-cols-2 gap-2 text-xs bg-surface-base p-2.5 rounded-xl border border-surface-border/60">
+                                <div>
+                                    <span class="text-[10px] text-muted-400 block uppercase font-bold">Program</span>
+                                    <span class="font-semibold text-ink-900 text-[11px]">{{ $pmb->tujuan_program }}</span>
+                                </div>
+                                <div>
+                                    <span class="text-[10px] text-muted-400 block uppercase font-bold">Tanggal Daftar</span>
+                                    <span class="font-medium text-ink-900 text-[11px]">{{ $pmb->created_at->translatedFormat('d M Y') }}</span>
+                                </div>
+                            </div>
+                        </div>
+                    @empty
+                        <div class="p-6 text-center text-xs text-muted-400 font-medium">
+                            Belum ada riwayat pendaftaran anak yang Anda ajukan.
+                        </div>
+                    @endforelse
                 </div>
             </div>
         </div>

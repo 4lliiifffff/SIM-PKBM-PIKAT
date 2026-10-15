@@ -98,7 +98,7 @@
                 <span class="text-xs text-muted-600">Dokumen Rencana Kerja Tahunan (RKT) dan Rencana Kerja 5 Tahunan (Renstra)</span>
                 <button onclick="document.getElementById('modal-rencana').showModal()"
                     class="px-3 py-1.5 bg-ink-900 text-white text-xs font-bold rounded-lg hover:bg-ink-700">
-                    + Tambah Rencana Kerja
+                    Tambah Rencana Kerja
                 </button>
             </div>
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -139,51 +139,104 @@
                 <span class="text-xs text-muted-600">Dokumen Identifikasi Kebutuhan Belajar Masyarakat beserta tindak lanjut penetapan program</span>
                 <button onclick="document.getElementById('modal-ikbm').showModal()"
                     class="px-3 py-1.5 bg-ink-900 text-white text-xs font-bold rounded-lg hover:bg-ink-700">
-                    + Tambah Kegiatan IKBM
+                    Tambah Kegiatan IKBM
                 </button>
             </div>
-            <div class="bg-white border border-surface-border rounded-lg overflow-hidden">
-                <table class="w-full text-sm">
-                    <thead class="bg-surface-subtle border-b border-surface-border">
-                        <tr>
-                            <th class="text-left px-4 py-3 text-[10px] font-bold uppercase text-muted-600">Tanggal</th>
-                            <th class="text-left px-4 py-3 text-[10px] font-bold uppercase text-muted-600">Wilayah & Metode</th>
-                            <th class="text-left px-4 py-3 text-[10px] font-bold uppercase text-muted-600">Hasil Identifikasi</th>
-                            <th class="text-center px-4 py-3 text-[10px] font-bold uppercase text-muted-600">Peserta</th>
-                            <th class="text-left px-4 py-3 text-[10px] font-bold uppercase text-muted-600">Bukti</th>
-                            <th class="px-4 py-3"></th>
-                        </tr>
-                    </thead>
-                    <tbody class="divide-y divide-surface-alt">
-                        @forelse($ikbm as $item)
-                            <tr class="hover:bg-surface-base">
-                                <td class="px-4 py-3 font-mono text-xs text-ink-900">{{ $item->tanggal_pelaksanaan->format('d/m/Y') }}</td>
-                                <td class="px-4 py-3">
-                                    <div class="font-semibold text-ink-900">{{ $item->wilayah ?? 'Lingkungan PKBM' }}</div>
-                                    <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-surface-alt text-muted-600">{{ ucfirst($item->metode) }}</span>
-                                </td>
-                                <td class="px-4 py-3 text-xs text-muted-600 max-w-xs truncate">{{ $item->hasil_identifikasi ?? '-' }}</td>
-                                <td class="px-4 py-3 text-center font-mono text-xs">{{ $item->jumlah_peserta_masyarakat ?? '-' }} orang</td>
-                                <td class="px-4 py-3">
-                                    @if($item->dokumen_url)
-                                        <a href="{{ asset('storage/'.$item->dokumen_url) }}" target="_blank" class="text-xs text-status-info hover:underline">Unduh</a>
-                                    @else
-                                        <span class="text-xs text-muted-400">-</span>
-                                    @endif
-                                </td>
-                                <td class="px-4 py-3 text-right flex items-center justify-end gap-2">
-                                    <button onclick="editIkbm({{ $item->toJson() }})" class="text-xs font-bold text-muted-600 hover:text-ink-900">Edit</button>
-                                    <form action="{{ route('admin.akreditasi.pengelolaan.ikbm.hapus', $item) }}" method="POST" onsubmit="return confirm('Hapus data IKBM ini?')">
-                                        @csrf @method('DELETE')
-                                        <button type="submit" class="text-xs font-bold text-status-danger hover:underline">Hapus</button>
-                                    </form>
-                                </td>
+            <div class="bg-white border border-surface-border rounded-xl overflow-hidden shadow-xs">
+                {{-- TAMPILAN DESKTOP (TABEL) --}}
+                <div class="hidden md:block overflow-x-auto">
+                    <table class="w-full text-sm">
+                        <thead class="bg-surface-subtle border-b border-surface-border">
+                            <tr>
+                                <th class="text-left px-4 py-3 text-[10px] font-bold uppercase text-muted-600">Tanggal</th>
+                                <th class="text-left px-4 py-3 text-[10px] font-bold uppercase text-muted-600">Wilayah & Metode</th>
+                                <th class="text-left px-4 py-3 text-[10px] font-bold uppercase text-muted-600">Hasil Identifikasi</th>
+                                <th class="text-center px-4 py-3 text-[10px] font-bold uppercase text-muted-600">Peserta</th>
+                                <th class="text-left px-4 py-3 text-[10px] font-bold uppercase text-muted-600">Bukti</th>
+                                <th class="px-4 py-3"></th>
                             </tr>
-                        @empty
-                            <tr><td colspan="6" class="px-4 py-8 text-center text-xs text-muted-400">Belum ada kegiatan IKBM.</td></tr>
-                        @endforelse
-                    </tbody>
-                </table>
+                        </thead>
+                        <tbody class="divide-y divide-surface-alt">
+                            @forelse($ikbm as $item)
+                                <tr class="hover:bg-surface-base">
+                                    <td class="px-4 py-3 font-mono text-xs text-ink-900">{{ $item->tanggal_pelaksanaan->format('d/m/Y') }}</td>
+                                    <td class="px-4 py-3">
+                                        <div class="font-semibold text-ink-900">{{ $item->wilayah ?? 'Lingkungan PKBM' }}</div>
+                                        <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-surface-alt text-muted-600">{{ ucfirst($item->metode) }}</span>
+                                    </td>
+                                    <td class="px-4 py-3 text-xs text-muted-600 max-w-xs truncate">{{ $item->hasil_identifikasi ?? '-' }}</td>
+                                    <td class="px-4 py-3 text-center font-mono text-xs">{{ $item->jumlah_peserta_masyarakat ?? '-' }} orang</td>
+                                    <td class="px-4 py-3">
+                                        @if($item->dokumen_url)
+                                            <a href="{{ asset('storage/'.$item->dokumen_url) }}" target="_blank" class="text-xs text-status-info hover:underline">Unduh</a>
+                                        @else
+                                            <span class="text-xs text-muted-400">-</span>
+                                        @endif
+                                    </td>
+                                    <td class="px-4 py-3 text-right flex items-center justify-end gap-2">
+                                        <button onclick="editIkbm({{ $item->toJson() }})" class="text-xs font-bold text-muted-600 hover:text-ink-900">Edit</button>
+                                        <form action="{{ route('admin.akreditasi.pengelolaan.ikbm.hapus', $item) }}" method="POST" onsubmit="return confirm('Hapus data IKBM ini?')">
+                                            @csrf @method('DELETE')
+                                            <button type="submit" class="text-xs font-bold text-status-danger hover:underline">Hapus</button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            @empty
+                                <tr><td colspan="6" class="px-4 py-8 text-center text-xs text-muted-400">Belum ada kegiatan IKBM.</td></tr>
+                            @endforelse
+                        </tbody>
+                    </table>
+                </div>
+
+                {{-- TAMPILAN MOBILE (CARD VIEW) --}}
+                <div class="block md:hidden divide-y divide-surface-border">
+                    @forelse($ikbm as $item)
+                        <div class="p-4 space-y-3 bg-white hover:bg-slate-50/60 transition-colors">
+                            <div class="flex items-start justify-between gap-2">
+                                <div>
+                                    <h4 class="font-bold text-sm text-ink-900">{{ $item->wilayah ?? 'Lingkungan PKBM' }}</h4>
+                                    <span class="text-[11px] font-mono text-muted-500">{{ $item->tanggal_pelaksanaan->format('d/m/Y') }}</span>
+                                </div>
+                                <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-surface-alt text-muted-600 shrink-0">
+                                    {{ ucfirst($item->metode) }}
+                                </span>
+                            </div>
+
+                            <p class="text-xs text-slate-700 bg-surface-base p-2.5 rounded-xl border border-surface-border">
+                                {{ $item->hasil_identifikasi ?? 'Belum ada catatan hasil identifikasi kebutuhan.' }}
+                            </p>
+
+                            <div class="flex items-center justify-between text-xs px-1 text-muted-600">
+                                <span>Peserta Masyarakat: <strong class="text-slate-900 font-mono">{{ $item->jumlah_peserta_masyarakat ?? '-' }} orang</strong></span>
+                            </div>
+
+                            <div class="flex items-center gap-2 pt-1">
+                                @if($item->dokumen_url)
+                                    <a href="{{ asset('storage/'.$item->dokumen_url) }}" target="_blank"
+                                       class="flex-1 min-h-[44px] inline-flex items-center justify-center gap-1.5 px-3 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold transition-colors">
+                                        <x-komponen.ikon nama="download" kelas="w-4 h-4 text-slate-600" />
+                                        <span>Unduh Bukti</span>
+                                    </a>
+                                @endif
+                                <button type="button" onclick="editIkbm({{ $item->toJson() }})"
+                                        class="flex-1 min-h-[44px] inline-flex items-center justify-center gap-1.5 px-3 py-2 bg-sky-50 text-sky-700 hover:bg-sky-100 rounded-xl text-xs font-bold border border-sky-200 transition-colors">
+                                    <x-komponen.ikon nama="edit" kelas="w-4 h-4" />
+                                    <span>Edit</span>
+                                </button>
+                                <form action="{{ route('admin.akreditasi.pengelolaan.ikbm.hapus', $item) }}" method="POST"
+                                      onsubmit="return confirm('Hapus data IKBM ini?')" class="inline">
+                                    @csrf @method('DELETE')
+                                    <button type="submit" 
+                                            class="min-h-[44px] min-w-[44px] inline-flex items-center justify-center px-3 py-2 bg-rose-50 text-rose-700 hover:bg-rose-100 rounded-xl text-xs font-bold border border-rose-200 transition-colors">
+                                        <x-komponen.ikon nama="trash" kelas="w-4 h-4" />
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    @empty
+                        <div class="p-6 text-center text-xs text-muted-400 font-medium">Belum ada kegiatan IKBM.</div>
+                    @endforelse
+                </div>
             </div>
             {{ $ikbm->links() }}
         </div>
@@ -194,46 +247,95 @@
                 <span class="text-xs text-muted-600">Jadwal dan dokumentasi kegiatan pembelajaran dan non-pembelajaran</span>
                 <button onclick="document.getElementById('modal-jadwal').showModal()"
                     class="px-3 py-1.5 bg-ink-900 text-white text-xs font-bold rounded-lg hover:bg-ink-700">
-                    + Tambah Jadwal Kegiatan
+                    Tambah Jadwal Kegiatan
                 </button>
             </div>
-            <div class="bg-white border border-surface-border rounded-lg overflow-hidden">
-                <table class="w-full text-sm">
-                    <thead class="bg-surface-subtle border-b border-surface-border">
-                        <tr>
-                            <th class="text-left px-4 py-3 text-[10px] font-bold uppercase text-muted-600">Waktu Pelaksanaan</th>
-                            <th class="text-left px-4 py-3 text-[10px] font-bold uppercase text-muted-600">Nama Kegiatan</th>
-                            <th class="text-left px-4 py-3 text-[10px] font-bold uppercase text-muted-600">PJ & Lokasi</th>
-                            <th class="text-left px-4 py-3 text-[10px] font-bold uppercase text-muted-600">Dokumentasi</th>
-                            <th class="px-4 py-3"></th>
-                        </tr>
-                    </thead>
-                    <tbody class="divide-y divide-surface-alt">
-                        @forelse($jadwal as $jdw)
-                            <tr class="hover:bg-surface-base">
-                                <td class="px-4 py-3 font-mono text-xs text-ink-900">{{ $jdw->tanggal_mulai->format('d/m/Y') }} {{ $jdw->tanggal_selesai ? '- ' . $jdw->tanggal_selesai->format('d/m/Y') : '' }}</td>
-                                <td class="px-4 py-3 font-semibold text-ink-900">{{ $jdw->nama_kegiatan }}</td>
-                                <td class="px-4 py-3 text-xs text-muted-600">{{ $jdw->penanggung_jawab ?? '-' }} ({{ $jdw->lokasi ?? 'PKBM' }})</td>
-                                <td class="px-4 py-3">
-                                    @if($jdw->dokumentasi_url)
-                                        <a href="{{ asset('storage/'.$jdw->dokumentasi_url) }}" target="_blank" class="text-xs text-status-info hover:underline">Lihat</a>
-                                    @else
-                                        <span class="text-xs text-muted-400">-</span>
-                                    @endif
-                                </td>
-                                <td class="px-4 py-3 text-right flex items-center justify-end gap-2">
-                                    <button onclick="editJadwal({{ $jdw->toJson() }})" class="text-xs font-bold text-muted-600 hover:text-ink-900">Edit</button>
-                                    <form action="{{ route('admin.akreditasi.pengelolaan.jadwal.hapus', $jdw) }}" method="POST" onsubmit="return confirm('Hapus jadwal kegiatan ini?')">
-                                        @csrf @method('DELETE')
-                                        <button type="submit" class="text-xs font-bold text-status-danger hover:underline">Hapus</button>
-                                    </form>
-                                </td>
+            <div class="bg-white border border-surface-border rounded-xl overflow-hidden shadow-xs">
+                {{-- TAMPILAN DESKTOP (TABEL) --}}
+                <div class="hidden md:block overflow-x-auto">
+                    <table class="w-full text-sm">
+                        <thead class="bg-surface-subtle border-b border-surface-border">
+                            <tr>
+                                <th class="text-left px-4 py-3 text-[10px] font-bold uppercase text-muted-600">Waktu Pelaksanaan</th>
+                                <th class="text-left px-4 py-3 text-[10px] font-bold uppercase text-muted-600">Nama Kegiatan</th>
+                                <th class="text-left px-4 py-3 text-[10px] font-bold uppercase text-muted-600">PJ & Lokasi</th>
+                                <th class="text-left px-4 py-3 text-[10px] font-bold uppercase text-muted-600">Dokumentasi</th>
+                                <th class="px-4 py-3"></th>
                             </tr>
-                        @empty
-                            <tr><td colspan="5" class="px-4 py-8 text-center text-xs text-muted-400">Belum ada jadwal kegiatan.</td></tr>
-                        @endforelse
-                    </tbody>
-                </table>
+                        </thead>
+                        <tbody class="divide-y divide-surface-alt">
+                            @forelse($jadwal as $jdw)
+                                <tr class="hover:bg-surface-base">
+                                    <td class="px-4 py-3 font-mono text-xs text-ink-900">{{ $jdw->tanggal_mulai->format('d/m/Y') }} {{ $jdw->tanggal_selesai ? '- ' . $jdw->tanggal_selesai->format('d/m/Y') : '' }}</td>
+                                    <td class="px-4 py-3 font-semibold text-ink-900">{{ $jdw->nama_kegiatan }}</td>
+                                    <td class="px-4 py-3 text-xs text-muted-600">{{ $jdw->penanggung_jawab ?? '-' }} ({{ $jdw->lokasi ?? 'PKBM' }})</td>
+                                    <td class="px-4 py-3">
+                                        @if($jdw->dokumentasi_url)
+                                            <a href="{{ asset('storage/'.$jdw->dokumentasi_url) }}" target="_blank" class="text-xs text-status-info hover:underline">Lihat</a>
+                                        @else
+                                            <span class="text-xs text-muted-400">-</span>
+                                        @endif
+                                    </td>
+                                    <td class="px-4 py-3 text-right flex items-center justify-end gap-2">
+                                        <button onclick="editJadwal({{ $jdw->toJson() }})" class="text-xs font-bold text-muted-600 hover:text-ink-900">Edit</button>
+                                        <form action="{{ route('admin.akreditasi.pengelolaan.jadwal.hapus', $jdw) }}" method="POST" onsubmit="return confirm('Hapus jadwal kegiatan ini?')">
+                                            @csrf @method('DELETE')
+                                            <button type="submit" class="text-xs font-bold text-status-danger hover:underline">Hapus</button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            @empty
+                                <tr><td colspan="5" class="px-4 py-8 text-center text-xs text-muted-400">Belum ada jadwal kegiatan.</td></tr>
+                            @endforelse
+                        </tbody>
+                    </table>
+                </div>
+
+                {{-- TAMPILAN MOBILE (CARD VIEW) --}}
+                <div class="block md:hidden divide-y divide-surface-border">
+                    @forelse($jadwal as $jdw)
+                        <div class="p-4 space-y-3 bg-white hover:bg-slate-50/60 transition-colors">
+                            <div class="flex items-start justify-between gap-2">
+                                <div>
+                                    <h4 class="font-bold text-sm text-ink-900">{{ $jdw->nama_kegiatan }}</h4>
+                                    <span class="text-[11px] font-mono text-muted-500">
+                                        {{ $jdw->tanggal_mulai->format('d/m/Y') }} {{ $jdw->tanggal_selesai ? '- ' . $jdw->tanggal_selesai->format('d/m/Y') : '' }}
+                                    </span>
+                                </div>
+                            </div>
+
+                            <div class="text-xs py-2 px-3 bg-surface-base rounded-xl border border-surface-border flex items-center justify-between">
+                                <span class="text-[10px] font-bold uppercase text-muted-400">PJ & Lokasi</span>
+                                <span class="font-semibold text-slate-700">{{ $jdw->penanggung_jawab ?? '-' }} ({{ $jdw->lokasi ?? 'PKBM' }})</span>
+                            </div>
+
+                            <div class="flex items-center gap-2 pt-1">
+                                @if($jdw->dokumentasi_url)
+                                    <a href="{{ asset('storage/'.$jdw->dokumentasi_url) }}" target="_blank"
+                                       class="flex-1 min-h-[44px] inline-flex items-center justify-center gap-1.5 px-3 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold transition-colors">
+                                        <x-komponen.ikon nama="eye" kelas="w-4 h-4 text-slate-600" />
+                                        <span>Dokumentasi</span>
+                                    </a>
+                                @endif
+                                <button type="button" onclick="editJadwal({{ $jdw->toJson() }})"
+                                        class="flex-1 min-h-[44px] inline-flex items-center justify-center gap-1.5 px-3 py-2 bg-sky-50 text-sky-700 hover:bg-sky-100 rounded-xl text-xs font-bold border border-sky-200 transition-colors">
+                                    <x-komponen.ikon nama="edit" kelas="w-4 h-4" />
+                                    <span>Edit</span>
+                                </button>
+                                <form action="{{ route('admin.akreditasi.pengelolaan.jadwal.hapus', $jdw) }}" method="POST"
+                                      onsubmit="return confirm('Hapus jadwal kegiatan ini?')" class="inline">
+                                    @csrf @method('DELETE')
+                                    <button type="submit" 
+                                            class="min-h-[44px] min-w-[44px] inline-flex items-center justify-center px-3 py-2 bg-rose-50 text-rose-700 hover:bg-rose-100 rounded-xl text-xs font-bold border border-rose-200 transition-colors">
+                                        <x-komponen.ikon nama="trash" kelas="w-4 h-4" />
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    @empty
+                        <div class="p-6 text-center text-xs text-muted-400 font-medium">Belum ada jadwal kegiatan.</div>
+                    @endforelse
+                </div>
             </div>
             {{ $jadwal->links() }}
         </div>
@@ -244,7 +346,7 @@
                 <span class="text-xs text-muted-600">Dokumen Monev Internal, instrumen, temuan, dan tindak lanjut</span>
                 <button onclick="document.getElementById('modal-monev').showModal()"
                     class="px-3 py-1.5 bg-ink-900 text-white text-xs font-bold rounded-lg hover:bg-ink-700">
-                    + Tambah Laporan Monev
+                    Tambah Laporan Monev
                 </button>
             </div>
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">

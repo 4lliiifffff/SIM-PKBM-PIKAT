@@ -86,7 +86,7 @@
                     ikon="plus" 
                     kelas="w-full sm:w-auto"
                 >
-                    + Tambah Komponen
+                    Tambah Komponen
                 </x-komponen.ui.tombol>
 
                 <x-komponen.ui.tombol 
@@ -318,7 +318,7 @@
             @if($penggajian->status === 'draf')
                 <button type="button" onclick="document.getElementById('modal-tambah-item').showModal()" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold text-emerald-800 bg-white hover:bg-slate-50 border border-slate-200 rounded-xl transition-colors shadow-xs">
                     <x-komponen.ikon nama="plus" kelas="w-3.5 h-3.5" />
-                    <span>+ Tambah Komponen Poin 3-9</span>
+                    <span>Tambah Komponen Poin 3-9</span>
                 </button>
             @endif
         </div>

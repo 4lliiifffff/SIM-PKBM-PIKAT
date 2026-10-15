@@ -52,7 +52,7 @@
                 ikon="plus" 
                 kelas="w-full sm:w-auto"
             >
-                + Tambah Butir Tarif
+                Tambah Butir Tarif
             </x-komponen.ui.tombol>
         </div>
     </div>
@@ -69,7 +69,8 @@
             </span>
         </div>
 
-        <div class="overflow-x-auto">
+        {{-- TAMPILAN DESKTOP (TABEL) --}}
+        <div class="hidden md:block overflow-x-auto">
             <table class="w-full text-left text-xs text-slate-600">
                 <thead class="bg-slate-50 text-[11px] font-bold uppercase tracking-wider text-slate-500 border-b border-slate-200">
                     <tr>
@@ -141,6 +142,58 @@
                     @endforelse
                 </tbody>
             </table>
+        </div>
+
+        {{-- TAMPILAN MOBILE (CARD VIEW) --}}
+        <div class="block md:hidden divide-y divide-slate-100">
+            @forelse($sk->items as $item)
+                <div class="p-4 space-y-3 bg-white hover:bg-slate-50/60 transition-colors">
+                    <div class="flex items-start justify-between gap-2">
+                        <div class="flex items-center gap-1.5 flex-wrap">
+                            <span class="px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-mono text-[11px] font-bold border border-slate-200">
+                                {{ $item->kode_item }}
+                            </span>
+                            <span class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-navy-50 text-navy-800 border border-navy-100">
+                                {{ ucfirst($item->kategori) }}
+                            </span>
+                            @if($item->is_abk)
+                                <span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-amber-100 text-amber-800">ABK</span>
+                            @endif
+                        </div>
+                        <form method="POST" action="{{ route('admin.penggajian.sk.item_hapus', $item->id) }}" onsubmit="return confirm('Hapus butir tarif ini?')">
+                            @csrf
+                            @method('DELETE')
+                            <button type="submit" 
+                                    class="min-h-[44px] min-w-[44px] inline-flex items-center justify-center p-2 text-rose-600 hover:bg-rose-50 rounded-xl transition-colors" 
+                                    title="Hapus Butir Tarif">
+                                <x-komponen.ikon nama="trash" kelas="w-4 h-4" />
+                            </button>
+                        </form>
+                    </div>
+
+                    <h4 class="font-bold text-sm text-slate-900 leading-snug">{{ $item->nama_layanan }}</h4>
+
+                    <div class="grid grid-cols-2 gap-2 text-xs py-2 px-3 bg-slate-50 rounded-xl border border-slate-100">
+                        <div>
+                            <span class="text-[10px] font-bold uppercase text-slate-400 block">Durasi / Sifat</span>
+                            <span class="font-semibold text-slate-700">{{ $item->durasi_menit ? $item->durasi_menit . ' menit' : '-' }}</span>
+                        </div>
+                        <div class="text-right">
+                            <span class="text-[10px] font-bold uppercase text-slate-400 block">Nominal Tarif</span>
+                            @if($item->is_custom_nominal)
+                                <span class="text-xs font-bold text-amber-600">Menyesuaikan</span>
+                            @else
+                                <span class="font-black text-slate-900 font-mono">Rp {{ number_format($item->nominal_tarif, 0, ',', '.') }}</span>
+                                <span class="text-[10px] text-slate-500 block font-normal">/ {{ $item->satuan }}</span>
+                            @endif
+                        </div>
+                    </div>
+                </div>
+            @empty
+                <div class="p-6 text-center text-slate-400 text-xs font-medium">
+                    Belum ada butir tarif dalam dokumen SK ini.
+                </div>
+            @endforelse
         </div>
     </div>
 

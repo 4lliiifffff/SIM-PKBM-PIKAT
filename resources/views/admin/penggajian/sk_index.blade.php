@@ -37,7 +37,7 @@
                 ikon="plus" 
                 kelas="w-full sm:w-auto"
             >
-                + Terbitkan SK Baru
+                Terbitkan SK Baru
             </x-komponen.ui.tombol>
         </div>
     </div>

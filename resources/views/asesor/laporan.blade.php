@@ -49,7 +49,8 @@
         <div class="p-5 border-b border-surface-border">
             <h3 class="font-bold text-sm text-ink-900">Rekapitulasi Keterpenuhan per Standar</h3>
         </div>
-        <div class="overflow-x-auto">
+        {{-- Desktop Table View --}}
+        <div class="hidden md:block overflow-x-auto">
             <table class="w-full text-left text-xs">
                 <thead class="bg-surface-base border-b border-surface-border text-muted-600 font-bold uppercase tracking-wider text-[10px]">
                     <tr>
@@ -78,6 +79,38 @@
                     @endforeach
                 </tbody>
             </table>
+        </div>
+
+        {{-- Mobile Card View --}}
+        <div class="block md:hidden divide-y divide-surface-border">
+            @foreach($ringkasan as $stdId => $r)
+                <div class="p-4 space-y-3 bg-white">
+                    <div class="flex items-start justify-between gap-2">
+                        <div class="flex items-center gap-2">
+                            <span class="w-6 h-6 rounded-lg bg-ink-900 text-white flex items-center justify-center font-bold text-xs shrink-0">
+                                {{ $stdId }}
+                            </span>
+                            <h4 class="text-xs font-bold text-ink-900 leading-snug">{{ $r['nama'] }}</h4>
+                        </div>
+                        <span class="text-xs font-extrabold font-mono px-2 py-1 rounded bg-purple-50 text-purple-800 border border-purple-200 shrink-0">
+                            {{ $r['rerata'] }}
+                        </span>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-2 text-xs bg-surface-base p-2.5 rounded-xl border border-surface-border/60">
+                        <div>
+                            <span class="text-[10px] text-muted-400 block uppercase font-bold">Progres Penilaian</span>
+                            <span class="font-bold text-ink-900 text-[11px]">{{ $r['dinilai'] }} / {{ $r['total'] }} Butir</span>
+                        </div>
+                        <div>
+                            <span class="text-[10px] text-muted-400 block uppercase font-bold">Kondisi Butir</span>
+                            <span class="text-[11px] font-semibold text-emerald-700">{{ $r['memenuhi'] }} M</span> ·
+                            <span class="text-[11px] font-semibold text-amber-700">{{ $r['perlu'] }} P</span> ·
+                            <span class="text-[11px] font-semibold text-rose-700">{{ $r['belum'] }} B</span>
+                        </div>
+                    </div>
+                </div>
+            @endforeach
         </div>
     </div>
 

@@ -33,7 +33,7 @@
                 <button @click="modalTambah = true"
                         class="inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-navy-950 hover:bg-black text-white rounded-xl text-xs font-bold transition-all duration-200 shadow-sm cursor-pointer">
                     <x-komponen.ikon nama="plus" kelas="w-4 h-4" />
-                    + Unggah Foto Galeri
+                    Unggah Foto Galeri
                 </button>
             </div>
         </div>

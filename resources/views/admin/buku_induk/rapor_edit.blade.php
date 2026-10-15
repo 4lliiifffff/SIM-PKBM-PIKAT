@@ -66,8 +66,8 @@
                     <h3 class="text-xs font-bold text-ink-900 uppercase tracking-wider">Laporan Capaian Nilai Akademik</h3>
                 </div>
                 <div class="overflow-x-auto">
-                    <table class="w-full text-left text-xs text-muted-600 border-collapse">
-                        <thead class="bg-surface-base text-[10px] font-bold uppercase tracking-wider text-muted-600 border-b border-surface-border">
+                    <table class="w-full text-left text-xs text-muted-600 border-collapse block md:table">
+                        <thead class="hidden md:table-header-group bg-surface-base text-[10px] font-bold uppercase tracking-wider text-muted-600 border-b border-surface-border">
                             <tr>
                                 <th class="px-5 py-3 w-60">Mata Pelajaran & Tutor</th>
                                 <th class="px-5 py-3 text-center w-16">KKM</th>
@@ -77,7 +77,7 @@
                                 <th class="px-5 py-3">Deskripsi Capaian</th>
                             </tr>
                         </thead>
-                        <tbody class="divide-y divide-surface-border">
+                        <tbody class="block md:table-row-group p-4 md:p-0 space-y-4 md:space-y-0 md:divide-y md:divide-surface-border">
                             @php
                                 $nilaiMapped = $rapor->nilaiAkademik->keyBy('mata_pelajaran_id');
                                 $daftarMapel = $rapor->rombel ? $rapor->rombel->mataPelajaran : collect();
@@ -93,7 +93,7 @@
                                     $n = $nilaiMapped->get($mapel->id);
                                     $tutorTerpilihId = $n?->tutor_id ?? ($mapel->pivot?->tutor_id ?? $rapor->rombel?->tutor_id);
                                 @endphp
-                                <tr class="hover:bg-surface-subtle transition-colors" x-data="{
+                                <tr class="block md:table-row bg-white border border-surface-border rounded-2xl p-4 md:p-0 md:border-0 shadow-xs md:shadow-none space-y-3 md:space-y-0 hover:bg-surface-subtle transition-colors" x-data="{
                                     kkm: {{ $mapel->kkm }},
                                     pScore: {{ $n ? $n->nilai_pengetahuan : 0 }},
                                     kScore: {{ $n ? $n->nilai_keterampilan : 0 }},
@@ -110,12 +110,12 @@
                                         return 'D';
                                     }
                                 }">
-                                    <td class="px-5 py-4">
-                                        <div class="font-bold text-ink-900">{{ $mapel->nama_mapel }}</div>
+                                    <td class="block md:table-cell md:px-5 md:py-4">
+                                        <div class="font-bold text-ink-900 text-sm md:text-xs">{{ $mapel->nama_mapel }}</div>
                                         <div class="text-[10px] font-mono text-muted-400 mt-0.5">{{ $mapel->kode_mapel }}</div>
                                         <div class="mt-2">
                                             <label class="block text-[9px] font-bold text-muted-400 uppercase tracking-wider mb-0.5">Tutor Pengampu</label>
-                                            <select name="nilai[{{ $mapel->id }}][tutor_id]" class="px-2 py-1 text-[10px] border border-surface-border rounded bg-white focus:outline-none">
+                                            <select name="nilai[{{ $mapel->id }}][tutor_id]" class="w-full md:w-auto px-2 py-1.5 md:py-1 text-xs md:text-[10px] border border-surface-border rounded bg-white focus:outline-none min-h-[38px] md:min-h-0">
                                                 <option value="">Pilih Tutor</option>
                                                 @foreach($tutors as $t)
                                                     <option value="{{ $t->id }}" {{ $tutorTerpilihId == $t->id ? 'selected' : '' }}>
@@ -125,49 +125,54 @@
                                             </select>
                                         </div>
                                     </td>
-                                    <td class="px-5 py-4 text-center font-bold text-ink-900 bg-surface-base/50">
+                                    <td class="block md:table-cell md:px-5 md:py-4 text-left md:text-center font-bold text-ink-900 md:bg-surface-base/50">
+                                        <span class="inline md:hidden text-[10px] font-bold text-muted-400 uppercase tracking-wider mr-1">KKM:</span>
                                         {{ $mapel->kkm }}
                                     </td>
-                                    <td class="px-5 py-4 text-center">
+                                    <td class="block md:table-cell md:px-5 md:py-4 text-left md:text-center">
+                                        <div class="block md:hidden text-[10px] font-bold text-muted-400 uppercase tracking-wider mb-1">Nilai Pengetahuan (0-100)</div>
                                         <input type="number" name="nilai[{{ $mapel->id }}][pengetahuan]" x-model.number="pScore" min="0" max="100" required
-                                               class="w-16 px-2 py-1 text-center font-bold border border-surface-border rounded focus:outline-none focus:border-ink-900">
+                                               class="w-full md:w-16 px-3 md:px-2 py-2 md:py-1 text-center font-bold border border-surface-border rounded focus:outline-none focus:border-ink-900 min-h-[44px] md:min-h-0">
                                         <div class="text-[9px] font-bold uppercase tracking-wider mt-1 text-muted-600">
-                                            Predikat: <span class="text-ink-900" x-text="pPred"></span>
+                                            Predikat: <span class="text-ink-900 font-bold" x-text="pPred"></span>
                                         </div>
                                     </td>
-                                    <td class="px-5 py-4 text-center">
+                                    <td class="block md:table-cell md:px-5 md:py-4 text-left md:text-center">
+                                        <div class="block md:hidden text-[10px] font-bold text-muted-400 uppercase tracking-wider mb-1">Nilai Keterampilan (0-100)</div>
                                         <input type="number" name="nilai[{{ $mapel->id }}][keterampilan]" x-model.number="kScore" min="0" max="100" required
-                                               class="w-16 px-2 py-1 text-center font-bold border border-surface-border rounded focus:outline-none focus:border-ink-900">
+                                               class="w-full md:w-16 px-3 md:px-2 py-2 md:py-1 text-center font-bold border border-surface-border rounded focus:outline-none focus:border-ink-900 min-h-[44px] md:min-h-0">
                                         <div class="text-[9px] font-bold uppercase tracking-wider mt-1 text-muted-600">
-                                            Predikat: <span class="text-ink-900" x-text="kPred"></span>
+                                            Predikat: <span class="text-ink-900 font-bold" x-text="kPred"></span>
                                         </div>
                                     </td>
-                                    <td class="px-5 py-4 text-center">
-                                        <div class="flex items-center justify-center gap-1.5">
-                                            <select name="nilai[{{ $mapel->id }}][sikap_dalam_mapel]" class="px-2 py-1 border border-surface-border rounded text-[10px] bg-white focus:outline-none">
+                                    <td class="block md:table-cell md:px-5 md:py-4 text-left md:text-center">
+                                        <div class="block md:hidden text-[10px] font-bold text-muted-400 uppercase tracking-wider mb-1">Sikap (Dalam / Antar Mapel)</div>
+                                        <div class="flex items-center gap-1.5">
+                                            <select name="nilai[{{ $mapel->id }}][sikap_dalam_mapel]" class="flex-1 md:flex-initial px-3 md:px-2 py-2 md:py-1 border border-surface-border rounded text-xs md:text-[10px] bg-white focus:outline-none min-h-[44px] md:min-h-0">
                                                 <option value="SB" {{ $n && $n->sikap_dalam_mapel == 'SB' ? 'selected' : '' }}>SB</option>
                                                 <option value="B" {{ ($n && $n->sikap_dalam_mapel == 'B') || !$n ? 'selected' : '' }}>B</option>
                                                 <option value="C" {{ $n && $n->sikap_dalam_mapel == 'C' ? 'selected' : '' }}>C</option>
                                                 <option value="K" {{ $n && $n->sikap_dalam_mapel == 'K' ? 'selected' : '' }}>K</option>
                                             </select>
                                             <span class="text-muted-400">/</span>
-                                            <select name="nilai[{{ $mapel->id }}][sikap_antar_mapel]" class="px-2 py-1 border border-surface-border rounded text-[10px] bg-white focus:outline-none">
+                                            <select name="nilai[{{ $mapel->id }}][sikap_antar_mapel]" class="flex-1 md:flex-initial px-3 md:px-2 py-2 md:py-1 border border-surface-border rounded text-xs md:text-[10px] bg-white focus:outline-none min-h-[44px] md:min-h-0">
                                                 <option value="SB" {{ $n && $n->sikap_antar_mapel == 'SB' ? 'selected' : '' }}>SB</option>
                                                 <option value="B" {{ ($n && $n->sikap_antar_mapel == 'B') || !$n ? 'selected' : '' }}>B</option>
                                                 <option value="C" {{ $n && $n->sikap_antar_mapel == 'C' ? 'selected' : '' }}>C</option>
                                                 <option value="K" {{ $n && $n->sikap_antar_mapel == 'K' ? 'selected' : '' }}>K</option>
                                             </select>
                                         </div>
-                                        <div class="text-[8px] font-bold text-muted-400 uppercase tracking-wider mt-1">Dalam / Antar Mapel</div>
+                                        <div class="text-[8px] font-bold text-muted-400 uppercase tracking-wider mt-1 hidden md:block">Dalam / Antar Mapel</div>
                                     </td>
-                                    <td class="px-5 py-4">
+                                    <td class="block md:table-cell md:px-5 md:py-4">
+                                        <div class="block md:hidden text-[10px] font-bold text-muted-400 uppercase tracking-wider mb-1">Deskripsi Capaian</div>
                                         <textarea name="nilai[{{ $mapel->id }}][deskripsi_capaian]" rows="2" placeholder="Tulis catatan perkembangan materi..."
-                                                  class="w-full p-2 border border-surface-border rounded text-[10px] bg-white focus:outline-none resize-none">{{ $n ? $n->deskripsi_capaian : 'Menunjukkan pemahaman yang baik.' }}</textarea>
+                                                  class="w-full p-2.5 md:p-2 border border-surface-border rounded text-xs md:text-[10px] bg-white focus:outline-none resize-none min-h-[44px] md:min-h-0">{{ $n ? $n->deskripsi_capaian : 'Menunjukkan pemahaman yang baik.' }}</textarea>
                                     </td>
                                 </tr>
                             @empty
-                                <tr>
-                                    <td colspan="6" class="px-5 py-6 text-center text-muted-400 font-semibold">Tidak ada mata pelajaran yang di-enroll pada kelas/rombel ini.</td>
+                                <tr class="block md:table-row">
+                                    <td colspan="6" class="block md:table-cell px-5 py-6 text-center text-muted-400 font-semibold">Tidak ada mata pelajaran yang di-enroll pada kelas/rombel ini.</td>
                                 </tr>
                             @endforelse
                         </tbody>

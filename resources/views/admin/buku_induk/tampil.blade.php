@@ -441,13 +441,11 @@
                         <h3 class="text-base font-bold text-ink-900">Riwayat e-Raport / Lembar Hasil Belajar</h3>
                         <p class="text-xs text-muted-600 mt-0.5">Daftar lembar nilai yang telah diterbitkan atau draf untuk peserta didik ini.</p>
                     </div>
-                    <a href="{{ route('admin.buku_induk.rapor.buat', $siswa->id) }}"
-                       class="px-4 py-2 bg-ink-900 hover:bg-ink-800 text-white rounded-lg text-xs font-semibold uppercase tracking-wider transition-colors">
-                        + Buat Rapor Baru
-                    </a>
+                    <x-komponen.ui.tombol tautan="{{ route('admin.buku_induk.rapor.buat', $siswa->id) }}" varian="primary" ukuran="sm" ikon="plus" label="Buat Rapor Baru" />
                 </div>
 
-                <div class="overflow-x-auto">
+                {{-- Desktop Table View --}}
+                <div class="hidden md:block overflow-x-auto">
                     <table class="w-full text-left text-xs text-muted-600">
                         <thead class="bg-surface-base text-[10px] font-bold uppercase tracking-wider border-b border-surface-border">
                             <tr>
@@ -501,6 +499,53 @@
                             @endforelse
                         </tbody>
                     </table>
+                </div>
+
+                {{-- Mobile Card View --}}
+                <div class="block md:hidden divide-y divide-surface-border">
+                    @forelse($siswa->rapor as $r)
+                        <div class="py-4 space-y-3">
+                            <div class="flex items-start justify-between gap-2">
+                                <div>
+                                    <span class="font-bold text-ink-900 text-sm">T.A. {{ $r->tahunAjaran->kode ?? '-' }}</span>
+                                    <p class="text-xs font-semibold text-status-info mt-0.5">{{ $r->rombel->nama_rombel ?? '-' }}</p>
+                                </div>
+                                @if($r->is_terbit)
+                                    <span class="px-2.5 py-0.5 rounded-full text-[9px] font-bold uppercase bg-emerald-50 text-emerald-700 border border-emerald-200">Terbit</span>
+                                @else
+                                    <span class="px-2.5 py-0.5 rounded-full text-[9px] font-bold uppercase bg-amber-50 text-amber-700 border border-amber-200">Draf</span>
+                                @endif
+                            </div>
+
+                            <div class="text-xs bg-surface-base p-2.5 rounded-xl border border-surface-border/60">
+                                <span class="text-[10px] text-muted-400 block uppercase font-bold">Rekap Presensi</span>
+                                <span class="font-mono text-ink-900 font-bold text-[11px]">Sakit: {{ $r->sakit }} · Izin: {{ $r->izin }} · Alpa: {{ $r->alpa }}</span>
+                            </div>
+
+                            <div class="flex items-center gap-2 pt-1">
+                                <a href="{{ route('admin.buku_induk.rapor.tampil', [$siswa->id, $r->id]) }}"
+                                   class="flex-1 inline-flex items-center justify-center px-3 py-2 bg-surface-muted hover:bg-surface-border text-ink-900 border border-surface-border rounded-lg text-xs font-semibold transition-colors min-h-[44px]">
+                                    Buka Rapor
+                                </a>
+                                <a href="{{ route('admin.buku_induk.rapor.edit', [$siswa->id, $r->id]) }}"
+                                   class="flex-1 inline-flex items-center justify-center px-3 py-2 bg-white hover:bg-surface-muted text-muted-600 border border-surface-border rounded-lg text-xs font-semibold transition-colors min-h-[44px]">
+                                    Edit Nilai
+                                </a>
+                                <form method="POST" action="{{ route('admin.buku_induk.rapor.hapus', [$siswa->id, $r->id]) }}"
+                                      onsubmit="return confirm('Apakah Anda yakin ingin menghapus lembar rapor beserta seluruh nilainya secara permanen?')" class="flex-1">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button type="submit" class="w-full inline-flex items-center justify-center px-3 py-2 bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-100 rounded-lg text-xs font-semibold transition-colors min-h-[44px]">
+                                        Hapus
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    @empty
+                        <div class="py-8 text-center text-muted-400 text-xs font-medium">
+                            Belum ada lembar rapor yang dibuat untuk siswa ini.
+                        </div>
+                    @endforelse
                 </div>
             </div>
         </div>

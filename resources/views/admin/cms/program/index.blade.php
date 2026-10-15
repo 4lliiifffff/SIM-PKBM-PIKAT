@@ -60,7 +60,8 @@
 
     {{-- Tabel Program --}}
     <div class="bg-white rounded-lg border border-surface-border overflow-hidden">
-        <div class="overflow-x-auto">
+        {{-- TAMPILAN DESKTOP (TABEL) --}}
+        <div class="hidden md:block overflow-x-auto">
             <table class="w-full text-left text-sm text-muted-600">
                 <thead class="bg-surface-base text-[10px] font-bold uppercase tracking-wider text-muted-600 border-b border-surface-border">
                     <tr>
@@ -92,6 +93,33 @@
                     @endforelse
                 </tbody>
             </table>
+        </div>
+
+        {{-- TAMPILAN MOBILE (CARD VIEW) --}}
+        <div class="block md:hidden divide-y divide-surface-border">
+            @forelse($program as $prog)
+                <div class="p-4 space-y-3 bg-white hover:bg-slate-50/60 transition-colors">
+                    <div class="flex items-start justify-between gap-2">
+                        <h4 class="font-bold text-sm text-ink-900">{{ $prog->judul }}</h4>
+                        <span class="lencana lencana-emerald text-[10px] shrink-0">Aktif</span>
+                    </div>
+
+                    <p class="text-xs text-slate-600 leading-relaxed">{{ $prog->deskripsi_singkat }}</p>
+
+                    <div class="flex items-center justify-end pt-1">
+                        <form method="POST" action="{{ route('admin.cms.program.hapus', $prog->id) }}" class="w-full sm:w-auto" onsubmit="return confirm('Hapus program ini?')">
+                            @csrf @method('DELETE')
+                            <button type="submit" 
+                                    class="w-full sm:w-auto min-h-[44px] inline-flex items-center justify-center gap-1.5 px-3 py-2 bg-rose-50 text-rose-700 hover:bg-rose-100 rounded-xl text-xs font-bold border border-rose-200 transition-colors">
+                                <x-komponen.ikon nama="trash" kelas="w-4 h-4" />
+                                <span>Hapus Program</span>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            @empty
+                <div class="p-6 text-center text-muted-400 text-xs font-medium">Belum ada program pendidikan.</div>
+            @endforelse
         </div>
     </div>
 @endsection

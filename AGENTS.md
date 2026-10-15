@@ -25,7 +25,12 @@ Setiap AI-Agent **DILARANG KERAS** langsung menulis kode sebelum memahami strukt
    - Telusuri direktori kerja (`app/Models`, `app/Http/Controllers`, `app/Services`, `app/Traits`, `database/migrations`, `resources/views`, `routes`, dsb.) menggunakan `list_dir` atau `grep_search` sebelum membuat berkas atau fungsi baru.
    - Periksa apakah model, relasi, migrasi, rute, kontroler, atau *helper* sudah ada untuk menghindari duplikasi kode (*redundancy*).
 2. **Standardisasi Komponen yang Dapat Digunakan Kembali (*Reusable Components*)**:
-   - Elemen antarmuka yang bersifat umum (seperti **Sidebar**, **Navbar**, **Footer**, **Tombol Aksi / Action Buttons**, **Modal Konfirmasi / Dialog**, **Badge Status**, **Form Input / Filter Pencarian**, **Komponen Unggah Berkas**) **WAJIB** dimodularisasi ke dalam komponen terpusat (contoh: `resources/views/komponen/*` atau `resources/views/components/*`).
+   - Setiap ada komponen antarmuka yang sudah distandarisasi di `resources/views/komponen/ui/*`, AI-Agent **WAJIB MENGGUNAKAN KEMBALI (*MANDATORY REUSE*)** dan **DILARANG KERAS** membuat elemen HTML manual ad-hoc.
+   - **Semua Dropdown / Input Pilihan**: **WAJIB 100% menggunakan `<x-komponen.ui.dropdown-searchable ... />`**. Dilarang keras membuat elemen `<select>` polos biasa tanpa fitur live-search.
+   - **Semua Modal Formulir Operasional**: **WAJIB 100% menggunakan `<x-komponen.ui.modal-operasional ... />`**. Modal ini mengusung pola adaptif mobile-first *Bottom Sheet Drawer* (gaya `presensi-pikat-v2`) dengan pill handle grabber, transisi geser ke atas yang halus, tombol aksi sentuh jempol ergonomis, dan backdrop overlay gelap pekat tanpa blur.
+   - **Semua Input Unggah Berkas**: **WAJIB 100% menggunakan `<x-komponen.ui.drag-drop-upload ... />`**. Dilarang keras membuat `<input type="file">` manual tanpa wrapper standar.
+   - **Semua Tombol Aksi**: **WAJIB menggunakan `<x-komponen.ui.tombol ... />`** yang responsif dan berukuran sentuh minimal 44x44px di mobile.
+   - **Semua Tabel Data di Mobile Wajib Menjadi Kartu (*Mandatory Table-to-Card*)**: Pada layar ponsel/mobile (`block md:hidden`), **SETIAP DATA PADA TABEL WAJIB 100% DITAMPILKAN SEBAGAI KARTU (*CARD*)** agar pengguna smartphone nyaman membaca data tanpa scroll horizontal. Tabel relasional hanya diperbolehkan pada viewport desktop (`hidden md:block` / `md:table`).
    - Jangan pernah menulis ulang kode UI yang sama berulang kali di berbagai *view*. Gunakan direktif `@include('komponen....')` atau tag Blade Component `<x-... />`.
    - Untuk logika bisnis backend yang berulang, gunakan *Service Classes*, *Traits*, *Form Requests*, atau *Custom Helper* terpusat.
 
@@ -169,6 +174,11 @@ Setiap AI-Agent **DILARANG KERAS** menggunakan ikon dekoratif yang tidak bermakn
    - Untuk seluruh ikon merek, platform, atau media sosial (seperti **WhatsApp**, **Google**, **Instagram**, **YouTube**, **Facebook**, **TikTok**, **LinkedIn**, **GitHub**), **WAJIB menggunakan vektor SVG resmi Ionicons** (`viewBox="0 0 512 512"`, `fill="currentColor"`) melalui komponen terpusat [resources/views/komponen/ikon.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/komponen/ikon.blade.php).
 3. **Anti-Decorative Slop**:
    - Setiap ikon harus memiliki fungsi semantik yang jelas (misal: memberikan petunjuk visual pada tombol aksi, navigasi menu, atau indikator status). Jangan menyisipkan ikon dekoratif tanpa tujuan fungsional.
+4. **Anti-Redundansi Ikon & Teks Label (Zero Duplicate Symbol Clutter)**:
+   - Dilarang keras menduplikasi simbol ikon ke dalam teks label tombol atau tautan aksi.
+   - Contoh yang **DILARANG KERAS**: Menulis teks `"+ Tambah Data"` atau `"+ Catat Transaksi"` pada tombol yang sudah menggunakan atribut `ikon="plus"` atau mengandung tag `<x-komponen.ikon nama="plus" ... />`, karena akan memunculkan tanda plus ganda (`+ +`) yang merusak estetika antarmuka.
+   - Begitu pula dilarang menulis teks `"- Hapus"`, `"- Catat Keluar"`, `"x Tutup"` jika tombol sudah dilengkapi ikon terkait.
+   - **Aturan Baku**: Jika tombol sudah berikon, teks label tombol wajib bersih dan murni berupa kata atau frasa deskriptif (contoh: `"Tambah Data"`, `"Catat Uang Masuk"`, `"Catat Uang Keluar"`, `"Tutup"`).
 
 ---
 
@@ -191,11 +201,12 @@ Setiap AI-Agent **DILARANG KERAS** menggunakan gaya bahasa dan tipografi khas AI
 
 Setiap perancangan atau modifikasi antarmuka Blade **WAJIB** menerapkan prinsip responsivitas mobile-first secara ketat:
 
-1. **Transformasi Tabel Data ke Kartu Mobile (Table-to-Card Pattern)**:
-   - Dilarang keras hanya membiarkan tabel data lebar terpotong atau bergantung penuh pada scroll horizontal yang menyulitkan pengguna smartphone.
-   - Gunakan pola *Dual Presentation* atau *Stacked Card View*:
-     - **Tampilan Desktop (`hidden md:block` / `md:table`)**: Tabel relasional lengkap dengan kolom rapi dan perataan teks presisi.
-     - **Tampilan Mobile (`block md:hidden`)**: Kumpulan kartu vertikal (`flex flex-col gap-3`) di mana setiap baris data disajikan sebagai kartu interaktif dengan badge status, informasi utama yang ditonjolkan, dan tombol aksi berukuran sentuh nyaman.
+1. **Kewajiban Mutlak Transformasi Tabel Data ke Kartu Mobile (Mandatory Table-to-Card Pattern)**:
+   - **ATURAN MUTLAK**: Ketika berada pada viewport mobile/smartphone, **SETIAP BARIS DATA PADA TABEL WAJIB DIJADIKAN SEBAGAI KARTU (*CARD*)** (`block md:hidden` atau kumpulan kartu vertikal `flex flex-col gap-3`).
+   - Dilarang keras membiarkan tabel data mentah yang lebar terpotong atau hanya mengandalkan scroll horizontal pada ponsel.
+   - Pola Presentasi Ganda (*Dual Presentation Architecture*):
+     - **Tampilan Desktop (`hidden md:block` / `md:table`)**: Tabel relasional tabular lengkap dengan header kolom rapi, perataan nominal monospace presisi, dan aksi inline.
+     - **Tampilan Mobile (`block md:hidden`)**: Setiap baris data otomatis dirender ulang sebagai kartu informasi mandiri (*card view*), dilengkapi badge status kontras, detail penting bernilai tinggi (*glanceable metadata*), serta tombol aksi berukuran sentuh minimal 44x44px yang ramah ketukan jempol (*thumb-friendly*).
 2. **Target Sentuh & Ergonomi Mobile (Touch-Friendly Targets)**:
    - Seluruh tombol aksi, link navigasi, ikon interaktif, dan kontrol form wajib memiliki area sentuh minimal 44x44 pixel (`min-h-[44px]` atau `p-2.5`) dengan jarak aman antar-elemen untuk mencegah salah tekan (*fat-finger prevention*).
 3. **Formulir & Filter Pencarian Adaptif**:
@@ -233,7 +244,8 @@ Setiap perancangan antarmuka, pembaruan layout, dan pembuatan halaman Blade **WA
      - **Pilihan / Dropdown Pilihan**: Wajib gunakan komponen `<x-komponen.ui.dropdown-searchable ... />` (jangan membuat elemen `<select>` polos biasa agar seluruh dropdown memiliki fitur pencarian cepat / *searchable*).
      - **Tombol & Aksi Terstandarisasi**: Wajib gunakan komponen `<x-komponen.ui.tombol ... />` atau arsitektur tombol `app.css`. Setiap grup tombol aksi wajib responsif mobile-first (`w-full sm:w-auto`, tata letak adaptif `flex-col sm:flex-row`, jarak aman antar-elemen, dan target sentuh minimal 44x44px `min-h-[44px]` untuk mencegah *fat-finger* di layar smartphone).
      - **Ikon Antarmuka**: Wajib gunakan `<x-komponen.ikon nama="..." />` atau SVG terstandarisasi.
-     - **Modal Dialog**: Wajib gunakan `<dialog>` dengan `backdrop:bg-black/60` (tanpa blur) atau `<x-komponen.ui.modal-konfirmasi ... />`.
+     - **Modal Operasional Formulir (Mobile Bottom Sheet)**: Wajib gunakan komponen `<x-komponen.ui.modal-operasional ... />` untuk setiap form modal input data, penambahan, edit, atau entri transaksi. Pada layar ponsel, modal otomatis bertransformasi menjadi **Bottom Sheet Drawer** (gaya `presensi-pikat-v2`) dengan handle pill grabber, scroll internal, dan tombol aksi sentuh jempol ergonomis.
+     - **Modal Konfirmasi Tindakan**: Wajib gunakan `<x-komponen.ui.modal-konfirmasi ... />` untuk konfirmasi hapus atau tindakan kritis dengan backdrop hitam pekat `backdrop:bg-black/60` (tanpa blur).
      - **Badge Status & Label**: Wajib gunakan `<x-komponen.ui.badge-status ... />`.
      - **Kartu Metrik / Statistik**: Wajib gunakan `<x-komponen.ui.kartu-statistik ... />` atau Bento Grid `app.css`.
      - **Filter & Bilah Pencarian**: Wajib gunakan `<x-komponen.ui.search-filter ... />`.

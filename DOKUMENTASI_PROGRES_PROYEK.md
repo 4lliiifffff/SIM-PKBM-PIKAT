@@ -802,7 +802,32 @@ Setiap penambahan fitur atau penyesuaian kode **WAJIB** dicatat di bawah ini den
   - Merefaktorisasi [BukuIndukSeeder.php](file:///c:/laragon/www/SIMPIKAT/database/seeders/BukuIndukSeeder.php) secara total dengan menghapus 734 baris data dummy statis dan menggantinya dengan logika pemrosesan batch berperforma tinggi yang melengkapi Buku Induk Bagian A s.d. L, 184 dokumen PMB, serta 92 catatan verifikasi resmi oleh Kepala PKBM (Dara Agstiana, M.Pd.) untuk seluruh 92 warga belajar riil tanpa membuat akun atau siswa dummy baru.
   - Memastikan basis data hanya berisi 194 akun riil (10 PTK, 92 Murid, 92 Orang Tua) dan 92 Peserta Didik riil dari data presensi.
 
-### [2026-10-12] Standardisasi Dokumen Persyaratan PMB & Buku Induk (KTP Orang Tua, KTP Murid, Akta, KK & Asesmen Psikolog ABK)
+### [2026-10-16] Standardisasi Menyeluruh Tabel Data Non-Cetak ke Pola Table-to-Card di Mobile
+- **Ruang Lingkup & Pencapaian**:
+  - Melakukan audit menyeluruh terhadap seluruh tabel data pada seluruh modul antarmuka SIMPIKAT (Admin, Tutor, Asesor, Kepala Sekolah, Murid, Orang Tua) tanpa melibatkan dokumen print/cetak (format fisik e-rapor, cetak LPJ, kuitansi, atau kartu ID-1).
+  - Mengonversi 100% tabel data non-cetak menjadi arsitektur presentasi ganda (*Dual Presentation Architecture*):
+    - Viewport Desktop (`hidden md:block` / `md:table`): Penyajian tabular lengkap dengan perataan presisi, monospaced register, dan aksi baris cepat.
+    - Viewport Mobile (`block md:hidden` / `block md:table-row`): Setiap baris data otomatis ditransformasikan menjadi kartu informasi mandiri (*card view*), dilengkapi badge status kontras, detail penting yang mudah dipindai, dan tombol aksi sentuh jempol ergonomis minimal 44x44px (`min-h-[44px]`).
+  - Halaman yang berhasil distandarisasi mencakup:
+    1. `admin/akademik/index.blade.php`: 3 tabel (Rombel, Mapel, Tahun Ajaran) ke kartu mobile.
+    2. `admin/akademik/rombel_mapel.blade.php`: Tabel pemetaan mapel & tutor rombel ke kartu mobile.
+    3. `admin/cms/postingan/index.blade.php`: Tabel berita & postingan ke kartu mobile.
+    4. `admin/cms/program/index.blade.php`: Tabel program kesetaraan A/B/C ke kartu mobile.
+    5. `admin/dashboard.blade.php`: Widget tabel pesan PMB masuk ke kartu mobile.
+    6. `admin/penggajian/sk_detail.blade.php`: Tabel butir tarif SK honorarium ke kartu bento mobile.
+    7. `admin/akreditasi/mitra_kerjasama.blade.php`: Tabel kemitraan MoU ke kartu mobile.
+    8. `admin/akreditasi/forum_masyarakat.blade.php`: Tabel forum masyarakat ke kartu mobile.
+    9. `admin/akreditasi/sarpras.blade.php`: 2 tabel (Inventaris Sarpras & Bahan Ajar) ke kartu mobile.
+    10. `admin/akreditasi/pengelolaan.blade.php`: 2 tabel (Survei IKBM & Jadwal Pembelajaran) ke kartu mobile.
+    11. `admin/akreditasi/kurikulum.blade.php`: 4 tabel (Kurikulum Program, Silabus, RPP, Kalender Akademik) ke kartu mobile.
+    12. `admin/akreditasi/index.blade.php`: Tabel repositori bukti fisik akreditasi ke kartu mobile.
+    13. `asesor/laporan.blade.php`: Tabel rekapitulasi penilaian 8 standar SNP ke kartu mobile.
+    14. `orangtua/pendaftaran.blade.php`: Tabel riwayat pendaftaran anak calon murid ke kartu mobile.
+    15. `admin/buku_induk/tampil.blade.php`: Tabel riwayat lembar e-raport siswa ke kartu mobile.
+    16. `tutor/nilai_input.blade.php` & `admin/buku_induk/rapor_edit.blade.php`: Form matriks input nilai rapor ditransformasikan via CSS Responsive Display (`block md:table-row`) menjadi kartu input per siswa di mobile tanpa duplikasi elemen form untuk menjamin keamanan pengiriman data (*zero double-submit*).
+  - Melakukan pembersihan redundansi simbol ikon pada teks tombol (misal: menghilangkan teks `+ Tambah` pada tombol yang sudah memiliki ikon plus) dan memastikan tidak ada efek backdrop blur.
+
+### [2026-10-15] Pembersihan Total Data Dummy & Sinkronisasi Seeder ke Akun Presensi Riil
 - **Ruang Lingkup & Pencapaian**:
   - Memperluas katalog dokumen pada model [DokumenPesertaDidik.php](file:///c:/laragon/www/SIMPIKAT/app/Models/DokumenPesertaDidik.php) melalui konstanta terpusat `DAFTAR_JENIS_DOKUMEN` dan accessor `label_jenis_dokumen` yang mencakup: Kartu Keluarga (KK), Akta Kelahiran, KTP/KIA Murid (opsional jika belum memiliki), KTP Ayah Kandung, KTP Ibu Kandung, KTP Wali Murid, Ijazah Terakhir/SKL, Rapor Sekolah Sebelumnya, Surat Keterangan Pindah/Mutasi, Surat Keterangan/Asesmen Psikolog (khusus ABK), Surat Keterangan Medis, Kartu Bantuan Pendidikan (KIP/PKH/KKS/SKTM), Paspor/Visa Domisili Luar Negeri, dan Dokumen Pendukung Lainnya.
   - Memperbarui alur pendaftaran PMB publik pada [PmbPendaftaranController.php](file:///c:/laragon/www/SIMPIKAT/app/Http/Controllers/Publik/PmbPendaftaranController.php) dan tampilan [daftar.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/publik/pmb/daftar.blade.php) dengan pengelompokan visual rapi (Identitas Kependudukan serta Akademik & Kebutuhan Khusus) dan penegasan bahwa KTP murid bersifat opsional (dapat dikosongkan jika murid belum memiliki KTP/KIA).

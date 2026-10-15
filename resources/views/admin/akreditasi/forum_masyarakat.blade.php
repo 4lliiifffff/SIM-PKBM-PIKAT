@@ -15,44 +15,91 @@
         <x-komponen.ui.tombol tipe="button" onclick="document.getElementById('modal-tambah').showModal()" varian="primary" ukuran="sm" ikon="plus" label="Tambah Forum" />
     </div>
 
-    <div class="bg-white border border-surface-border rounded-lg overflow-hidden">
-        <table class="w-full text-sm">
-            <thead class="bg-surface-subtle border-b border-surface-border">
-                <tr>
-                    <th class="text-left px-6 py-3 text-[10px] font-bold uppercase tracking-wider text-muted-600">Nama Forum</th>
-                    <th class="text-left px-6 py-3 text-[10px] font-bold uppercase tracking-wider text-muted-600">Tgl. Pembentukan</th>
-                    <th class="text-left px-6 py-3 text-[10px] font-bold uppercase tracking-wider text-muted-600">Anggota</th>
-                    <th class="text-left px-6 py-3 text-[10px] font-bold uppercase tracking-wider text-muted-600">Dok. SK</th>
-                    <th class="px-6 py-3"></th>
-                </tr>
-            </thead>
-            <tbody class="divide-y divide-surface-alt">
-                @forelse($data as $f)
-                    <tr class="hover:bg-surface-base">
-                        <td class="px-6 py-4 font-semibold text-ink-900">{{ $f->nama_forum }}</td>
-                        <td class="px-6 py-4 text-muted-600">{{ $f->tanggal_pembentukan?->translatedFormat('d M Y') ?? '-' }}</td>
-                        <td class="px-6 py-4 text-muted-600">{{ $f->anggota ? count($f->anggota) . ' orang' : '-' }}</td>
-                        <td class="px-6 py-4">
-                            @if($f->dokumen_sk_url)
-                                <x-komponen.ui.tombol tautan="{{ asset('storage/'.$f->dokumen_sk_url) }}" target="_blank" varian="action-download" ukuran="xs" ikon="download" label="Lihat SK" />
-                            @else
-                                <span class="text-xs text-muted-400">Belum ada</span>
-                            @endif
-                        </td>
-                        <td class="px-6 py-4 text-right flex items-center justify-end gap-2">
-                            <x-komponen.ui.tombol tipe="button" onclick="editForum({{ $f->toJson() }})" varian="action-edit" ukuran="xs" ikon="edit" label="Edit" />
-                            <form action="{{ route('admin.akreditasi.forum_masyarakat.hapus', $f) }}" method="POST"
-                                  onsubmit="return confirm('Hapus forum ini?')">
-                                @csrf @method('DELETE')
-                                <x-komponen.ui.tombol tipe="submit" varian="action-delete" ukuran="xs" ikon="trash" label="Hapus" />
-                            </form>
-                        </td>
+    <div class="bg-white border border-surface-border rounded-xl overflow-hidden shadow-xs">
+        {{-- TAMPILAN DESKTOP (TABEL) --}}
+        <div class="hidden md:block overflow-x-auto">
+            <table class="w-full text-sm">
+                <thead class="bg-surface-subtle border-b border-surface-border">
+                    <tr>
+                        <th class="text-left px-6 py-3 text-[10px] font-bold uppercase tracking-wider text-muted-600">Nama Forum</th>
+                        <th class="text-left px-6 py-3 text-[10px] font-bold uppercase tracking-wider text-muted-600">Tgl. Pembentukan</th>
+                        <th class="text-left px-6 py-3 text-[10px] font-bold uppercase tracking-wider text-muted-600">Anggota</th>
+                        <th class="text-left px-6 py-3 text-[10px] font-bold uppercase tracking-wider text-muted-600">Dok. SK</th>
+                        <th class="px-6 py-3"></th>
                     </tr>
-                @empty
-                    <tr><td colspan="5" class="px-6 py-10 text-center text-sm text-muted-400">Belum ada data forum masyarakat.</td></tr>
-                @endforelse
-            </tbody>
-        </table>
+                </thead>
+                <tbody class="divide-y divide-surface-alt">
+                    @forelse($data as $f)
+                        <tr class="hover:bg-surface-base">
+                            <td class="px-6 py-4 font-semibold text-ink-900">{{ $f->nama_forum }}</td>
+                            <td class="px-6 py-4 text-muted-600">{{ $f->tanggal_pembentukan?->translatedFormat('d M Y') ?? '-' }}</td>
+                            <td class="px-6 py-4 text-muted-600">{{ $f->anggota ? count($f->anggota) . ' orang' : '-' }}</td>
+                            <td class="px-6 py-4">
+                                @if($f->dokumen_sk_url)
+                                    <x-komponen.ui.tombol tautan="{{ asset('storage/'.$f->dokumen_sk_url) }}" target="_blank" varian="action-download" ukuran="xs" ikon="download" label="Lihat SK" />
+                                @else
+                                    <span class="text-xs text-muted-400">Belum ada</span>
+                                @endif
+                            </td>
+                            <td class="px-6 py-4 text-right flex items-center justify-end gap-2">
+                                <x-komponen.ui.tombol tipe="button" onclick="editForum({{ $f->toJson() }})" varian="action-edit" ukuran="xs" ikon="edit" label="Edit" />
+                                <form action="{{ route('admin.akreditasi.forum_masyarakat.hapus', $f) }}" method="POST"
+                                      onsubmit="return confirm('Hapus forum ini?')">
+                                    @csrf @method('DELETE')
+                                    <x-komponen.ui.tombol tipe="submit" varian="action-delete" ukuran="xs" ikon="trash" label="Hapus" />
+                                </form>
+                            </td>
+                        </tr>
+                    @empty
+                        <tr><td colspan="5" class="px-6 py-10 text-center text-sm text-muted-400">Belum ada data forum masyarakat.</td></tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </div>
+
+        {{-- TAMPILAN MOBILE (CARD VIEW) --}}
+        <div class="block md:hidden divide-y divide-surface-border">
+            @forelse($data as $f)
+                <div class="p-4 space-y-3 bg-white hover:bg-slate-50/60 transition-colors">
+                    <div class="flex items-start justify-between gap-2">
+                        <h4 class="font-bold text-sm text-ink-900">{{ $f->nama_forum }}</h4>
+                        <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-700 border border-slate-200 shrink-0">
+                            {{ $f->anggota ? count($f->anggota) . ' Anggota' : 'Belum Ada Anggota' }}
+                        </span>
+                    </div>
+
+                    <div class="text-xs py-2 px-3 bg-surface-base rounded-xl border border-surface-border flex items-center justify-between">
+                        <span class="text-[10px] font-bold uppercase text-muted-400">Tgl Pembentukan</span>
+                        <span class="font-medium text-slate-700">{{ $f->tanggal_pembentukan?->translatedFormat('d M Y') ?? '-' }}</span>
+                    </div>
+
+                    <div class="flex items-center gap-2 pt-1">
+                        @if($f->dokumen_sk_url)
+                            <a href="{{ asset('storage/'.$f->dokumen_sk_url) }}" target="_blank"
+                               class="flex-1 min-h-[44px] inline-flex items-center justify-center gap-1.5 px-3 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold transition-colors">
+                                <x-komponen.ikon nama="download" kelas="w-4 h-4 text-slate-600" />
+                                <span>Unduh SK</span>
+                            </a>
+                        @endif
+                        <button type="button" onclick="editForum({{ $f->toJson() }})"
+                                class="flex-1 min-h-[44px] inline-flex items-center justify-center gap-1.5 px-3 py-2 bg-sky-50 text-sky-700 hover:bg-sky-100 rounded-xl text-xs font-bold border border-sky-200 transition-colors">
+                            <x-komponen.ikon nama="edit" kelas="w-4 h-4" />
+                            <span>Edit</span>
+                        </button>
+                        <form action="{{ route('admin.akreditasi.forum_masyarakat.hapus', $f) }}" method="POST"
+                              onsubmit="return confirm('Hapus forum ini?')" class="inline">
+                            @csrf @method('DELETE')
+                            <button type="submit" 
+                                    class="min-h-[44px] min-w-[44px] inline-flex items-center justify-center px-3 py-2 bg-rose-50 text-rose-700 hover:bg-rose-100 rounded-xl text-xs font-bold border border-rose-200 transition-colors">
+                                <x-komponen.ikon nama="trash" kelas="w-4 h-4" />
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            @empty
+                <div class="p-6 text-center text-sm text-muted-400 font-medium">Belum ada data forum masyarakat.</div>
+            @endforelse
+        </div>
     </div>
 
     {{-- MODAL TAMBAH --}}

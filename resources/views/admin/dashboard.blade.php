@@ -281,7 +281,8 @@
                 </div>
                 <a href="{{ route('admin.inbox.index') }}" class="text-xs font-bold text-blue-600 hover:text-blue-800 transition-colors">Semua Pesan →</a>
             </div>
-            <div class="overflow-x-auto">
+            {{-- TAMPILAN DESKTOP (TABEL) --}}
+            <div class="hidden md:block overflow-x-auto">
                 <table class="w-full text-left text-sm text-slate-600">
                     <thead class="bg-slate-50 text-[10px] font-bold uppercase tracking-wider text-slate-500 border-b border-slate-100">
                         <tr>
@@ -311,7 +312,7 @@
                                     @endif
                                 </td>
                                 <td class="px-5 py-3.5 text-right">
-                                    <a href="{{ route('admin.inbox.index') }}" class="text-xs font-bold text-slate-700 hover:text-blue-600">Respon WA →</a>
+                                    <a href="{{ route('admin.inbox.index') }}" class="text-xs font-bold text-slate-700 hover:text-blue-600">Respon WA &rarr;</a>
                                 </td>
                             </tr>
                         @empty
@@ -321,6 +322,42 @@
                         @endforelse
                     </tbody>
                 </table>
+            </div>
+
+            {{-- TAMPILAN MOBILE (CARD VIEW) --}}
+            <div class="block md:hidden divide-y divide-slate-100">
+                @forelse($pesanTerbaru as $p)
+                    <div class="p-4 space-y-2.5 bg-white hover:bg-slate-50/60 transition-colors">
+                        <div class="flex items-start justify-between gap-2">
+                            <div>
+                                <h4 class="font-bold text-sm text-slate-900">{{ $p->nama_pengirim }}</h4>
+                                <div class="text-[11px] text-slate-500 font-mono mt-0.5">{{ $p->nomor_wa }}</div>
+                            </div>
+                            <div>
+                                @if($p->status === 'belum_dibalas')
+                                    <span class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase bg-amber-50 text-amber-700 border border-amber-200">Perlu Direspon</span>
+                                @else
+                                    <span class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase bg-emerald-50 text-emerald-700 border border-emerald-200">Sudah Dibalas</span>
+                                @endif
+                            </div>
+                        </div>
+
+                        <div class="flex items-center justify-between text-xs py-2 px-3 bg-slate-50 rounded-xl border border-slate-100">
+                            <span class="text-[10px] font-bold uppercase text-slate-400">Tujuan Program</span>
+                            <span class="px-2 py-0.5 rounded-md text-[10px] font-bold uppercase bg-blue-50 text-blue-700">{{ $p->tujuan_program ?? 'Umum' }}</span>
+                        </div>
+
+                        <div class="pt-1">
+                            <a href="{{ route('admin.inbox.index') }}" 
+                               class="w-full min-h-[44px] inline-flex items-center justify-center gap-1.5 px-3 py-2 bg-navy-50 hover:bg-navy-100 text-navy-800 rounded-xl text-xs font-bold border border-navy-100 transition-colors">
+                                <x-komponen.ikon nama="chat" kelas="w-4 h-4 text-navy-700" />
+                                <span>Buka Pesan & Respon WA</span>
+                            </a>
+                        </div>
+                    </div>
+                @empty
+                    <div class="p-6 text-center text-slate-400 text-xs font-medium">Belum ada pesan masuk terbaru.</div>
+                @endforelse
             </div>
         </div>
 

@@ -4,9 +4,14 @@ Dokumen ini mereferensikan dan menegakkan seluruh aturan resmi yang didefinisika
 
 ## Ringkasan Prinsip Utama:
 1. **Wajib Pre-Task Skill Evaluation**: Periksa seluruh *skills* yang tersedia (`.agents/skills`, builtin, plugins) dan gunakan petunjuk `SKILL.md` sebelum memulai pekerjaan.
-2. **Wajib Analisis Struktur & Anti-Redundansi (Code Reuse)**:
+2. **Wajib Analisis Struktur & Penggunaan Kembali Komponen (Mandatory Component Reuse)**:
    - Selalu inspeksi struktur folder/file (`app/Models`, `app/Http/Controllers`, `database/migrations`, `resources/views`, `resources/views/komponen`, `routes`) sebelum membuat kode baru.
-   - Standardisasikan komponen UI yang dapat digunakan kembali (*reusable components*) seperti **Sidebar**, **Navbar**, **Footer**, **Tombol Aksi**, **Modal Dialog**, **Badge Status**, **Filter Pencarian**, dan **Form Upload** ke dalam `resources/views/komponen/*` atau `<x-... />`. Dilarang membuat kode redundan.
+   - **MANDATORY REUSE**: Setiap ada komponen yang sudah distandarisasi, AI-Agent **WAJIB MENGGUNAKAN KEMBALI** dan **DILARANG KERAS** membuat elemen HTML manual ad-hoc.
+   - **Semua Dropdown**: Wajib 100% menggunakan `<x-komponen.ui.dropdown-searchable ... />` (dilarang memakai tag `<select>` polos biasa).
+   - **Semua Modal Operasional Formulir**: Wajib 100% menggunakan `<x-komponen.ui.modal-operasional ... />` yang mengadopsi tampilan adaptif mobile-first *Bottom Sheet Drawer* (gaya `presensi-pikat-v2`) dengan pill handle bar dan scroll internal.
+   - **Semua Upload Berkas**: Wajib 100% menggunakan `<x-komponen.ui.drag-drop-upload ... />`.
+   - **Semua Tombol Aksi**: Wajib menggunakan `<x-komponen.ui.tombol ... />` yang responsif.
+   - **Semua Tabel Data di Mobile Wajib Menjadi Kartu**: Setiap data pada tabel WAJIB 100% ditampilkan sebagai kartu (*card view*) pada tampilan mobile agar pengguna nyaman melihat data tanpa terpotong atau scroll horizontal.
 3. **Memori Proyek SIMPIKAT & Kebaruan Kurikulum**: Memahami secara utuh domain *SIM PKBM Pintar Berbakat* yang berfokus murni pada **Pendidikan Kesetaraan (Paket A, Paket B, dan Paket C)**. Mengikuti regulasi Kurikulum Merdeka terbaru (Permendikbudristek No. 12 Tahun 2024) di mana **sudah tidak ada penjurusan IPA dan IPS pada Paket C**, serta pada PKBM objek penelitian **TIDAK ADA program kecakapan hidup, kursus, maupun pelatihan vokasi**.
 
 4. **Standarisasi Dokumen SRS & Diagram UML 2.5**:
@@ -18,24 +23,25 @@ Dokumen ini mereferensikan dan menegakkan seluruh aturan resmi yang didefinisika
    - Wajib memelihara dan memperbarui berkas master [DOKUMENTASI_PROGRES_PROYEK.md](file:///c:/laragon/www/SIMPIKAT/DOKUMENTASI_PROGRES_PROYEK.md) sebagai *Single Source of Truth*.
    - Setiap ada penambahan model, tabel, migrasi, rute, atau penyesuaian kode, wajib mencatat riwayat pembaruan (*Changelog*) dan memperbarui Matriks Keterlacakan Kebutuhan IEEE 830 (`REQ-XX`).
    - Gunakan metadata kode di [DOKUMENTASI_PROGRES_PROYEK.md](file:///c:/laragon/www/SIMPIKAT/DOKUMENTASI_PROGRES_PROYEK.md) untuk menyusun dokumen formal (SRS, Use Case Scenario, Class Diagram, Activity Diagram, Sequence Diagram, dan ERD) secara presisi.
-7. **Wajib Standarisasi Ikon Antarmuka (Standardized SVG & Ionicons Brand Icons)**:
+7. **Wajib Standarisasi Ikon Antarmuka & Anti-Redundansi Teks (Zero Symbol Clutter)**:
    - Dilarang menggunakan ikon dekoratif yang tidak bermakna (*anti-decorative slop*).
    - Ikon fungsional/fitur UI wajib menggunakan **inline SVG path terstandarisasi** (`viewBox="0 0 24 24"`, `stroke="currentColor"`) atau komponen `<x-komponen.ikon nama="..." />`.
    - Ikon brand/sosial (seperti **WhatsApp**, **Google**, **Instagram**, **YouTube**, **Facebook**, **TikTok**, **LinkedIn**, **GitHub**) wajib menggunakan vektor resmi **Ionicons** (`viewBox="0 0 512 512"`, `fill="currentColor"`).
+   - **DILARANG KERAS Redundansi Ikon & Teks**: Dilarang menduplikasi simbol ikon ke dalam teks label (contoh dilarang: menulis teks `"+ Tambah"` atau `"+ Catat Masuk"` jika tombol sudah berikon plus, karena akan menghasilkan simbol ganda `+ +`). Teks tombol wajib bersih dan deskriptif murni (misal: `"Tambah Data"`, `"Catat Uang Masuk"`).
 8. **Wajib Larangan Karakter Em-Dash (—) & Anti-AI Slop Writing**:
    - Dilarang keras menggunakan karakter `—` (em-dash) atau `–` (en-dash) dalam respon percakapan, dokumentasi, komentar kode, maupun teks antarmuka Blade.
    - Gunakan tanda baca standar bahasa Indonesia yang bersih dan natural: titik (`.`), koma (`,`), tanda hubung standar (`-`), titik dua (`:`), atau tanda kurung `(...)`.
    - Hindari ungkapan klise hiperbolik khas AI. Gunakan bahasa lugas, teknis, dan profesional.
-9. **Wajib Responsivitas Mobile-First & Transformasi Komponen Adaptif**:
+9. **Wajib Responsivitas Mobile-First & Transformasi Mutlak Tabel ke Kartu (Mandatory Table-to-Card)**:
    - Seluruh halaman wajib optimal pada layar smartphone (360px - 414px) hingga desktop tanpa overflow horizontal.
-   - Tabel data lebar wajib menerapkan pola *Table-to-Card Transformation* (`hidden md:block` untuk tabel desktop dan `block md:hidden` untuk kartu mobile vertikal berdesain ringkas).
+   - **KEWAJIBAN MUTLAK TABEL**: Di mobile (`block md:hidden`), **SETIAP DATA PADA TABEL WAJIB DIJADIKAN SEBAGAI KARTU (*CARD*)**. Dilarang keras membiarkan tabel mentah lebar terpotong atau memaksa scroll horizontal di smartphone. Format kartu vertikal wajib menyajikan badge status yang kontras, informasi penting yang mudah dipindai, dan tombol aksi sentuh yang nyaman (minimal 44x44px).
    - Target sentuh tombol dan elemen interaktif minimal 44x44px.
    - Form multi-kolom otomatis menjadi 1 kolom di mobile, modal dialog bertransformasi menjadi modal adaptif / bottom-sheet drawer.
 10. **Wajib Larangan Efek Backdrop Blur & Standardisasi Drop Overlay Hitam Beropacity**:
     - Dilarang keras menggunakan `backdrop-blur`, `backdrop-filter: blur(...)`, atau sejenisnya pada modal, drawer, maupun popup.
     - Gunakan drop overlay hitam polos dengan opacity yang tegas dan bersih (`bg-black/60` atau `rgba(0, 0, 0, 0.65)`).
 11. **Wajib Standardisasi Styling app.css & Ekosistem Komponen Reusable**:
-    - **Inspeksi Komponen Terlebih Dahulu**: Sebelum membuat atau memodifikasi tampilan Blade, AI-Agent WAJIB membaca [docs/STANDARISASI_STYLE_DAN_EKOSISTEM_KOMPONEN.md](file:///c:/laragon/www/SIMPIKAT/docs/STANDARISASI_STYLE_DAN_EKOSISTEM_KOMPONEN.md) dan memanfaatkan komponen terpusat di `resources/views/komponen/ui/*` (seperti `<x-komponen.ui.drag-drop-upload ... />`, `<x-komponen.ui.dropdown-searchable ... />`, `<x-komponen.ui.tombol ... />`, `<x-komponen.ui.modal-konfirmasi ... />`, `<x-komponen.ui.badge-status ... />`, `<x-komponen.ui.kartu-statistik ... />`).
+    - **Inspeksi Komponen Terlebih Dahulu**: Sebelum membuat atau memodifikasi tampilan Blade, AI-Agent WAJIB membaca [docs/STANDARISASI_STYLE_DAN_EKOSISTEM_KOMPONEN.md](file:///c:/laragon/www/SIMPIKAT/docs/STANDARISASI_STYLE_DAN_EKOSISTEM_KOMPONEN.md) dan memanfaatkan komponen terpusat di `resources/views/komponen/ui/*` (seperti `<x-komponen.ui.drag-drop-upload ... />`, `<x-komponen.ui.dropdown-searchable ... />`, `<x-komponen.ui.tombol ... />`, `<x-komponen.ui.modal-operasional ... />` (mobile bottom-sheet), `<x-komponen.ui.modal-konfirmasi ... />`, `<x-komponen.ui.badge-status ... />`, `<x-komponen.ui.kartu-statistik ... />`).
     - Seluruh antarmuka wajib mengikuti token warna resmi Tricolor PKBM Pintar Berbakat (Navy `#1B3A78`, Red `#E31E24`, Gold `#F5A017`, Emerald, Slate), tipografi Satoshi/Geist/JetBrains Mono, Button Architecture, Double-Bezel Card, dan Bento Grids dari `app.css`.
     - Wajib memusatkan komponen yang dapat digunakan kembali ke dalam `resources/views/komponen/*` dan dilarang menduplikasi kode UI antar-view.
 12. **Wajib Pencatatan Perubahan Signifikan & Penulisan Laporan Proyek Akhir di Folder docs/**:

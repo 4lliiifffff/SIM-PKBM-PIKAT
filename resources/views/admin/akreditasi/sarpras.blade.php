@@ -118,53 +118,109 @@
                 <span class="text-xs text-muted-600">Daftar peralatan pembelajaran teori & praktik</span>
                 <button onclick="document.getElementById('modal-inventaris').showModal()"
                     class="px-3 py-1.5 bg-ink-900 text-white text-xs font-bold rounded-lg hover:bg-ink-700">
-                    + Tambah Peralatan
+                    Tambah Peralatan
                 </button>
             </div>
-            <div class="bg-white border border-surface-border rounded-lg overflow-hidden">
-                <table class="w-full text-sm">
-                    <thead class="bg-surface-subtle border-b border-surface-border">
-                        <tr>
-                            <th class="text-left px-4 py-3 text-[10px] font-bold uppercase text-muted-600">Nama Alat</th>
-                            <th class="text-left px-4 py-3 text-[10px] font-bold uppercase text-muted-600">Jenis</th>
-                            <th class="text-center px-4 py-3 text-[10px] font-bold uppercase text-muted-600">Jumlah</th>
-                            <th class="text-left px-4 py-3 text-[10px] font-bold uppercase text-muted-600">Kondisi</th>
-                            <th class="text-left px-4 py-3 text-[10px] font-bold uppercase text-muted-600">Pengadaan</th>
-                            <th class="px-4 py-3"></th>
-                        </tr>
-                    </thead>
-                    <tbody class="divide-y divide-surface-alt">
-                        @forelse($inventaris as $inv)
-                            <tr class="hover:bg-surface-base">
-                                <td class="px-4 py-3 font-semibold text-ink-900">
-                                    {{ $inv->nama_alat }}
-                                    @if($inv->kode_alat)<span class="text-xs font-mono text-muted-600 block">{{ $inv->kode_alat }}</span>@endif
-                                </td>
-                                <td class="px-4 py-3 text-xs">
+            <div class="bg-white border border-surface-border rounded-xl overflow-hidden shadow-xs">
+                {{-- TAMPILAN DESKTOP (TABEL) --}}
+                <div class="hidden md:block overflow-x-auto">
+                    <table class="w-full text-sm">
+                        <thead class="bg-surface-subtle border-b border-surface-border">
+                            <tr>
+                                <th class="text-left px-4 py-3 text-[10px] font-bold uppercase text-muted-600">Nama Alat</th>
+                                <th class="text-left px-4 py-3 text-[10px] font-bold uppercase text-muted-600">Jenis</th>
+                                <th class="text-center px-4 py-3 text-[10px] font-bold uppercase text-muted-600">Jumlah</th>
+                                <th class="text-left px-4 py-3 text-[10px] font-bold uppercase text-muted-600">Kondisi</th>
+                                <th class="text-left px-4 py-3 text-[10px] font-bold uppercase text-muted-600">Pengadaan</th>
+                                <th class="px-4 py-3"></th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-surface-alt">
+                            @forelse($inventaris as $inv)
+                                <tr class="hover:bg-surface-base">
+                                    <td class="px-4 py-3 font-semibold text-ink-900">
+                                        {{ $inv->nama_alat }}
+                                        @if($inv->kode_alat)<span class="text-xs font-mono text-muted-600 block">{{ $inv->kode_alat }}</span>@endif
+                                    </td>
+                                    <td class="px-4 py-3 text-xs">
+                                        <span class="px-2 py-0.5 rounded text-[10px] font-bold {{ $inv->jenis === 'praktik' ? 'bg-status-purple-bg text-status-purple' : 'bg-status-info-bg text-status-info' }}">
+                                            {{ ucfirst($inv->jenis) }}
+                                        </span>
+                                    </td>
+                                    <td class="px-4 py-3 text-center font-mono font-bold">{{ $inv->jumlah }}</td>
+                                    <td class="px-4 py-3 text-xs">
+                                        <span class="px-2 py-0.5 rounded text-[10px] font-bold {{ $inv->kondisi === 'baik' ? 'bg-status-success-bg text-status-success' : 'bg-status-danger-bg text-status-danger' }}">
+                                            {{ ucfirst(str_replace('_', ' ', $inv->kondisi)) }}
+                                        </span>
+                                    </td>
+                                    <td class="px-4 py-3 text-xs text-muted-600">{{ $inv->sumber_pengadaan ?? '-' }} ({{ $inv->tahun_pengadaan ?? '-' }})</td>
+                                    <td class="px-4 py-3 text-right flex items-center justify-end gap-2">
+                                        <button onclick="editInventaris({{ $inv->toJson() }})" class="text-xs font-bold text-muted-600 hover:text-ink-900">Edit</button>
+                                        <form action="{{ route('admin.akreditasi.sarpras.inventaris.hapus', $inv) }}" method="POST" onsubmit="return confirm('Hapus peralatan ini?')">
+                                            @csrf @method('DELETE')
+                                            <button type="submit" class="text-xs font-bold text-status-danger hover:underline">Hapus</button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            @empty
+                                <tr><td colspan="6" class="px-4 py-8 text-center text-xs text-muted-400">Belum ada peralatan terdaftar.</td></tr>
+                            @endforelse
+                        </tbody>
+                    </table>
+                </div>
+
+                {{-- TAMPILAN MOBILE (CARD VIEW) --}}
+                <div class="block md:hidden divide-y divide-surface-border">
+                    @forelse($inventaris as $inv)
+                        <div class="p-4 space-y-3 bg-white hover:bg-slate-50/60 transition-colors">
+                            <div class="flex items-start justify-between gap-2">
+                                <div>
+                                    <h4 class="font-bold text-sm text-ink-900">{{ $inv->nama_alat }}</h4>
+                                    @if($inv->kode_alat)
+                                        <span class="text-[11px] font-mono text-muted-500 block mt-0.5">{{ $inv->kode_alat }}</span>
+                                    @endif
+                                </div>
+                                <div class="flex items-center gap-1 shrink-0">
                                     <span class="px-2 py-0.5 rounded text-[10px] font-bold {{ $inv->jenis === 'praktik' ? 'bg-status-purple-bg text-status-purple' : 'bg-status-info-bg text-status-info' }}">
                                         {{ ucfirst($inv->jenis) }}
                                     </span>
-                                </td>
-                                <td class="px-4 py-3 text-center font-mono font-bold">{{ $inv->jumlah }}</td>
-                                <td class="px-4 py-3 text-xs">
                                     <span class="px-2 py-0.5 rounded text-[10px] font-bold {{ $inv->kondisi === 'baik' ? 'bg-status-success-bg text-status-success' : 'bg-status-danger-bg text-status-danger' }}">
                                         {{ ucfirst(str_replace('_', ' ', $inv->kondisi)) }}
                                     </span>
-                                </td>
-                                <td class="px-4 py-3 text-xs text-muted-600">{{ $inv->sumber_pengadaan ?? '-' }} ({{ $inv->tahun_pengadaan ?? '-' }})</td>
-                                <td class="px-4 py-3 text-right flex items-center justify-end gap-2">
-                                    <button onclick="editInventaris({{ $inv->toJson() }})" class="text-xs font-bold text-muted-600 hover:text-ink-900">Edit</button>
-                                    <form action="{{ route('admin.akreditasi.sarpras.inventaris.hapus', $inv) }}" method="POST" onsubmit="return confirm('Hapus peralatan ini?')">
-                                        @csrf @method('DELETE')
-                                        <button type="submit" class="text-xs font-bold text-status-danger hover:underline">Hapus</button>
-                                    </form>
-                                </td>
-                            </tr>
-                        @empty
-                            <tr><td colspan="6" class="px-4 py-8 text-center text-xs text-muted-400">Belum ada peralatan terdaftar.</td></tr>
-                        @endforelse
-                    </tbody>
-                </table>
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-2 gap-2 text-xs py-2 px-3 bg-surface-base rounded-xl border border-surface-border">
+                                <div>
+                                    <span class="text-[10px] font-bold uppercase text-muted-400 block">Jumlah Unit</span>
+                                    <span class="font-black text-slate-900 font-mono text-sm">{{ $inv->jumlah }} unit</span>
+                                </div>
+                                <div>
+                                    <span class="text-[10px] font-bold uppercase text-muted-400 block">Sumber & Thn</span>
+                                    <span class="font-semibold text-slate-700">{{ $inv->sumber_pengadaan ?? '-' }} ({{ $inv->tahun_pengadaan ?? '-' }})</span>
+                                </div>
+                            </div>
+
+                            <div class="flex items-center gap-2 pt-1">
+                                <button type="button" onclick="editInventaris({{ $inv->toJson() }})"
+                                        class="flex-1 min-h-[44px] inline-flex items-center justify-center gap-1.5 px-3 py-2 bg-sky-50 text-sky-700 hover:bg-sky-100 rounded-xl text-xs font-bold border border-sky-200 transition-colors">
+                                    <x-komponen.ikon nama="edit" kelas="w-4 h-4" />
+                                    <span>Edit</span>
+                                </button>
+                                <form action="{{ route('admin.akreditasi.sarpras.inventaris.hapus', $inv) }}" method="POST"
+                                      onsubmit="return confirm('Hapus peralatan ini?')" class="inline">
+                                    @csrf @method('DELETE')
+                                    <button type="submit" 
+                                            class="min-h-[44px] min-w-[44px] inline-flex items-center justify-center px-3 py-2 bg-rose-50 text-rose-700 hover:bg-rose-100 rounded-xl text-xs font-bold border border-rose-200 transition-colors">
+                                        <x-komponen.ikon nama="trash" kelas="w-4 h-4" />
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    @empty
+                        <div class="p-6 text-center text-xs text-muted-400 font-medium">Belum ada peralatan terdaftar.</div>
+                    @endforelse
+                </div>
             </div>
             {{ $inventaris->links() }}
         </div>
@@ -175,50 +231,106 @@
                 <span class="text-xs text-muted-600">Daftar buku teks, modul pembelajaran, dan LKS (Butir 25, 26)</span>
                 <button onclick="document.getElementById('modal-bahan').showModal()"
                     class="px-3 py-1.5 bg-ink-900 text-white text-xs font-bold rounded-lg hover:bg-ink-700">
-                    + Tambah Bahan Ajar
+                    Tambah Bahan Ajar
                 </button>
             </div>
-            <div class="bg-white border border-surface-border rounded-lg overflow-hidden">
-                <table class="w-full text-sm">
-                    <thead class="bg-surface-subtle border-b border-surface-border">
-                        <tr>
-                            <th class="text-left px-4 py-3 text-[10px] font-bold uppercase text-muted-600">Judul Bahan Ajar</th>
-                            <th class="text-left px-4 py-3 text-[10px] font-bold uppercase text-muted-600">Mapel</th>
-                            <th class="text-left px-4 py-3 text-[10px] font-bold uppercase text-muted-600">Jenis</th>
-                            <th class="text-left px-4 py-3 text-[10px] font-bold uppercase text-muted-600">Pengarang / Penerbit</th>
-                            <th class="text-center px-4 py-3 text-[10px] font-bold uppercase text-muted-600">Eks.</th>
-                            <th class="text-left px-4 py-3 text-[10px] font-bold uppercase text-muted-600">Berkas</th>
-                            <th class="px-4 py-3"></th>
-                        </tr>
-                    </thead>
-                    <tbody class="divide-y divide-surface-alt">
-                        @forelse($bahanAjar as $b)
-                            <tr class="hover:bg-surface-base">
-                                <td class="px-4 py-3 font-semibold text-ink-900">{{ $b->judul }}</td>
-                                <td class="px-4 py-3 text-xs text-muted-600">{{ $b->mataPelajaran->nama ?? 'Umum' }}</td>
-                                <td class="px-4 py-3 text-xs"><span class="px-2 py-0.5 rounded text-[10px] font-bold bg-surface-alt text-muted-600">{{ ucfirst($b->jenis) }}</span></td>
-                                <td class="px-4 py-3 text-xs text-muted-600">{{ $b->pengarang ?? '-' }} ({{ $b->penerbit ?? '-' }})</td>
-                                <td class="px-4 py-3 text-center font-mono">{{ $b->jumlah_eksemplar }}</td>
-                                <td class="px-4 py-3">
-                                    @if($b->dokumen_url)
-                                        <a href="{{ asset('storage/'.$b->dokumen_url) }}" target="_blank" class="text-xs text-status-info hover:underline">Unduh</a>
-                                    @else
-                                        <span class="text-xs text-muted-400">-</span>
-                                    @endif
-                                </td>
-                                <td class="px-4 py-3 text-right flex items-center justify-end gap-2">
-                                    <button onclick="editBahanAjar({{ $b->toJson() }})" class="text-xs font-bold text-muted-600 hover:text-ink-900">Edit</button>
-                                    <form action="{{ route('admin.akreditasi.sarpras.bahan_ajar.hapus', $b) }}" method="POST" onsubmit="return confirm('Hapus bahan ajar ini?')">
-                                        @csrf @method('DELETE')
-                                        <button type="submit" class="text-xs font-bold text-status-danger hover:underline">Hapus</button>
-                                    </form>
-                                </td>
+            <div class="bg-white border border-surface-border rounded-xl overflow-hidden shadow-xs">
+                {{-- TAMPILAN DESKTOP (TABEL) --}}
+                <div class="hidden md:block overflow-x-auto">
+                    <table class="w-full text-sm">
+                        <thead class="bg-surface-subtle border-b border-surface-border">
+                            <tr>
+                                <th class="text-left px-4 py-3 text-[10px] font-bold uppercase text-muted-600">Judul Bahan Ajar</th>
+                                <th class="text-left px-4 py-3 text-[10px] font-bold uppercase text-muted-600">Mapel</th>
+                                <th class="text-left px-4 py-3 text-[10px] font-bold uppercase text-muted-600">Jenis</th>
+                                <th class="text-left px-4 py-3 text-[10px] font-bold uppercase text-muted-600">Pengarang / Penerbit</th>
+                                <th class="text-center px-4 py-3 text-[10px] font-bold uppercase text-muted-600">Eks.</th>
+                                <th class="text-left px-4 py-3 text-[10px] font-bold uppercase text-muted-600">Berkas</th>
+                                <th class="px-4 py-3"></th>
                             </tr>
-                        @empty
-                            <tr><td colspan="7" class="px-4 py-8 text-center text-xs text-muted-400">Belum ada bahan ajar.</td></tr>
-                        @endforelse
-                    </tbody>
-                </table>
+                        </thead>
+                        <tbody class="divide-y divide-surface-alt">
+                            @forelse($bahanAjar as $b)
+                                <tr class="hover:bg-surface-base">
+                                    <td class="px-4 py-3 font-semibold text-ink-900">{{ $b->judul }}</td>
+                                    <td class="px-4 py-3 text-xs text-muted-600">{{ $b->mataPelajaran->nama ?? 'Umum' }}</td>
+                                    <td class="px-4 py-3 text-xs"><span class="px-2 py-0.5 rounded text-[10px] font-bold bg-surface-alt text-muted-600">{{ ucfirst($b->jenis) }}</span></td>
+                                    <td class="px-4 py-3 text-xs text-muted-600">{{ $b->pengarang ?? '-' }} ({{ $b->penerbit ?? '-' }})</td>
+                                    <td class="px-4 py-3 text-center font-mono">{{ $b->jumlah_eksemplar }}</td>
+                                    <td class="px-4 py-3">
+                                        @if($b->dokumen_url)
+                                            <a href="{{ asset('storage/'.$b->dokumen_url) }}" target="_blank" class="text-xs text-status-info hover:underline">Unduh</a>
+                                        @else
+                                            <span class="text-xs text-muted-400">-</span>
+                                        @endif
+                                    </td>
+                                    <td class="px-4 py-3 text-right flex items-center justify-end gap-2">
+                                        <button onclick="editBahanAjar({{ $b->toJson() }})" class="text-xs font-bold text-muted-600 hover:text-ink-900">Edit</button>
+                                        <form action="{{ route('admin.akreditasi.sarpras.bahan_ajar.hapus', $b) }}" method="POST" onsubmit="return confirm('Hapus bahan ajar ini?')">
+                                            @csrf @method('DELETE')
+                                            <button type="submit" class="text-xs font-bold text-status-danger hover:underline">Hapus</button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            @empty
+                                <tr><td colspan="7" class="px-4 py-8 text-center text-xs text-muted-400">Belum ada bahan ajar.</td></tr>
+                            @endforelse
+                        </tbody>
+                    </table>
+                </div>
+
+                {{-- TAMPILAN MOBILE (CARD VIEW) --}}
+                <div class="block md:hidden divide-y divide-surface-border">
+                    @forelse($bahanAjar as $b)
+                        <div class="p-4 space-y-3 bg-white hover:bg-slate-50/60 transition-colors">
+                            <div class="flex items-start justify-between gap-2">
+                                <div>
+                                    <h4 class="font-bold text-sm text-ink-900">{{ $b->judul }}</h4>
+                                    <span class="text-[11px] text-muted-500">{{ $b->mataPelajaran->nama ?? 'Umum' }}</span>
+                                </div>
+                                <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-surface-alt text-muted-600 shrink-0">
+                                    {{ ucfirst($b->jenis) }}
+                                </span>
+                            </div>
+
+                            <div class="grid grid-cols-2 gap-2 text-xs py-2 px-3 bg-surface-base rounded-xl border border-surface-border">
+                                <div>
+                                    <span class="text-[10px] font-bold uppercase text-muted-400 block">Pengarang/Penerbit</span>
+                                    <span class="font-semibold text-slate-700 truncate block">{{ $b->pengarang ?? '-' }} ({{ $b->penerbit ?? '-' }})</span>
+                                </div>
+                                <div class="text-right">
+                                    <span class="text-[10px] font-bold uppercase text-muted-400 block">Eksemplar</span>
+                                    <span class="font-mono font-black text-slate-900">{{ $b->jumlah_eksemplar }} eks</span>
+                                </div>
+                            </div>
+
+                            <div class="flex items-center gap-2 pt-1">
+                                @if($b->dokumen_url)
+                                    <a href="{{ asset('storage/'.$b->dokumen_url) }}" target="_blank"
+                                       class="flex-1 min-h-[44px] inline-flex items-center justify-center gap-1.5 px-3 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold transition-colors">
+                                        <x-komponen.ikon nama="download" kelas="w-4 h-4 text-slate-600" />
+                                        <span>Unduh Berkas</span>
+                                    </a>
+                                @endif
+                                <button type="button" onclick="editBahanAjar({{ $b->toJson() }})"
+                                        class="flex-1 min-h-[44px] inline-flex items-center justify-center gap-1.5 px-3 py-2 bg-sky-50 text-sky-700 hover:bg-sky-100 rounded-xl text-xs font-bold border border-sky-200 transition-colors">
+                                    <x-komponen.ikon nama="edit" kelas="w-4 h-4" />
+                                    <span>Edit</span>
+                                </button>
+                                <form action="{{ route('admin.akreditasi.sarpras.bahan_ajar.hapus', $b) }}" method="POST"
+                                      onsubmit="return confirm('Hapus bahan ajar ini?')" class="inline">
+                                    @csrf @method('DELETE')
+                                    <button type="submit" 
+                                            class="min-h-[44px] min-w-[44px] inline-flex items-center justify-center px-3 py-2 bg-rose-50 text-rose-700 hover:bg-rose-100 rounded-xl text-xs font-bold border border-rose-200 transition-colors">
+                                        <x-komponen.ikon nama="trash" kelas="w-4 h-4" />
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    @empty
+                        <div class="p-6 text-center text-xs text-muted-400 font-medium">Belum ada bahan ajar.</div>
+                    @endforelse
+                </div>
             </div>
             {{ $bahanAjar->links() }}
         </div>
@@ -229,7 +341,7 @@
                 <span class="text-xs text-muted-600">Kondisi dan ketersediaan ruangan (Butir 28)</span>
                 <button onclick="document.getElementById('modal-ruangan').showModal()"
                     class="px-3 py-1.5 bg-ink-900 text-white text-xs font-bold rounded-lg hover:bg-ink-700">
-                    + Tambah Ruangan
+                    Tambah Ruangan
                 </button>
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
