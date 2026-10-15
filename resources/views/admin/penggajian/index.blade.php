@@ -33,16 +33,50 @@
         </div>
 
         <div class="flex flex-wrap items-center gap-2.5">
-            <a href="{{ route('admin.penggajian.sk.index') }}" class="inline-flex items-center gap-2 px-3.5 py-2 text-xs font-bold text-slate-700 bg-white hover:bg-slate-50 border border-slate-200 rounded-xl transition-colors shadow-xs">
-                <x-komponen.ikon nama="cog" kelas="w-4 h-4 text-slate-500" />
-                <span>Master Tarif SK</span>
-            </a>
-            <button type="button" onclick="document.getElementById('modal-buat-draf').showModal()" class="inline-flex items-center gap-2 px-4 py-2 text-xs font-bold text-white bg-navy-900 hover:bg-navy-800 rounded-xl transition-colors shadow-sm">
-                <x-komponen.ikon nama="plus" kelas="w-4 h-4" />
-                <span>Buat Penggajian Baru</span>
-            </button>
+            <x-komponen.ui.tombol 
+                tipe="link" 
+                href="{{ route('admin.penggajian.sk.index') }}" 
+                varian="secondary" 
+                ukuran="sm" 
+                ikon="cog" 
+                kelas="w-full sm:w-auto"
+            >
+                Master Tarif SK
+            </x-komponen.ui.tombol>
+
+            <x-komponen.ui.tombol 
+                tipe="button" 
+                onclick="document.getElementById('modal-buat-draf').showModal()" 
+                varian="primary" 
+                ukuran="sm" 
+                ikon="plus" 
+                kelas="w-full sm:w-auto"
+            >
+                Buat Penggajian Baru
+            </x-komponen.ui.tombol>
         </div>
     </div>
+
+    @php
+        $opsiBulan = [];
+        for ($m = 1; $m <= 12; $m++) {
+            $opsiBulan[(string)$m] = \Carbon\Carbon::create(2024, $m, 1)->translatedFormat('F');
+        }
+
+        $opsiTahun = [];
+        for ($y = date('Y') + 1; $y >= 2022; $y--) {
+            $opsiTahun[(string)$y] = (string)$y;
+        }
+
+        $opsiTutor = [];
+        foreach ($daftarTutor as $t) {
+            $opsiTutor[] = [
+                'value' => (string) $t->id,
+                'label' => $t->nama,
+                'subtext' => $t->email ?? $t->username,
+            ];
+        }
+    @endphp
 
     {{-- Filter Periode & Ringkasan Metrik (Bento Grid) --}}
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -52,18 +86,22 @@
                 <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Periode Terpilih</span>
                 <form method="GET" action="{{ route('admin.penggajian.index') }}" class="mt-2 space-y-2">
                     <div class="grid grid-cols-2 gap-2">
-                        <select name="bulan" onchange="this.form.submit()" class="w-full text-xs font-semibold text-slate-700 bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 focus:bg-white focus:ring-1 focus:ring-navy-600 focus:border-navy-600">
-                            @for($m = 1; $m <= 12; $m++)
-                                <option value="{{ $m }}" {{ $bulan === $m ? 'selected' : '' }}>
-                                    {{ \Carbon\Carbon::create(2024, $m, 1)->translatedFormat('F') }}
-                                </option>
-                            @endfor
-                        </select>
-                        <select name="tahun" onchange="this.form.submit()" class="w-full text-xs font-semibold text-slate-700 bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 focus:bg-white focus:ring-1 focus:ring-navy-600 focus:border-navy-600">
-                            @for($y = date('Y') + 1; $y >= 2022; $y--)
-                                <option value="{{ $y }}" {{ $tahun === $y ? 'selected' : '' }}>{{ $y }}</option>
-                            @endfor
-                        </select>
+                        <x-komponen.ui.dropdown-searchable 
+                            name="bulan" 
+                            :opsi="$opsiBulan" 
+                            :value="$bulan" 
+                            :autoSubmit="true" 
+                            ukuran="xs" 
+                            placeholder="Pilih Bulan"
+                        />
+                        <x-komponen.ui.dropdown-searchable 
+                            name="tahun" 
+                            :opsi="$opsiTahun" 
+                            :value="$tahun" 
+                            :autoSubmit="true" 
+                            ukuran="xs" 
+                            placeholder="Pilih Tahun"
+                        />
                     </div>
                 </form>
             </div>
@@ -228,13 +266,26 @@
                             <td class="px-5 py-4 text-center">
                                 @if($payroll)
                                     <div class="flex items-center justify-center gap-1.5">
-                                        <a href="{{ route('admin.penggajian.detail', $payroll->id) }}" class="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-bold text-navy-800 bg-navy-50 hover:bg-navy-100 border border-navy-200 rounded-lg transition-colors">
-                                            <x-komponen.ikon nama="pencil-square" kelas="w-3.5 h-3.5" />
-                                            <span>Rincian</span>
-                                        </a>
-                                        <a href="{{ route('admin.penggajian.cetak_slip', $payroll->id) }}" target="_blank" class="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-bold text-slate-600 bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-lg transition-colors" title="Cetak Slip Gaji">
-                                            <x-komponen.ikon nama="printer" kelas="w-3.5 h-3.5" />
-                                        </a>
+                                        <x-komponen.ui.tombol 
+                                            tipe="link" 
+                                            href="{{ route('admin.penggajian.detail', $payroll->id) }}" 
+                                            varian="secondary" 
+                                            ukuran="xs" 
+                                            ikon="pencil-square"
+                                        >
+                                            Rincian
+                                        </x-komponen.ui.tombol>
+
+                                        <x-komponen.ui.tombol 
+                                            tipe="link" 
+                                            href="{{ route('admin.penggajian.cetak_slip', $payroll->id) }}" 
+                                            target="_blank" 
+                                            varian="secondary" 
+                                            ukuran="xs" 
+                                            ikon="printer" 
+                                            hanyaIkon="true" 
+                                            title="Cetak Slip Gaji"
+                                        />
                                     </div>
                                 @else
                                     <form method="POST" action="{{ route('admin.penggajian.buat_draf') }}">
@@ -242,10 +293,14 @@
                                         <input type="hidden" name="tutor_id" value="{{ $tutor->id }}">
                                         <input type="hidden" name="bulan" value="{{ $bulan }}">
                                         <input type="hidden" name="tahun" value="{{ $tahun }}">
-                                        <button type="submit" class="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-bold text-white bg-navy-900 hover:bg-navy-800 rounded-lg transition-colors">
-                                            <x-komponen.ikon nama="plus" kelas="w-3.5 h-3.5" />
-                                            <span>Buat Draf</span>
-                                        </button>
+                                        <x-komponen.ui.tombol 
+                                            tipe="submit" 
+                                            varian="primary" 
+                                            ukuran="xs" 
+                                            ikon="plus"
+                                        >
+                                            Buat Draf
+                                        </x-komponen.ui.tombol>
                                     </form>
                                 @endif
                             </td>
@@ -306,22 +361,40 @@
 
                     <div class="pt-1 flex items-center justify-end gap-2">
                         @if($payroll)
-                            <a href="{{ route('admin.penggajian.cetak_slip', $payroll->id) }}" target="_blank" class="px-3 py-2 text-xs font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-xl transition-colors inline-flex items-center gap-1.5">
-                                <x-komponen.ikon nama="printer" kelas="w-4 h-4" />
-                                <span>Cetak</span>
-                            </a>
-                            <a href="{{ route('admin.penggajian.detail', $payroll->id) }}" class="flex-1 text-center py-2 text-xs font-bold text-white bg-navy-900 hover:bg-navy-800 rounded-xl transition-colors">
+                            <x-komponen.ui.tombol 
+                                tipe="link" 
+                                href="{{ route('admin.penggajian.cetak_slip', $payroll->id) }}" 
+                                target="_blank" 
+                                varian="secondary" 
+                                ukuran="sm" 
+                                ikon="printer" 
+                                hanyaIkon="true" 
+                                title="Cetak Slip Gaji"
+                            />
+                            <x-komponen.ui.tombol 
+                                tipe="link" 
+                                href="{{ route('admin.penggajian.detail', $payroll->id) }}" 
+                                varian="primary" 
+                                ukuran="sm" 
+                                kelas="flex-1"
+                            >
                                 Buka Rincian Honor
-                            </a>
+                            </x-komponen.ui.tombol>
                         @else
                             <form method="POST" action="{{ route('admin.penggajian.buat_draf') }}" class="w-full">
                                 @csrf
                                 <input type="hidden" name="tutor_id" value="{{ $tutor->id }}">
                                 <input type="hidden" name="bulan" value="{{ $bulan }}">
                                 <input type="hidden" name="tahun" value="{{ $tahun }}">
-                                <button type="submit" class="w-full text-center py-2 text-xs font-bold text-white bg-navy-900 hover:bg-navy-800 rounded-xl transition-colors">
-                                    + Buat Draf Penggajian
-                                </button>
+                                <x-komponen.ui.tombol 
+                                    tipe="submit" 
+                                    varian="primary" 
+                                    ukuran="sm" 
+                                    ikon="plus" 
+                                    kelas="w-full"
+                                >
+                                    Buat Draf Penggajian
+                                </x-komponen.ui.tombol>
                             </form>
                         @endif
                     </div>
@@ -349,33 +422,36 @@
     <form method="POST" action="{{ route('admin.penggajian.buat_draf') }}" class="p-5 space-y-4">
         @csrf
         <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1.5">Pilih Tutor / Pendidik *</label>
-            <select name="tutor_id" required class="w-full text-xs font-semibold text-slate-800 bg-white border border-slate-300 rounded-xl px-3 py-2.5 focus:ring-1 focus:ring-navy-600 focus:border-navy-600">
-                <option value="">Pilih Nama Tutor</option>
-                @foreach($daftarTutor as $tutor)
-                    <option value="{{ $tutor->id }}">{{ $tutor->nama }} ({{ $tutor->email ?? $tutor->username }})</option>
-                @endforeach
-            </select>
+            <x-komponen.ui.dropdown-searchable 
+                name="tutor_id" 
+                label="Pilih Tutor / Pendidik *" 
+                :opsi="$opsiTutor" 
+                :required="true" 
+                placeholder="Cari atau pilih tutor..."
+                searchPlaceholder="Ketik nama tutor..."
+            />
         </div>
 
         <div class="grid grid-cols-2 gap-3">
             <div>
-                <label class="block text-xs font-bold text-slate-700 mb-1.5">Bulan *</label>
-                <select name="bulan" required class="w-full text-xs font-semibold text-slate-800 bg-white border border-slate-300 rounded-xl px-3 py-2.5 focus:ring-1 focus:ring-navy-600 focus:border-navy-600">
-                    @for($m = 1; $m <= 12; $m++)
-                        <option value="{{ $m }}" {{ $bulan === $m ? 'selected' : '' }}>
-                            {{ \Carbon\Carbon::create(2024, $m, 1)->translatedFormat('F') }}
-                        </option>
-                    @endfor
-                </select>
+                <x-komponen.ui.dropdown-searchable 
+                    name="bulan" 
+                    label="Bulan *" 
+                    :opsi="$opsiBulan" 
+                    :value="$bulan" 
+                    :required="true" 
+                    placeholder="Pilih Bulan"
+                />
             </div>
             <div>
-                <label class="block text-xs font-bold text-slate-700 mb-1.5">Tahun *</label>
-                <select name="tahun" required class="w-full text-xs font-semibold text-slate-800 bg-white border border-slate-300 rounded-xl px-3 py-2.5 focus:ring-1 focus:ring-navy-600 focus:border-navy-600">
-                    @for($y = date('Y') + 1; $y >= 2022; $y--)
-                        <option value="{{ $y }}" {{ $tahun === $y ? 'selected' : '' }}>{{ $y }}</option>
-                    @endfor
-                </select>
+                <x-komponen.ui.dropdown-searchable 
+                    name="tahun" 
+                    label="Tahun *" 
+                    :opsi="$opsiTahun" 
+                    :value="$tahun" 
+                    :required="true" 
+                    placeholder="Pilih Tahun"
+                />
             </div>
         </div>
 

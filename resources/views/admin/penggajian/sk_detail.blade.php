@@ -32,14 +32,28 @@
             </div>
         </div>
 
-        <div class="flex items-center gap-2.5">
-            <a href="{{ route('admin.penggajian.sk.index') }}" class="inline-flex items-center gap-2 px-3.5 py-2 text-xs font-bold text-slate-700 bg-white hover:bg-slate-50 border border-slate-200 rounded-xl transition-colors shadow-xs">
-                <span>&larr; Kembali ke Master SK</span>
-            </a>
-            <button type="button" onclick="document.getElementById('modal-tambah-butir').showModal()" class="inline-flex items-center gap-2 px-4 py-2 text-xs font-bold text-white bg-navy-900 hover:bg-navy-800 rounded-xl transition-colors shadow-sm">
-                <x-komponen.ikon nama="plus" kelas="w-4 h-4" />
-                <span>+ Tambah Butir Tarif</span>
-            </button>
+        <div class="flex flex-wrap items-center gap-2.5">
+            <x-komponen.ui.tombol 
+                tipe="link" 
+                href="{{ route('admin.penggajian.sk.index') }}" 
+                varian="secondary" 
+                ukuran="sm" 
+                ikon="arrow-left" 
+                kelas="w-full sm:w-auto"
+            >
+                Kembali ke Master SK
+            </x-komponen.ui.tombol>
+
+            <x-komponen.ui.tombol 
+                tipe="button" 
+                onclick="document.getElementById('modal-tambah-butir').showModal()" 
+                varian="primary" 
+                ukuran="sm" 
+                ikon="plus" 
+                kelas="w-full sm:w-auto"
+            >
+                + Tambah Butir Tarif
+            </x-komponen.ui.tombol>
         </div>
     </div>
 
@@ -108,9 +122,13 @@
                                 <form method="POST" action="{{ route('admin.penggajian.sk.item_hapus', $item->id) }}" onsubmit="return confirm('Hapus butir tarif ini?')">
                                     @csrf
                                     @method('DELETE')
-                                    <button type="submit" class="text-rose-500 hover:text-rose-700 p-1.5 rounded-lg hover:bg-rose-50 transition-colors">
-                                        <x-komponen.ikon nama="trash" kelas="w-4 h-4" />
-                                    </button>
+                                    <x-komponen.ui.tombol 
+                                        tipe="submit" 
+                                        varian="action-delete" 
+                                        ukuran="xs" 
+                                        hanyaIkon="true" 
+                                        title="Hapus Butir Tarif"
+                                    />
                                 </form>
                             </td>
                         </tr>
@@ -147,18 +165,24 @@
                 <input type="text" name="kode_item" required placeholder="Contoh: KOM-2H" class="w-full text-xs font-semibold text-slate-800 bg-white border border-slate-300 rounded-xl px-3 py-2.5 focus:ring-1 focus:ring-navy-600 focus:border-navy-600">
             </div>
             <div>
-                <label class="block text-xs font-bold text-slate-700 mb-1.5">Kategori *</label>
-                <select name="kategori" required class="w-full text-xs font-semibold text-slate-800 bg-white border border-slate-300 rounded-xl px-3 py-2.5 focus:ring-1 focus:ring-navy-600 focus:border-navy-600">
-                    <option value="komunitas">Tutorial Komunitas</option>
-                    <option value="distance_learning">Distance Learning (DL)</option>
-                    <option value="matrikulasi">Matrikulasi</option>
-                    <option value="kasus_khusus">Kasus Khusus</option>
-                    <option value="asesmen">Asesmen (STS / SAS / SAT)</option>
-                    <option value="rapor">Penyusunan e-Rapor</option>
-                    <option value="rapat">Rapat Kerja</option>
-                    <option value="outing">Outing / Kunjungan Belajar</option>
-                    <option value="tugas_tambahan">Tugas Tambahan / Akreditasi</option>
-                </select>
+                <x-komponen.ui.dropdown-searchable 
+                    name="kategori" 
+                    label="Kategori *" 
+                    :opsi="[
+                        'komunitas' => 'Tutorial Komunitas',
+                        'distance_learning' => 'Distance Learning (DL)',
+                        'matrikulasi' => 'Matrikulasi',
+                        'kasus_khusus' => 'Kasus Khusus',
+                        'asesmen' => 'Asesmen (STS / SAS / SAT)',
+                        'rapor' => 'Penyusunan e-Rapor',
+                        'rapat' => 'Rapat Kerja',
+                        'outing' => 'Outing / Kunjungan Belajar',
+                        'tugas_tambahan' => 'Tugas Tambahan / Akreditasi',
+                    ]" 
+                    value="komunitas" 
+                    :required="true" 
+                    placeholder="Pilih Kategori"
+                />
             </div>
         </div>
 

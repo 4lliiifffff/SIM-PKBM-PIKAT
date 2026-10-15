@@ -8,7 +8,9 @@ use App\Http\Controllers\Controller;
 use App\Models\BospBundelTahunan;
 use App\Models\BospLampiranPdf;
 use App\Models\LogAudit;
+use App\Services\LayananPemindaiDokumenBosp;
 use App\Services\LayananPenggabungPdf;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\File;
@@ -210,6 +212,108 @@ class BospLpjAdminController extends Controller
             return redirect()->back()
                 ->withInput()
                 ->with('error', 'Gagal mengunggah berkas PDF: ' . $e->getMessage());
+        }
+    }
+
+    /**
+     * Simpan Hasil Pemindaian Dokumen Kamera/Gambar & Konversi Otomatis Menjadi PDF Resmi BOSP.
+     */
+    public function simpanScan(Request $request, LayananPemindaiDokumenBosp $layananPemindai): JsonResponse|RedirectResponse
+    {
+        $validated = $request->validate([
+            'tahun_anggaran'     => ['required', 'integer', 'min:2020', 'max:2099'],
+            'tahap'              => ['required', 'string', 'in:tahunan,tahap_1,tahap_2'],
+            'kategori_lampiran'  => ['required', 'string', 'max:100'],
+            'kategori_kustom'    => ['nullable', 'string', 'max:100'],
+            'judul_dokumen'      => ['required', 'string', 'max:255'],
+            'nomor_surat_berkas' => ['nullable', 'string', 'max:100'],
+            'tanggal_berkas'     => ['nullable', 'date'],
+            'urutan'             => ['nullable', 'integer', 'min:1', 'max:999'],
+            'daftar_gambar'      => ['required', 'array', 'min:1'],
+            'daftar_gambar.*'    => ['required', 'string'],
+        ], [
+            'daftar_gambar.required' => 'Minimal 1 lembar foto dokumen hasil scan harus tersedia.',
+            'judul_dokumen.required' => 'Judul atau keterangan dokumen scan wajib diisi.',
+        ]);
+
+        try {
+            $tahun = (int) $validated['tahun_anggaran'];
+            $tahap = $validated['tahap'];
+
+            // Tangani kategori kustom jika dipilih
+            $kategori = $validated['kategori_lampiran'];
+            if ($kategori === 'kustom_baru' && !empty($validated['kategori_kustom'])) {
+                $kategori = strtolower(trim(preg_replace('/[^A-Za-z0-9_]/', '_', $validated['kategori_kustom'])));
+            }
+
+            // Konversi seluruh lembar gambar hasil scan ke 1 berkas PDF utuh
+            $hasilPdf = $layananPemindai->konversiGambarKePdf(
+                $validated['daftar_gambar'],
+                $tahun,
+                $kategori,
+                $validated['judul_dokumen']
+            );
+
+            // Tentukan urutan berkas & geser berkas lainnya jika diperlukan
+            if (!empty($validated['urutan'])) {
+                $urutan = (int) $validated['urutan'];
+                BospLampiranPdf::where('tahun_anggaran', $tahun)
+                    ->where('tahap', $tahap)
+                    ->where('urutan', '>=', $urutan)
+                    ->increment('urutan');
+            } else {
+                $maxUrutan = BospLampiranPdf::where('tahun_anggaran', $tahun)
+                    ->where('tahap', $tahap)
+                    ->max('urutan');
+                $urutan = ($maxUrutan ?? 0) + 1;
+            }
+
+            $isWajib = BospLampiranPdf::KATEGORI_DAFTAR[$kategori]['wajib'] ?? false;
+
+            $lampiran = BospLampiranPdf::create([
+                'tahun_anggaran'     => $tahun,
+                'tahap'              => $tahap,
+                'kategori_lampiran'  => $kategori,
+                'judul_dokumen'      => $validated['judul_dokumen'],
+                'nomor_surat_berkas' => $validated['nomor_surat_berkas'] ?? null,
+                'tanggal_berkas'     => $validated['tanggal_berkas'] ?? null,
+                'file_pdf_path'      => $hasilPdf['file_path'],
+                'ukuran_file_byte'   => $hasilPdf['ukuran_byte'],
+                'jumlah_halaman'     => $hasilPdf['total_halaman'],
+                'urutan'             => $urutan,
+                'is_wajib'           => $isWajib,
+                'diunggah_oleh'      => auth()->id(),
+            ]);
+
+            // Normalisasi agar urutan sekuensial rapat 1..N
+            $this->normalisasiUrutan($tahun, $tahap);
+
+            LogAudit::catat(
+                'scan_lampiran_bosp',
+                "Memindai & mengonversi otomatis dokumen BOSP '{$lampiran->judul_dokumen}' ({$lampiran->jumlah_halaman} Hlm) Tahun {$tahun} [Urutan #{$urutan}]"
+            );
+
+            if ($request->expectsJson() || $request->ajax()) {
+                return response()->json([
+                    'sukses' => true,
+                    'pesan'  => "Dokumen '{$lampiran->judul_dokumen}' berhasil dipindai dan dikonversi menjadi PDF ({$lampiran->jumlah_halaman} Halaman).",
+                    'data'   => $lampiran,
+                ]);
+            }
+
+            return redirect()->route('admin.bosp.index', ['tahun' => $tahun, 'tahap' => $tahap])
+                ->with('sukses', "Dokumen '{$lampiran->judul_dokumen}' berhasil dipindai dan dikonversi menjadi PDF resmi ({$lampiran->jumlah_halaman} Halaman).");
+        } catch (\Throwable $e) {
+            if ($request->expectsJson() || $request->ajax()) {
+                return response()->json([
+                    'sukses' => false,
+                    'pesan'  => 'Gagal memproses pemindaian dokumen: ' . $e->getMessage(),
+                ], 500);
+            }
+
+            return redirect()->back()
+                ->withInput()
+                ->with('error', 'Gagal memproses pemindaian dokumen: ' . $e->getMessage());
         }
     }
 

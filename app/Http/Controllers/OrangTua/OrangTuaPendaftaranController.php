@@ -46,10 +46,15 @@ class OrangTuaPendaftaranController extends Controller
             'tanggal_lahir'      => ['required', 'date'],
             'apakah_luar_negeri' => ['nullable', 'boolean'],
             'catatan_pmb'        => ['nullable', 'string'],
-            'berkas_pasfoto'     => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
-            'berkas_kk'          => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp,pdf', 'max:5120'],
-            'berkas_akta'        => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp,pdf', 'max:5120'],
-            'berkas_ijazah'      => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp,pdf', 'max:5120'],
+            'berkas_pasfoto'        => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
+            'berkas_kk'             => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp,pdf', 'max:5120'],
+            'berkas_akta'           => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp,pdf', 'max:5120'],
+            'berkas_ktp_siswa'      => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp,pdf', 'max:5120'],
+            'berkas_ktp_ayah'       => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp,pdf', 'max:5120'],
+            'berkas_ktp_ibu'        => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp,pdf', 'max:5120'],
+            'berkas_ktp_wali'       => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp,pdf', 'max:5120'],
+            'berkas_ijazah'         => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp,pdf', 'max:5120'],
+            'berkas_surat_psikolog' => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp,pdf', 'max:5120'],
         ]);
 
         $nomorPendaftaran = PendaftaranPmb::buatNomorPendaftaranUnik();
@@ -71,10 +76,15 @@ class OrangTuaPendaftaranController extends Controller
 
         // Simpan Berkas Dokumen Pendukung PMB
         $mapDokumen = [
-            'berkas_pasfoto' => 'pasfoto',
-            'berkas_kk'      => 'kk',
-            'berkas_akta'    => 'akta',
-            'berkas_ijazah'  => 'ijazah_terakhir',
+            'berkas_pasfoto'        => 'pasfoto',
+            'berkas_kk'             => 'kk',
+            'berkas_akta'           => 'akta',
+            'berkas_ktp_siswa'      => 'ktp_siswa',
+            'berkas_ktp_ayah'       => 'ktp_ayah',
+            'berkas_ktp_ibu'        => 'ktp_ibu',
+            'berkas_ktp_wali'       => 'ktp_wali',
+            'berkas_ijazah'         => 'ijazah_terakhir',
+            'berkas_surat_psikolog' => 'surat_psikolog',
         ];
 
         foreach ($mapDokumen as $inputName => $jenis) {
@@ -142,9 +152,11 @@ class OrangTuaPendaftaranController extends Controller
 
     public function unggahDokumen(Request $request, PesertaDidik $siswa): RedirectResponse
     {
+        $validJenis = implode(',', array_keys(\App\Models\DokumenPesertaDidik::DAFTAR_JENIS_DOKUMEN));
+
         $request->validate([
-            'jenis_dokumen' => ['required', 'string', 'in:kk,akte_kelahiran,ijazah_terakhir,lainnya'],
-            'berkas'        => ['required', 'file', 'mimes:jpg,jpeg,png,pdf,docx', 'max:5120'],
+            'jenis_dokumen' => ['required', 'string', 'in:' . $validJenis],
+            'berkas'        => ['required', 'file', 'mimes:jpg,jpeg,png,webp,pdf,docx', 'max:5120'],
         ]);
 
         // Pastikan siswa ini memang anak dari orang tua yang login
@@ -159,7 +171,7 @@ class OrangTuaPendaftaranController extends Controller
         // Simpan file ke storage public
         $path = $file->store('dokumen_siswa', 'public');
 
-        \App\Models\DokumenPesertaDidik::create([
+        $dokumenBaru = \App\Models\DokumenPesertaDidik::create([
             'peserta_didik_id' => $siswa->id,
             'jenis_dokumen'    => $request->jenis_dokumen,
             'nama_berkas'      => $namaBerkas,
@@ -167,7 +179,7 @@ class OrangTuaPendaftaranController extends Controller
             'format_berkas'    => $format,
         ]);
 
-        return back()->with('sukses', 'Dokumen ' . strtoupper(str_replace('_', ' ', $request->jenis_dokumen)) . ' berhasil diunggah.');
+        return back()->with('sukses', 'Dokumen ' . $dokumenBaru->label_jenis_dokumen . ' berhasil diunggah.');
     }
 
     public function hapusDokumen(\App\Models\DokumenPesertaDidik $dokumen): RedirectResponse

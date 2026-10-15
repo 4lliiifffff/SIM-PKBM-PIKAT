@@ -87,44 +87,108 @@
                     </div>
 
                     {{-- Upload Dokumen --}}
-                    <div class="p-3 bg-slate-50 border border-slate-200 rounded-xl space-y-3">
-                        <p class="text-[10px] font-bold uppercase tracking-wider text-navy-800 border-b border-slate-200 pb-1 flex items-center justify-between">
-                            <span>📎 Upload Berkas Anak (Opsional)</span>
+                    <div class="p-3 bg-slate-50 border border-slate-200 rounded-xl space-y-4">
+                        <div class="border-b border-slate-200 pb-1.5 flex items-center justify-between">
+                            <p class="text-[10px] font-bold uppercase tracking-wider text-navy-800">
+                                📎 Berkas & Dokumen Anak (Opsional / Dapat Menyusul)
+                            </p>
                             <span class="text-[9px] text-slate-500 font-normal">Maks. 5MB</span>
-                        </p>
-                        <div>
-                            @include('komponen.ui.drag-drop-upload', [
-                                'name' => 'berkas_pasfoto',
-                                'label' => 'Pas Foto Anak (3x4/4x6)',
-                                'accept' => 'image/*',
-                                'aspectRatio' => '3:4',
-                                'hint' => 'Rasio 3:4 (Pasfoto). Format: JPG, PNG, WebP (Maks. 5MB)',
-                                'height' => 'h-28'
-                            ])
                         </div>
-                        <div>
-                            @include('komponen.ui.drag-drop-upload', [
-                                'name' => 'berkas_kk',
-                                'label' => 'Kartu Keluarga (KK)',
-                                'accept' => 'image/*,application/pdf',
-                                'height' => 'h-28'
-                            ])
+
+                        {{-- Kelompok 1: Kependudukan & Identitas --}}
+                        <div class="space-y-2">
+                            <p class="text-[9px] font-bold uppercase tracking-wider text-slate-600">Identitas & Kependudukan</p>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                <div>
+                                    @include('komponen.ui.drag-drop-upload', [
+                                        'name' => 'berkas_pasfoto',
+                                        'label' => 'Pas Foto Anak (3x4 / 4x6)',
+                                        'accept' => 'image/*',
+                                        'aspectRatio' => '3:4',
+                                        'hint' => 'Rasio 3:4. Format: JPG, PNG, WebP (Maks. 5MB)',
+                                        'height' => 'h-28'
+                                    ])
+                                </div>
+                                <div>
+                                    @include('komponen.ui.drag-drop-upload', [
+                                        'name' => 'berkas_kk',
+                                        'label' => 'Kartu Keluarga (KK)',
+                                        'accept' => 'image/*,application/pdf',
+                                        'hint' => 'Scan/foto KK (Maks. 5MB)',
+                                        'height' => 'h-28'
+                                    ])
+                                </div>
+                                <div>
+                                    @include('komponen.ui.drag-drop-upload', [
+                                        'name' => 'berkas_akta',
+                                        'label' => 'Akta Kelahiran',
+                                        'accept' => 'image/*,application/pdf',
+                                        'hint' => 'Scan/foto Akta Kelahiran (Maks. 5MB)',
+                                        'height' => 'h-28'
+                                    ])
+                                </div>
+                                <div>
+                                    @include('komponen.ui.drag-drop-upload', [
+                                        'name' => 'berkas_ktp_siswa',
+                                        'label' => 'KTP / KIA Murid',
+                                        'accept' => 'image/*,application/pdf',
+                                        'hint' => 'Opsional: Kosongkan jika anak belum memiliki KTP/KIA',
+                                        'height' => 'h-28'
+                                    ])
+                                </div>
+                                <div>
+                                    @include('komponen.ui.drag-drop-upload', [
+                                        'name' => 'berkas_ktp_ayah',
+                                        'label' => 'KTP Ayah Kandung',
+                                        'accept' => 'image/*,application/pdf',
+                                        'hint' => 'Scan/foto KTP Ayah (Maks. 5MB)',
+                                        'height' => 'h-28'
+                                    ])
+                                </div>
+                                <div>
+                                    @include('komponen.ui.drag-drop-upload', [
+                                        'name' => 'berkas_ktp_ibu',
+                                        'label' => 'KTP Ibu Kandung',
+                                        'accept' => 'image/*,application/pdf',
+                                        'hint' => 'Scan/foto KTP Ibu (Maks. 5MB)',
+                                        'height' => 'h-28'
+                                    ])
+                                </div>
+                                <div class="sm:col-span-2">
+                                    @include('komponen.ui.drag-drop-upload', [
+                                        'name' => 'berkas_ktp_wali',
+                                        'label' => 'KTP Wali Murid (Opsional)',
+                                        'accept' => 'image/*,application/pdf',
+                                        'hint' => 'Diisi hanya jika anak diasuh oleh wali',
+                                        'height' => 'h-24'
+                                    ])
+                                </div>
+                            </div>
                         </div>
-                        <div>
-                            @include('komponen.ui.drag-drop-upload', [
-                                'name' => 'berkas_akta',
-                                'label' => 'Akta Kelahiran',
-                                'accept' => 'image/*,application/pdf',
-                                'height' => 'h-28'
-                            ])
-                        </div>
-                        <div>
-                            @include('komponen.ui.drag-drop-upload', [
-                                'name' => 'berkas_ijazah',
-                                'label' => 'Ijazah Terakhir / SKL',
-                                'accept' => 'image/*,application/pdf',
-                                'height' => 'h-28'
-                            ])
+
+                        {{-- Kelompok 2: Akademik & Kebutuhan Khusus --}}
+                        <div class="pt-2 border-t border-slate-200 space-y-2">
+                            <p class="text-[9px] font-bold uppercase tracking-wider text-slate-600">Akademik & Kebutuhan Khusus</p>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                <div>
+                                    @include('komponen.ui.drag-drop-upload', [
+                                        'name' => 'berkas_ijazah',
+                                        'label' => 'Ijazah Terakhir / SKL',
+                                        'accept' => 'image/*,application/pdf',
+                                        'hint' => 'Ijazah SD/SMP jenjang sebelumnya',
+                                        'height' => 'h-28'
+                                    ])
+                                </div>
+                                <div>
+                                    @include('komponen.ui.drag-drop-upload', [
+                                        'name' => 'berkas_surat_psikolog',
+                                        'label' => 'Surat Keterangan Psikolog (ABK)',
+                                        'accept' => 'image/*,application/pdf',
+                                        'hint' => 'Hasil asesmen psikolog anak berkebutuhan khusus',
+                                        'height' => 'h-28'
+                                    ])
+                                </div>
+                            </div>
                         </div>
                     </div>
 

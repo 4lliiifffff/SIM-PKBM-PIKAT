@@ -214,6 +214,20 @@ class PenggajianAdminController extends Controller
     }
 
     /**
+     * Buka Kunci Penggajian: Kembalikan status ke Draf untuk koreksi atau impor ulang.
+     */
+    public function bukaKunci(PenggajianTutor $penggajian): RedirectResponse
+    {
+        $penggajian->update([
+            'status' => 'draf',
+            'disetujui_oleh' => null,
+            'disetujui_pada' => null,
+        ]);
+
+        return back()->with('success', "Status penggajian {$penggajian->tutor->nama} dikembalikan ke Draf kerja. Anda dapat mengimpor atau mengedit komponen honorarium kembali.");
+    }
+
+    /**
      * Cetak Slip Gaji Resmi Format A4.
      */
     public function cetakSlip(PenggajianTutor $penggajian): View

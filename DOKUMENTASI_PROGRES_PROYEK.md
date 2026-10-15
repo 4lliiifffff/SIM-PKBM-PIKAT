@@ -97,12 +97,12 @@ graph TD
 - **Status**: **Selesai (100%)**
 
 #### Modul 8: Pusat Kearsipan & PDF Compiler BOSP LPJ Kesetaraan
-- **Fungsi Utama**: Pusat repositori berkas pertanggungjawaban dana BOSP per tahun & tahap (8 kategori slot PDF: SK Tim, SPTJM, RKAS, Rekening Koran, Kuitansi, Pajak NTPN, BAST, Laporan Realisasi), progress tracker kelengkapan berkas wajib, dan mesin kompilasi 1-klik (*LayananPenggabungPdf*) yang menggabungkan seluruh dokumen PDF menjadi 1 Berkas Bundel LPJ Resmi ber-Cover A4.
+- **Fungsi Utama**: Pusat repositori berkas pertanggungjawaban dana BOSP per tahun & tahap (8 kategori slot PDF: SK Tim, SPTJM, RKAS, Rekening Koran, Kuitansi, Pajak NTPN, BAST, Laporan Realisasi), pemindai dokumen fisik kamera terintegrasi (*LayananPemindaiDokumenBosp*) dengan filter penjernih citra (B&W, Contrast, Color Boost) yang otomatis mengonversi foto kamera/galeri menjadi 1 berkas PDF resmi berstandar A4, progress tracker kelengkapan berkas wajib, dan mesin kompilasi 1-klik (*LayananPenggabungPdf*) yang menggabungkan seluruh dokumen PDF menjadi 1 Berkas Bundel LPJ Resmi ber-Cover A4.
 - **Model Eloquent**: `BospLampiranPdf`, `BospBundelTahunan`.
 - **Migrasi**: `2026_09_28_200000_buat_tabel_keuangan_buku_besar_dan_bosp_lampiran`.
-- **Layanan / Engine**: `app/Services/LayananPenggabungPdf.php` (FPDF + FPDI).
+- **Layanan / Engine**: `app/Services/LayananPemindaiDokumenBosp.php` (WebRTC + Canvas + GD + FPDF/FPDI Image to PDF Converter), `app/Services/LayananPenggabungPdf.php` (FPDF + FPDI).
 - **Controller**: `Admin\BospLpjAdminController`.
-- **Rute**: `admin.bosp.index`, `admin.bosp.lampiran.simpan`, `admin.bosp.lampiran.hapus`, `admin.bosp.gabungkan_pdf`, `admin.bosp.unduh_bundel`, `admin.bosp.download_zip`.
+- **Rute**: `admin.bosp.index`, `admin.bosp.lampiran.simpan`, `admin.bosp.lampiran.scan`, `admin.bosp.lampiran.hapus`, `admin.bosp.gabungkan_pdf`, `admin.bosp.unduh_bundel`, `admin.bosp.download_zip`.
 - **Status**: **Selesai (100%)**
 
 #### Modul 9: Portal Asesor Terisolasi (`/asesor`)
@@ -740,6 +740,13 @@ Setiap penambahan fitur atau penyesuaian kode **WAJIB** dicatat di bawah ini den
   - [docs/RENCANA_IMPLEMENTASI_KEUANGAN_DAN_PENGGAJIAN_TUTOR.md](file:///c:/laragon/www/SIMPIKAT/docs/RENCANA_IMPLEMENTASI_KEUANGAN_DAN_PENGGAJIAN_TUTOR.md)
   - [.agents/rules/08-payroll-and-simplified-finance-plan.md](file:///c:/laragon/www/SIMPIKAT/.agents/rules/08-payroll-and-simplified-finance-plan.md)
 
+### [2026-10-12] Standardisasi Dokumen Persyaratan PMB & Buku Induk (KTP Orang Tua, KTP Murid, Akta, KK & Asesmen Psikolog ABK)
+- **Ruang Lingkup & Pencapaian**:
+  - Memperluas katalog dokumen pada model [DokumenPesertaDidik.php](file:///c:/laragon/www/SIMPIKAT/app/Models/DokumenPesertaDidik.php) melalui konstanta terpusat `DAFTAR_JENIS_DOKUMEN` dan accessor `label_jenis_dokumen` yang mencakup: Kartu Keluarga (KK), Akta Kelahiran, KTP/KIA Murid (opsional jika belum memiliki), KTP Ayah Kandung, KTP Ibu Kandung, KTP Wali Murid, Ijazah Terakhir/SKL, Rapor Sekolah Sebelumnya, Surat Keterangan Pindah/Mutasi, Surat Keterangan/Asesmen Psikolog (khusus ABK), Surat Keterangan Medis, Kartu Bantuan Pendidikan (KIP/PKH/KKS/SKTM), Paspor/Visa Domisili Luar Negeri, dan Dokumen Pendukung Lainnya.
+  - Memperbarui alur pendaftaran PMB publik pada [PmbPendaftaranController.php](file:///c:/laragon/www/SIMPIKAT/app/Http/Controllers/Publik/PmbPendaftaranController.php) dan tampilan [daftar.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/publik/pmb/daftar.blade.php) dengan pengelompokan visual rapi (Identitas Kependudukan serta Akademik & Kebutuhan Khusus) dan penegasan bahwa KTP murid bersifat opsional (dapat dikosongkan jika murid belum memiliki KTP/KIA).
+  - Menyelaraskan form pendaftaran dan pengelola dokumen susulan orang tua pada [OrangTuaPendaftaranController.php](file:///c:/laragon/www/SIMPIKAT/app/Http/Controllers/OrangTua/OrangTuaPendaftaranController.php), [pendaftaran.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/orangtua/pendaftaran.blade.php), dan [dashboard.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/orangtua/dashboard.blade.php).
+  - Memperluas modul Buku Induk Admin pada [BukuIndukAdminController.php](file:///c:/laragon/www/SIMPIKAT/app/Http/Controllers/Admin/BukuIndukAdminController.php) dan tampilan [tampil.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/admin/buku_induk/tampil.blade.php) dengan menyediakan fungsionalitas unggah berkas susulan langsung oleh Admin TU (`admin.buku_induk.unggah_dokumen`) dan penghapusan berkas (`admin.buku_induk.hapus_dokumen`) disertai pencatatan audit log otomatis.
+
 ### [2026-10-08] Implementasi Penuh Modul Keuangan Kas Sederhana & Penggajian Tutor Terpadu
 - **Ruang Lingkup & Pencapaian**:
   - Berhasil menyelesaikan migrasi database `keuangan_kategori_label`, `keuangan_transaksi_kas`, `sk_penggajian_tutor`, `sk_penggajian_item`, `penggajian_tutor`, dan `penggajian_tutor_detail`.
@@ -753,6 +760,16 @@ Setiap penambahan fitur atau penyesuaian kode **WAJIB** dicatat di bawah ini den
     - [resources/views/admin/penggajian/sk_index.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/admin/penggajian/sk_index.blade.php) & [sk_detail.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/admin/penggajian/sk_detail.blade.php): Manajemen Master SK dan konfigurasi tarif dinamis.
   - Mengintegrasikan menu *Keuangan & Kas* serta *Penggajian Tutor* pada sidebar admin dan modul pencarian spotlight.
   - Melakukan verifikasi *end-to-end* pengujian alur kerja sistem dengan hasil 100% valid dan sukses.
+
+### [2026-10-08] Implementasi Fitur Pemindai Dokumen Fisik BOSP Kamera Otomatis Menjadi PDF
+- **Ruang Lingkup & Inovasi**:
+  - Pembangunan fitur pemindai dokumen fisik (*WebRTC Live Viewfinder*) langsung di peramban tanpa memerlukan aplikasi scanner pihak ketiga.
+  - Penyediaan filter penjernih dokumen berbasis Canvas API: *Dokumen Bersih (Hitam Putih Kontras Tinggi)*, *Kontras Tinggi*, *Warna Tajam (Stempel/Meterai)*, dan *Foto Asli*.
+  - Dukungan pemindaian multi-halaman (*multi-page batch capture*) dengan galeri thumbnail interaktif (tambah/hapus lembar).
+  - Pembangunan service backend [LayananPemindaiDokumenBosp.php](file:///c:/laragon/www/SIMPIKAT/app/Services/LayananPemindaiDokumenBosp.php) yang memproses citra resolusi tinggi, mengoptimasi kompresi GD JPEG, dan menata gambar ke dalam halaman dokumen PDF berstandar A4 menggunakan FPDF/FPDI.
+  - Integrasi controller [BospLpjAdminController.php](file:///c:/laragon/www/SIMPIKAT/app/Http/Controllers/Admin/BospLpjAdminController.php) pada endpoint `POST /admin/bosp/lampiran/scan` yang otomatis menyimpan berkas ke repositori lampiran BOSP dan menyusun nomor urut sekuensial.
+  - Penyediaan antarmuka modal responsif [modal_scanner.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/admin/bosp/partials/modal_scanner.blade.php) pada halaman kearsipan BOSP dengan tombol akses cepat per kategori.
+  - Penambahan unit test [BospLpjTest.php](file:///c:/laragon/www/SIMPIKAT/tests/Feature/BospLpjTest.php) untuk verifikasi konversi otomatis gambar ke PDF.
 
 ---
 

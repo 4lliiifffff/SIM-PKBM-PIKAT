@@ -273,4 +273,39 @@ class BospLpjTest extends TestCase
         $response->assertStatus(200);
         $this->assertTrue(str_contains((string) $response->headers->get('content-type'), 'zip'));
     }
+
+    public function test_admin_dapat_memindai_dan_mengonversi_scan_gambar_menjadi_pdf_bosp(): void
+    {
+        Storage::fake('public');
+
+        // Buat dummy data URI gambar JPEG 100x100
+        $img = imagecreatetruecolor(100, 100);
+        $white = imagecolorallocate($img, 255, 255, 255);
+        imagefill($img, 0, 0, $white);
+        ob_start();
+        imagejpeg($img);
+        $rawJpeg = ob_get_clean();
+        imagedestroy($img);
+        $base64Image = 'data:image/jpeg;base64,' . base64_encode($rawJpeg);
+
+        $response = $this->actingAs($this->admin)->post(route('admin.bosp.lampiran.scan'), [
+            'tahun_anggaran'    => 2026,
+            'tahap'             => 'tahunan',
+            'kategori_lampiran' => 'kuitansi',
+            'judul_dokumen'     => 'Kuitansi Belanja ATK Hasil Scan',
+            'daftar_gambar'     => [$base64Image, $base64Image],
+        ]);
+
+        $response->assertRedirect();
+        $response->assertSessionHas('sukses');
+
+        $this->assertDatabaseHas('bosp_lampiran_pdf', [
+            'tahun_anggaran'    => 2026,
+            'tahap'             => 'tahunan',
+            'kategori_lampiran' => 'kuitansi',
+            'judul_dokumen'     => 'Kuitansi Belanja ATK Hasil Scan',
+            'jumlah_halaman'    => 2,
+        ]);
+    }
 }
+

@@ -82,27 +82,43 @@ Setiap pembuatan atau pembaruan dokumen SRS **WAJIB** mengikuti struktur resmi s
    - Keamanan (*Security*), Kinerja (*Performance*), Keandalan (*Reliability*), Ketersediaan (*Availability*), Pemeliharaan (*Maintainability*).
 6. **Bab 6: Matriks Keterlacakan (Traceability Matrix)**
 
-### 4.2 Standar Diagram UML 2.5
+### 4.2 Standar Diagram UML 2.5 (Use Case & Behavioral Diagrams)
 Diagram UML wajib disajikan dengan sintaks yang valid (Mermaid atau teks deskriptif standar UML 2.5) dengan notasi yang presisi:
-- **Use Case Diagram**: Batas sistem (*System Boundary*), Aktor (Stick figure / `actor`), Use Case (elips), relasi `<<include>>`, `<<extend>>`, dan generalisasi.
-- **Activity Diagram**: *Initial Node*, *Activity Actions*, *Decision/Merge Node*, *Fork/Join Node*, *Swimlanes* (sesuai peran/partisi), dan *Final Node*.
+- **Use Case Diagram**:
+  - **Batas Sistem (*System Boundary / Subject*)**: Kotak persegi panjang berlabel sistem (*SIMPIKAT*). Seluruh elips use case berada di dalam batas, sedangkan aktor di luar batas.
+  - **Aktor (*Actor*)**: Entitas pengguna/sistem luar (6 peran resmi: Super Admin, Admin TU, Tutor, Warga Belajar, Orang Tua, Asesor). Aktor utama di kiri, aktor sekunder di kanan.
+  - **Use Case**: Elips dengan penamaan **Kata Kerja Aktif + Objek** (contoh: *Mengelola Buku Induk Siswa*, *Menerbitkan e-Rapor*, *Mencatat Kas Masuk*).
+  - **Relasi**:
+    - **Asosiasi**: Garis solid antara aktor dan use case.
+    - **Include (`<<include>>`)**: Garis putus-putus berarah dari use case dasar ke use case wajib (*mandatory shared sub-flow*).
+    - **Extend (`<<extend>>`)**: Garis putus-putus berarah dari use case opsional ke use case dasar disertai kondisi / titik perluasan (*extension point*).
+    - **Generalisasi**: Garis panah segitiga tertutup untuk pewarisan peran aktor atau spesialisasi use case.
+- **Activity Diagram**: *Initial Node*, *Activity Actions*, *Decision/Merge Node*, *Fork/Join Node*, *Swimlanes* (sesuai peran/partisi), dan *Activity Final Node*.
 - **Sequence Diagram**: *Lifelines*, *Activation Bars*, *Synchronous Message* (`->>`), *Asynchronous Message*, *Return Message* (`-->>`), dan blok fragmen (`alt`, `opt`, `loop`, `par`).
-- **Class Diagram**: Nama kelas, atribut dengan visibilitas (`+` public, `-` private, `#` protected), method/operasi dengan parameter dan return type, serta relasi (*Association, Aggregation, Composition, Generalization/Inheritance, Dependency*).
+- **Class Diagram**: Nama kelas, atribut dengan visibilitas (`+` public, `-` private, `#` protected) dan tipe data, method/operasi dengan parameter dan return type, serta relasi (*Association, Aggregation, Composition, Generalization/Inheritance, Dependency*).
 - **Entity Relationship Diagram (ERD)**: Notasi *Crow's Foot* resmi dengan tipe data kolom, *Primary Key (PK)*, *Foreign Key (FK)*, dan kardinalitas (1:1, 1:N, M:N).
 
-### 4.3 Standar Format Use Case Scenario
-Setiap Use Case **WAJIB** didokumentasikan dengan tabel/format skenario resmi:
-- **ID Use Case**: (Contoh: `UC-ADM-01`)
-- **Nama Use Case**: (Contoh: `Kelola Buku Induk Siswa`)
-- **Aktor Utama**: (Contoh: `Administrator Tata Usaha`)
-- **Aktor Sekunder / Sistem**: (Contoh: `Basis Data MySQL / Notifikasi Sistem`)
-- **Deskripsi Singkat**: Penjelasan ringkas tujuan use case.
-- **Prakondisi (*Preconditions*)**: Kondisi yang harus terpenuhi sebelum use case dimulai (misal: Admin telah login dengan hak akses valid).
-- **Pascakondisi (*Postconditions*)**: Kondisi sistem setelah use case berhasil diselesaikan (misal: Data siswa tersimpan permanen dengan nomor register terbit).
-- **Alur Utama (*Main Flow / Normal Flow*)**: Langkah bernomor terurut antara Aktor dan Sistem dari awal hingga selesai.
-- **Alur Alternatif (*Alternative Flows*)**: Alur pencabangan jika ada opsi berbeda.
-- **Alur Pengecualian (*Exception Flows*)**: Penanganan kesalahan, validasi gagal, atau kegagalan koneksi.
-- **Aturan Bisnis (*Business Rules*)**: Batasan validasi (misal: NIK 16 digit, NISN 10 digit, batas upload 5MB).
+### 4.3 Standar Format Use Case Scenario (Cockburn / IEEE Standard)
+Setiap Use Case **WAJIB** didokumentasikan dengan tabel skenario lengkap yang dapat diverifikasi ke kode program:
+
+| Elemen Skenario | Deskripsi / Nilai Spesifikasi |
+| :--- | :--- |
+| **ID Use Case** | `UC-[KODE_MODUL]-[NOMOR]` (Contoh: `UC-PMB-01`, `UC-BI-02`, `UC-GAJI-03`, `UC-KEU-01`) |
+| **Nama Use Case** | Nama use case berupa kata kerja aktif (Contoh: *Memverifikasi dan Menerbitkan Buku Induk Siswa*) |
+| **ID Kebutuhan Terkait** | Pemetaan ke SRS (Contoh: `REQ-BI-01`, `REQ-BI-02`) |
+| **Tingkat (*Level*)** | *User-Goal Level* (Tujuan Pengguna) / *Subfunction Level* |
+| **Aktor Utama** | Peran pengguna yang menginisiasi tindakan (Contoh: *Admin Tata Usaha*) |
+| **Aktor Sekunder** | Sistem eksternal atau subsistem pendukung (Contoh: *Basis Data MySQL*, *Layanan SSO*) |
+| **Pemicu (*Trigger*)** | Peristiwa pemicu (Contoh: *Admin memilih menu verifikasi calon siswa pada daftar pendaftar PMB*) |
+| **Deskripsi Singkat** | Penjelasan ringkas sasaran bisnis use case |
+| **Prakondisi (*Preconditions*)** | Kondisi yang **wajib terpenuhi** sebelum use case dimulai |
+| **Pascakondisi Sukses (*Success End Condition*)** | Kondisi sistem dan basis data setelah use case berhasil diselesaikan |
+| **Pascakondisi Gagal (*Failure End Condition*)** | Kondisi rollback / pesan kesalahan jika use case dibatalkan atau gagal |
+| **Alur Utama (*Main Success Scenario*)** | Langkah bernomor urut interaksi Aktor dan Respons Sistem secara detail |
+| **Alur Alternatif (*Alternative Flows*)** | Langkah pencabangan jika ada opsi berbeda (misal: `3a. Berkas tidak lengkap...`) |
+| **Alur Pengecualian (*Exception Flows*)** | Penanganan kesalahan sistem/validasi (misal: `4e. NIK/NISN duplikat...`) |
+| **Aturan Bisnis (*Business Rules*)** | Batasan validasi domain (misal: NIK 16 digit, format registrasi `REG-YYYY-XXXX`) |
+| **Metadata Implementasi Kode** | Keterlacakan kode Laravel: Class Controller, Form Request, Model/Tabel, dan Rute URL |
 
 ---
 
@@ -210,12 +226,23 @@ Setiap AI-Agent **DILARANG KERAS** menggunakan efek kaca kabur (*backdrop-blur*,
 ## 11. Aturan Wajib: Standardisasi Styling app.css & Ekosistem Komponen Reusable
 
 Setiap perancangan antarmuka, pembaruan layout, dan pembuatan halaman Blade **WAJIB**:
-1. **Mematuhi Desain Terstandarisasi app.css**:
+1. **Inspeksi Standardisasi & Katalog Komponen Terlebih Dahulu (Pre-Implementation Component Check)**:
+   - Sebelum membuat berkas Blade baru atau memodifikasi halaman yang sudah ada, AI-Agent **WAJIB membaca dan mematuhi** panduan master [docs/STANDARISASI_STYLE_DAN_EKOSISTEM_KOMPONEN.md](file:///c:/laragon/www/SIMPIKAT/docs/STANDARISASI_STYLE_DAN_EKOSISTEM_KOMPONEN.md) serta memeriksa komponen yang sudah tersedia di `resources/views/komponen/ui/*`.
+   - Wajib menggunakan komponen yang sudah terstandardisasi:
+     - **Unggah Berkas / Dokumen / Gambar**: Wajib gunakan komponen `<x-komponen.ui.drag-drop-upload ... />` (jangan membuat `<input type="file">` manual tanpa wrapper standar).
+     - **Pilihan / Dropdown Pilihan**: Wajib gunakan komponen `<x-komponen.ui.dropdown-searchable ... />` (jangan membuat elemen `<select>` polos biasa agar seluruh dropdown memiliki fitur pencarian cepat / *searchable*).
+     - **Tombol & Aksi Terstandarisasi**: Wajib gunakan komponen `<x-komponen.ui.tombol ... />` atau arsitektur tombol `app.css`. Setiap grup tombol aksi wajib responsif mobile-first (`w-full sm:w-auto`, tata letak adaptif `flex-col sm:flex-row`, jarak aman antar-elemen, dan target sentuh minimal 44x44px `min-h-[44px]` untuk mencegah *fat-finger* di layar smartphone).
+     - **Ikon Antarmuka**: Wajib gunakan `<x-komponen.ikon nama="..." />` atau SVG terstandarisasi.
+     - **Modal Dialog**: Wajib gunakan `<dialog>` dengan `backdrop:bg-black/60` (tanpa blur) atau `<x-komponen.ui.modal-konfirmasi ... />`.
+     - **Badge Status & Label**: Wajib gunakan `<x-komponen.ui.badge-status ... />`.
+     - **Kartu Metrik / Statistik**: Wajib gunakan `<x-komponen.ui.kartu-statistik ... />` atau Bento Grid `app.css`.
+     - **Filter & Bilah Pencarian**: Wajib gunakan `<x-komponen.ui.search-filter ... />`.
+2. **Mematuhi Desain Terstandarisasi app.css**:
    - Seluruh token warna wajib menggunakan **Tricolor Identity PKBM Pintar Berbakat**: Primary Navy (`#1B3A78`), Accent Red (`#E31E24`), Accent Gold/Orange (`#F5A017`), Status Emerald (`#10B981`), dan Netral Slate/Ink.
    - Tipografi wajib terstandarisasi: Font Utama `'Satoshi', 'Geist'` dan Font Monospace `'JetBrains Mono'`.
    - Gunakan Button Architecture, Double-Bezel Card System, dan Bento Grid yang telah dikonfigurasi di `resources/css/app.css`.
-2. **Membangun & Menggunakan Ekosistem Komponen Terpusat**:
-   - Setiap elemen UI yang dipakai berulang wajib diletakkan di `resources/views/komponen/` (seperti `ikon.blade.php`, `modal-konfirmasi`, `badge-status`, `search-filter`, `upload-berkas`, `stat-card`).
+3. **Membangun & Menggunakan Ekosistem Komponen Terpusat**:
+   - Setiap elemen UI yang dipakai berulang wajib diletakkan di `resources/views/komponen/` (seperti `ikon.blade.php`, `modal-konfirmasi`, `badge-status`, `search-filter`, `drag-drop-upload`, `kartu-statistik`).
    - Dilarang melakukan duplikasi kode HTML/CSS antar-view.
 
 ---

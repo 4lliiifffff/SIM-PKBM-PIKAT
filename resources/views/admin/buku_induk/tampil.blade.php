@@ -508,28 +508,94 @@
         {{-- TAB 3: LOG INSPEKSI & BERKAS --}}
         <div x-show="tab === 'inspeksi'" class="grid grid-cols-1 lg:grid-cols-2 gap-6" x-cloak>
             {{-- Dokumen Pendukung --}}
-            <div class="bg-white rounded-xl border border-surface-border p-6 shadow-2xs">
-                <h3 class="text-xs font-bold text-ink-900 uppercase tracking-wider border-b border-surface-border pb-3 mb-4">
-                    Berkas / Dokumen Pendukung
-                </h3>
-                @if($siswa->dokumen && count($siswa->dokumen) > 0)
-                    <div class="space-y-3">
-                        @foreach($siswa->dokumen as $dok)
-                            <div class="flex items-center justify-between border border-surface-border p-3 rounded-lg bg-surface-base">
-                                <div>
-                                    <p class="text-xs font-bold text-ink-900 capitalize">{{ str_replace('_', ' ', $dok->jenis_dokumen) }}</p>
-                                    <p class="text-[10px] text-muted-400 font-mono mt-0.5">{{ $dok->nama_berkas }}</p>
-                                </div>
-                                <a href="{{ asset('storage/' . $dok->path_berkas) }}" target="_blank"
-                                   class="px-3 py-1.5 bg-white border border-surface-border text-muted-600 hover:text-ink-900 rounded-md text-[10px] font-bold uppercase transition-colors">
-                                    Unduh WebP
-                                </a>
-                            </div>
-                        @endforeach
+            <div class="space-y-6">
+                <div class="bg-white rounded-xl border border-surface-border p-6 shadow-2xs">
+                    <div class="flex items-center justify-between border-b border-surface-border pb-3 mb-4">
+                        <h3 class="text-xs font-bold text-ink-900 uppercase tracking-wider flex items-center gap-2">
+                            <x-komponen.ikon nama="document" kelas="w-4 h-4 text-navy-800" />
+                            Berkas / Dokumen Pendukung Terunggah ({{ $siswa->dokumen ? count($siswa->dokumen) : 0 }})
+                        </h3>
                     </div>
-                @else
-                    <p class="text-xs text-muted-400 font-medium py-6 text-center">Belum ada dokumen yang diunggah.</p>
-                @endif
+
+                    @if($siswa->dokumen && count($siswa->dokumen) > 0)
+                        <div class="space-y-3">
+                            @foreach($siswa->dokumen as $dok)
+                                <div class="flex items-center justify-between border border-surface-border p-3.5 rounded-xl bg-surface-base hover:bg-slate-50 transition-colors">
+                                    <div class="min-w-0 pr-3">
+                                        <div class="flex items-center gap-2">
+                                            <span class="px-2 py-0.5 rounded text-[9px] font-bold uppercase tracking-wider bg-navy-50 text-navy-800 border border-navy-100">
+                                                {{ strtoupper($dok->format_berkas ?? 'FILE') }}
+                                            </span>
+                                            <p class="text-xs font-bold text-ink-900 truncate">{{ $dok->label_jenis_dokumen }}</p>
+                                        </div>
+                                        <p class="text-[11px] text-muted-500 font-mono mt-1 truncate max-w-xs">{{ $dok->nama_berkas }}</p>
+                                    </div>
+                                    <div class="flex items-center gap-2 shrink-0">
+                                        <a href="{{ asset('storage/' . $dok->path_berkas) }}" target="_blank"
+                                           class="px-3 py-1.5 bg-white border border-surface-border hover:border-navy-800 text-ink-900 hover:text-navy-800 rounded-lg text-[10px] font-bold uppercase transition-colors inline-flex items-center gap-1 shadow-2xs">
+                                            <x-komponen.ikon nama="arrow-down-tray" kelas="w-3.5 h-3.5" /> Lihat / Unduh
+                                        </a>
+                                        <form action="{{ route('admin.buku_induk.hapus_dokumen', [$siswa->id, $dok->id]) }}" method="POST"
+                                              onsubmit="return confirm('Apakah Anda yakin ingin menghapus berkas dokumen ini?')">
+                                            @csrf
+                                            @method('DELETE')
+                                            <x-komponen.ui.tombol tipe="submit" varian="action-delete" ukuran="xs" ikon="trash" label="Hapus" />
+                                        </form>
+                                    </div>
+                                </div>
+                            @endforeach
+                        </div>
+                    @else
+                        <div class="p-6 text-center border-2 border-dashed border-slate-200 rounded-xl bg-slate-50/50">
+                            <p class="text-xs text-muted-500 font-medium">Belum ada berkas KK, KTP, Akta, atau Surat Psikolog yang diunggah untuk siswa ini.</p>
+                        </div>
+                    @endif
+                </div>
+
+                {{-- Form Tambah / Unggah Dokumen Baru (Admin TU) --}}
+                <div class="bg-white rounded-xl border border-surface-border p-6 shadow-2xs">
+                    <h3 class="font-bold text-ink-900 text-xs uppercase tracking-wider border-b border-surface-border pb-3 mb-4 flex items-center gap-2">
+                        <x-komponen.ikon nama="plus" kelas="w-4 h-4 text-emerald-600" />
+                        Unggah Berkas Dokumen Susulan
+                    </h3>
+                    <form method="POST" action="{{ route('admin.buku_induk.unggah_dokumen', $siswa->id) }}" enctype="multipart/form-data" class="space-y-4">
+                        @csrf
+                        <div>
+                            <label class="block text-[10px] font-bold text-muted-600 uppercase tracking-wider mb-1.5">Jenis Dokumen Persyaratan</label>
+                            <select name="jenis_dokumen" required class="w-full px-3 py-2 text-xs border border-surface-border rounded-lg bg-surface-base text-ink-900 focus:outline-none focus:border-navy-800">
+                                <optgroup label="Identitas & Kependudukan">
+                                    <option value="kk">Kartu Keluarga (KK)</option>
+                                    <option value="akta">Akta Kelahiran</option>
+                                    <option value="ktp_siswa">KTP / KIA Murid (Opsional jika belum punya)</option>
+                                    <option value="ktp_ayah">KTP Ayah Kandung</option>
+                                    <option value="ktp_ibu">KTP Ibu Kandung</option>
+                                    <option value="ktp_wali">KTP Wali Murid</option>
+                                </optgroup>
+                                <optgroup label="Akademik & Layanan Khusus">
+                                    <option value="pasfoto">Pasfoto Resmi (3x4 / 4x6)</option>
+                                    <option value="ijazah_terakhir">Ijazah Terakhir / SKL</option>
+                                    <option value="rapor_sebelumnya">Rapor / Transkrip Nilai Terakhir</option>
+                                    <option value="surat_mutasi">Surat Keterangan Pindah / Mutasi</option>
+                                    <option value="surat_psikolog">Surat Keterangan / Asesmen Psikolog (ABK)</option>
+                                    <option value="keterangan_medis">Surat Keterangan Riwayat Medis</option>
+                                    <option value="kartu_bantuan">Kartu Bantuan Pendidikan (KIP / PKH / KKS / SKTM)</option>
+                                    <option value="paspor_visa">Paspor / Dokumen Domisili Luar Negeri</option>
+                                    <option value="lainnya">Dokumen Pendukung Lainnya</option>
+                                </optgroup>
+                            </select>
+                        </div>
+                        <div>
+                            @include('komponen.ui.drag-drop-upload', [
+                                'name' => 'berkas',
+                                'label' => 'Pilih File Berkas (PDF, JPG, PNG, WebP)',
+                                'accept' => 'image/*,application/pdf',
+                                'hint' => 'Ukuran maksimal 5MB (Format: PDF, JPG, PNG, WebP)',
+                                'height' => 'h-28'
+                            ])
+                        </div>
+                        <x-komponen.ui.tombol tipe="submit" varian="primary" ukuran="sm" ikon="upload" label="Simpan & Unggah Dokumen" class="w-full justify-center" />
+                    </form>
+                </div>
             </div>
 
             {{-- Form Log Pemeriksaan & Histori --}}

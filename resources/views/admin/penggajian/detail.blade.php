@@ -54,24 +54,64 @@
 
         {{-- Action Buttons --}}
         <div class="flex flex-wrap items-center gap-2.5">
-            <a href="{{ route('admin.penggajian.cetak_slip', $penggajian->id) }}" target="_blank" class="inline-flex items-center gap-2 px-3.5 py-2 text-xs font-bold text-slate-700 bg-white hover:bg-slate-50 border border-slate-200 rounded-xl transition-colors shadow-xs">
-                <x-komponen.ikon nama="printer" kelas="w-4 h-4 text-slate-600" />
-                <span>Cetak Slip Gaji</span>
-            </a>
+            <x-komponen.ui.tombol 
+                tipe="link" 
+                href="{{ route('admin.penggajian.cetak_slip', $penggajian->id) }}" 
+                target="_blank" 
+                varian="secondary" 
+                ukuran="sm" 
+                ikon="printer" 
+                kelas="w-full sm:w-auto"
+            >
+                Cetak Slip Gaji
+            </x-komponen.ui.tombol>
 
             @if($penggajian->status === 'draf')
-                <button type="button" onclick="document.getElementById('modal-import-presensi').showModal()" class="inline-flex items-center gap-2 px-3.5 py-2 text-xs font-bold text-navy-800 bg-navy-50 hover:bg-navy-100 border border-navy-200 rounded-xl transition-colors">
-                    <x-komponen.ikon nama="arrow-down-tray" kelas="w-4 h-4 text-navy-700" />
-                    <span>Impor Presensi Pikat</span>
-                </button>
-                <button type="button" onclick="document.getElementById('modal-tambah-item').showModal()" class="inline-flex items-center gap-2 px-3.5 py-2 text-xs font-bold text-slate-700 bg-white hover:bg-slate-50 border border-slate-200 rounded-xl transition-colors shadow-xs">
-                    <x-komponen.ikon nama="plus" kelas="w-4 h-4 text-slate-600" />
-                    <span>+ Tambah Komponen</span>
-                </button>
-                <button type="button" onclick="document.getElementById('modal-setujui-payroll').showModal()" class="inline-flex items-center gap-2 px-4 py-2 text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl transition-colors shadow-sm">
-                    <x-komponen.ikon nama="check" kelas="w-4 h-4" />
-                    <span>Finalisasi & Buku Kas</span>
-                </button>
+                <x-komponen.ui.tombol 
+                    tipe="button" 
+                    onclick="document.getElementById('modal-import-presensi').showModal()" 
+                    varian="secondary" 
+                    ukuran="sm" 
+                    ikon="arrow-down-tray" 
+                    kelas="w-full sm:w-auto text-navy-800 bg-navy-50 hover:bg-navy-100 border-navy-200"
+                >
+                    Impor Presensi Pikat
+                </x-komponen.ui.tombol>
+
+                <x-komponen.ui.tombol 
+                    tipe="button" 
+                    onclick="document.getElementById('modal-tambah-item').showModal()" 
+                    varian="secondary" 
+                    ukuran="sm" 
+                    ikon="plus" 
+                    kelas="w-full sm:w-auto"
+                >
+                    + Tambah Komponen
+                </x-komponen.ui.tombol>
+
+                <x-komponen.ui.tombol 
+                    tipe="button" 
+                    onclick="document.getElementById('modal-setujui-payroll').showModal()" 
+                    varian="emerald" 
+                    ukuran="sm" 
+                    ikon="check" 
+                    kelas="w-full sm:w-auto"
+                >
+                    Finalisasi & Buku Kas
+                </x-komponen.ui.tombol>
+            @else
+                <form method="POST" action="{{ route('admin.penggajian.buka_kunci', $penggajian->id) }}" onsubmit="return confirm('Kembalikan status penggajian ini ke Draf kerja untuk mengedit atau mengimpor ulang data?')">
+                    @csrf
+                    <x-komponen.ui.tombol 
+                        tipe="submit" 
+                        varian="amber" 
+                        ukuran="sm" 
+                        ikon="pencil-square" 
+                        kelas="w-full sm:w-auto"
+                    >
+                        Buka Kunci / Koreksi Draf
+                    </x-komponen.ui.tombol>
+                </form>
             @endif
         </div>
     </div>
@@ -358,8 +398,15 @@
         </div>
 
         <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1.5">Pilih Berkas (.csv / .json) *</label>
-            <input type="file" name="file_presensi" required accept=".csv,.json,.txt" class="w-full text-xs text-slate-700 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-navy-50 file:text-navy-700 hover:file:bg-navy-100 border border-slate-300 rounded-xl p-2">
+            <x-komponen.ui.drag-drop-upload 
+                name="file_presensi" 
+                label="Unggah Berkas Presensi Pikat" 
+                accept=".csv,.json,.txt" 
+                :required="true" 
+                hint="Mendukung berkas CSV atau JSON hasil ekspor (Maks. 5MB)" 
+                height="h-32" 
+                :crop="false" 
+            />
         </div>
 
         <div class="pt-3 border-t border-slate-100 flex items-center justify-end gap-2">
@@ -388,38 +435,62 @@
         @csrf
 
         {{-- Pilih Template dari Butir SK --}}
+        @php
+            $opsiTemplateSk = [];
+            foreach ($skItems as $item) {
+                $opsiTemplateSk[] = [
+                    'value' => (string) $item->id,
+                    'label' => '[' . $item->kode_item . '] ' . $item->nama_layanan,
+                    'subtext' => 'Rp ' . number_format($item->nominal_tarif, 0, ',', '.') . ' / ' . $item->satuan,
+                ];
+            }
+        @endphp
+
         <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1.5">Pilih dari Butir SK Kepala Sekolah (Opsional)</label>
-            <select id="select-sk-template" onchange="applySkTemplate(this)" class="w-full text-xs font-semibold text-slate-800 bg-slate-50 border border-slate-300 rounded-xl px-3 py-2.5 focus:ring-1 focus:ring-navy-600 focus:border-navy-600">
-                <option value="">-- Input Bebas / Kustom --</option>
-                @foreach($skItems as $item)
-                    <option value="{{ $item->id }}" data-kode="{{ $item->kode_item }}" data-kategori="{{ $item->kategori }}" data-nama="{{ $item->nama_layanan }}" data-tarif="{{ $item->nominal_tarif }}">
-                        [{{ $item->kode_item }}] {{ $item->nama_layanan }} - Rp {{ number_format($item->nominal_tarif, 0, ',', '.') }}/{{ $item->satuan }}
-                    </option>
-                @endforeach
-            </select>
+            <x-komponen.ui.dropdown-searchable 
+                name="template_sk_selector" 
+                id="select-sk-template"
+                label="Pilih dari Butir SK Kepala Sekolah (Opsional)" 
+                :opsi="$opsiTemplateSk" 
+                placeholder="-- Input Bebas / Kustom --"
+                searchPlaceholder="Ketik butir SK..."
+            />
         </div>
 
         <div class="grid grid-cols-2 gap-3">
             <div>
-                <label class="block text-xs font-bold text-slate-700 mb-1.5">Jenis Kegiatan *</label>
-                <select name="jenis_kegiatan" id="input-jenis-kegiatan" required class="w-full text-xs font-semibold text-slate-800 bg-white border border-slate-300 rounded-xl px-3 py-2.5 focus:ring-1 focus:ring-navy-600 focus:border-navy-600">
-                    <option value="asesmen">Asesmen (STS / SAS / SAT)</option>
-                    <option value="matrikulasi">Matrikulasi</option>
-                    <option value="kasus_khusus">Kasus Khusus</option>
-                    <option value="rapor">Penyusunan e-Rapor</option>
-                    <option value="rapat">Rapat Kerja Tutor</option>
-                    <option value="outing">Outing / Kunjungan Belajar</option>
-                    <option value="tugas_tambahan">Tugas Tambahan / Akreditasi</option>
-                    <option value="potongan">Potongan / Penyesuaian</option>
-                </select>
+                <x-komponen.ui.dropdown-searchable 
+                    name="jenis_kegiatan" 
+                    id="input-jenis-kegiatan"
+                    label="Jenis Kegiatan *" 
+                    :opsi="[
+                        'asesmen' => 'Asesmen (STS / SAS / SAT)',
+                        'matrikulasi' => 'Matrikulasi',
+                        'kasus_khusus' => 'Kasus Khusus',
+                        'rapor' => 'Penyusunan e-Rapor',
+                        'rapat' => 'Rapat Kerja Tutor',
+                        'outing' => 'Outing / Kunjungan Belajar',
+                        'tugas_tambahan' => 'Tugas Tambahan / Akreditasi',
+                        'potongan' => 'Potongan / Penyesuaian',
+                    ]" 
+                    value="asesmen" 
+                    :required="true" 
+                    placeholder="Pilih Jenis"
+                />
             </div>
             <div>
-                <label class="block text-xs font-bold text-slate-700 mb-1.5">Sifat Nilai *</label>
-                <select name="tipe_nilai" id="input-tipe-nilai" required class="w-full text-xs font-semibold text-slate-800 bg-white border border-slate-300 rounded-xl px-3 py-2.5 focus:ring-1 focus:ring-navy-600 focus:border-navy-600">
-                    <option value="penambah">Penambah Honor (+)</option>
-                    <option value="pengurang">Pengurang / Potongan (-)</option>
-                </select>
+                <x-komponen.ui.dropdown-searchable 
+                    name="tipe_nilai" 
+                    id="input-tipe-nilai"
+                    label="Sifat Nilai *" 
+                    :opsi="[
+                        'penambah' => 'Penambah Honor (+)',
+                        'pengurang' => 'Pengurang / Potongan (-)',
+                    ]" 
+                    value="penambah" 
+                    :required="true" 
+                    placeholder="Pilih Sifat"
+                />
             </div>
         </div>
 
@@ -491,28 +562,44 @@
 </dialog>
 
 <script>
-function applySkTemplate(selectElem) {
-    const selectedOption = selectElem.options[selectElem.selectedIndex];
-    if (!selectedOption || !selectedOption.value) {
+const dataSkItems = @json($skItems->keyBy('id'));
+
+document.addEventListener('DOMContentLoaded', () => {
+    const templateInput = document.querySelector('input[name="template_sk_selector"]');
+    if (templateInput) {
+        // Observer untuk mendeteksi perubahan nilai pada input tersembunyi
+        const observer = new MutationObserver(() => handleTemplateChange(templateInput.value));
+        observer.observe(templateInput, { attributes: true, attributeFilter: ['value'] });
+
+        // Fallback event listener change/input
+        templateInput.addEventListener('change', () => handleTemplateChange(templateInput.value));
+        templateInput.addEventListener('input', () => handleTemplateChange(templateInput.value));
+    }
+});
+
+function handleTemplateChange(itemId) {
+    if (!itemId || !dataSkItems[itemId]) {
         document.getElementById('input-sk-item-id').value = '';
         return;
     }
 
-    const kategori = selectedOption.getAttribute('data-kategori');
-    const nama = selectedOption.getAttribute('data-nama');
-    const tarif = selectedOption.getAttribute('data-tarif');
+    const item = dataSkItems[itemId];
+    document.getElementById('input-sk-item-id').value = item.id;
+    document.getElementById('input-deskripsi').value = item.nama_layanan;
+    document.getElementById('input-tarif').value = item.nominal_tarif;
 
-    document.getElementById('input-sk-item-id').value = selectedOption.value;
-    document.getElementById('input-deskripsi').value = nama;
-    document.getElementById('input-tarif').value = tarif;
-
-    const jenisSelect = document.getElementById('input-jenis-kegiatan');
-    if (kategori === 'asesmen') jenisSelect.value = 'asesmen';
-    else if (kategori === 'rapor') jenisSelect.value = 'rapor';
-    else if (kategori === 'matrikulasi') jenisSelect.value = 'matrikulasi';
-    else if (kategori === 'rapat') jenisSelect.value = 'rapat';
-    else if (kategori === 'outing') jenisSelect.value = 'outing';
-    else jenisSelect.value = 'tugas_tambahan';
+    const jenisInput = document.querySelector('input[name="jenis_kegiatan"]');
+    if (jenisInput) {
+        let val = 'tugas_tambahan';
+        if (item.kategori === 'asesmen') val = 'asesmen';
+        else if (item.kategori === 'rapor') val = 'rapor';
+        else if (item.kategori === 'matrikulasi') val = 'matrikulasi';
+        else if (item.kategori === 'rapat') val = 'rapat';
+        else if (item.kategori === 'outing') val = 'outing';
+        
+        jenisInput.value = val;
+        jenisInput.dispatchEvent(new Event('change', { bubbles: true }));
+    }
 }
 </script>
 @endsection

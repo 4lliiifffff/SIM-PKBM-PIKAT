@@ -1089,17 +1089,22 @@
                 </select>
             </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div>
-                    <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Nama Pihak (Pembayar/Penerima)</label>
-                    <input type="text" name="nama_pihak" placeholder="e.g. Wali Santoso, Budi Santoso, Toko ATK"
-                           class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs text-slate-900 focus:ring-2 focus:ring-navy-800">
-                </div>
-                <div>
-                    <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Unggah Foto Kwitansi / Nota</label>
-                    <input type="file" name="file_bukti" accept="image/*,application/pdf"
-                           class="w-full text-xs text-slate-500 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-slate-100 file:text-slate-700 hover:file:bg-slate-200">
-                </div>
+            <div>
+                <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Nama Pihak (Pembayar / Penerima)</label>
+                <input type="text" name="nama_pihak" placeholder="e.g. Wali Santoso, Budi Santoso, Toko ATK"
+                       class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs text-slate-900 focus:ring-2 focus:ring-navy-800">
+            </div>
+
+            <div>
+                <x-komponen.ui.drag-drop-upload 
+                    name="file_bukti" 
+                    label="Unggah Foto Bukti / Kwitansi / Nota" 
+                    accept="image/*,application/pdf" 
+                    :required="false" 
+                    hint="Format: JPG, PNG, PDF (Maks. 5MB)" 
+                    height="h-28" 
+                    :crop="false" 
+                />
             </div>
 
             <div>

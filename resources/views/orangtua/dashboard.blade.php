@@ -72,8 +72,8 @@
                                     @foreach($anak->dokumen as $dok)
                                         <div class="flex items-center justify-between p-2.5 bg-surface-base border border-surface-border rounded-xl text-xs">
                                             <div class="min-w-0">
-                                                <span class="font-bold text-ink-900 block uppercase text-[8px] tracking-wider">
-                                                    {{ str_replace('_', ' ', $dok->jenis_dokumen) }}
+                                                <span class="font-bold text-ink-900 block text-[9px] tracking-wider">
+                                                    {{ $dok->label_jenis_dokumen }}
                                                 </span>
                                                 <a href="{{ asset('storage/' . $dok->path_berkas) }}" target="_blank" class="text-slate-800 hover:underline truncate block mt-0.5 max-w-[180px] font-semibold">
                                                     {{ $dok->nama_berkas }}
@@ -88,7 +88,7 @@
                                     @endforeach
                                 </div>
                             @else
-                                <p class="text-[11px] text-muted-600 italic">Belum ada berkas KK, Akte, atau Ijazah yang diunggah.</p>
+                                <p class="text-[11px] text-muted-600 italic">Belum ada berkas pendukung yang diunggah.</p>
                             @endif
 
                             {{-- Form Unggah Dokumen --}}
@@ -97,10 +97,25 @@
                                 <div>
                                     <label class="block text-[9px] font-bold text-muted-600 uppercase tracking-wider mb-1">Jenis Dokumen</label>
                                     <select name="jenis_dokumen" required class="w-full px-2.5 py-1.5 border border-surface-border rounded-lg text-xs text-ink-900 bg-white outline-none">
-                                        <option value="kk">Kartu Keluarga (KK)</option>
-                                        <option value="akte_kelahiran">Akte Kelahiran</option>
-                                        <option value="ijazah_terakhir">Ijazah Terakhir</option>
-                                        <option value="lainnya">Dokumen Lainnya</option>
+                                        <optgroup label="Identitas & Kependudukan">
+                                            <option value="kk">Kartu Keluarga (KK)</option>
+                                            <option value="akta">Akta Kelahiran</option>
+                                            <option value="ktp_siswa">KTP / KIA Murid (Opsional jika belum punya)</option>
+                                            <option value="ktp_ayah">KTP Ayah Kandung</option>
+                                            <option value="ktp_ibu">KTP Ibu Kandung</option>
+                                            <option value="ktp_wali">KTP Wali Murid</option>
+                                        </optgroup>
+                                        <optgroup label="Akademik & Layanan Khusus">
+                                            <option value="pasfoto">Pasfoto Resmi (3x4 / 4x6)</option>
+                                            <option value="ijazah_terakhir">Ijazah Terakhir / SKL</option>
+                                            <option value="rapor_sebelumnya">Rapor / Transkrip Nilai Terakhir</option>
+                                            <option value="surat_mutasi">Surat Keterangan Pindah / Mutasi</option>
+                                            <option value="surat_psikolog">Surat Keterangan / Asesmen Psikolog (ABK)</option>
+                                            <option value="keterangan_medis">Surat Keterangan Riwayat Medis</option>
+                                            <option value="kartu_bantuan">Kartu Bantuan (KIP / PKH / KKS / SKTM)</option>
+                                            <option value="paspor_visa">Paspor / Dokumen Domisili Luar Negeri</option>
+                                            <option value="lainnya">Dokumen Pendukung Lainnya</option>
+                                        </optgroup>
                                     </select>
                                 </div>
                                 <div>

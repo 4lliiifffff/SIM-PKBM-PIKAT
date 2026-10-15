@@ -87,6 +87,8 @@ Route::prefix('buku-induk')->name('buku_induk.')->group(function () {
     Route::delete('/{siswa}',           [\App\Http\Controllers\Admin\BukuIndukAdminController::class, 'hapus'])->name('hapus');
     Route::post('/{siswa}/inspek',      [\App\Http\Controllers\Admin\BukuIndukAdminController::class, 'inspek'])->name('inspek');
     Route::post('/{siswa}/kunci',       [\App\Http\Controllers\Admin\BukuIndukAdminController::class, 'toggleKunci'])->name('kunci');
+    Route::post('/{siswa}/dokumen',     [\App\Http\Controllers\Admin\BukuIndukAdminController::class, 'unggahDokumen'])->name('unggah_dokumen');
+    Route::delete('/{siswa}/dokumen/{dokumen}', [\App\Http\Controllers\Admin\BukuIndukAdminController::class, 'hapusDokumen'])->name('hapus_dokumen');
 
     // Rapor Akademik / Data Nilai Siswa
     Route::get('/{siswa}/rapor',                   [\App\Http\Controllers\Admin\BukuIndukAdminController::class, 'indexRapor'])->name('rapor.index');
@@ -293,13 +295,18 @@ Route::prefix('penggajian')->name('penggajian.')->group(function () {
     Route::get('/sk',                                  [PenggajianAdminController::class, 'skIndex'])->name('sk.index');
     Route::post('/sk',                                 [PenggajianAdminController::class, 'skSimpan'])->name('sk.simpan');
     Route::get('/sk/{sk}',                             [PenggajianAdminController::class, 'skDetail'])->name('sk.detail');
-    Route::post('/sk/{sk}/item',                       [PenggajianAdminController::class, 'skItemSimpan'])->name('sk.item.simpan');
-    Route::delete('/sk/item/{item}',                   [PenggajianAdminController::class, 'skItemHapus'])->name('sk.item.hapus');
+    Route::post('/sk/{sk}/item',                       [PenggajianAdminController::class, 'skItemSimpan'])->name('sk.item_simpan');
+    Route::delete('/sk/item/{item}',                   [PenggajianAdminController::class, 'skItemHapus'])->name('sk.item_hapus');
+    Route::post('/sk/{sk}/item-simpan',                [PenggajianAdminController::class, 'skItemSimpan'])->name('sk.item.simpan');
+    Route::delete('/sk/item-hapus/{item}',             [PenggajianAdminController::class, 'skItemHapus'])->name('sk.item.hapus');
     Route::get('/{penggajian}',                        [PenggajianAdminController::class, 'detail'])->name('detail');
     Route::post('/{penggajian}/import-presensi',       [PenggajianAdminController::class, 'importPresensi'])->name('import_presensi');
-    Route::post('/{penggajian}/item',                  [PenggajianAdminController::class, 'tambahItem'])->name('item.simpan');
-    Route::delete('/item/{detail}',                    [PenggajianAdminController::class, 'hapusItem'])->name('item.hapus');
+    Route::post('/{penggajian}/item',                  [PenggajianAdminController::class, 'tambahItem'])->name('tambah_item');
+    Route::delete('/item/{detail}',                    [PenggajianAdminController::class, 'hapusItem'])->name('hapus_item');
+    Route::post('/{penggajian}/item-simpan',           [PenggajianAdminController::class, 'tambahItem'])->name('item.simpan');
+    Route::delete('/item-hapus/{detail}',              [PenggajianAdminController::class, 'hapusItem'])->name('item.hapus');
     Route::post('/{penggajian}/setujui',               [PenggajianAdminController::class, 'setujui'])->name('setujui');
+    Route::post('/{penggajian}/buka-kunci',             [PenggajianAdminController::class, 'bukaKunci'])->name('buka_kunci');
     Route::get('/{penggajian}/cetak-slip',             [PenggajianAdminController::class, 'cetakSlip'])->name('cetak_slip');
 });
 
@@ -311,8 +318,9 @@ use App\Http\Controllers\Admin\BospLpjAdminController;
 Route::prefix('bosp')->name('bosp.')->group(function () {
     Route::get('/',                                        [BospLpjAdminController::class, 'index'])->name('index');
     
-    // Unggah & Kelola Lampiran Berkas PDF
+    // Unggah, Scan Kamera & Kelola Lampiran Berkas PDF
     Route::post('/lampiran',                               [BospLpjAdminController::class, 'simpanLampiran'])->name('lampiran.simpan');
+    Route::post('/lampiran/scan',                          [BospLpjAdminController::class, 'simpanScan'])->name('lampiran.scan');
     Route::put('/lampiran/{lampiran}',                     [BospLpjAdminController::class, 'updateLampiran'])->name('lampiran.update');
     Route::post('/lampiran/{lampiran}/urutan',             [BospLpjAdminController::class, 'ubahUrutan'])->name('lampiran.urutan');
     Route::delete('/lampiran/{lampiran}',                  [BospLpjAdminController::class, 'hapusLampiran'])->name('lampiran.hapus');

@@ -9,9 +9,10 @@ Dokumen ini mereferensikan dan menegakkan seluruh aturan resmi yang didefinisika
    - Standardisasikan komponen UI yang dapat digunakan kembali (*reusable components*) seperti **Sidebar**, **Navbar**, **Footer**, **Tombol Aksi**, **Modal Dialog**, **Badge Status**, **Filter Pencarian**, dan **Form Upload** ke dalam `resources/views/komponen/*` atau `<x-... />`. Dilarang membuat kode redundan.
 3. **Memori Proyek SIMPIKAT & Kebaruan Kurikulum**: Memahami secara utuh domain *SIM PKBM Pintar Berbakat* yang berfokus murni pada **Pendidikan Kesetaraan (Paket A, Paket B, dan Paket C)**. Mengikuti regulasi Kurikulum Merdeka terbaru (Permendikbudristek No. 12 Tahun 2024) di mana **sudah tidak ada penjurusan IPA dan IPS pada Paket C**, serta pada PKBM objek penelitian **TIDAK ADA program kecakapan hidup, kursus, maupun pelatihan vokasi**.
 
-4. **Standarisasi Dokumen & UML**:
+4. **Standarisasi Dokumen SRS & Diagram UML 2.5**:
    - SRS wajib mengikuti struktur standar IEEE Std 830-1998 / ISO/IEC/IEEE 29148.
-   - Diagram UML wajib standar resmi UML 2.5 (Use Case, Activity, Sequence, Class, ERD) disertai format lengkap **Use Case Scenario** (Prakondisi, Pascakondisi, Main Flow, Alternative Flow, Exception Flow).
+   - Diagram UML wajib standar resmi UML 2.5: **Use Case Diagram** (Batas Sistem, 6 Aktor RBAC, elips Use Case berawalan Kata Kerja Aktif, relasi `<<include>>`, `<<extend>>`, asosiasi, generalisasi), Activity Diagram (Swimlanes), Sequence Diagram, Class Diagram, dan ERD Crow's Foot.
+   - Setiap Use Case **WAJIB disertai Use Case Scenario standar industri (Cockburn / IEEE)** yang mencakup ID Use Case, Nama, ID Kebutuhan SRS, Tingkat, Aktor Utama, Aktor Sekunder, Pemicu, Prakondisi, Pascakondisi Sukses/Gagal, Alur Utama bernomor urut, Alur Alternatif, Alur Pengecualian, Aturan Bisnis, serta **Metadata Implementasi Kode Laravel** (Controller, Method, Form Request, Model/Tabel, Rute URL).
 5. **Wajib Bahasa Indonesia**: Seluruh komunikasi, penjelasan teknis, dokumentasi, penamaan modul bisnis (misal: `BukuInduk`, `Akreditasi`, `Sarpras`, `WargaBelajar`, `Rombel`), dan antarmuka pengguna wajib menggunakan Bahasa Indonesia yang baku dan konsisten.
 6. **Wajib Pelacakan Progres Proyek & Sinkronisasi Spesifikasi (Project Progress & Specification Tracking)**:
    - Wajib memelihara dan memperbarui berkas master [DOKUMENTASI_PROGRES_PROYEK.md](file:///c:/laragon/www/SIMPIKAT/DOKUMENTASI_PROGRES_PROYEK.md) sebagai *Single Source of Truth*.
@@ -34,6 +35,7 @@ Dokumen ini mereferensikan dan menegakkan seluruh aturan resmi yang didefinisika
     - Dilarang keras menggunakan `backdrop-blur`, `backdrop-filter: blur(...)`, atau sejenisnya pada modal, drawer, maupun popup.
     - Gunakan drop overlay hitam polos dengan opacity yang tegas dan bersih (`bg-black/60` atau `rgba(0, 0, 0, 0.65)`).
 11. **Wajib Standardisasi Styling app.css & Ekosistem Komponen Reusable**:
+    - **Inspeksi Komponen Terlebih Dahulu**: Sebelum membuat atau memodifikasi tampilan Blade, AI-Agent WAJIB membaca [docs/STANDARISASI_STYLE_DAN_EKOSISTEM_KOMPONEN.md](file:///c:/laragon/www/SIMPIKAT/docs/STANDARISASI_STYLE_DAN_EKOSISTEM_KOMPONEN.md) dan memanfaatkan komponen terpusat di `resources/views/komponen/ui/*` (seperti `<x-komponen.ui.drag-drop-upload ... />`, `<x-komponen.ui.dropdown-searchable ... />`, `<x-komponen.ui.tombol ... />`, `<x-komponen.ui.modal-konfirmasi ... />`, `<x-komponen.ui.badge-status ... />`, `<x-komponen.ui.kartu-statistik ... />`).
     - Seluruh antarmuka wajib mengikuti token warna resmi Tricolor PKBM Pintar Berbakat (Navy `#1B3A78`, Red `#E31E24`, Gold `#F5A017`, Emerald, Slate), tipografi Satoshi/Geist/JetBrains Mono, Button Architecture, Double-Bezel Card, dan Bento Grids dari `app.css`.
     - Wajib memusatkan komponen yang dapat digunakan kembali ke dalam `resources/views/komponen/*` dan dilarang menduplikasi kode UI antar-view.
 12. **Wajib Pencatatan Perubahan Signifikan & Penulisan Laporan Proyek Akhir di Folder docs/**:

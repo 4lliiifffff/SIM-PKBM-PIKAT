@@ -31,10 +31,15 @@ class PmbPendaftaranController extends Controller
             'tanggal_lahir'      => ['required', 'date'],
             'apakah_luar_negeri' => ['nullable', 'boolean'],
             'catatan_pmb'        => ['nullable', 'string'],
-            'berkas_pasfoto'     => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
-            'berkas_kk'          => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp,pdf', 'max:5120'],
-            'berkas_akta'        => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp,pdf', 'max:5120'],
-            'berkas_ijazah'      => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp,pdf', 'max:5120'],
+            'berkas_pasfoto'        => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
+            'berkas_kk'             => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp,pdf', 'max:5120'],
+            'berkas_akta'           => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp,pdf', 'max:5120'],
+            'berkas_ktp_siswa'      => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp,pdf', 'max:5120'],
+            'berkas_ktp_ayah'       => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp,pdf', 'max:5120'],
+            'berkas_ktp_ibu'        => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp,pdf', 'max:5120'],
+            'berkas_ktp_wali'       => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp,pdf', 'max:5120'],
+            'berkas_ijazah'         => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp,pdf', 'max:5120'],
+            'berkas_surat_psikolog' => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp,pdf', 'max:5120'],
         ]);
 
         $nomorPendaftaran = PendaftaranPmb::buatNomorPendaftaranUnik();
@@ -56,10 +61,15 @@ class PmbPendaftaranController extends Controller
 
         // Simpan Berkas Dokumen Pendukung PMB
         $mapDokumen = [
-            'berkas_pasfoto' => 'pasfoto',
-            'berkas_kk'      => 'kk',
-            'berkas_akta'    => 'akta',
-            'berkas_ijazah'  => 'ijazah_terakhir',
+            'berkas_pasfoto'        => 'pasfoto',
+            'berkas_kk'             => 'kk',
+            'berkas_akta'           => 'akta',
+            'berkas_ktp_siswa'      => 'ktp_siswa',
+            'berkas_ktp_ayah'       => 'ktp_ayah',
+            'berkas_ktp_ibu'        => 'ktp_ibu',
+            'berkas_ktp_wali'       => 'ktp_wali',
+            'berkas_ijazah'         => 'ijazah_terakhir',
+            'berkas_surat_psikolog' => 'surat_psikolog',
         ];
 
         foreach ($mapDokumen as $inputName => $jenis) {

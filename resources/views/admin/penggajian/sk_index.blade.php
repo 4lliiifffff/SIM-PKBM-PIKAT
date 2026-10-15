@@ -29,10 +29,16 @@
         </div>
 
         <div>
-            <button type="button" onclick="document.getElementById('modal-tambah-sk').showModal()" class="inline-flex items-center gap-2 px-4 py-2 text-xs font-bold text-white bg-navy-900 hover:bg-navy-800 rounded-xl transition-colors shadow-sm">
-                <x-komponen.ikon nama="plus" kelas="w-4 h-4" />
-                <span>+ Terbitkan SK Baru</span>
-            </button>
+            <x-komponen.ui.tombol 
+                tipe="button" 
+                onclick="document.getElementById('modal-tambah-sk').showModal()" 
+                varian="primary" 
+                ukuran="sm" 
+                ikon="plus" 
+                kelas="w-full sm:w-auto"
+            >
+                + Terbitkan SK Baru
+            </x-komponen.ui.tombol>
         </div>
     </div>
 
@@ -67,10 +73,16 @@
 
                 <div class="pt-4 mt-4 border-t border-slate-100 flex items-center justify-between">
                     <span class="text-[11px] text-slate-400">Tersinkronisasi Payroll</span>
-                    <a href="{{ route('admin.penggajian.sk.detail', $sk->id) }}" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold text-navy-900 bg-navy-50 hover:bg-navy-100 rounded-xl transition-colors">
-                        <span>Kelola Butir Tarif</span>
-                        <x-komponen.ikon nama="arrow-right" kelas="w-3.5 h-3.5" />
-                    </a>
+                    <x-komponen.ui.tombol 
+                        tipe="link" 
+                        href="{{ route('admin.penggajian.sk.detail', $sk->id) }}" 
+                        varian="secondary" 
+                        ukuran="xs" 
+                        ikon="arrow-right" 
+                        posisiIkon="kanan"
+                    >
+                        Kelola Butir Tarif
+                    </x-komponen.ui.tombol>
                 </div>
             </div>
         @empty

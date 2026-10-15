@@ -60,7 +60,9 @@ class PenggajianTutorService
 
         // Cari rombel yang diwalikan atau diajar oleh tutor
         $rombelIds = \App\Models\Rombel::where('tutor_id', $tutor->id)->pluck('id');
-        $jumlahSiswa = PesertaDidik::whereIn('rombel_id', $rombelIds)->count();
+        $jumlahSiswa = \App\Models\RaporAkademik::whereIn('rombel_id', $rombelIds)
+            ->distinct('peserta_didik_id')
+            ->count('peserta_didik_id');
 
         // Hapus rincian poin rapor lama jika ada dari sumber sistem_rapor
         $payroll->details()->where('jenis_kegiatan', 'rapor')->where('sumber_data', 'sistem_rapor')->delete();

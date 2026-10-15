@@ -57,16 +57,21 @@
                 </div>
             </form>
 
-            <div class="flex flex-wrap items-center gap-1.5 w-full sm:w-auto">
-                {{-- Tombol Tambah Lampiran Baru --}}
-                <x-komponen.ui.tombol onclick="bukaModalUploadBaru()" varian="primary" ukuran="sm" ikon="plus" kelas="flex-1 sm:flex-none">
-                    Tambah Lampiran
+            <div class="grid grid-cols-2 sm:flex sm:items-center gap-2 w-full sm:w-auto">
+                {{-- Tombol Scan Dokumen Fisik Otomatis Jadi PDF --}}
+                <x-komponen.ui.tombol onclick="bukaModalScannerDokumen()" varian="emerald" ukuran="sm" ikon="camera" kelas="w-full sm:w-auto">
+                    Scan Kamera
+                </x-komponen.ui.tombol>
+
+                {{-- Tombol Tambah Lampiran File PDF Baru --}}
+                <x-komponen.ui.tombol onclick="bukaModalUploadBaru()" varian="primary" ukuran="sm" ikon="plus" kelas="w-full sm:w-auto">
+                    Unggah PDF
                 </x-komponen.ui.tombol>
 
                 {{-- Tombol Unduh Seluruh Lampiran format ZIP --}}
                 @if($totalBerkas > 0)
                     <x-komponen.ui.tombol tipe="link" href="{{ route('admin.bosp.download_zip', ['tahun' => $tahun, 'tahap' => $tahap]) }}"
-                                           varian="secondary" ukuran="sm" ikon="file-zip" title="Unduh semua berkas dalam format ZIP">
+                                           varian="secondary" ukuran="sm" ikon="file-zip" title="Unduh semua berkas dalam format ZIP" kelas="w-full sm:w-auto">
                         Unduh ZIP
                     </x-komponen.ui.tombol>
                 @endif
@@ -74,10 +79,10 @@
                 {{-- Tombol Kompilasi / Penggabungan PDF --}}
                 <form action="{{ route('admin.bosp.gabungkan_pdf', ['tahun' => $tahun, 'tahap' => $tahap]) }}" method="POST"
                       onsubmit="return confirm('Gabungkan seluruh {{ $totalBerkas }} lampiran PDF menjadi 1 File Bundel LPJ BOSP {{ $tahun }}?')"
-                      class="flex-1 sm:flex-none">
+                      class="{{ $totalBerkas > 0 ? 'w-full sm:w-auto' : 'col-span-2 sm:w-auto' }}">
                     @csrf
-                    <x-komponen.ui.tombol tipe="submit" varian="emerald" ukuran="sm" ikon="file-pdf" :disabled="$totalBerkas === 0" kelas="w-full">
-                        Gabungkan PDF LPJ
+                    <x-komponen.ui.tombol tipe="submit" varian="secondary" ukuran="sm" ikon="file-pdf" :disabled="$totalBerkas === 0" kelas="w-full">
+                        Gabung LPJ
                     </x-komponen.ui.tombol>
                 </form>
             </div>
@@ -410,10 +415,14 @@
                                     <p class="text-[11px] text-slate-500 mt-0.5 leading-relaxed">{{ $config['deskripsi'] }}</p>
                                 </div>
 
-                                <x-komponen.ui.tombol onclick="bukaModalUploadDenganKategori('{{ $key }}', '{{ addslashes($config['label']) }}')"
-                                                       varian="primary" ukuran="xs" ikon="plus">
-                                    Unggah
-                                </x-komponen.ui.tombol>
+                                <div class="flex items-center gap-1.5 shrink-0">
+                                    <x-komponen.ui.tombol onclick="bukaModalScannerDokumen('{{ $key }}', '{{ addslashes($config['label']) }}')"
+                                                           varian="emerald" ukuran="xs" ikon="camera" hanyaIkon title="Scan dokumen kamera langsung ke kategori ini" />
+                                    <x-komponen.ui.tombol onclick="bukaModalUploadDenganKategori('{{ $key }}', '{{ addslashes($config['label']) }}')"
+                                                           varian="primary" ukuran="xs" ikon="plus">
+                                        Unggah
+                                    </x-komponen.ui.tombol>
+                                </div>
                             </div>
 
                             {{-- Daftar Berkas PDF di Kategori Ini --}}
@@ -732,5 +741,8 @@
         document.getElementById('modal-edit-lampiran').showModal();
     }
 </script>
+
+{{-- Modal Scanner Dokumen Fisik Kamera BOSP --}}
+@include('admin.bosp.partials.modal_scanner')
 
 @endsection

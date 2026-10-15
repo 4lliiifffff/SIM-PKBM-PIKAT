@@ -730,4 +730,64 @@ class BukuIndukAdminController extends Controller
             return back()->with('error', 'Gagal menghapus lembar rapor: ' . $e->getMessage());
         }
     }
+
+    /**
+     * Unggah berkas dokumen pendukung Buku Induk oleh Admin TU.
+     */
+    public function unggahDokumen(Request $request, PesertaDidik $siswa): RedirectResponse
+    {
+        $validJenis = implode(',', array_keys(\App\Models\DokumenPesertaDidik::DAFTAR_JENIS_DOKUMEN));
+
+        $request->validate([
+            'jenis_dokumen' => ['required', 'string', 'in:' . $validJenis],
+            'berkas'        => ['required', 'file', 'mimes:jpg,jpeg,png,webp,pdf,docx', 'max:5120'],
+        ]);
+
+        $file = $request->file('berkas');
+        $namaBerkas = $file->getClientOriginalName();
+        $format = $file->getClientOriginalExtension();
+        $path = $file->store('dokumen_siswa', 'public');
+
+        $dokumen = \App\Models\DokumenPesertaDidik::create([
+            'peserta_didik_id' => $siswa->id,
+            'jenis_dokumen'    => $request->jenis_dokumen,
+            'nama_berkas'      => $namaBerkas,
+            'path_berkas'      => $path,
+            'format_berkas'    => $format,
+        ]);
+
+        LogAudit::catat(
+            tindakan: 'unggah_dokumen_buku_induk',
+            modul: 'buku_induk',
+            targetId: $siswa->id,
+            baru: $dokumen->toArray()
+        );
+
+        return redirect()->route('admin.buku_induk.tampil', ['siswa' => $siswa->id, 'tab' => 'inspeksi'])
+            ->with('sukses', 'Dokumen ' . $dokumen->label_jenis_dokumen . ' berhasil diunggah.');
+    }
+
+    /**
+     * Hapus berkas dokumen pendukung Buku Induk oleh Admin TU.
+     */
+    public function hapusDokumen(PesertaDidik $siswa, \App\Models\DokumenPesertaDidik $dokumen): RedirectResponse
+    {
+        if ($dokumen->peserta_didik_id !== $siswa->id) {
+            abort(403, 'Akses tidak sah.');
+        }
+
+        $dataLama = $dokumen->toArray();
+        \Illuminate\Support\Facades\Storage::disk('public')->delete($dokumen->path_berkas);
+        $dokumen->delete();
+
+        LogAudit::catat(
+            tindakan: 'hapus_dokumen_buku_induk',
+            modul: 'buku_induk',
+            targetId: $siswa->id,
+            lama: $dataLama
+        );
+
+        return redirect()->route('admin.buku_induk.tampil', ['siswa' => $siswa->id, 'tab' => 'inspeksi'])
+            ->with('sukses', 'Dokumen pendukung berhasil dihapus.');
+    }
 }
