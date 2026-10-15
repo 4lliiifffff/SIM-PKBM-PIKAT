@@ -740,6 +740,16 @@ Setiap penambahan fitur atau penyesuaian kode **WAJIB** dicatat di bawah ini den
   - [docs/RENCANA_IMPLEMENTASI_KEUANGAN_DAN_PENGGAJIAN_TUTOR.md](file:///c:/laragon/www/SIMPIKAT/docs/RENCANA_IMPLEMENTASI_KEUANGAN_DAN_PENGGAJIAN_TUTOR.md)
   - [.agents/rules/08-payroll-and-simplified-finance-plan.md](file:///c:/laragon/www/SIMPIKAT/.agents/rules/08-payroll-and-simplified-finance-plan.md)
 
+### [2026-10-15] Distribusi Akun Terpadu & Relasi Pengampuan Langsung Tutor dari Ekosistem Presensi
+- **Ruang Lingkup & Pencapaian**:
+  - Migrasi basis data `2026_10_15_000001_tambah_tutor_id_di_tabel_peserta_didik.php` untuk menambahkan kolom `tutor_id` (foreign key ke tabel `pengguna`) pada tabel `peserta_didik`.
+  - Pembaruan model [PesertaDidik.php](file:///c:/laragon/www/SIMPIKAT/app/Models/PesertaDidik.php) dengan relasi `tutorPembimbing(): BelongsTo` dan model [Pengguna.php](file:///c:/laragon/www/SIMPIKAT/app/Models/Pengguna.php) dengan relasi `muridBinaan(): HasMany`.
+  - Pembangunan dan eksekusi seeder terpadu [DistribusiAkunPresensiSeeder.php](file:///c:/laragon/www/SIMPIKAT/database/seeders/DistribusiAkunPresensiSeeder.php):
+    - Mendistribusikan 10 akun Pendidik dan Tenaga Kependidikan riil PKBM Pintar Berbakat (Kepala PKBM Dara Agstiana, M.Pd., Admin TU Natasya Dwi Putri, dan 8 Tutor Pengajar: Sendi, Nailul, Wina, Inka, Tary, Maura, Nova, dan Dani).
+    - Membentuk 12 Rombongan Belajar (Rombel Tingkat 1 s.d. 12) dengan Tutor Wali Rombel resmi.
+    - Mengimpor 92 Peserta Didik riil ke Buku Induk Register Abadi Kemendikbudristek dengan penugasan tutor pembimbing langsung (pengampuan 1-to-N).
+    - Menerbitkan 92 akun login siswa (role `murid`), 92 akun orang tua/wali (role `orang_tua`), penempatan pada e-Rapor aktif, dan penerbitan Kartu Pelajar Digital ber-QR Token.
+
 ### [2026-10-12] Standardisasi Dokumen Persyaratan PMB & Buku Induk (KTP Orang Tua, KTP Murid, Akta, KK & Asesmen Psikolog ABK)
 - **Ruang Lingkup & Pencapaian**:
   - Memperluas katalog dokumen pada model [DokumenPesertaDidik.php](file:///c:/laragon/www/SIMPIKAT/app/Models/DokumenPesertaDidik.php) melalui konstanta terpusat `DAFTAR_JENIS_DOKUMEN` dan accessor `label_jenis_dokumen` yang mencakup: Kartu Keluarga (KK), Akta Kelahiran, KTP/KIA Murid (opsional jika belum memiliki), KTP Ayah Kandung, KTP Ibu Kandung, KTP Wali Murid, Ijazah Terakhir/SKL, Rapor Sekolah Sebelumnya, Surat Keterangan Pindah/Mutasi, Surat Keterangan/Asesmen Psikolog (khusus ABK), Surat Keterangan Medis, Kartu Bantuan Pendidikan (KIP/PKH/KKS/SKTM), Paspor/Visa Domisili Luar Negeri, dan Dokumen Pendukung Lainnya.

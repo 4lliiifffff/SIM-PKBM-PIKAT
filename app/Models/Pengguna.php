@@ -190,6 +190,14 @@ class Pengguna extends Authenticatable
     }
 
     /**
+     * Warga belajar / peserta didik yang dibina langsung oleh pengguna ini sebagai Tutor Pembimbing.
+     */
+    public function muridBinaan(): HasMany
+    {
+        return $this->hasMany(PesertaDidik::class, 'tutor_id');
+    }
+
+    /**
      * Penilaian akreditasi yang dilakukan oleh pengguna ini sebagai Asesor.
      */
     public function penilaianAsesor(): HasMany

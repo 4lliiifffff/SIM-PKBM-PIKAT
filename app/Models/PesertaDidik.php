@@ -49,6 +49,7 @@ class PesertaDidik extends Model
 
     protected $fillable = [
         'pengguna_id',
+        'tutor_id',
         'wali_id',
         'pendaftaran_pmb_id',
         'nomor_register',
@@ -197,6 +198,11 @@ class PesertaDidik extends Model
     public function wali(): BelongsTo
     {
         return $this->belongsTo(Pengguna::class, 'wali_id');
+    }
+
+    public function tutorPembimbing(): BelongsTo
+    {
+        return $this->belongsTo(Pengguna::class, 'tutor_id');
     }
 
     public function rombel()
