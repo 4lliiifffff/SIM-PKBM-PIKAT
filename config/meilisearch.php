@@ -5,32 +5,27 @@ declare(strict_types=1);
 return [
     /*
     |--------------------------------------------------------------------------
-    | Status Keaktifan Elasticsearch
+    | Status Keaktifan Meilisearch
     |--------------------------------------------------------------------------
-    | Menentukan apakah mesin pencari Elasticsearch diaktifkan pada sistem.
+    | Menentukan apakah mesin pencari Meilisearch diaktifkan pada sistem.
     */
-    'aktif' => env('ELASTICSEARCH_ENABLED', false),
+    'aktif' => env('MEILISEARCH_ENABLED', false),
 
     /*
     |--------------------------------------------------------------------------
-    | Endpoint Host Elasticsearch
+    | Endpoint Host Meilisearch
     |--------------------------------------------------------------------------
-    | URL atau alamat IP cluster Elasticsearch.
+    | URL atau alamat IP server Meilisearch (default port 7700).
     */
-    'host' => env('ELASTICSEARCH_HOST', 'http://127.0.0.1:9200'),
+    'host' => env('MEILISEARCH_HOST', 'http://127.0.0.1:7700'),
 
     /*
     |--------------------------------------------------------------------------
-    | Autentikasi
+    | API Key / Kredensial Otorisasi
     |--------------------------------------------------------------------------
-    | Kredensial dasar atau API Key untuk koneksi ke cluster Elasticsearch.
+    | Kunci API Master atau Search API Key untuk koneksi ke Meilisearch.
     */
-    'auth' => [
-        'tipe'     => env('ELASTICSEARCH_AUTH_TYPE', 'basic'), // 'basic', 'api_key', 'none'
-        'username' => env('ELASTICSEARCH_USERNAME', ''),
-        'password' => env('ELASTICSEARCH_PASSWORD', ''),
-        'api_key'  => env('ELASTICSEARCH_API_KEY', ''),
-    ],
+    'api_key' => env('MEILISEARCH_KEY', env('MEILISEARCH_API_KEY', '')),
 
     /*
     |--------------------------------------------------------------------------
@@ -38,29 +33,31 @@ return [
     |--------------------------------------------------------------------------
     | Awalan nama indeks untuk menghindari tabrakan data dan batas waktu kueri.
     */
-    'index_prefix' => env('ELASTICSEARCH_INDEX_PREFIX', 'simpikat_'),
-    'timeout'      => (int) env('ELASTICSEARCH_TIMEOUT', 2), // detik
+    'index_prefix' => env('MEILISEARCH_INDEX_PREFIX', 'simpikat_'),
+    'timeout'      => (int) env('MEILISEARCH_TIMEOUT', 2), // detik
 
     /*
     |--------------------------------------------------------------------------
     | Fallback Otomatis ke Database
     |--------------------------------------------------------------------------
-    | Jika true, saat Elasticsearch offline/gagal, kueri otomatis beralih
+    | Jika true, saat Meilisearch offline/gagal, kueri otomatis beralih
     | ke kueri SQL Eloquent database tanpa menimbulkan error 500 ke pengguna.
     */
-    'fallback_database' => env('ELASTICSEARCH_FALLBACK_ON_FAILURE', true),
+    'fallback_database' => env('MEILISEARCH_FALLBACK_ON_FAILURE', true),
 
     /*
     |--------------------------------------------------------------------------
     | Pemetaan Indeks Model
     |--------------------------------------------------------------------------
-    | Daftar model yang terdaftar dalam pencarian Elasticsearch.
+    | Daftar model yang terdaftar dalam pencarian Meilisearch.
     */
     'model_terindeks' => [
-        \App\Models\PesertaDidik::class      => 'peserta_didik',
-        \App\Models\ProgramPendidikan::class => 'program_pendidikan',
-        \App\Models\Postingan::class         => 'postingan',
-        \App\Models\DokumenAkreditasi::class => 'dokumen_akreditasi',
-        \App\Models\PesanMasuk::class        => 'pesan_masuk',
+        \App\Models\PesertaDidik::class         => 'peserta_didik',
+        \App\Models\ProgramPendidikan::class    => 'program_pendidikan',
+        \App\Models\Postingan::class            => 'postingan',
+        \App\Models\DokumenAkreditasi::class    => 'dokumen_akreditasi',
+        \App\Models\PesanMasuk::class           => 'pesan_masuk',
+        \App\Models\BospLampiran::class         => 'bosp_lampiran',
+        \App\Models\KeuanganTransaksiKas::class => 'keuangan_transaksi_kas',
     ],
 ];

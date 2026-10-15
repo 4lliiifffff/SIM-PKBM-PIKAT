@@ -22,7 +22,7 @@ class ProgramPublikController extends Controller
         $cari = $request->get('cari');
 
         if ($cari) {
-            $program = ProgramPendidikan::cariElastic($cari, ['judul', 'deskripsi_singkat', 'deskripsi_lengkap', 'kode_program'])
+            $program = ProgramPendidikan::cariMeili($cari, ['judul', 'deskripsi_singkat', 'deskripsi_lengkap', 'kode_program'])
                 ->filter(fn($p) => $p->is_aktif);
         } else {
             $program = ProgramPendidikan::aktif()->get();

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use App\Traits\DapatDicariMeili;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -11,26 +12,33 @@ use Illuminate\Support\Facades\Storage;
 
 /**
  * Model BospLampiranPdf - Berkas Lampiran PDF Terstruktur BOSP.
- *
- * @property int    $id
- * @property int    $tahun_anggaran
- * @property string $tahap
- * @property string $kategori_lampiran
- * @property string $judul_dokumen
- * @property string|null $nomor_surat_berkas
- * @property string|null $tanggal_berkas
- * @property string $file_pdf_path
- * @property int    $ukuran_file_byte
- * @property int    $jumlah_halaman
- * @property int    $urutan
- * @property bool   $is_wajib
- * @property int|null $diunggah_oleh
  */
 class BospLampiranPdf extends Model
 {
-    use HasFactory;
+    use HasFactory, DapatDicariMeili;
 
     protected $table = 'bosp_lampiran_pdf';
+
+    public array $kolomPencarianFallback = [
+        'judul_dokumen',
+        'nomor_surat_berkas',
+        'kategori_lampiran',
+        'tahun_anggaran',
+    ];
+
+    public function keArrayPencarian(): array
+    {
+        return [
+            'id'                 => $this->id,
+            'tahun_anggaran'     => $this->tahun_anggaran,
+            'tahap'              => $this->tahap,
+            'kategori_lampiran'  => $this->kategori_lampiran,
+            'judul_dokumen'      => $this->judul_dokumen,
+            'nomor_surat_berkas' => $this->nomor_surat_berkas,
+            'tanggal_berkas'     => $this->tanggal_berkas ? (string)$this->tanggal_berkas : null,
+            'file_pdf_path'      => $this->file_pdf_path,
+        ];
+    }
 
     public const KATEGORI_DAFTAR = [
         'sk_tim' => [

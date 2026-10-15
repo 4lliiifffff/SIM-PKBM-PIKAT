@@ -4,13 +4,14 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use App\Traits\DapatDicariMeili;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class KeuanganTransaksiKas extends Model
 {
-    use HasFactory;
+    use HasFactory, DapatDicariMeili;
 
     protected $table = 'keuangan_transaksi_kas';
 
@@ -73,5 +74,22 @@ class KeuanganTransaksiKas extends Model
         $tgl = date('Ymd');
         $random = strtoupper(bin2hex(random_bytes(2)));
         return "{$prefix}-{$tgl}-{$random}";
+    }
+
+    /**
+     * Konversi data transaksi kas ke format dokumen pencarian Meilisearch.
+     */
+    public function keArrayPencarian(): array
+    {
+        return [
+            'id'              => $this->id,
+            'nomor_transaksi' => $this->nomor_transaksi,
+            'jenis'           => $this->jenis,
+            'label_kategori'  => $this->label_kategori,
+            'keterangan'      => $this->keterangan,
+            'nama_pihak'      => $this->nama_pihak,
+            'nominal'         => (float) $this->nominal,
+            'tanggal'         => $this->tanggal ? $this->tanggal->format('Y-m-d') : null,
+        ];
     }
 }

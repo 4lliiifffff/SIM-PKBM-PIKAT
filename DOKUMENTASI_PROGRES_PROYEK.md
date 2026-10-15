@@ -848,15 +848,33 @@ Setiap penambahan fitur atau penyesuaian kode **WAJIB** dicatat di bawah ini den
   - Mengintegrasikan menu *Keuangan & Kas* serta *Penggajian Tutor* pada sidebar admin dan modul pencarian spotlight.
   - Melakukan verifikasi *end-to-end* pengujian alur kerja sistem dengan hasil 100% valid dan sukses.
 
-### [2026-10-08] Implementasi Fitur Pemindai Dokumen Fisik BOSP Kamera Otomatis Menjadi PDF
-- **Ruang Lingkup & Inovasi**:
-  - Pembangunan fitur pemindai dokumen fisik (*WebRTC Live Viewfinder*) langsung di peramban tanpa memerlukan aplikasi scanner pihak ketiga.
-  - Penyediaan filter penjernih dokumen berbasis Canvas API: *Dokumen Bersih (Hitam Putih Kontras Tinggi)*, *Kontras Tinggi*, *Warna Tajam (Stempel/Meterai)*, dan *Foto Asli*.
-  - Dukungan pemindaian multi-halaman (*multi-page batch capture*) dengan galeri thumbnail interaktif (tambah/hapus lembar).
-  - Pembangunan service backend [LayananPemindaiDokumenBosp.php](file:///c:/laragon/www/SIMPIKAT/app/Services/LayananPemindaiDokumenBosp.php) yang memproses citra resolusi tinggi, mengoptimasi kompresi GD JPEG, dan menata gambar ke dalam halaman dokumen PDF berstandar A4 menggunakan FPDF/FPDI.
-  - Integrasi controller [BospLpjAdminController.php](file:///c:/laragon/www/SIMPIKAT/app/Http/Controllers/Admin/BospLpjAdminController.php) pada endpoint `POST /admin/bosp/lampiran/scan` yang otomatis menyimpan berkas ke repositori lampiran BOSP dan menyusun nomor urut sekuensial.
-  - Penyediaan antarmuka modal responsif [modal_scanner.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/admin/bosp/partials/modal_scanner.blade.php) pada halaman kearsipan BOSP dengan tombol akses cepat per kategori.
-  - Penambahan unit test [BospLpjTest.php](file:///c:/laragon/www/SIMPIKAT/tests/Feature/BospLpjTest.php) untuk verifikasi konversi otomatis gambar ke PDF.
+### [2026-10-16] Migrasi Penuh Mesin Pencari ke Meilisearch & Pembersihan Tuntas Dependensi Elasticsearch
+- **Ruang Lingkup & Latar Belakang**:
+  - Penggantian total mesin pencari Elasticsearch dengan Meilisearch v1.x (port 7700) untuk seluruh modul SIMPIKAT.
+  - Alasan teknis: Mengeliminasi beban konsumsi memori tinggi Elasticsearch (2 hingga 4 GB RAM JVM) menjadi sangat ringan (~50-100 MB RAM) dengan kemampuan pencarian instan (*search-as-you-type*) dan toleransi saltik (*typo-tolerance*) alami.
+- **Implementasi Teknis**:
+  - **Konfigurasi & Service Engine**:
+    - [config/meilisearch.php](file:///c:/laragon/www/SIMPIKAT/config/meilisearch.php): Konfigurasi host, API key, index prefix `simpikat_`, batas timeout kueri, dan mode *graceful database fallback*.
+    - [LayananMeilisearch.php](file:///c:/laragon/www/SIMPIKAT/app/Services/Meilisearch/LayananMeilisearch.php): Service klien HTTP Meilisearch terpusat (kesehatan node, pembuatan indeks, sinkronisasi batch, pencarian, penghapusan dokumen).
+    - [DapatDicariMeili.php](file:///c:/laragon/www/SIMPIKAT/app/Traits/DapatDicariMeili.php): Trait Eloquent dengan sinkronisasi event otomatis (`saved`, `deleted`, `restored`), kueri `cariMeili()`, dan mekanisme fallback otomatis ke database tanpa memicu error 500 saat node offline.
+  - **Pemetaan Model Terindeks**:
+    - [PesertaDidik.php](file:///c:/laragon/www/SIMPIKAT/app/Models/PesertaDidik.php): Penelusuran cepat nama siswa, nomor register, NIK, dan NISN.
+    - [ProgramPendidikan.php](file:///c:/laragon/www/SIMPIKAT/app/Models/ProgramPendidikan.php): Penelusuran katalog paket kesetaraan A, B, C.
+    - [Postingan.php](file:///c:/laragon/www/SIMPIKAT/app/Models/Postingan.php): Penelusuran artikel berita dan pengumuman.
+    - [DokumenAkreditasi.php](file:///c:/laragon/www/SIMPIKAT/app/Models/DokumenAkreditasi.php): Penelusuran 72 butir instrumen akreditasi BAN-PDM.
+    - [PesanMasuk.php](file:///c:/laragon/www/SIMPIKAT/app/Models/PesanMasuk.php): Penelusuran pesan konsultasi masyarakat/PMB.
+    - [BospLampiran.php](file:///c:/laragon/www/SIMPIKAT/app/Models/BospLampiran.php): Penelusuran arsip kuitansi dan dokumen PDF BOSP.
+    - [KeuanganTransaksiKas.php](file:///c:/laragon/www/SIMPIKAT/app/Models/KeuanganTransaksiKas.php): Penelusuran kuitansi kas pemasukan/pengeluaran.
+  - **Perintah Artisan Meilisearch**:
+    - `php artisan meili:status`: Memeriksa kondisi kesehatan koneksi dan jumlah dokumen terindeks.
+    - `php artisan meili:buat-indeks`: Membuat dan mengonfigurasi skema atribut yang dapat dicari dan difilter.
+    - `php artisan meili:reindex`: Mengindeks ulang data secara massal dari database MySQL ke Meilisearch.
+  - **Pembersihan Tuntas Sisa Elasticsearch (Zero Leftover)**:
+    - Seluruh file lama dihapus tuntas: `config/elasticsearch.php`, `DapatDicariElastic.php`, `LayananElasticsearch.php`, perintah `elastic:*`, dan `tests/Feature/ElasticsearchSearchTest.php`.
+    - Semua controller terkait diperbarui ke `cariMeili` / `LayananMeilisearch`: [BerandaController.php](file:///c:/laragon/www/SIMPIKAT/app/Http/Controllers/Publik/BerandaController.php), [ProgramPublikController.php](file:///c:/laragon/www/SIMPIKAT/app/Http/Controllers/Publik/ProgramPublikController.php), dan [BukuIndukAdminController.php](file:///c:/laragon/www/SIMPIKAT/app/Http/Controllers/Admin/BukuIndukAdminController.php).
+    - Seluruh dokumen formal diperbarui: [docs/SRS_SIMPIKAT.md](file:///c:/laragon/www/SIMPIKAT/docs/SRS_SIMPIKAT.md), [docs/implementation_roadmap.md](file:///c:/laragon/www/SIMPIKAT/docs/implementation_roadmap.md), serta penerbitan panduan operasional baru [docs/PANDUAN_MEILISEARCH_DAN_PENCARIAN_DOKUMEN.md](file:///c:/laragon/www/SIMPIKAT/docs/PANDUAN_MEILISEARCH_DAN_PENCARIAN_DOKUMEN.md).
+- **Pengujian & Verifikasi**:
+  - Dibuat suite pengujian fitur baru [MeilisearchSearchTest.php](file:///c:/laragon/www/SIMPIKAT/tests/Feature/MeilisearchSearchTest.php) dengan 8 skenario pengujian unit/fitur mencakup command artisan, model search fallback, dan HTTP mocking Meilisearch client.
 
 ---
 

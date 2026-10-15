@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace App\Models;
 
-use App\Traits\DapatDicariElastic;
+use App\Traits\DapatDicariMeili;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Str;
 
 class ProgramPendidikan extends Model
 {
-    use HasFactory, DapatDicariElastic;
+    use HasFactory, DapatDicariMeili;
 
     protected $table = 'program_pendidikan';
 

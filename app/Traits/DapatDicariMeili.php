@@ -4,87 +4,86 @@ declare(strict_types=1);
 
 namespace App\Traits;
 
-use App\Services\Elasticsearch\LayananElasticsearch;
+use App\Services\Meilisearch\LayananMeilisearch;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 
 /**
- * Trait untuk memberikan kemampuan pencarian Elasticsearch pada Eloquent Model
+ * Trait untuk memberikan kemampuan pencarian cepat Meilisearch pada Eloquent Model
  * dengan sinkronisasi otomatis dan mekanisme Graceful Database Fallback.
  */
-trait DapatDicariElastic
+trait DapatDicariMeili
 {
     /**
      * Boot trait dan daftarkan event model.
      */
-    public static function bootDapatDicariElastic(): void
+    public static function bootDapatDicariMeili(): void
     {
         static::saved(function ($model) {
-            $model->sinkronkanKeElastic();
+            $model->sinkronkanKeMeili();
         });
 
         static::deleted(function ($model) {
-            $model->hapusDariElastic();
+            $model->hapusDariMeili();
         });
 
         if (method_exists(static::class, 'restored')) {
             static::restored(function ($model) {
-                $model->sinkronkanKeElastic();
+                $model->sinkronkanKeMeili();
             });
         }
     }
 
     /**
-     * Nama indeks singkat untuk model ini di Elasticsearch.
+     * Nama indeks singkat untuk model ini di Meilisearch.
      */
-    public function getNamaIndeksElastic(): string
+    public function getNamaIndeksMeili(): string
     {
-        return property_exists($this, 'namaIndeksElastic') && $this->namaIndeksElastic
-            ? $this->namaIndeksElastic
+        return property_exists($this, 'namaIndeksMeili') && $this->namaIndeksMeili
+            ? $this->namaIndeksMeili
             : $this->getTable();
     }
 
     /**
-     * Konversi atribut model ke payload array yang diindeks.
+     * Konversi atribut model ke payload array yang diindeks oleh Meilisearch.
      */
     public function keArrayPencarian(): array
     {
-        return $this->toArray();
+        return array_merge(['id' => $this->getKey()], $this->toArray());
     }
 
     /**
-     * Sinkronkan dokumen ke Elasticsearch.
+     * Sinkronkan dokumen ke Meilisearch.
      */
-    public function sinkronkanKeElastic(): bool
+    public function sinkronkanKeMeili(): bool
     {
-        $service = app(LayananElasticsearch::class);
+        $service = app(LayananMeilisearch::class);
         return $service->indeksDokumen(
-            $this->getNamaIndeksElastic(),
-            $this->getKey(),
+            $this->getNamaIndeksMeili(),
             $this->keArrayPencarian()
         );
     }
 
     /**
-     * Hapus dokumen dari Elasticsearch.
+     * Hapus dokumen dari Meilisearch.
      */
-    public function hapusDariElastic(): bool
+    public function hapusDariMeili(): bool
     {
-        $service = app(LayananElasticsearch::class);
+        $service = app(LayananMeilisearch::class);
         return $service->hapusDokumen(
-            $this->getNamaIndeksElastic(),
+            $this->getNamaIndeksMeili(),
             $this->getKey()
         );
     }
 
     /**
-     * Kueri pencarian fallback berbasis database jika Elasticsearch offline.
+     * Kueri pencarian fallback berbasis database jika Meilisearch offline.
      */
     public function scopeKueriPencarianFallback(Builder $query, string $kataKunci): Builder
     {
         $kolomPencarian = property_exists($this, 'kolomPencarianFallback')
             ? $this->kolomPencarianFallback
-            : ['judul', 'nama_lengkap', 'nama', 'deskripsi_singkat'];
+            : ['judul', 'nama_lengkap', 'nama', 'deskripsi_singkat', 'kode_program'];
 
         return $query->where(function (Builder $sub) use ($kataKunci, $kolomPencarian) {
             foreach ($kolomPencarian as $index => $kolom) {
@@ -100,21 +99,20 @@ trait DapatDicariElastic
     }
 
     /**
-     * Jalankan pencarian cerdas Elasticsearch dengan fallback database otomatis.
+     * Jalankan pencarian cerdas Meilisearch dengan fallback database otomatis.
      */
-    public static function cariElastic(
+    public static function cariMeili(
         string $kataKunci,
-        array $fields = [],
+        array $fields = ['*'],
         int $limit = 20,
-        int $offset = 0,
-        bool $fuzzy = true
+        int $offset = 0
     ): Collection {
         if (trim($kataKunci) === '') {
             return static::query()->limit($limit)->offset($offset)->get();
         }
 
         $instance = new static;
-        $service  = app(LayananElasticsearch::class);
+        $service  = app(LayananMeilisearch::class);
 
         $defaultFields = property_exists($instance, 'kolomPencarianFallback')
             ? $instance->kolomPencarianFallback
@@ -122,46 +120,57 @@ trait DapatDicariElastic
 
         $targetFields = !empty($fields) ? $fields : $defaultFields;
 
-        // 1. Coba kueri Elasticsearch
-        $hasilElastic = $service->cariMultiMatch(
-            $instance->getNamaIndeksElastic(),
+        // 1. Coba kueri Meilisearch
+        $hasilMeili = $service->cari(
+            $instance->getNamaIndeksMeili(),
             $kataKunci,
             $targetFields,
             $limit,
-            $offset,
-            $fuzzy
+            $offset
         );
 
-        // 2. Jika Elasticsearch berhasil & menemukan hasil
-        if ($hasilElastic !== null) {
-            $ids = $hasilElastic['ids'];
+        // 2. Jika Meilisearch berhasil & menemukan hasil
+        if ($hasilMeili !== null) {
+            $ids = $hasilMeili['ids'];
             if (empty($ids)) {
                 return new Collection();
             }
 
-            // Muat model terurut berdasarkan skor kecocokan ID Elasticsearch
+            // Ambil model Eloquent asli berdasarkan ID dengan mempertahankan urutan relevansi Meilisearch
             $models = static::whereIn($instance->getKeyName(), $ids)->get()->keyBy($instance->getKeyName());
-            $terurut = new Collection();
+            $hitsById = collect($hasilMeili['hits'] ?? [])->keyBy('id');
 
+            $ordered = new Collection();
             foreach ($ids as $id) {
                 if (isset($models[$id])) {
-                    $item = $models[$id];
-                    // Lampirkan snippet highlight jika ada
-                    if (isset($hasilElastic['highlight'][$id])) {
-                        $item->setAttribute('_highlight', $hasilElastic['highlight'][$id]);
+                    $model = $models[$id];
+                    if (isset($hitsById[$id]['_formatted'])) {
+                        $model->setAttribute('_formatted', $hitsById[$id]['_formatted']);
                     }
-                    $terurut->push($item);
+                    $ordered->push($model);
                 }
             }
 
-            return $terurut;
+            return $ordered;
         }
 
-        // 3. Fallback: Eksekusi kueri database SQL
+        // 3. Fallback: Eksekusi kueri LIKE database MySQL
         return static::query()
             ->kueriPencarianFallback($kataKunci)
             ->limit($limit)
             ->offset($offset)
             ->get();
+    }
+
+    /**
+     * Alias kompatibel untuk pencarian cepat.
+     */
+    public static function cariCepat(
+        string $kataKunci,
+        array $fields = ['*'],
+        int $limit = 20,
+        int $offset = 0
+    ): Collection {
+        return static::cariMeili($kataKunci, $fields, $limit, $offset);
     }
 }

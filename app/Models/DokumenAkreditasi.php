@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace App\Models;
 
-use App\Traits\DapatDicariElastic;
+use App\Traits\DapatDicariMeili;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class DokumenAkreditasi extends Model
 {
-    use DapatDicariElastic;
+    use DapatDicariMeili;
 
     protected $table = 'dokumen_akreditasi';
 
