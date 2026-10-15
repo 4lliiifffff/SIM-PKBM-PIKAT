@@ -9,7 +9,7 @@
 | Parameter | Keterangan |
 | :--- | :--- |
 | **Nama Sistem** | **SIMPIKAT** (*Sistem Informasi Manajemen PKBM Pintar Berbakat*) |
-| **Domain Operasional** | ERP & Sistem Manajemen Pendidikan Non-Formal (Kesetaraan Paket A, Paket B, Paket C, Vokasi/Kursus) |
+| **Domain Operasional** | ERP & Sistem Manajemen Pendidikan Non-Formal (Fokus Murni: Kesetaraan Paket A, Paket B, dan Paket C) |
 | **Teknologi Utama** | PHP 8.2+, Laravel 11/12 (MVC), MySQL 8.0, Blade Engine, Tailwind CSS, Alpine.js, Vanilla JS |
 | **Pustaka Utama** | `spatie/laravel-permission` (RBAC), `setasign/fpdi` & `setasign/fpdf` (PDF Engine & Merger) |
 | **Terakhir Diperbarui** | 2026-09-28 |
@@ -40,7 +40,7 @@ graph TD
 ### Detail Spesifikasi Modul
 
 #### Modul 1: CMS & Portal Publik Lembaga
-- **Fungsi Utama**: Profil lembaga, program kesetaraan/kursus, artikel berita, testimoni, FAQ dinamis, dan widget WhatsApp konsultasi interaktif.
+- **Fungsi Utama**: Profil lembaga, program kesetaraan (Paket A, B, dan C), artikel berita, testimoni, FAQ dinamis, dan widget WhatsApp konsultasi interaktif.
 - **Model Eloquent**: `PengaturanSitus`, `ProgramPendidikan`, `Postingan`, `Faq`, `GaleriMedia`, `PesanMasuk`.
 - **Migrasi**: `2026_08_10_000002_buat_tabel_pengaturan_situs`, `2026_08_10_000003_buat_tabel_pesan_masuk`, `2026_08_10_000004_buat_tabel_program_pendidikan`, `2026_08_10_000005_buat_tabel_postingan`, `2026_08_10_000006_buat_tabel_faq`, `2026_09_10_000000_buat_tabel_galeri_media`.
 - **Controller**: `Publik\BerandaController`, `Admin\PengaturanSitusAdminController`, `Admin\ProgramAdminController`, `Admin\PostinganAdminController`, `Admin\FaqAdminController`, `Admin\GaleriAdminController`, `Admin\InboxPesanAdminController`.
@@ -87,14 +87,14 @@ graph TD
 - **Rute**: `admin.akreditasi.*`, `admin.akreditasi.kurikulum.*`, `admin.akreditasi.sarpras.*`, `admin.akreditasi.pengelolaan.*`.
 - **Status**: **Selesai (100%)**
 
-#### Modul 7: Keuangan Lembaga (Buku Besar Akuntansi & Jurnal Umum)
-- **Fungsi Utama**: Sistem akuntansi lembaga berbasis *double-entry balancing*, Chart of Accounts (COA) 21 akun standar PKBM, Buku Besar per akun dengan riwayat saldo berjalan, Jurnal Umum, serta Laporan Keuangan Cetak A4 (Laba Rugi, Neraca Saldo, Arus Kas).
-- **Model Eloquent**: `AkunKeuangan`, `JurnalTransaksi`, `JurnalDetail`, `SumberDana`, `Penghargaan`, `KeikutsertaanUjianNasional`.
-- **Migrasi**: `2026_09_28_200000_buat_tabel_keuangan_buku_besar_dan_bosp_lampiran`.
-- **Seeder**: `database/seeders/KeuanganAkuntansiSeeder.php`.
+#### Modul 7: Keuangan Lembaga (Buku Kas Harian Sederhana & Sinkronisasi Akuntansi Otomatis)
+- **Fungsi Utama**: Pencatatan kas harian ramah staf non-akuntan (Alur Sederhana: Jenis Masuk/Keluar, Label Kategori, Nilai Rupiah, Bukti Nota) dengan penyajian Buku Kas Harian interaktif, dual Table-to-Card Pattern responsif, pencetakan BKU A4, serta otomatisasi pembukuan jurnal double-entry dan buku besar akuntansi di latar belakang untuk pemenuhan instrumen akreditasi BAN-PDM Standar 7.
+- **Model Eloquent**: `KeuanganTransaksiKas`, `KeuanganKategoriLabel`, `AkunKeuangan`, `JurnalTransaksi`, `JurnalDetail`, `SumberDana`, `Penghargaan`, `KeikutsertaanUjianNasional`.
+- **Migrasi**: `2026_09_28_200000_buat_tabel_keuangan_buku_besar_dan_bosp_lampiran`, `2026_10_08_000001_buat_tabel_keuangan_kas_sederhana`.
+- **Seeder**: `database/seeders/KeuanganAkuntansiSeeder.php`, `database/seeders/KeuanganKategoriLabelSeeder.php`.
 - **Controller**: `Admin\KeuanganAdminController`.
-- **Rute**: `admin.keuangan.index`, `admin.keuangan.jurnal.simpan`, `admin.keuangan.jurnal.hapus`, `admin.keuangan.akun.*`, `admin.keuangan.cetak_laporan`.
-- **Status**: **Selesai (100%)**
+- **Rute**: `admin.keuangan.index`, `admin.keuangan.kas.simpan`, `admin.keuangan.kas.hapus`, `admin.keuangan.jurnal.simpan`, `admin.keuangan.jurnal.hapus`, `admin.keuangan.akun.*`, `admin.keuangan.cetak_laporan`.
+- **Status**: **Selesai & Direfaktorisasi Total (100%)**
 
 #### Modul 8: Pusat Kearsipan & PDF Compiler BOSP LPJ Kesetaraan
 - **Fungsi Utama**: Pusat repositori berkas pertanggungjawaban dana BOSP per tahun & tahap (8 kategori slot PDF: SK Tim, SPTJM, RKAS, Rekening Koran, Kuitansi, Pajak NTPN, BAST, Laporan Realisasi), pemindai dokumen fisik kamera terintegrasi (*LayananPemindaiDokumenBosp*) dengan filter penjernih citra (B&W, Contrast, Color Boost) yang otomatis mengonversi foto kamera/galeri menjadi 1 berkas PDF resmi berstandar A4, progress tracker kelengkapan berkas wajib, dan mesin kompilasi 1-klik (*LayananPenggabungPdf*) yang menggabungkan seluruh dokumen PDF menjadi 1 Berkas Bundel LPJ Resmi ber-Cover A4.
@@ -749,6 +749,35 @@ Setiap penambahan fitur atau penyesuaian kode **WAJIB** dicatat di bawah ini den
     - Membentuk 12 Rombongan Belajar (Rombel Tingkat 1 s.d. 12) dengan Tutor Wali Rombel resmi.
     - Mengimpor 92 Peserta Didik riil ke Buku Induk Register Abadi Kemendikbudristek dengan penugasan tutor pembimbing langsung (pengampuan 1-to-N).
     - Menerbitkan 92 akun login siswa (role `murid`), 92 akun orang tua/wali (role `orang_tua`), penempatan pada e-Rapor aktif, dan penerbitan Kartu Pelajar Digital ber-QR Token.
+
+### [2026-10-15] Refactoring Halaman Keuangan & Otomatisasi Pencatatan Kas Sederhana Non-Akuntan
+- **Latar Belakang & Masalah**:
+  - Halaman keuangan sebelumnya menampilkan tabel debit/kredit, jurnal penyesuaian seimbang, dan bagan akun COA secara langsung yang terlalu rumit dan membingungkan bagi staf Tata Usaha PKBM non-akuntan.
+- **Penyelesaian & Refactoring Antarmuka ([resources/views/admin/keuangan/index.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/admin/keuangan/index.blade.php))**:
+  - Memprioritaskan Buku Kas Harian sederhana sebagai tampilan utama sistem (default tab `kas_harian`).
+  - Menghadirkan tombol aksi langsung yang sangat jelas: `+ Catat Uang Masuk` (hijau emerald) dan `- Catat Uang Keluar` (merah rose) serta `Cetak BKU A4`.
+  - Merancang Bento Card 4 metrik keuangan: Saldo Kas Bersih, Total Kas Masuk, Total Kas Keluar, dan Arus Kas Bersih dengan kalkulasi real-time.
+  - Menerapkan arsitektur *Dual Presentation* (Table-to-Card Pattern): Tabel relasional rapi untuk desktop dan kartu vertikal bertarget sentuh minimal 44x44px untuk smartphone tanpa horizontal overflow.
+  - Memisahkan laporan akuntansi formal (Jurnal Umum, Buku Besar, Neraca Saldo, Laba Rugi) ke dalam Tab 2 ("Laporan Akuntansi & BKU") yang ditujukan khusus saat keperluan visitasi akreditasi BAN-PDM Standar 7.
+  - Menstandarisasi modal formulir pencatatan kas dengan latar belakang gelap polos `backdrop:bg-black/60` tanpa efek blur.
+- **Otomasi Backend ([app/Http/Controllers/Admin/KeuanganAdminController.php](file:///c:/laragon/www/SIMPIKAT/app/Http/Controllers/Admin/KeuanganAdminController.php))**:
+  - Menyediakan filter kas harian berdasarkan tahun, bulan, jenis mutasi, kategori label, dan pencarian teks.
+  - Mengotomasi pencatatan double-entry di balik layar pada method `simpanKasSederhana`: saat kas masuk atau kas keluar dicatat oleh staf TU, sistem secara otomatis menerbitkan Jurnal Umum berimbang (Kas Utama 1101 vs Akun Pendapatan/Beban terkait).
+  - Mengotomasi penghapusan jurnal umum terkait saat transaksi kas harian dihapus pada method `hapusKasSederhana` untuk menjamin konsistensi saldo akuntansi.
+  - Menambahkan dukungan cetak lembar Buku Kas Umum (BKU) berstandar A4 pada method `cetakLaporan`.
+- **Penyelarasan Seeder ([database/seeders/KeuanganKategoriLabelSeeder.php](file:///c:/laragon/www/SIMPIKAT/database/seeders/KeuanganKategoriLabelSeeder.php) & [DatabaseSeeder.php](file:///c:/laragon/www/SIMPIKAT/database/seeders/DatabaseSeeder.php))**:
+  - Mendaftarkan `KeuanganKategoriLabelSeeder::class` ke dalam master `DatabaseSeeder.php`.
+  - Memetakan 25 master kategori label kas masuk dan keluar 1-to-1 dengan kode akun COA standar PKBM.
+  - Menghasilkan 10 contoh transaksi kas operasional riil bernilai puluhan juta rupiah yang tersinkronisasi otomatis dengan jurnal umum tanpa kata atau program vokasi.
+
+### [2026-10-15] Pembersihan Total Akun Dummy, Program Vokasi & Penyesuaian Role PTK Riil
+- **Ruang Lingkup & Pencapaian**:
+  - Menghapus 29 akun pengguna dummy (ID 1 s.d. 31: `superadmin@simpikat.test`, `admin@simpikat.test`, `tutor@simpikat.test`, `orangtua@simpikat.test`, `asesor@simpikat.test`, `kepala@simpikat.test`, `murid@simpikat.test`, beserta 10 akun murid dan 10 akun orang tua dummy dari `BukuIndukSeeder`).
+  - Menghapus 10 data siswa dummy di tabel `peserta_didik` (ID 1 s.d. 10) beserta seluruh data turunannya (80 baris `nilai_akademik`, 10 baris `rapor_akademik`, 10 baris `kartu_pelajar_digital`, 42 baris `dokumen_peserta_didik`, dan 10 baris `pemeriksaan_buku_induk`).
+  - Menyesuaikan penugasan wali tutor pada Rombel 1, 2, 3 ke tutor riil (Wina Karlina pada Tingkat 6, Maura Husnu Salma pada Tingkat 9 dan 12) serta me-reassign data transaksi keuangan dan log audit ke akun Admin TU resmi (Natasya Dwi Putri).
+  - Mengonfigurasi hak akses administratif sistem kepada PTK riil PKBM Pintar Berbakat: Natasya Dwi Putri memegang peran `super_admin` dan `admin`, sedangkan Dara Agstiana memegang peran `admin` dan `kepala_sekolah`.
+  - Merefaktorisasi [BukuIndukSeeder.php](file:///c:/laragon/www/SIMPIKAT/database/seeders/BukuIndukSeeder.php) secara total dengan menghapus 734 baris data dummy statis dan menggantinya dengan logika pemrosesan batch berperforma tinggi yang melengkapi Buku Induk Bagian A s.d. L, 184 dokumen PMB, serta 92 catatan verifikasi resmi oleh Kepala PKBM (Dara Agstiana, M.Pd.) untuk seluruh 92 warga belajar riil tanpa membuat akun atau siswa dummy baru.
+  - Memastikan basis data hanya berisi 194 akun riil (10 PTK, 92 Murid, 92 Orang Tua) dan 92 Peserta Didik riil dari data presensi.
 
 ### [2026-10-12] Standardisasi Dokumen Persyaratan PMB & Buku Induk (KTP Orang Tua, KTP Murid, Akta, KK & Asesmen Psikolog ABK)
 - **Ruang Lingkup & Pencapaian**:

@@ -28,8 +28,8 @@ class BospSeeder extends Seeder
                 'total_realisasi'        => 62450000,
                 'sisa_anggaran'          => 2550000,
                 'latar_belakang'         => 'Pendidikan nonformal kesetaraan Program Paket A, Paket B, dan Paket C PKBM Pintar Berbakat diselenggarakan guna memberikan akses pendidikan bermutu dan inklusif bagi seluruh lapisan masyarakat yang belum menyelesaikan pendidikan dasar dan menengah. Bantuan Operasional Satuan Pendidikan (BOSP) Kesetaraan tahun 2026 merupakan stimulus esensial dalam pembiayaan operasional pembelajaran, peningkatan kompetensi tutor, pengadaan bahan ajar kurikulum merdeka, serta penyediaan sarana evaluasi berbasis digital.',
-                'maksud_tujuan'          => "1. Menjamin kelancaran dan mutu proses belajar mengajar kesetaraan Paket A, B, dan C.\n2. Menyediakan modul pembelajaran kontekstual dan bahan ajar vokasi yang memadai.\n3. Membiayai langganan daya dan jasa internet untuk asesmen berbasis komputer.\n4. Memberikan dukungan operasional dan honorarium bagi para tutor kesetaraan.\n5. Mewujudkan akuntabilitas dan transparansi tata kelola pembiayaan BOSP.",
-                'ruang_lingkup'          => "1. Pelaksanaan Kegiatan Belajar Mengajar & Evaluasi Asesmen.\n2. Pengadaan Buku Teks, Modul Kurikulum Merdeka & Bahan Praktik Vokasi.\n3. Langganan Daya, Jasa Listrik & Internet Lab Komputer.\n4. Pemeliharaan Ringan Sarana Pembelajaran & Sanitasi.\n5. Honorarium Tenaga Pendidik (Tutor Kesetaraan).",
+                'maksud_tujuan'          => "1. Menjamin kelancaran dan mutu proses belajar mengajar kesetaraan Paket A, B, dan C.\n2. Menyediakan modul pembelajaran kontekstual dan bahan ajar kesetaraan yang memadai.\n3. Membiayai langganan daya dan jasa internet untuk asesmen berbasis komputer.\n4. Memberikan dukungan operasional dan honorarium bagi para tutor kesetaraan.\n5. Mewujudkan akuntabilitas dan transparansi tata kelola pembiayaan BOSP.",
+                'ruang_lingkup'          => "1. Pelaksanaan Kegiatan Belajar Mengajar & Evaluasi Asesmen.\n2. Pengadaan Buku Teks, Modul Kurikulum Merdeka & Media Praktik Pembelajaran.\n3. Langganan Daya, Jasa Listrik & Internet Lab Komputer.\n4. Pemeliharaan Ringan Sarana Pembelajaran & Sanitasi.\n5. Honorarium Tenaga Pendidik (Tutor Kesetaraan).",
                 'kesimpulan_penutup'     => 'Demikian Laporan Pertanggungjawaban (LPJ) Penggunaan Dana BOP Kesetaraan ini disusun dengan sebenarnya sebagai wujud akuntabilitas dan transparansi pelaksanaan program. Seluruh dokumen bukti pengeluaran, pembukuan kas, serta arsip pendukung tersimpan secara aman dan tertib di satuan pendidikan.',
                 'nama_kepala'            => (string) setting('nama_pimpinan', 'Drs. H. Ahmad Sudrajat, M.Pd.'),
                 'nip_nik_kepala'         => (string) setting('nip_pimpinan', '19750814 200501 1 004'),
@@ -51,7 +51,7 @@ class BospSeeder extends Seeder
             ['kode_kegiatan' => '02.02', 'nama_kegiatan' => 'Honorarium Tutor Pembelajaran Kesetaraan', 'komponen_bosp' => 'Honorarium Pendidik', 'uraian_belanja' => 'Honor Tutor Semester Ganjil (6 Bulan x 5 Tutor)', 'volume' => 6, 'satuan' => 'Bulan', 'tarif_harga' => 4500000, 'total_anggaran' => 27000000],
             ['kode_kegiatan' => '03.01', 'nama_kegiatan' => 'Pelaksanaan Evaluasi Formatif & Asesmen UPK', 'komponen_bosp' => 'Evaluasi Pembelajaran / UPK', 'uraian_belanja' => 'Penggandaan Naskah & Konsumsi Panitia Evaluasi', 'volume' => 1, 'satuan' => 'Kegiatan', 'tarif_harga' => 6500000, 'total_anggaran' => 6500000],
             ['kode_kegiatan' => '04.01', 'nama_kegiatan' => 'Langganan Daya Listrik & Internet Lab Komputer', 'komponen_bosp' => 'Langganan Daya & Jasa', 'uraian_belanja' => 'Pembayaran Internet Dedicated 100 Mbps & Listrik', 'volume' => 6, 'satuan' => 'Bulan', 'tarif_harga' => 1200000, 'total_anggaran' => 7200000],
-            ['kode_kegiatan' => '05.01', 'nama_kegiatan' => 'Pengadaan Bahan Praktik Keterampilan Vokasi Sablon & IT', 'komponen_bosp' => 'Pelaksanaan Pembelajaran', 'uraian_belanja' => 'Tinta Sablon, Screen, Kaos Praktik & Filament 3D', 'volume' => 1, 'satuan' => 'Paket', 'tarif_harga' => 8000000, 'total_anggaran' => 8000000],
+            ['kode_kegiatan' => '05.01', 'nama_kegiatan' => 'Pengadaan Bahan Praktik Keterampilan Komputer & Media Pembelajaran', 'komponen_bosp' => 'Pelaksanaan Pembelajaran', 'uraian_belanja' => 'Perangkat Lunak Pembelajaran, Kertas Praktik & Media Interaktif', 'volume' => 1, 'satuan' => 'Paket', 'tarif_harga' => 8000000, 'total_anggaran' => 8000000],
             ['kode_kegiatan' => '06.01', 'nama_kegiatan' => 'Administrasi & Pelaporan BOSP', 'komponen_bosp' => 'Administrasi Satuan', 'uraian_belanja' => 'Kertas F4, Toner Printer & Penjilidan LPJ', 'volume' => 1, 'satuan' => 'Paket', 'tarif_harga' => 3800000, 'total_anggaran' => 3800000],
         ];
 
@@ -93,8 +93,8 @@ class BospSeeder extends Seeder
             ],
             [
                 'tanggal' => $tahun . '-03-25', 'nomor_bukti' => 'BKK-04/BOP/' . $tahun, 'jenis_arus' => 'keluar', 'metode_pembayaran' => 'tunai',
-                'uraian' => 'Pengadaan Bahan Praktik Vokasi Sablon Digital & Desain Grafis',
-                'penerima_pembayar' => 'Toko Sablon Jaya Mandiri', 'nominal' => 7850000,
+                'uraian' => 'Pengadaan Bahan Praktik Keterampilan Komputer & Media Pembelajaran',
+                'penerima_pembayar' => 'Toko Media Komputer Mandiri', 'nominal' => 7850000,
                 'kena_pajak' => false, 'nominal_pajak' => 0,
                 'komponen_bosp' => 'Pelaksanaan Pembelajaran', 'kategori_belanja' => 'Belanja Barang & Jasa'
             ],
@@ -251,7 +251,7 @@ class BospSeeder extends Seeder
                 'file_url'          => 'bosp/arsip/' . $tahun . '/scan_bundel_kuitansi_spj_' . $tahun . '.pdf',
                 'ukuran_file'       => 5242880,
                 'tipe_mime'         => 'application/pdf',
-                'keterangan'        => 'Bundel kuitansi toko rekanan, nota belanja buku modul dan bahan ajar vokasi.',
+                'keterangan'        => 'Bundel kuitansi toko rekanan, nota belanja buku modul dan bahan ajar kesetaraan.',
                 'status_verifikasi' => 'tersimpan',
             ],
             [

@@ -48,7 +48,7 @@ class AkreditasiSeeder extends Seeder
         $capaianUmum = [
             'Fase A: Menguasai literasi baca tulis dan dasar numerasi kontekstual',
             'Fase B: Mampu berkomunikasi efektif dan berpikir kritis dalam kehidupan bermasyarakat',
-            'Fase C: Memiliki keterampilan vokasional terapan dan kesiapan kerja/kuliah mandiri',
+            'Fase C: Memiliki literasi lanjutan, numerasi aplikatif, dan kesiapan melanjutkan pendidikan',
         ];
 
         $programSkl = [
@@ -64,12 +64,7 @@ class AkreditasiSeeder extends Seeder
             ],
             'paket_c' => [
                 'jenis_program'        => 'kesetaraan',
-                'skl'                  => 'Lulusan berwawasan kebangsaan, memiliki keterampilan abad 21 (kritis, kreatif, kolaboratif, komunikatif), siap bersaing memasuki perguruan tinggi negeri/swasta atau bekerja mandiri sesuai kompetensi vokasional setara SMA/SMK.',
-                'capaian_pembelajaran' => $capaianUmum,
-            ],
-            'vokasi' => [
-                'jenis_program'        => 'kursus',
-                'skl'                  => 'Peserta kursus menguasai kompetensi terapan bersertifikat industri pada bidang teknologi digital, desain grafis, dan kewirausahaan dengan standar KKNI Level 2-3.',
+                'skl'                  => 'Lulusan berwawasan kebangsaan, memiliki keterampilan abad 21 (kritis, kreatif, kolaboratif, komunikatif), siap bersaing memasuki perguruan tinggi negeri/swasta atau dunia kerja mandiri setara SMA/MA.',
                 'capaian_pembelajaran' => $capaianUmum,
             ],
         ];
@@ -84,7 +79,6 @@ class AkreditasiSeeder extends Seeder
         $programPaketA = ProgramPendidikan::where('kode_program', 'paket_a')->first();
         $programPaketB = ProgramPendidikan::where('kode_program', 'paket_b')->first();
         $programPaketC = ProgramPendidikan::where('kode_program', 'paket_c')->first();
-        $programVokasi = ProgramPendidikan::where('kode_program', 'vokasi')->first();
 
         // Kurikulum Program (Butir 5-9)
         $kurikulums = [
@@ -120,17 +114,6 @@ class AkreditasiSeeder extends Seeder
                 'jam_mandiri'           => 240,
                 'persen_teori'          => 50,
                 'persen_praktik'        => 50,
-            ],
-            [
-                'program_pendidikan_id' => $programVokasi?->id,
-                'nama_kurikulum'        => 'Kurikulum Berbasis Kompetensi (KBK) Vokasi Digital',
-                'acuan_regulasi'        => 'SKKNI No. 321 Tahun 2020 Bidang Desain & IT',
-                'tanggal_revisi'        => '2025-06-20',
-                'jam_tatap_muka'        => 120,
-                'jam_tutorial'          => 60,
-                'jam_mandiri'           => 60,
-                'persen_teori'          => 30,
-                'persen_praktik'        => 70,
             ],
         ];
 
@@ -460,7 +443,7 @@ class AkreditasiSeeder extends Seeder
             ['judul' => 'Buku Siswa Bahasa Indonesia Paket C Kelas 10', 'jenis' => 'buku',   'jumlah_eksemplar' => 35, 'pengarang' => 'Kemdikbudristek', 'penerbit' => 'Pusat Perbukuan', 'tahun_terbit' => 2023, 'isbn' => '978-602-244-550-0'],
             ['judul' => 'Buku Siswa Matematika Terapan Paket C Kelas 10', 'jenis' => 'buku',   'jumlah_eksemplar' => 35, 'pengarang' => 'Kemdikbudristek', 'penerbit' => 'Pusat Perbukuan', 'tahun_terbit' => 2023, 'isbn' => '978-602-244-551-7'],
             ['judul' => 'Modul Literasi Digital & Pemrograman Dasar',    'jenis' => 'modul',  'jumlah_eksemplar' => 25, 'pengarang' => 'Tim Tutor PKBM',  'penerbit' => 'PKBM Press',       'tahun_terbit' => 2024],
-            ['judul' => 'Modul Keterampilan Tata Busana & Desain Pola', 'jenis' => 'modul',  'jumlah_eksemplar' => 20, 'pengarang' => 'Tim Tutor Vokasi', 'penerbit' => 'PKBM Press',       'tahun_terbit' => 2024],
+            ['judul' => 'Modul Literasi Kewirausahaan Mandiri',         'jenis' => 'modul',  'jumlah_eksemplar' => 20, 'pengarang' => 'Tim Tutor PKBM',   'penerbit' => 'PKBM Press',       'tahun_terbit' => 2024],
             ['judul' => 'E-Book Interaktif Sejarah Indonesia Paket B/C', 'jenis' => 'digital','jumlah_eksemplar' => 50, 'pengarang' => 'Kemdikbudristek', 'penerbit' => 'Platform Merdeka', 'tahun_terbit' => 2024],
         ];
 
@@ -516,19 +499,19 @@ class AkreditasiSeeder extends Seeder
         $mitraList = [
             [
                 'nama_mitra'       => 'PT Solusi Digital Pratama',
-                'jenis_kerjasama'  => 'Penyaluran Magang & Tenaga Kerja IT',
+                'jenis_kerjasama'  => 'Penyaluran Magang & Praktek Kerja Digital',
                 'tanggal_mou'      => '2024-01-15',
                 'tanggal_berakhir' => '2027-01-15',
                 'status'           => 'aktif',
-                'keterangan'       => 'Penyediaan tempat magang kerja industri untuk lulusan Kursus Vokasi & Paket C.',
+                'keterangan'       => 'Penyediaan tempat magang kerja dan literasi digital untuk warga belajar Paket C.',
             ],
             [
-                'nama_mitra'       => 'Balai Besar Pelatihan Vokasi dan Produktivitas (BBPVP)',
-                'jenis_kerjasama'  => 'Sertifikasi Kompetensi BNSP & Pelatihan Tutor',
+                'nama_mitra'       => 'Balai Pelatihan & Pengembangan Tenaga Kerja',
+                'jenis_kerjasama'  => 'Pelatihan Keterampilan & Uji Kompetensi Dasar',
                 'tanggal_mou'      => '2023-08-01',
                 'tanggal_berakhir' => '2026-08-01',
                 'status'           => 'aktif',
-                'keterangan'       => 'Pelaksanaan uji kompetensi teknis bagi warga belajar PKBM.',
+                'keterangan'       => 'Pelaksanaan penguatan keterampilan mandiri bagi warga belajar PKBM.',
             ],
             [
                 'nama_mitra'       => 'Puskesmas Kecamatan Gambir',
@@ -554,7 +537,7 @@ class AkreditasiSeeder extends Seeder
                 'isi_rencana'    => [
                     'Peningkatan mutu pembelajaran berbasis digital',
                     'Pelaksanaan Asesmen Nasional (ANBK) 100% mandiri',
-                    'Penyelenggaraan kursus wirausaha sablon & digital marketing',
+                    'Penyelenggaraan pelatihan kewirausahaan mandiri warga belajar',
                     'Akreditasi A BAN-PNF',
                 ],
                 'anggaran_total' => 175000000,
@@ -568,8 +551,8 @@ class AkreditasiSeeder extends Seeder
                 'tahun'          => 2024,
                 'judul'          => 'Rencana Strategis (Renstra) Lembaga 2024–2029',
                 'isi_rencana'    => [
-                    'Pengembangan pusat pelatihan vokasi mandiri bersertifikat BNSP',
-                    'Ekspansi desa binaan ke 5 wilayah di DKI Jakarta',
+                    'Pengembangan pusat literasi digital dan asesmen mandiri',
+                    'Ekspansi desa binaan ke 5 wilayah di Jawa Barat',
                     'Digitalisasi penuh manajemen pembelajaran (LMS & CBT)',
                 ],
                 'anggaran_total' => 850000000,
@@ -583,22 +566,22 @@ class AkreditasiSeeder extends Seeder
                 'tanggal_pelaksanaan'       => '2025-05-20',
                 'wilayah'                   => 'Kelurahan Gambir & Petojo Selatan',
                 'metode'                    => 'survei',
-                'hasil_identifikasi'        => 'Ditemukan 45 warga usia 18-35 tahun membutuhkan ijazah Paket C untuk melamar kerja dan 30 ibu rumah tangga meminati pelatihan kewirausahaan konveksi/menjahit.',
-                'program_ditetapkan'        => ['Paket C Kelas Sore/Malam', 'Kursus Tata Busana & Sablon'],
+                'hasil_identifikasi'        => 'Ditemukan 45 warga usia 18-35 tahun membutuhkan ijazah Paket C untuk melamar kerja dan peningkatan karir serta 30 warga belajar meminati penguatan literasi digital.',
+                'program_ditetapkan'        => ['Paket C Kelas Sore/Malam', 'Paket B Kelas Siang'],
                 'jumlah_peserta_masyarakat' => 75,
                 'keterangan'                => 'Survei bekerjasama dengan pengurus RT/RW setempat.',
             ]
         );
 
-        if ($programPaketC && $programVokasi) {
-            $ikbm->programPendidikan()->syncWithoutDetaching([$programPaketC->id, $programVokasi->id]);
+        if ($programPaketC) {
+            $ikbm->programPendidikan()->syncWithoutDetaching([$programPaketC->id]);
         }
 
         // Jadwal Kegiatan (Butir 49)
         $jadwalList = [
             ['nama_kegiatan' => 'Sosialisasi & PMB Gelombang 1 TP 2025/2026',   'tanggal_mulai' => '2025-05-01', 'tanggal_selesai' => '2025-06-30', 'penanggung_jawab' => 'Sekretariat PKBM', 'lokasi' => 'Aula PKBM & Online'],
             ['nama_kegiatan' => 'Workshop Pembelajaran Kurikulum Merdeka PNF', 'tanggal_mulai' => '2025-07-10', 'tanggal_selesai' => '2025-07-12', 'penanggung_jawab' => 'Dr. H. M. Arifin', 'lokasi' => 'Lab Komputer PKBM'],
-            ['nama_kegiatan' => 'Pelatihan Kewirausahaan Sablon Digital',        'tanggal_mulai' => '2025-08-15', 'tanggal_selesai' => '2025-08-20', 'penanggung_jawab' => 'Dewi Anggraini',    'lokasi' => 'Workshop PKBM'],
+            ['nama_kegiatan' => 'Pelatihan Literasi Digital & Komputer Dasar',   'tanggal_mulai' => '2025-08-15', 'tanggal_selesai' => '2025-08-20', 'penanggung_jawab' => 'Dewi Anggraini',    'lokasi' => 'Lab Komputer PKBM'],
             ['nama_kegiatan' => 'Simulasi Asesmen Nasional Berbasis Komputer',  'tanggal_mulai' => '2025-09-08', 'tanggal_selesai' => '2025-09-10', 'penanggung_jawab' => 'Rahmat Hidayat',   'lokasi' => 'Lab Komputer PKBM'],
         ];
 
@@ -631,8 +614,8 @@ class AkreditasiSeeder extends Seeder
         $sumberDanaList = [
             ['tahun' => $tahunIni, 'jenis' => 'pemerintah_pusat', 'nama_sumber' => 'BOP Kesetaraan Tahap I Kemendikbudristek', 'jumlah' => 65000000, 'keterangan' => 'Alokasi BOP Kesetaraan 50 warga belajar Paket C.'],
             ['tahun' => $tahunIni, 'jenis' => 'pemerintah_pusat', 'nama_sumber' => 'BOP Kesetaraan Tahap II Kemendikbudristek', 'jumlah' => 65000000, 'keterangan' => 'Alokasi BOP Kesetaraan tahap lanjutan.'],
-            ['tahun' => $tahunIni, 'jenis' => 'pemerintah_daerah', 'nama_sumber' => 'Dana Hibah APBD DKI Jakarta',              'jumlah' => 30000000, 'keterangan' => 'Bantuan operasional penguatan sarana TBM & vokasi.'],
-            ['tahun' => $tahunIni, 'jenis' => 'swadana',          'nama_sumber' => 'Iuran Pelatihan Kursus Vokasi Mandiri',     'jumlah' => 25000000, 'keterangan' => 'Pendapatan mandiri dari kursus komputer & sablon.'],
+            ['tahun' => $tahunIni, 'jenis' => 'pemerintah_daerah', 'nama_sumber' => 'Dana Hibah APBD Jawa Barat',              'jumlah' => 30000000, 'keterangan' => 'Bantuan operasional penguatan sarana TBM dan laboratorium komputer.'],
+            ['tahun' => $tahunIni, 'jenis' => 'swadana',          'nama_sumber' => 'Sumbangan Swadana Sarana Pembelajaran',     'jumlah' => 25000000, 'keterangan' => 'Sumbangan sukarela masyarakat untuk fasilitas pembelajaran.'],
             ['tahun' => $tahunIni, 'jenis' => 'csr',              'nama_sumber' => 'Program CSR Pendidikan PT Bank Mandiri',     'jumlah' => 20000000, 'keterangan' => 'Bantuan pengadaan perlengkapan lab komputer.'],
         ];
 
@@ -647,8 +630,8 @@ class AkreditasiSeeder extends Seeder
             ['tanggal' => date('Y') . '-02-20', 'jenis' => 'keluar', 'kode_akun' => 'BKK-001', 'keterangan' => 'Pembelian Buku Teks Modul Kurikulum Merdeka Paket C', 'jumlah' => 12500000],
             ['tanggal' => date('Y') . '-03-05', 'jenis' => 'keluar', 'kode_akun' => 'BKK-002', 'keterangan' => 'Honorarium Tutor Pembelajaran Bulan Februari', 'jumlah' => 18000000],
             ['tanggal' => date('Y') . '-03-25', 'jenis' => 'keluar', 'kode_akun' => 'BKK-003', 'keterangan' => 'Biaya Langganan Internet & Listrik Gedung PKBM', 'jumlah' => 2400000],
-            ['tanggal' => date('Y') . '-04-10', 'jenis' => 'masuk',  'kode_akun' => 'BKM-003', 'keterangan' => 'Penerimaan Swadana Pelatihan Sablon & Komputer', 'jumlah' => 8500000],
-            ['tanggal' => date('Y') . '-04-20', 'jenis' => 'keluar', 'kode_akun' => 'BKK-004', 'keterangan' => 'Pengadaan Bahan Praktik Menjahit & Tinta Sablon', 'jumlah' => 4500000],
+            ['tanggal' => date('Y') . '-04-10', 'jenis' => 'masuk',  'kode_akun' => 'BKM-003', 'keterangan' => 'Penerimaan Sumbangan Swadana Sarana Komputer', 'jumlah' => 8500000],
+            ['tanggal' => date('Y') . '-04-20', 'jenis' => 'keluar', 'kode_akun' => 'BKK-004', 'keterangan' => 'Pengadaan Kertas Ujian & Media Pembelajaran', 'jumlah' => 4500000],
         ];
 
         $runningSaldo = 0;
@@ -776,7 +759,7 @@ class AkreditasiSeeder extends Seeder
         PengaturanSitus::updateOrCreate(
             ['kunci' => 'visi'],
             [
-                'nilai' => 'Menjadi pusat kegiatan belajar masyarakat yang unggul, adaptif, berkarakter, dan berdaya saing global melalui pendidikan kesetaraan dan vokasi berbasis teknologi.',
+                'nilai' => 'Menjadi pusat kegiatan belajar masyarakat yang unggul, adaptif, berkarakter, dan berdaya saing global melalui pendidikan kesetaraan berbasis teknologi.',
                 'grup'  => 'akreditasi',
                 'label' => 'Visi Lembaga',
                 'tipe'  => 'textarea',
@@ -786,7 +769,7 @@ class AkreditasiSeeder extends Seeder
         PengaturanSitus::updateOrCreate(
             ['kunci' => 'misi'],
             [
-                'nilai' => "1. Menyelenggarakan pendidikan kesetaraan Paket A, B, dan C yang bermutu dan fleksibel.\n2. Mengembangkan keterampilan vokasional dan kewirausahaan yang relevan dengan kebutuhan dunia kerja.\n3. Menerapkan digitalisasi manajemen dan pembelajaran inklusif bagi seluruh lapisan masyarakat.",
+                'nilai' => "1. Menyelenggarakan pendidikan kesetaraan Paket A, B, dan C yang bermutu dan fleksibel.\n2. Mengembangkan kecakapan hidup dan kemandirian warga belajar yang relevan dengan kebutuhan masyarakat.\n3. Menerapkan digitalisasi manajemen dan pembelajaran inklusif bagi seluruh lapisan masyarakat.",
                 'grup'  => 'akreditasi',
                 'label' => 'Misi Lembaga',
                 'tipe'  => 'textarea',
@@ -806,7 +789,7 @@ class AkreditasiSeeder extends Seeder
         PengaturanSitus::updateOrCreate(
             ['kunci' => 'renstra_ringkasan'],
             [
-                'nilai' => 'Rencana Strategis 5 Tahunan PKBM Pintar Berbakat berfokus pada 3 pilar: (1) Peningkatan Mutu & Akreditasi A, (2) Penguatan Vokasi & Kemitraan Industri, (3) Digitalisasi Tata Kelola & Desa Binaan.',
+                'nilai' => 'Rencana Strategis 5 Tahunan PKBM Pintar Berbakat berfokus pada 3 pilar: (1) Peningkatan Mutu & Akreditasi A, (2) Penguatan Mutu Pembelajaran & Kemitraan Eksternal, (3) Digitalisasi Tata Kelola & Desa Binaan.',
                 'grup'  => 'akreditasi',
                 'label' => 'Ringkasan Rencana Strategis (Butir 39)',
                 'tipe'  => 'textarea',

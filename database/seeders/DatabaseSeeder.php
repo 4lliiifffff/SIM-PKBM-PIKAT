@@ -24,12 +24,14 @@ class DatabaseSeeder extends Seeder
             ProgramPendidikanSeeder::class,
             FaqSeeder::class,
             PenggunaSeeder::class,
+            DistribusiAkunPresensiSeeder::class,
             TahunAjaranSeeder::class,
             MataPelajaranSeeder::class,
             RombelSeeder::class,
             BukuIndukSeeder::class,
             AkreditasiSeeder::class,
             KeuanganAkuntansiSeeder::class,
+            KeuanganKategoriLabelSeeder::class,
             BospSeeder::class,
         ]);
     }
@@ -69,7 +71,6 @@ class MataPelajaranSeeder extends Seeder
             ['kode_mapel' => 'MAT-PB', 'nama_mapel' => 'Matematika Terapan (Paket B)', 'program' => 'Paket B', 'kkm' => 70, 'urutan' => 4],
             ['kode_mapel' => 'IND-PC', 'nama_mapel' => 'Bahasa dan Sastra (Paket C)', 'program' => 'Paket C', 'kkm' => 75, 'urutan' => 5],
             ['kode_mapel' => 'MAT-PC', 'nama_mapel' => 'Matematika Lanjut (Paket C)', 'program' => 'Paket C', 'kkm' => 70, 'urutan' => 6],
-            ['kode_mapel' => 'VOK-KOM','nama_mapel' => 'Keterampilan Digital dan IT', 'program' => 'Kursus Vokasi', 'kkm' => 80, 'urutan' => 7],
         ];
 
         foreach ($mapels as $m) {
@@ -151,7 +152,7 @@ class PengaturanSitusSeeder extends Seeder
 
             // Grup: hero
             ['kunci' => 'hero_judul',        'nilai' => 'Raih Ijazah Kesetaraan, Buka Pintu Masa Depan', 'grup' => 'hero', 'label' => 'Judul Hero',       'tipe' => 'teks'],
-            ['kunci' => 'hero_subjudul',     'nilai' => 'Program Paket A, B, C, dan Kursus Vokasi tersedia untuk semua usia. Daftar sekarang dan mulai perjalanan belajar Anda bersama kami.', 'grup' => 'hero', 'label' => 'Sub-Judul Hero', 'tipe' => 'textarea'],
+            ['kunci' => 'hero_subjudul',     'nilai' => 'Program Pendidikan Kesetaraan Paket A, Paket B, dan Paket C tersedia untuk semua usia. Daftar sekarang dan mulai perjalanan belajar Anda bersama kami.', 'grup' => 'hero', 'label' => 'Sub-Judul Hero', 'tipe' => 'textarea'],
             ['kunci' => 'hero_teks_cta',     'nilai' => 'Konsultasi Gratis via WA', 'grup' => 'hero', 'label' => 'Teks Tombol CTA Utama', 'tipe' => 'teks'],
             ['kunci' => 'hero_teks_cta2',    'nilai' => 'Pelajari Program Kami', 'grup' => 'hero', 'label' => 'Teks Tombol CTA Sekunder', 'tipe' => 'teks'],
             ['kunci' => 'hero_gambar',       'nilai' => '',                       'grup' => 'hero', 'label' => 'Gambar Background Hero (WebP)', 'tipe' => 'gambar'],
@@ -206,19 +207,9 @@ class ProgramPendidikanSeeder extends Seeder
                 'judul'             => 'Paket C (Setara SMA)',
                 'slug'              => 'paket-c',
                 'deskripsi_singkat' => 'Program kesetaraan Sekolah Menengah Atas, ijazah diakui untuk masuk perguruan tinggi negeri dan swasta.',
-                'deskripsi_lengkap' => '<p>Paket C adalah program unggulan PKBM Pintar Berbakat. Ijazah Paket C diakui setara SMA/MA dan dapat digunakan untuk melanjutkan ke perguruan tinggi (S1/D3/D4) melalui jalur SNBP, SNBT, maupun mandiri.</p><p>Tersedia pilihan peminatan MIPA dan IPS dengan jadwal belajar yang fleksibel, sangat cocok untuk pekerja, ibu rumah tangga, dan warga di luar negeri.</p>',
+                'deskripsi_lengkap' => '<p>Paket C adalah program unggulan PKBM Pintar Berbakat. Ijazah Paket C diakui setara SMA/MA dan dapat digunakan untuk melanjutkan ke perguruan tinggi (S1/D3/D4) melalui jalur SNBP, SNBT, maupun mandiri.</p><p>Struktur pembelajaran menggunakan Kurikulum Merdeka (Fase E dan Fase F) dengan mata pelajaran pilihan sesuai minat dan bakat warga belajar.</p>',
                 'syarat_json'       => ['Memiliki ijazah Paket B atau SMP/MTs sederajat', 'Tidak sedang terdaftar di sekolah formal', 'Melampirkan fotokopi ijazah dan KTP/KK', 'Tersedia untuk WNI yang berada di luar negeri'],
                 'urutan'            => 3,
-                'is_aktif'          => true,
-            ],
-            [
-                'kode_program'      => 'vokasi',
-                'judul'             => 'Kursus Vokasi',
-                'slug'              => 'kursus-vokasi',
-                'deskripsi_singkat' => 'Pelatihan keterampilan vokasi praktis yang menghasilkan sertifikat kompetensi untuk meningkatkan daya saing di dunia kerja.',
-                'deskripsi_lengkap' => '<p>Program Kursus Vokasi PKBM Pintar Berbakat menyediakan berbagai pelatihan keterampilan praktis yang berorientasi pada kebutuhan dunia kerja. Sertifikat kompetensi yang dikeluarkan diakui oleh BNSP (Badan Nasional Sertifikasi Profesi).</p>',
-                'syarat_json'       => ['Usia minimal 17 tahun', 'Tidak ada persyaratan ijazah tertentu', 'Bersedia mengikuti seluruh sesi pelatihan', 'Membayar biaya kursus sesuai ketentuan'],
-                'urutan'            => 4,
                 'is_aktif'          => true,
             ],
         ];
@@ -258,92 +249,10 @@ class PenggunaSeeder extends Seeder
 {
     public function run(): void
     {
-        // 1. Buat Spatie Roles Resmi (Tepat 6 Role)
-        $peranDaftar = ['admin', 'kepala_sekolah', 'asesor', 'tutor', 'murid', 'orang_tua'];
+        // Pastikan seluruh peran resmi Spatie tersedia
+        $peranDaftar = ['super_admin', 'admin', 'kepala_sekolah', 'asesor', 'tutor', 'murid', 'orang_tua', 'peserta_didik'];
         foreach ($peranDaftar as $namaPeran) {
             Role::firstOrCreate(['name' => $namaPeran, 'guard_name' => 'web']);
         }
-        Role::firstOrCreate(['name' => 'peserta_didik', 'guard_name' => 'web']);
-
-        // 2. Akun Administrator SIMPIKAT
-        $admin = Pengguna::firstOrCreate(
-            ['nama_pengguna' => 'admin'],
-            [
-                'nama'         => 'Administrator SIMPIKAT',
-                'email'        => 'admin@simpikat.test',
-                'kata_sandi'   => Hash::make('12345678'),
-                'peran'        => 'admin',
-                'status'       => 'aktif',
-            ]
-        );
-        $admin->syncRoles(['admin']);
-
-        // 3. Akun Kepala Sekolah PKBM
-        $kepalaSekolah = Pengguna::firstOrCreate(
-            ['nama_pengguna' => 'kepala_sekolah'],
-            [
-                'nama'         => 'H. Muhammad Ali, M.Pd.',
-                'email'        => 'kepala@simpikat.test',
-                'kata_sandi'   => Hash::make('12345678'),
-                'peran'        => 'kepala_sekolah',
-                'status'       => 'aktif',
-                'nomor_nuptk'  => '4837753655200012',
-            ]
-        );
-        $kepalaSekolah->syncRoles(['kepala_sekolah']);
-
-        // 4. Akun Asesor BAN-PNF / BAN-PDM
-        $asesor = Pengguna::firstOrCreate(
-            ['nama_pengguna' => 'asesor'],
-            [
-                'nama'         => 'Dr. H. Bambang Sudrajat, M.Pd.',
-                'email'        => 'asesor@simpikat.test',
-                'kata_sandi'   => Hash::make('12345678'),
-                'peran'        => 'asesor',
-                'status'       => 'aktif',
-                'nomor_nuptk'  => 'ASESOR-BAN-PDM-2026',
-            ]
-        );
-        $asesor->syncRoles(['asesor']);
-
-        // 5. Akun Tutor
-        $tutor = Pengguna::firstOrCreate(
-            ['nama_pengguna' => 'tutor'],
-            [
-                'nama'         => 'Tutor Pengajar Vokasi & Akademik',
-                'email'        => 'tutor@simpikat.test',
-                'kata_sandi'   => Hash::make('12345678'),
-                'peran'        => 'tutor',
-                'status'       => 'aktif',
-                'nomor_nuptk'  => '3948756281900032',
-            ]
-        );
-        $tutor->syncRoles(['tutor']);
-
-        // 6. Akun Murid Contoh Utama
-        $murid = Pengguna::firstOrCreate(
-            ['nama_pengguna' => 'murid'],
-            [
-                'nama'         => 'Budi Santoso',
-                'email'        => 'murid@simpikat.test',
-                'kata_sandi'   => Hash::make('12345678'),
-                'peran'        => 'murid',
-                'status'       => 'aktif',
-            ]
-        );
-        $murid->syncRoles(['murid']);
-
-        // 7. Akun Orang Tua Contoh Utama
-        $orangTua = Pengguna::firstOrCreate(
-            ['nama_pengguna' => 'orangtua'],
-            [
-                'nama'         => 'Suparman (Orang Tua Budi)',
-                'email'        => 'orangtua@simpikat.test',
-                'kata_sandi'   => Hash::make('12345678'),
-                'peran'        => 'orang_tua',
-                'status'       => 'aktif',
-            ]
-        );
-        $orangTua->syncRoles(['orang_tua']);
     }
 }

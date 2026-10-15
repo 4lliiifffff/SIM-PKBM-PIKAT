@@ -160,7 +160,7 @@
 {{-- ================================================================
      STATISTIK SECTION
      ================================================================ --}}
-<section class="py-16 border-b border-surface-border" aria-label="Statistik Lembaga">
+<!-- <section class="py-16 border-b border-surface-border" aria-label="Statistik Lembaga">
     <div class="wadah">
         {{-- Accent line --}}
         <div class="anim-line-grow mx-auto max-w-[3rem] mb-10"></div>
@@ -189,7 +189,7 @@
             @endforeach
         </div>
     </div>
-</section>
+</section> -->
 
 
 {{-- ================================================================

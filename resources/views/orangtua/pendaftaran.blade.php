@@ -90,7 +90,7 @@
                     <div class="p-3 bg-slate-50 border border-slate-200 rounded-xl space-y-4">
                         <div class="border-b border-slate-200 pb-1.5 flex items-center justify-between">
                             <p class="text-[10px] font-bold uppercase tracking-wider text-navy-800">
-                                📎 Berkas & Dokumen Anak (Opsional / Dapat Menyusul)
+                                 Berkas & Dokumen Anak (Opsional / Dapat Menyusul)
                             </p>
                             <span class="text-[9px] text-slate-500 font-normal">Maks. 5MB</span>
                         </div>

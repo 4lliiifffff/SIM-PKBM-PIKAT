@@ -105,7 +105,7 @@
                 <div class="p-5 bg-slate-50 border border-slate-200 rounded-2xl space-y-4">
                     <div class="flex items-center justify-between border-b border-slate-200 pb-2">
                         <h3 class="text-xs font-bold uppercase tracking-wider text-navy-800 flex items-center gap-2">
-                            <span>📎</span> Dokumen Persyaratan (Opsional / Dapat Menyusul)
+                            <span></span> Dokumen Persyaratan (Opsional / Dapat Menyusul)
                         </h3>
                         <span class="text-[11px] text-slate-500">Maks. 5MB (JPG, PNG, PDF)</span>
                     </div>

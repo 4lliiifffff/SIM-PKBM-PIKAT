@@ -136,11 +136,11 @@ class KeuanganAkuntansiSeeder extends Seeder
             ],
             [
                 'kode_akun'    => '4103',
-                'nama_akun'    => 'Pendapatan Kursus Vokasi & Pelatihan Keterampilan',
+                'nama_akun'    => 'Pendapatan Swadana / Sumbangan Pendidikan Masyarakat',
                 'kategori'     => 'pendapatan',
                 'saldo_normal' => 'kredit',
                 'saldo_awal'   => 0,
-                'deskripsi'    => 'Penerimaan biaya program kursus komputer, barista, tata boga',
+                'deskripsi'    => 'Penerimaan sumbangan sukarela dan kontribusi pendidikan warga belajar',
                 'urutan'       => 32,
             ],
             [
@@ -160,7 +160,7 @@ class KeuanganAkuntansiSeeder extends Seeder
                 'kategori'     => 'beban',
                 'saldo_normal' => 'debit',
                 'saldo_awal'   => 0,
-                'deskripsi'    => 'Pembayaran jasa mengajar tutor Paket A, B, C dan tutor vokasi',
+                'deskripsi'    => 'Pembayaran jasa mengajar tutor Paket A, Paket B, dan Paket C',
                 'urutan'       => 40,
             ],
             [
@@ -178,7 +178,7 @@ class KeuanganAkuntansiSeeder extends Seeder
                 'kategori'     => 'beban',
                 'saldo_normal' => 'debit',
                 'saldo_awal'   => 0,
-                'deskripsi'    => 'Pencetakan modul kurikulum merdeka dan bahan ajar vokasi',
+                'deskripsi'    => 'Pencetakan modul kurikulum merdeka dan bahan ajar kesetaraan',
                 'urutan'       => 42,
             ],
             [
