@@ -18,23 +18,25 @@ class DokumenAkreditasi extends Model
         'judul',
         'deskripsi',
         'catatan_admin',
+        'isi_teks_dokumen',
     ];
 
     public function keArrayPencarian(): array
     {
         return [
-            'id'            => $this->id,
-            'standar'       => $this->standar,
-            'butir_ke'      => $this->butir_ke,
-            'judul'         => $this->judul,
-            'deskripsi'     => $this->deskripsi,
-            'catatan_admin' => $this->catatan_admin,
-            'status'        => $this->status,
+            'id'               => $this->id,
+            'standar'          => $this->standar,
+            'butir_ke'         => $this->butir_ke,
+            'judul'            => $this->judul,
+            'deskripsi'        => $this->deskripsi,
+            'isi_teks_dokumen' => $this->isi_teks_dokumen,
+            'catatan_admin'    => $this->catatan_admin,
+            'status'           => $this->status,
         ];
     }
 
     protected $fillable = [
-        'standar', 'butir_ke', 'judul', 'deskripsi', 'file_url',
+        'standar', 'butir_ke', 'judul', 'deskripsi', 'isi_teks_dokumen', 'file_url',
         'tipe_file', 'ukuran_file', 'catatan_admin', 'status', 'diunggah_oleh',
     ];
 

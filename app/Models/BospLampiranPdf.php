@@ -23,6 +23,9 @@ class BospLampiranPdf extends Model
         'judul_dokumen',
         'nomor_surat_berkas',
         'kategori_lampiran',
+        'nama_rekanan',
+        'rincian_item',
+        'isi_teks_dokumen',
         'tahun_anggaran',
     ];
 
@@ -35,6 +38,9 @@ class BospLampiranPdf extends Model
             'kategori_lampiran'  => $this->kategori_lampiran,
             'judul_dokumen'      => $this->judul_dokumen,
             'nomor_surat_berkas' => $this->nomor_surat_berkas,
+            'nama_rekanan'       => $this->nama_rekanan,
+            'rincian_item'       => $this->rincian_item,
+            'isi_teks_dokumen'   => $this->isi_teks_dokumen,
             'tanggal_berkas'     => $this->tanggal_berkas ? (string)$this->tanggal_berkas : null,
             'file_pdf_path'      => $this->file_pdf_path,
         ];
@@ -107,6 +113,9 @@ class BospLampiranPdf extends Model
         'nomor_surat_berkas',
         'tanggal_berkas',
         'file_pdf_path',
+        'nama_rekanan',
+        'rincian_item',
+        'isi_teks_dokumen',
         'ukuran_file_byte',
         'jumlah_halaman',
         'urutan',

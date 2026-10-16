@@ -4,15 +4,35 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use App\Traits\DapatDicariMeili;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class DokumenPesertaDidik extends Model
 {
-    use HasFactory;
+    use HasFactory, DapatDicariMeili;
 
     protected $table = 'dokumen_peserta_didik';
+
+    public array $kolomPencarianFallback = [
+        'nama_berkas',
+        'jenis_dokumen',
+    ];
+
+    public function keArrayPencarian(): array
+    {
+        return [
+            'id'               => $this->id,
+            'peserta_didik_id' => $this->peserta_didik_id,
+            'nama_siswa'       => $this->pesertaDidik ? $this->pesertaDidik->nama_lengkap : null,
+            'nomor_register'   => $this->pesertaDidik ? $this->pesertaDidik->nomor_register : null,
+            'jenis_dokumen'    => $this->jenis_dokumen,
+            'label_jenis'      => $this->label_jenis_dokumen,
+            'nama_berkas'      => $this->nama_berkas,
+            'format_berkas'    => $this->format_berkas,
+        ];
+    }
 
     protected $fillable = [
         'peserta_didik_id',

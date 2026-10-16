@@ -577,7 +577,7 @@ class AkreditasiAdminController extends Controller
             $fileUrl  = $file->store('akreditasi/dokumen', 'public');
         }
 
-        DokumenAkreditasi::updateOrCreate(
+        $dokumenRecord = DokumenAkreditasi::updateOrCreate(
             ['standar' => $validated['standar'], 'butir_ke' => $validated['butir_ke']],
             array_merge($validated, [
                 'file_url'     => $fileUrl,
@@ -586,6 +586,12 @@ class AkreditasiAdminController extends Controller
                 'diunggah_oleh' => auth()->id(),
             ]),
         );
+
+        if ($fileUrl) {
+            app(\App\Services\Kearsipan\LayananEkstraksiDokumenTerpadu::class)->ekstrakDanSimpanKeModel($dokumenRecord, $fileUrl, [
+                'catatan' => $validated['judul'] ?? '',
+            ]);
+        }
 
         return back()->with('sukses', "Dokumen Butir {$validated['butir_ke']} berhasil disimpan.");
     }

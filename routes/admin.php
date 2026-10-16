@@ -24,6 +24,9 @@ use Illuminate\Support\Facades\Route;
 // Beranda / Dashboard Admin
 Route::get('/', DashboardAdminController::class)->name('dashboard');
 
+// Pencarian Dokumen & Data Terpadu (Spotlight Search Ctrl+K)
+Route::get('/pencarian-global', [\App\Http\Controllers\Admin\PencarianGlobalAdminController::class, 'cari'])->name('pencarian.global');
+
 // Inbox Pesan Masuk
 Route::get('/inbox',                  [InboxPesanAdminController::class, 'index'])->name('inbox.index');
 Route::get('/inbox/{pesan}',          [InboxPesanAdminController::class, 'tampil'])->name('inbox.tampil');

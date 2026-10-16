@@ -13,12 +13,12 @@
         <div class="hidden lg:flex items-center gap-6">
             @yield('breadcrumb')
 
-            {{-- Command Palette Trigger Button --}}
-            <button @click="commandPaletteOpen = true"
+            {{-- Spotlight Search Trigger Button --}}
+            <button @click="$dispatch('buka-spotlight')"
                     type="button"
                     class="flex items-center gap-3 px-3 py-1.5 bg-surface-muted hover:bg-surface-border border border-surface-border rounded-lg text-muted-600 text-xs font-medium transition-all group">
                 <x-komponen.ikon nama="search" kelas="w-4 h-4 text-muted-600 group-hover:text-ink-900 transition-colors" />
-                <span class="text-muted-600 group-hover:text-ink-900">Cari menu SIMPIKAT...</span>
+                <span class="text-muted-600 group-hover:text-ink-900">Cari dokumen & data SIMPIKAT...</span>
                 <kbd class="px-1.5 py-0.5 bg-white border border-surface-border rounded text-[10px] font-mono text-muted-600 ml-2">Ctrl K</kbd>
             </button>
         </div>
@@ -27,7 +27,7 @@
         <div class="flex items-center gap-3 sm:gap-4">
 
             {{-- Mobile Quick Search Button --}}
-            <button @click="commandPaletteOpen = true" type="button" class="lg:hidden p-2 rounded-lg text-muted-600 hover:bg-surface-muted">
+            <button @click="$dispatch('buka-spotlight')" type="button" class="lg:hidden p-2 rounded-lg text-muted-600 hover:bg-surface-muted" title="Pencarian Dokumen & Data">
                 <x-komponen.ikon nama="search" kelas="w-5 h-5" />
             </button>
 

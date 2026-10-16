@@ -190,12 +190,22 @@ class BospLpjAdminController extends Controller
                 'judul_dokumen'      => $validated['judul_dokumen'],
                 'nomor_surat_berkas' => $validated['nomor_surat_berkas'] ?? null,
                 'tanggal_berkas'     => $validated['tanggal_berkas'] ?? null,
+                'nama_rekanan'       => $request->input('nama_rekanan'),
+                'rincian_item'       => $request->input('rincian_item'),
                 'file_pdf_path'      => $path,
                 'ukuran_file_byte'   => $ukuranByte,
                 'jumlah_halaman'     => $jumlahHalaman,
                 'urutan'             => $urutan,
                 'is_wajib'           => $isWajib,
                 'diunggah_oleh'      => auth()->id(),
+            ]);
+
+            // Ekstrak isi teks dokumen PDF untuk pencarian terpadu
+            app(\App\Services\Kearsipan\LayananEkstraksiDokumenTerpadu::class)->ekstrakDanSimpanKeModel($lampiran, $path, [
+                'nomor_kuitansi' => $validated['nomor_surat_berkas'] ?? null,
+                'nama_rekanan'   => $request->input('nama_rekanan'),
+                'rincian_item'   => $request->input('rincian_item'),
+                'catatan'        => $validated['judul_dokumen'],
             ]);
 
             // Normalisasi agar urutan sekuensial rapat 1..N
@@ -277,12 +287,22 @@ class BospLpjAdminController extends Controller
                 'judul_dokumen'      => $validated['judul_dokumen'],
                 'nomor_surat_berkas' => $validated['nomor_surat_berkas'] ?? null,
                 'tanggal_berkas'     => $validated['tanggal_berkas'] ?? null,
+                'nama_rekanan'       => $request->input('nama_rekanan'),
+                'rincian_item'       => $request->input('rincian_item'),
                 'file_pdf_path'      => $hasilPdf['file_path'],
                 'ukuran_file_byte'   => $hasilPdf['ukuran_byte'],
                 'jumlah_halaman'     => $hasilPdf['total_halaman'],
                 'urutan'             => $urutan,
                 'is_wajib'           => $isWajib,
                 'diunggah_oleh'      => auth()->id(),
+            ]);
+
+            // Ekstrak isi teks dokumen PDF hasil scan untuk pencarian terpadu
+            app(\App\Services\Kearsipan\LayananEkstraksiDokumenTerpadu::class)->ekstrakDanSimpanKeModel($lampiran, $hasilPdf['file_path'], [
+                'nomor_kuitansi' => $validated['nomor_surat_berkas'] ?? null,
+                'nama_rekanan'   => $request->input('nama_rekanan'),
+                'rincian_item'   => $request->input('rincian_item'),
+                'catatan'        => $validated['judul_dokumen'],
             ]);
 
             // Normalisasi agar urutan sekuensial rapat 1..N

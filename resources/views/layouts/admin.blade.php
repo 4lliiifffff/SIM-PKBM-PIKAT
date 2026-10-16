@@ -168,63 +168,8 @@
         </div>
     </div>
 
-    {{-- Command Palette Modal (Ctrl + K) --}}
-    <div x-show="commandPaletteOpen" x-cloak
-         @click.self="commandPaletteOpen = false"
-         class="fixed inset-0 z-[9999] flex items-center justify-center p-4 bg-black/70"
-         x-transition:enter="transition ease-out duration-200"
-         x-transition:enter-start="opacity-0"
-         x-transition:enter-end="opacity-100"
-         x-transition:leave="transition ease-in duration-150"
-         x-transition:leave-start="opacity-100"
-         x-transition:leave-end="opacity-0">
-
-        <div class="bg-white border border-slate-200 w-full max-w-2xl rounded-3xl shadow-2xl overflow-hidden transform transition-all"
-             x-transition:enter="transition ease-out duration-200"
-             x-transition:enter-start="opacity-0 scale-95 -translate-y-4"
-             x-transition:enter-end="opacity-100 scale-100 translate-y-0"
-             x-transition:leave="transition ease-in duration-150"
-             x-transition:leave-start="opacity-100 scale-100 translate-y-0"
-             x-transition:leave-end="opacity-0 scale-95 -translate-y-4">
-
-            {{-- Input Header --}}
-            <div class="relative flex items-center px-6 py-4 border-b border-slate-100 bg-slate-50/50">
-                <x-komponen.ikon nama="search" kelas="w-5 h-5 text-slate-400 mr-3 flex-shrink-0" />
-                <input x-ref="commandSearchInput"
-                       x-model="searchQuery"
-                       type="text"
-                       placeholder="Pindah ke menu... (ketik kata kunci misal: pmb, buku induk, berita, faq)"
-                       class="w-full bg-transparent text-sm font-semibold text-slate-800 placeholder-slate-400 focus:outline-none" />
-                <button @click="commandPaletteOpen = false; searchQuery = ''" class="text-xs font-bold text-slate-400 hover:text-slate-600 px-2 py-1 bg-slate-200/60 rounded-lg">
-                    ESC
-                </button>
-            </div>
-
-            {{-- Result List --}}
-            <div class="max-h-96 overflow-y-auto p-3 space-y-1">
-                <template x-for="item in filteredMenuItems" :key="item.url">
-                    <a :href="item.url"
-                       class="flex items-center justify-between px-4 py-3 rounded-2xl hover:bg-slate-100 group transition-all">
-                        <div>
-                            <p class="text-xs font-bold text-slate-800 group-hover:text-navy-900 transition-colors" x-text="item.nama"></p>
-                            <p class="text-[10px] font-medium text-slate-400" x-text="item.kategori"></p>
-                        </div>
-                        <span class="text-[10px] font-black text-slate-400 group-hover:text-navy-900 tracking-widest uppercase opacity-0 group-hover:opacity-100 transition-opacity">
-                            Buka →
-                        </span>
-                    </a>
-                </template>
-                <div x-show="filteredMenuItems.length === 0" class="py-8 text-center text-slate-400 text-xs">
-                    Tidak ada menu yang cocok dengan "<span x-text="searchQuery"></span>"
-                </div>
-            </div>
-
-            <div class="px-6 py-2.5 bg-slate-50 border-t border-slate-100 text-[10px] text-slate-400 flex items-center justify-between font-medium">
-                <span>Pencarian Cepat Sistem SIMPIKAT</span>
-                <span>Shortcut <kbd class="px-1.5 py-0.5 bg-white border rounded text-[9px] font-mono">Ctrl + K</kbd></span>
-            </div>
-        </div>
-    </div>
+    {{-- Modal Spotlight Search Terpadu Global (Ctrl + K) --}}
+    @include('komponen.ui.modal-spotlight-search')
 
     {{-- Global Auto-Validation for Date Ranges --}}
     <script>

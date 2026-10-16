@@ -53,11 +53,16 @@ return [
     */
     'model_terindeks' => [
         \App\Models\PesertaDidik::class         => 'peserta_didik',
+        \App\Models\DokumenPesertaDidik::class  => 'dokumen_peserta_didik',
         \App\Models\ProgramPendidikan::class    => 'program_pendidikan',
         \App\Models\Postingan::class            => 'postingan',
         \App\Models\DokumenAkreditasi::class    => 'dokumen_akreditasi',
+        \App\Models\MitraKerjasama::class       => 'mitra_kerjasama',
+        \App\Models\BahanAjar::class            => 'bahan_ajar',
         \App\Models\PesanMasuk::class           => 'pesan_masuk',
-        \App\Models\BospLampiran::class         => 'bosp_lampiran',
+        \App\Models\BospLampiranPdf::class      => 'bosp_lampiran_pdf',
         \App\Models\KeuanganTransaksiKas::class => 'keuangan_transaksi_kas',
+        \App\Models\SkPenggajianTutor::class    => 'sk_penggajian_tutor',
+        \App\Models\InventarisPeralatan::class  => 'inventaris_peralatan',
     ],
 ];

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use App\Traits\DapatDicariMeili;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
@@ -25,12 +26,39 @@ use Spatie\Permission\Traits\HasRoles;
  */
 class Pengguna extends Authenticatable
 {
-    use HasFactory, Notifiable, HasRoles;
+    use HasFactory, Notifiable, HasRoles, DapatDicariMeili;
 
     /**
      * Nama tabel database (Bahasa Indonesia).
      */
     protected $table = 'pengguna';
+
+    public array $kolomPencarianFallback = [
+        'nama',
+        'nama_pengguna',
+        'email',
+        'nomor_nuptk',
+        'gelar_akademik',
+        'pendidikan_terakhir',
+        'institusi_pendidikan',
+        'peran',
+    ];
+
+    public function keArrayPencarian(): array
+    {
+        return [
+            'id'                   => $this->id,
+            'nama'                 => $this->nama,
+            'nama_pengguna'        => $this->nama_pengguna,
+            'email'                => $this->email,
+            'nomor_nuptk'          => $this->nomor_nuptk,
+            'gelar_akademik'       => $this->gelar_akademik,
+            'pendidikan_terakhir'  => $this->pendidikan_terakhir,
+            'institusi_pendidikan' => $this->institusi_pendidikan,
+            'peran'                => $this->peran,
+            'status'               => $this->status,
+        ];
+    }
 
     /**
      * Kolom yang boleh diisi massal.

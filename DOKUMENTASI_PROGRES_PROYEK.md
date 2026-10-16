@@ -872,9 +872,34 @@ Setiap penambahan fitur atau penyesuaian kode **WAJIB** dicatat di bawah ini den
   - **Pembersihan Tuntas Sisa Elasticsearch (Zero Leftover)**:
     - Seluruh file lama dihapus tuntas: `config/elasticsearch.php`, `DapatDicariElastic.php`, `LayananElasticsearch.php`, perintah `elastic:*`, dan `tests/Feature/ElasticsearchSearchTest.php`.
     - Semua controller terkait diperbarui ke `cariMeili` / `LayananMeilisearch`: [BerandaController.php](file:///c:/laragon/www/SIMPIKAT/app/Http/Controllers/Publik/BerandaController.php), [ProgramPublikController.php](file:///c:/laragon/www/SIMPIKAT/app/Http/Controllers/Publik/ProgramPublikController.php), dan [BukuIndukAdminController.php](file:///c:/laragon/www/SIMPIKAT/app/Http/Controllers/Admin/BukuIndukAdminController.php).
-    - Seluruh dokumen formal diperbarui: [docs/SRS_SIMPIKAT.md](file:///c:/laragon/www/SIMPIKAT/docs/SRS_SIMPIKAT.md), [docs/implementation_roadmap.md](file:///c:/laragon/www/SIMPIKAT/docs/implementation_roadmap.md), serta penerbitan panduan operasional baru [docs/PANDUAN_MEILISEARCH_DAN_PENCARIAN_DOKUMEN.md](file:///c:/laragon/www/SIMPIKAT/docs/PANDUAN_MEILISEARCH_DAN_PENCARIAN_DOKUMEN.md).
-- **Pengujian & Verifikasi**:
-  - Dibuat suite pengujian fitur baru [MeilisearchSearchTest.php](file:///c:/laragon/www/SIMPIKAT/tests/Feature/MeilisearchSearchTest.php) dengan 8 skenario pengujian unit/fitur mencakup command artisan, model search fallback, dan HTTP mocking Meilisearch client.
+### [2026-10-16] Implementasi Pencarian Dokumen Menyeluruh (Universal Deep Search), Parser PDF Pure PHP & Spotlight Ctrl+K
+- **Ruang Lingkup & Latar Belakang**:
+  - Menjawab kebutuhan operasional kearsipan dan tata usaha agar setiap dokumen dan kuitansi dapat dicari secara cerdas hingga ke dalam isi berkasnya secara menyeluruh, tidak terbatas pada BOSP dan Akreditasi saja melainkan mencakup Buku Induk Warga Belajar (nama ayah, ibu, wali, asal sekolah, nomor ijazah/STTB, beasiswa), naskah perjanjian kerjasama (MoU), modul bahan ajar kurikulum, buku kas keuangan, serta inventaris sarana prasarana.
+  - Mengatasi tantangan dokumen hasil scan kuitansi/nota yang tidak memiliki lapisan teks (*scanned documents*) melalui strategi *Metadata Enriched Indexing*.
+- **Pencapaian & Implementasi Teknis**:
+  1. **Migrasi Skema Basis Data Kearsipan**:
+     - Berkas migrasi `2026_10_16_000001_tambah_kolom_isi_teks_pada_dokumen_kearsipan.php`.
+     - Menambahkan kolom `isi_teks_dokumen` (`LONGTEXT`), `nama_rekanan`, dan `rincian_item` pada tabel `bosp_lampiran_pdf`, `dokumen_akreditasi`, `mitra_kerjasama`, dan `bahan_ajar`.
+  2. **Pengayaan Model Buku Induk & Entitas Terpadu**:
+     - Model [PesertaDidik.php](file:///c:/laragon/www/SIMPIKAT/app/Models/PesertaDidik.php) diperkaya sehingga seluruh data penting keluarga, asal sekolah, nomor ijazah, dan beasiswa terindeks penuh.
+     - Pemasangan trait `DapatDicariMeili` pada [MitraKerjasama.php](file:///c:/laragon/www/SIMPIKAT/app/Models/MitraKerjasama.php), [BahanAjar.php](file:///c:/laragon/www/SIMPIKAT/app/Models/BahanAjar.php), [InventarisPeralatan.php](file:///c:/laragon/www/SIMPIKAT/app/Models/InventarisPeralatan.php), [SkPenggajianTutor.php](file:///c:/laragon/www/SIMPIKAT/app/Models/SkPenggajianTutor.php), dan [DokumenPesertaDidik.php](file:///c:/laragon/www/SIMPIKAT/app/Models/DokumenPesertaDidik.php).
+  3. **Mesin Ekstraksi Teks Pure PHP & Penanganan Dokumen Scan**:
+     - Memasang pustaka pure PHP `smalot/pdfparser` (v2.13.1) yang portabel dan stabil tanpa dependensi binary C/C++ eksternal.
+     - Membangun service [LayananEkstraksiDokumenTerpadu.php](file:///c:/laragon/www/SIMPIKAT/app/Services/Kearsipan/LayananEkstraksiDokumenTerpadu.php) untuk membaca isi halaman PDF digital secara otomatis, serta mengompilasikan metadata belanja/kuitansi/rekanan untuk dokumen hasil pemindaian/scan fisik.
+     - Mengintegrasikan ekstraksi otomatis saat unggah berkas pada [BospLpjAdminController.php](file:///c:/laragon/www/SIMPIKAT/app/Http/Controllers/Admin/BospLpjAdminController.php) dan [AkreditasiAdminController.php](file:///c:/laragon/www/SIMPIKAT/app/Http/Controllers/Admin/AkreditasiAdminController.php).
+  4. **Antarmuka Universal Spotlight Search (Ctrl + K)**:
+     - Membangun [PencarianGlobalAdminController.php](file:///c:/laragon/www/SIMPIKAT/app/Http/Controllers/Admin/PencarianGlobalAdminController.php) dan mendaftarkan rute `admin.pencarian.global`.
+     - Mengembangkan komponen UI modern [modal-spotlight-search.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/komponen/ui/modal-spotlight-search.blade.php) berdesain Double-Bezel Glassmorphism tanpa backdrop-blur, lengkap dengan navigasi keyboard (Ctrl+K, panah atas/bawah, enter, esc) dan cuplikan konteks teks (*keyword context snippet*).
+     - Menghubungkan pintasan pencarian pada navbar atas dan layout utama admin [layouts/admin.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/layouts/admin.blade.php).
+  5. **Pengujian Menyeluruh (Automated Feature Tests)**:      - Membangun [PencarianDokumenMenyeluruhTest.php](file:///c:/laragon/www/SIMPIKAT/tests/Feature/PencarianDokumenMenyeluruhTest.php) dengan 8 skenario pengujian komprehensif, seluruhnya lulus 100% (8 passed, 47 assertions).
+      - Menguji ulang [MeilisearchSearchTest.php](file:///c:/laragon/www/SIMPIKAT/tests/Feature/MeilisearchSearchTest.php), seluruhnya lulus 100% (10 passed, 21 assertions).
+   6. **Penyempurnaan Styling & Responsivitas Mobile-First (Bottom Sheet Drawer)**:
+      - Memperbarui komponen [modal-spotlight-search.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/komponen/ui/modal-spotlight-search.blade.php) dengan arsitektur adaptif:
+        - Viewport Mobile (`block sm:hidden`): Bertransformasi menjadi **Bottom Sheet Drawer** elegan menempel di bagian bawah layar ponsel (`fixed inset-x-0 bottom-0 rounded-t-[28px] max-h-[92vh]`), dilengkapi *Handle Bar Grabber* di atas, tombol clear cepat `(X)`, tombol tutup ergonomis ramah jempol, dan panduan sentuh interaktif.
+        - Viewport Desktop (`hidden sm:block`): Tampil sebagai dialog Top-Centered elegan (`max-w-3xl rounded-2xl`) dengan navigasi keyboard (`ESC`, `Ctrl+K`).
+        - Tab filter kategori horizontal tanpa scrollbar kaku (`no-scrollbar`), dilengkapi indikator badge jumlah hitungan hasil.
+        - Penyajian kartu hasil pencarian dengan tata letak adaptif dua baris (judul, badge kode warna tematik, deskripsi konteks pencarian, dan tombol aksi 'Unduh PDF' / 'Rincian' ramah sentuh).
+        - Menjamin kepatuhan 100% anti-backdrop-blur (`bg-black/65`), bebas redundansi simbol ikon, dan nol karakter em-dash.
 
 ---
 
