@@ -212,6 +212,7 @@ class PesertaDidik extends Model
         // Prestasi & Lain-lain
         'catatan_prestasi',
         'status_siswa',
+        'is_abk',
         'is_dikunci',
         'dikunci_pada',
         'pasfoto_url',
@@ -229,6 +230,7 @@ class PesertaDidik extends Model
         'selesai_bekerja_tanggal' => 'date',
         'dikunci_pada' => 'datetime',
         'apakah_luar_negeri' => 'boolean',
+        'is_abk' => 'boolean',
         'is_dikunci' => 'boolean',
         'catatan_prestasi' => 'array',
     ];
@@ -307,5 +309,59 @@ class PesertaDidik extends Model
 
         $urutan = $terakhir ? ((int) substr($terakhir->nomor_register, -5)) + 1 : 1;
         return $prefix . str_pad((string) $urutan, 5, '0', STR_PAD_LEFT);
+    }
+
+    /**
+     * Memeriksa apakah peserta didik berada di tingkat awal program pendidikannya.
+     * Paket A: Kelas 1, Paket B: Kelas 7, Paket C: Kelas 10.
+     */
+    public function getIsTingkatAwalAttribute(): bool
+    {
+        $tingkat = (int) ($this->tingkat_kelas ?? 0);
+        $program = $this->program_pendidikan ?? '';
+
+        if (str_contains($program, 'Paket A')) {
+            return $tingkat <= 1;
+        }
+        if (str_contains($program, 'Paket B')) {
+            return $tingkat <= 7;
+        }
+        if (str_contains($program, 'Paket C')) {
+            return $tingkat <= 10;
+        }
+
+        return $tingkat <= 1;
+    }
+
+    /**
+     * Menghasilkan label kategori masuk yang akurat berdasarkan status riwayat pendidikan.
+     */
+    public function getLabelKategoriMasukAttribute(): string
+    {
+        if (!empty($this->pindahan_dari_sekolah)) {
+            return 'Pindahan / Lanjutan';
+        }
+
+        if ($this->is_tingkat_awal) {
+            return 'Murid Baru (Tingkat Awal)';
+        }
+
+        return 'Siswa Berjalan (Kelas ' . ($this->tingkat_kelas ?? '-') . ')';
+    }
+
+    /**
+     * Menghasilkan deskripsi ringkas status masuk peserta didik.
+     */
+    public function getDeskripsiKategoriMasukAttribute(): string
+    {
+        if (!empty($this->pindahan_dari_sekolah)) {
+            return 'Asal: ' . $this->pindahan_dari_sekolah;
+        }
+
+        if ($this->is_tingkat_awal) {
+            return 'Mulai dari Tingkat Awal';
+        }
+
+        return 'Melanjutkan / Naik Tingkat di PKBM';
     }
 }

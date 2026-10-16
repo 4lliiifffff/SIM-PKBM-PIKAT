@@ -46,6 +46,14 @@ class LayananEkstraksiDokumenTerpadu
     /**
      * Ekstrak teks dari file PDF menggunakan smalot/pdfparser dengan fallback regex stream.
      */
+    public function ekstrakTeksPdf(string $pdfPath): string
+    {
+        return $this->ekstrakDariPdf($pdfPath);
+    }
+
+    /**
+     * Ekstrak teks dari file PDF menggunakan smalot/pdfparser dengan fallback regex stream.
+     */
     public function ekstrakDariPdf(string $pdfPath): string
     {
         try {

@@ -8,7 +8,9 @@
      - 100% Bebas backdrop blur (menggunakan drop overlay hitam polos backdrop:bg-black/60).
      ========================================================================= --}}
 @props([
-    'id',                                   // ID unik dialog (wajib)
+    'id' => null,                           // ID unik dialog (wajib atau opsional jika idModal diisi)
+    'idModal' => null,                      // Alias untuk id
+    'eventTrigger' => null,                 // Nama event custom Alpine.js untuk membuka modal
     'judul' => 'Formulir Operasional',      // Judul modal
     'subjudul' => null,                    // Subjudul / deskripsi kecil
     'ikon' => null,                        // Nama ikon dari x-komponen.ikon
@@ -25,6 +27,8 @@
 ])
 
 @php
+    $id = $id ?? $idModal ?? 'modal-operasional-' . uniqid();
+
     // Pemetaan max-width desktop
     $mapLebar = [
         'sm'  => 'sm:max-w-sm',
@@ -51,6 +55,7 @@
 @endphp
 
 <dialog id="{{ $id }}"
+        @if($eventTrigger) x-data @open-{{ $eventTrigger }}.window="$el.showModal()" @{{ $eventTrigger }}.window="$el.showModal()" @endif
         onclick="if (event.target === this) this.close()"
         class="modal-sheet-mobile p-0 w-full max-w-full {{ $kelasLebar }} bg-white shadow-2xl backdrop:bg-black/60 border-t sm:border border-slate-200 m-0 mt-auto sm:m-auto rounded-t-[28px] sm:rounded-3xl max-h-[92vh] sm:max-h-[88vh] overflow-y-auto overflow-x-hidden">
 

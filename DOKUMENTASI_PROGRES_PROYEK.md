@@ -121,6 +121,21 @@ graph TD
 - **Rute**: `admin.pengguna.*`, `admin.log_audit.*`, `admin.sistem.*`, `admin.profil.*`.
 - **Status**: **Selesai (100%)**
 
+#### Modul 11: Penggajian Tutor Berbasis SK Versioning & Presensi Riil
+- **Fungsi Utama**: Manajemen penentuan tarif dan pembukuan honorarium tutor berbasis Surat Keputusan (SK) berversi resmi lembaga, otomatisasi perhitungan honor tutorial tatap muka dan daring dari integrasi presensi riil, pencatatan honor tugas tambahan, pemotongan, penerbitan lembar slip gaji format A4, dan otomatisasi pembukuan kas pengeluaran dengan label "Honorarium Tutor".
+- **Model Eloquent**: `SkPenggajianTutor`, `KomponenGajiTutor`, `PenggajianTutor`, `PenggajianTutorItem`.
+- **Migrasi**: `2026_10_08_100000_buat_tabel_penggajian_dan_sk_tutor`.
+- **Controller**: `Admin\PenggajianAdminController`.
+- **Rute**: `admin.penggajian.*`.
+- **Status**: **Selesai (100%)**
+
+#### Modul 12: Portal Mandiri Pendidik / Tutor (Pendidikan Kesetaraan Kurikulum Merdeka)
+- **Fungsi Utama**: Portal mandiri tutor berbasis Kurikulum Merdeka Fase A s.d. F tanpa residu program vokasi, mencakup Dashboard Statistik Bento, Direktori Warga Belajar Bimbingan langsung dengan tautan cepat WhatsApp wali murid, Bank Modul & Bahan Ajar Kurikulum Merdeka (dilengkapi ekstraksi isi teks PDF kearsipan otomatis via `LayananEkstraksiDokumenTerpadu`), formulir input Asesmen Kurikulum Merdeka (Formatif, Sumatif, Sikap Profil Pelajar Pancasila, dan Narasi Capaian Pembelajaran), serta transparansi dan cetak mandiri Slip Gaji A4 resmi.
+- **Model Eloquent**: `PesertaDidik`, `Rombel`, `MataPelajaran`, `BahanAjar`, `NilaiAkademik`, `PenggajianTutor`.
+- **Controller**: `Tutor\DashboardTutorController`, `Tutor\WargaBelajarTutorController`, `Tutor\BahanAjarTutorController`, `Tutor\NilaiTutorController`, `Tutor\SlipGajiTutorController`, `Tutor\ProfilTutorController`.
+- **Rute**: `tutor.dashboard`, `tutor.warga_belajar.*`, `tutor.bahan_ajar.*`, `tutor.nilai.*`, `tutor.slip_gaji.*`, `tutor.profil.*`.
+- **Status**: **Selesai (100%)**
+
 ---
 
 ## 3. Matriks Keterlacakan Kebutuhan (*Traceability Matrix* - IEEE 830 SRS Mapping)
@@ -144,6 +159,9 @@ graph TD
 | **REQ-15** | Kompilasi Otomatis Bundel PDF LPJ BOSP (1-Click) | `Admin\BospLpjAdminController`, `LayananPenggabungPdf` | `BospBundelTahunan`, `BospLampiranPdf` | `admin.bosp.gabungkan_pdf` | Selesai |
 | **REQ-16** | Kontrol Akses Berbasis Peran (RBAC 6 Peran) | `Admin\PenggunaAdminController` | `Pengguna`, `User` | `admin.pengguna.*` | Selesai |
 | **REQ-17** | Log Audit Jejak Aktivitas & Keamanan Sistem | `Admin\LogAuditAdminController` | `LogAudit` | `admin.log_audit.*` | Selesai |
+| **REQ-18** | Penggajian Tutor SK Versioning & Integrasi Presensi | `Admin\PenggajianAdminController` | `SkPenggajianTutor`, `PenggajianTutor` | `admin.penggajian.*` | Selesai |
+| **REQ-19** | Portal Mandiri Tutor (Murid, Modul, Asesmen & Slip) | `Tutor\DashboardTutorController`, `Tutor\BahanAjarTutorController` | `PesertaDidik`, `BahanAjar`, `NilaiAkademik` | `tutor.*` | Selesai |
+| **REQ-20** | Pencarian Universal Spotlight Search & Ekstraksi PDF | `Admin\PencarianGlobalAdminController`, `LayananEkstraksiDokumenTerpadu` | `PesertaDidik`, `BospLampiranPdf`, `DokumenAkreditasi` | `admin.pencarian.global` | Selesai |
 
 ---
 
@@ -174,6 +192,24 @@ erDiagram
 ## 5. Log Riwayat Pembaruan & Penyesuaian Arsitektur Kode (*Changelog*)
 
 Setiap penambahan fitur atau penyesuaian kode **WAJIB** dicatat di bawah ini dengan format terstruktur:
+
+### [2026-10-16] Penyempurnaan Portal Tutor: Filter Periode Terpadu, Pemisahan Siswa Baru vs Pindahan, & Asesmen Nilai Individual
+- **Tujuan**: Memfasilitasi kebutuhan tutor dalam memfilter warga belajar berdasarkan tahun ajaran, semester, dan status kedatangan (murid baru vs siswa pindahan/lanjutan), serta menyediakan asesmen nilai Kurikulum Merdeka individual per murid secara langsung dari halaman detail bimbingan.
+- **Penyempurnaan Backend & Controller**:
+  - [app/Http/Controllers/Tutor/WargaBelajarTutorController.php](file:///c:/laragon/www/SIMPIKAT/app/Http/Controllers/Tutor/WargaBelajarTutorController.php):
+    - Penambahan filter query: `tahun_ajaran_id`, `semester` (melalui relasi tahun ajaran), `tingkat_kelas`, `tipe_masuk` (`baru` vs `pindahan`), `program`, `status_abk`, dan pencarian teks `q`.
+    - Penyempurnaan pengambilan daftar mata pelajaran yang diampu tutor pada rombel murid secara aman dan bebas ambiguitas kolom database.
+    - Implementasi method `simpanNilaiIndividual(PesertaDidik $pesertaDidik, Request $request)` untuk menyimpan nilai asesmen Kurikulum Merdeka (pengetahuan, keterampilan, predikat otomatis KKM, sikap Profil Pelajar Pancasila, dan deskripsi capaian pembelajaran).
+  - [app/Models/MataPelajaran.php](file:///c:/laragon/www/SIMPIKAT/app/Models/MataPelajaran.php): Penambahan relasi `rombel()` (`belongsToMany` via tabel pivot `rombel_mata_pelajaran` dengan atribut `tutor_id`).
+  - [routes/tutor.php](file:///c:/laragon/www/SIMPIKAT/routes/tutor.php): Pendaftaran rute POST `tutor/warga-belajar/{pesertaDidik}/nilai` (`tutor.warga_belajar.nilai.simpan`).
+- **Penyempurnaan Antarmuka (Blade Views)**:
+  - [resources/views/tutor/warga_belajar/index.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/tutor/warga_belajar/index.blade.php): Toolbar filter multi-dimensi dengan `<x-komponen.ui.dropdown-searchable>`, badge kategori masuk (`Murid Baru Pemula` vs `Pindahan / Lanjutan`), dan arsitektur Table-to-Card mobile yang ergonomis.
+  - [resources/views/tutor/warga_belajar/detail.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/tutor/warga_belajar/detail.blade.php): Penyajian histori e-Rapor per Tahun Ajaran & Semester, ringkasan capaian kompetensi, serta modal operasional Kurikulum Merdeka (`<x-komponen.ui.modal-operasional>`) untuk input/koreksi nilai langsung.
+- **Penyempurnaan Skema Basis Data & Model**:
+  - [database/migrations/2026_10_16_000002_tambah_kolom_is_abk_pada_tabel_peserta_didik.php](file:///c:/laragon/www/SIMPIKAT/database/migrations/2026_10_16_000002_tambah_kolom_is_abk_pada_tabel_peserta_didik.php): Penambahan kolom `is_abk` (boolean default false) pada tabel `peserta_didik` untuk menandai siswa berkebutuhan khusus / inklusi secara konsisten dengan seeder dan indikator antarmuka.
+  - [app/Models/PesertaDidik.php](file:///c:/laragon/www/SIMPIKAT/app/Models/PesertaDidik.php): Penambahan `is_abk` pada `$fillable` dan `$casts`.
+- **Kepatuhan Aturan SIMPIKAT**: 100% bebas backdrop-blur (`bg-black/60`), bebas karakter em-dash (`—`), target sentuh minimal 44x44px, dan zero symbol clutter.
+- **Validasi Otomatis**: Seluruh 8 pengujian di [tests/Feature/PortalTutorTerpaduTest.php](file:///c:/laragon/www/SIMPIKAT/tests/Feature/PortalTutorTerpaduTest.php) dan 113 pengujian seluruh test suite aplikasi lulus 100% (413 assertions passed). Tampilan web live teruji sukses dengan HTTP 200 OK.
 
 ### [2026-09-28] Penyeragaman Tampilan Profil Admin ke Berkas Flat (admin/profil.blade.php)
 - **Tujuan**: Menyelaraskan struktur folder tampilan profil seluruh peran pengguna agar konsisten dalam bentuk berkas datar (*flat view*).
@@ -902,6 +938,29 @@ Setiap penambahan fitur atau penyesuaian kode **WAJIB** dicatat di bawah ini den
         - Menjamin kepatuhan 100% anti-backdrop-blur (`bg-black/65`), bebas redundansi simbol ikon, dan nol karakter em-dash.
 
 ---
+
+
+### [2026-10-16] Implementasi Terpadu Portal Tutor / Pendidik: Warga Belajar, Modul Ajar, Asesmen Kurikulum Merdeka & Slip Gaji PDF
+- **Ruang Lingkup & Latar Belakang**:
+  - Menuntaskan keterbatasan peran Tutor di SIMPIKAT agar pendidik memiliki portal mandiri yang fungsional, terstandardisasi, dan selaras dengan regulasi Kurikulum Merdeka (Permendikbudristek No. 12 Tahun 2024).
+  - Menghilangkan residu istilah 'vokasi' pada dashboard pendidik karena PKBM Pintar Berbakat murni menyelenggarakan Pendidikan Kesetaraan Paket A, B, dan C.
+- **Pencapaian & Implementasi Teknis**:
+  1. **Dashboard Interaktif & Navigasi Sidebar**:
+     - [DashboardTutorController.php](file:///c:/laragon/www/SIMPIKAT/app/Http/Controllers/Tutor/DashboardTutorController.php) menyajikan statistik bento: rombel mengajar, total murid bimbingan langsung, murid inklusi/ABK, mata pelajaran diampu, dan status honorarium.
+     - Navigasi sidebar terpadu di [sidebar.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/layouts/partials/sidebar.blade.php) meliputi Warga Belajar, Modul & Bahan Ajar, Penilaian & e-Rapor, serta Honor & Slip Gaji.
+  2. **Direktori Warga Belajar & Kontak Cepat WhatsApp**:
+     - [WargaBelajarTutorController.php](file:///c:/laragon/www/SIMPIKAT/app/Http/Controllers/Tutor/WargaBelajarTutorController.php) dan view [index.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/tutor/warga_belajar/index.blade.php) berarsitektur Table-to-Card mobile-first dengan aksi chat WhatsApp langsung ke wali murid bimbingan menggunakan ikon resmi Ionicons.
+     - Proteksi otorisasi ketat di mana tutor hanya dapat mengakses profil warga belajar di bawah bimbingan langsung atau rombel perwaliannya.
+  3. **Bank Bahan & Modul Ajar Kurikulum Merdeka**:
+     - [BahanAjarTutorController.php](file:///c:/laragon/www/SIMPIKAT/app/Http/Controllers/Tutor/BahanAjarTutorController.php) dan view [index.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/tutor/bahan_ajar/index.blade.php).
+     - Formulir unggah modul menggunakan modal operasional bottom-sheet drawer terstandarisasi, dropdown searchable, drag-drop upload, dan ekstraksi teks dokumen otomatis.
+  4. **Penyelarasan Input Asesmen Kurikulum Merdeka**:
+     - [nilai_input.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/tutor/nilai_input.blade.php) diselaraskan ke format Asesmen Formatif (Materi), Asesmen Sumatif (Akhir), Sikap Profil Pelajar Pancasila, dan Narasi Capaian Pembelajaran dengan dukungan numpad mobile.
+  5. **Transparansi Honorarium & Lembar Cetak Slip Gaji Resmi A4**:
+     - [SlipGajiTutorController.php](file:///c:/laragon/www/SIMPIKAT/app/Http/Controllers/Tutor/SlipGajiTutorController.php) menyajikan rekapitulasi honorarium yang telah disetujui pimpinan.
+     - Template [cetak.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/tutor/slip_gaji/cetak.blade.php) berstandar A4 print formal berlogo resmi PKBM Pintar Berbakat, bertanda tangan kepala sekolah, rincian komponen tarif SK, dan tanda bukti elektronik.
+  6. **Pengujian Otomatis Feature Test**:
+     - Membangun [PortalTutorTerpaduTest.php](file:///c:/laragon/www/SIMPIKAT/tests/Feature/PortalTutorTerpaduTest.php) dengan 6 skenario lengkap (dashboard, otorisasi murid bimbingan, unggah modul ajar, asesmen kurikulum merdeka, slip gaji pribadi, dan proteksi slip gaji), seluruhnya lolos 100% (6 passed, 24 assertions).
 
 ## 6. Panduan Penggunaan Dokumen Ini untuk Pembuatan Dokumen Formal
 

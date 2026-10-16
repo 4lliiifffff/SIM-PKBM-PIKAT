@@ -1,0 +1,52 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http\Controllers\Tutor;
+
+use App\Http\Controllers\Controller;
+use App\Models\PenggajianTutor;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\View\View;
+
+class SlipGajiTutorController extends Controller
+{
+    /**
+     * Menampilkan Riwayat Penggajian & Rekap Slip Gaji Akun Tutor.
+     */
+    public function index(): View
+    {
+        $user = Auth::user();
+
+        $daftarSlip = PenggajianTutor::with(['sk', 'details', 'approver'])
+            ->where('tutor_id', $user->id)
+            ->whereIn('status', ['disetujui', 'dibayarkan'])
+            ->orderBy('periode_tahun', 'desc')
+            ->orderBy('periode_bulan', 'desc')
+            ->paginate(12);
+
+        $totalAkumulasiHonor = PenggajianTutor::where('tutor_id', $user->id)
+            ->whereIn('status', ['disetujui', 'dibayarkan'])
+            ->sum('grand_total_diterima');
+
+        return view('tutor.slip_gaji.index', compact('daftarSlip', 'totalAkumulasiHonor'));
+    }
+
+    /**
+     * Menampilkan Lembar Cetak Slip Gaji Resmi Format A4.
+     */
+    public function cetak(PenggajianTutor $penggajian): View
+    {
+        $user = Auth::user();
+
+        // Verifikasi kepemilikan slip gaji
+        if ($penggajian->tutor_id !== $user->id && !$user->isAdmin()) {
+            abort(403, 'Anda tidak memiliki hak akses untuk lembar slip gaji ini.');
+        }
+
+        $penggajian->load(['tutor', 'sk', 'details.item', 'approver']);
+
+        return view('tutor.slip_gaji.cetak', compact('penggajian'));
+    }
+}

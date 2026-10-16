@@ -126,7 +126,7 @@ class AkreditasiTest extends TestCase
     {
         $response = $this->actingAs($this->admin)->get(route('admin.keuangan.index'));
         $response->assertStatus(200);
-        $response->assertSee('Buku Besar Akuntansi');
+        $response->assertSee('Buku Kas');
     }
 
     public function test_dapat_menambah_profil_pimpinan(): void

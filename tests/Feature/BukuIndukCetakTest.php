@@ -57,11 +57,11 @@ class BukuIndukCetakTest extends TestCase
             ->get(route('admin.buku_induk.cetak', $this->siswa->id));
 
         $response->assertStatus(200);
-        $response->assertSee('LEMBAR BUKU INDUK REGISTER ABADI WARGA BELAJAR');
+        $response->assertSee('LEMBAR BUKU INDUK SISWA');
         $response->assertSee('REG-2026-0001');
         $response->assertSee('Ahmad Fulan');
-        $response->assertSee('A. KETERANGAN TENTANG DIRI PESERTA DIDIK');
-        $response->assertSee('Format Resmi Kemendikbud');
+        $response->assertSee('A. KETERANGAN TENTANG DIRI SISWA');
+        $response->assertSee('Format Buku Induk Fisik Standar');
     }
 
     public function test_tamu_tidak_dapat_mengakses_lembar_cetak_buku_induk(): void
