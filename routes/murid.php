@@ -3,7 +3,9 @@
 declare(strict_types=1);
 
 use App\Http\Controllers\Admin\ProfilController;
+use App\Http\Controllers\Murid\MuridBahanAjarController;
 use App\Http\Controllers\Murid\MuridDashboardController;
+use App\Http\Controllers\Murid\MuridDokumenController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -14,14 +16,33 @@ use Illuminate\Support\Facades\Route;
 |--------------------------------------------------------------------------
 */
 
-// Dashboard Utama Belajar
+// 1. Dashboard Utama Belajar
 Route::get('/', [MuridDashboardController::class, 'index'])->name('dashboard');
 
-// Lembar e-Rapor & Kartu Pelajar Digital ID-1
+// 2. Lembar e-Rapor Akademik (Dukungan Multi-Semester)
 Route::get('/raport', [MuridDashboardController::class, 'raport'])->name('raport');
+
+// 3. Informasi Rombongan Belajar, Tutor Pengampu, dan Teman Sekelas
+Route::get('/rombel', [MuridDashboardController::class, 'rombel'])->name('rombel');
+
+// 4. Kartu Pelajar Digital Standar ID-1
 Route::get('/kartu', [MuridDashboardController::class, 'kartu'])->name('kartu');
 
-// Pengaturan Profil
+// 5. Bank Bahan & Modul Ajar Kurikulum Merdeka
+Route::prefix('bahan-ajar')->name('bahan_ajar.')->group(function () {
+    Route::get('/', [MuridBahanAjarController::class, 'index'])->name('index');
+    Route::get('/{bahanAjar}/unduh', [MuridBahanAjarController::class, 'unduh'])->name('unduh');
+});
+
+// 6. Manajemen Berkas & Dokumen Persyaratan Kesiswaan
+Route::prefix('dokumen')->name('dokumen.')->group(function () {
+    Route::get('/', [MuridDokumenController::class, 'index'])->name('index');
+    Route::post('/unggah', [MuridDokumenController::class, 'unggah'])->name('unggah');
+    Route::get('/{dokumen}/unduh', [MuridDokumenController::class, 'unduh'])->name('unduh');
+    Route::delete('/{dokumen}', [MuridDokumenController::class, 'hapus'])->name('hapus');
+});
+
+// 7. Pengaturan Profil dan Keamanan Akun
 Route::prefix('profil')->name('profil.')->group(function () {
     Route::get('/', [ProfilController::class, 'index'])->name('index');
     Route::put('/', [ProfilController::class, 'perbaruiProfil'])->name('perbarui');

@@ -217,12 +217,22 @@ class PesertaDidik extends Model
         'dikunci_pada',
         'pasfoto_url',
         'lain_lain',
+
+        // Konfirmasi Penyetaraan Mutasi Kelas Dapodik
+        'tingkat_kelas_pengajuan',
+        'status_konfirmasi_dapodik',
+        'nomor_surat_pernyataan',
+        'berkas_surat_pernyataan_url',
+        'nomor_surat_konfirmasi_dapodik',
+        'tanggal_konfirmasi_dapodik',
+        'catatan_konfirmasi_dapodik',
     ];
 
     protected $casts = [
         'tanggal_lahir' => 'date',
         'pendidikan_sebelumnya_tanggal_sttb' => 'date',
         'diterima_di_tanggal' => 'date',
+        'tanggal_konfirmasi_dapodik' => 'date',
         'tanggal_lahir_ayah' => 'date',
         'tanggal_lahir_ibu' => 'date',
         'tanggal_lahir_wali' => 'date',
@@ -300,6 +310,23 @@ class PesertaDidik extends Model
         return $this->rapor();
     }
 
+    /**
+     * Mengambil Rombongan Belajar aktif peserta didik saat ini.
+     */
+    public function rombelAktif(): ?Rombel
+    {
+        $rapor = $this->rapor()->with(['rombel.tahunAjaran', 'rombel.waliTutor'])->latest()->first();
+        if ($rapor && $rapor->rombel) {
+            return $rapor->rombel;
+        }
+
+        return Rombel::with(['tahunAjaran', 'waliTutor'])
+            ->where('program', $this->program_pendidikan)
+            ->where('tingkat', (string) $this->tingkat_kelas)
+            ->latest('id')
+            ->first();
+    }
+
     public static function buatNomorRegisterAbadi(): string
     {
         $prefix = 'REG-' . date('Y') . '-';
@@ -309,6 +336,50 @@ class PesertaDidik extends Model
 
         $urutan = $terakhir ? ((int) substr($terakhir->nomor_register, -5)) + 1 : 1;
         return $prefix . str_pad((string) $urutan, 5, '0', STR_PAD_LEFT);
+    }
+
+    /**
+     * Mengambil kelas awal default berdasarkan program pendidikan.
+     * Paket A: Kelas 1, Paket B: Kelas 7, Paket C: Kelas 10.
+     */
+    public static function getKelasAwalProgram(?string $program = null): string
+    {
+        $prog = (string) $program;
+        if (str_contains($prog, 'Paket A')) {
+            return '1';
+        }
+        if (str_contains($prog, 'Paket B')) {
+            return '7';
+        }
+        if (str_contains($prog, 'Paket C')) {
+            return '10';
+        }
+
+        return '1';
+    }
+
+    /**
+     * Memeriksa apakah peserta didik adalah siswa pindahan dari sekolah lain.
+     */
+    public function getIsPindahanAttribute(): bool
+    {
+        return !empty($this->pindahan_dari_sekolah);
+    }
+
+    /**
+     * Memeriksa apakah siswa pindahan belum dikonfirmasi kelasnya ke Dapodik.
+     */
+    public function getIsPindahanBelumDikonfirmasiAttribute(): bool
+    {
+        return $this->is_pindahan && ($this->status_konfirmasi_dapodik === 'belum_dikonfirmasi' || empty($this->status_konfirmasi_dapodik));
+    }
+
+    /**
+     * Memeriksa apakah siswa pindahan sudah terkonfirmasi kelasnya di Dapodik.
+     */
+    public function getIsPindahanTerkonfirmasiAttribute(): bool
+    {
+        return $this->is_pindahan && $this->status_konfirmasi_dapodik === 'terkonfirmasi';
     }
 
     /**
@@ -334,11 +405,20 @@ class PesertaDidik extends Model
     }
 
     /**
-     * Menghasilkan label kategori masuk yang akurat berdasarkan status riwayat pendidikan.
+     * Menghasilkan label kategori masuk yang akurat berdasarkan status riwayat pendidikan dan konfirmasi Dapodik.
      */
     public function getLabelKategoriMasukAttribute(): string
     {
-        if (!empty($this->pindahan_dari_sekolah)) {
+        if ($this->is_pindahan) {
+            if ($this->is_pindahan_belum_dikonfirmasi) {
+                $kelasAsal = $this->tingkat_kelas_pengajuan ?: ($this->diterima_di_tingkat ?: $this->tingkat_kelas);
+                return 'Pindahan (Tercatat Kelas ' . ($this->tingkat_kelas ?? '-') . ' - Menunggu Konfirmasi Dapodik: Kelas ' . $kelasAsal . ')';
+            }
+
+            if ($this->is_pindahan_terkonfirmasi) {
+                return 'Pindahan Sah (Kelas ' . ($this->tingkat_kelas ?? '-') . ' - Terkonfirmasi Dapodik)';
+            }
+
             return 'Pindahan / Lanjutan';
         }
 
@@ -350,12 +430,23 @@ class PesertaDidik extends Model
     }
 
     /**
-     * Menghasilkan deskripsi ringkas status masuk peserta didik.
+     * Menghasilkan deskripsi ringkas status masuk peserta didik dan regulasi kelas Dapodik.
      */
     public function getDeskripsiKategoriMasukAttribute(): string
     {
-        if (!empty($this->pindahan_dari_sekolah)) {
-            return 'Asal: ' . $this->pindahan_dari_sekolah;
+        if ($this->is_pindahan) {
+            $kelasSebenarnya = $this->tingkat_kelas_pengajuan ?: ($this->diterima_di_tingkat ?: '12');
+
+            if ($this->is_pindahan_belum_dikonfirmasi) {
+                return 'Pindahan dari ' . $this->pindahan_dari_sekolah . ' (Pengajuan: Kelas ' . $kelasSebenarnya . ', tercatat sementara di Kelas ' . ($this->tingkat_kelas ?? '-') . ' menunggu konfirmasi surat pernyataan & bukti rapor ke Dapodik)';
+            }
+
+            if ($this->is_pindahan_terkonfirmasi) {
+                $tgl = $this->tanggal_konfirmasi_dapodik ? $this->tanggal_konfirmasi_dapodik->translatedFormat('d F Y') : 'Sah';
+                return 'Pindahan dari ' . $this->pindahan_dari_sekolah . ' (Terkonfirmasi Dapodik: Kelas ' . ($this->tingkat_kelas ?? '-') . ', tanggal ' . $tgl . ')';
+            }
+
+            return 'Asal Sekolah: ' . $this->pindahan_dari_sekolah;
         }
 
         if ($this->is_tingkat_awal) {

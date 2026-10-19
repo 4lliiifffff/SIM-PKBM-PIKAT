@@ -220,15 +220,59 @@
                         </div>
 
                         <div class="bg-surface-base p-4 rounded-lg border border-surface-border">
-                            <h4 class="text-xs font-bold text-ink-900 uppercase mb-3">2. Pindahan (Bila Siswa Pindahan)</h4>
+                            <div class="flex items-center justify-between border-b border-surface-border pb-2 mb-3">
+                                <h4 class="text-xs font-bold text-ink-900 uppercase">2. Pindahan & Konfirmasi Dapodik</h4>
+                                @if($siswa->is_pindahan)
+                                    @if($siswa->is_pindahan_terkonfirmasi)
+                                        <span class="px-2 py-0.5 rounded text-[9px] font-bold uppercase bg-emerald-100 text-emerald-800">Terkonfirmasi Dapodik</span>
+                                    @else
+                                        <span class="px-2 py-0.5 rounded text-[9px] font-bold uppercase bg-amber-100 text-amber-800">Menunggu Konfirmasi</span>
+                                    @endif
+                                @endif
+                            </div>
+
+                            <div class="p-3 rounded-lg bg-amber-50/80 border border-amber-200 text-amber-900 text-[11px] mb-3 leading-relaxed">
+                                <p class="font-bold flex items-center gap-1 mb-0.5">
+                                    <x-komponen.ikon nama="information-circle" kelas="w-3.5 h-3.5" />
+                                    Aturan Konfirmasi Dapodik
+                                </p>
+                                Jika siswa merupakan murid pindahan dan status belum dikonfirmasi ke Dapodik, sistem secara otomatis mencatat siswa di kelas awal program (Paket A: Kelas 1, Paket B: Kelas 7, Paket C: Kelas 10). Setelah surat pernyataan & bukti rapor asal diverifikasi, kelas efektif akan otomatis ditingkatkan ke kelas pengajuan.
+                            </div>
+
                             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                                 <div>
                                     <label class="block text-[10px] font-semibold text-muted-600 mb-1">Dari Sekolah Asal</label>
-                                    <input type="text" name="pindahan_dari_sekolah" value="{{ old('pindahan_dari_sekolah', $siswa->pindahan_dari_sekolah) }}" class="w-full px-3 py-2 text-xs border border-surface-border rounded-lg bg-white focus:outline-none">
+                                    <input type="text" name="pindahan_dari_sekolah" value="{{ old('pindahan_dari_sekolah', $siswa->pindahan_dari_sekolah) }}" placeholder="Contoh: SMA Negeri 1 / PKBM Lain" class="w-full px-3 py-2 text-xs border border-surface-border rounded-lg bg-white focus:outline-none">
                                 </div>
                                 <div>
                                     <label class="block text-[10px] font-semibold text-muted-600 mb-1">Alasan Pindah</label>
                                     <input type="text" name="pindahan_alasan" value="{{ old('pindahan_alasan', $siswa->pindahan_alasan) }}" class="w-full px-3 py-2 text-xs border border-surface-border rounded-lg bg-white focus:outline-none">
+                                </div>
+                                <div>
+                                    <label class="block text-[10px] font-semibold text-muted-600 mb-1">Tingkat Kelas Pengajuan (Sesuai Rapor Asal)</label>
+                                    <input type="text" name="tingkat_kelas_pengajuan" value="{{ old('tingkat_kelas_pengajuan', $siswa->tingkat_kelas_pengajuan ?? $siswa->tingkat_kelas) }}" placeholder="Contoh: 12" class="w-full px-3 py-2 text-xs border border-surface-border rounded-lg bg-white focus:outline-none">
+                                </div>
+                                <div>
+                                    <label class="block text-[10px] font-semibold text-muted-600 mb-1">Nomor Surat Pernyataan Siswa/Ortu</label>
+                                    <input type="text" name="nomor_surat_pernyataan" value="{{ old('nomor_surat_pernyataan', $siswa->nomor_surat_pernyataan) }}" placeholder="Contoh: SP-MUTASI/2026/01" class="w-full px-3 py-2 text-xs border border-surface-border rounded-lg bg-white focus:outline-none">
+                                </div>
+                                <div>
+                                    <label class="block text-[10px] font-semibold text-muted-600 mb-1">Status Konfirmasi Dapodik</label>
+                                    <select name="status_konfirmasi_dapodik" class="w-full px-3 py-2 text-xs border border-surface-border rounded-lg bg-white focus:outline-none">
+                                        <option value="belum_dikonfirmasi" {{ old('status_konfirmasi_dapodik', $siswa->status_konfirmasi_dapodik) === 'belum_dikonfirmasi' ? 'selected' : '' }}>
+                                            Belum Dikonfirmasi (Tercatat Kelas Awal Program)
+                                        </option>
+                                        <option value="terkonfirmasi" {{ old('status_konfirmasi_dapodik', $siswa->status_konfirmasi_dapodik) === 'terkonfirmasi' ? 'selected' : '' }}>
+                                            Terkonfirmasi Sah Dapodik (Tercatat Kelas Pengajuan)
+                                        </option>
+                                        <option value="bukan_pindahan" {{ old('status_konfirmasi_dapodik', $siswa->status_konfirmasi_dapodik) === 'bukan_pindahan' ? 'selected' : '' }}>
+                                            Bukan Pindahan (Murni Mulai Awal)
+                                        </option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-[10px] font-semibold text-muted-600 mb-1">Nomor Surat Pengesahan Dapodik</label>
+                                    <input type="text" name="nomor_surat_konfirmasi_dapodik" value="{{ old('nomor_surat_konfirmasi_dapodik', $siswa->nomor_surat_konfirmasi_dapodik) }}" placeholder="Contoh: 421.9/120/DISDIK/2026" class="w-full px-3 py-2 text-xs border border-surface-border rounded-lg bg-white focus:outline-none">
                                 </div>
                             </div>
                         </div>

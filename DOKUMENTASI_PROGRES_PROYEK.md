@@ -56,11 +56,11 @@ graph TD
 - **Status**: **Selesai (100%)**
 
 #### Modul 3: Buku Induk Register Abadi Warga Belajar
-- **Fungsi Utama**: Perekaman data abadi warga belajar sesuai format resmi Kemendikbudristek Bagian A s.d. L, penomoran register otomatis (`REG-YYYY-XXXX`), validasi unik NIK 16 digit & NISN 10 digit, riwayat mutasi/kelulusan, cetak lembar buku induk A4, dan mekanisme *Integrity Locking*.
+- **Fungsi Utama**: Perekaman data abadi warga belajar sesuai format resmi Kemendikbudristek Bagian A s.d. L, penomoran register otomatis (`REG-YYYY-XXXX`), validasi unik NIK 16 digit & NISN 10 digit, riwayat mutasi/kelulusan, cetak lembar buku induk A4, mekanisme *Integrity Locking*, serta **kebijakan mutasi Dapodik murid pindahan** (penempatan sementara pada tingkat kelas awal program sebelum konfirmasi dan pengesahan kenaikan kelas ke kelas pengajuan/tujuan berdasarkan bukti surat pernyataan serta transkrip rapor sekolah sebelumnya).
 - **Model Eloquent**: `PesertaDidik`, `DokumenPesertaDidik`, `PemeriksaanBukuInduk`.
-- **Migrasi**: `2026_08_10_000007_buat_tabel_pmb_dan_buku_induk`, `2026_08_13_110000_tambah_kolom_buku_induk_dan_nilai`.
+- **Migrasi**: `2026_08_10_000007_buat_tabel_pmb_dan_buku_induk`, `2026_08_13_110000_tambah_kolom_buku_induk_dan_nilai`, `2026_10_16_000003_tambah_kolom_konfirmasi_dapodik_pada_tabel_peserta_didik`.
 - **Controller**: `Admin\BukuIndukAdminController`.
-- **Rute**: `admin.buku_induk.index`, `admin.buku_induk.buat`, `admin.buku_induk.simpan`, `admin.buku_induk.detail`, `admin.buku_induk.edit`, `admin.buku_induk.cetak`, `admin.buku_induk.kunci_integritas`.
+- **Rute**: `admin.buku_induk.index`, `admin.buku_induk.buat`, `admin.buku_induk.simpan`, `admin.buku_induk.tampil`, `admin.buku_induk.edit`, `admin.buku_induk.update`, `admin.buku_induk.hapus`, `admin.buku_induk.cetak`, `admin.buku_induk.kunci`, `admin.buku_induk.unggah_dokumen`, `admin.buku_induk.konfirmasi_dapodik`, `admin.buku_induk.batalkan_konfirmasi_dapodik`.
 - **Status**: **Selesai (100%)**
 
 #### Modul 4: Akademik, Kurikulum, Rombel & e-Rapor
@@ -208,8 +208,12 @@ Setiap penambahan fitur atau penyesuaian kode **WAJIB** dicatat di bawah ini den
 - **Penyempurnaan Skema Basis Data & Model**:
   - [database/migrations/2026_10_16_000002_tambah_kolom_is_abk_pada_tabel_peserta_didik.php](file:///c:/laragon/www/SIMPIKAT/database/migrations/2026_10_16_000002_tambah_kolom_is_abk_pada_tabel_peserta_didik.php): Penambahan kolom `is_abk` (boolean default false) pada tabel `peserta_didik` untuk menandai siswa berkebutuhan khusus / inklusi secara konsisten dengan seeder dan indikator antarmuka.
   - [app/Models/PesertaDidik.php](file:///c:/laragon/www/SIMPIKAT/app/Models/PesertaDidik.php): Penambahan `is_abk` pada `$fillable` dan `$casts`.
+- **Penyempurnaan Autentikasi Login Fleksibel (Multi-Identifier Siswa)**:
+  - [app/Http/Controllers/Auth/MasukController.php](file:///c:/laragon/www/SIMPIKAT/app/Http/Controllers/Auth/MasukController.php): Penambahan logika autentikasi multi-identifier sehingga murid dapat masuk menggunakan salah satu dari: **NISN**, **NIS (Nomor Induk Siswa)**, **Nomor Register Abadi**, **Nama Pengguna (Username)**, atau **Email**.
+  - [resources/views/auth/masuk.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/auth/masuk.blade.php): Pembaruan label input menjadi *"Username / Email / NISN"*, placeholder yang representatif, dan petunjuk ringkas bagi murid.
+  - [tests/Feature/LoginFleksibelSiswaTest.php](file:///c:/laragon/www/SIMPIKAT/tests/Feature/LoginFleksibelSiswaTest.php): Penambahan berkas pengujian otomatis untuk memvalidasi 6 skenario autentikasi (Username, Email, NISN, NIS, Register, dan proteksi sandi salah) dengan hasil 100% sukses.
 - **Kepatuhan Aturan SIMPIKAT**: 100% bebas backdrop-blur (`bg-black/60`), bebas karakter em-dash (`—`), target sentuh minimal 44x44px, dan zero symbol clutter.
-- **Validasi Otomatis**: Seluruh 8 pengujian di [tests/Feature/PortalTutorTerpaduTest.php](file:///c:/laragon/www/SIMPIKAT/tests/Feature/PortalTutorTerpaduTest.php) dan 113 pengujian seluruh test suite aplikasi lulus 100% (413 assertions passed). Tampilan web live teruji sukses dengan HTTP 200 OK.
+- **Validasi Otomatis**: Seluruh 119 pengujian aplikasi (termasuk 8 tes portal tutor dan 6 tes login fleksibel) lulus 100% (441 assertions passed). Tampilan web live teruji sukses dengan HTTP 200 OK.
 
 ### [2026-09-28] Penyeragaman Tampilan Profil Admin ke Berkas Flat (admin/profil.blade.php)
 - **Tujuan**: Menyelaraskan struktur folder tampilan profil seluruh peran pengguna agar konsisten dalam bentuk berkas datar (*flat view*).
@@ -961,6 +965,66 @@ Setiap penambahan fitur atau penyesuaian kode **WAJIB** dicatat di bawah ini den
      - Template [cetak.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/tutor/slip_gaji/cetak.blade.php) berstandar A4 print formal berlogo resmi PKBM Pintar Berbakat, bertanda tangan kepala sekolah, rincian komponen tarif SK, dan tanda bukti elektronik.
   6. **Pengujian Otomatis Feature Test**:
      - Membangun [PortalTutorTerpaduTest.php](file:///c:/laragon/www/SIMPIKAT/tests/Feature/PortalTutorTerpaduTest.php) dengan 6 skenario lengkap (dashboard, otorisasi murid bimbingan, unggah modul ajar, asesmen kurikulum merdeka, slip gaji pribadi, dan proteksi slip gaji), seluruhnya lolos 100% (6 passed, 24 assertions).
+
+---
+
+### [2026-10-16] Restrukturisasi Terpadu Portal Murid / Warga Belajar Kesetaraan: Multi-Semester e-Rapor, Bank Modul Ajar, Rombel, dan Berkas Persyaratan
+- **Ruang Lingkup & Latar Belakang**:
+  - Memperluas fitur yang dapat diakses oleh siswa (murid/warga belajar kesetaraan Paket A, Paket B, dan Paket C) agar memiliki ruang portal belajar mandiri yang transparan, komprehensif, dan selaras dengan prinsip Kurikulum Merdeka.
+  - Memastikan otorisasi berbasis peran Spatie (`role:murid` / `peserta_didik`) berjalan optimal dan terisolasi dari akses administratif lembaga.
+- **Pencapaian & Implementasi Teknis**:
+  1. **Login Fleksibel Multi-Identifier untuk Siswa**:
+     - Memperbarui [MasukController.php](file:///c:/laragon/www/SIMPIKAT/app/Http/Controllers/Auth/MasukController.php) dan [masuk.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/auth/masuk.blade.php) sehingga siswa dapat login menggunakan NISN, Nomor Induk/NIS, Nomor Register Abadi, Nama Pengguna, maupun Email secara fleksibel.
+  2. **Dashboard Belajar Siswa & Identitas Kesiswaan Lengkap**:
+     - Memperbarui [MuridDashboardController.php](file:///c:/laragon/www/SIMPIKAT/app/Http/Controllers/Murid/MuridDashboardController.php) dan view [dashboard.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/murid/dashboard.blade.php).
+     - Menyajikan identitas kesiswaan (Nomor Register Abadi, NISN/NIK, Program & Kelas, Status Kesiswaan, Status Kunci Berkas) serta Bento Grid statistik rombel, modul bahan ajar, dan berkas persyaratan.
+  3. **e-Rapor Digital Multi-Semester Interaktif**:
+     - Menambahkan dukungan pemilih semester pada [MuridDashboardController@raport](file:///c:/laragon/www/SIMPIKAT/app/Http/Controllers/Murid/MuridDashboardController.php) dan view [raport.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/murid/raport.blade.php).
+     - Menggunakan komponen terstandarisasi `<x-komponen.ui.dropdown-searchable>` dengan `autoSubmit="true"` untuk berganti semester dengan cepat tanpa kehilangan format resmi cetak A4.
+  4. **Bank Bahan & Modul Ajar Kurikulum Merdeka Murid**:
+     - Membangun controller [MuridBahanAjarController.php](file:///c:/laragon/www/SIMPIKAT/app/Http/Controllers/Murid/MuridBahanAjarController.php) dan antarmuka [resources/views/murid/bahan_ajar/index.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/murid/bahan_ajar/index.blade.php).
+     - Siswa dapat mencari materi berdasarkan kata kunci, memfilter per mata pelajaran atau jenis modul (modul ajar, buku siswa, e-book), serta mengunduh berkas materi secara langsung.
+     - Mengadopsi arsitektur ganda: tabel relasional pada desktop dan kartu informasi vertikal ramah sentuh (*Mandatory Table-to-Card*) pada layar ponsel.
+  5. **Informasi Rombongan Belajar & Tutor Pengampu**:
+     - Menambahkan rute `/murid/rombel` dan view [resources/views/murid/rombel.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/murid/rombel.blade.php).
+     - Menampilkan detail rombel aktif siswa, profil dan kontak wali kelas, daftar mata pelajaran beserta tutor pengampunya, serta rekan warga belajar sekelas.
+  6. **Manajemen Berkas & Dokumen Persyaratan Digital**:
+     - Membangun controller [MuridDokumenController.php](file:///c:/laragon/www/SIMPIKAT/app/Http/Controllers/Murid/MuridDokumenController.php) dan antarmuka [resources/views/murid/dokumen/index.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/murid/dokumen/index.blade.php).
+     - Dilengkapi kartu checklist kelengkapan berkas wajib (KK, Akta Kelahiran, Ijazah Terakhir, Pasfoto), formulir unggah mandiri menggunakan `<x-komponen.ui.drag-drop-upload>`, serta pengamanan *Integrity Locking* (pengunggahan/penghapusan otomatis dinonaktifkan jika berkas telah diverifikasi dan disahkan oleh TU).
+  7. **Sinkronisasi Navigasi Sidebar Khusus Murid**:
+     - Memperbarui [sidebar.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/layouts/partials/sidebar.blade.php) dengan hierarki rapi: Dashboard Belajar (Utama), e-Rapor Digital, Bahan & Modul Ajar, Rombongan Belajar, Kartu Pelajar (Akademik), Berkas Persyaratan (Administrasi), dan Edit Profil Saya (Akun).
+  8. **Pengujian Otomatis Feature Test**:
+     - Membangun [PortalMuridTerpaduTest.php](file:///c:/laragon/www/SIMPIKAT/tests/Feature/PortalMuridTerpaduTest.php) dengan 8 skenario pengujian komprehensif, seluruhnya lulus 100% (8 passed, 24 assertions).
+     - Membangun [LoginFleksibelSiswaTest.php](file:///c:/laragon/www/SIMPIKAT/tests/Feature/LoginFleksibelSiswaTest.php) dengan 6 skenario login siswa, seluruhnya lulus 100% (6 passed, 20 assertions).
+     - Menjalankan seluruh test suite aplikasi: 127 pengujian lulus 100% (465 assertions).
+
+### [2026-10-16] Implementasi Kebijakan Mutasi Dapodik Murid Pindahan: Penyetaraan Kelas Awal, Surat Pernyataan, Bukti Rapor & Verifikasi Pengesahan Resmi
+- **Ruang Lingkup & Latar Belakang Domain**:
+  - Berdasarkan temuan wawancara operasional PKBM Pintar Berbakat dan regulasi Dapodik Kemendikbudristek: Siswa yang baru pindah dari sekolah lain (misal murid sebenarnya kelas 12 pada jenjang Paket C) wajib melalui verifikasi dan konfirmasi mutasi kelas ke Dapodik melalui surat pernyataan disertai bukti fisik transkrip rapor sekolah sebelumnya.
+  - Sebelum dikonfirmasi oleh Admin Tata Usaha, murid tersebut wajib tercatat secara administratif pada tingkat kelas awal program (Paket A: Kelas 1, Paket B: Kelas 7, Paket C: Kelas 10).
+  - Setelah berkas surat pernyataan dan rapor asal diverifikasi dan disahkan, kelas efektif siswa otomatis ditingkatkan ke kelas pengajuan/tujuan (misal Kelas 12).
+- **Pencapaian & Implementasi Teknis**:
+  1. **Skema Basis Data & Kolom Mutasi Dapodik**:
+     - Migrasi `2026_10_16_000003_tambah_kolom_konfirmasi_dapodik_pada_tabel_peserta_didik.php` menambahkan kolom: `tingkat_kelas_pengajuan`, `status_konfirmasi_dapodik` (`bukan_pindahan`, `belum_dikonfirmasi`, `terkonfirmasi`), `nomor_surat_pernyataan`, `berkas_surat_pernyataan_url`, `nomor_surat_konfirmasi_dapodik`, `tanggal_konfirmasi_dapodik`, dan `catatan_konfirmasi_dapodik`.
+  2. **Model PesertaDidik & Logika Bisnis Penempatan Otomatis**:
+     - Ditambahkan helper `PesertaDidik::getKelasAwalProgram(?string $program): string`.
+     - Ditambahkan accessor `is_pindahan`, `is_pindahan_belum_dikonfirmasi`, `is_pindahan_terkonfirmasi`.
+     - Penyesuaian accessor `label_kategori_masuk` dan `deskripsi_kategori_masuk` untuk menginformasikan status penempatan kelas awal dan kelas pengajuan Dapodik.
+  3. **Controller & Rute Pengesahan Dapodik**:
+     - Memperbarui [BukuIndukAdminController.php](file:///c:/laragon/www/SIMPIKAT/app/Http/Controllers/Admin/BukuIndukAdminController.php) pada method `simpan()` dan `update()` agar otomatis memberlakukan kelas awal program bagi siswa pindahan berstatus `belum_dikonfirmasi`.
+     - Menambahkan method `konfirmasiDapodik(Request $request, PesertaDidik $siswa)` untuk mengesahkan kenaikan tingkat kelas ke kelas pengajuan disertai pencatatan surat pengesahan dan pengunggahan berkas bukti ke arsip dokumen kesiswaan.
+     - Menambahkan method `batalkanKonfirmasiDapodik(PesertaDidik $siswa)` untuk mereset kembali siswa ke kelas awal program jika mutasi ditolak atau dibatalkan dinas.
+     - Mendaftarkan rute POST `admin.buku_induk.konfirmasi_dapodik` dan `admin.buku_induk.batalkan_konfirmasi_dapodik` pada [routes/admin.php](file:///c:/laragon/www/SIMPIKAT/routes/admin.php).
+  4. **Antarmuka Buku Induk & Modal Operasional Bottom-Sheet**:
+     - Memperbarui [resources/views/admin/buku_induk/tampil.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/admin/buku_induk/tampil.blade.php) dengan banner notifikasi tematik (Amber/Emerald), tab khusus "Konfirmasi Dapodik & Mutasi", visualisasi perbandingan kelas (Kelas SIMPIKAT vs Kelas Pengajuan vs Kelas Awal), arsip dokumen berarsitektur ganda (*Mandatory Table-to-Card*), serta modal operasional `<x-komponen.ui.modal-operasional>` bebas backdrop-blur.
+     - Memperbarui formulir [buat.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/admin/buku_induk/buat.blade.php) dan [edit.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/admin/buku_induk/edit.blade.php) dengan input sekolah asal, kelas pengajuan, surat pernyataan, dan status Dapodik.
+  5. **Transparansi Dashboard Warga Belajar**:
+     - Memperbarui [resources/views/murid/dashboard.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/murid/dashboard.blade.php) dengan banner edukasi informatif sehingga siswa dan orang tua memahami mengapa mereka sementara tercatat di kelas awal sampai verifikasi berkas tuntas disahkan.
+  6. **Pengujian Otomatis Feature Test**:
+     - Membangun [KonfirmasiDapodikMuridPindahanTest.php](file:///c:/laragon/www/SIMPIKAT/tests/Feature/KonfirmasiDapodikMuridPindahanTest.php) dengan 4 skenario komprehensif, seluruhnya lolos 100% (4 passed, 30 assertions).
+     - Menjalankan seluruh test suite aplikasi: 128 pengujian lulus 100% (488 assertions).
+
+---
 
 ## 6. Panduan Penggunaan Dokumen Ini untuk Pembuatan Dokumen Formal
 

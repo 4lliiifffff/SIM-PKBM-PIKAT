@@ -30,6 +30,40 @@
         @endif
     </div>
 
+    {{-- Pemilih Semester Rapor (Multi-Semester) --}}
+    @if(isset($daftarRapor) && $daftarRapor->count() > 1)
+        <div class="bg-white rounded-2xl border border-surface-border p-4 sm:p-5 shadow-xs mb-8 no-print flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+            <div class="flex items-center gap-2.5">
+                <div class="w-9 h-9 rounded-xl bg-navy-50 text-navy-950 flex items-center justify-center flex-shrink-0">
+                    <x-komponen.ikon nama="document" kelas="w-5 h-5" />
+                </div>
+                <div>
+                    <span class="text-xs font-bold text-ink-900 block">Pilih Riwayat Semester:</span>
+                    <span class="text-[11px] text-muted-500">Tersedia {{ $daftarRapor->count() }} lembar e-Rapor akademik terdaftar</span>
+                </div>
+            </div>
+            <div class="w-full sm:w-80">
+                <form method="GET" action="{{ route('murid.raport') }}">
+                    @php
+                        $opsiRapor = [];
+                        foreach ($daftarRapor as $r) {
+                            $labelRapor = ($r->tahunAjaran->nama ?? 'Tahun Ajaran') . ' : Semester ' . ucfirst($r->tahunAjaran->semester ?? '') . ' (' . ($r->rombel->nama_rombel ?? 'Rombel') . ')';
+                            $opsiRapor[$r->id] = $labelRapor;
+                        }
+                    @endphp
+                    <x-komponen.ui.dropdown-searchable
+                        name="rapor_id"
+                        :opsi="$opsiRapor"
+                        :value="$rapor ? $rapor->id : null"
+                        placeholder="Pilih Semester..."
+                        searchPlaceholder="Cari semester atau tahun ajaran..."
+                        :autoSubmit="true"
+                    />
+                </form>
+            </div>
+        </div>
+    @endif
+
     @if(!$rapor)
         <div class="bg-white rounded-2xl border border-surface-border p-12 text-center shadow-xs max-w-lg mx-auto">
             <div class="w-16 h-16 rounded-full bg-surface-muted flex items-center justify-center mx-auto mb-4 text-muted-400">

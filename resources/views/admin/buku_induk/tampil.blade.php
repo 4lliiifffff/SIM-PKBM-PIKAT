@@ -60,6 +60,67 @@
             </div>
         @endif
 
+        {{-- Banner Notifikasi Khusus Murid Pindahan & Konfirmasi Dapodik --}}
+        @if($siswa->is_pindahan)
+            @if($siswa->is_pindahan_belum_dikonfirmasi)
+                <div class="mb-6 p-5 sm:p-6 rounded-2xl bg-amber-50/90 border border-amber-200 shadow-xs flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+                    <div class="flex items-start gap-3.5">
+                        <div class="w-10 h-10 rounded-xl bg-amber-100 text-amber-800 flex items-center justify-center shrink-0 border border-amber-200 mt-0.5">
+                            <x-komponen.ikon nama="exclamation" kelas="w-5 h-5" />
+                        </div>
+                        <div class="space-y-1">
+                            <div class="flex flex-wrap items-center gap-2">
+                                <h3 class="text-xs sm:text-sm font-bold text-amber-900 uppercase tracking-wider">
+                                    Murid Pindahan Belum Dikonfirmasi ke Dapodik
+                                </h3>
+                                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase bg-amber-200 text-amber-800">
+                                    Tercatat Kelas {{ $siswa->tingkat_kelas }} (Kelas Awal)
+                                </span>
+                            </div>
+                            <p class="text-xs text-amber-800 leading-relaxed">
+                                Siswa ini pindahan dari <span class="font-bold text-amber-950">{{ $siswa->pindahan_dari_sekolah }}</span> dengan pengajuan tingkat <span class="font-bold text-amber-950">Kelas {{ $siswa->tingkat_kelas_pengajuan ?? '-' }}</span>. Sesuai regulasi Dapodik, sebelum ada konfirmasi resmi dan bukti surat pernyataan serta rapor sebelumnya, murid sementara tercatat dari kelas awal program (Kelas {{ $siswa->tingkat_kelas }}).
+                            </p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-2 shrink-0">
+                        <button type="button"
+                                @click="tab = 'dapodik'"
+                                class="inline-flex items-center gap-2 px-4 py-2.5 bg-amber-700 hover:bg-amber-800 text-white rounded-xl text-xs font-bold uppercase tracking-wider transition-colors shadow-2xs cursor-pointer">
+                            <x-komponen.ikon nama="clipboard-document-check" kelas="w-4 h-4" /> Kelola Konfirmasi Dapodik
+                        </button>
+                    </div>
+                </div>
+            @else
+                <div class="mb-6 p-5 sm:p-6 rounded-2xl bg-emerald-50/90 border border-emerald-200 shadow-xs flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+                    <div class="flex items-start gap-3.5">
+                        <div class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-800 flex items-center justify-center shrink-0 border border-emerald-200 mt-0.5">
+                            <x-komponen.ikon nama="check" kelas="w-5 h-5" />
+                        </div>
+                        <div class="space-y-1">
+                            <div class="flex flex-wrap items-center gap-2">
+                                <h3 class="text-xs sm:text-sm font-bold text-emerald-900 uppercase tracking-wider">
+                                    Status Mutasi Dapodik: Terkonfirmasi Sah
+                                </h3>
+                                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase bg-emerald-200 text-emerald-900">
+                                    Resmi Kelas {{ $siswa->tingkat_kelas }}
+                                </span>
+                            </div>
+                            <p class="text-xs text-emerald-800 leading-relaxed">
+                                Mutasi dari <span class="font-bold text-emerald-950">{{ $siswa->pindahan_dari_sekolah }}</span> telah diverifikasi dan disahkan ke Dapodik dengan Nomor Surat: <span class="font-mono font-bold text-emerald-950">{{ $siswa->nomor_surat_konfirmasi_dapodik ?? '-' }}</span> pada tanggal {{ $siswa->tanggal_konfirmasi_dapodik ? $siswa->tanggal_konfirmasi_dapodik->translatedFormat('d F Y') : '-' }}.
+                            </p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-2 shrink-0">
+                        <button type="button"
+                                @click="tab = 'dapodik'"
+                                class="inline-flex items-center gap-1.5 px-3.5 py-2 bg-emerald-700 hover:bg-emerald-800 text-white rounded-xl text-xs font-bold tracking-wider transition-colors shadow-2xs cursor-pointer">
+                            <x-komponen.ikon nama="document-text" kelas="w-4 h-4" /> Detail Dokumen
+                        </button>
+                    </div>
+                </div>
+            @endif
+        @endif
+
         {{-- Header Halaman --}}
         <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-8">
             <div class="flex items-center gap-4">
@@ -81,6 +142,17 @@
                             <span class="px-2 py-0.5 rounded-full text-[9px] font-bold uppercase bg-status-warning-bg text-status-warning border border-status-warning-border">
                                 <span class="inline-flex items-center gap-1"><x-komponen.ikon nama="edit" kelas="w-3 h-3" /> Draft / Terbuka</span>
                             </span>
+                        @endif
+                        @if($siswa->is_pindahan)
+                            @if($siswa->is_pindahan_belum_dikonfirmasi)
+                                <span class="px-2 py-0.5 rounded-full text-[9px] font-bold uppercase bg-amber-100 text-amber-800 border border-amber-300">
+                                    Pindahan (Menunggu Konfirmasi Dapodik)
+                                </span>
+                            @else
+                                <span class="px-2 py-0.5 rounded-full text-[9px] font-bold uppercase bg-emerald-100 text-emerald-800 border border-emerald-300">
+                                    Pindahan Sah (Dapodik Terverifikasi)
+                                </span>
+                            @endif
                         @endif
                     </div>
                     <h1 class="text-3xl sm:text-4xl font-serif italic text-ink-900 tracking-tight mt-1">
@@ -111,17 +183,28 @@
         </div>
 
         {{-- Tab Switcher --}}
-        <div class="flex border-b border-surface-border gap-2 mb-6">
+        <div class="flex border-b border-surface-border gap-2 mb-6 overflow-x-auto">
             <button type="button" @click="tab = 'buku_induk'" :class="tab === 'buku_induk' ? 'border-ink-900 text-ink-900' : 'border-transparent text-muted-600 hover:text-ink-900'"
-                    class="px-4 py-2.5 text-xs font-bold uppercase tracking-wider border-b-2 transition-all">
+                    class="px-4 py-2.5 text-xs font-bold uppercase tracking-wider border-b-2 transition-all whitespace-nowrap cursor-pointer">
                 Identitas Buku Induk (A-L)
             </button>
+            <button type="button" @click="tab = 'dapodik'" :class="tab === 'dapodik' ? 'border-ink-900 text-ink-900' : 'border-transparent text-muted-600 hover:text-ink-900'"
+                    class="px-4 py-2.5 text-xs font-bold uppercase tracking-wider border-b-2 transition-all whitespace-nowrap cursor-pointer flex items-center gap-1.5">
+                <span>Konfirmasi Dapodik & Mutasi</span>
+                @if($siswa->is_pindahan)
+                    @if($siswa->is_pindahan_belum_dikonfirmasi)
+                        <span class="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span>
+                    @else
+                        <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                    @endif
+                @endif
+            </button>
             <button type="button" @click="tab = 'rapor'" :class="tab === 'rapor' ? 'border-ink-900 text-ink-900' : 'border-transparent text-muted-600 hover:text-ink-900'"
-                    class="px-4 py-2.5 text-xs font-bold uppercase tracking-wider border-b-2 transition-all">
+                    class="px-4 py-2.5 text-xs font-bold uppercase tracking-wider border-b-2 transition-all whitespace-nowrap cursor-pointer">
                 Data Nilai / e-Raport
             </button>
             <button type="button" @click="tab = 'inspeksi'" :class="tab === 'inspeksi' ? 'border-ink-900 text-ink-900' : 'border-transparent text-muted-600 hover:text-ink-900'"
-                    class="px-4 py-2.5 text-xs font-bold uppercase tracking-wider border-b-2 transition-all">
+                    class="px-4 py-2.5 text-xs font-bold uppercase tracking-wider border-b-2 transition-all whitespace-nowrap cursor-pointer">
                 Log Inspeksi & Berkas
             </button>
         </div>
@@ -432,6 +515,363 @@
                 </div>
             </div>
         </div>
+
+        {{-- TAB: KONFIRMASI DAPODIK & MUTASI KELAS --}}
+        <div x-show="tab === 'dapodik'" class="space-y-6" x-cloak>
+            @if(!$siswa->is_pindahan)
+                <div class="bg-white rounded-xl border border-surface-border p-6 shadow-2xs text-center py-12">
+                    <div class="w-12 h-12 rounded-2xl bg-surface-base border border-surface-border flex items-center justify-center mx-auto mb-3 text-muted-400">
+                        <x-komponen.ikon nama="academic" kelas="w-6 h-6" />
+                    </div>
+                    <h3 class="text-sm font-bold text-ink-900 uppercase tracking-wider">Bukan Murid Pindahan</h3>
+                    <p class="text-xs text-muted-600 max-w-md mx-auto mt-1 leading-relaxed">
+                        Peserta didik ini terdaftar sebagai murid baru reguler yang memulai pendidikan dari tingkat awal program ({{ $siswa->program_pendidikan }} - Kelas {{ $siswa->tingkat_kelas }}). Jika siswa ini merupakan pindahan dari sekolah lain, silakan perbarui pada menu Edit Data.
+                    </p>
+                    <div class="mt-4">
+                        <x-komponen.ui.tombol tautan="{{ route('admin.buku_induk.edit', $siswa->id) }}" varian="secondary" ukuran="sm" ikon="edit" label="Ubah Menjadi Siswa Pindahan" />
+                    </div>
+                </div>
+            @else
+                {{-- Banner Status Utama Mutasi --}}
+                <div class="bg-white rounded-xl border border-surface-border p-6 shadow-2xs">
+                    <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6 border-b border-surface-border pb-6">
+                        <div>
+                            <div class="flex items-center gap-2">
+                                <span class="text-xs font-bold uppercase tracking-wider text-muted-600">Alur Mutasi Siswa & Dapodik</span>
+                                @if($siswa->is_pindahan_terkonfirmasi)
+                                    <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase bg-emerald-100 text-emerald-800 border border-emerald-300">
+                                        Terkonfirmasi Sah ke Dapodik
+                                    </span>
+                                @else
+                                    <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase bg-amber-100 text-amber-800 border border-amber-300">
+                                        Menunggu Konfirmasi Dapodik
+                                    </span>
+                                @endif
+                            </div>
+                            <h2 class="text-xl sm:text-2xl font-serif italic text-ink-900 mt-1">
+                                Verifikasi Penyetaraan Kelas & Rapor Pindahan
+                            </h2>
+                            <p class="text-xs text-muted-600 mt-1 max-w-2xl leading-relaxed">
+                                Sesuai SOP Dapodik Kemendikbudristek: Murid yang baru pindah dari sekolah lain wajib diverifikasi melalui surat pernyataan mutasi dan bukti rapor sekolah asal. Sebelum dikonfirmasi, murid tercatat dari tingkat kelas awal program.
+                            </p>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-2 shrink-0">
+                            @if($siswa->is_pindahan_belum_dikonfirmasi)
+                                <button type="button"
+                                        onclick="document.getElementById('modal-konfirmasi-dapodik').showModal()"
+                                        class="px-4 py-2.5 bg-emerald-700 hover:bg-emerald-800 text-white rounded-xl text-xs font-bold tracking-wider transition-colors shadow-2xs flex items-center gap-2 cursor-pointer">
+                                    <x-komponen.ikon nama="check" kelas="w-4 h-4" /> Konfirmasi Kesesuaian Dapodik
+                                </button>
+                            @else
+                                <button type="button"
+                                        onclick="document.getElementById('modal-konfirmasi-dapodik').showModal()"
+                                        class="px-3.5 py-2 bg-surface-muted hover:bg-surface-border text-ink-900 border border-surface-border rounded-xl text-xs font-bold tracking-wider transition-colors cursor-pointer flex items-center gap-1.5">
+                                    <x-komponen.ikon nama="edit" kelas="w-4 h-4" /> Perbarui Data Konfirmasi
+                                </button>
+                                <form method="POST" action="{{ route('admin.buku_induk.batalkan_konfirmasi_dapodik', $siswa->id) }}" onsubmit="return confirm('Apakah Anda yakin ingin membatalkan konfirmasi Dapodik? Siswa akan dikembalikan ke tingkat kelas awal program.')">
+                                    @csrf
+                                    <button type="submit"
+                                            class="px-3.5 py-2 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 rounded-xl text-xs font-bold tracking-wider transition-colors cursor-pointer flex items-center gap-1.5">
+                                        <x-komponen.ikon nama="x" kelas="w-4 h-4" /> Batalkan Konfirmasi
+                                    </button>
+                                </form>
+                            @endif
+                        </div>
+                    </div>
+
+                    {{-- Komparasi Tingkat Kelas: Kelas Awal vs Kelas Pengajuan --}}
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 pt-6">
+                        {{-- Kartu 1: Kelas Efektif Saat Ini --}}
+                        <div class="p-4 rounded-xl border {{ $siswa->is_pindahan_terkonfirmasi ? 'bg-emerald-50/50 border-emerald-200' : 'bg-amber-50/60 border-amber-200' }}">
+                            <span class="text-[10px] font-bold uppercase tracking-wider {{ $siswa->is_pindahan_terkonfirmasi ? 'text-emerald-800' : 'text-amber-800' }}">
+                                Kelas Tercatat Saat Ini (SIMPIKAT)
+                            </span>
+                            <div class="flex items-baseline gap-2 mt-1">
+                                <span class="text-2xl font-bold font-mono text-ink-900">Kelas {{ $siswa->tingkat_kelas }}</span>
+                                <span class="text-xs text-muted-600">({{ $siswa->program_pendidikan }})</span>
+                            </div>
+                            <p class="text-[11px] text-muted-600 mt-1 leading-relaxed">
+                                @if($siswa->is_pindahan_terkonfirmasi)
+                                    Kelas telah disahkan dan diakui secara definitif di Dapodik.
+                                @else
+                                    Tercatat sementara di kelas awal program sebelum konfirmasi.
+                                @endif
+                            </p>
+                        </div>
+
+                        {{-- Kartu 2: Kelas Pengajuan / Tujuan --}}
+                        <div class="p-4 rounded-xl border border-surface-border bg-surface-base">
+                            <span class="text-[10px] font-bold uppercase tracking-wider text-muted-600">
+                                Kelas Pengajuan Sesuai Rapor Asal
+                            </span>
+                            <div class="flex items-baseline gap-2 mt-1">
+                                <span class="text-2xl font-bold font-mono text-navy-800">
+                                    Kelas {{ $siswa->tingkat_kelas_pengajuan ?? $siswa->tingkat_kelas }}
+                                </span>
+                                <span class="text-xs text-muted-600">({{ $siswa->pindahan_dari_sekolah }})</span>
+                            </div>
+                            <p class="text-[11px] text-muted-600 mt-1 leading-relaxed">
+                                Tingkat kelas riil berdasarkan transkrip rapor terakhir dari sekolah asal.
+                            </p>
+                        </div>
+
+                        {{-- Kartu 3: Kelas Awal Referensi Program --}}
+                        <div class="p-4 rounded-xl border border-surface-border bg-surface-base">
+                            <span class="text-[10px] font-bold uppercase tracking-wider text-muted-600">
+                                Kelas Awal Standar Program
+                            </span>
+                            <div class="flex items-baseline gap-2 mt-1">
+                                <span class="text-2xl font-bold font-mono text-slate-700">
+                                    Kelas {{ \App\Models\PesertaDidik::getKelasAwalProgram($siswa->program_pendidikan) }}
+                                </span>
+                            </div>
+                            <p class="text-[11px] text-muted-600 mt-1 leading-relaxed">
+                                Standar penempatan awal: Paket A (Kelas 1), Paket B (Kelas 7), Paket C (Kelas 10).
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                {{-- Detail Berkas & Informasi Verifikasi --}}
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    {{-- Informasi Sekolah Asal & Surat Pernyataan --}}
+                    <div class="bg-white rounded-xl border border-surface-border p-6 shadow-2xs space-y-4">
+                        <h3 class="text-xs font-bold text-ink-900 uppercase tracking-wider border-b border-surface-border pb-3 flex items-center justify-between">
+                            <span>1. Data Sekolah Asal & Pernyataan Siswa</span>
+                            <x-komponen.ikon nama="document-text" kelas="w-4 h-4 text-muted-400" />
+                        </h3>
+                        <table class="w-full text-xs text-muted-600 divide-y divide-surface-muted">
+                            <tr class="py-2.5 flex justify-between gap-4">
+                                <td class="font-semibold text-ink-900">Sekolah Asal</td>
+                                <td class="text-right font-medium">{{ $siswa->pindahan_dari_sekolah ?? '-' }}</td>
+                            </tr>
+                            <tr class="py-2.5 flex justify-between gap-4">
+                                <td class="font-semibold text-ink-900">Alasan Pindah</td>
+                                <td class="text-right font-medium">{{ $siswa->pindahan_alasan ?? '-' }}</td>
+                            </tr>
+                            <tr class="py-2.5 flex justify-between gap-4">
+                                <td class="font-semibold text-ink-900">Nomor Surat Pernyataan</td>
+                                <td class="text-right font-mono font-medium text-ink-900">{{ $siswa->nomor_surat_pernyataan ?? 'Belum dicatat' }}</td>
+                            </tr>
+                            <tr class="py-2.5 flex justify-between gap-4">
+                                <td class="font-semibold text-ink-900">Berkas Surat & Rapor</td>
+                                <td class="text-right font-medium">
+                                    @if($siswa->berkas_surat_pernyataan_url)
+                                        <a href="{{ $siswa->berkas_surat_pernyataan_url }}" target="_blank"
+                                           class="inline-flex items-center gap-1 text-navy-800 hover:text-navy-900 font-semibold underline">
+                                            <x-komponen.ikon nama="arrow-down-tray" kelas="w-3.5 h-3.5" /> Lihat / Unduh Berkas
+                                        </a>
+                                    @else
+                                        <span class="text-amber-700 italic">Belum ada lampiran berkas</span>
+                                    @endif
+                                </td>
+                            </tr>
+                        </table>
+                    </div>
+
+                    {{-- Informasi Pengesahan Dapodik --}}
+                    <div class="bg-white rounded-xl border border-surface-border p-6 shadow-2xs space-y-4">
+                        <h3 class="text-xs font-bold text-ink-900 uppercase tracking-wider border-b border-surface-border pb-3 flex items-center justify-between">
+                            <span>2. Pengesahan Konfirmasi Dapodik</span>
+                            <x-komponen.ikon nama="clipboard-document-check" kelas="w-4 h-4 text-emerald-600" />
+                        </h3>
+                        <table class="w-full text-xs text-muted-600 divide-y divide-surface-muted">
+                            <tr class="py-2.5 flex justify-between gap-4">
+                                <td class="font-semibold text-ink-900">Status Konfirmasi</td>
+                                <td class="text-right font-medium">
+                                    @if($siswa->is_pindahan_terkonfirmasi)
+                                        <span class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase bg-emerald-100 text-emerald-800">Terkonfirmasi</span>
+                                    @else
+                                        <span class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase bg-amber-100 text-amber-800">Belum Dikonfirmasi</span>
+                                    @endif
+                                </td>
+                            </tr>
+                            <tr class="py-2.5 flex justify-between gap-4">
+                                <td class="font-semibold text-ink-900">Nomor Surat Konfirmasi</td>
+                                <td class="text-right font-mono font-medium text-ink-900">{{ $siswa->nomor_surat_konfirmasi_dapodik ?? 'Menunggu konfirmasi TU' }}</td>
+                            </tr>
+                            <tr class="py-2.5 flex justify-between gap-4">
+                                <td class="font-semibold text-ink-900">Tanggal Pengesahan</td>
+                                <td class="text-right font-medium">
+                                    {{ $siswa->tanggal_konfirmasi_dapodik ? $siswa->tanggal_konfirmasi_dapodik->translatedFormat('d F Y') : '-' }}
+                                </td>
+                            </tr>
+                            <tr class="py-2.5 flex justify-between gap-4">
+                                <td class="font-semibold text-ink-900">Catatan Verifikator</td>
+                                <td class="text-right font-medium text-slate-700 italic max-w-xs">{{ $siswa->catatan_konfirmasi_dapodik ?? 'Tidak ada catatan khusus.' }}</td>
+                            </tr>
+                        </table>
+                    </div>
+                </div>
+
+                {{-- Dokumen Terkait di Arsip Siswa (Table-to-Card Pattern) --}}
+                <div class="bg-white rounded-xl border border-surface-border p-6 shadow-2xs">
+                    <h3 class="text-xs font-bold text-ink-900 uppercase tracking-wider border-b border-surface-border pb-3 mb-4 flex items-center justify-between">
+                        <span>Berkas Pendukung Mutasi & Persyaratan di SIMPIKAT</span>
+                        <span class="text-[10px] text-muted-400 font-normal">Arsip Berkas Digital</span>
+                    </h3>
+
+                    @php
+                        $dokumenTerkait = $siswa->dokumen->filter(function($d) {
+                            return in_array($d->jenis_dokumen, ['surat_mutasi', 'rapor_sebelumnya', 'ijazah_terakhir', 'lainnya']);
+                        });
+                    @endphp
+
+                    @if($dokumenTerkait->isNotEmpty())
+                        {{-- Desktop Table View --}}
+                        <div class="hidden md:block overflow-x-auto">
+                            <table class="w-full text-left text-xs text-muted-600">
+                                <thead class="bg-surface-base text-[10px] font-bold uppercase tracking-wider border-b border-surface-border">
+                                    <tr>
+                                        <th class="px-4 py-2.5">Jenis Dokumen</th>
+                                        <th class="px-4 py-2.5">Nama Berkas</th>
+                                        <th class="px-4 py-2.5">Format</th>
+                                        <th class="px-4 py-2.5">Tanggal Unggah</th>
+                                        <th class="px-4 py-2.5 text-right">Aksi</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-surface-border">
+                                    @foreach($dokumenTerkait as $dok)
+                                        <tr class="hover:bg-surface-subtle transition-colors">
+                                            <td class="px-4 py-3 font-semibold text-ink-900">{{ $dok->label_jenis_dokumen }}</td>
+                                            <td class="px-4 py-3">{{ $dok->nama_berkas }}</td>
+                                            <td class="px-4 py-3 font-mono uppercase text-[10px]">{{ $dok->format_berkas }}</td>
+                                            <td class="px-4 py-3">{{ $dok->created_at ? $dok->created_at->translatedFormat('d M Y H:i') : '-' }}</td>
+                                            <td class="px-4 py-3 text-right">
+                                                <a href="{{ asset('storage/' . $dok->path_berkas) }}" target="_blank"
+                                                   class="px-2.5 py-1 bg-surface-muted hover:bg-surface-border text-ink-900 border border-surface-border rounded-md font-semibold text-[11px] transition-colors">
+                                                    Unduh / Buka
+                                                </a>
+                                            </td>
+                                        </tr>
+                                    @endforeach
+                                </tbody>
+                            </table>
+                        </div>
+
+                        {{-- Mobile Card View (Mandatory Table-to-Card) --}}
+                        <div class="block md:hidden flex flex-col gap-3">
+                            @foreach($dokumenTerkait as $dok)
+                                <div class="p-3.5 rounded-xl border border-surface-border bg-surface-base space-y-2">
+                                    <div class="flex items-center justify-between">
+                                        <span class="text-xs font-bold text-ink-900">{{ $dok->label_jenis_dokumen }}</span>
+                                        <span class="px-2 py-0.5 rounded text-[10px] font-mono uppercase bg-surface-muted text-muted-600 border border-surface-border">
+                                            {{ $dok->format_berkas }}
+                                        </span>
+                                    </div>
+                                    <p class="text-xs text-muted-600 truncate">{{ $dok->nama_berkas }}</p>
+                                    <div class="flex items-center justify-between pt-2 border-t border-surface-border/60">
+                                        <span class="text-[10px] text-muted-400">{{ $dok->created_at ? $dok->created_at->translatedFormat('d M Y') : '-' }}</span>
+                                        <a href="{{ asset('storage/' . $dok->path_berkas) }}" target="_blank"
+                                           class="min-h-[44px] px-3 py-2 bg-white text-ink-900 border border-surface-border rounded-lg text-xs font-semibold flex items-center gap-1.5 shadow-2xs">
+                                            <x-komponen.ikon nama="arrow-down-tray" kelas="w-3.5 h-3.5" /> Unduh Berkas
+                                        </a>
+                                    </div>
+                                </div>
+                            @endforeach
+                        </div>
+                    @else
+                        <div class="text-center py-6">
+                            <p class="text-xs text-muted-400">Belum ada berkas surat mutasi atau rapor yang diarsipkan ke dokumen siswa.</p>
+                        </div>
+                    @endif
+                </div>
+            @endif
+        </div>
+
+        {{-- MODAL OPERASIONAL: KONFIRMASI KESESUAIAN DAPODIK --}}
+        <x-komponen.ui.modal-operasional
+            id="modal-konfirmasi-dapodik"
+            judul="Konfirmasi Kesesuaian Kelas Dapodik"
+            subjudul="Pengesahan mutasi murid pindahan dari sekolah asal"
+            ikon="clipboard-document-check"
+            warnaIkon="emerald"
+            lebar="lg"
+            formAction="{{ route('admin.buku_induk.konfirmasi_dapodik', $siswa->id) }}"
+            formMethod="POST"
+            enctype="multipart/form-data"
+            teksSubmit="Konfirmasi & Sahkan Kelas"
+            varianSubmit="emerald">
+
+            <div class="space-y-4">
+                <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-700 space-y-1">
+                    <p class="font-bold text-slate-900 flex items-center gap-1.5">
+                        <x-komponen.ikon nama="information-circle" kelas="w-4 h-4 text-navy-800" />
+                        SOP Mutasi Dapodik
+                    </p>
+                    <p class="text-[11px] leading-relaxed">
+                        Pengesahan ini akan menaikkan status kesiswaan dari kelas awal program (Kelas {{ \App\Models\PesertaDidik::getKelasAwalProgram($siswa->program_pendidikan) }}) menjadi kelas resmi sesuai hasil verifikasi rapor sekolah asal ({{ $siswa->pindahan_dari_sekolah }}).
+                    </p>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
+                        Nomor Surat Konfirmasi Dapodik / Dinas*
+                    </label>
+                    <input type="text"
+                           name="nomor_surat_konfirmasi_dapodik"
+                           value="{{ old('nomor_surat_konfirmasi_dapodik', $siswa->nomor_surat_konfirmasi_dapodik ?? 'DPD/MUTASI/' . date('Y') . '/' . str_pad((string)$siswa->id, 4, '0', STR_PAD_LEFT)) }}"
+                           placeholder="Contoh: 421.9/120/DISDIK/2026 atau DPD/MUTASI/2026/001"
+                           required
+                           class="w-full px-3.5 py-2.5 text-xs font-medium border border-slate-200 rounded-xl bg-white text-slate-900 focus:outline-none focus:border-navy-800">
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
+                            Tanggal Pengesahan Dapodik*
+                        </label>
+                        <input type="date"
+                               name="tanggal_konfirmasi_dapodik"
+                               value="{{ old('tanggal_konfirmasi_dapodik', $siswa->tanggal_konfirmasi_dapodik ? $siswa->tanggal_konfirmasi_dapodik->toDateString() : date('Y-m-d')) }}"
+                               required
+                               class="w-full px-3.5 py-2.5 text-xs font-medium border border-slate-200 rounded-xl bg-white text-slate-900 focus:outline-none focus:border-navy-800">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
+                            Tingkat Kelas Tujuan Resmi*
+                        </label>
+                        <input type="text"
+                               name="tingkat_kelas_tujuan"
+                               value="{{ old('tingkat_kelas_tujuan', $siswa->tingkat_kelas_pengajuan ?? $siswa->tingkat_kelas) }}"
+                               placeholder="Contoh: 12"
+                               required
+                               class="w-full px-3.5 py-2.5 text-xs font-medium border border-slate-200 rounded-xl bg-white text-slate-900 focus:outline-none focus:border-navy-800">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
+                        Nomor Surat Pernyataan Siswa / Orang Tua
+                    </label>
+                    <input type="text"
+                           name="nomor_surat_pernyataan"
+                           value="{{ old('nomor_surat_pernyataan', $siswa->nomor_surat_pernyataan) }}"
+                           placeholder="Contoh: SP-MUTASI/ORTU/2026/04"
+                           class="w-full px-3.5 py-2.5 text-xs font-medium border border-slate-200 rounded-xl bg-white text-slate-900 focus:outline-none focus:border-navy-800">
+                </div>
+
+                <div>
+                    @include('komponen.ui.drag-drop-upload', [
+                        'name' => 'berkas_surat_pernyataan',
+                        'label' => 'Unggah Bukti Surat Pernyataan & Rapor Asal (PDF / JPG / PNG)',
+                        'accept' => 'application/pdf,image/*',
+                        'hint' => 'Maksimal 5MB. Gabungkan surat pernyataan dan transkrip rapor sebelumnya.',
+                        'height' => 'h-28'
+                    ])
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
+                        Catatan Verifikasi Admin TU
+                    </label>
+                    <textarea name="catatan_konfirmasi_dapodik"
+                              rows="3"
+                              placeholder="Contoh: Berkas surat mutasi dan transkrip rapor semester 1-4 telah diverifikasi cocok dengan data NISN di Dapodik..."
+                              class="w-full px-3.5 py-2.5 text-xs font-medium border border-slate-200 rounded-xl bg-white text-slate-900 focus:outline-none focus:border-navy-800 resize-none">{{ old('catatan_konfirmasi_dapodik', $siswa->catatan_konfirmasi_dapodik) }}</textarea>
+                </div>
+            </div>
+        </x-komponen.ui.modal-operasional>
 
         {{-- TAB 2: DATA NILAI / E-RAPORT --}}
         <div x-show="tab === 'rapor'" class="space-y-6" x-cloak>

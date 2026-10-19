@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
+use App\Models\Pengguna;
+use App\Models\PesertaDidik;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -31,7 +33,8 @@ class MasukController extends Controller
     }
 
     /**
-     * Proses login pengguna.
+     * Proses autentikasi login pengguna.
+     * Mendukung multi-identifier: Nama Pengguna, Email, NISN, NIS (Nomor Induk), dan Nomor Register Abadi.
      */
     public function proses(Request $request): RedirectResponse
     {
@@ -39,23 +42,48 @@ class MasukController extends Controller
             'nama_pengguna' => ['required', 'string'],
             'kata_sandi'    => ['required', 'string'],
         ], [
-            'nama_pengguna.required' => 'Username atau email wajib diisi.',
+            'nama_pengguna.required' => 'Username, email, NISN, atau NIS wajib diisi.',
             'kata_sandi.required'    => 'Kata sandi wajib diisi.',
         ]);
 
-        // Tentukan apakah input adalah email atau nama_pengguna
-        $fieldLogin = filter_var($request->nama_pengguna, FILTER_VALIDATE_EMAIL)
-            ? 'email'
-            : 'nama_pengguna';
+        $loginInput = trim((string) $request->nama_pengguna);
+        $berhasil = false;
 
-        $kredensial = [
-            $fieldLogin => $request->nama_pengguna,
-            'password'   => $request->kata_sandi,
-        ];
+        // 1. Cek apakah input adalah alamat email
+        if (filter_var($loginInput, FILTER_VALIDATE_EMAIL)) {
+            $berhasil = Auth::attempt([
+                'email'    => $loginInput,
+                'password' => $request->kata_sandi,
+            ], $request->boolean('remember'));
+        } else {
+            // 2. Coba autentikasi standar via nama_pengguna
+            $berhasil = Auth::attempt([
+                'nama_pengguna' => $loginInput,
+                'password'      => $request->kata_sandi,
+            ], $request->boolean('remember'));
 
-        if (!Auth::attempt($kredensial, $request->boolean('remember'))) {
+            // 3. Jika belum berhasil, periksa apakah input adalah NISN, NIS (Nomor Induk), atau Nomor Register Peserta Didik
+            if (!$berhasil) {
+                $pesertaDidik = PesertaDidik::where('nisn', $loginInput)
+                    ->orWhere('nomor_induk', $loginInput)
+                    ->orWhere('nomor_register', $loginInput)
+                    ->first();
+
+                if ($pesertaDidik && $pesertaDidik->pengguna_id) {
+                    $akunSiswa = Pengguna::find($pesertaDidik->pengguna_id);
+                    if ($akunSiswa) {
+                        $berhasil = Auth::attempt([
+                            'nama_pengguna' => $akunSiswa->nama_pengguna,
+                            'password'      => $request->kata_sandi,
+                        ], $request->boolean('remember'));
+                    }
+                }
+            }
+        }
+
+        if (!$berhasil) {
             throw ValidationException::withMessages([
-                'nama_pengguna' => 'Username/email atau kata sandi tidak cocok.',
+                'nama_pengguna' => 'Username, NISN, NIS, email, atau kata sandi tidak cocok.',
             ]);
         }
 

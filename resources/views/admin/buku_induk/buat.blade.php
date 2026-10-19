@@ -177,6 +177,49 @@
                 </div>
             </div>
 
+            {{-- Card Siswa Pindahan & Dapodik (Opsional) --}}
+            <div class="bg-white rounded-xl border border-surface-border p-6">
+                <div class="flex items-center justify-between border-b border-surface-border pb-3 mb-4">
+                    <h3 class="text-sm font-bold text-ink-900 uppercase tracking-wider">
+                        4. Riwayat Mutasi / Pindahan (Bila Siswa Pindahan)
+                    </h3>
+                    <span class="text-[10px] font-semibold text-muted-400 uppercase">Opsional</span>
+                </div>
+
+                <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-700 mb-4 space-y-1">
+                    <p class="font-bold text-slate-900 flex items-center gap-1.5">
+                        <x-komponen.ikon nama="information-circle" kelas="w-4 h-4 text-navy-800" />
+                        Ketentuan Regulasi Mutasi Dapodik
+                    </p>
+                    <p class="text-[11px] leading-relaxed">
+                        Siswa pindahan yang baru masuk memerlukan konfirmasi ke Dapodik berdasarkan bukti surat pernyataan dan rapor sebelumnya. Sebelum dikonfirmasi oleh Admin TU, siswa secara otomatis tercatat pada tingkat kelas awal program (Paket A: Kelas 1, Paket B: Kelas 7, Paket C: Kelas 10).
+                    </p>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-muted-600 mb-1.5">Pindahan Dari Sekolah Asal</label>
+                        <input type="text" name="pindahan_dari_sekolah" value="{{ old('pindahan_dari_sekolah') }}" placeholder="Contoh: SMA Negeri 1 Jakarta / PKBM Lentera"
+                               class="w-full px-3 py-2 text-xs border border-surface-border rounded-lg bg-surface-base focus:outline-none focus:border-ink-900">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-muted-600 mb-1.5">Alasan Kepindahan</label>
+                        <input type="text" name="pindahan_alasan" value="{{ old('pindahan_alasan') }}" placeholder="Contoh: Mengikuti perpindahan tugas orang tua"
+                               class="w-full px-3 py-2 text-xs border border-surface-border rounded-lg bg-surface-base focus:outline-none focus:border-ink-900">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-muted-600 mb-1.5">Nomor Surat Pernyataan Siswa / Orang Tua</label>
+                        <input type="text" name="nomor_surat_pernyataan" value="{{ old('nomor_surat_pernyataan') }}" placeholder="Contoh: SP/MUTASI/2026/01"
+                               class="w-full px-3 py-2 text-xs border border-surface-border rounded-lg bg-surface-base focus:outline-none focus:border-ink-900">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-muted-600 mb-1.5">Tingkat Kelas Pengajuan (Sesuai Rapor Asal)</label>
+                        <input type="text" name="tingkat_kelas_pengajuan" value="{{ old('tingkat_kelas_pengajuan') }}" placeholder="Contoh: 12"
+                               class="w-full px-3 py-2 text-xs border border-surface-border rounded-lg bg-surface-base focus:outline-none focus:border-ink-900">
+                    </div>
+                </div>
+            </div>
+
             {{-- Submit --}}
             <div class="flex flex-col-reverse sm:flex-row items-center justify-end gap-2 pt-4 border-t border-surface-border">
                 <x-komponen.ui.tombol tipe="reset" varian="secondary" ukuran="sm" ikon="refresh" kelas="w-full sm:w-auto">

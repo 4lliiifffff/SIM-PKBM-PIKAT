@@ -92,6 +92,8 @@ Route::prefix('buku-induk')->name('buku_induk.')->group(function () {
     Route::post('/{siswa}/kunci',       [\App\Http\Controllers\Admin\BukuIndukAdminController::class, 'toggleKunci'])->name('kunci');
     Route::post('/{siswa}/dokumen',     [\App\Http\Controllers\Admin\BukuIndukAdminController::class, 'unggahDokumen'])->name('unggah_dokumen');
     Route::delete('/{siswa}/dokumen/{dokumen}', [\App\Http\Controllers\Admin\BukuIndukAdminController::class, 'hapusDokumen'])->name('hapus_dokumen');
+    Route::post('/{siswa}/konfirmasi-dapodik',           [\App\Http\Controllers\Admin\BukuIndukAdminController::class, 'konfirmasiDapodik'])->name('konfirmasi_dapodik');
+    Route::post('/{siswa}/batalkan-konfirmasi-dapodik',  [\App\Http\Controllers\Admin\BukuIndukAdminController::class, 'batalkanKonfirmasiDapodik'])->name('batalkan_konfirmasi_dapodik');
 
     // Rapor Akademik / Data Nilai Siswa
     Route::get('/{siswa}/rapor',                   [\App\Http\Controllers\Admin\BukuIndukAdminController::class, 'indexRapor'])->name('rapor.index');

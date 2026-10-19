@@ -105,36 +105,62 @@ class BukuIndukAdminController extends Controller
                 $pasfotoUrl = $service->konversiDanSimpan($request->file('pasfoto'), 'pasfoto');
             }
 
+            // Penanganan Kelas Murid Pindahan Sesuai Regulasi Dapodik
+            $tingkatPengajuan = $request->tingkat_kelas_pengajuan ?: ($request->diterima_di_tingkat ?: $request->tingkat_kelas);
+            $statusDapodik = $request->status_konfirmasi_dapodik;
+
+            if ($request->filled('pindahan_dari_sekolah')) {
+                if (empty($statusDapodik)) {
+                    $statusDapodik = 'belum_dikonfirmasi';
+                }
+                // Jika belum dikonfirmasi Dapodik, tercatat sementara di kelas awal program
+                if ($statusDapodik === 'belum_dikonfirmasi') {
+                    $tingkatEfektif = PesertaDidik::getKelasAwalProgram($request->program_pendidikan);
+                } else {
+                    $tingkatEfektif = $tingkatPengajuan;
+                }
+            } else {
+                $statusDapodik = 'bukan_pindahan';
+                $tingkatPengajuan = null;
+                $tingkatEfektif = $request->tingkat_kelas;
+            }
+
             // Buat data Buku Induk
             $siswa = PesertaDidik::create([
-                'pengguna_id'        => $pengguna->id,
-                'nomor_register'     => $nomorRegister,
-                'nomor_induk'        => 'IND-' . rand(10000, 99999),
-                'nisn'               => $request->nisn,
-                'nik'                => $request->nik,
-                'nama_lengkap'       => $request->nama_lengkap,
-                'nama_panggilan'     => $request->nama_panggilan,
-                'jenis_kelamin'      => $request->jenis_kelamin,
-                'tempat_lahir'       => $request->tempat_lahir,
-                'tanggal_lahir'      => $request->tanggal_lahir,
-                'agama'              => $request->agama ?? 'Islam',
-                'kewarganegaraan'    => $request->kewarganegaraan ?? 'WNI',
-                'anak_keberapa'      => $request->anak_keberapa ? (int) $request->anak_keberapa : null,
-                'jumlah_saudara_kandung' => $request->jumlah_saudara_kandung ? (int) $request->jumlah_saudara_kandung : 0,
-                'jumlah_saudara_tiri'    => $request->jumlah_saudara_tiri ? (int) $request->jumlah_saudara_tiri : 0,
-                'jumlah_saudara_angkat'  => $request->jumlah_saudara_angkat ? (int) $request->jumlah_saudara_angkat : 0,
-                'status_yatim'       => $request->status_yatim,
-                'bahasa_harian'      => $request->bahasa_harian,
-                'nomor_wa'           => $request->nomor_wa,
-                'email'              => $request->email,
-                'alamat_lengkap'     => $request->alamat_lengkap ?? 'Alamat Belum Diisi',
-                'tinggal_dengan'     => $request->tinggal_dengan,
-                'jarak_sekolah'      => $request->jarak_sekolah,
-                'program_pendidikan' => $request->program_pendidikan,
-                'tingkat_kelas'      => $request->tingkat_kelas,
-                'status_siswa'       => 'aktif',
-                'is_dikunci'         => false,
-                'pasfoto_url'        => $pasfotoUrl,
+                'pengguna_id'               => $pengguna->id,
+                'nomor_register'            => $nomorRegister,
+                'nomor_induk'               => 'IND-' . rand(10000, 99999),
+                'nisn'                      => $request->nisn,
+                'nik'                       => $request->nik,
+                'nama_lengkap'              => $request->nama_lengkap,
+                'nama_panggilan'            => $request->nama_panggilan,
+                'jenis_kelamin'             => $request->jenis_kelamin,
+                'tempat_lahir'              => $request->tempat_lahir,
+                'tanggal_lahir'             => $request->tanggal_lahir,
+                'agama'                     => $request->agama ?? 'Islam',
+                'kewarganegaraan'           => $request->kewarganegaraan ?? 'WNI',
+                'anak_keberapa'             => $request->anak_keberapa ? (int) $request->anak_keberapa : null,
+                'jumlah_saudara_kandung'    => $request->jumlah_saudara_kandung ? (int) $request->jumlah_saudara_kandung : 0,
+                'jumlah_saudara_tiri'       => $request->jumlah_saudara_tiri ? (int) $request->jumlah_saudara_tiri : 0,
+                'jumlah_saudara_angkat'     => $request->jumlah_saudara_angkat ? (int) $request->jumlah_saudara_angkat : 0,
+                'status_yatim'              => $request->status_yatim,
+                'bahasa_harian'             => $request->bahasa_harian,
+                'nomor_wa'                  => $request->nomor_wa,
+                'email'                     => $request->email,
+                'alamat_lengkap'            => $request->alamat_lengkap ?? 'Alamat Belum Diisi',
+                'tinggal_dengan'            => $request->tinggal_dengan,
+                'jarak_sekolah'             => $request->jarak_sekolah,
+                'program_pendidikan'        => $request->program_pendidikan,
+                'tingkat_kelas'             => $tingkatEfektif,
+                'tingkat_kelas_pengajuan'   => $tingkatPengajuan,
+                'status_konfirmasi_dapodik' => $statusDapodik,
+                'nomor_surat_pernyataan'    => $request->nomor_surat_pernyataan,
+                'pindahan_dari_sekolah'     => $request->pindahan_dari_sekolah,
+                'pindahan_alasan'           => $request->pindahan_alasan,
+                'diterima_di_tingkat'       => $request->diterima_di_tingkat,
+                'status_siswa'              => 'aktif',
+                'is_dikunci'                => false,
+                'pasfoto_url'               => $pasfotoUrl,
             ]);
 
             LogAudit::catat(
@@ -261,6 +287,25 @@ class BukuIndukAdminController extends Controller
                 }
             }
 
+            // Penanganan Kelas Murid Pindahan Sesuai Regulasi Dapodik
+            $tingkatPengajuan = $request->tingkat_kelas_pengajuan ?: ($request->diterima_di_tingkat ?: $request->tingkat_kelas);
+            $statusDapodik = $request->status_konfirmasi_dapodik ?: ($siswa->status_konfirmasi_dapodik ?: 'belum_dikonfirmasi');
+
+            if ($request->filled('pindahan_dari_sekolah')) {
+                if ($statusDapodik === 'bukan_pindahan') {
+                    $statusDapodik = 'belum_dikonfirmasi';
+                }
+                if ($statusDapodik === 'belum_dikonfirmasi') {
+                    $tingkatEfektif = PesertaDidik::getKelasAwalProgram($request->program_pendidikan);
+                } else {
+                    $tingkatEfektif = $tingkatPengajuan;
+                }
+            } else {
+                $statusDapodik = 'bukan_pindahan';
+                $tingkatPengajuan = null;
+                $tingkatEfektif = $request->tingkat_kelas;
+            }
+
             $siswa->update([
                 'nomor_induk'        => $request->nomor_induk,
                 'nisn'               => $request->nisn,
@@ -284,7 +329,13 @@ class BukuIndukAdminController extends Controller
                 'tinggal_dengan'     => $request->tinggal_dengan,
                 'jarak_sekolah'      => $request->jarak_sekolah,
                 'program_pendidikan' => $request->program_pendidikan,
-                'tingkat_kelas'      => $request->tingkat_kelas,
+                'tingkat_kelas'      => $tingkatEfektif,
+                'tingkat_kelas_pengajuan'        => $tingkatPengajuan,
+                'status_konfirmasi_dapodik'      => $statusDapodik,
+                'nomor_surat_pernyataan'         => $request->nomor_surat_pernyataan,
+                'nomor_surat_konfirmasi_dapodik' => $request->nomor_surat_konfirmasi_dapodik,
+                'tanggal_konfirmasi_dapodik'     => $request->tanggal_konfirmasi_dapodik,
+                'catatan_konfirmasi_dapodik'     => $request->catatan_konfirmasi_dapodik,
 
                 // Kesehatan
                 'golongan_darah'     => $request->golongan_darah,
@@ -790,4 +841,111 @@ class BukuIndukAdminController extends Controller
         return redirect()->route('admin.buku_induk.tampil', ['siswa' => $siswa->id, 'tab' => 'inspeksi'])
             ->with('sukses', 'Dokumen pendukung berhasil dihapus.');
     }
+
+    /**
+     * Konfirmasi kesesuaian kelas Dapodik untuk murid pindahan dari sekolah lain.
+     * Mengesahkan mutasi kelas dari kelas awal ke kelas pengajuan berdasarkan bukti surat & rapor.
+     */
+    public function konfirmasiDapodik(Request $request, PesertaDidik $siswa): RedirectResponse
+    {
+        $request->validate([
+            'nomor_surat_konfirmasi_dapodik' => ['required', 'string', 'max:150'],
+            'tanggal_konfirmasi_dapodik'     => ['required', 'date'],
+            'tingkat_kelas_tujuan'           => ['nullable', 'string', 'max:20'],
+            'nomor_surat_pernyataan'         => ['nullable', 'string', 'max:150'],
+            'catatan_konfirmasi_dapodik'     => ['nullable', 'string', 'max:1000'],
+            'berkas_surat_pernyataan'        => ['nullable', 'file', 'mimes:pdf,jpg,jpeg,png', 'max:5120'],
+        ]);
+
+        try {
+            DB::beginTransaction();
+
+            $dataLama = $siswa->toArray();
+            $berkasUrl = $siswa->berkas_surat_pernyataan_url;
+
+            if ($request->hasFile('berkas_surat_pernyataan')) {
+                $file = $request->file('berkas_surat_pernyataan');
+                $namaBerkas = $file->getClientOriginalName();
+                $format = $file->getClientOriginalExtension();
+                $path = $file->store('dokumen_siswa', 'public');
+                $berkasUrl = \Illuminate\Support\Facades\Storage::url($path);
+
+                \App\Models\DokumenPesertaDidik::create([
+                    'peserta_didik_id' => $siswa->id,
+                    'jenis_dokumen'    => 'surat_mutasi',
+                    'nama_berkas'      => 'Surat Pernyataan Mutasi & Rapor - ' . $namaBerkas,
+                    'path_berkas'      => $path,
+                    'format_berkas'    => $format,
+                ]);
+            }
+
+            // Tentukan kelas tujuan resmi (dari input atau dari kelas pengajuan sebelumnya)
+            $tingkatTujuan = $request->tingkat_kelas_tujuan ?: ($siswa->tingkat_kelas_pengajuan ?: $siswa->tingkat_kelas);
+
+            $siswa->update([
+                'status_konfirmasi_dapodik'      => 'terkonfirmasi',
+                'tingkat_kelas'                  => (string)$tingkatTujuan,
+                'tingkat_kelas_pengajuan'        => (string)$tingkatTujuan,
+                'diterima_di_tingkat'            => (string)$tingkatTujuan,
+                'nomor_surat_konfirmasi_dapodik' => $request->nomor_surat_konfirmasi_dapodik,
+                'tanggal_konfirmasi_dapodik'     => $request->tanggal_konfirmasi_dapodik,
+                'catatan_konfirmasi_dapodik'     => $request->catatan_konfirmasi_dapodik,
+                'nomor_surat_pernyataan'         => $request->nomor_surat_pernyataan ?: $siswa->nomor_surat_pernyataan,
+                'berkas_surat_pernyataan_url'    => $berkasUrl,
+            ]);
+
+            LogAudit::catat(
+                tindakan: 'konfirmasi_dapodik_siswa',
+                modul: 'buku_induk',
+                targetId: $siswa->id,
+                lama: $dataLama,
+                baru: $siswa->toArray()
+            );
+
+            DB::commit();
+
+            return redirect()->route('admin.buku_induk.tampil', ['siswa' => $siswa->id, 'tab' => 'dapodik'])
+                ->with('sukses', "Kesesuaian Dapodik berhasil dikonfirmasi. Siswa resmi tercatat di Kelas {$siswa->tingkat_kelas}.");
+        } catch (\Throwable $e) {
+            DB::rollBack();
+            return back()->withInput()->with('error', 'Gagal memproses konfirmasi Dapodik: ' . $e->getMessage());
+        }
+    }
+
+    /**
+     * Membatalkan konfirmasi Dapodik dan mengembalikan siswa ke kelas awal program.
+     */
+    public function batalkanKonfirmasiDapodik(PesertaDidik $siswa): RedirectResponse
+    {
+        try {
+            DB::beginTransaction();
+
+            $dataLama = $siswa->toArray();
+            $kelasAwal = PesertaDidik::getKelasAwalProgram($siswa->program_pendidikan);
+
+            $siswa->update([
+                'status_konfirmasi_dapodik'  => 'belum_dikonfirmasi',
+                'tingkat_kelas'              => $kelasAwal,
+                'diterima_di_tingkat'        => $kelasAwal,
+                'catatan_konfirmasi_dapodik' => ($siswa->catatan_konfirmasi_dapodik ? $siswa->catatan_konfirmasi_dapodik . "\n" : '') . '[Dibatalkan pada ' . now()->translatedFormat('d F Y H:i') . ']',
+            ]);
+
+            LogAudit::catat(
+                tindakan: 'batalkan_konfirmasi_dapodik_siswa',
+                modul: 'buku_induk',
+                targetId: $siswa->id,
+                lama: $dataLama,
+                baru: $siswa->toArray()
+            );
+
+            DB::commit();
+
+            return redirect()->route('admin.buku_induk.tampil', ['siswa' => $siswa->id, 'tab' => 'dapodik'])
+                ->with('sukses', "Konfirmasi Dapodik dibatalkan. Siswa dikembalikan ke tingkat kelas awal ({$kelasAwal}).");
+        } catch (\Throwable $e) {
+            DB::rollBack();
+            return back()->with('error', 'Gagal membatalkan konfirmasi Dapodik: ' . $e->getMessage());
+        }
+    }
 }
+

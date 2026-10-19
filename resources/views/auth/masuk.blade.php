@@ -33,10 +33,10 @@
 <form method="POST" action="{{ route('auth.masuk.proses') }}" id="form-login" novalidate>
     @csrf
 
-    {{-- Nama Pengguna / Email --}}
+    {{-- Nama Pengguna / Email / NISN --}}
     <div style="margin-bottom:1.25rem;">
         <label for="nama_pengguna" class="label-form">
-            Username / Email
+            Username / Email / NISN
         </label>
         <div class="grup-input">
             <span class="ikon-input" aria-hidden="true">
@@ -48,12 +48,15 @@
                 name="nama_pengguna"
                 class="input-form {{ $errors->has('nama_pengguna') ? 'error' : '' }}"
                 value="{{ old('nama_pengguna') }}"
-                placeholder="Masukkan username atau email"
+                placeholder="Username, email, NISN, atau NIS"
                 required
                 autocomplete="username"
                 autofocus
             >
         </div>
+        <p class="text-[11px] text-muted-500 mt-1">
+            Murid dapat masuk menggunakan NISN, Nomor Induk Siswa, atau Username.
+        </p>
         @error('nama_pengguna')
             <p class="teks-error">{{ $message }}</p>
         @enderror
