@@ -234,6 +234,14 @@ class Pengguna extends Authenticatable
     }
 
     /**
+     * Relasi ke seluruh peserta didik yang berada di bawah perwalian akun ini.
+     */
+    public function anakWali(): HasMany
+    {
+        return $this->hasMany(PesertaDidik::class, 'wali_id');
+    }
+
+    /**
      * Cek apakah akun aktif.
      */
     public function isAktif(): bool

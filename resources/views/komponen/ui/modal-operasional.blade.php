@@ -18,6 +18,7 @@
     'lebar' => 'lg',                       // sm, md, lg, xl, 2xl, 3xl, 4xl
     'formAction' => null,                  // Action URL jika membungkus form
     'formMethod' => 'POST',                // Method form (POST, GET, dll)
+    'target' => null,                      // Target window/tab (misal: '_blank')
     'enctype' => null,                     // misal: 'multipart/form-data'
     'teksSubmit' => null,                  // Teks tombol submit utama (jika menggunakan form bawaan)
     'teksBatal' => 'Batal',                // Teks tombol batal
@@ -53,6 +54,14 @@
     ];
     $kelasWarnaIkon = $mapWarnaIkon[$warnaIkon] ?? $mapWarnaIkon['navy'];
 @endphp
+
+@once
+<style>
+    dialog:not([open]) {
+        display: none !important;
+    }
+</style>
+@endonce
 
 <dialog id="{{ $id }}"
         @if($eventTrigger) x-data @open-{{ $eventTrigger }}.window="$el.showModal()" @{{ $eventTrigger }}.window="$el.showModal()" @endif
@@ -97,6 +106,8 @@
     @if($formAction)
         <form action="{{ $formAction }}"
               method="{{ strtoupper($formMethod) === 'GET' ? 'GET' : 'POST' }}"
+              @if($target) target="{{ $target }}" @endif
+              @if($target === '_blank') onsubmit="setTimeout(() => this.closest('dialog').close(), 150)" @endif
               @if($idForm) id="{{ $idForm }}" @endif
               @if($enctype) enctype="{{ $enctype }}" @endif
               class="flex flex-col w-full max-w-full overflow-x-hidden">

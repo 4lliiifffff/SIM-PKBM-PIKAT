@@ -27,6 +27,15 @@ Route::get('/kehadiran', [\App\Http\Controllers\OrangTua\OrangTuaPendaftaranCont
 Route::post('/dokumen/unggah/{siswa}', [\App\Http\Controllers\OrangTua\OrangTuaPendaftaranController::class, 'unggahDokumen'])->name('dokumen.unggah');
 Route::delete('/dokumen/hapus/{dokumen}', [\App\Http\Controllers\OrangTua\OrangTuaPendaftaranController::class, 'hapusDokumen'])->name('dokumen.hapus');
 
+// Rute Tagihan & Pembayaran Administrasi Siswa
+Route::prefix('tagihan')->name('tagihan.')->group(function () {
+    Route::get('/', [\App\Http\Controllers\OrangTua\TagihanOrangTuaController::class, 'index'])->name('index');
+    Route::post('/{tagihan}/bayar', [\App\Http\Controllers\OrangTua\TagihanOrangTuaController::class, 'kirimBukti'])->name('bayar');
+    Route::get('/{tagihan}/kuitansi', [\App\Http\Controllers\OrangTua\TagihanOrangTuaController::class, 'kuitansi'])->name('kuitansi');
+    Route::get('/cicilan/{riwayat}/kuitansi', [\App\Http\Controllers\OrangTua\TagihanOrangTuaController::class, 'kuitansiCicilan'])->name('cicilan.kuitansi');
+    Route::get('/paket/{paket}/kartu-spp', [\App\Http\Controllers\OrangTua\TagihanOrangTuaController::class, 'cetakKartuSpp'])->name('kartu_spp');
+});
+
 // Rute Profil
 Route::prefix('profil')->name('profil.')->group(function () {
     Route::get('/', [\App\Http\Controllers\Admin\ProfilController::class, 'index'])->name('index');

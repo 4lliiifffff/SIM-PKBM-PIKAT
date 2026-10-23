@@ -38,7 +38,7 @@ class BukuIndukAdminController extends Controller
             if ($request->has('q') && $request->q !== '') {
                 $q = $request->q;
                 $service = app(\App\Services\Meilisearch\LayananMeilisearch::class);
-                $hasilMeili = $service->cari('peserta_didik', $q, ['nama_lengkap', 'nomor_register', 'nisn', 'nik', 'alamat_lengkap'], 100);
+                $hasilMeili = $service->cari('peserta_didik', $q, ['nama_lengkap', 'nomor_register', 'nomor_induk', 'nisn', 'nik', 'alamat_lengkap'], 100);
 
                 if ($hasilMeili !== null && !empty($hasilMeili['ids'])) {
                     $query->whereIn('id', $hasilMeili['ids']);
@@ -46,6 +46,7 @@ class BukuIndukAdminController extends Controller
                     $query->where(function ($sub) use ($q) {
                         $sub->where('nama_lengkap', 'like', "%{$q}%")
                             ->orWhere('nomor_register', 'like', "%{$q}%")
+                            ->orWhere('nomor_induk', 'like', "%{$q}%")
                             ->orWhere('nisn', 'like', "%{$q}%")
                             ->orWhere('nik', 'like', "%{$q}%");
                     });
@@ -113,12 +114,8 @@ class BukuIndukAdminController extends Controller
                 if (empty($statusDapodik)) {
                     $statusDapodik = 'belum_dikonfirmasi';
                 }
-                // Jika belum dikonfirmasi Dapodik, tercatat sementara di kelas awal program
-                if ($statusDapodik === 'belum_dikonfirmasi') {
-                    $tingkatEfektif = PesertaDidik::getKelasAwalProgram($request->program_pendidikan);
-                } else {
-                    $tingkatEfektif = $tingkatPengajuan;
-                }
+                // Tingkat kelas langsung sesuai rombel/kelas yang dituju, dengan status berlabel belum diverifikasi
+                $tingkatEfektif = $tingkatPengajuan ?: $request->tingkat_kelas;
             } else {
                 $statusDapodik = 'bukan_pindahan';
                 $tingkatPengajuan = null;
@@ -129,7 +126,7 @@ class BukuIndukAdminController extends Controller
             $siswa = PesertaDidik::create([
                 'pengguna_id'               => $pengguna->id,
                 'nomor_register'            => $nomorRegister,
-                'nomor_induk'               => 'IND-' . rand(10000, 99999),
+                'nomor_induk'               => $request->filled('nomor_induk') ? $request->nomor_induk : ('PIKAT-' . date('Y') . '-' . str_pad((string)(PesertaDidik::count() + 1), 3, '0', STR_PAD_LEFT)),
                 'nisn'                      => $request->nisn,
                 'nik'                       => $request->nik,
                 'nama_lengkap'              => $request->nama_lengkap,
@@ -921,13 +918,13 @@ class BukuIndukAdminController extends Controller
             DB::beginTransaction();
 
             $dataLama = $siswa->toArray();
-            $kelasAwal = PesertaDidik::getKelasAwalProgram($siswa->program_pendidikan);
+            $tingkatTetap = $siswa->tingkat_kelas_pengajuan ?: $siswa->tingkat_kelas;
 
             $siswa->update([
                 'status_konfirmasi_dapodik'  => 'belum_dikonfirmasi',
-                'tingkat_kelas'              => $kelasAwal,
-                'diterima_di_tingkat'        => $kelasAwal,
-                'catatan_konfirmasi_dapodik' => ($siswa->catatan_konfirmasi_dapodik ? $siswa->catatan_konfirmasi_dapodik . "\n" : '') . '[Dibatalkan pada ' . now()->translatedFormat('d F Y H:i') . ']',
+                'tingkat_kelas'              => $tingkatTetap,
+                'diterima_di_tingkat'        => $tingkatTetap,
+                'catatan_konfirmasi_dapodik' => ($siswa->catatan_konfirmasi_dapodik ? $siswa->catatan_konfirmasi_dapodik . "\n" : '') . '[Status verifikasi Dapodik dikembalikan ke Belum Terverifikasi pada ' . now()->translatedFormat('d F Y H:i') . ']',
             ]);
 
             LogAudit::catat(
@@ -941,7 +938,7 @@ class BukuIndukAdminController extends Controller
             DB::commit();
 
             return redirect()->route('admin.buku_induk.tampil', ['siswa' => $siswa->id, 'tab' => 'dapodik'])
-                ->with('sukses', "Konfirmasi Dapodik dibatalkan. Siswa dikembalikan ke tingkat kelas awal ({$kelasAwal}).");
+                ->with('sukses', "Status verifikasi Dapodik dikembalikan ke status belum terverifikasi (Siswa tetap tercatat di Kelas {$tingkatTetap}).");
         } catch (\Throwable $e) {
             DB::rollBack();
             return back()->with('error', 'Gagal membatalkan konfirmasi Dapodik: ' . $e->getMessage());

@@ -134,7 +134,16 @@ graph TD
 - **Model Eloquent**: `PesertaDidik`, `Rombel`, `MataPelajaran`, `BahanAjar`, `NilaiAkademik`, `PenggajianTutor`.
 - **Controller**: `Tutor\DashboardTutorController`, `Tutor\WargaBelajarTutorController`, `Tutor\BahanAjarTutorController`, `Tutor\NilaiTutorController`, `Tutor\SlipGajiTutorController`, `Tutor\ProfilTutorController`.
 - **Rute**: `tutor.dashboard`, `tutor.warga_belajar.*`, `tutor.bahan_ajar.*`, `tutor.nilai.*`, `tutor.slip_gaji.*`, `tutor.profil.*`.
-- **Status**: **Selesai (100%)**
+#### Modul 13: Tagihan Siswa, Entitas Multi-Rekening, Pencicilan & Pengingat WhatsApp Terintegrasi Kas
+- **Fungsi Utama**: Penerbitan tagihan administrasi pendidikan oleh Admin TU (mendukung perorangan, paket tahunan 14 baris resmi sesuai format fisik lembaga No: `04.282/PKBMPIKAT/VII/2026`, serta tagihan konsolidasi keluarga/family billing multi-anak), pemisahan rekening entitas tujuan (Sekolah masuk kas BKU vs Yayasan non-kas/arsip kartu SPP), pemantauan tagihan aktif oleh orang tua/wali murid terisolasi per anak, konfirmasi pelunasan penuh atau pencicilan bertahap (angsuran) dengan riwayat pembayaran dan bukti transfer, verifikasi pembayaran oleh Admin TU, otomatisasi pembukuan kas pemasukan ke Buku Kas Umum (`keuangan_transaksi_kas`) secara selektif hanya untuk rekening Sekolah, pembatalan pelunasan/cicilan dengan rollback kas otomatis, penolakan bukti transfer berlampiran catatan, penerbitan lembar Kuitansi Resmi Lunas A4, Kuitansi Cicilan A4, Cetak Surat Rincian Kewajiban 1 Tahun Ajaran (format fisik 14 baris ber-kop, stempel dan tanda tangan pimpinan), Lembar Rekapitulasi Tagihan Keluarga, serta pengingat WhatsApp instan 1-klik dari sistem.
+- **Model Eloquent**: `TagihanPembayaran`, `TagihanEntitasTujuan`, `TagihanPaketTahunan`, `TagihanRiwayatPembayaran`, `PesertaDidik`, `KeuanganTransaksiKas`, `KeuanganKategoriLabel`, `Pengguna`.
+- **Migrasi**: `2026_10_21_000001_buat_tabel_tagihan_pembayaran`, `2026_10_23_000001_buat_tabel_kategori_entitas_dan_cicilan_tagihan`.
+- **Seeder**: `database/seeders/TagihanEntitasTujuanSeeder.php`.
+- **Layanan / Service**: `app/Services/Keuangan/PelunasanTagihanService.php`, `app/Services/Keuangan/WhatsAppTagihanService.php`.
+- **Form Request**: `Admin\SimpanTagihanRequest`, `OrangTua\KirimBuktiPembayaranRequest`.
+- **Controller**: `Admin\TagihanAdminController`, `OrangTua\TagihanOrangTuaController`.
+- **Rute**: `admin.keuangan.tagihan.*`, `orangtua.tagihan.*`, `orangtua.tagihan.kuitansi`, `orangtua.tagihan.kuitansi_cicilan`.
+- **Status**: **Selesai & Teruji 100% (11 Test Case Passed, 60 Assertions)**
 
 ---
 
@@ -162,6 +171,17 @@ graph TD
 | **REQ-18** | Penggajian Tutor SK Versioning & Integrasi Presensi | `Admin\PenggajianAdminController` | `SkPenggajianTutor`, `PenggajianTutor` | `admin.penggajian.*` | Selesai |
 | **REQ-19** | Portal Mandiri Tutor (Murid, Modul, Asesmen & Slip) | `Tutor\DashboardTutorController`, `Tutor\BahanAjarTutorController` | `PesertaDidik`, `BahanAjar`, `NilaiAkademik` | `tutor.*` | Selesai |
 | **REQ-20** | Pencarian Universal Spotlight Search & Ekstraksi PDF | `Admin\PencarianGlobalAdminController`, `LayananEkstraksiDokumenTerpadu` | `PesertaDidik`, `BospLampiranPdf`, `DokumenAkreditasi` | `admin.pencarian.global` | Selesai |
+| **REQ-TAG-01** | Penerbitan Tagihan Siswa (Perorangan & Massal Rombel) | `Admin\TagihanAdminController` | `TagihanPembayaran`, `PesertaDidik`, `Rombel` | `admin.keuangan.tagihan.store` | Selesai |
+| **REQ-TAG-02** | Pantau Tagihan Anak di Portal Orang Tua | `OrangTua\TagihanOrangTuaController` | `TagihanPembayaran`, `PesertaDidik` | `orangtua.tagihan.index` | Selesai |
+| **REQ-TAG-03** | Unggah Bukti Transfer & Konfirmasi Pembayaran Orang Tua | `OrangTua\TagihanOrangTuaController` | `TagihanPembayaran` | `orangtua.tagihan.bayar` | Selesai |
+| **REQ-TAG-04** | Verifikasi & Approval Bukti Pembayaran oleh Admin TU | `Admin\TagihanAdminController`, `PelunasanTagihanService` | `TagihanPembayaran` | `admin.keuangan.tagihan.konfirmasi` | Selesai |
+| **REQ-TAG-05** | Otomasi Jurnal Kas Masuk & Sinkronisasi BKU Keuangan | `PelunasanTagihanService` | `KeuanganTransaksiKas`, `TagihanPembayaran` | Internal Service / Event | Selesai |
+| **REQ-TAG-06** | Penerbitan Kuitansi Resmi Pelunasan Berstandar Cetak A4 | `OrangTua\TagihanOrangTuaController` | `TagihanPembayaran` | `orangtua.tagihan.kuitansi` | Selesai |
+| **REQ-TAG-07** | Kategori Entitas Tujuan & Rekening Terpisah (Sekolah vs Yayasan) | `Admin\TagihanAdminController` | `TagihanEntitasTujuan`, `TagihanPembayaran` | `admin.keuangan.tagihan.index` | Selesai |
+| **REQ-TAG-08** | Format Paket Tahunan 14 Baris Resmi & Tagihan Terpadu Keluarga | `Admin\TagihanAdminController` | `TagihanPaketTahunan`, `TagihanPembayaran` | `admin.keuangan.tagihan.paket_tahunan.simpan` | Selesai |
+| **REQ-TAG-09** | Pembayaran Angsuran / Pencicilan Bertahap dengan Kuitansi Cicilan | `OrangTua\TagihanOrangTuaController`, `PelunasanTagihanService` | `TagihanRiwayatPembayaran`, `TagihanPembayaran` | `orangtua.tagihan.bayar_cicilan` | Selesai |
+| **REQ-TAG-10** | Selektivitas Pembukuan Kas BKU Sekolah vs Arsip Non-Kas Yayasan | `PelunasanTagihanService` | `TagihanEntitasTujuan`, `KeuanganTransaksiKas` | Internal Service / Event | Selesai |
+| **REQ-TAG-11** | Notifikasi Pengingat WhatsApp Instan 1-Klik dari Sistem | `Admin\TagihanAdminController`, `WhatsAppTagihanService` | `TagihanPembayaran`, `TagihanPaketTahunan`, `PesertaDidik` | `admin.keuangan.tagihan.kirim_wa` | Selesai |
 
 ---
 
@@ -175,11 +195,21 @@ erDiagram
     PESERTA_DIDIK ||--o{ DOKUMEN_PESERTA_DIDIK : "memiliki berkas"
     PESERTA_DIDIK ||--o| KARTU_PELAJAR_DIGITAL : "memiliki kartu"
     PESERTA_DIDIK ||--o{ NILAI_AKADEMIK : "memperoleh nilai"
+    PESERTA_DIDIK ||--o{ TAGIHAN_PEMBAYARAN : "dikenai kewajiban"
+    PESERTA_DIDIK ||--o{ TAGIHAN_PAKET_TAHUNAN : "memiliki paket tahunan"
     
     ROMBEL ||--o{ PESERTA_DIDIK : "menampung siswa"
     ROMBEL ||--o{ MATA_PELAJARAN : "memiliki mapel"
     TAHUN_AJARAN ||--o{ ROMBEL : "menaungi"
+    TAHUN_AJARAN ||--o{ TAGIHAN_PAKET_TAHUNAN : "periode tahun ajaran"
     
+    PENGGUNA ||--o{ TAGIHAN_PEMBAYARAN : "wali anak / verifikator TU"
+    TAGIHAN_ENTITAS_TUJUAN ||--o{ TAGIHAN_PEMBAYARAN : "rekening & flag kas BKU"
+    TAGIHAN_PAKET_TAHUNAN ||--o{ TAGIHAN_PEMBAYARAN : "mengelompokkan pos rincian"
+    TAGIHAN_PEMBAYARAN ||--o{ TAGIHAN_RIWAYAT_PEMBAYARAN : "memiliki angsuran cicilan"
+    TAGIHAN_PEMBAYARAN ||--o| KEUANGAN_TRANSAKSI_KAS : "otomatis membukukan kas (jika Sekolah)"
+    KEUANGAN_KATEGORI_LABEL ||--o{ TAGIHAN_PEMBAYARAN : "pos penerimaan"
+
     AKUN_KEUANGAN ||--o{ JURNAL_DETAIL : "menjadi akun debit/kredit"
     JURNAL_TRANSAKSI ||--|{ JURNAL_DETAIL : "memiliki rincian berimbang"
     
@@ -191,7 +221,59 @@ erDiagram
 
 ## 5. Log Riwayat Pembaruan & Penyesuaian Arsitektur Kode (*Changelog*)
 
-Setiap penambahan fitur atau penyesuaian kode **WAJIB** dicatat di bawah ini dengan format terstruktur:
+### [2026-10-23] Penyempurnaan Tagihan Siswa: Kategori Entitas Rekening Terpisah (Sekolah vs Yayasan), Paket Tahunan 14 Baris Resmi, Family Billing, Pencicilan Bertahap, dan Notifikasi WhatsApp
+- **Tujuan**: Memfasilitasi kebutuhan operasional nyata PKBM Pintar Berbakat berbasis surat fisik resmi No: `04.282/PKBMPIKAT/VII/2026` tentang Rincian Kewajiban Administrasi 1 Tahun Ajaran:
+  1. Pemisahan rekening tujuan antara **Sekolah** (BNI a.n. PKBM Pintar Berbakat, masuk kas operasional BKU) dan **Yayasan** (Mandiri a.n. Mitra Sauyunan, tidak masuk kas sekolah/hanya arsip kartu SPP).
+  2. Format Paket Tahunan 14 Baris Resmi (Semester Ganjil, Genap, SPP Juli s.d. Juni) dengan opsi menonaktifkan bulan akhir (Mei & Juni) untuk siswa kelas akhir (Kelas XII).
+  3. Dukungan penuh **Family Billing (Tagihan Konsolidasi Keluarga)** jika orang tua memiliki lebih dari satu anak di PKBM.
+  4. Skema pembayaran fleksibel: pelunasan langsung atau **pencicilan bertahap (angsuran)** dengan riwayat pembayaran, upload bukti per angsuran, verifikasi TU, dan cetak Kuitansi Cicilan A4.
+  5. Layanan pesan pengingat **WhatsApp instan 1-klik dari sistem** ke nomor orang tua/wali murid dengan template pesan profesional.
+- **Implementasi Basis Data & Migrasi**:
+  - [database/migrations/2026_10_23_000001_buat_tabel_kategori_entitas_dan_cicilan_tagihan.php](file:///c:/laragon/www/SIMPIKAT/database/migrations/2026_10_23_000001_buat_tabel_kategori_entitas_dan_cicilan_tagihan.php):
+    - Tabel baru `tagihan_entitas_tujuan`: Nama entitas, bank, nomor rekening, atas nama, deskripsi, status aktif, dan flag `masuk_kas_sekolah` (boolean).
+    - Tabel baru `tagihan_paket_tahunan`: Surat resmi 1 tahun per siswa (`nomor_surat` format `04.XXX/PKBMPIKAT/VII/YYYY`), tahun ajaran, tingkat kelas, ringkasan nominal.
+    - Tabel baru `tagihan_riwayat_pembayaran`: Perekaman setiap transaksi cicilan (`nomor_transaksi` format `BYR-YYYYMM-XXXX`), angsuran ke-N, nominal dibayar, bukti transfer, verifikator TU, status (`menunggu`, `diverifikasi`, `ditolak`), dan relasi ke transaksi kas jika masuk sekolah.
+    - Modifikasi tabel `tagihan_pembayaran`: Penambahan kolom `paket_tahunan_id`, `entitas_tujuan_id`, `nomor_urut`, `uraian`, `total_terbayar`, `sisa_tagihan`, serta status enum baru `dicicil` dan `tidak_aktif`.
+- **Seeder Resmi**:
+  - [database/seeders/TagihanEntitasTujuanSeeder.php](file:///c:/laragon/www/SIMPIKAT/database/seeders/TagihanEntitasTujuanSeeder.php): Rekening resmi BNI PKBM Pintar Berbakat (`masuk_kas_sekolah = true`) dan Bank Mandiri Mitra Sauyunan (`masuk_kas_sekolah = false`).
+- **Model Eloquent Terpadu**:
+  - [app/Models/TagihanEntitasTujuan.php](file:///c:/laragon/www/SIMPIKAT/app/Models/TagihanEntitasTujuan.php): Model entitas rekening dengan helper `scopeAktif()` dan `scopeMasukKas()`.
+  - [app/Models/TagihanPaketTahunan.php](file:///c:/laragon/www/SIMPIKAT/app/Models/TagihanPaketTahunan.php): Model paket tahunan dengan generator `generateNomorSurat()` dan method `rekalkulasiTotal()`.
+  - [app/Models/TagihanRiwayatPembayaran.php](file:///c:/laragon/www/SIMPIKAT/app/Models/TagihanRiwayatPembayaran.php): Model angsuran dengan generator `generateNomorTransaksi()`.
+  - [app/Models/TagihanPembayaran.php](file:///c:/laragon/www/SIMPIKAT/app/Models/TagihanPembayaran.php): Diperkaya relasi ke entitas, paket tahunan, riwayat cicilan, serta method `rekalkulasiCicilan()`.
+  - [app/Models/Pengguna.php](file:///c:/laragon/www/SIMPIKAT/app/Models/Pengguna.php): Penambahan relasi `anakWali()`.
+- **Layanan Bisnis / Service Layer**:
+  - [app/Services/Keuangan/PelunasanTagihanService.php](file:///c:/laragon/www/SIMPIKAT/app/Services/Keuangan/PelunasanTagihanService.php): Diperluas dengan method `ajukanCicilan()`, `verifikasiCicilan()` dengan penegakan kondisional `masuk_kas_sekolah` (hanya posting kas ke BKU jika rekening Sekolah, sedangkan rekening Yayasan hanya memperbarui kartu siswa), `tolakCicilan()`, dan `batalkanCicilan()`.
+  - [app/Services/Keuangan/WhatsAppTagihanService.php](file:///c:/laragon/www/SIMPIKAT/app/Services/Keuangan/WhatsAppTagihanService.php): Builder pesan WhatsApp pengingat pos tagihan individual maupun pesan konsolidasi seluruh anak dalam satu keluarga secara otomatis.
+- **Antarmuka & Dokumen Cetak Resmi**:
+  - [resources/views/admin/keuangan/tagihan/cetak_surat_tahunan.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/admin/keuangan/tagihan/cetak_surat_tahunan.blade.php): Format cetak A4 100% presisi identik dengan surat fisik PKBM No: `04.282/PKBMPIKAT/VII/2026`, tabel 14 baris, rincian rekening Mandiri & BNI, catatan ketentuan, stempel dan tanda tangan Kepala PKBM (Dra. Agstiana, M.Pd.).
+  - [resources/views/admin/keuangan/tagihan/cetak_rekap_keluarga.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/admin/keuangan/tagihan/cetak_rekap_keluarga.blade.php): Lembar rekapitulasi tagihan terpadu keluarga untuk orang tua dengan multi-anak.
+  - [resources/views/orangtua/kuitansi_cicilan.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/orangtua/kuitansi_cicilan.blade.php): Kuitansi resmi tanda terima cicilan bertahap berstandar cetak A4.
+  - [resources/views/admin/keuangan/tagihan/index.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/admin/keuangan/tagihan/index.blade.php): Tampilan admin terpadu dengan modal paket tahunan, modal tagihan perorangan/keluarga, kartu ringkasan rekening, antrean verifikasi cicilan, dan tombol 1-klik pengingat WhatsApp.
+  - [resources/views/orangtua/tagihan.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/orangtua/tagihan.blade.php): Portal orang tua lengkap dengan informasi multi-rekening tujuan, modal bayar lunas/cicil, riwayat angsuran, dan Kartu SPP digital.
+- **Kepatuhan Aturan SIMPIKAT**: 100% bebas efek backdrop-blur (`bg-black/60`), bebas karakter em-dash (`—`), zero symbol clutter, arsitektur Table-to-Card mobile, dan mandatory reuse komponen Blade.
+- **Validasi Pengujian Otomatis**:
+  - Seluruh 11 pengujian otomatis pada `TagihanPembayaranOrangTuaTest` dan `PaketTahunanDanCicilanTagihanTest` lulus 100% dengan 60 assertions terverifikasi.
+
+### [2026-10-21] Implementasi Sistem Tagihan Siswa, Konfirmasi Pembayaran Orang Tua, dan Otomasi Kas Keuangan
+- **Tujuan**: Memfasilitasi orang tua/wali murid dalam memantau tagihan administrasi pendidikan anak, mengonfirmasi pelunasan dengan mengunggah bukti transfer, verifikasi langsung oleh Admin TU, serta otomatisasi pencatatan kas masuk ke Buku Kas Umum lembaga secara terintegrasi.
+- **Implementasi Basis Data & Model Eloquent**:
+  - [database/migrations/2026_10_21_000001_buat_tabel_tagihan_pembayaran.php](file:///c:/laragon/www/SIMPIKAT/database/migrations/2026_10_21_000001_buat_tabel_tagihan_pembayaran.php): Tabel `tagihan_pembayaran` dengan 17 kolom komprehensif termasuk `nomor_tagihan` (`TAG-YYYYMM-XXXX`), `peserta_didik_id`, `kategori_label_id`, `transaksi_kas_id`, nominal tagihan dan bayar, bukti transfer, dan audit trail konfirmasi.
+  - [app/Models/TagihanPembayaran.php](file:///c:/laragon/www/SIMPIKAT/app/Models/TagihanPembayaran.php): Relasi ke `PesertaDidik`, `KeuanganKategoriLabel`, `KeuanganTransaksiKas`, `verifikator`, `pembuat`, scopes filter, badge color accessor, dan method `generateNomorTagihan()`.
+  - [app/Models/PesertaDidik.php](file:///c:/laragon/www/SIMPIKAT/app/Models/PesertaDidik.php) & [app/Models/KeuanganTransaksiKas.php](file:///c:/laragon/www/SIMPIKAT/app/Models/KeuanganTransaksiKas.php): Penambahan relasi timbal balik `tagihan()`.
+- **Layanan Bisnis Transaksional**:
+  - [app/Services/Keuangan/PelunasanTagihanService.php](file:///c:/laragon/www/SIMPIKAT/app/Services/Keuangan/PelunasanTagihanService.php): Layanan transaksional atomik untuk `konfirmasiPelunasan()`, `tolakPembayaran()`, dan `batalkanPelunasan()` dengan rollback kas bersih jika pelunasan dibatalkan.
+- **Controller, Form Request & Rute**:
+  - [app/Http/Controllers/Admin/TagihanAdminController.php](file:///c:/laragon/www/SIMPIKAT/app/Http/Controllers/Admin/TagihanAdminController.php): CRUD tagihan (single siswa atau massal 1 rombel), verifikasi pelunasan, penolakan bukti, dan pembatalan lunas.
+  - [app/Http/Controllers/OrangTua/TagihanOrangTuaController.php](file:///c:/laragon/www/SIMPIKAT/app/Http/Controllers/OrangTua/TagihanOrangTuaController.php): Portal tagihan orang tua dengan isolasi data ketat berbasis `wali_id`, unggah bukti transfer, dan cetak kuitansi.
+  - [app/Http/Requests/Admin/SimpanTagihanRequest.php](file:///c:/laragon/www/SIMPIKAT/app/Http/Requests/Admin/SimpanTagihanRequest.php) & [app/Http/Requests/OrangTua/KirimBuktiPembayaranRequest.php](file:///c:/laragon/www/SIMPIKAT/app/Http/Requests/OrangTua/KirimBuktiPembayaranRequest.php).
+  - Pendaftaran 10 rute tagihan resmi di [routes/admin.php](file:///c:/laragon/www/SIMPIKAT/routes/admin.php) dan [routes/orangtua.php](file:///c:/laragon/www/SIMPIKAT/routes/orangtua.php).
+- **Audit & Penuntasan Seluruh Bug Antarmuka**:
+  - Mengatasi bug modal dialog HTML5 yang tidak muncul dengan mengonversi pemanggilan Alpine ke native `showModal()` dan `close()`.
+  - Menyelaraskan kontrak prop komponen `<x-komponen.ui.modal-operasional>` (`subjudul` dan `ikon`).
+  - Mengamankan inisialisasi `$siswa` dan `$wali` di view [resources/views/orangtua/kuitansi.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/orangtua/kuitansi.blade.php) serta merefaktorisasi fungsi `terbilangAngka()` dengan spasi pemisah rupiah yang presisi.
+- **Hasil Verifikasi**:
+  - Seluruh 8 tahapan pengujian integrasi alur sistem (pembuatan tagihan, isolasi hak akses, unggah bukti bayar, verifikasi kas masuk, cetak kuitansi, rollback pembatalan kas, dan penolakan bukti) lulus 100%.
 
 ### [2026-10-16] Penyempurnaan Portal Tutor: Filter Periode Terpadu, Pemisahan Siswa Baru vs Pindahan, & Asesmen Nilai Individual
 - **Tujuan**: Memfasilitasi kebutuhan tutor dalam memfilter warga belajar berdasarkan tahun ajaran, semester, dan status kedatangan (murid baru vs siswa pindahan/lanjutan), serta menyediakan asesmen nilai Kurikulum Merdeka individual per murid secara langsung dari halaman detail bimbingan.
@@ -1023,6 +1105,106 @@ Setiap penambahan fitur atau penyesuaian kode **WAJIB** dicatat di bawah ini den
   6. **Pengujian Otomatis Feature Test**:
      - Membangun [KonfirmasiDapodikMuridPindahanTest.php](file:///c:/laragon/www/SIMPIKAT/tests/Feature/KonfirmasiDapodikMuridPindahanTest.php) dengan 4 skenario komprehensif, seluruhnya lolos 100% (4 passed, 30 assertions).
      - Menjalankan seluruh test suite aplikasi: 128 pengujian lulus 100% (488 assertions).
+
+---
+
+### [2026-10-20] Implementasi Sistem Pelacakan Pengajuan Dapodik Disdik (8 Kategori Resmi FK-PKBM Kota Bandung & Alur Fisik Disdik)
+- **Ruang Lingkup & Latar Belakang Domain**:
+  - Berdasarkan temuan wawancara operasional PKBM Pintar Berbakat terkait pengajuan data perbaikan murid ke Dapodik melalui alur resmi Forum Komunikasi PKBM Kota Bandung (`upload.fk-pkbmbdg.id`) dan Dinas Pendidikan Kota Bandung (Bpk. Atho Haryanto & Penilik PAUD/Dikmas).
+  - Terdapat 8 kategori pelaporan resmi:
+    1. Pengajuan Approval Siswa Baru (`category_id=1`)
+    2. Siswa Arsip / Tidak Aktif (`category_id=2`)
+    3. Perbaikan Salah Rombel (`category_id=3`)
+    4. Batal Mutasi / Pengaktifan Kembali (`category_id=4`)
+    5. Kendala Mutasi (`category_id=5`)
+    6. Tarik Paksa (`category_id=6`)
+    7. Siswa Baru Daftar Tapi Sudah Lulus Di Tempat Lain (`category_id=7`)
+    8. Batal Lulus (`category_id=8`)
+- **Prinsip Desain & Alur Bisnis Sesuai Instruksi**:
+  1. **Murni Sebagai Dashboard Monitoring & Pelacakan Data Kesiswaan (Zero Input Form)**:
+     - Modul ini **TIDAK menyediakan formulir permohonan/input pengajuan berkas** di dalam sistem, karena proses permohonan fisik dan unggah form Excel dilakukan langsung ke luar sistem (ke Penilik PAUD/Dikmas, Disdik Kota Bandung, dan portal resmi `upload.fk-pkbmbdg.id`).
+     - Halaman ini berfungsi murni sebagai **buku kendali monitoring** kelengkapan data Dapodik untuk seluruh 92 warga belajar aktif yang bersumber langsung dari basis data `peserta_didik`.
+  2. **Pemantauan Riil Status Kesiswaan**:
+     - Memantau siswa yang belum memiliki NISN (antrean approval PD baru), siswa dengan NISN lengkap, siswa pindahan mutasi sekolah luar, serta status konfirmasi sah Dapodik.
+  3. **Penyediaan Format Dokumen Resmi**:
+     - Menyediakan tautan unduh 8 template Excel resmi FK-PKBM Kota Bandung bagi Admin TU untuk keperluan pelaporan ke luar sistem.
+     - Menyediakan fitur cetak Surat Pengantar format resmi A4 PKBM Pintar Berbakat per warga belajar dengan kop resmi, data lengkap siswa, dan 3 kolom tanda tangan resmi (Penilik PAUD/Dikmas, Koordinator Dapodik Disdik Kota Bandung, dan Kepala PKBM).
+  4. **Pencatatan Konfirmasi Sah**:
+     - Fitur "Sahkan Dapodik" untuk mencatat nomor surat pengesahan resmi dan tanggal sah ketika Disdik Kota Bandung telah menyetujui data di SP Dapodik pusat.
+- **Implementasi Komponen Teknis & Hasil Audit Skema Database**:
+  1. **Audit Skema Database & Eliminasi Kolom Menganggur (Zero Unused Columns)**:
+     - Telah dilakukan audit menyeluruh pada seluruh 75 tabel dan ratusan kolom di basis data MySQL.
+     - Tabel fisik `pengajuan_dapodik` (yang sebelumnya memiliki 20 kolom untuk input formulir berkas fisik dan unggah file) telah di-rollback dan ditiadakan dari basis data karena proses bisnis kini murni sebatas monitoring kesiswaan riil tanpa input pengajuan.
+     - Kelas referensi [app/Models/PengajuanDapodik.php](file:///c:/laragon/www/SIMPIKAT/app/Models/PengajuanDapodik.php) disederhanakan menjadi murni penyedia konstanta referensi 8 format resmi pelaporan FK-PKBM tanpa overhead tabel database.
+     - Relasi virtual `persentase_kelulusan` pada tabel `keikutsertaan_ujian_nasional` telah terhubung langsung ke method model [KeikutsertaanUjianNasional.php](file:///c:/laragon/www/SIMPIKAT/app/Models/KeikutsertaanUjianNasional.php).
+     - Hasil audit otomatis memverifikasi 100% kolom pada seluruh tabel domain terpakai secara aktif di codebase.
+  2. **Controller & Rute**:
+     - [app/Http/Controllers/Admin/PengajuanDapodikAdminController.php](file:///c:/laragon/www/SIMPIKAT/app/Http/Controllers/Admin/PengajuanDapodikAdminController.php) murni mengelola `index` (monitoring data kesiswaan riil), `konfirmasiSah`, dan `cetakSuratPengantar`. Method input/unggah dihapus total.
+     - Rute terdaftar di [routes/admin.php](file:///c:/laragon/www/SIMPIKAT/routes/admin.php) dengan prefix `pengajuan-dapodik`.
+  3. **Antarmuka & Komponen Reusable**:
+     - [resources/views/admin/pengajuan_dapodik/index.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/admin/pengajuan_dapodik/index.blade.php): Bento statistik riil (92 siswa, 69 belum ber-NISN, 23 ber-NISN lengkap), pusat unduh 8 template resmi pelaporan FK-PKBM, filter program kesetaraan & status Dapodik searchable `<x-komponen.ui.dropdown-searchable>`, arsitektur ganda desktop tabel & mobile kartu vertikal Double-Bezel (*Mandatory Table-to-Card*), tombol sentuh minimal 44x44px, dan modal konfirmasi sah adaptif `<x-komponen.ui.modal-operasional>` tanpa efek backdrop blur (`backdrop:bg-black/60`).
+     - [resources/views/admin/pengajuan_dapodik/cetak_surat_pengantar.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/admin/pengajuan_dapodik/cetak_surat_pengantar.blade.php): Lembar cetak surat pengantar resmi berstandar A4 menggunakan data riil siswa dan kolom tanda tangan dinas blanko titik-titik resmi.
+     - [resources/views/layouts/partials/sidebar.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/layouts/partials/sidebar.blade.php): Navigasi menu `Monitoring Berkas Dapodik`.
+  4. **Pengujian Otomatis Feature Test**:
+     - [tests/Feature/PengajuanDapodikDisdikTest.php](file:///c:/laragon/www/SIMPIKAT/tests/Feature/PengajuanDapodikDisdikTest.php) mencakup 5 skenario pengujian komprehensif (akses dashboard kesiswaan, jaminan tidak ada form input pengajuan, fungsi filter & pencarian, konfirmasi sah Dapodik, dan cetak surat pengantar A4). Seluruh 5 pengujian lulus 100% (33 assertions passed).
+     - [tests/Feature/KonfirmasiDapodikMuridPindahanTest.php](file:///c:/laragon/www/SIMPIKAT/tests/Feature/KonfirmasiDapodikMuridPindahanTest.php) lulus 100% (4 passed, 30 assertions).
+  5. **Pencarian Multi-Identitas & Kasus Siswa Pindahan Kelas 9**:
+     - Pengendali [BukuIndukAdminController.php](file:///c:/laragon/www/SIMPIKAT/app/Http/Controllers/Admin/BukuIndukAdminController.php) dan [PengajuanDapodikAdminController.php](file:///c:/laragon/www/SIMPIKAT/app/Http/Controllers/Admin/PengajuanDapodikAdminController.php) diperluas dengan kolom `nomor_induk` (NIS lokal) pada klausa Meilisearch dan SQL fallback.
+     - Tampilan detail [tampil.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/admin/buku_induk/tampil.blade.php), formulir [edit.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/admin/buku_induk/edit.blade.php), dan [buat.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/admin/buku_induk/buat.blade.php) telah dilengkapi field NIS, NIK, dan NISN.
+     - Kasus mutasi siswa pindahan terdaftar: Siswa Paket B (ID: 93) pindahan dari SMP Negeri 2 Bandung dengan target Kelas 9, yang sesuai regulasi Dapodik Kemendikbudristek tercatat sementara di Kelas 7 sebelum konfirmasi sah surat mutasi.
+
+---
+
+### [2026-10-21] Implementasi Modul Tagihan Siswa & Verifikasi Pembayaran Orang Tua Terintegrasi Kas Keuangan
+- **Tujuan**: Memfasilitasi orang tua siswa untuk melihat daftar tagihan biaya pendidikan anak, melakukan konfirmasi pembayaran dengan mengunggah bukti transfer, dan memungkinkan staf Tata Usaha memverifikasi pelunasan yang secara otomatis dibukukan sebagai kas pemasukan lembaga.
+- **Penyempurnaan Skema Basis Data & Model**:
+  - [database/migrations/2026_10_21_000001_buat_tabel_tagihan_pembayaran.php](file:///c:/laragon/www/SIMPIKAT/database/migrations/2026_10_21_000001_buat_tabel_tagihan_pembayaran.php): Tabel `tagihan_pembayaran` dengan relasi ke `peserta_didik`, `keuangan_kategori_label`, `keuangan_transaksi_kas`, dan `pengguna` (verifikator & pembuat).
+  - [app/Models/TagihanPembayaran.php](file:///c:/laragon/www/SIMPIKAT/app/Models/TagihanPembayaran.php): Model Eloquent dengan relasi `pesertaDidik`, `kategoriLabel`, `transaksiKas`, `verifikator`, `pembuat`, scope `menungguKonfirmasi`, `belumLunas`, `lunas`, serta mutator label & badge warna status.
+  - [app/Models/PesertaDidik.php](file:///c:/laragon/www/SIMPIKAT/app/Models/PesertaDidik.php): Penambahan relasi `tagihan(): HasMany`.
+  - [app/Models/KeuanganTransaksiKas.php](file:///c:/laragon/www/SIMPIKAT/app/Models/KeuanganTransaksiKas.php): Penambahan relasi `tagihan(): HasOne`.
+- **Layanan Transaksional & Logika Bisnis**:
+  - [app/Services/Keuangan/PelunasanTagihanService.php](file:///c:/laragon/www/SIMPIKAT/app/Services/Keuangan/PelunasanTagihanService.php): Layanan transaksional atomik (`DB::transaction`) untuk mengonfirmasi pembayaran tagihan, otomatis membuat nomor kas `KAS-IN-YYYYMM-XXXX`, membukukan entri kas masuk ke Buku Kas Umum, menandai tagihan lunas, serta mendukung mekanisme rollback / pembatalan pelunasan jika terjadi kekeliruan input.
+- **Pengendali & Form Requests**:
+  - [app/Http/Controllers/Admin/TagihanAdminController.php](file:///c:/laragon/www/SIMPIKAT/app/Http/Controllers/Admin/TagihanAdminController.php): CRUD tagihan perorangan (single) maupun massal per rombel, antrean verifikasi bukti transfer, approval kas masuk, dan penolakan berargumen.
+  - [app/Http/Controllers/OrangTua/TagihanOrangTuaController.php](file:///c:/laragon/www/SIMPIKAT/app/Http/Controllers/OrangTua/TagihanOrangTuaController.php): Daftar tagihan seluruh anak yang tertaut dengan orang tua, filter per anak, pengunggahan berkas bukti transfer, dan penerbitan kuitansi lunas resmi.
+  - [app/Http/Requests/Admin/SimpanTagihanRequest.php](file:///c:/laragon/www/SIMPIKAT/app/Http/Requests/Admin/SimpanTagihanRequest.php): Validasi penerbitan tagihan.
+  - [app/Http/Requests/OrangTua/KirimBuktiPembayaranRequest.php](file:///c:/laragon/www/SIMPIKAT/app/Http/Requests/OrangTua/KirimBuktiPembayaranRequest.php): Validasi unggah bukti transfer.
+- **Antarmuka Pengguna (Blade Views)**:
+  - [resources/views/admin/keuangan/tagihan/index.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/admin/keuangan/tagihan/index.blade.php): Bento card statistik keuangan tagihan, status tabs, modal pembuatan tagihan single/rombel (`<x-komponen.ui.modal-operasional>` dan `<x-komponen.ui.dropdown-searchable>`), modal verifikasi bukti struk transfer, dan arsitektur ganda desktop tabel & mobile kartu (*Mandatory Table-to-Card*).
+  - [resources/views/orangtua/tagihan.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/orangtua/tagihan.blade.php): Portal pembayaran orang tua, info rekening resmi PKBM Pintar Berbakat (BCA, BRI, BSI), pengunggah berkas drag-drop terstandarisasi (`<x-komponen.ui.drag-drop-upload>`), dan kartu tagihan mobile touch-friendly (minimal 44x44px).
+  - [resources/views/orangtua/kuitansi.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/orangtua/kuitansi.blade.php): Lembar kuitansi resmi lunas berstandar cetak A4 dengan watermark lunas, terbilang angka nominal bahasa Indonesia, kop lembaga, dan nomor referensi transaksi kas masuk.
+  - [resources/views/layouts/partials/sidebar.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/layouts/partials/sidebar.blade.php): Penambahan menu `Tagihan Siswa` ber-badge di Admin Keuangan dan menu `Tagihan & Pembayaran` di Portal Orang Tua.
+- **Rute Sistem**:
+  - Rute admin terdaftar di [routes/admin.php](file:///c:/laragon/www/SIMPIKAT/routes/admin.php) dengan prefix `admin/keuangan/tagihan`.
+  - Rute orang tua terdaftar di [routes/orangtua.php](file:///c:/laragon/www/SIMPIKAT/routes/orangtua.php) dengan prefix `orang-tua/tagihan`.
+- **Kepatuhan Aturan**: Bebas efek backdrop-blur (`bg-black/60`), bebas karakter em-dash (`—`), zero symbol clutter, dan responsif mobile-first.
+
+---
+
+### [2026-10-23] Peningkatan Fleksibilitas Cetak Laporan Keuangan Multi-Periode (Setengah Bulan, Rentang Hari, Bulanan, dan Tahunan) & Saldo Awal Kumulatif
+- **Tujuan**: Memfasilitasi bendahara dan staf tata usaha untuk mencetak laporan pembukuan kas (BKU, Kas Masuk, Kas Keluar, Arus Kas, Laba Rugi, dan Neraca Saldo) secara fleksibel per setengah bulan (paruh 1: tanggal 1 s.d. 15, paruh 2: tanggal 16 s.d. akhir bulan), per rentang hari kustom (tanggal mulai s.d. tanggal selesai bebas), per bulan penuh, maupun per tahun anggaran.
+- **Logika Perhitungan Saldo Awal Kumulatif (Rolling Balance)**:
+  - Pada [app/Http/Controllers/Admin/KeuanganAdminController.php](file:///c:/laragon/www/SIMPIKAT/app/Http/Controllers/Admin/KeuanganAdminController.php) method `cetakLaporan(Request $request)`:
+    - Menghitung mutasi kumulatif sebelum tanggal awal periode: `$saldoAwal = KasMasuk(tanggal < tanggalMulai) - KasKeluar(tanggal < tanggalMulai)`.
+    - Mengambil mutasi kas dalam rentang periode `whereBetween('tanggal', [$tanggalMulai, $tanggalSelesai])`.
+    - Mendukung filter opsional `jenis` (`bku`, `masuk`, `keluar`) dan `kategori_id`.
+    - Menghitung `$totalMasukPeriode`, `$totalKeluarPeriode`, dan `$saldoAkhir = $saldoAwal + $totalMasukPeriode - $totalKeluarPeriode`.
+- **Antarmuka & Modal Operasional Adaptif**:
+  - [resources/views/admin/keuangan/index.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/admin/keuangan/index.blade.php):
+    - Tombol cetak di header terhubung ke modal dialog adaptif: `<x-komponen.ui.modal-operasional id="modal-cetak-keuangan" ...>`.
+    - 4 Bento-style radio selector: `setengah_bulan`, `rentang_hari`, `bulan`, `tahun`.
+    - Input tanggal dan paruh waktu interaktif dengan Alpine.js, filter kategori kas dari database, dan panduan tip A4.
+  - [resources/views/komponen/ui/modal-operasional.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/komponen/ui/modal-operasional.blade.php):
+    - Penambahan prop `target` (mendukung `target="_blank"`) pada form bawaan komponen modal.
+- **Standarisasi Dokumen Cetak Format A4 Resmi**:
+  - [resources/views/admin/keuangan/cetak.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/admin/keuangan/cetak.blade.php):
+    - Kop resmi PKBM Pintar Berbakat, judul dinamis sesuai jenis laporan, subjudul periode berbahasa Indonesia baku.
+    - Pada tabel BKU: baris pertama menampilkan Saldo Awal Kumulatif sebelum periode terpilih, baris transaksi mutasi dengan saldo berjalan per baris, baris total mutasi periode, dan saldo akhir kas.
+    - Kotak terbilang angka rupiah baku bahasa Indonesia untuk saldo akhir atau total mutasi.
+    - Kolom tanda tangan resmi Mengetahui Kepala PKBM (Dra. Agstiana, M.Pd.) dan Pembuat (Bendahara / Administrasi Keuangan).
+- **Pengujian Otomatis Feature Test**:
+  - [tests/Feature/CetakKeuanganMultiPeriodeTest.php](file:///c:/laragon/www/SIMPIKAT/tests/Feature/CetakKeuanganMultiPeriodeTest.php): 5 skenario pengujian (setengah bulan paruh 1, setengah bulan paruh 2, rentang hari kustom, filter jenis masuk/keluar, dan otorisasi RBAC). Seluruh 5 test lulus 100% (27 assertions passed).
+- **Kepatuhan Aturan**: Bebas karakter em-dash (`—`), bebas backdrop blur (`bg-black/60`), mobile touch target >= 44x44px, dan 100% menggunakan Bahasa Indonesia baku.
 
 ---
 

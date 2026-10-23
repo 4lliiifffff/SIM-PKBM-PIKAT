@@ -60,7 +60,7 @@
                 <thead class="bg-surface-base text-[10px] font-bold uppercase tracking-wider text-muted-600 border-b border-surface-border">
                     <tr>
                         <th class="px-6 py-3.5">No. Register Abadi</th>
-                        <th class="px-6 py-3.5">NISN / NIK</th>
+                        <th class="px-6 py-3.5">Identitas (NIS / NIK / NISN)</th>
                         <th class="px-6 py-3.5">Nama Lengkap</th>
                         <th class="px-6 py-3.5">Program</th>
                         <th class="px-6 py-3.5">Status Penguncian</th>
@@ -75,7 +75,27 @@
                                     {{ $s->nomor_register }}
                                 </a>
                             </td>
-                            <td class="px-6 py-4 font-mono text-xs text-muted-600">{{ $s->nisn ?? $s->nik ?? '-' }}</td>
+                            <td class="px-6 py-4 text-xs">
+                                <div class="font-mono text-ink-900 font-semibold flex items-center gap-1.5">
+                                    <span class="text-[10px] font-sans uppercase font-bold text-muted-500">NIS:</span>
+                                    <span>{{ $s->nomor_induk ?: '-' }}</span>
+                                </div>
+                                <div class="font-mono text-[11px] text-muted-600 mt-0.5 flex items-center gap-1.5">
+                                    <span class="text-[10px] font-sans uppercase font-bold text-muted-400">NIK:</span>
+                                    <span>{{ $s->nik ?: '-' }}</span>
+                                </div>
+                                <div class="mt-1">
+                                    @if($s->nisn)
+                                        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-emerald-50 text-emerald-800 border border-emerald-200">
+                                            NISN: {{ $s->nisn }}
+                                        </span>
+                                    @else
+                                        <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[9px] font-bold bg-amber-50 text-amber-800 border border-amber-200">
+                                            Belum Ada NISN
+                                        </span>
+                                    @endif
+                                </div>
+                            </td>
                             <td class="px-6 py-4">
                                 <div class="flex items-center gap-2.5">
                                     @if($s->pasfoto_url)
@@ -169,12 +189,24 @@
                     {{-- Info Grid --}}
                     <div class="grid grid-cols-2 gap-2 text-xs bg-surface-base p-2.5 rounded-lg border border-surface-border">
                         <div>
-                            <span class="text-[10px] uppercase font-bold text-muted-500 tracking-wider block">NISN / NIK</span>
-                            <span class="font-mono text-ink-900 font-medium">{{ $s->nisn ?? $s->nik ?? '-' }}</span>
+                            <span class="text-[10px] uppercase font-bold text-muted-500 tracking-wider block">NIS Lokal PKBM</span>
+                            <span class="font-mono text-ink-900 font-bold">{{ $s->nomor_induk ?: '-' }}</span>
                         </div>
                         <div>
-                            <span class="text-[10px] uppercase font-bold text-muted-500 tracking-wider block">Program</span>
+                            <span class="text-[10px] uppercase font-bold text-muted-500 tracking-wider block">Program Pendidikan</span>
                             <span class="text-ink-900 font-medium">{{ $s->program_pendidikan }}</span>
+                        </div>
+                        <div>
+                            <span class="text-[10px] uppercase font-bold text-muted-500 tracking-wider block">NIK 16 Digit</span>
+                            <span class="font-mono text-ink-900 font-medium">{{ $s->nik ?: '-' }}</span>
+                        </div>
+                        <div>
+                            <span class="text-[10px] uppercase font-bold text-muted-500 tracking-wider block">Status NISN</span>
+                            @if($s->nisn)
+                                <span class="font-mono font-bold text-emerald-700 text-[11px]">{{ $s->nisn }}</span>
+                            @else
+                                <span class="text-amber-700 font-semibold text-[10px]">Antrean Approval</span>
+                            @endif
                         </div>
                     </div>
 

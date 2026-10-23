@@ -54,11 +54,11 @@
                                     Informasi Penyetaraan Tingkat Kelas Dapodik
                                 </h3>
                                 <span class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase bg-amber-200 text-amber-800">
-                                    Tercatat Sementara: Kelas {{ $siswa->tingkat_kelas }}
+                                    Kelas {{ $siswa->tingkat_kelas }} (Belum Terverifikasi Dapodik)
                                 </span>
                             </div>
                             <p class="text-xs text-amber-800 leading-relaxed">
-                                Anda terdaftar sebagai murid pindahan dari <span class="font-bold text-amber-950">{{ $siswa->pindahan_dari_sekolah }}</span> dengan tujuan penyetaraan <span class="font-bold text-amber-950">Kelas {{ $siswa->tingkat_kelas_pengajuan }}</span>. Sesuai ketentuan Dapodik Kemendikbudristek, sebelum konfirmasi mutasi disahkan melalui Surat Pernyataan dan transkrip rapor asli dari sekolah asal, Anda tercatat sementara di tingkat kelas awal program (Kelas {{ $siswa->tingkat_kelas }}). Silakan hubungi staf Tata Usaha untuk melengkapi berkas.
+                                Anda terdaftar aktif di <span class="font-bold text-amber-950">Kelas {{ $siswa->tingkat_kelas }}</span> (sesuai rombel) sebagai murid pindahan dari <span class="font-bold text-amber-950">{{ $siswa->pindahan_dari_sekolah }}</span>. Status mutasi Dapodik Anda sedang dalam proses verifikasi berkas surat mutasi dan transkrip rapor asal oleh staf Tata Usaha.
                             </p>
                         </div>
                     </div>

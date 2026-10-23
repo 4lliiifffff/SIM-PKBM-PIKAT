@@ -1,0 +1,231 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+
+class TagihanPembayaran extends Model
+{
+    use HasFactory;
+
+    protected $table = 'tagihan_pembayaran';
+
+    protected $fillable = [
+        'nomor_tagihan',
+        'paket_tahunan_id',
+        'peserta_didik_id',
+        'kategori_label_id',
+        'entitas_tujuan_id',
+        'nomor_urut',
+        'judul_tagihan',
+        'uraian',
+        'periode_bulan',
+        'periode_tahun',
+        'nominal_tagihan',
+        'total_terbayar',
+        'sisa_tagihan',
+        'tanggal_tagihan',
+        'tanggal_jatuh_tempo',
+        'status',
+        'catatan_admin',
+        'nominal_dibayar',
+        'tanggal_bayar',
+        'bank_pengirim',
+        'nomor_rekening_pengirim',
+        'file_bukti_bayar',
+        'catatan_pembayar',
+        'dikonfirmasi_oleh',
+        'dikonfirmasi_pada',
+        'transaksi_kas_id',
+        'created_by',
+    ];
+
+    protected $casts = [
+        'tanggal_tagihan'     => 'date',
+        'tanggal_jatuh_tempo' => 'date',
+        'tanggal_bayar'       => 'date',
+        'nominal_tagihan'     => 'float',
+        'total_terbayar'      => 'float',
+        'sisa_tagihan'        => 'float',
+        'nominal_dibayar'     => 'float',
+        'dikonfirmasi_pada'   => 'datetime',
+        'periode_bulan'       => 'integer',
+        'periode_tahun'       => 'integer',
+        'nomor_urut'          => 'integer',
+    ];
+
+    /**
+     * Relasi ke paket tahunan induk (Surat Acuan Tahunan).
+     */
+    public function paketTahunan(): BelongsTo
+    {
+        return $this->belongsTo(TagihanPaketTahunan::class, 'paket_tahunan_id');
+    }
+
+    /**
+     * Relasi ke data Peserta Didik (Buku Induk Warga Belajar).
+     */
+    public function pesertaDidik(): BelongsTo
+    {
+        return $this->belongsTo(PesertaDidik::class, 'peserta_didik_id');
+    }
+
+    /**
+     * Relasi ke kategori label transaksi kas keuangan.
+     */
+    public function kategoriLabel(): BelongsTo
+    {
+        return $this->belongsTo(KeuanganKategoriLabel::class, 'kategori_label_id');
+    }
+
+    /**
+     * Relasi ke entitas tujuan (Sekolah BNI atau Yayasan Mandiri).
+     */
+    public function entitasTujuan(): BelongsTo
+    {
+        return $this->belongsTo(TagihanEntitasTujuan::class, 'entitas_tujuan_id');
+    }
+
+    /**
+     * Relasi ke seluruh riwayat pembayaran angsuran / cicilan.
+     */
+    public function riwayatPembayaran()
+    {
+        return $this->hasMany(TagihanRiwayatPembayaran::class, 'tagihan_pembayaran_id')->orderBy('cicilan_ke');
+    }
+
+    /**
+     * Relasi ke transaksi kas saat tagihan dinyatakan lunas.
+     */
+    public function transaksiKas(): BelongsTo
+    {
+        return $this->belongsTo(KeuanganTransaksiKas::class, 'transaksi_kas_id');
+    }
+
+    /**
+     * Relasi ke admin pemverifikasi konfirmasi pembayaran.
+     */
+    public function verifikator(): BelongsTo
+    {
+        return $this->belongsTo(Pengguna::class, 'dikonfirmasi_oleh');
+    }
+
+    /**
+     * Relasi ke pembuat tagihan (Admin).
+     */
+    public function pembuat(): BelongsTo
+    {
+        return $this->belongsTo(Pengguna::class, 'created_by');
+    }
+
+    /**
+     * Hitung ulang status dan sisa tagihan dari riwayat cicilan yang sah.
+     */
+    public function rekalkulasiCicilan(): void
+    {
+        $totalTerbayar = (float) $this->riwayatPembayaran()
+            ->where('status', 'diterima')
+            ->sum('nominal_bayar');
+
+        $sisa = max(0.0, (float) $this->nominal_tagihan - $totalTerbayar);
+        
+        $adaMenunggu = $this->riwayatPembayaran()
+            ->where('status', 'menunggu_konfirmasi')
+            ->exists();
+
+        $status = $this->status;
+        if ($this->status !== 'tidak_aktif' && $this->status !== 'dibatalkan') {
+            if ($sisa <= 0.0 && (float) $this->nominal_tagihan > 0.0) {
+                $status = 'lunas';
+            } elseif ($adaMenunggu) {
+                $status = 'menunggu_konfirmasi';
+            } elseif ($totalTerbayar > 0.0) {
+                $status = 'dicicil';
+            } else {
+                $status = 'belum_dibayar';
+            }
+        }
+
+        $this->update([
+            'total_terbayar'  => $totalTerbayar,
+            'sisa_tagihan'    => $sisa,
+            'nominal_dibayar' => $totalTerbayar,
+            'status'          => $status,
+        ]);
+
+        if ($this->paketTahunan) {
+            $this->paketTahunan->rekalkulasiTotal();
+        }
+    }
+
+    /**
+     * Scope tagihan yang butuh verifikasi admin.
+     */
+    public function scopeMenungguKonfirmasi($query)
+    {
+        return $query->where('status', 'menunggu_konfirmasi');
+    }
+
+    /**
+     * Scope tagihan aktif yang belum lunas.
+     */
+    public function scopeBelumLunas($query)
+    {
+        return $query->whereIn('status', ['belum_dibayar', 'dicicil', 'menunggu_konfirmasi', 'ditolak']);
+    }
+
+    /**
+     * Scope tagihan lunas.
+     */
+    public function scopeLunas($query)
+    {
+        return $query->where('status', 'lunas');
+    }
+
+    /**
+     * Label teks status ramah antarmuka.
+     */
+    public function getLabelStatusAttribute(): string
+    {
+        return match ($this->status) {
+            'belum_dibayar'       => 'Belum Dibayar',
+            'dicicil'             => 'Sedang Dicicil',
+            'menunggu_konfirmasi' => 'Menunggu Verifikasi',
+            'lunas'               => 'Lunas',
+            'ditolak'             => 'Bukti Ditolak',
+            'dibatalkan'          => 'Dibatalkan',
+            'tidak_aktif'         => 'Tidak Ditagihkan',
+            default               => ucfirst($this->status),
+        };
+    }
+
+    /**
+     * Warna badge status sesuai standar tema SIMPIKAT.
+     */
+    public function getWarnaBadgeAttribute(): string
+    {
+        return match ($this->status) {
+            'belum_dibayar'       => 'warning',
+            'dicicil'             => 'info',
+            'menunggu_konfirmasi' => 'warning',
+            'lunas'               => 'success',
+            'ditolak'             => 'danger',
+            'dibatalkan', 'tidak_aktif' => 'neutral',
+            default               => 'neutral',
+        };
+    }
+
+    /**
+     * Helper pembuat nomor tagihan otomatis (TAG-YYYYMM-XXXX).
+     */
+    public static function generateNomorTagihan(): string
+    {
+        $bulanTahun = date('Ym');
+        $urutan = static::where('nomor_tagihan', 'like', "TAG-{$bulanTahun}-%")->count() + 1;
+        return sprintf('TAG-%s-%04d', $bulanTahun, $urutan);
+    }
+}

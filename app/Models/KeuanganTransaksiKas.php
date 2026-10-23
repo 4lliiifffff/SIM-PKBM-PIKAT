@@ -8,6 +8,7 @@ use App\Traits\DapatDicariMeili;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class KeuanganTransaksiKas extends Model
 {
@@ -47,6 +48,14 @@ class KeuanganTransaksiKas extends Model
     public function pembuat(): BelongsTo
     {
         return $this->belongsTo(Pengguna::class, 'created_by');
+    }
+
+    /**
+     * Relasi ke tagihan pembayaran siswa jika transaksi berasal dari pelunasan tagihan.
+     */
+    public function tagihan(): HasOne
+    {
+        return $this->hasOne(TagihanPembayaran::class, 'transaksi_kas_id');
     }
 
     /**

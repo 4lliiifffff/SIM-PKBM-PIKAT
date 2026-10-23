@@ -74,11 +74,11 @@
                                     Murid Pindahan Belum Dikonfirmasi ke Dapodik
                                 </h3>
                                 <span class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase bg-amber-200 text-amber-800">
-                                    Tercatat Kelas {{ $siswa->tingkat_kelas }} (Kelas Awal)
+                                    Kelas {{ $siswa->tingkat_kelas }} (Sesuai Rombel)
                                 </span>
                             </div>
                             <p class="text-xs text-amber-800 leading-relaxed">
-                                Siswa ini pindahan dari <span class="font-bold text-amber-950">{{ $siswa->pindahan_dari_sekolah }}</span> dengan pengajuan tingkat <span class="font-bold text-amber-950">Kelas {{ $siswa->tingkat_kelas_pengajuan ?? '-' }}</span>. Sesuai regulasi Dapodik, sebelum ada konfirmasi resmi dan bukti surat pernyataan serta rapor sebelumnya, murid sementara tercatat dari kelas awal program (Kelas {{ $siswa->tingkat_kelas }}).
+                                Siswa ini pindahan dari <span class="font-bold text-amber-950">{{ $siswa->pindahan_dari_sekolah }}</span> dan ditempatkan aktif di <span class="font-bold text-amber-950">Kelas {{ $siswa->tingkat_kelas }}</span> sesuai rombelnya. Status verifikasi mutasi Dapodik berstatus belum dikonfirmasi sambil menunggu verifikasi berkas mutasi dan rapor dari dinas.
                             </p>
                         </div>
                     </div>
@@ -161,6 +161,23 @@
                     <p class="text-xs sm:text-sm text-muted-600 font-medium mt-0.5">
                         Terdaftar pada program <span class="font-semibold text-ink-900">{{ $siswa->program_pendidikan }}</span> (Kelas {{ $siswa->tingkat_kelas }}).
                     </p>
+                    <div class="flex flex-wrap items-center gap-2 mt-2.5 text-xs">
+                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-surface-muted border border-surface-border font-mono text-ink-900 font-semibold" title="Nomor Induk Siswa (NIS Lokal)">
+                            <span class="text-muted-500 font-sans text-[10px] uppercase font-bold">NIS:</span> {{ $siswa->nomor_induk ?: '-' }}
+                        </span>
+                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-surface-muted border border-surface-border font-mono text-ink-900 font-semibold" title="Nomor Induk Kependudukan (NIK)">
+                            <span class="text-muted-500 font-sans text-[10px] uppercase font-bold">NIK:</span> {{ $siswa->nik ?: '-' }}
+                        </span>
+                        @if($siswa->nisn)
+                            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-50 border border-emerald-200 font-mono text-emerald-800 font-semibold" title="Nomor Induk Siswa Nasional (NISN)">
+                                <span class="text-emerald-700 font-sans text-[10px] uppercase font-bold">NISN:</span> {{ $siswa->nisn }}
+                            </span>
+                        @else
+                            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-amber-50 border border-amber-200 text-amber-800 font-semibold text-[11px]" title="Antrean Approval Siswa Baru">
+                                <span class="text-amber-700 font-sans text-[10px] uppercase font-bold">NISN:</span> Belum Terbit (Antrean Approval)
+                            </span>
+                        @endif
+                    </div>
                 </div>
             </div>
             <div class="flex flex-wrap items-center gap-2">
@@ -224,19 +241,37 @@
                             <td class="text-right font-medium">{{ $siswa->nama_lengkap }} ({{ $siswa->nama_panggilan ?? '-' }})</td>
                         </tr>
                         <tr class="py-2.5 flex justify-between gap-4">
-                            <td class="font-semibold text-ink-900">2. Jenis Kelamin</td>
+                            <td class="font-semibold text-ink-900">2. Nomor Induk Siswa (NIS)</td>
+                            <td class="text-right font-mono font-bold text-ink-900">{{ $siswa->nomor_induk ?: '-' }}</td>
+                        </tr>
+                        <tr class="py-2.5 flex justify-between gap-4">
+                            <td class="font-semibold text-ink-900">3. Nomor Induk Kependudukan (NIK)</td>
+                            <td class="text-right font-mono font-bold text-ink-900">{{ $siswa->nik ?: '-' }}</td>
+                        </tr>
+                        <tr class="py-2.5 flex justify-between gap-4">
+                            <td class="font-semibold text-ink-900">4. Nomor Induk Siswa Nasional (NISN)</td>
+                            <td class="text-right font-mono font-bold {{ $siswa->nisn ? 'text-emerald-700' : 'text-amber-700' }}">
+                                {{ $siswa->nisn ?: 'Belum Terbit (Antrean Approval)' }}
+                            </td>
+                        </tr>
+                        <tr class="py-2.5 flex justify-between gap-4">
+                            <td class="font-semibold text-ink-900">5. Nomor Register Abadi</td>
+                            <td class="text-right font-mono font-bold text-ink-900">{{ $siswa->nomor_register }}</td>
+                        </tr>
+                        <tr class="py-2.5 flex justify-between gap-4">
+                            <td class="font-semibold text-ink-900">6. Jenis Kelamin</td>
                             <td class="text-right font-medium">{{ $siswa->jenis_kelamin == 'L' ? 'Laki-laki' : 'Perempuan' }}</td>
                         </tr>
                         <tr class="py-2.5 flex justify-between gap-4">
-                            <td class="font-semibold text-ink-900">3. Tempat & Tanggal Lahir</td>
+                            <td class="font-semibold text-ink-900">7. Tempat & Tanggal Lahir</td>
                             <td class="text-right font-medium">{{ $siswa->tempat_lahir }}, {{ $siswa->tanggal_lahir ? $siswa->tanggal_lahir->translatedFormat('d F Y') : '-' }}</td>
                         </tr>
                         <tr class="py-2.5 flex justify-between gap-4">
-                            <td class="font-semibold text-ink-900">4. Agama</td>
+                            <td class="font-semibold text-ink-900">8. Agama</td>
                             <td class="text-right font-medium">{{ $siswa->agama }}</td>
                         </tr>
                         <tr class="py-2.5 flex justify-between gap-4">
-                            <td class="font-semibold text-ink-900">5. Kewarganegaraan</td>
+                            <td class="font-semibold text-ink-900">9. Kewarganegaraan</td>
                             <td class="text-right font-medium">{{ $siswa->kewarganegaraan }}</td>
                         </tr>
                         <tr class="py-2.5 flex justify-between gap-4">
@@ -552,7 +587,7 @@
                                 Verifikasi Penyetaraan Kelas & Rapor Pindahan
                             </h2>
                             <p class="text-xs text-muted-600 mt-1 max-w-2xl leading-relaxed">
-                                Sesuai SOP Dapodik Kemendikbudristek: Murid yang baru pindah dari sekolah lain wajib diverifikasi melalui surat pernyataan mutasi dan bukti rapor sekolah asal. Sebelum dikonfirmasi, murid tercatat dari tingkat kelas awal program.
+                                Sesuai ketentuan: Siswa pindahan ditempatkan langsung di kelas rombel yang sesuai (Kelas {{ $siswa->tingkat_kelas }}). Menu ini mencatat verifikasi surat pernyataan mutasi dan pengesahan Dapodik dari dinas pendidikan.
                             </p>
                         </div>
                         <div class="flex flex-wrap items-center gap-2 shrink-0">
@@ -568,7 +603,7 @@
                                         class="px-3.5 py-2 bg-surface-muted hover:bg-surface-border text-ink-900 border border-surface-border rounded-xl text-xs font-bold tracking-wider transition-colors cursor-pointer flex items-center gap-1.5">
                                     <x-komponen.ikon nama="edit" kelas="w-4 h-4" /> Perbarui Data Konfirmasi
                                 </button>
-                                <form method="POST" action="{{ route('admin.buku_induk.batalkan_konfirmasi_dapodik', $siswa->id) }}" onsubmit="return confirm('Apakah Anda yakin ingin membatalkan konfirmasi Dapodik? Siswa akan dikembalikan ke tingkat kelas awal program.')">
+                                <form method="POST" action="{{ route('admin.buku_induk.batalkan_konfirmasi_dapodik', $siswa->id) }}" onsubmit="return confirm('Apakah Anda yakin ingin membatalkan konfirmasi Dapodik? Status verifikasi siswa akan dikembalikan ke Belum Terverifikasi.')">
                                     @csrf
                                     <button type="submit"
                                             class="px-3.5 py-2 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 rounded-xl text-xs font-bold tracking-wider transition-colors cursor-pointer flex items-center gap-1.5">
@@ -576,15 +611,21 @@
                                     </button>
                                 </form>
                             @endif
+
+                            <a href="{{ route('admin.pengajuan_dapodik.index', ['q' => $siswa->nama_lengkap]) }}"
+                               class="px-3.5 py-2 bg-navy-50 hover:bg-navy-100 text-navy-800 border border-navy-200 rounded-xl text-xs font-bold tracking-wider transition-colors inline-flex items-center gap-1.5 shadow-2xs min-h-[44px] sm:min-h-0">
+                                <x-komponen.ikon nama="arrow-path" kelas="w-4 h-4 text-navy-800" />
+                                <span>Pelacakan Dapodik Disdik</span>
+                            </a>
                         </div>
                     </div>
 
-                    {{-- Komparasi Tingkat Kelas: Kelas Awal vs Kelas Pengajuan --}}
+                    {{-- Komparasi Tingkat Kelas: Kelas Rombel vs Kelas Pengajuan --}}
                     <div class="grid grid-cols-1 md:grid-cols-3 gap-4 pt-6">
                         {{-- Kartu 1: Kelas Efektif Saat Ini --}}
                         <div class="p-4 rounded-xl border {{ $siswa->is_pindahan_terkonfirmasi ? 'bg-emerald-50/50 border-emerald-200' : 'bg-amber-50/60 border-amber-200' }}">
                             <span class="text-[10px] font-bold uppercase tracking-wider {{ $siswa->is_pindahan_terkonfirmasi ? 'text-emerald-800' : 'text-amber-800' }}">
-                                Kelas Tercatat Saat Ini (SIMPIKAT)
+                                Kelas Tercatat Saat Ini (Sesuai Rombel)
                             </span>
                             <div class="flex items-baseline gap-2 mt-1">
                                 <span class="text-2xl font-bold font-mono text-ink-900">Kelas {{ $siswa->tingkat_kelas }}</span>
@@ -594,7 +635,7 @@
                                 @if($siswa->is_pindahan_terkonfirmasi)
                                     Kelas telah disahkan dan diakui secara definitif di Dapodik.
                                 @else
-                                    Tercatat sementara di kelas awal program sebelum konfirmasi.
+                                    Tercatat aktif di rombel kelas {{ $siswa->tingkat_kelas }} dengan status belum terverifikasi Dapodik.
                                 @endif
                             </p>
                         </div>
@@ -800,7 +841,7 @@
                         SOP Mutasi Dapodik
                     </p>
                     <p class="text-[11px] leading-relaxed">
-                        Pengesahan ini akan menaikkan status kesiswaan dari kelas awal program (Kelas {{ \App\Models\PesertaDidik::getKelasAwalProgram($siswa->program_pendidikan) }}) menjadi kelas resmi sesuai hasil verifikasi rapor sekolah asal ({{ $siswa->pindahan_dari_sekolah }}).
+                        Pengesahan ini memvalidasi dan mengesahkan status kesiswaan pada rombel (Kelas {{ $siswa->tingkat_kelas }}) secara resmi di Dapodik berdasarkan hasil verifikasi berkas mutasi dan rapor sekolah asal ({{ $siswa->pindahan_dari_sekolah }}).
                     </p>
                 </div>
 

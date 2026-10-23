@@ -75,6 +75,18 @@
                             <input type="text" name="nama_panggilan" value="{{ old('nama_panggilan', $siswa->nama_panggilan) }}" class="w-full px-3 py-2 text-xs border border-surface-border rounded-lg bg-surface-base focus:outline-none">
                         </div>
                         <div>
+                            <label class="block text-xs font-semibold text-muted-600 mb-1">Nomor Induk Siswa (NIS Lokal PKBM)</label>
+                            <input type="text" name="nomor_induk" value="{{ old('nomor_induk', $siswa->nomor_induk) }}" placeholder="Contoh: 25070090" class="w-full px-3 py-2 text-xs font-mono border border-surface-border rounded-lg bg-surface-base focus:outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-muted-600 mb-1">Nomor Induk Kependudukan (NIK 16 Digit)</label>
+                            <input type="text" name="nik" value="{{ old('nik', $siswa->nik) }}" maxlength="16" placeholder="Contoh: 3273010108000002" class="w-full px-3 py-2 text-xs font-mono border border-surface-border rounded-lg bg-surface-base focus:outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-muted-600 mb-1">NISN (Nomor Induk Siswa Nasional Kemendikbud)</label>
+                            <input type="text" name="nisn" value="{{ old('nisn', $siswa->nisn) }}" maxlength="10" placeholder="10 Digit NISN (atau kosongkan jika antrean baru)" class="w-full px-3 py-2 text-xs font-mono border border-surface-border rounded-lg bg-surface-base focus:outline-none">
+                        </div>
+                        <div>
                             <label class="block text-xs font-semibold text-muted-600 mb-1">Jenis Kelamin*</label>
                             <select name="jenis_kelamin" required class="w-full px-3 py-2 text-xs border border-surface-border rounded-lg bg-surface-base focus:outline-none">
                                 <option value="L" {{ $siswa->jenis_kelamin == 'L' ? 'selected' : '' }}>Laki-laki</option>
@@ -236,7 +248,7 @@
                                     <x-komponen.ikon nama="information-circle" kelas="w-3.5 h-3.5" />
                                     Aturan Konfirmasi Dapodik
                                 </p>
-                                Jika siswa merupakan murid pindahan dan status belum dikonfirmasi ke Dapodik, sistem secara otomatis mencatat siswa di kelas awal program (Paket A: Kelas 1, Paket B: Kelas 7, Paket C: Kelas 10). Setelah surat pernyataan & bukti rapor asal diverifikasi, kelas efektif akan otomatis ditingkatkan ke kelas pengajuan.
+                                Siswa pindahan langsung ditempatkan di kelas rombel yang sesuai (misal: Kelas 9). Status Dapodik diberi label Belum Terverifikasi sampai surat pernyataan dan transkrip rapor diverifikasi dan disahkan oleh dinas.
                             </div>
 
                             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -260,10 +272,10 @@
                                     <label class="block text-[10px] font-semibold text-muted-600 mb-1">Status Konfirmasi Dapodik</label>
                                     <select name="status_konfirmasi_dapodik" class="w-full px-3 py-2 text-xs border border-surface-border rounded-lg bg-white focus:outline-none">
                                         <option value="belum_dikonfirmasi" {{ old('status_konfirmasi_dapodik', $siswa->status_konfirmasi_dapodik) === 'belum_dikonfirmasi' ? 'selected' : '' }}>
-                                            Belum Dikonfirmasi (Tercatat Kelas Awal Program)
+                                            Belum Terverifikasi Dapodik (Sesuai Rombel)
                                         </option>
                                         <option value="terkonfirmasi" {{ old('status_konfirmasi_dapodik', $siswa->status_konfirmasi_dapodik) === 'terkonfirmasi' ? 'selected' : '' }}>
-                                            Terkonfirmasi Sah Dapodik (Tercatat Kelas Pengajuan)
+                                            Terkonfirmasi Sah Dapodik
                                         </option>
                                         <option value="bukan_pindahan" {{ old('status_konfirmasi_dapodik', $siswa->status_konfirmasi_dapodik) === 'bukan_pindahan' ? 'selected' : '' }}>
                                             Bukan Pindahan (Murni Mulai Awal)

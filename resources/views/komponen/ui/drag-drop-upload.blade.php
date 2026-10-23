@@ -11,13 +11,13 @@
 ])
 
 @php
-    $inputName = $name ?? 'gambar';
-    $inputLabel = $label ?? null;
+    $inputName = ($name !== 'gambar') ? $name : ($attributes->get('nama') ?? $attributes->get('name') ?? 'gambar');
+    $inputLabel = $label ?? $attributes->get('label') ?? null;
     $defaultPreview = $default ?? null;
     $acceptTypes = $accept ?? 'image/*';
     $isRequired = isset($required) && $required;
     $isImageOnly = str_contains($acceptTypes, 'image') && !str_contains($acceptTypes, 'pdf') && !str_contains($acceptTypes, 'doc') && !str_contains($acceptTypes, '*/*');
-    $hintText = $hint ?? ($isImageOnly ? 'Format: JPG, PNG, WebP (Maks. 5MB)' : 'Format: PDF, JPG, PNG (Maks. 5MB)');
+    $hintText = $hint ?? $attributes->get('petunjuk') ?? ($isImageOnly ? 'Format: JPG, PNG, WebP (Maks. 5MB)' : 'Format: PDF, JPG, PNG (Maks. 5MB)');
     $heightClass = $height ?? 'h-36';
     $enableCrop = filter_var($crop ?? true, FILTER_VALIDATE_BOOLEAN) && $isImageOnly;
     $initialAspect = $aspectRatio ?? 'free';

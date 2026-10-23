@@ -148,6 +148,17 @@
                     <span x-show="!sidebarMinimized" class="ml-3 whitespace-nowrap">Kartu Pelajar</span>
                 </a>
 
+                <a href="{{ route('admin.pengajuan_dapodik.index') }}" :class="sidebarMinimized ? 'justify-center !px-0' : ''" @class([
+                    'flex items-center px-3.5 py-2.5 text-xs font-semibold rounded-xl transition-all duration-200 group relative',
+                    'bg-navy-950 text-white font-bold shadow-xs' => request()->routeIs('admin.pengajuan_dapodik.*'),
+                    'text-muted-600 hover:bg-surface-muted hover:text-ink-900' => !request()->routeIs('admin.pengajuan_dapodik.*'),
+                ])>
+                    <div class="flex-shrink-0 w-5 h-5 flex items-center justify-center">
+                        <x-komponen.ikon nama="arrow-path" kelas="w-5 h-5 transition-transform duration-300 group-hover:scale-105" />
+                    </div>
+                    <span x-show="!sidebarMinimized" class="ml-3 whitespace-nowrap">Monitoring Berkas Dapodik</span>
+                </a>
+
                 <h3 x-show="!sidebarMinimized" class="px-3 text-[10px] font-bold text-muted-400 uppercase tracking-[0.2em] mb-2 mt-5 flex items-center gap-1.5">
                     Kurikulum & Pembelajaran
                 </h3>
@@ -167,13 +178,34 @@
                 </h3>
                 <a href="{{ route('admin.keuangan.index') }}" :class="sidebarMinimized ? 'justify-center !px-0' : ''" @class([
                     'flex items-center px-3.5 py-2.5 text-xs font-semibold rounded-xl transition-all duration-200 group relative',
-                    'bg-navy-950 text-white font-bold shadow-xs' => request()->routeIs('admin.keuangan.*'),
-                    'text-muted-600 hover:bg-surface-muted hover:text-ink-900' => !request()->routeIs('admin.keuangan.*'),
+                    'bg-navy-950 text-white font-bold shadow-xs' => request()->routeIs('admin.keuangan.index') || request()->routeIs('admin.keuangan.kas_sederhana.*') || request()->routeIs('admin.keuangan.jurnal.*') || request()->routeIs('admin.keuangan.akun.*'),
+                    'text-muted-600 hover:bg-surface-muted hover:text-ink-900' => !(request()->routeIs('admin.keuangan.index') || request()->routeIs('admin.keuangan.kas_sederhana.*') || request()->routeIs('admin.keuangan.jurnal.*') || request()->routeIs('admin.keuangan.akun.*')),
                 ])>
                     <div class="flex-shrink-0 w-5 h-5 flex items-center justify-center">
                         <x-komponen.ikon nama="wallet" kelas="w-5 h-5 transition-transform duration-300 group-hover:scale-105" />
                     </div>
                     <span x-show="!sidebarMinimized" class="ml-3 whitespace-nowrap">Keuangan & Kas</span>
+                </a>
+
+                @php
+                    try { $tagihanMenunggu = \App\Models\TagihanPembayaran::where('status', 'menunggu_konfirmasi')->count(); } catch(\Throwable $e) { $tagihanMenunggu = 0; }
+                @endphp
+                <a href="{{ route('admin.keuangan.tagihan.index') }}" :class="sidebarMinimized ? 'justify-center !px-0' : ''" @class([
+                    'flex items-center px-3.5 py-2.5 text-xs font-semibold rounded-xl transition-all duration-200 group relative',
+                    'bg-navy-950 text-white font-bold shadow-xs' => request()->routeIs('admin.keuangan.tagihan.*'),
+                    'text-muted-600 hover:bg-surface-muted hover:text-ink-900' => !request()->routeIs('admin.keuangan.tagihan.*'),
+                ])>
+                    <div class="flex-shrink-0 w-5 h-5 flex items-center justify-center">
+                        <x-komponen.ikon nama="receipt" kelas="w-5 h-5 transition-transform duration-300 group-hover:scale-105" />
+                    </div>
+                    <span x-show="!sidebarMinimized" class="ml-3 whitespace-nowrap flex-1 flex items-center justify-between">
+                        Tagihan Siswa
+                        @if($tagihanMenunggu > 0)
+                            <span class="ml-2 text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-500 text-white animate-pulse">
+                                {{ $tagihanMenunggu }}
+                            </span>
+                        @endif
+                    </span>
                 </a>
 
                 <a href="{{ route('admin.penggajian.index') }}" :class="sidebarMinimized ? 'justify-center !px-0' : ''" @class([
@@ -817,6 +849,20 @@
                         <x-komponen.ikon nama="clipboard-check" kelas="w-5 h-5 transition-transform duration-300 group-hover:scale-105" />
                     </div>
                     <span x-show="!sidebarMinimized" class="ml-3 whitespace-nowrap">Kehadiran Presensi</span>
+                </a>
+
+                <h3 x-show="!sidebarMinimized" class="px-3 text-[10px] font-bold text-muted-400 uppercase tracking-[0.2em] mb-2 mt-5 flex items-center gap-1.5">
+                    Administrasi
+                </h3>
+                <a href="{{ route('orangtua.tagihan.index') }}" :class="sidebarMinimized ? 'justify-center !px-0' : ''" @class([
+                    'flex items-center px-3.5 py-2.5 text-xs font-semibold rounded-xl transition-all duration-200 group relative',
+                    'bg-navy-950 text-white font-bold shadow-xs' => request()->routeIs('orangtua.tagihan.*'),
+                    'text-muted-600 hover:bg-surface-muted hover:text-ink-900' => !request()->routeIs('orangtua.tagihan.*'),
+                ])>
+                    <div class="flex-shrink-0 w-5 h-5 flex items-center justify-center">
+                        <x-komponen.ikon nama="wallet" kelas="w-5 h-5 transition-transform duration-300 group-hover:scale-105" />
+                    </div>
+                    <span x-show="!sidebarMinimized" class="ml-3 whitespace-nowrap">Tagihan & Pembayaran</span>
                 </a>
 
                 <h3 x-show="!sidebarMinimized" class="px-3 text-[10px] font-bold text-muted-400 uppercase tracking-[0.2em] mb-2 mt-5 flex items-center gap-1.5">

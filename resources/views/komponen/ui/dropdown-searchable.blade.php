@@ -15,6 +15,8 @@
 ])
 
 @php
+    $actualName = ($name !== 'select') ? $name : ($attributes->get('nama') ?? $attributes->get('name') ?? 'select');
+    $name = $actualName;
     $id = $id ?? 'dropdown_' . $name . '_' . Str::random(6);
     $selectedVal = old($name, $value);
 
@@ -23,9 +25,9 @@
     foreach ($opsi as $k => $v) {
         if (is_array($v)) {
             $normalizedOptions[] = [
-                'value' => (string) ($v['value'] ?? $k),
-                'label' => (string) ($v['label'] ?? $v['nama'] ?? $v['text'] ?? $k),
-                'subtext' => isset($v['subtext']) ? (string) $v['subtext'] : (isset($v['keterangan']) ? (string) $v['keterangan'] : null),
+                'value' => (string) ($v['value'] ?? $v['nilai'] ?? $k),
+                'label' => (string) ($v['label'] ?? $v['nama'] ?? $v['teks'] ?? $v['text'] ?? $k),
+                'subtext' => isset($v['subtext']) ? (string) $v['subtext'] : (isset($v['subteks']) ? (string) $v['subteks'] : (isset($v['keterangan']) ? (string) $v['keterangan'] : null)),
             ];
         } else {
             $normalizedOptions[] = [

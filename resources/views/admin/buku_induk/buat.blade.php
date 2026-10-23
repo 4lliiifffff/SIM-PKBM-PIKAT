@@ -108,9 +108,14 @@
                                class="w-full px-3 py-2 text-xs border border-surface-border rounded-lg bg-surface-base focus:outline-none focus:border-ink-900">
                     </div>
                     <div>
+                        <label class="block text-xs font-semibold text-muted-600 mb-1.5">Nomor Induk Siswa (NIS Lokal PKBM - Opsional)</label>
+                        <input type="text" name="nomor_induk" value="{{ old('nomor_induk') }}" placeholder="Contoh: 25070090"
+                               class="w-full px-3 py-2 text-xs font-mono border border-surface-border rounded-lg bg-surface-base focus:outline-none focus:border-ink-900">
+                    </div>
+                    <div>
                         <label class="block text-xs font-semibold text-muted-600 mb-1.5">NISN (opsional)</label>
                         <input type="text" name="nisn" value="{{ old('nisn') }}" placeholder="Nomor Induk Siswa Nasional"
-                               class="w-full px-3 py-2 text-xs border border-surface-border rounded-lg bg-surface-base focus:outline-none focus:border-ink-900">
+                               class="w-full px-3 py-2 text-xs font-mono border border-surface-border rounded-lg bg-surface-base focus:outline-none focus:border-ink-900">
                     </div>
                     <div>
                         <label class="block text-xs font-semibold text-muted-600 mb-1.5">NIK / No. KTP (opsional)</label>
@@ -192,7 +197,7 @@
                         Ketentuan Regulasi Mutasi Dapodik
                     </p>
                     <p class="text-[11px] leading-relaxed">
-                        Siswa pindahan yang baru masuk memerlukan konfirmasi ke Dapodik berdasarkan bukti surat pernyataan dan rapor sebelumnya. Sebelum dikonfirmasi oleh Admin TU, siswa secara otomatis tercatat pada tingkat kelas awal program (Paket A: Kelas 1, Paket B: Kelas 7, Paket C: Kelas 10).
+                        Siswa pindahan ditempatkan langsung pada tingkat kelas rombel yang sesuai (misal: Kelas 9). Status Dapodik siswa akan berstatus belum terverifikasi sampai Admin TU mengonfirmasi surat mutasi dan transkrip rapor asli dari sekolah asal.
                     </p>
                 </div>
 

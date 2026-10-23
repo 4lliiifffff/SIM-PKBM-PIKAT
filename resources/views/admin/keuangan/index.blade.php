@@ -46,13 +46,15 @@
                 Catat Uang Keluar
             </x-komponen.ui.tombol>
 
-            {{-- Tombol Cetak BKU --}}
-            <a href="{{ route('admin.keuangan.cetak_laporan', ['tahun' => $tahun, 'jenis' => 'bku']) }}"
-               target="_blank"
-               class="inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-bold text-slate-700 bg-white border border-slate-200 rounded-lg hover:bg-slate-50 transition-colors shadow-sm w-full sm:w-auto min-h-[44px] sm:min-h-0">
-                <x-komponen.ikon nama="printer" kelas="w-4 h-4 text-slate-600" />
-                <span>Cetak BKU A4</span>
-            </a>
+            {{-- Tombol Cetak BKU & Laporan Fleksibel --}}
+            <x-komponen.ui.tombol
+                onclick="document.getElementById('modal-cetak-keuangan').showModal()"
+                varian="netral"
+                ukuran="sm"
+                ikon="printer"
+                kelas="w-full sm:w-auto shadow-xs">
+                Cetak Laporan / BKU
+            </x-komponen.ui.tombol>
         </div>
     </div>
 
@@ -660,6 +662,173 @@
             height="h-28"
             :crop="false"
         />
+    </div>
+</x-komponen.ui.modal-operasional>
+
+{{-- MODAL 3: CETAK LAPORAN KEUANGAN MULTI-PERIODE --}}
+<x-komponen.ui.modal-operasional
+    id="modal-cetak-keuangan"
+    judul="Cetak Laporan Keuangan"
+    subjudul="Pilih format laporan dan fleksibilitas periode (setengah bulan, rentang hari, bulanan, atau tahunan)"
+    ikon="dokumen"
+    warnaIkon="navy"
+    lebar="xl"
+    :formAction="route('admin.keuangan.cetak_laporan')"
+    formMethod="GET"
+    target="_blank"
+    teksSubmit="Buka & Cetak Laporan (A4)"
+    varianSubmit="primary">
+
+    <div x-data="{ modeCetak: 'setengah_bulan' }" class="space-y-4">
+        {{-- Pilihan Format Dokumen Laporan --}}
+        <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1.5">
+                Jenis Laporan Keuangan <span class="text-rose-500">*</span>
+            </label>
+            <select name="jenis" required class="w-full text-xs font-medium rounded-xl border-slate-200 focus:border-navy-600 focus:ring-navy-600 py-2.5 min-h-[44px]">
+                <option value="bku" selected>Buku Kas Umum (BKU) Operasional - Pemasukan, Pengeluaran & Saldo Berjalan</option>
+                <option value="masuk">Rekap Penerimaan Kas Masuk Saja</option>
+                <option value="keluar">Rekap Pengeluaran Kas Keluar Saja</option>
+                <option value="arus_kas">Laporan Arus Kas (Cash Flow)</option>
+                <option value="laba_rugi">Laporan Laba Rugi / Surplus-Defisit Operasional</option>
+                <option value="neraca_saldo">Neraca Saldo (Trial Balance)</option>
+            </select>
+            <p class="text-[11px] text-slate-500 mt-1">Pilihan BKU mencantumkan saldo awal kumulatif per tanggal yang dipilih.</p>
+        </div>
+
+        {{-- Pemilihan Mode Periode --}}
+        <div>
+            <label class="block text-xs font-bold text-slate-700 mb-2">
+                Pilih Periode Waktu Cetak <span class="text-rose-500">*</span>
+            </label>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                <label :class="modeCetak === 'setengah_bulan' ? 'border-navy-600 bg-navy-50/50 text-navy-900 ring-1 ring-navy-600' : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'"
+                       class="flex flex-col items-center justify-center p-3 rounded-xl border cursor-pointer transition-all text-center min-h-[56px]">
+                    <input type="radio" name="mode" value="setengah_bulan" x-model="modeCetak" class="sr-only">
+                    <span class="text-xs font-bold">Setengah Bulan</span>
+                    <span class="text-[10px] text-slate-500 mt-0.5">Tgl 1-15 / 16-akhir</span>
+                </label>
+
+                <label :class="modeCetak === 'rentang_hari' ? 'border-navy-600 bg-navy-50/50 text-navy-900 ring-1 ring-navy-600' : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'"
+                       class="flex flex-col items-center justify-center p-3 rounded-xl border cursor-pointer transition-all text-center min-h-[56px]">
+                    <input type="radio" name="mode" value="rentang_hari" x-model="modeCetak" class="sr-only">
+                    <span class="text-xs font-bold">Rentang Hari</span>
+                    <span class="text-[10px] text-slate-500 mt-0.5">Tgl awal s.d. akhir</span>
+                </label>
+
+                <label :class="modeCetak === 'bulan' ? 'border-navy-600 bg-navy-50/50 text-navy-900 ring-1 ring-navy-600' : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'"
+                       class="flex flex-col items-center justify-center p-3 rounded-xl border cursor-pointer transition-all text-center min-h-[56px]">
+                    <input type="radio" name="mode" value="bulan" x-model="modeCetak" class="sr-only">
+                    <span class="text-xs font-bold">1 Bulan Penuh</span>
+                    <span class="text-[10px] text-slate-500 mt-0.5">Pilihan bulan & tahun</span>
+                </label>
+
+                <label :class="modeCetak === 'tahun' ? 'border-navy-600 bg-navy-50/50 text-navy-900 ring-1 ring-navy-600' : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'"
+                       class="flex flex-col items-center justify-center p-3 rounded-xl border cursor-pointer transition-all text-center min-h-[56px]">
+                    <input type="radio" name="mode" value="tahun" x-model="modeCetak" class="sr-only">
+                    <span class="text-xs font-bold">1 Tahun Penuh</span>
+                    <span class="text-[10px] text-slate-500 mt-0.5">Tahun anggaran</span>
+                </label>
+            </div>
+        </div>
+
+        {{-- Kontainer Parameter Periode Terpilih --}}
+        {{-- Opsi 1: Rentang Hari Kustom --}}
+        <div x-show="modeCetak === 'rentang_hari'" x-cloak class="p-3.5 bg-slate-50 rounded-2xl border border-slate-200/80 space-y-3">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Tanggal Mulai</label>
+                    <input type="date" name="tanggal_awal" :disabled="modeCetak !== 'rentang_hari'" value="{{ date('Y-m-01') }}" class="w-full text-xs rounded-xl border-slate-200 focus:border-navy-600 focus:ring-navy-600 py-2.5 min-h-[44px]">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Tanggal Selesai</label>
+                    <input type="date" name="tanggal_akhir" :disabled="modeCetak !== 'rentang_hari'" value="{{ date('Y-m-d') }}" class="w-full text-xs rounded-xl border-slate-200 focus:border-navy-600 focus:ring-navy-600 py-2.5 min-h-[44px]">
+                </div>
+            </div>
+            <p class="text-[11px] text-slate-500">
+                Pilih rentang hari bebas (misalnya 7 hari atau 2 pekan). Saldo awal dihitung otomatis dari mutasi sebelum tanggal mulai.
+            </p>
+        </div>
+
+        {{-- Opsi 2: Setengah Bulan, Bulanan, atau Tahunan --}}
+        <div x-show="modeCetak !== 'rentang_hari'" class="p-3.5 bg-slate-50 rounded-2xl border border-slate-200/80 space-y-3">
+            <div class="grid grid-cols-1 gap-3"
+                 :class="{
+                     'sm:grid-cols-3': modeCetak === 'setengah_bulan',
+                     'sm:grid-cols-2': modeCetak === 'bulan',
+                     'sm:grid-cols-1': modeCetak === 'tahun'
+                 }">
+                {{-- Input Bulan --}}
+                <div x-show="modeCetak === 'setengah_bulan' || modeCetak === 'bulan'">
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Bulan</label>
+                    <select name="bulan" :disabled="modeCetak === 'tahun' || modeCetak === 'rentang_hari'" class="w-full text-xs rounded-xl border-slate-200 focus:border-navy-600 focus:ring-navy-600 py-2.5 min-h-[44px]">
+                        @php
+                            $namaBulan = [1=>'Januari', 2=>'Februari', 3=>'Maret', 4=>'April', 5=>'Mei', 6=>'Juni', 7=>'Juli', 8=>'Agustus', 9=>'September', 10=>'Oktober', 11=>'November', 12=>'Desember'];
+                        @endphp
+                        @foreach($namaBulan as $blnAngka => $blnNama)
+                            <option value="{{ $blnAngka }}" {{ (int)date('n') === $blnAngka ? 'selected' : '' }}>
+                                {{ $blnNama }}
+                            </option>
+                        @endforeach
+                    </select>
+                </div>
+
+                {{-- Input Paruh Waktu --}}
+                <div x-show="modeCetak === 'setengah_bulan'">
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Paruh Waktu</label>
+                    <select name="paruh" :disabled="modeCetak !== 'setengah_bulan'" class="w-full text-xs rounded-xl border-slate-200 focus:border-navy-600 focus:ring-navy-600 py-2.5 min-h-[44px]">
+                        <option value="1" {{ (int)date('j') <= 15 ? 'selected' : '' }}>Paruh Pertama (Tgl 01 s.d. 15)</option>
+                        <option value="2" {{ (int)date('j') > 15 ? 'selected' : '' }}>Paruh Kedua (Tgl 16 s.d. Akhir Bulan)</option>
+                    </select>
+                </div>
+
+                {{-- Input Tahun --}}
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Tahun Anggaran</label>
+                    <select name="tahun" :disabled="modeCetak === 'rentang_hari'" class="w-full text-xs rounded-xl border-slate-200 focus:border-navy-600 focus:ring-navy-600 py-2.5 min-h-[44px]">
+                        @for($th = (int)date('Y') + 1; $th >= (int)date('Y') - 3; $th--)
+                            <option value="{{ $th }}" {{ (int)date('Y') === $th ? 'selected' : '' }}>{{ $th }}</option>
+                        @endfor
+                    </select>
+                </div>
+            </div>
+
+            <p x-show="modeCetak === 'setengah_bulan'" class="text-[11px] text-slate-500">
+                Pencetakan setengah bulan menghitung saldo awal kumulatif sebelum tanggal 01 (paruh pertama) atau sebelum tanggal 16 (paruh kedua).
+            </p>
+            <p x-show="modeCetak === 'bulan'" class="text-[11px] text-slate-500">
+                Mencetak rekap pembukuan satu bulan penuh (01 s.d. akhir bulan) dengan saldo awal per awal bulan.
+            </p>
+            <p x-show="modeCetak === 'tahun'" class="text-[11px] text-slate-500">
+                Mencetak rekap pembukuan satu tahun anggaran penuh (01 Januari s.d. 31 Desember).
+            </p>
+        </div>
+
+        {{-- Filter Kategori Kas (Opsional) --}}
+        <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Filter Kategori Kas (Opsional)</label>
+            <select name="kategori_id" class="w-full text-xs rounded-xl border-slate-200 focus:border-navy-600 focus:ring-navy-600 py-2.5 min-h-[44px]">
+                <option value="">Semua Kategori Kas (Buku Kas Lengkap)</option>
+                <optgroup label="Kategori Penerimaan / Pemasukan">
+                    @foreach($kategoriMasuk as $km)
+                        <option value="{{ $km->id }}">{{ $km->nama_label }}</option>
+                    @endforeach
+                </optgroup>
+                <optgroup label="Kategori Pengeluaran / Belanja">
+                    @foreach($kategoriKeluar as $kk)
+                        <option value="{{ $kk->id }}">{{ $kk->nama_label }}</option>
+                    @endforeach
+                </optgroup>
+            </select>
+        </div>
+
+        {{-- Info Standar Dokumen Cetak --}}
+        <div class="p-3 rounded-xl bg-navy-50/60 border border-navy-100 flex items-start gap-2.5 text-navy-800">
+            <x-komponen.ikon nama="informasi" kelas="w-4 h-4 shrink-0 text-navy-600 mt-0.5" />
+            <p class="text-[11px] leading-relaxed">
+                Format laporan telah disesuaikan dengan lembar kerja A4 resmi PKBM Pintar Berbakat, lengkap dengan perhitungan saldo berjalan per transaksi, terbilang nominal, dan kolom pengesahan pimpinan.
+            </p>
+        </div>
     </div>
 </x-komponen.ui.modal-operasional>
 @endsection

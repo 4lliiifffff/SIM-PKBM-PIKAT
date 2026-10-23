@@ -28,9 +28,6 @@ class KeikutsertaanUjianNasional extends Model
 
     public function persentaseKelulusan(): float
     {
-        if ($this->jumlah_peserta === 0) {
-            return 0.0;
-        }
-        return round($this->jumlah_lulus / $this->jumlah_peserta * 100, 2);
+        return (float) ($this->persentase_kelulusan ?? ($this->jumlah_peserta > 0 ? round($this->jumlah_lulus / $this->jumlah_peserta * 100, 2) : 0.0));
     }
 }

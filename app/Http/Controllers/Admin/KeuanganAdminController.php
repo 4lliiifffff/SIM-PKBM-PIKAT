@@ -13,6 +13,7 @@ use App\Models\JurnalTransaksi;
 use App\Models\KeuanganKategoriLabel;
 use App\Models\KeuanganTransaksiKas;
 use App\Models\LogAudit;
+use Carbon\Carbon;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -445,19 +446,98 @@ class KeuanganAdminController extends Controller
     }
 
     /**
-     * Cetak Laporan Keuangan Format Standar A4 (Buku Kas Umum, Laba Rugi, Neraca Saldo).
+     * Cetak Laporan Keuangan Format Standar A4
+     * Mendukung: Setengah Bulanan (Paruh 1/2), Rentang Hari Kustom, Bulanan, dan Tahunan.
      */
     public function cetakLaporan(Request $request): View
     {
+        $mode = (string) $request->query('mode', 'tahun');
         $tahun = (int) $request->query('tahun', date('Y'));
+        $bulan = (int) ($request->query('bulan') ?: date('n'));
+        $paruh = (int) $request->query('paruh', 1);
         $jenis = (string) $request->query('jenis', 'bku');
+        $kategoriId = $request->query('kategori_id') ? (int) $request->query('kategori_id') : null;
 
-        $daftarKas = KeuanganTransaksiKas::with('kategoriLabel')
-            ->whereYear('tanggal', $tahun)
-            ->orderBy('tanggal')
+        // Tentukan Rentang Tanggal Mulai dan Selesai
+        switch ($mode) {
+            case 'setengah_bulan':
+                if ($paruh === 1) {
+                    $tanggalMulai = Carbon::create($tahun, $bulan, 1)->startOfDay();
+                    $tanggalSelesai = Carbon::create($tahun, $bulan, 15)->endOfDay();
+                    $labelPeriode = "Periode: 01 s.d. 15 " . $tanggalMulai->translatedFormat('F Y') . " (Setengah Bulan Pertama)";
+                } else {
+                    $tanggalMulai = Carbon::create($tahun, $bulan, 16)->startOfDay();
+                    $tanggalSelesai = Carbon::create($tahun, $bulan, 1)->endOfMonth()->endOfDay();
+                    $labelPeriode = "Periode: 16 s.d. " . $tanggalSelesai->translatedFormat('d F Y') . " (Setengah Bulan Kedua)";
+                }
+                break;
+
+            case 'rentang_hari':
+                $tglAwal = $request->query('tanggal_awal');
+                $tglAkhir = $request->query('tanggal_akhir');
+                $tanggalMulai = $tglAwal ? Carbon::parse($tglAwal)->startOfDay() : Carbon::now()->startOfMonth();
+                $tanggalSelesai = $tglAkhir ? Carbon::parse($tglAkhir)->endOfDay() : Carbon::now()->endOfMonth();
+
+                if ($tanggalMulai->gt($tanggalSelesai)) {
+                    $temp = clone $tanggalMulai;
+                    $tanggalMulai = $tanggalSelesai->copy()->startOfDay();
+                    $tanggalSelesai = $temp->copy()->endOfDay();
+                }
+
+                $selisihHari = $tanggalMulai->diffInDays($tanggalSelesai) + 1;
+                $labelPeriode = "Periode: " . $tanggalMulai->translatedFormat('d F Y') . " s.d. " . $tanggalSelesai->translatedFormat('d F Y') . " ({$selisihHari} Hari)";
+                break;
+
+            case 'bulan':
+                $tanggalMulai = Carbon::create($tahun, $bulan, 1)->startOfMonth();
+                $tanggalSelesai = Carbon::create($tahun, $bulan, 1)->endOfMonth()->endOfDay();
+                $labelPeriode = "Periode Bulan: " . $tanggalMulai->translatedFormat('F Y') . " (01 s.d. " . $tanggalSelesai->translatedFormat('d F Y') . ")";
+                break;
+
+            case 'tahun':
+            default:
+                $mode = 'tahun';
+                $tanggalMulai = Carbon::create($tahun, 1, 1)->startOfDay();
+                $tanggalSelesai = Carbon::create($tahun, 12, 31)->endOfDay();
+                $labelPeriode = "Periode Tahun Anggaran: 01 Januari {$tahun} s.d. 31 Desember {$tahun}";
+                break;
+        }
+
+        // Hitung Saldo Awal Kumulatif (Mutasi Kas sebelum tanggalMulai)
+        $kasMasukLalu = (float) KeuanganTransaksiKas::where('tanggal', '<', $tanggalMulai->toDateString())
+            ->where('jenis', 'masuk')
+            ->sum('nominal');
+
+        $kasKeluarLalu = (float) KeuanganTransaksiKas::where('tanggal', '<', $tanggalMulai->toDateString())
+            ->where('jenis', 'keluar')
+            ->sum('nominal');
+
+        $saldoAwal = $kasMasukLalu - $kasKeluarLalu;
+
+        // Query Transaksi Kas pada Rentang Terpilih
+        $kasQuery = KeuanganTransaksiKas::with(['kategoriLabel', 'pembuat'])
+            ->whereBetween('tanggal', [$tanggalMulai->toDateString(), $tanggalSelesai->toDateString()]);
+
+        if (in_array($jenis, ['masuk', 'keluar'], true)) {
+            $kasQuery->where('jenis', $jenis);
+        }
+
+        if ($kategoriId) {
+            $kasQuery->where('kategori_label_id', $kategoriId);
+        }
+
+        $daftarKas = $kasQuery->orderBy('tanggal')
             ->orderBy('id')
             ->get();
 
+        // Hitung Total Mutasi Periode
+        $totalMasukPeriode = (float) $daftarKas->where('jenis', 'masuk')->sum('nominal');
+        $totalKeluarPeriode = (float) $daftarKas->where('jenis', 'keluar')->sum('nominal');
+        $saldoAkhir = $saldoAwal + $totalMasukPeriode - $totalKeluarPeriode;
+
+        $kategoriTerpilih = $kategoriId ? KeuanganKategoriLabel::find($kategoriId) : null;
+
+        // Untuk Laporan Akuntansi (Laba Rugi, Neraca Saldo, dll)
         $akunPendapatan = AkunKeuangan::where('kategori', 'pendapatan')->orderBy('kode_akun')->get();
         $akunBeban = AkunKeuangan::where('kategori', 'beban')->orderBy('kode_akun')->get();
         $akunAset = AkunKeuangan::where('kategori', 'aset')->orderBy('kode_akun')->get();
@@ -465,9 +545,20 @@ class KeuanganAdminController extends Controller
         $akunEkuitas = AkunKeuangan::where('kategori', 'ekuitas')->orderBy('kode_akun')->get();
 
         return view('admin.keuangan.cetak', compact(
+            'mode',
             'tahun',
+            'bulan',
+            'paruh',
             'jenis',
+            'labelPeriode',
+            'tanggalMulai',
+            'tanggalSelesai',
+            'saldoAwal',
             'daftarKas',
+            'totalMasukPeriode',
+            'totalKeluarPeriode',
+            'saldoAkhir',
+            'kategoriTerpilih',
             'akunPendapatan',
             'akunBeban',
             'akunAset',

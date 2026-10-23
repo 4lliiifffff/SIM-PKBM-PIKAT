@@ -37,7 +37,7 @@
         @if(session('info'))
             tambah('info', {{ Js::from(session('info')) }}, 'Informasi', 4500);
         @endif
-        @if($errors->any())
+        @if(isset($errors) && $errors->any())
             @php
                 $pesanErrorGabungan = implode(' • ', $errors->all());
             @endphp

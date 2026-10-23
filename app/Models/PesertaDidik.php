@@ -305,6 +305,14 @@ class PesertaDidik extends Model
         return $this->hasMany(RaporAkademik::class, 'peserta_didik_id');
     }
 
+    /**
+     * Relasi ke seluruh tagihan pembayaran peserta didik.
+     */
+    public function tagihan(): HasMany
+    {
+        return $this->hasMany(TagihanPembayaran::class, 'peserta_didik_id');
+    }
+
     public function raporAkademik(): HasMany
     {
         return $this->rapor();
@@ -410,16 +418,16 @@ class PesertaDidik extends Model
     public function getLabelKategoriMasukAttribute(): string
     {
         if ($this->is_pindahan) {
+            $tingkat = $this->tingkat_kelas ?? ($this->tingkat_kelas_pengajuan ?? '-');
             if ($this->is_pindahan_belum_dikonfirmasi) {
-                $kelasAsal = $this->tingkat_kelas_pengajuan ?: ($this->diterima_di_tingkat ?: $this->tingkat_kelas);
-                return 'Pindahan (Tercatat Kelas ' . ($this->tingkat_kelas ?? '-') . ' - Menunggu Konfirmasi Dapodik: Kelas ' . $kelasAsal . ')';
+                return 'Pindahan Kelas ' . $tingkat . ' (Belum Terverifikasi Dapodik)';
             }
 
             if ($this->is_pindahan_terkonfirmasi) {
-                return 'Pindahan Sah (Kelas ' . ($this->tingkat_kelas ?? '-') . ' - Terkonfirmasi Dapodik)';
+                return 'Pindahan Sah Kelas ' . $tingkat . ' (Terkonfirmasi Dapodik)';
             }
 
-            return 'Pindahan / Lanjutan';
+            return 'Pindahan Kelas ' . $tingkat;
         }
 
         if ($this->is_tingkat_awal) {
@@ -435,15 +443,15 @@ class PesertaDidik extends Model
     public function getDeskripsiKategoriMasukAttribute(): string
     {
         if ($this->is_pindahan) {
-            $kelasSebenarnya = $this->tingkat_kelas_pengajuan ?: ($this->diterima_di_tingkat ?: '12');
+            $tingkat = $this->tingkat_kelas ?? ($this->tingkat_kelas_pengajuan ?? '-');
 
             if ($this->is_pindahan_belum_dikonfirmasi) {
-                return 'Pindahan dari ' . $this->pindahan_dari_sekolah . ' (Pengajuan: Kelas ' . $kelasSebenarnya . ', tercatat sementara di Kelas ' . ($this->tingkat_kelas ?? '-') . ' menunggu konfirmasi surat pernyataan & bukti rapor ke Dapodik)';
+                return 'Pindahan dari ' . $this->pindahan_dari_sekolah . ' di Kelas ' . $tingkat . ' (Sesuai Rombel - Menunggu verifikasi berkas mutasi ke Dapodik)';
             }
 
             if ($this->is_pindahan_terkonfirmasi) {
                 $tgl = $this->tanggal_konfirmasi_dapodik ? $this->tanggal_konfirmasi_dapodik->translatedFormat('d F Y') : 'Sah';
-                return 'Pindahan dari ' . $this->pindahan_dari_sekolah . ' (Terkonfirmasi Dapodik: Kelas ' . ($this->tingkat_kelas ?? '-') . ', tanggal ' . $tgl . ')';
+                return 'Pindahan dari ' . $this->pindahan_dari_sekolah . ' (Terkonfirmasi Dapodik di Kelas ' . $tingkat . ' pada ' . $tgl . ')';
             }
 
             return 'Asal Sekolah: ' . $this->pindahan_dari_sekolah;

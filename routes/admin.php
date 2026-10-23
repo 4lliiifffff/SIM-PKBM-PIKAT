@@ -105,6 +105,15 @@ Route::prefix('buku-induk')->name('buku_induk.')->group(function () {
     Route::delete('/{siswa}/rapor/{rapor}',        [\App\Http\Controllers\Admin\BukuIndukAdminController::class, 'hapusRapor'])->name('rapor.hapus');
 });
 
+// Modul Monitoring & Pelacakan Data Dapodik Kesiswaan (FK-PKBM & Disdik Kota Bandung)
+use App\Http\Controllers\Admin\PengajuanDapodikAdminController;
+
+Route::prefix('pengajuan-dapodik')->name('pengajuan_dapodik.')->group(function () {
+    Route::get('/',                                    [PengajuanDapodikAdminController::class, 'index'])->name('index');
+    Route::post('/{siswa}/konfirmasi',                 [PengajuanDapodikAdminController::class, 'konfirmasiSah'])->name('konfirmasi');
+    Route::get('/{siswa}/cetak-pengantar',             [PengajuanDapodikAdminController::class, 'cetakSuratPengantar'])->name('cetak_pengantar');
+});
+
 // Akademik & Rombel
 Route::get('/akademik',                           [\App\Http\Controllers\Admin\AkademikAdminController::class, 'index'])->name('akademik.index');
 Route::get('/akademik/rombel/{rombel}/mapel',     [\App\Http\Controllers\Admin\AkademikAdminController::class, 'manageMapel'])->name('akademik.rombel.mapel');
@@ -180,6 +189,7 @@ use App\Http\Controllers\Admin\KurikulumAdminController;
 use App\Http\Controllers\Admin\SarprasAdminController;
 use App\Http\Controllers\Admin\PengelolaanAdminController;
 use App\Http\Controllers\Admin\KeuanganAdminController;
+use App\Http\Controllers\Admin\TagihanAdminController;
 
 Route::prefix('akreditasi')->name('akreditasi.')->group(function () {
 
@@ -287,6 +297,25 @@ Route::prefix('keuangan')->name('keuangan.')->group(function () {
     Route::put('/akun/{akun}',                         [KeuanganAdminController::class, 'updateAkun'])->name('akun.update');
     Route::delete('/akun/{akun}',                      [KeuanganAdminController::class, 'hapusAkun'])->name('akun.hapus');
     Route::get('/cetak-laporan',                       [KeuanganAdminController::class, 'cetakLaporan'])->name('cetak_laporan');
+
+    // Modul Tagihan Siswa & Verifikasi Pembayaran
+    Route::prefix('tagihan')->name('tagihan.')->group(function () {
+        Route::get('/',                                    [TagihanAdminController::class, 'index'])->name('index');
+        Route::post('/',                                   [TagihanAdminController::class, 'store'])->name('store');
+        Route::post('/paket-tahunan',                      [TagihanAdminController::class, 'storePaketTahunan'])->name('paket_tahunan.store');
+        Route::get('/paket-tahunan/{paket}/cetak-surat',   [TagihanAdminController::class, 'cetakSuratTahunan'])->name('paket_tahunan.cetak_surat');
+        Route::get('/keluarga/{wali}/cetak-rekap',          [TagihanAdminController::class, 'cetakRekapKeluarga'])->name('keluarga.cetak_rekap');
+        Route::put('/{tagihan}',                           [TagihanAdminController::class, 'update'])->name('update');
+        Route::delete('/{tagihan}',                        [TagihanAdminController::class, 'destroy'])->name('destroy');
+        Route::post('/{tagihan}/konfirmasi',               [TagihanAdminController::class, 'konfirmasi'])->name('konfirmasi');
+        Route::post('/{tagihan}/tolak',                    [TagihanAdminController::class, 'tolak'])->name('tolak');
+        Route::post('/{tagihan}/batalkan-pelunasan',        [TagihanAdminController::class, 'batalkanPelunasan'])->name('batalkan_pelunasan');
+        Route::post('/cicilan/{riwayat}/konfirmasi',        [TagihanAdminController::class, 'konfirmasiCicilan'])->name('cicilan.konfirmasi');
+        Route::post('/cicilan/{riwayat}/tolak',             [TagihanAdminController::class, 'tolakCicilan'])->name('cicilan.tolak');
+        Route::post('/cicilan/{riwayat}/batalkan',          [TagihanAdminController::class, 'batalkanCicilan'])->name('cicilan.batalkan');
+        Route::get('/wa-pengingat/{tagihan}',              [TagihanAdminController::class, 'waPengingatPos'])->name('wa_pengingat');
+        Route::get('/wa-pengingat-keluarga/{wali}',        [TagihanAdminController::class, 'waPengingatKeluarga'])->name('wa_pengingat_keluarga');
+    });
 });
 
 // ============================================================

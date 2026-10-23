@@ -47,5 +47,6 @@ class AppServiceProvider extends ServiceProvider
         \Illuminate\Support\Facades\Blade::component('komponen.ui.drag-drop-upload', 'komponen.ui.drag-drop-upload');
         \Illuminate\Support\Facades\Blade::component('komponen.ui.dropdown-searchable', 'komponen.ui.dropdown-searchable');
         \Illuminate\Support\Facades\Blade::component('komponen.ui.dropdown-searchable', 'komponen.ui.select-searchable');
+        \Illuminate\Support\Facades\Blade::component('komponen.ui.kartu-statistik', 'komponen.ui.kartu-statistik');
     }
 }

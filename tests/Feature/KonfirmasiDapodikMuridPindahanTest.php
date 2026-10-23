@@ -77,11 +77,11 @@ class KonfirmasiDapodikMuridPindahanTest extends TestCase
         $this->assertTrue($siswa->is_pindahan_belum_dikonfirmasi);
         $this->assertFalse($siswa->is_pindahan_terkonfirmasi);
 
-        // Sebelum dikonfirmasi, tingkat kelas WAJIB tercatat di kelas awal program (Paket C = 10)
-        $this->assertEquals('10', $siswa->tingkat_kelas);
+        // Siswa langsung tercatat di kelas yang diajukan (sesuai rombel: Paket C = 12)
+        $this->assertEquals('12', $siswa->tingkat_kelas);
         $this->assertEquals('12', $siswa->tingkat_kelas_pengajuan);
         $this->assertEquals('belum_dikonfirmasi', $siswa->status_konfirmasi_dapodik);
-        $this->assertStringContainsString('Menunggu Konfirmasi Dapodik: Kelas 12', $siswa->label_kategori_masuk);
+        $this->assertStringContainsString('Belum Terverifikasi Dapodik', $siswa->label_kategori_masuk);
     }
 
     public function test_admin_tu_dapat_mengonfirmasi_kesesuaian_dapodik_dengan_surat_dan_bukti_rapor(): void
@@ -100,7 +100,7 @@ class KonfirmasiDapodikMuridPindahanTest extends TestCase
             'nik'                       => '3201019876543210',
             'nomor_wa'                  => '081298765432',
             'program_pendidikan'        => 'Paket C',
-            'tingkat_kelas'             => '10', // Kelas awal
+            'tingkat_kelas'             => '12', // Sesuai rombel
             'tingkat_kelas_pengajuan'   => '12', // Pengajuan kelas 12
             'pindahan_dari_sekolah'     => 'SMA Swasta Teladan',
             'pindahan_alasan'           => 'Mengikuti orang tua',
@@ -125,7 +125,7 @@ class KonfirmasiDapodikMuridPindahanTest extends TestCase
 
         $siswa->refresh();
 
-        // Setelah dikonfirmasi, tingkat kelas efektif menjadi Kelas 12
+        // Setelah dikonfirmasi, status menjadi terkonfirmasi dan tetap di Kelas 12
         $this->assertEquals('terkonfirmasi', $siswa->status_konfirmasi_dapodik);
         $this->assertEquals('12', $siswa->tingkat_kelas);
         $this->assertEquals('421.9/550/DISDIK/2026', $siswa->nomor_surat_konfirmasi_dapodik);
@@ -141,7 +141,7 @@ class KonfirmasiDapodikMuridPindahanTest extends TestCase
 
         // Label status menjadi pindahan sah terkonfirmasi
         $this->assertTrue($siswa->is_pindahan_terkonfirmasi);
-        $this->assertStringContainsString('Pindahan Sah (Kelas 12 - Terkonfirmasi Dapodik)', $siswa->label_kategori_masuk);
+        $this->assertStringContainsString('Pindahan Sah Kelas 12 (Terkonfirmasi Dapodik)', $siswa->label_kategori_masuk);
     }
 
     public function test_admin_tu_dapat_membatalkan_konfirmasi_dapodik_dan_mereset_ke_kelas_awal(): void
@@ -173,10 +173,10 @@ class KonfirmasiDapodikMuridPindahanTest extends TestCase
 
         $siswa->refresh();
 
-        // Status kembali belum dikonfirmasi dan kelas kembali ke kelas awal program (Paket C = 10)
+        // Status kembali belum dikonfirmasi tetapi siswa tetap di kelas rombelnya (Kelas 12)
         $this->assertEquals('belum_dikonfirmasi', $siswa->status_konfirmasi_dapodik);
-        $this->assertEquals('10', $siswa->tingkat_kelas);
-        $this->assertStringContainsString('Dibatalkan', (string)$siswa->catatan_konfirmasi_dapodik);
+        $this->assertEquals('12', $siswa->tingkat_kelas);
+        $this->assertStringContainsString('Belum Terverifikasi', (string)$siswa->catatan_konfirmasi_dapodik);
     }
 
     public function test_dashboard_murid_menampilkan_banner_informasi_penyetaraan_dapodik(): void
@@ -193,7 +193,7 @@ class KonfirmasiDapodikMuridPindahanTest extends TestCase
             'nik'                       => '3201015566778899',
             'nomor_wa'                  => '081255667788',
             'program_pendidikan'        => 'Paket C',
-            'tingkat_kelas'             => '10', // Tercatat sementara kelas 10
+            'tingkat_kelas'             => '12', // Tercatat sesuai rombel kelas 12
             'tingkat_kelas_pengajuan'   => '12', // Pengajuan kelas 12
             'pindahan_dari_sekolah'     => 'SMK Merdeka Sejahtera',
             'status_konfirmasi_dapodik' => 'belum_dikonfirmasi',
@@ -205,8 +205,7 @@ class KonfirmasiDapodikMuridPindahanTest extends TestCase
         $response->assertOk();
         $response->assertSeeText('Informasi Penyetaraan Tingkat Kelas Dapodik');
         $response->assertSeeText('SMK Merdeka Sejahtera');
-        $response->assertSeeText('Tercatat Sementara: Kelas 10');
-        $response->assertSeeText('Kelas 12');
+        $response->assertSeeText('Kelas 12 (Belum Terverifikasi Dapodik)');
     }
 }
 
