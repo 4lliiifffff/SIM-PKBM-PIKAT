@@ -42,7 +42,7 @@
     @php
         $cekSarpras = [
             ['nama' => 'Peralatan Pembelajaran', 'status' => \App\Models\InventarisPeralatan::where('jenis', 'pembelajaran')->exists(), 'tab' => 'inventaris'],
-            ['nama' => 'Peralatan Praktik / Vokasi', 'status' => \App\Models\InventarisPeralatan::where('jenis', 'praktik')->exists(), 'tab' => 'inventaris'],
+            ['nama' => 'Peralatan Praktik Belajar & Lab IT', 'status' => \App\Models\InventarisPeralatan::where('jenis', 'praktik')->exists(), 'tab' => 'inventaris'],
             ['nama' => 'Bahan Ajar & Modul (≥5 judul)', 'status' => \App\Models\BahanAjar::count() >= 5, 'tab' => 'bahan_ajar'],
             ['nama' => 'Ruang Teori & Praktik', 'status' => \App\Models\Ruangan::exists(), 'tab' => 'ruangan'],
             ['nama' => 'Status Kepemilikan Gedung (SHM)', 'status' => \App\Models\KepemilikanGedung::exists(), 'tab' => 'gedung'],

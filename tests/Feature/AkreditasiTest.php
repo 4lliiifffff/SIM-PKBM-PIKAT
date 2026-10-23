@@ -240,4 +240,31 @@ class AkreditasiTest extends TestCase
             ->assertRedirect(route('admin.akreditasi.sarpras.index'));
         $this->assertDatabaseMissing('inventaris_peralatan', ['id' => $inv->id]);
     }
+
+    public function test_dashboard_akreditasi_menampilkan_gap_analysis_dan_daftar_butir_belum_lengkap(): void
+    {
+        $response = $this->actingAs($this->admin)->get(route('admin.akreditasi.dashboard'));
+
+        $response->assertStatus(200);
+        $response->assertSee('Daftar Tugas Belum Lengkap');
+        $response->assertSee('Cetak Rekap Kesiapan (A4)');
+        $response->assertSee('Filter Kesiapan:');
+        $response->assertSee('Belum Lengkap Saja');
+        $response->assertSee('Kekurangan Data:');
+        $response->assertViewHas('totalBelumLengkap');
+        $response->assertViewHas('butirBelumLengkap');
+        $response->assertViewHas('syaratButir');
+    }
+
+    public function test_halaman_cetak_audit_kesiapan_akreditasi_dapat_diakses(): void
+    {
+        $response = $this->actingAs($this->admin)->get(route('admin.akreditasi.cetak_audit'));
+
+        $response->assertStatus(200);
+        $response->assertSee('Lembar Rekapitulasi Audit Kesiapan 8 Standar Akreditasi BAN-PDM');
+        $response->assertSee('REKAPITULASI CAPAIAN PER STANDAR AKREDITASI');
+        $response->assertSee('DAFTAR BUTIR YANG BELUM LENGKAP');
+        $response->assertViewHas('progressStandar');
+        $response->assertViewHas('butirBelumLengkap');
+    }
 }

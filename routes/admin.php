@@ -193,8 +193,9 @@ use App\Http\Controllers\Admin\TagihanAdminController;
 
 Route::prefix('akreditasi')->name('akreditasi.')->group(function () {
 
-    // Fase H: Dashboard Progress 72 Butir
+    // Fase H: Dashboard Progress 72 Butir & Cetak Audit Kesiapan
     Route::get('/', [AkreditasiAdminController::class, 'dashboard'])->name('dashboard');
+    Route::get('/cetak-audit', [AkreditasiAdminController::class, 'cetakAudit'])->name('cetak_audit');
 
     // Upload & hapus dokumen bukti fisik (lintas butir)
     Route::post('/dokumen/upload', [AkreditasiAdminController::class, 'uploadDokumen'])->name('dokumen.upload');

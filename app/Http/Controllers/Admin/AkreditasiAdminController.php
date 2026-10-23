@@ -48,10 +48,163 @@ use Illuminate\View\View;
 class AkreditasiAdminController extends Controller
 {
     // =========================================================================
-    // FASE H: DASHBOARD AKREDITASI - Progress 72 Butir
+    // FASE H: DASHBOARD AKREDITASI - Progress 72 Butir & Audit Kesiapan
     // =========================================================================
 
-    public function dashboard(): View
+    private array $butirLabel = [
+        1  => 'Rumusan SKL Program Utama',
+        2  => 'Capaian Pembelajaran (CP) Kurikulum Merdeka Paket A, B, C',
+        3  => 'Jenis Program Layanan',
+        4  => 'Desa Binaan Lembaga',
+        5  => 'Struktur Kurikulum Program',
+        6  => 'Acuan Regulasi Kurikulum',
+        7  => 'Peninjauan Kurikulum Berkala',
+        8  => 'Alokasi Jam Belajar',
+        9  => 'Proporsi Jam Teori vs Praktik',
+        10 => 'Kalender Pendidikan Tahunan',
+        11 => 'Silabus Mata Pelajaran',
+        12 => 'Modul Ajar / RPP Per Program',
+        13 => 'Penyusunan RPP oleh Tutor',
+        14 => 'Pola Pengelolaan Kelas & Rombel',
+        15 => 'Metode Pembelajaran Interaktif',
+        16 => 'Kehadiran Rata-rata Peserta Didik',
+        17 => 'Kehadiran Rata-rata Pendidik',
+        18 => 'Kualifikasi Akademik Pendidik',
+        19 => 'Sertifikasi & Diklat Pendidik',
+        20 => 'Pengalaman Mengajar Pendidik',
+        21 => 'Kualifikasi Akademik Tendik',
+        22 => 'Pelatihan & Diklat Tendik',
+        23 => 'Pengalaman Kerja Tendik',
+        24 => 'Peralatan Pembelajaran Umum',
+        25 => 'Ketersediaan Bahan Ajar & Modul',
+        26 => 'Daftar Judul Buku/Modul Teks',
+        27 => 'Peralatan Praktik Belajar & Lab IT Kesetaraan',
+        28 => 'Jenis & Luas Ruangan Belajar/Lab',
+        29 => 'Status Kepemilikan Gedung (SHM/Sewa)',
+        30 => 'Latar Belakang & Profil Pimpinan',
+        31 => 'Diklat Kepemimpinan Pimpinan',
+        32 => 'Forum Konsultasi Masyarakat',
+        33 => 'SK Pemilihan Kepengurusan Forum',
+        34 => 'Rumusan Visi Lembaga',
+        35 => 'Rumusan Misi Lembaga',
+        36 => 'Rumusan Tujuan Lembaga',
+        37 => 'Kesesuaian Desa Binaan dengan Visi-Misi',
+        38 => 'Rencana Strategis (Renstra 5 Tahun)',
+        39 => 'Rencana Kerja Tahunan (RKT)',
+        40 => 'Rencana Pengembangan Anggaran & Dana',
+        41 => 'Pelaksanaan Survei IKBM',
+        42 => 'Pemanfaatan Hasil Survei IKBM',
+        43 => 'Keterlibatan Masyarakat dalam Program',
+        44 => 'Papan Nama & Identitas Lembaga',
+        45 => 'Struktur Organisasi PKBM',
+        46 => 'Uraian Tugas & Tupoksi PTK',
+        47 => 'Kerjasama Kemitraan (MoU/DUDI)',
+        48 => 'Jadwal Kegiatan Rutin Pembelajaran',
+        49 => 'Jumlah Rombongan Belajar',
+        50 => 'Kesinambungan Program & Tahun Ajaran',
+        51 => 'Instrumen Monev Internal (TPMI)',
+        52 => 'Laporan Hasil Monev Internal',
+        53 => 'Metode & Teknis Monev',
+        54 => 'Laporan Rekomendasi & Tindak Lanjut',
+        55 => 'Laporan Keuangan Periodik',
+        56 => 'Dokumen Bukti LPJ BOSP Kesetaraan',
+        57 => 'Pengesahan Laporan oleh Dinas/Pihak Terkait',
+        58 => 'Sumber Dana Pemerintah (BOSP/APBD)',
+        59 => 'Sumber Dana Swadana, Iuran & CSR',
+        60 => 'Rencana Alokasi Anggaran Pendidikan (RKAS)',
+        61 => 'Tenaga Administrasi / Kasir Keuangan',
+        62 => 'Buku Kas Umum & Rekonsiliasi Saldo',
+        63 => 'Pedoman Penilaian & Standar KKM',
+        64 => 'Penilaian Formatif, Tugas, UTS & UAS',
+        65 => 'Keikutsertaan Ujian Nasional / UPK / ANBK',
+        66 => 'Evaluasi Akhir Kelulusan Peserta Didik',
+        67 => 'Rapor Hasil Belajar Warga Belajar',
+        68 => 'Data Dokumentasi & Tracer Alumni/Lulusan',
+        69 => 'Penghargaan / Prestasi Pendidik',
+        70 => 'Penghargaan / Prestasi Peserta Didik',
+        71 => 'Penghargaan / Prestasi Tendik',
+        72 => 'Penghargaan / Prestasi Lembaga PKBM',
+    ];
+
+    private array $syaratButir = [
+        1  => 'Belum ada rumusan SKL pada tabel Program Pendidikan (Paket A, B, atau C).',
+        2  => 'Belum ada pengisian Capaian Pembelajaran (CP) Kurikulum Merdeka Fase A s.d. F.',
+        3  => 'Jumlah program kesetaraan terdaftar kurang dari 3 jenjang (Paket A, B, dan C).',
+        4  => 'Belum ada data desa atau komunitas binaan pada modul kurikulum.',
+        5  => 'Belum ada penetapan data struktur kurikulum program kesetaraan.',
+        6  => 'Belum mencantumkan nomor regulasi acuan resmi (Permendikbudristek No. 12 Tahun 2024).',
+        7  => 'Belum ada pencatatan tanggal peninjauan atau revisi kurikulum berkala.',
+        8  => 'Belum ada alokasi jam belajar tatap muka, tutorial, dan mandiri.',
+        9  => 'Belum ada penetapan proporsi jam teori dan praktik pada kurikulum.',
+        10 => 'Belum ada kalender pendidikan resmi lembaga pada tahun ajaran aktif.',
+        11 => 'Belum ada data atau dokumen silabus mata pelajaran kesetaraan.',
+        12 => 'Belum ada dokumen Modul Ajar / RPP Kurikulum Merdeka yang tercatat.',
+        13 => 'Kesesuaian RPP dengan standar kompetensi lulusan belum diverifikasi.',
+        14 => 'Belum ada pengaturan pola kelas pada rombongan belajar.',
+        15 => 'Belum ada pengisian metode pembelajaran interaktif pada rencana pembelajaran.',
+        16 => 'Belum ada rekapitulasi data kehadiran warga belajar pada rapor akademik.',
+        17 => 'Belum ada data presensi kehadiran pendidik atau tutor.',
+        18 => 'Belum ada pendidik dengan kualifikasi pendidikan minimal S1/D4.',
+        19 => 'Belum ada pendidik dengan catatan riwayat sertifikasi pendidik/profesi.',
+        20 => 'Belum ada pendidik dengan rekam jejak pengalaman mengajar yang tercatat.',
+        21 => 'Belum ada tenaga kependidikan (TU/Operator) berkualifikasi.',
+        22 => 'Belum ada tenaga kependidikan dengan riwayat pelatihan atau diklat.',
+        23 => 'Belum ada tenaga kependidikan dengan catatan masa kerja/pengalaman.',
+        24 => 'Belum ada inventaris peralatan media pembelajaran umum yang tercatat.',
+        25 => 'Belum ada data modul atau bahan ajar kesetaraan di sistem.',
+        26 => 'Jumlah judul modul teks / bahan ajar terdaftar masih kurang dari 5 judul.',
+        27 => 'Belum ada inventaris peralatan praktik belajar atau laboratorium komputer.',
+        28 => 'Belum ada pencatatan ruang belajar, ruang tutor, atau lab komputer.',
+        29 => 'Belum ada dokumen bukti kepemilikan gedung (SHM, sewa, atau pinjam pakai).',
+        30 => 'Belum ada biodata profil kepala atau pimpinan PKBM.',
+        31 => 'Belum ada catatan riwayat diklat kepemimpinan atau manajerial pimpinan.',
+        32 => 'Belum ada data kepengurusan forum atau komite masyarakat.',
+        33 => 'Belum ada dokumen SK kepengurusan forum komite masyarakat.',
+        34 => 'Teks visi lembaga belum diisi pada modul Pengaturan CMS.',
+        35 => 'Poin misi lembaga belum diisi pada modul Pengaturan CMS.',
+        36 => 'Rumusan tujuan lembaga belum diisi pada modul Pengaturan CMS.',
+        37 => 'Keterkaitan program desa binaan dengan visi misi belum dirumuskan.',
+        38 => 'Ringkasan Rencana Strategis (Renstra 5 tahun) belum dicatat di sistem.',
+        39 => 'Belum ada Rencana Kerja Tahunan (RKT) yang diinput.',
+        40 => 'Belum ada Rencana Kerja Jangka Menengah (RKJM 4-5 tahun).',
+        41 => 'Belum ada data instrumen survei Identifikasi Kebutuhan Belajar Masyarakat (IKBM).',
+        42 => 'Keterkaitan hasil survei IKBM dengan program layanan belum dipetakan.',
+        43 => 'Belum ada pencatatan jumlah partisipasi masyarakat dalam program.',
+        44 => 'Belum ada publikasi identitas lembaga (papan nama atau dokumentasi resmi).',
+        45 => 'Belum ada bagan struktur organisasi lembaga PKBM.',
+        46 => 'Uraian tugas pokok dan fungsi (tupoksi) personel belum dilengkapi.',
+        47 => 'Belum ada naskah perjanjian kerja sama kemitraan (MoU dengan DUDI/instansi).',
+        48 => 'Belum ada jadwal matriks kegiatan rutin pembelajaran lembaga.',
+        49 => 'Belum ada data rombongan belajar (rombel) yang tercatat.',
+        50 => 'Belum ada data tahun ajaran aktif yang ditetapkan.',
+        51 => 'Belum ada instrumen monitoring dan evaluasi (Monev) internal lembaga.',
+        52 => 'Belum ada laporan hasil monev pembelajaran dan manajemen.',
+        53 => 'Belum ada metode atau pendekatan audit monev internal yang dicatat.',
+        54 => 'Belum ada matriks rekomendasi dan tindak lanjut hasil monev.',
+        55 => 'Belum ada pencatatan laporan keuangan periodik atau jurnal pembukuan.',
+        56 => 'Belum ada berkas bundel laporan pertanggungjawaban dana BOSP kesetaraan.',
+        57 => 'Belum ada bukti pengesahan atau tanda terima LPJ BOSP oleh dinas terkait.',
+        58 => 'Belum ada pencatatan sumber dana pemerintah (BOSP atau APBD).',
+        59 => 'Sumber dana penerimaan belum bervariasi (minimal 2 sumber penerimaan).',
+        60 => 'Belum ada dokumen Rencana Kegiatan dan Anggaran Satuan (RKAS BOSP).',
+        61 => 'Belum ada penetapan staf administrasi keuangan atau bendahara.',
+        62 => 'Buku Kas Umum belum mencatat transaksi kas masuk atau kas keluar.',
+        63 => 'Belum ada pedoman kriteria KKM atau KKTP mata pelajaran.',
+        64 => 'Belum ada rekapitulasi nilai akademik formatif dan sumatif warga belajar.',
+        65 => 'Belum ada data keikutsertaan warga belajar dalam Asesmen Nasional (ANBK) atau UPK.',
+        66 => 'Belum ada keputusan rapat evaluasi kelulusan pada buku rapor.',
+        67 => 'Belum ada penerbitan e-rapor warga belajar.',
+        68 => 'Belum ada rekam jejak lulusan atau alumni berstatus lulus.',
+        69 => 'Belum ada pencatatan piagam atau prestasi pendidik/tutor.',
+        70 => 'Belum ada pencatatan piagam atau prestasi warga belajar.',
+        71 => 'Belum ada rekam penghargaan dedikasi tenaga kependidikan/tendik.',
+        72 => 'Belum ada piagam penghargaan atau sertifikat akreditasi lembaga PKBM.',
+    ];
+
+    /**
+     * Hitung kesiapan 8 standar akreditasi dan identifikasi butir tertunda.
+     */
+    private function hitungStatusAkreditasi(): array
     {
         // Deteksi otomatis status per standar berdasarkan keberadaan data
         $cekData = [
@@ -123,7 +276,7 @@ class AkreditasiAdminController extends Controller
             59 => SumberDana::count() >= 2 || AkunKeuangan::where('kode_akun', 'like', '4%')->count() >= 2,
             60 => SumberDana::whereNotNull('dokumen_url')->exists() || BospLampiranPdf::where('kategori_lampiran', 'rkas')->exists(),
             61 => Pengguna::whereIn('peran', ['admin', 'kepala_sekolah'])->exists(),
-            62 => JurnalTransaksi::exists() || AkunKeuangan::exists(),
+            62 => \App\Models\KeuanganTransaksiKas::exists() || JurnalTransaksi::exists() || AkunKeuangan::exists(),
             // Standar 8 - Penilaian
             63 => MataPelajaran::where('kkm', '>', 0)->exists() || MataPelajaran::exists(),
             64 => \App\Models\NilaiAkademik::exists() || MataPelajaran::exists(),
@@ -182,9 +335,6 @@ class AkreditasiAdminController extends Controller
             ];
         }
 
-        $totalTerpenuhi = count(array_filter($cekData));
-        $totalButir     = count($cekData);
-
         // Ambil data dokumen fisik terunggah dikelompokkan per butir
         $dokumenPerButir = DokumenAkreditasi::with('pengunggah')->get()->keyBy('butir_ke');
 
@@ -215,7 +365,7 @@ class AkreditasiAdminController extends Controller
             24 => ['nama' => 'Peralatan Pembelajaran', 'url' => route('admin.akreditasi.sarpras.index'), 'modul' => 'Sarpras'],
             25 => ['nama' => 'Bahan Ajar & Modul', 'url' => route('admin.akreditasi.sarpras.index'), 'modul' => 'Sarpras'],
             26 => ['nama' => 'Daftar Buku & Modul Teks', 'url' => route('admin.akreditasi.sarpras.index'), 'modul' => 'Sarpras'],
-            27 => ['nama' => 'Peralatan Praktik / Vokasi', 'url' => route('admin.akreditasi.sarpras.index'), 'modul' => 'Sarpras'],
+            27 => ['nama' => 'Peralatan Praktik Belajar & Lab IT', 'url' => route('admin.akreditasi.sarpras.index'), 'modul' => 'Sarpras'],
             28 => ['nama' => 'Ruang Teori & Lab IT', 'url' => route('admin.akreditasi.sarpras.index'), 'modul' => 'Sarpras'],
             29 => ['nama' => 'Kepemilikan Gedung (SHM)', 'url' => route('admin.akreditasi.sarpras.index'), 'modul' => 'Sarpras'],
             30 => ['nama' => 'Profil Pimpinan', 'url' => route('admin.akreditasi.profil_pimpinan'), 'modul' => 'Profil Pimpinan'],
@@ -263,9 +413,63 @@ class AkreditasiAdminController extends Controller
             72 => ['nama' => 'Penghargaan Lembaga PKBM', 'url' => route('admin.akreditasi.sarpras.index'), 'modul' => 'Prestasi Lembaga'],
         ];
 
-        return view('admin.akreditasi.index', compact(
-            'cekData', 'progressStandar', 'totalTerpenuhi', 'totalButir', 'dokumenAda', 'dokumenPerButir', 'subModulMap'
-        ));
+        // Identifikasi Butir Belum Lengkap (Gap Analysis)
+        $totalTerpenuhi    = 0;
+        $butirBelumLengkap = [];
+        $totalButir        = count($cekData);
+
+        for ($b = 1; $b <= $totalButir; $b++) {
+            $isOk = ($cekData[$b] ?? false) || in_array($b, $dokumenAda);
+            if ($isOk) {
+                $totalTerpenuhi++;
+            } else {
+                $standarNo = 1;
+                foreach ($pemetaanStandar as $st => $list) {
+                    if (in_array($b, $list)) {
+                        $standarNo = $st;
+                        break;
+                    }
+                }
+                $butirBelumLengkap[] = [
+                    'butir'        => $b,
+                    'standar'      => $standarNo,
+                    'nama_standar' => $labelStandar[$standarNo],
+                    'judul'        => $this->butirLabel[$b] ?? "Butir {$b}",
+                    'syarat'       => $this->syaratButir[$b] ?? 'Data operasional belum tercatat atau belum ada berkas bukti fisik terunggah.',
+                    'sub_modul'    => $subModulMap[$b] ?? null,
+                ];
+            }
+        }
+
+        $totalBelumLengkap = $totalButir - $totalTerpenuhi;
+
+        return [
+            'cekData'           => $cekData,
+            'pemetaanStandar'   => $pemetaanStandar,
+            'labelStandar'      => $labelStandar,
+            'progressStandar'   => $progressStandar,
+            'dokumenAda'        => $dokumenAda,
+            'dokumenPerButir'   => $dokumenPerButir,
+            'subModulMap'       => $subModulMap,
+            'totalTerpenuhi'    => $totalTerpenuhi,
+            'totalBelumLengkap' => $totalBelumLengkap,
+            'totalButir'        => $totalButir,
+            'butirBelumLengkap' => $butirBelumLengkap,
+            'butirLabel'        => $this->butirLabel,
+            'syaratButir'       => $this->syaratButir,
+        ];
+    }
+
+    public function dashboard(): View
+    {
+        $status = $this->hitungStatusAkreditasi();
+        return view('admin.akreditasi.index', $status);
+    }
+
+    public function cetakAudit(): View
+    {
+        $status = $this->hitungStatusAkreditasi();
+        return view('admin.akreditasi.cetak_audit', $status);
     }
 
     // =========================================================================

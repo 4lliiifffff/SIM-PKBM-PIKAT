@@ -11,22 +11,60 @@
 @endsection
 
 @section('konten')
+<div x-data="{
+    filterStatus: 'semua',
+    cariTeks: '',
+    uploadStandar: 1,
+    uploadButir: 1,
+    uploadJudul: '',
+    uploadDeskripsi: '',
+    uploadStatusOk: false,
+    uploadFileUrl: '',
+    uploadTipeFile: '',
+    bukaModalUpload(st, bt, jdl, dsk, ok, url, tipe) {
+        this.uploadStandar = st;
+        this.uploadButir = bt;
+        this.uploadJudul = jdl;
+        this.uploadDeskripsi = dsk || '';
+        this.uploadStatusOk = ok;
+        this.uploadFileUrl = url || '';
+        this.uploadTipeFile = tipe || '';
+        const modal = document.getElementById('modal-upload-akreditasi');
+        if (modal && typeof modal.showModal === 'function') {
+            modal.showModal();
+        }
+    },
+    bukaModalTodo() {
+        const modal = document.getElementById('modal-todo-akreditasi');
+        if (modal && typeof modal.showModal === 'function') {
+            modal.showModal();
+        }
+    }
+}">
     {{-- Header --}}
     <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-8">
         <div>
             <h1 class="text-3xl font-serif italic text-ink-900 tracking-tight">Kesiapan 8 Standar Akreditasi</h1>
             <p class="text-xs text-muted-600 font-medium mt-1">Pemantauan Kepatuhan 8 Standar Nasional Pendidikan (SNP) BAN-PDM & Repositori Bukti Fisik</p>
         </div>
-        <div class="flex items-center gap-3">
-            <div class="bg-white border border-surface-border rounded-xl px-4 py-2.5 text-center shadow-xs">
-                <div class="text-2xl font-bold font-mono text-ink-900">{{ $totalTerpenuhi }}<span class="text-sm text-muted-400 font-normal">/{{ $totalButir }}</span></div>
-                <div class="text-[10px] text-muted-600 font-bold uppercase tracking-wider">Indikator Terpenuhi</div>
+        <div class="flex flex-wrap items-center gap-3">
+            <x-komponen.ui.tombol tipe="button" @click="bukaModalTodo()" varian="warning" ukuran="sm" ikon="clipboard-document-list" kelas="shadow-xs">
+                Daftar Tugas Belum Lengkap ({{ $totalBelumLengkap }})
+            </x-komponen.ui.tombol>
+            <a href="{{ route('admin.akreditasi.cetak_audit') }}" target="_blank"
+               class="inline-flex items-center gap-1.5 px-3 py-2 bg-slate-900 text-white rounded-lg text-xs font-bold hover:bg-black transition-colors min-h-[38px] shadow-xs">
+                <x-komponen.ikon nama="printer" kelas="w-4 h-4" />
+                <span>Cetak Rekap Kesiapan (A4)</span>
+            </a>
+            <div class="bg-white border border-surface-border rounded-xl px-4 py-2 text-center shadow-xs">
+                <div class="text-xl font-bold font-mono text-ink-900">{{ $totalTerpenuhi }}<span class="text-xs text-muted-400 font-normal">/{{ $totalButir }}</span></div>
+                <div class="text-[9px] text-muted-600 font-bold uppercase tracking-wider">Terpenuhi</div>
             </div>
-            <div class="bg-white border border-surface-border rounded-xl px-4 py-2.5 text-center shadow-xs">
-                <div class="text-2xl font-bold font-mono {{ round($totalTerpenuhi/$totalButir*100) >= 75 ? 'text-emerald-700' : (round($totalTerpenuhi/$totalButir*100) >= 50 ? 'text-amber-700' : 'text-rose-700') }}">
+            <div class="bg-white border border-surface-border rounded-xl px-4 py-2 text-center shadow-xs">
+                <div class="text-xl font-bold font-mono {{ round($totalTerpenuhi/$totalButir*100) >= 75 ? 'text-emerald-700' : (round($totalTerpenuhi/$totalButir*100) >= 50 ? 'text-amber-700' : 'text-rose-700') }}">
                     {{ round($totalTerpenuhi / $totalButir * 100) }}%
                 </div>
-                <div class="text-[10px] text-muted-600 font-bold uppercase tracking-wider">Skor Kepatuhan</div>
+                <div class="text-[9px] text-muted-600 font-bold uppercase tracking-wider">Kepatuhan</div>
             </div>
         </div>
     </div>
@@ -49,6 +87,43 @@
             <span>50% (Kesiapan Menengah)</span>
             <span>75% (Kesiapan Layak)</span>
             <span class="text-emerald-700 font-bold">100% (Target Akreditasi A Unggul)</span>
+        </div>
+    </div>
+
+    {{-- Toolbar Filter Cepat & Pencarian --}}
+    <div class="bg-white border border-surface-border rounded-2xl p-4 mb-6 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-2">
+            <span class="text-xs font-bold text-slate-700 mr-1 flex items-center gap-1.5">
+                <x-komponen.ikon nama="funnel" kelas="w-3.5 h-3.5 text-slate-500" />
+                <span>Filter Kesiapan:</span>
+            </span>
+            <button type="button" @click="filterStatus = 'semua'"
+                    :class="filterStatus === 'semua' ? 'bg-slate-900 text-white font-bold' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'"
+                    class="px-3 py-1.5 rounded-lg text-xs transition-colors flex items-center gap-1.5 min-h-[36px]">
+                <span>Semua Butir</span>
+                <span class="px-1.5 py-0.5 rounded-full text-[10px]" :class="filterStatus === 'semua' ? 'bg-white/20 text-white' : 'bg-slate-200 text-slate-800'">{{ $totalButir }}</span>
+            </button>
+            <button type="button" @click="filterStatus = 'belum'"
+                    :class="filterStatus === 'belum' ? 'bg-rose-700 text-white font-bold ring-2 ring-rose-200' : 'bg-rose-50 text-rose-800 hover:bg-rose-100 border border-rose-200'"
+                    class="px-3 py-1.5 rounded-lg text-xs transition-colors flex items-center gap-1.5 min-h-[36px]">
+                <x-komponen.ikon nama="exclamation-circle" kelas="w-3.5 h-3.5" />
+                <span>Belum Lengkap Saja</span>
+                <span class="px-1.5 py-0.5 rounded-full text-[10px]" :class="filterStatus === 'belum' ? 'bg-white text-rose-800 font-bold' : 'bg-rose-200 text-rose-900'">{{ $totalBelumLengkap }}</span>
+            </button>
+            <button type="button" @click="filterStatus = 'lengkap'"
+                    :class="filterStatus === 'lengkap' ? 'bg-emerald-700 text-white font-bold ring-2 ring-emerald-200' : 'bg-emerald-50 text-emerald-800 hover:bg-emerald-100 border border-emerald-200'"
+                    class="px-3 py-1.5 rounded-lg text-xs transition-colors flex items-center gap-1.5 min-h-[36px]">
+                <x-komponen.ikon nama="check-circle" kelas="w-3.5 h-3.5" />
+                <span>Sudah Lengkap</span>
+                <span class="px-1.5 py-0.5 rounded-full text-[10px]" :class="filterStatus === 'lengkap' ? 'bg-white text-emerald-800 font-bold' : 'bg-emerald-200 text-emerald-900'">{{ $totalTerpenuhi }}</span>
+            </button>
+        </div>
+
+        <div class="relative w-full md:w-72">
+            <x-komponen.ikon nama="magnifying-glass" kelas="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+            <input type="text" x-model="cariTeks" placeholder="Cari butir / kata kunci..."
+                   class="w-full pl-9 pr-7 py-2 text-xs border border-slate-200 rounded-lg focus:outline-none focus:border-slate-900 bg-slate-50 focus:bg-white transition-colors">
+            <button x-show="cariTeks !== ''" @click="cariTeks = ''" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 text-xs font-bold">✕</button>
         </div>
     </div>
 
@@ -97,47 +172,14 @@
     </div>
 
     {{-- Detail 8 Standar & Peta Butir --}}
-    @php
-        $butirLabel = [
-            1 => 'Rumusan SKL Program Utama', 2 => 'Capaian Pembelajaran Keaksaraan/PAUD/Life Skill',
-            3 => 'Jenis Program Layanan', 4 => 'Desa Binaan Lembaga', 5 => 'Struktur Kurikulum Program',
-            6 => 'Acuan Regulasi Kurikulum', 7 => 'Peninjauan Kurikulum Berkala', 8 => 'Alokasi Jam Belajar',
-            9 => 'Proporsi Jam Teori vs Praktik', 10 => 'Kalender Pendidikan Tahunan',
-            11 => 'Silabus Mata Pelajaran', 12 => 'Modul Ajar / RPP Per Program', 13 => 'Penyusunan RPP oleh Tutor',
-            14 => 'Pola Pengelolaan Kelas & Rombel', 15 => 'Metode Pembelajaran Interaktif',
-            16 => 'Kehadiran Rata-rata Peserta Didik', 17 => 'Kehadiran Rata-rata Pendidik',
-            18 => 'Kualifikasi Akademik Pendidik', 19 => 'Sertifikasi & Diklat Pendidik',
-            20 => 'Pengalaman Mengajar Pendidik', 21 => 'Kualifikasi Akademik Tendik',
-            22 => 'Pelatihan & Diklat Tendik', 23 => 'Pengalaman Kerja Tendik',
-            24 => 'Peralatan Pembelajaran Umum', 25 => 'Ketersediaan Bahan Ajar & Modul',
-            26 => 'Daftar Judul Buku/Modul Teks', 27 => 'Peralatan Praktik / Vokasi',
-            28 => 'Jenis & Luas Ruangan Belajar/Lab', 29 => 'Status Kepemilikan Gedung (SHM/Sewa)',
-            30 => 'Latar Belakang & Profil Pimpinan', 31 => 'Diklat Kepemimpinan Pimpinan',
-            32 => 'Forum Konsultasi Masyarakat', 33 => 'SK Pemilihan Kepengurusan Forum',
-            34 => 'Rumusan Visi Lembaga', 35 => 'Rumusan Misi Lembaga', 36 => 'Rumusan Tujuan Lembaga',
-            37 => 'Kesesuaian Desa Binaan dengan Visi-Misi', 38 => 'Rencana Strategis (Renstra 5 Tahun)',
-            39 => 'Rencana Kerja Tahunan (RKT)', 40 => 'Rencana Pengembangan Anggaran & Dana',
-            41 => 'Pelaksanaan Survei IKBM', 42 => 'Pemanfaatan Hasil Survei IKBM',
-            43 => 'Keterlibatan Masyarakat dalam Program', 44 => 'Papan Nama & Identitas Lembaga',
-            45 => 'Struktur Organisasi PKBM', 46 => 'Uraian Tugas & Tupoksi PTK',
-            47 => 'Kerjasama Kemitraan (MoU/DUDI)', 48 => 'Jadwal Kegiatan Rutin Pembelajaran',
-            49 => 'Jumlah Rombongan Belajar', 50 => 'Kesinambungan Program & Tahun Ajaran',
-            51 => 'Instrumen Monev Internal (TPMI)', 52 => 'Laporan Hasil Monev Internal', 53 => 'Metode & Teknis Monev',
-            54 => 'Laporan Rekomendasi & Tindak Lanjut', 55 => 'Laporan Keuangan Periodik',
-            56 => 'Dokumen Bukti LPJ BOP', 57 => 'Pengesahan Laporan oleh Dinas/Pihak Terkait',
-            58 => 'Sumber Dana Pemerintah (BOP/APBD)', 59 => 'Sumber Dana Swadana, Iuran & CSR', 60 => 'Rencana Alokasi Anggaran Pendidikan',
-            61 => 'Tenaga Administrasi / Kasir Keuangan', 62 => 'Buku Kas Umum & Rekonsiliasi Saldo',
-            63 => 'Pedoman Penilaian & Standar KKM', 64 => 'Penilaian Formatif, Tugas, UTS & UAS',
-            65 => 'Keikutsertaan Ujian Nasional / UPK / ANBK', 66 => 'Evaluasi Akhir Kelulusan Peserta Didik',
-            67 => 'Rapor Hasil Belajar Warga Belajar', 68 => 'Data Dokumentasi & Tracer Alumni/Lulusan',
-            69 => 'Penghargaan / Prestasi Pendidik', 70 => 'Penghargaan / Prestasi Peserta Didik',
-            71 => 'Penghargaan / Prestasi Tendik', 72 => 'Penghargaan / Prestasi Lembaga PKBM',
-        ];
-    @endphp
-
     <div class="space-y-4 mb-8">
         @foreach($progressStandar as $nomor => $standar)
-            <div class="bg-white border border-surface-border rounded-xl overflow-hidden shadow-xs" x-data="{ buka: {{ $standar['persen'] < 100 ? 'true' : 'false' }} }">
+            @php
+                $kurangSt = $standar['total'] - $standar['terpenuhi'];
+            @endphp
+            <div class="bg-white border border-surface-border rounded-xl overflow-hidden shadow-xs"
+                 x-data="{ buka: {{ $kurangSt > 0 ? 'true' : 'false' }} }"
+                 x-show="filterStatus === 'semua' || (filterStatus === 'belum' && {{ $kurangSt }} > 0) || (filterStatus === 'lengkap' && {{ $standar['terpenuhi'] }} > 0)">
                 <button @click="buka = !buka"
                     class="w-full flex items-center justify-between px-6 py-4 hover:bg-slate-50 transition-colors text-left border-b border-transparent"
                     :class="buka ? 'border-slate-100 bg-slate-50/50' : ''">
@@ -145,7 +187,14 @@
                         <span class="w-8 h-8 rounded-full bg-ink-900 text-white text-xs font-bold font-mono flex items-center justify-center flex-shrink-0">{{ $nomor }}</span>
                         <div>
                             <div class="text-sm font-bold text-ink-900">Standar {{ $nomor }}: {{ $standar['label'] }}</div>
-                            <div class="text-xs text-muted-600 mt-0.5">{{ $standar['terpenuhi'] }} dari {{ $standar['total'] }} butir indikator terpenuhi</div>
+                            <div class="text-xs text-muted-600 mt-0.5">
+                                {{ $standar['terpenuhi'] }} dari {{ $standar['total'] }} butir indikator terpenuhi
+                                @if($kurangSt > 0)
+                                    · <span class="text-rose-600 font-semibold">{{ $kurangSt }} butir belum lengkap</span>
+                                @else
+                                    · <span class="text-emerald-600 font-semibold">Lengkap 100%</span>
+                                @endif
+                            </div>
                         </div>
                     </div>
                     <div class="flex items-center gap-3">
@@ -162,12 +211,15 @@
                     <div class="grid grid-cols-1 md:grid-cols-2 divide-y md:divide-y-0 md:divide-x divide-slate-100">
                         @foreach($standar['butir_list'] as $butir)
                             @php
-                                $terpenuhi = $cekData[$butir] ?? false;
-                                $dokFisik  = $dokumenPerButir[$butir] ?? null;
-                                $statusOk  = $terpenuhi || ($dokFisik !== null);
-                                $subInfo   = $subModulMap[$butir] ?? null;
+                                $terpenuhi  = $cekData[$butir] ?? false;
+                                $dokFisik   = $dokumenPerButir[$butir] ?? null;
+                                $statusOk   = $terpenuhi || ($dokFisik !== null);
+                                $subInfo    = $subModulMap[$butir] ?? null;
+                                $labelItem  = $butirLabel[$butir] ?? "Butir {$butir}";
+                                $syaratItem = $syaratButir[$butir] ?? 'Data operasional belum tercatat atau belum ada berkas bukti fisik terunggah.';
                             @endphp
-                            <div class="p-4 hover:bg-slate-50/70 transition-colors flex flex-col justify-between border-b border-slate-100">
+                            <div class="p-4 hover:bg-slate-50/70 transition-colors flex flex-col justify-between border-b border-slate-100"
+                                 x-show="(filterStatus === 'semua' || (filterStatus === 'belum' && !{{ $statusOk ? 'true' : 'false' }}) || (filterStatus === 'lengkap' && {{ $statusOk ? 'true' : 'false' }})) && (cariTeks === '' || '{{ strtolower($labelItem) }}'.includes(cariTeks.toLowerCase()) || '{{ $butir }}'.includes(cariTeks) || '{{ strtolower($syaratItem) }}'.includes(cariTeks.toLowerCase()))">
                                 <div>
                                     <div class="flex items-start justify-between gap-3 mb-1.5">
                                         <div class="flex items-center gap-2">
@@ -184,23 +236,37 @@
                                             {{ $statusOk ? 'Terpenuhi' : 'Belum Terisi' }}
                                         </span>
                                     </div>
-                                    <p class="text-xs text-slate-700 font-medium pl-7">{{ $butirLabel[$butir] ?? '' }}</p>
+                                    <p class="text-xs text-slate-800 font-semibold pl-7">{{ $labelItem }}</p>
+
+                                    @if(!$statusOk)
+                                        <div class="mt-2.5 ml-7 p-2.5 bg-rose-50/80 border border-rose-200/90 rounded-lg text-xs">
+                                            <div class="flex items-start gap-2">
+                                                <x-komponen.ikon nama="information-circle" kelas="w-4 h-4 text-rose-600 flex-shrink-0 mt-0.5" />
+                                                <div class="flex-1">
+                                                    <span class="font-bold text-rose-900">Kekurangan Data:</span>
+                                                    <span class="text-rose-800">{{ $syaratItem }}</span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    @endif
                                 </div>
 
                                 <div class="mt-3 pl-7 pt-2 border-t border-dashed border-slate-200 flex flex-wrap items-center justify-between gap-2">
                                     {{-- Link Sub-Modul Terkait --}}
                                     @if($subInfo)
-                                        <a href="{{ $subInfo['url'] }}" class="inline-flex items-center gap-1 text-[11px] font-semibold text-slate-600 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 px-2 py-1 rounded-md transition-colors">
+                                        <a href="{{ $subInfo['url'] }}" class="inline-flex items-center gap-1 text-[11px] font-semibold text-slate-600 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 px-2 py-1 rounded-md transition-colors min-h-[32px]">
                                             <span>Kelola di {{ $subInfo['modul'] }}</span>
-                                            <x-komponen.ikon nama="external-link" kelas="w-3 h-3" />
+                                            <x-komponen.ikon nama="arrow-top-right-on-square" kelas="w-3 h-3" />
                                         </a>
+                                    @else
+                                        <span></span>
                                     @endif
 
                                     {{-- Bukti Dokumen Terunggah --}}
                                     <div class="flex items-center gap-2">
                                         @if($dokFisik && $dokFisik->file_url)
                                             <a href="{{ asset('storage/' . $dokFisik->file_url) }}" target="_blank"
-                                               class="inline-flex items-center gap-1 text-[11px] font-bold text-sky-700 bg-sky-50 border border-sky-200 hover:bg-sky-100 px-2.5 py-1 rounded-md transition-colors"
+                                               class="inline-flex items-center gap-1 text-[11px] font-bold text-sky-700 bg-sky-50 border border-sky-200 hover:bg-sky-100 px-2.5 py-1 rounded-md transition-colors min-h-[32px]"
                                                title="{{ $dokFisik->judul }}">
                                                 <x-komponen.ikon nama="document" kelas="w-3.5 h-3.5" />
                                                 <span>{{ Str::limit($dokFisik->judul, 16) }}</span>
@@ -214,76 +280,15 @@
                                                 </button>
                                             </form>
                                         @else
-                                            <button onclick="document.getElementById('modal-upload-{{ $butir }}').showModal()"
-                                                class="inline-flex items-center gap-1 text-[11px] font-semibold text-slate-500 hover:text-slate-900 border border-slate-200 hover:border-slate-400 px-2 py-1 rounded-md transition-colors">
+                                            <button type="button"
+                                                @click="bukaModalUpload({{ $nomor }}, {{ $butir }}, '{{ addslashes($labelItem) }}', '{{ addslashes($dokFisik?->deskripsi ?? '') }}', {{ $dokFisik ? 'true' : 'false' }}, '{{ $dokFisik ? asset('storage/' . $dokFisik->file_url) : '' }}', '{{ $dokFisik?->tipe_file ?? '' }}')"
+                                                class="inline-flex items-center gap-1 text-[11px] font-semibold text-slate-500 hover:text-slate-900 border border-slate-200 hover:border-slate-400 px-2 py-1 rounded-md transition-colors min-h-[32px]">
                                                 <x-komponen.ikon nama="plus" kelas="w-3 h-3" />
-                                                <span>
-                                                    Bukti Fisik</span>
+                                                <span>Bukti Fisik</span>
                                             </button>
                                         @endif
                                     </div>
                                 </div>
-
-                                {{-- Modal Upload Dokumen Per Butir --}}
-                                <dialog id="modal-upload-{{ $butir }}" class="rounded-2xl shadow-2xl border border-slate-200 p-0 backdrop:bg-black/40 max-w-md w-full">
-                                    <div class="p-6">
-                                        <div class="flex items-center justify-between mb-3 pb-3 border-b border-slate-100">
-                                            <div>
-                                                <h3 class="font-bold text-sm text-slate-900">Upload Dokumen Bukti Fisik</h3>
-                                                <p class="text-xs text-slate-500 font-mono">Standar {{ $nomor }} - Butir {{ $butir }}</p>
-                                            </div>
-                                            <button type="button" onclick="document.getElementById('modal-upload-{{ $butir }}').close()" class="text-slate-400 hover:text-slate-700">✕</button>
-                                        </div>
-                                        <p class="text-xs text-slate-700 font-medium mb-4 bg-slate-50 p-2.5 rounded-lg border border-slate-100">
-                                            {{ $butirLabel[$butir] ?? '' }}
-                                        </p>
-
-                                        @if($dokFisik && $dokFisik->file_url)
-                                            <div class="mb-4 p-3 bg-sky-50 border border-sky-200 rounded-lg text-xs">
-                                                <div class="font-bold text-sky-900">Dokumen Saat Ini:</div>
-                                                <a href="{{ asset('storage/' . $dokFisik->file_url) }}" target="_blank" class="text-sky-700 underline font-semibold flex items-center gap-1 mt-1">
-                                                    {{ $dokFisik->judul }} ({{ strtoupper($dokFisik->tipe_file ?? 'FILE') }}) ↗
-                                                </a>
-                                            </div>
-                                        @endif
-
-                                        <form action="{{ route('admin.akreditasi.dokumen.upload') }}" method="POST" enctype="multipart/form-data" class="space-y-3">
-                                            @csrf
-                                            <input type="hidden" name="standar" value="{{ $nomor }}">
-                                            <input type="hidden" name="butir_ke" value="{{ $butir }}">
-                                            <input type="hidden" name="status" value="ada">
-                                            <div>
-                                                <label class="text-[10px] font-bold text-slate-500 uppercase">Judul Dokumen Bukti *</label>
-                                                <input type="text" name="judul" required placeholder="Contoh: SK Pengurus Forum / Notulen Rapat"
-                                                    value="{{ $dokFisik?->judul ?? ($butirLabel[$butir] ?? '') }}"
-                                                    class="mt-1 w-full border border-slate-200 rounded-lg px-3 py-2 text-xs focus:outline-none focus:border-slate-900">
-                                            </div>
-                                            <div>
-                                                <label class="text-[10px] font-bold text-slate-500 uppercase">Keterangan / Catatan Bukti</label>
-                                                <textarea name="deskripsi" rows="2" placeholder="Catatan kesesuaian dokumen..."
-                                                    class="mt-1 w-full border border-slate-200 rounded-lg px-3 py-2 text-xs focus:outline-none focus:border-slate-900">{{ $dokFisik?->deskripsi }}</textarea>
-                                            </div>
-                                            <div>
-                                                @include('komponen.ui.drag-drop-upload', [
-                                                    'name' => 'file_dokumen',
-                                                    'label' => 'Pilih File Berkas Bukti Fisik',
-                                                    'accept' => '.pdf,.jpg,.jpeg,.png,.webp,.xlsx,.docx',
-                                                    'required' => $dokFisik ? false : true,
-                                                    'hint' => 'Format: PDF, DOCX, XLSX, JPG, PNG (Maks. 10MB)',
-                                                    'height' => 'h-24'
-                                                ])
-                                            </div>
-                                            <div class="flex flex-col-reverse sm:flex-row sm:items-center sm:justify-end gap-2 pt-3 border-t border-slate-100">
-                                                <x-komponen.ui.tombol tipe="button" onclick="document.getElementById('modal-upload-{{ $butir }}').close()" varian="secondary" ukuran="sm" kelas="w-full sm:w-auto">
-                                                    Batal
-                                                </x-komponen.ui.tombol>
-                                                <x-komponen.ui.tombol tipe="submit" varian="primary" ukuran="sm" ikon="check" kelas="w-full sm:w-auto">
-                                                    {{ $dokFisik ? 'Ganti / Simpan Dokumen' : 'Unggah Dokumen' }}
-                                                </x-komponen.ui.tombol>
-                                            </div>
-                                        </form>
-                                    </div>
-                                </dialog>
                             </div>
                         @endforeach
                     </div>
@@ -346,7 +351,7 @@
                                         <a href="{{ asset('storage/' . $dok->file_url) }}" target="_blank"
                                            class="inline-flex items-center gap-1 px-2.5 py-1 bg-slate-900 text-white rounded-md text-[11px] font-bold hover:bg-black transition-colors">
                                             <span>Unduh / Buka</span>
-                                            <x-komponen.ikon nama="external-link" kelas="w-3 h-3" />
+                                            <x-komponen.ikon nama="arrow-top-right-on-square" kelas="w-3 h-3" />
                                         </a>
                                     @endif
                                     <form action="{{ route('admin.akreditasi.dokumen.hapus', $dok) }}" method="POST" onsubmit="return confirm('Hapus dokumen ini?');" class="inline">
@@ -383,7 +388,7 @@
                             @if($dok->file_url)
                                 <a href="{{ asset('storage/' . $dok->file_url) }}" target="_blank"
                                    class="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 bg-slate-900 text-white rounded-lg text-xs font-bold hover:bg-black transition-colors min-h-[44px]">
-                                    <x-komponen.ikon nama="external-link" kelas="w-3.5 h-3.5" />
+                                    <x-komponen.ikon nama="arrow-top-right-on-square" kelas="w-3.5 h-3.5" />
                                     <span>Unduh / Buka</span>
                                 </a>
                             @endif
@@ -425,7 +430,7 @@
                         'standar' => 'Standar 5',
                         'butir' => 'Butir 24-29, 44',
                         'url' => route('admin.akreditasi.sarpras.index'),
-                        'desc' => 'Peralatan belajar, bahan ajar, modul teks, alat praktik vokasi, lab komputer & legalitas SHM'
+                        'desc' => 'Peralatan belajar, bahan ajar, modul teks Kurikulum Merdeka, lab komputer & legalitas SHM'
                     ],
                     [
                         'judul' => 'Pengelolaan Lembaga',
@@ -491,4 +496,139 @@
         </div>
     </div>
 
+    {{-- MODAL UNIVERSAL OPERASIONAL: UPLOAD DOKUMEN BUKTI FISIK --}}
+    <x-komponen.ui.modal-operasional
+        id="modal-upload-akreditasi"
+        judul="Upload Dokumen Bukti Fisik Akreditasi"
+        subjudul="Unggah berkas bukti fisik resmi untuk melengkapi butir terpilih"
+        ikon="document"
+        warnaIkon="navy"
+        lebar="md"
+        formAction="{{ route('admin.akreditasi.dokumen.upload') }}"
+        formMethod="POST"
+        enctype="multipart/form-data"
+        teksSubmit="Simpan Dokumen"
+        varianSubmit="primary">
+
+        <input type="hidden" name="standar" :value="uploadStandar">
+        <input type="hidden" name="butir_ke" :value="uploadButir">
+        <input type="hidden" name="status" value="ada">
+
+        <div class="space-y-4">
+            <div class="p-3 bg-slate-50 border border-slate-200 rounded-xl text-xs">
+                <div class="text-[10px] font-mono font-bold uppercase text-slate-500">
+                    Standar <span x-text="uploadStandar"></span> · Butir <span x-text="uploadButir"></span>
+                </div>
+                <div class="font-bold text-slate-900 mt-1" x-text="uploadJudul"></div>
+            </div>
+
+            <template x-if="uploadStatusOk && uploadFileUrl">
+                <div class="p-3 bg-sky-50 border border-sky-200 rounded-xl text-xs flex items-center justify-between">
+                    <div>
+                        <div class="font-bold text-sky-900">Dokumen Aktif Tersimpan:</div>
+                        <a :href="uploadFileUrl" target="_blank" class="text-sky-700 underline font-semibold flex items-center gap-1 mt-0.5">
+                            <span x-text="'Buka File (' + uploadTipeFile.toUpperCase() + ')'"></span>
+                            <x-komponen.ikon nama="arrow-top-right-on-square" kelas="w-3 h-3" />
+                        </a>
+                    </div>
+                    <span class="text-[10px] font-bold px-2 py-0.5 bg-sky-100 text-sky-800 rounded">Terunggah</span>
+                </div>
+            </template>
+
+            <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Judul Dokumen Bukti *</label>
+                <input type="text" name="judul" x-model="uploadJudul" required placeholder="Contoh: SK Pengurus Forum / Notulen Rapat"
+                       class="w-full border border-slate-200 rounded-lg px-3 py-2 text-xs focus:outline-none focus:border-slate-900">
+            </div>
+
+            <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Catatan / Keterangan Dokumen</label>
+                <textarea name="deskripsi" rows="2" x-model="uploadDeskripsi" placeholder="Catatan kesesuaian dokumen..."
+                          class="w-full border border-slate-200 rounded-lg px-3 py-2 text-xs focus:outline-none focus:border-slate-900"></textarea>
+            </div>
+
+            <div>
+                @include('komponen.ui.drag-drop-upload', [
+                    'name' => 'file_dokumen',
+                    'label' => 'Pilih File Berkas Bukti Fisik',
+                    'accept' => '.pdf,.jpg,.jpeg,.png,.webp,.xlsx,.docx',
+                    'required' => false,
+                    'hint' => 'Format: PDF, DOCX, XLSX, JPG, PNG (Maks. 10MB)',
+                    'height' => 'h-24'
+                ])
+            </div>
+        </div>
+    </x-komponen.ui.modal-operasional>
+
+    {{-- MODAL OPERASIONAL: DAFTAR TUGAS AKREDITASI (TO-DO LIST) --}}
+    <x-komponen.ui.modal-operasional
+        id="modal-todo-akreditasi"
+        judul="Daftar Butir yang Belum Lengkap"
+        subjudul="Rangkuman seluruh butir yang memerlukan tindakan pengisian data atau unggah berkas"
+        ikon="clipboard-document-list"
+        warnaIkon="rose"
+        lebar="2xl"
+        teksBatal="Tutup">
+
+        <div class="space-y-4 max-h-[65vh] overflow-y-auto pr-1">
+            @if(count($butirBelumLengkap) > 0)
+                <div class="p-3 bg-amber-50 border border-amber-200 rounded-xl text-xs text-amber-900 flex items-start gap-2">
+                    <x-komponen.ikon nama="information-circle" kelas="w-4 h-4 text-amber-700 flex-shrink-0 mt-0.5" />
+                    <div>
+                        Terdapat <strong>{{ count($butirBelumLengkap) }} butir indikator</strong> yang belum memiliki data operasional di sistem maupun dokumen bukti fisik terunggah. Lengkapi butir di bawah untuk mencapai target akreditasi unggul.
+                    </div>
+                </div>
+
+                <div class="space-y-2.5">
+                    @foreach($butirBelumLengkap as $idx => $b)
+                        <div class="p-3.5 border border-slate-200 rounded-xl hover:border-slate-400 bg-white transition-colors">
+                            <div class="flex items-start justify-between gap-2 mb-1.5">
+                                <div class="flex items-center gap-2">
+                                    <span class="px-2 py-0.5 rounded text-[10px] font-mono font-bold uppercase bg-rose-100 text-rose-800">
+                                        Butir {{ $b['butir'] }}
+                                    </span>
+                                    <span class="text-[10px] font-bold text-slate-500">
+                                        Standar {{ $b['standar'] }}: {{ $b['nama_standar'] }}
+                                    </span>
+                                </div>
+                                <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-rose-50 text-rose-700 border border-rose-200">
+                                    Belum Lengkap
+                                </span>
+                            </div>
+
+                            <h4 class="text-xs font-bold text-slate-900">{{ $b['judul'] }}</h4>
+                            <p class="text-xs text-rose-700 font-medium mt-1 bg-rose-50/70 p-2 rounded-lg border border-rose-100">
+                                {{ $b['syarat'] }}
+                            </p>
+
+                            <div class="mt-2.5 pt-2 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
+                                @if($b['sub_modul'])
+                                    <a href="{{ $b['sub_modul']['url'] }}" class="inline-flex items-center gap-1 text-[11px] font-bold text-slate-700 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 px-2.5 py-1 rounded-md transition-colors min-h-[32px]">
+                                        <span>Input di {{ $b['sub_modul']['modul'] }}</span>
+                                        <x-komponen.ikon nama="arrow-top-right-on-square" kelas="w-3.5 h-3.5" />
+                                    </a>
+                                @else
+                                    <span></span>
+                                @endif
+
+                                <button type="button"
+                                        @click="document.getElementById('modal-todo-akreditasi').close(); bukaModalUpload({{ $b['standar'] }}, {{ $b['butir'] }}, '{{ addslashes($b['judul']) }}', '', false, '', '')"
+                                        class="inline-flex items-center gap-1 text-[11px] font-bold text-slate-900 bg-white hover:bg-slate-50 border border-slate-300 px-2.5 py-1 rounded-md transition-colors min-h-[32px]">
+                                    <x-komponen.ikon nama="plus" kelas="w-3.5 h-3.5" />
+                                    <span>Unggah Bukti Fisik</span>
+                                </button>
+                            </div>
+                        </div>
+                    @endforeach
+                </div>
+            @else
+                <div class="text-center py-8 text-emerald-700 text-xs">
+                    <x-komponen.ikon nama="check-circle" kelas="w-8 h-8 text-emerald-600 mx-auto mb-2" />
+                    <div class="font-bold text-sm">Luar Biasa!</div>
+                    <div class="text-slate-500 mt-1">Seluruh 72 butir indikator telah terpenuhi lengkap.</div>
+                </div>
+            @endif
+        </div>
+    </x-komponen.ui.modal-operasional>
+</div>
 @endsection

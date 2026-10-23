@@ -1208,6 +1208,55 @@ erDiagram
 
 ---
 
+### [2026-10-23] Penyelarasan Penuh Modul 8 Standar Akreditasi BAN-PDM & Penghapusan Residu Non-Kesetaraan
+- **Tujuan**: Memastikan 100% dari 72 butir instrumen digital 8 Standar Akreditasi BAN-PDM/BAN-PNF selaras secara murni dengan Pendidikan Kesetaraan (Paket A, Paket B, dan Paket C) berdasarkan regulasi Kurikulum Merdeka (Permendikbudristek No. 12 Tahun 2024), serta mengeliminasi seluruh residu penyebutan kursus, vokasi, dan PAUD/keaksaraan yang tidak relevan dengan PKBM Pintar Berbakat.
+- **Pembaruan Butir Instrumen & Logika Sistem**:
+  - [app/Http/Controllers/Admin/AkreditasiAdminController.php](file:///c:/laragon/www/SIMPIKAT/app/Http/Controllers/Admin/AkreditasiAdminController.php):
+    - Penyesuaian deteksi data otomatis butir 62 (Standar 7 Pembiayaan - Buku Kas Umum) agar langsung mendeteksi eksistensi tabel transaksional `KeuanganTransaksiKas`.
+    - Penyesuaian nama sub-modul butir 27 menjadi `Peralatan Praktik Belajar & Lab IT`.
+  - [app/Http/Controllers/Asesor/AsesorAkreditasiController.php](file:///c:/laragon/www/SIMPIKAT/app/Http/Controllers/Asesor/AsesorAkreditasiController.php):
+    - Pembaruan judul butir 2: `Capaian Pembelajaran (CP) Kurikulum Merdeka Fase A s.d. F`.
+    - Pembaruan judul butir 27: `Ketersediaan Peralatan Praktik Belajar, Komputer & Multimedia Kesetaraan`.
+- **Pembersihan Antarmuka Pengguna (Blade Views)**:
+  - [resources/views/admin/akreditasi/index.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/admin/akreditasi/index.blade.php):
+    - Penyelarasan label butir 2 (CP Kurikulum Merdeka Paket A, B, C), butir 27 (Peralatan Praktik Belajar & Lab IT Kesetaraan), butir 56 (Dokumen Bukti LPJ BOSP Kesetaraan), dan butir 58 (Sumber Dana BOSP/APBD).
+    - Pembersihan deskripsi sub-modul Sarpras dari kata 'alat praktik vokasi' menjadi 'modul teks Kurikulum Merdeka & lab komputer'.
+  - [resources/views/admin/akreditasi/sarpras.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/admin/akreditasi/sarpras.blade.php):
+    - Pembaruan checklist butir Standar 5 menjadi `Peralatan Praktik Belajar & Lab IT`.
+  - [resources/views/admin/akreditasi/kurikulum.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/admin/akreditasi/kurikulum.blade.php):
+    - Pembatasan formulir jenis program pada tab SKL murni menjadi `Pendidikan Kesetaraan (Paket A, B, dan C)`.
+  - [resources/views/asesor/buku_induk/index.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/asesor/buku_induk/index.blade.php):
+    - Penghapusan opsi filter 'Kursus Vokasi' pada portal asesmen buku induk.
+- **Penyelarasan Dokumen Arsitektur**:
+  - [docs/architecture.md](file:///c:/laragon/www/SIMPIKAT/docs/architecture.md): Pembaruan bab 6.2 agar mencerminkan 8 Standar Nasional Pendidikan Kesetaraan (Paket A, Paket B, dan Paket C) dengan pemetaan butir 1 s.d. 72 yang 100% presisi dengan kode sumber.
+- **Verifikasi Pengujian Otomatis**:
+  - `tests/Feature/AkreditasiTest.php` lulus 100% (14 tests, 48 assertions).
+  - `tests/Feature/AsesorPortalTest.php` lulus 100% (7 tests, 22 assertions).
+  - Kompilasi `view:cache` berhasil tanpa galat.
+
+---
+
+### [2026-10-23] Implementasi Gap Analysis Engine, Bilah Filter Kesiapan & Lembar Audit Akreditasi A4
+- **Latar Belakang & Kebutuhan Pengguna**:
+  - Memberikan transparansi mutlak kepada pengguna (Admin TU dan Pimpinan PKBM) agar dapat mengetahui butir apa saja yang benar-benar belum lengkap, mengapa butir tersebut belum terpenuhi, dan tindakan langsung apa yang harus dilakukan.
+- **Implementasi Fitur & Logika Sistem**:
+  1. **Kamus Diagnosa Syarat Pemenuhan 72 Butir (`$syaratButir`)**:
+     - Ditambahkan kamus diagnosa lengkap pada [app/Http/Controllers/Admin/AkreditasiAdminController.php](file:///c:/laragon/www/SIMPIKAT/app/Http/Controllers/Admin/AkreditasiAdminController.php) yang menjelaskan secara spesifik alasan data belum lengkap untuk setiap butir (1 s.d. 72).
+     - Membangun metode `hitungStatusAkreditasi()` yang menghitung daftar `$butirBelumLengkap`, jumlah butir tertunda, dan memetakan aksi pemenuhan ke modul terkait.
+  2. **Bilah Filter Kesiapan Cepat & Live Search**:
+     - Memperbarui [resources/views/admin/akreditasi/index.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/admin/akreditasi/index.blade.php) dengan bilah filter interaktif Alpine.js: `Semua Butir (72)`, `Belum Lengkap Saja`, dan `Sudah Lengkap`, serta kotak pencarian live untuk memfilter butir secara instan.
+     - Setiap butir yang belum lengkap dilengkapi kartu petunjuk peringatan bernilai tinggi (*Kekurangan Data*) dengan ikon `information-circle` serta tombol langsung menuju formulir sistem terkait.
+  3. **Laci Rangkuman Tindakan Cepat (To-Do List Drawer)**:
+     - Mengembangkan modal operasional adaptif mobile-first [modal-operasional.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/komponen/ui/modal-operasional.blade.php) berlabel *Daftar Tugas Belum Lengkap* yang merangkum seluruh butir tertunda dalam satu daftar terstruktur lengkap dengan tombol aksi langsung.
+  4. **Penyatuan Modal Unggah Bukti Fisik (Universal Operational Modal)**:
+     - Menggantikan 72 dialog HTML ad-hoc sebelumnya dengan satu modal dinamis tunggal berbasis `<x-komponen.ui.modal-operasional>` dan `<x-komponen.ui.drag-drop-upload>`, mencegah penumpukan elemen DOM dan menjamin nol bentrok modal/z-index.
+  5. **Lembar Cetak Rekapitulasi Audit Kesiapan Akreditasi Format A4**:
+     - Mendaftarkan rute `admin.akreditasi.cetak_audit` pada [routes/admin.php](file:///c:/laragon/www/SIMPIKAT/routes/admin.php).
+     - Mengembangkan template cetak resmi [resources/views/admin/akreditasi/cetak_audit.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/admin/akreditasi/cetak_audit.blade.php) berstandar A4 print formal berlogo PKBM Pintar Berbakat, tabel rekapitulasi capaian 8 standar, rincian butir yang belum lengkap beserta petunjuk tindak lanjut, dan blok tanda tangan pengesahan pimpinan.
+- **Kepatuhan Aturan**: Bebas karakter em-dash (`—`), bebas efek backdrop-blur (`bg-black/60`), touch target >= 44x44px, dan 100% Bahasa Indonesia baku.
+
+---
+
 ## 6. Panduan Penggunaan Dokumen Ini untuk Pembuatan Dokumen Formal
 
 1. **Pembuatan Dokumen SRS (Software Requirements Specification - IEEE 830)**:

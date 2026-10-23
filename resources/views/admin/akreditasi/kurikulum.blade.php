@@ -213,10 +213,8 @@
                             @csrf @method('PUT')
                             <div>
                                 <label class="text-[10px] font-bold text-muted-600 uppercase">Jenis Program</label>
-                                <select name="jenis_program" class="mt-1 w-full border border-surface-border rounded-lg px-3 py-1.5 text-xs">
-                                    @foreach(['kesetaraan','kursus','keaksaraan','paud','life_skill','tbm','lainnya'] as $j)
-                                        <option value="{{ $j }}" @selected(($p->jenis_program ?? 'kesetaraan') === $j)>{{ ucfirst(str_replace('_', ' ', $j)) }}</option>
-                                    @endforeach
+                                <select name="jenis_program" class="mt-1 w-full border border-surface-border rounded-lg px-3 py-1.5 text-xs bg-slate-50 text-slate-800 font-medium">
+                                    <option value="kesetaraan" selected>Pendidikan Kesetaraan (Paket A, B, dan C)</option>
                                 </select>
                             </div>
                             <div>

@@ -53,11 +53,10 @@
             <div>
                 <label class="block text-[11px] font-bold uppercase tracking-wider text-muted-600 mb-1.5">Program</label>
                 <select name="program" class="w-full px-3 py-2 text-xs border border-surface-border rounded-xl bg-white text-ink-900 focus:outline-none">
-                    <option value="">Semua Program</option>
+                    <option value="">Semua Program Kesetaraan</option>
                     <option value="Paket A" {{ $program === 'Paket A' ? 'selected' : '' }}>Paket A</option>
                     <option value="Paket B" {{ $program === 'Paket B' ? 'selected' : '' }}>Paket B</option>
                     <option value="Paket C" {{ $program === 'Paket C' ? 'selected' : '' }}>Paket C</option>
-                    <option value="Kursus Vokasi" {{ $program === 'Kursus Vokasi' ? 'selected' : '' }}>Kursus Vokasi</option>
                 </select>
             </div>
 

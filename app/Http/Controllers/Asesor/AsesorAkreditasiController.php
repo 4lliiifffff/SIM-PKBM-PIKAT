@@ -70,7 +70,7 @@ class AsesorAkreditasiController extends Controller
 
     private array $judulButir = [
         1  => 'Standar Kompetensi Lulusan (SKL)',
-        2  => 'Capaian Pembelajaran (Per Tingkat)',
+        2  => 'Capaian Pembelajaran (CP) Kurikulum Merdeka Fase A s.d. F',
         3  => 'Jenis & Ragam Program Layanan Pendidikan',
         4  => 'Program Desa / Komunitas Binaan',
         5  => 'Struktur Kurikulum Program',
@@ -95,7 +95,7 @@ class AsesorAkreditasiController extends Controller
         24 => 'Inventaris Peralatan Media Pembelajaran',
         25 => 'Ketersediaan Modul & Bahan Ajar',
         26 => 'Kecukupan Rasio Bahan Ajar per Warga Belajar',
-        27 => 'Ketersediaan Peralatan Praktik Vokasi & Keterampilan',
+        27 => 'Ketersediaan Peralatan Praktik Belajar, Komputer & Multimedia Kesetaraan',
         28 => 'Ketersediaan & Kondisi Ruangan Belajar',
         29 => 'Status Legalitas & Kepemilikan Lahan / Gedung',
         30 => 'Kualifikasi & Profil Kepala / Pimpinan PKBM',
