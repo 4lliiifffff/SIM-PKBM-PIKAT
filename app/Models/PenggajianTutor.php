@@ -32,13 +32,13 @@ class PenggajianTutor extends Model
     ];
 
     protected $casts = [
-        'periode_bulan'        => 'integer',
-        'periode_tahun'        => 'integer',
+        'periode_bulan' => 'integer',
+        'periode_tahun' => 'integer',
         'total_honor_tutorial' => 'float',
         'total_honor_tambahan' => 'float',
-        'total_potongan'       => 'float',
+        'total_potongan' => 'float',
         'grand_total_diterima' => 'float',
-        'tanggal_bayar'        => 'date',
+        'tanggal_bayar' => 'date',
     ];
 
     /**
@@ -74,6 +74,14 @@ class PenggajianTutor extends Model
     }
 
     /**
+     * Relasi ke transaksi kas pengeluaran keuangan SIMPIKAT.
+     */
+    public function transaksiKas(): BelongsTo
+    {
+        return $this->belongsTo(KeuanganTransaksiKas::class, 'nomor_transaksi_kas', 'nomor_transaksi');
+    }
+
+    /**
      * Helper nama periode (contoh: "Oktober 2026")
      */
     public function getNamaPeriodeAttribute(): string
@@ -85,7 +93,49 @@ class PenggajianTutor extends Model
         ];
 
         $namaBulan = $bulanIndo[$this->periode_bulan] ?? "Bulan {$this->periode_bulan}";
+
         return "{$namaBulan} {$this->periode_tahun}";
+    }
+
+    /**
+     * Accessor alias untuk total honor tutorial (sesi mengajar Poin 1 & 2).
+     */
+    public function getTotalHonorMengajarAttribute(): float
+    {
+        return (float) ($this->total_honor_tutorial ?? 0);
+    }
+
+    /**
+     * Accessor alias untuk total tugas tambahan (Poin 3 s.d. 9: Asesmen, e-Rapor, Rapat, Outing, dll).
+     */
+    public function getTotalTugasTambahanAttribute(): float
+    {
+        return (float) ($this->total_honor_tambahan ?? 0);
+    }
+
+    /**
+     * Accessor estimasi total menit mengajar dari komponen sesi tutorial.
+     */
+    public function getTotalMenitMengajarAttribute(): int
+    {
+        $tutorialItems = $this->relationLoaded('details')
+            ? $this->details->where('jenis_kegiatan', 'tutorial')
+            : $this->details()->where('jenis_kegiatan', 'tutorial')->with('skItem')->get();
+
+        return (int) $tutorialItems->sum(function ($detail) {
+            $durasi = $detail->skItem?->durasi_menit;
+            if (! $durasi) {
+                if (preg_match('/(\d+)\s*Jam/i', $detail->deskripsi, $matches)) {
+                    $durasi = (int) $matches[1] * 60;
+                } elseif (preg_match('/(\d+)\s*Menit/i', $detail->deskripsi, $matches)) {
+                    $durasi = (int) $matches[1];
+                } else {
+                    $durasi = 120;
+                }
+            }
+
+            return $durasi * ($detail->volume ?? 1);
+        });
     }
 
     /**
@@ -93,17 +143,23 @@ class PenggajianTutor extends Model
      */
     public function hitungUlangTotal(): void
     {
-        $details = $this->details;
-        $totalTutorial = $details->where('jenis_kegiatan', 'tutorial')->sum('subtotal');
-        $totalTambahan = $details->where('tipe_nilai', 'penambah')->where('jenis_kegiatan', '!=', 'tutorial')->sum('subtotal');
-        $totalPotongan = $details->where('tipe_nilai', 'pengurang')->sum('subtotal');
+        $this->unsetRelation('details');
+        $details = $this->details()->get();
+        $totalTutorial = (float) $details->where('jenis_kegiatan', 'tutorial')->sum('subtotal');
+        $totalTambahan = (float) $details->where('tipe_nilai', 'penambah')->where('jenis_kegiatan', '!=', 'tutorial')->sum('subtotal');
+        $totalPotongan = (float) $details->where('tipe_nilai', 'pengurang')->sum('subtotal');
         $grandTotal = ($totalTutorial + $totalTambahan) - $totalPotongan;
 
         $this->update([
             'total_honor_tutorial' => $totalTutorial,
             'total_honor_tambahan' => $totalTambahan,
-            'total_potongan'       => $totalPotongan,
+            'total_potongan' => $totalPotongan,
             'grand_total_diterima' => max(0, $grandTotal),
         ]);
+
+        $this->total_honor_tutorial = $totalTutorial;
+        $this->total_honor_tambahan = $totalTambahan;
+        $this->total_potongan = $totalPotongan;
+        $this->grand_total_diterima = max(0, $grandTotal);
     }
 }

@@ -20,12 +20,12 @@ class PengelolaanAdminController extends Controller
 {
     public function index(): View
     {
-        $rencanaKerja  = RencanaKerja::orderByDesc('tahun')->get();
-        $ikbm          = IdentifikasiKebutuhanBelajar::latest('tanggal_pelaksanaan')->paginate(10, pageName: 'halaman_ikbm');
-        $jadwal        = JadwalKegiatan::orderBy('tanggal_mulai')->paginate(15, pageName: 'halaman_jadwal');
-        $monev         = MonevInternal::with('tahunAjaran')->latest('tanggal')->paginate(10, pageName: 'halaman_monev');
-        $program       = ProgramPendidikan::orderBy('judul')->get();
-        $tahunAjaran   = TahunAjaran::orderByDesc('tanggal_mulai')->get();
+        $rencanaKerja = RencanaKerja::orderByDesc('tahun')->get();
+        $ikbm = IdentifikasiKebutuhanBelajar::latest('tanggal_pelaksanaan')->paginate(10, pageName: 'halaman_ikbm');
+        $jadwal = JadwalKegiatan::orderBy('tanggal_mulai')->paginate(15, pageName: 'halaman_jadwal');
+        $monev = MonevInternal::with('tahunAjaran')->latest('tanggal')->paginate(10, pageName: 'halaman_monev');
+        $program = ProgramPendidikan::orderBy('judul')->get();
+        $tahunAjaran = TahunAjaran::orderByDesc('tanggal_mulai')->get();
 
         return view('admin.akreditasi.pengelolaan', compact(
             'rencanaKerja', 'ikbm', 'jadwal', 'monev', 'program', 'tahunAjaran',
@@ -37,10 +37,10 @@ class PengelolaanAdminController extends Controller
     public function simpanRencanaKerja(Request $request): RedirectResponse
     {
         $validated = $request->validate([
-            'jenis'          => ['required', 'in:tahunan,5_tahun'],
-            'tahun'          => ['required', 'integer', 'min:2000', 'max:2100'],
-            'judul'          => ['required', 'string', 'max:255'],
-            'isi_rencana'    => ['nullable', 'array'],
+            'jenis' => ['required', 'in:tahunan,5_tahun'],
+            'tahun' => ['required', 'integer', 'min:2000', 'max:2100'],
+            'judul' => ['required', 'string', 'max:255'],
+            'isi_rencana' => ['nullable', 'array'],
             'anggaran_total' => ['nullable', 'integer', 'min:0'],
         ]);
 
@@ -58,10 +58,10 @@ class PengelolaanAdminController extends Controller
     public function updateRencanaKerja(Request $request, RencanaKerja $rencanaKerja): RedirectResponse
     {
         $validated = $request->validate([
-            'jenis'          => ['required', 'in:tahunan,5_tahun'],
-            'tahun'          => ['required', 'integer', 'min:2000', 'max:2100'],
-            'judul'          => ['required', 'string', 'max:255'],
-            'isi_rencana'    => ['nullable', 'array'],
+            'jenis' => ['required', 'in:tahunan,5_tahun'],
+            'tahun' => ['required', 'integer', 'min:2000', 'max:2100'],
+            'judul' => ['required', 'string', 'max:255'],
+            'isi_rencana' => ['nullable', 'array'],
             'anggaran_total' => ['nullable', 'integer', 'min:0'],
         ]);
 
@@ -84,6 +84,7 @@ class PengelolaanAdminController extends Controller
             Storage::disk('public')->delete($rencanaKerja->dokumen_url);
         }
         $rencanaKerja->delete();
+
         return redirect()->route('admin.akreditasi.pengelolaan.index')
             ->with('sukses', 'Rencana kerja berhasil dihapus.');
     }
@@ -93,15 +94,15 @@ class PengelolaanAdminController extends Controller
     public function simpanIkbm(Request $request): RedirectResponse
     {
         $validated = $request->validate([
-            'tanggal_pelaksanaan'      => ['required', 'date'],
-            'wilayah'                  => ['nullable', 'string', 'max:255'],
-            'metode'                   => ['required', 'in:survei,wawancara,fgd,observasi,lainnya'],
-            'hasil_identifikasi'       => ['nullable', 'string'],
-            'program_ditetapkan'       => ['nullable', 'array'],
-            'jumlah_peserta_masyarakat'=> ['nullable', 'integer', 'min:0'],
-            'keterangan'               => ['nullable', 'string'],
-            'program_ids'              => ['nullable', 'array'],
-            'program_ids.*'            => ['exists:program_pendidikan,id'],
+            'tanggal_pelaksanaan' => ['required', 'date'],
+            'wilayah' => ['nullable', 'string', 'max:255'],
+            'metode' => ['required', 'in:survei,wawancara,fgd,observasi,lainnya'],
+            'hasil_identifikasi' => ['nullable', 'string'],
+            'program_ditetapkan' => ['nullable', 'array'],
+            'jumlah_peserta_masyarakat' => ['nullable', 'integer', 'min:0'],
+            'keterangan' => ['nullable', 'string'],
+            'program_ids' => ['nullable', 'array'],
+            'program_ids.*' => ['exists:program_pendidikan,id'],
         ]);
 
         $dokumenUrl = null;
@@ -125,13 +126,13 @@ class PengelolaanAdminController extends Controller
     public function updateIkbm(Request $request, IdentifikasiKebutuhanBelajar $identifikasiKebutuhanBelajar): RedirectResponse
     {
         $validated = $request->validate([
-            'tanggal_pelaksanaan'      => ['required', 'date'],
-            'wilayah'                  => ['nullable', 'string', 'max:255'],
-            'metode'                   => ['required', 'in:survei,wawancara,fgd,observasi,lainnya'],
-            'hasil_identifikasi'       => ['nullable', 'string'],
-            'program_ditetapkan'       => ['nullable', 'array'],
-            'jumlah_peserta_masyarakat'=> ['nullable', 'integer', 'min:0'],
-            'keterangan'               => ['nullable', 'string'],
+            'tanggal_pelaksanaan' => ['required', 'date'],
+            'wilayah' => ['nullable', 'string', 'max:255'],
+            'metode' => ['required', 'in:survei,wawancara,fgd,observasi,lainnya'],
+            'hasil_identifikasi' => ['nullable', 'string'],
+            'program_ditetapkan' => ['nullable', 'array'],
+            'jumlah_peserta_masyarakat' => ['nullable', 'integer', 'min:0'],
+            'keterangan' => ['nullable', 'string'],
         ]);
 
         if ($request->hasFile('dokumen')) {
@@ -154,6 +155,7 @@ class PengelolaanAdminController extends Controller
             Storage::disk('public')->delete($identifikasiKebutuhanBelajar->dokumen_url);
         }
         $identifikasiKebutuhanBelajar->delete();
+
         return redirect()->route('admin.akreditasi.pengelolaan.index')
             ->with('sukses', 'Data IKBM berhasil dihapus.');
     }
@@ -163,13 +165,13 @@ class PengelolaanAdminController extends Controller
     public function simpanJadwal(Request $request): RedirectResponse
     {
         $validated = $request->validate([
-            'nama_kegiatan'    => ['required', 'string', 'max:255'],
-            'jenis_kegiatan'   => ['nullable', 'string', 'max:255'],
-            'tanggal_mulai'    => ['required', 'date'],
-            'tanggal_selesai'  => ['nullable', 'date', 'after_or_equal:tanggal_mulai'],
+            'nama_kegiatan' => ['required', 'string', 'max:255'],
+            'jenis_kegiatan' => ['nullable', 'string', 'max:255'],
+            'tanggal_mulai' => ['required', 'date'],
+            'tanggal_selesai' => ['nullable', 'date', 'after_or_equal:tanggal_mulai'],
             'penanggung_jawab' => ['nullable', 'string', 'max:255'],
-            'lokasi'           => ['nullable', 'string', 'max:255'],
-            'keterangan'       => ['nullable', 'string'],
+            'lokasi' => ['nullable', 'string', 'max:255'],
+            'keterangan' => ['nullable', 'string'],
         ]);
 
         $dokumentasiUrl = null;
@@ -186,13 +188,13 @@ class PengelolaanAdminController extends Controller
     public function updateJadwal(Request $request, JadwalKegiatan $jadwalKegiatan): RedirectResponse
     {
         $validated = $request->validate([
-            'nama_kegiatan'    => ['required', 'string', 'max:255'],
-            'jenis_kegiatan'   => ['nullable', 'string', 'max:255'],
-            'tanggal_mulai'    => ['required', 'date'],
-            'tanggal_selesai'  => ['nullable', 'date', 'after_or_equal:tanggal_mulai'],
+            'nama_kegiatan' => ['required', 'string', 'max:255'],
+            'jenis_kegiatan' => ['nullable', 'string', 'max:255'],
+            'tanggal_mulai' => ['required', 'date'],
+            'tanggal_selesai' => ['nullable', 'date', 'after_or_equal:tanggal_mulai'],
             'penanggung_jawab' => ['nullable', 'string', 'max:255'],
-            'lokasi'           => ['nullable', 'string', 'max:255'],
-            'keterangan'       => ['nullable', 'string'],
+            'lokasi' => ['nullable', 'string', 'max:255'],
+            'keterangan' => ['nullable', 'string'],
         ]);
 
         if ($request->hasFile('dokumentasi')) {
@@ -214,6 +216,7 @@ class PengelolaanAdminController extends Controller
             Storage::disk('public')->delete($jadwalKegiatan->dokumentasi_url);
         }
         $jadwalKegiatan->delete();
+
         return redirect()->route('admin.akreditasi.pengelolaan.index')
             ->with('sukses', 'Jadwal kegiatan berhasil dihapus.');
     }
@@ -224,12 +227,12 @@ class PengelolaanAdminController extends Controller
     {
         $validated = $request->validate([
             'tahun_ajaran_id' => ['nullable', 'exists:tahun_ajaran,id'],
-            'tanggal'         => ['required', 'date'],
-            'aspek_dinilai'   => ['nullable', 'array'],
-            'metode'          => ['required', 'in:kunjungan,laporan,diskusi,angket,lainnya'],
-            'petugas_monev'   => ['nullable', 'string', 'max:255'],
-            'temuan'          => ['nullable', 'string'],
-            'rekomendasi'     => ['nullable', 'string'],
+            'tanggal' => ['required', 'date'],
+            'aspek_dinilai' => ['nullable', 'array'],
+            'metode' => ['required', 'in:kunjungan,laporan,diskusi,angket,lainnya'],
+            'petugas_monev' => ['nullable', 'string', 'max:255'],
+            'temuan' => ['nullable', 'string'],
+            'rekomendasi' => ['nullable', 'string'],
         ]);
 
         $laporanUrl = null;
@@ -247,12 +250,12 @@ class PengelolaanAdminController extends Controller
     {
         $validated = $request->validate([
             'tahun_ajaran_id' => ['nullable', 'exists:tahun_ajaran,id'],
-            'tanggal'         => ['required', 'date'],
-            'aspek_dinilai'   => ['nullable', 'array'],
-            'metode'          => ['required', 'in:kunjungan,laporan,diskusi,angket,lainnya'],
-            'petugas_monev'   => ['nullable', 'string', 'max:255'],
-            'temuan'          => ['nullable', 'string'],
-            'rekomendasi'     => ['nullable', 'string'],
+            'tanggal' => ['required', 'date'],
+            'aspek_dinilai' => ['nullable', 'array'],
+            'metode' => ['required', 'in:kunjungan,laporan,diskusi,angket,lainnya'],
+            'petugas_monev' => ['nullable', 'string', 'max:255'],
+            'temuan' => ['nullable', 'string'],
+            'rekomendasi' => ['nullable', 'string'],
         ]);
 
         if ($request->hasFile('laporan')) {
@@ -274,6 +277,7 @@ class PengelolaanAdminController extends Controller
             Storage::disk('public')->delete($monevInternal->laporan_url);
         }
         $monevInternal->delete();
+
         return redirect()->route('admin.akreditasi.pengelolaan.index')
             ->with('sukses', 'Data monev berhasil dihapus.');
     }

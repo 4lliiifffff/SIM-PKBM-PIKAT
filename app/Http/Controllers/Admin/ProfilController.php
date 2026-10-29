@@ -21,13 +21,13 @@ class ProfilController extends Controller
         $role = $user->peran;
 
         $viewName = match ($role) {
-            'admin'          => 'admin.profil',
+            'admin' => 'admin.profil',
             'kepala_sekolah' => 'admin.profil',
-            'tutor'          => 'tutor.profil',
-            'murid'          => 'murid.profil',
-            'orang_tua'      => 'orangtua.profil',
-            'asesor'         => 'asesor.profil',
-            default          => 'admin.profil',
+            'tutor' => 'tutor.profil',
+            'murid' => 'murid.profil',
+            'orang_tua' => 'orangtua.profil',
+            'asesor' => 'asesor.profil',
+            default => 'admin.profil',
         };
 
         return view($viewName, compact('user'));
@@ -38,18 +38,18 @@ class ProfilController extends Controller
         $user = auth()->user();
 
         $request->validate([
-            'nama'                 => ['required', 'string', 'max:100'],
-            'email'                => ['required', 'email', 'max:150', 'unique:pengguna,email,' . $user->id],
-            'foto'                 => ['nullable', 'image', 'mimes:jpeg,png,webp,gif', 'max:2048'],
-            'nomor_nuptk'          => ['nullable', 'string', 'max:50'],
+            'nama' => ['required', 'string', 'max:100'],
+            'email' => ['required', 'email', 'max:150', 'unique:pengguna,email,'.$user->id],
+            'foto' => ['nullable', 'image', 'mimes:jpeg,png,webp,gif', 'max:2048'],
+            'nomor_nuptk' => ['nullable', 'string', 'max:50'],
             'institusi_pendidikan' => ['nullable', 'string', 'max:150'],
         ]);
 
         $data = $request->only('nama', 'email', 'nomor_nuptk', 'institusi_pendidikan');
         $lama = [
-            'nama'                 => $user->nama,
-            'email'                => $user->email,
-            'nomor_nuptk'          => $user->nomor_nuptk,
+            'nama' => $user->nama,
+            'email' => $user->email,
+            'nomor_nuptk' => $user->nomor_nuptk,
             'institusi_pendidikan' => $user->institusi_pendidikan,
         ];
 
@@ -60,7 +60,7 @@ class ProfilController extends Controller
             }
 
             // Simpan foto baru sebagai WebP
-            $service = new LayananKonversiWebp();
+            $service = new LayananKonversiWebp;
             $path = $service->konversiDanSimpan($request->file('foto'), 'avatar');
             $data['foto'] = $path;
         }
@@ -84,13 +84,13 @@ class ProfilController extends Controller
 
         $request->validate([
             'password_lama' => ['required', 'string'],
-            'password'      => ['required', 'string', 'min:8', 'confirmed'],
+            'password' => ['required', 'string', 'min:8', 'confirmed'],
         ], [
-            'password.min'       => 'Kata sandi baru minimal 8 karakter.',
+            'password.min' => 'Kata sandi baru minimal 8 karakter.',
             'password.confirmed' => 'Konfirmasi kata sandi baru tidak cocok.',
         ]);
 
-        if (!Hash::check($request->password_lama, $user->kata_sandi)) {
+        if (! Hash::check($request->password_lama, $user->kata_sandi)) {
             return back()->withErrors(['password_lama' => 'Kata sandi lama yang Anda masukkan salah.']);
         }
 

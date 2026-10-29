@@ -18,13 +18,13 @@ class SimpanAkunKeuanganRequest extends FormRequest
         $akunId = $this->route('akun')?->id;
 
         return [
-            'kode_akun'    => ['required', 'string', 'max:30', 'unique:akun_keuangan,kode_akun,' . ($akunId ?? 'NULL') . ',id'],
-            'nama_akun'    => ['required', 'string', 'max:150'],
-            'kategori'     => ['required', 'in:aset,kewajiban,ekuitas,pendapatan,beban'],
+            'kode_akun' => ['required', 'string', 'max:30', 'unique:akun_keuangan,kode_akun,'.($akunId ?? 'NULL').',id'],
+            'nama_akun' => ['required', 'string', 'max:150'],
+            'kategori' => ['required', 'in:aset,kewajiban,ekuitas,pendapatan,beban'],
             'saldo_normal' => ['required', 'in:debit,kredit'],
-            'saldo_awal'   => ['nullable', 'numeric', 'min:0'],
-            'deskripsi'    => ['nullable', 'string'],
-            'is_aktif'     => ['nullable', 'boolean'],
+            'saldo_awal' => ['nullable', 'numeric', 'min:0'],
+            'deskripsi' => ['nullable', 'string'],
+            'is_aktif' => ['nullable', 'boolean'],
         ];
     }
 
@@ -32,9 +32,9 @@ class SimpanAkunKeuanganRequest extends FormRequest
     {
         return [
             'kode_akun.required' => 'Kode akun wajib diisi.',
-            'kode_akun.unique'   => 'Kode akun sudah digunakan oleh akun lain.',
+            'kode_akun.unique' => 'Kode akun sudah digunakan oleh akun lain.',
             'nama_akun.required' => 'Nama akun perkiraan wajib diisi.',
-            'kategori.required'  => 'Kategori akun wajib dipilih.',
+            'kategori.required' => 'Kategori akun wajib dipilih.',
         ];
     }
 }

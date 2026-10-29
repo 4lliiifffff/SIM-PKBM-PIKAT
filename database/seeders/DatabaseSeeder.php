@@ -5,11 +5,13 @@ declare(strict_types=1);
 namespace Database\Seeders;
 
 use App\Models\Faq;
+use App\Models\MataPelajaran;
 use App\Models\PengaturanSitus;
 use App\Models\Pengguna;
 use App\Models\ProgramPendidikan;
+use App\Models\Rombel;
+use App\Models\TahunAjaran;
 use Illuminate\Database\Seeder;
-use Illuminate\Support\Facades\Hash;
 use Spatie\Permission\Models\Role;
 
 class DatabaseSeeder extends Seeder
@@ -30,8 +32,8 @@ class DatabaseSeeder extends Seeder
             RombelSeeder::class,
             BukuIndukSeeder::class,
             AkreditasiSeeder::class,
-            KeuanganAkuntansiSeeder::class,
-            KeuanganKategoriLabelSeeder::class,
+            // KeuanganAkuntansiSeeder::class, // Disembunyikan sementara sesuai kebutuhan
+            // KeuanganKategoriLabelSeeder::class, // Disembunyikan sementara sesuai kebutuhan
             BospSeeder::class,
         ]);
     }
@@ -44,14 +46,14 @@ class TahunAjaranSeeder extends Seeder
 {
     public function run(): void
     {
-        \App\Models\TahunAjaran::firstOrCreate(
+        TahunAjaran::firstOrCreate(
             ['kode' => '2025/2026-GANJIL'],
             [
-                'nama'           => '2025/2026',
-                'semester'       => 'ganjil',
-                'is_aktif'       => true,
-                'tanggal_mulai'  => '2025-07-15',
-                'tanggal_selesai'=> '2025-12-20',
+                'nama' => '2025/2026',
+                'semester' => 'ganjil',
+                'is_aktif' => true,
+                'tanggal_mulai' => '2025-07-15',
+                'tanggal_selesai' => '2025-12-20',
             ]
         );
     }
@@ -74,7 +76,7 @@ class MataPelajaranSeeder extends Seeder
         ];
 
         foreach ($mapels as $m) {
-            \App\Models\MataPelajaran::firstOrCreate(['kode_mapel' => $m['kode_mapel']], $m);
+            MataPelajaran::firstOrCreate(['kode_mapel' => $m['kode_mapel']], $m);
         }
     }
 }
@@ -86,10 +88,12 @@ class RombelSeeder extends Seeder
 {
     public function run(): void
     {
-        $ta = \App\Models\TahunAjaran::where('is_aktif', true)->first();
-        if (!$ta) return;
+        $ta = TahunAjaran::where('is_aktif', true)->first();
+        if (! $ta) {
+            return;
+        }
 
-        $tutor = \App\Models\Pengguna::where('peran', 'tutor')->first() ?? \App\Models\Pengguna::first();
+        $tutor = Pengguna::where('peran', 'tutor')->first() ?? Pengguna::first();
 
         $rombels = [
             ['nama_rombel' => 'Paket A - Kelas 6 SD',  'program' => 'Paket A', 'tingkat' => '6'],
@@ -97,9 +101,9 @@ class RombelSeeder extends Seeder
             ['nama_rombel' => 'Paket C - Kelas 12 SMA', 'program' => 'Paket C', 'tingkat' => '12'],
         ];
 
-        $mapels = \App\Models\MataPelajaran::all();
+        $mapels = MataPelajaran::all();
         foreach ($rombels as $r) {
-            $rombel = \App\Models\Rombel::firstOrCreate(
+            $rombel = Rombel::firstOrCreate(
                 ['nama_rombel' => $r['nama_rombel'], 'tahun_ajaran_id' => $ta->id],
                 array_merge($r, ['tahun_ajaran_id' => $ta->id, 'tutor_id' => $tutor?->id])
             );
@@ -183,34 +187,34 @@ class ProgramPendidikanSeeder extends Seeder
     {
         $program = [
             [
-                'kode_program'      => 'paket_a',
-                'judul'             => 'Paket A (Setara SD)',
-                'slug'              => 'paket-a',
+                'kode_program' => 'paket_a',
+                'judul' => 'Paket A (Setara SD)',
+                'slug' => 'paket-a',
                 'deskripsi_singkat' => 'Program kesetaraan Sekolah Dasar untuk warga belajar usia produktif yang belum menyelesaikan pendidikan dasar 6 tahun.',
                 'deskripsi_lengkap' => '<p>Program Paket A memberikan kesempatan bagi warga belajar untuk mendapatkan ijazah setara Sekolah Dasar (SD). Program ini dirancang khusus untuk masyarakat yang tidak sempat menyelesaikan pendidikan formal tingkat dasar.</p><p>Kurikulum mengikuti standar Kemendikbudristek dengan sistem pembelajaran fleksibel yang memungkinkan warga belajar tetap bekerja sembari belajar.</p>',
-                'syarat_json'       => ['Usia minimal 15 tahun atau tidak terdaftar di sekolah formal', 'Memiliki Kartu Keluarga (KK)', 'Bersedia mengikuti ujian akhir (UASBN Kesetaraan)', 'Berdomisili di wilayah layanan PKBM'],
-                'urutan'            => 1,
-                'is_aktif'          => true,
+                'syarat_json' => ['Usia minimal 15 tahun atau tidak terdaftar di sekolah formal', 'Memiliki Kartu Keluarga (KK)', 'Bersedia mengikuti ujian akhir (UASBN Kesetaraan)', 'Berdomisili di wilayah layanan PKBM'],
+                'urutan' => 1,
+                'is_aktif' => true,
             ],
             [
-                'kode_program'      => 'paket_b',
-                'judul'             => 'Paket B (Setara SMP)',
-                'slug'              => 'paket-b',
+                'kode_program' => 'paket_b',
+                'judul' => 'Paket B (Setara SMP)',
+                'slug' => 'paket-b',
                 'deskripsi_singkat' => 'Program kesetaraan Sekolah Menengah Pertama untuk membantu masyarakat memperoleh ijazah setara SMP/MTs.',
                 'deskripsi_lengkap' => '<p>Program Paket B ditujukan bagi warga belajar yang telah menyelesaikan Paket A atau SD/MI sederajat namun belum dapat melanjutkan ke jenjang SMP formal. Dengan mengikuti Paket B, peserta didik akan mendapatkan ijazah setara SMP yang diakui secara nasional.</p>',
-                'syarat_json'       => ['Memiliki ijazah Paket A atau SD/MI sederajat', 'Usia minimal 15 tahun', 'Tidak sedang terdaftar di sekolah formal', 'Melampirkan fotokopi ijazah terakhir'],
-                'urutan'            => 2,
-                'is_aktif'          => true,
+                'syarat_json' => ['Memiliki ijazah Paket A atau SD/MI sederajat', 'Usia minimal 15 tahun', 'Tidak sedang terdaftar di sekolah formal', 'Melampirkan fotokopi ijazah terakhir'],
+                'urutan' => 2,
+                'is_aktif' => true,
             ],
             [
-                'kode_program'      => 'paket_c',
-                'judul'             => 'Paket C (Setara SMA)',
-                'slug'              => 'paket-c',
+                'kode_program' => 'paket_c',
+                'judul' => 'Paket C (Setara SMA)',
+                'slug' => 'paket-c',
                 'deskripsi_singkat' => 'Program kesetaraan Sekolah Menengah Atas, ijazah diakui untuk masuk perguruan tinggi negeri dan swasta.',
                 'deskripsi_lengkap' => '<p>Paket C adalah program unggulan PKBM Pintar Berbakat. Ijazah Paket C diakui setara SMA/MA dan dapat digunakan untuk melanjutkan ke perguruan tinggi (S1/D3/D4) melalui jalur SNBP, SNBT, maupun mandiri.</p><p>Struktur pembelajaran menggunakan Kurikulum Merdeka (Fase E dan Fase F) dengan mata pelajaran pilihan sesuai minat dan bakat warga belajar.</p>',
-                'syarat_json'       => ['Memiliki ijazah Paket B atau SMP/MTs sederajat', 'Tidak sedang terdaftar di sekolah formal', 'Melampirkan fotokopi ijazah dan KTP/KK', 'Tersedia untuk WNI yang berada di luar negeri'],
-                'urutan'            => 3,
-                'is_aktif'          => true,
+                'syarat_json' => ['Memiliki ijazah Paket B atau SMP/MTs sederajat', 'Tidak sedang terdaftar di sekolah formal', 'Melampirkan fotokopi ijazah dan KTP/KK', 'Tersedia untuk WNI yang berada di luar negeri'],
+                'urutan' => 3,
+                'is_aktif' => true,
             ],
         ];
 

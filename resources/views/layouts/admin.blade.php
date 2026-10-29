@@ -45,7 +45,7 @@
                   { nama: 'Kas & Keuangan Sederhana', url: '{{ route('admin.keuangan.index') }}', kategori: 'Keuangan' },
                   { nama: 'Penggajian & Honorarium Tutor', url: '{{ route('admin.penggajian.index') }}', kategori: 'Keuangan' },
                   { nama: 'Master SK Tarif Penggajian', url: '{{ route('admin.penggajian.sk.index') }}', kategori: 'Keuangan' },
-                  { nama: 'Kearsipan Bundel BOSP', url: '{{ route('admin.bosp.index') }}', kategori: 'Kearsipan' },
+                  { nama: 'Kearsipan Bundel LPJ', url: '{{ route('admin.bosp.index') }}', kategori: 'Kearsipan' },
                   { nama: 'Kesiapan 8 Standar Akreditasi', url: '{{ route('admin.akreditasi.dashboard') }}', kategori: 'Akreditasi' },
                   { nama: 'Inbox Pesan Masuk', url: '{{ route('admin.inbox.index') }}', kategori: 'Komunikasi' },
                   { nama: 'Berita & Pengumuman (CMS)', url: '{{ route('admin.cms.postingan.index') }}', kategori: 'CMS Website' },
@@ -56,7 +56,7 @@
               @elseif(auth()->user()->peran === 'kepala_sekolah')
                   { nama: 'Dashboard Pimpinan', url: '{{ route('kepala_sekolah.dashboard') }}', kategori: 'Utama' },
                   { nama: 'Pemantauan Akademik & Rombel', url: '{{ route('kepala_sekolah.akademik') }}', kategori: 'Akademik' },
-                  { nama: 'Laporan Keuangan & BOSP', url: '{{ route('kepala_sekolah.keuangan') }}', kategori: 'Keuangan' },
+                  { nama: 'Laporan Keuangan & LPJ', url: '{{ route('kepala_sekolah.keuangan') }}', kategori: 'Keuangan' },
                   { nama: 'Kesiapan 8 Standar Akreditasi', url: '{{ route('kepala_sekolah.akreditasi') }}', kategori: 'Akreditasi' },
                   { nama: 'Edit Profil Saya', url: '{{ route('kepala_sekolah.profil.index') }}', kategori: 'Pengguna' },
               @elseif(auth()->user()->peran === 'tutor')

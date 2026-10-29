@@ -6,6 +6,7 @@ namespace App\Services;
 
 use App\Models\Pengguna;
 use App\Models\PesertaDidik;
+use App\Models\Rombel;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
@@ -22,39 +23,39 @@ class SsoService
      */
     protected array $daftarPeranDiizinkan = [
         'presensi' => ['admin', 'kepala_sekolah', 'tutor', 'murid', 'peserta_didik'],
-        'lapor'    => ['admin', 'kepala_sekolah', 'tutor', 'murid', 'peserta_didik', 'orang_tua'],
+        'lapor' => ['admin', 'kepala_sekolah', 'tutor', 'murid', 'peserta_didik', 'orang_tua'],
     ];
 
     /**
      * Periksa apakah pengguna memiliki hak akses ke aplikasi target tertentu.
      *
-     * @param  Pengguna  $pengguna   Pengguna yang akan diperiksa
-     * @param  string    $targetApp  'presensi' atau 'lapor'
-     * @return bool
+     * @param  Pengguna  $pengguna  Pengguna yang akan diperiksa
+     * @param  string  $targetApp  'presensi' atau 'lapor'
      */
     public function canAccessApp(Pengguna $pengguna, string $targetApp): bool
     {
         $targetApp = strtolower(trim($targetApp));
-        if (!isset($this->daftarPeranDiizinkan[$targetApp])) {
+        if (! isset($this->daftarPeranDiizinkan[$targetApp])) {
             return false;
         }
 
         $peranPengguna = strtolower((string) ($pengguna->peran ?? ''));
+
         return in_array($peranPengguna, $this->daftarPeranDiizinkan[$targetApp], true);
     }
 
     /**
      * Buat URL-safe signed SSO token untuk target aplikasi tertentu dengan payload lengkap.
      *
-     * @param  Pengguna  $pengguna   Akun pengguna sumber
-     * @param  string    $targetApp  Nama aplikasi tujuan ('presensi' atau 'lapor')
-     * @param  int|null  $ttl        Masa berlaku token dalam detik (default dari config)
-     * @return string
+     * @param  Pengguna  $pengguna  Akun pengguna sumber
+     * @param  string  $targetApp  Nama aplikasi tujuan ('presensi' atau 'lapor')
+     * @param  int|null  $ttl  Masa berlaku token dalam detik (default dari config)
+     *
      * @throws AuthorizationException
      */
     public function generateToken(Pengguna $pengguna, string $targetApp, ?int $ttl = null): string
     {
-        if (!$this->canAccessApp($pengguna, $targetApp)) {
+        if (! $this->canAccessApp($pengguna, $targetApp)) {
             throw new AuthorizationException("Peran {$pengguna->label_peran} tidak memiliki izin akses ke aplikasi {$targetApp}.");
         }
 
@@ -70,37 +71,34 @@ class SsoService
         $akademik = $this->getAcademicPayload($pengguna);
 
         $payload = [
-            'identifier'      => $pengguna->nama_pengguna,
-            'nama'            => $pengguna->nama,
-            'email'           => $pengguna->email,
-            'peran'           => $pengguna->peran,
-            'peran_label'     => $pengguna->label_peran,
+            'identifier' => $pengguna->nama_pengguna,
+            'nama' => $pengguna->nama,
+            'email' => $pengguna->email,
+            'peran' => $pengguna->peran,
+            'peran_label' => $pengguna->label_peran,
             'identitas_nomor' => $identitasNomor,
-            'akademik'        => $akademik,
-            'target_app'      => $targetApp,
-            'app'             => $targetApp,
-            'nonce'           => bin2hex(random_bytes(8)),
-            'iat'             => time(),
-            'exp'             => time() + $ttlSeconds,
+            'akademik' => $akademik,
+            'target_app' => $targetApp,
+            'app' => $targetApp,
+            'nonce' => bin2hex(random_bytes(8)),
+            'iat' => time(),
+            'exp' => time() + $ttlSeconds,
         ];
 
         $encodedPayload = $this->base64UrlEncode((string) json_encode($payload));
         $signature = hash_hmac('sha256', $encodedPayload, $secret);
 
-        return $encodedPayload . '.' . $signature;
+        return $encodedPayload.'.'.$signature;
     }
 
     /**
      * Susun metadata akademik pengguna (paket pendidikan, tingkat kelas, rombel, tahun ajaran) untuk SSO.
-     *
-     * @param  Pengguna  $pengguna
-     * @return array|null
      */
     public function getAcademicPayload(Pengguna $pengguna): ?array
     {
         if ($pengguna->isMurid()) {
             $pesertaDidik = $pengguna->pesertaDidik;
-            if (!$pesertaDidik) {
+            if (! $pesertaDidik) {
                 $pesertaDidik = PesertaDidik::where('pengguna_id', $pengguna->id)
                     ->orWhere('email', $pengguna->email)
                     ->first();
@@ -116,8 +114,8 @@ class SsoService
             $tahunAjaran = $raporTerakhir?->tahunAjaran;
 
             // Jika belum memiliki rapor, cari rombel yang cocok berdasarkan program dan tingkat
-            if (!$rombel && $pesertaDidik && $pesertaDidik->program_pendidikan) {
-                $rombel = \App\Models\Rombel::where('program', $pesertaDidik->program_pendidikan)
+            if (! $rombel && $pesertaDidik && $pesertaDidik->program_pendidikan) {
+                $rombel = Rombel::where('program', $pesertaDidik->program_pendidikan)
                     ->where('tingkat', $pesertaDidik->tingkat_kelas)
                     ->latest('id')
                     ->with('tahunAjaran')
@@ -130,25 +128,25 @@ class SsoService
             $namaRombel = $rombel?->nama_rombel ?? trim("{$program} Kelas {$tingkat}");
 
             return [
-                'peran_akademik'     => 'murid',
+                'peran_akademik' => 'murid',
                 'program_pendidikan' => $program,
-                'tingkat_kelas'      => $tingkat,
-                'rombel_id'          => $rombel?->id,
-                'rombel_nama'        => $namaRombel,
-                'tahun_ajaran'       => $tahunAjaran?->nama,
-                'semester'           => $tahunAjaran?->semester,
+                'tingkat_kelas' => $tingkat,
+                'rombel_id' => $rombel?->id,
+                'rombel_nama' => $namaRombel,
+                'tahun_ajaran' => $tahunAjaran?->nama,
+                'semester' => $tahunAjaran?->semester,
             ];
         }
 
         if ($pengguna->isTutor()) {
-            $rombelWali = \App\Models\Rombel::where('tutor_id', $pengguna->id)
+            $rombelWali = Rombel::where('tutor_id', $pengguna->id)
                 ->with('tahunAjaran')
                 ->get()
                 ->map(fn ($r) => [
-                    'id'           => $r->id,
-                    'nama_rombel'  => $r->nama_rombel,
-                    'program'      => $r->program,
-                    'tingkat'      => $r->tingkat,
+                    'id' => $r->id,
+                    'nama_rombel' => $r->nama_rombel,
+                    'program' => $r->program,
+                    'tingkat' => $r->tingkat,
                     'tahun_ajaran' => $r->tahunAjaran?->nama,
                 ])
                 ->values()
@@ -156,7 +154,7 @@ class SsoService
 
             return [
                 'peran_akademik' => 'tutor',
-                'daftar_rombel'  => $rombelWali,
+                'daftar_rombel' => $rombelWali,
             ];
         }
 
@@ -166,15 +164,16 @@ class SsoService
     /**
      * Verifikasi integritas tanda tangan kriptografis, masa berlaku, dan pencegahan replay token.
      *
-     * @param  string  $token        Signed token format payload.signature
+     * @param  string  $token  Signed token format payload.signature
      * @param  string  $expectedApp  Identitas aplikasi target penerima ('sim')
-     * @return string|null           Identifier pengguna jika valid, null jika gagal/tampered/expired/replayed
+     * @return string|null Identifier pengguna jika valid, null jika gagal/tampered/expired/replayed
      */
     public function verifyToken(string $token, string $expectedApp = 'sim'): ?string
     {
         $parts = explode('.', trim($token));
         if (count($parts) !== 2) {
             Log::warning('[SSO SIMPIKAT] Format token tidak valid.');
+
             return null;
         }
 
@@ -182,26 +181,30 @@ class SsoService
         $secret = (string) config('auth.sso.secret', config('app.key'));
 
         $expectedSignature = hash_hmac('sha256', $encodedPayload, $secret);
-        if (!hash_equals($expectedSignature, $signature)) {
+        if (! hash_equals($expectedSignature, $signature)) {
             Log::warning('[SSO SIMPIKAT] Tanda tangan HMAC tidak valid (kemungkinan manipulasi token).');
+
             return null;
         }
 
         $decodedJson = $this->base64UrlDecode($encodedPayload);
         if ($decodedJson === false) {
             Log::warning('[SSO SIMPIKAT] Payload gagal di-decode base64url.');
+
             return null;
         }
 
         $payload = json_decode($decodedJson, true);
-        if (!is_array($payload)) {
+        if (! is_array($payload)) {
             Log::warning('[SSO SIMPIKAT] Payload bukan JSON yang valid.');
+
             return null;
         }
 
         // Validasi waktu kedaluwarsa
-        if (!isset($payload['exp']) || (int) $payload['exp'] < time()) {
+        if (! isset($payload['exp']) || (int) $payload['exp'] < time()) {
             Log::warning('[SSO SIMPIKAT] Token SSO telah kedaluwarsa.', ['exp' => $payload['exp'] ?? null]);
+
             return null;
         }
 
@@ -210,18 +213,20 @@ class SsoService
         if ($targetApp !== $expectedApp) {
             Log::warning('[SSO SIMPIKAT] Target aplikasi tidak sesuai.', [
                 'expected' => $expectedApp,
-                'actual'   => $targetApp,
+                'actual' => $targetApp,
             ]);
+
             return null;
         }
 
         // Proteksi Anti-Replay: Nonce tracking berbasis cache
-        if (!empty($payload['nonce']) && is_string($payload['nonce'])) {
+        if (! empty($payload['nonce']) && is_string($payload['nonce'])) {
             $nonceKey = "sso_used_nonce_{$payload['nonce']}";
             if (Cache::has($nonceKey)) {
                 Log::warning('[SSO SIMPIKAT] Token nonce sudah pernah digunakan (Replay attack dicegah).', [
                     'nonce' => $payload['nonce'],
                 ]);
+
                 return null;
             }
 
@@ -231,8 +236,9 @@ class SsoService
         }
 
         // Ambil identifier
-        if (empty($payload['identifier']) || !is_string($payload['identifier'])) {
+        if (empty($payload['identifier']) || ! is_string($payload['identifier'])) {
             Log::warning('[SSO SIMPIKAT] Identifier kosong dalam payload token.');
+
             return null;
         }
 
@@ -241,9 +247,6 @@ class SsoService
 
     /**
      * Cari akun pengguna aktif berdasarkan identifier (nama_pengguna, email, NUPTK, NISN, dsb).
-     *
-     * @param  string  $identifier
-     * @return Pengguna|null
      */
     public function findPenggunaByIdentifier(string $identifier): ?Pengguna
     {
@@ -259,7 +262,7 @@ class SsoService
             ->first();
 
         // 2. Jika tidak ditemukan, cari di tabel peserta didik
-        if (!$pengguna) {
+        if (! $pengguna) {
             $pesertaDidik = PesertaDidik::where('nisn', $identifier)
                 ->orWhere('nik', $identifier)
                 ->orWhere('nomor_induk', $identifier)
@@ -276,10 +279,10 @@ class SsoService
             return $pengguna;
         }
 
-        if ($pengguna && !$pengguna->isAktif()) {
+        if ($pengguna && ! $pengguna->isAktif()) {
             Log::warning('[SSO SIMPIKAT] Akun ditemukan tetapi tidak aktif.', [
                 'pengguna_id' => $pengguna->id,
-                'status'      => $pengguna->status,
+                'status' => $pengguna->status,
             ]);
         }
 
@@ -289,34 +292,31 @@ class SsoService
     /**
      * Bangun URL redirect SSO keluar lengkap beserta signed token.
      *
-     * @param  Pengguna  $pengguna   Pengguna yang sedang login
-     * @param  string    $targetApp  'presensi' atau 'lapor'
-     * @return string
+     * @param  Pengguna  $pengguna  Pengguna yang sedang login
+     * @param  string  $targetApp  'presensi' atau 'lapor'
+     *
      * @throws AuthorizationException
      */
     public function getOutboundUrl(Pengguna $pengguna, string $targetApp): string
     {
-        if (!$this->canAccessApp($pengguna, $targetApp)) {
+        if (! $this->canAccessApp($pengguna, $targetApp)) {
             throw new AuthorizationException("Peran {$pengguna->label_peran} tidak diizinkan mengakses aplikasi {$targetApp}.");
         }
 
         $baseUrl = match ($targetApp) {
             'presensi' => config('auth.sso.presensi_base_url', 'https://kehadiran.pkbmpikat.com'),
-            'lapor'    => config('auth.sso.lapor_base_url', 'https://lapor.pkbmpikat.com'),
-            default    => throw new \InvalidArgumentException("Target aplikasi {$targetApp} tidak dikenali."),
+            'lapor' => config('auth.sso.lapor_base_url', 'https://lapor.pkbmpikat.com'),
+            default => throw new \InvalidArgumentException("Target aplikasi {$targetApp} tidak dikenali."),
         };
 
         $token = $this->generateToken($pengguna, $targetApp);
-        $endpoint = rtrim((string) $baseUrl, '/') . '/sso/simpikat';
+        $endpoint = rtrim((string) $baseUrl, '/').'/sso/simpikat';
 
-        return $endpoint . '?token=' . urlencode($token);
+        return $endpoint.'?token='.urlencode($token);
     }
 
     /**
      * Dapatkan URL Dashboard yang sesuai dengan peran pengguna.
-     *
-     * @param  Pengguna  $pengguna
-     * @return string
      */
     public function getDashboardUrl(Pengguna $pengguna): string
     {

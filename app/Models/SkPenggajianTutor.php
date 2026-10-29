@@ -11,7 +11,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class SkPenggajianTutor extends Model
 {
-    use HasFactory, DapatDicariMeili;
+    use DapatDicariMeili, HasFactory;
 
     protected $table = 'sk_penggajian_tutor';
 
@@ -24,12 +24,12 @@ class SkPenggajianTutor extends Model
     public function keArrayPencarian(): array
     {
         return [
-            'id'             => $this->id,
-            'nomor_sk'       => $this->nomor_sk,
-            'judul_sk'       => $this->judul_sk,
-            'catatan'        => $this->catatan,
-            'is_aktif'       => (bool) $this->is_aktif,
-            'berlaku_mulai'  => $this->berlaku_mulai ? $this->berlaku_mulai->format('Y-m-d') : null,
+            'id' => $this->id,
+            'nomor_sk' => $this->nomor_sk,
+            'judul_sk' => $this->judul_sk,
+            'catatan' => $this->catatan,
+            'is_aktif' => (bool) $this->is_aktif,
+            'berlaku_mulai' => $this->berlaku_mulai ? $this->berlaku_mulai->format('Y-m-d') : null,
             'berlaku_sampai' => $this->berlaku_sampai ? $this->berlaku_sampai->format('Y-m-d') : null,
         ];
     }
@@ -44,9 +44,9 @@ class SkPenggajianTutor extends Model
     ];
 
     protected $casts = [
-        'berlaku_mulai'   => 'date',
-        'berlaku_sampai'  => 'date',
-        'is_aktif'        => 'boolean',
+        'berlaku_mulai' => 'date',
+        'berlaku_sampai' => 'date',
+        'is_aktif' => 'boolean',
     ];
 
     /**

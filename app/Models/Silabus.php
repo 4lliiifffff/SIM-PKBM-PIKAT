@@ -19,7 +19,7 @@ class Silabus extends Model
 
     protected $casts = [
         'materi_pembelajaran' => 'array',
-        'alokasi_waktu'       => 'integer',
+        'alokasi_waktu' => 'integer',
     ];
 
     public function mataPelajaran(): BelongsTo

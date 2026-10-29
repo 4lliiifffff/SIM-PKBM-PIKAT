@@ -24,9 +24,9 @@ class BeritaPublikController extends Controller
 
         $postingan = Postingan::terbit()
             ->with('penulis')
-            ->when($kategori, fn($q) => $q->kategori($kategori))
-            ->when($cari, function($q) use ($cari) {
-                $q->where(function($sub) use ($cari) {
+            ->when($kategori, fn ($q) => $q->kategori($kategori))
+            ->when($cari, function ($q) use ($cari) {
+                $q->where(function ($sub) use ($cari) {
                     $sub->where('judul', 'like', "%{$cari}%")
                         ->orWhere('konten', 'like', "%{$cari}%")
                         ->orWhere('ringkasan', 'like', "%{$cari}%");

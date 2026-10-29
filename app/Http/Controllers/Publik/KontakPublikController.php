@@ -40,10 +40,10 @@ class KontakPublikController extends Controller
         if ($request->expectsJson()) {
             return response()->json([
                 'sukses' => true,
-                'pesan'  => 'Pesan Anda berhasil dikirim dan direkam ke sistem.',
-                'data'   => [
-                    'id_pesan'       => $hasil['pesan_masuk']->id,
-                    'url_redirect_wa'=> $hasil['url_wa'],
+                'pesan' => 'Pesan Anda berhasil dikirim dan direkam ke sistem.',
+                'data' => [
+                    'id_pesan' => $hasil['pesan_masuk']->id,
+                    'url_redirect_wa' => $hasil['url_wa'],
                 ],
             ]);
         }

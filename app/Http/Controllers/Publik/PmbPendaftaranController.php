@@ -16,29 +16,30 @@ class PmbPendaftaranController extends Controller
     public function index(): View
     {
         $programs = ProgramPendidikan::where('is_aktif', true)->orderBy('urutan')->get();
+
         return view('publik.pmb.daftar', compact('programs'));
     }
 
     public function simpan(Request $request)
     {
         $request->validate([
-            'nama_lengkap'       => ['required', 'string', 'max:255'],
-            'nomor_wa'           => ['required', 'string', 'max:50'],
+            'nama_lengkap' => ['required', 'string', 'max:255'],
+            'nomor_wa' => ['required', 'string', 'max:50'],
             'kategori_pendaftar' => ['required', 'in:calon_siswa,orang_tua'],
-            'tujuan_program'     => ['required', 'string', 'max:255'],
-            'daerah_asal'        => ['required', 'string', 'max:255'],
-            'domisili_saat_ini'  => ['required', 'string', 'max:255'],
-            'tanggal_lahir'      => ['required', 'date'],
+            'tujuan_program' => ['required', 'string', 'max:255'],
+            'daerah_asal' => ['required', 'string', 'max:255'],
+            'domisili_saat_ini' => ['required', 'string', 'max:255'],
+            'tanggal_lahir' => ['required', 'date'],
             'apakah_luar_negeri' => ['nullable', 'boolean'],
-            'catatan_pmb'        => ['nullable', 'string'],
-            'berkas_pasfoto'        => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
-            'berkas_kk'             => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp,pdf', 'max:5120'],
-            'berkas_akta'           => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp,pdf', 'max:5120'],
-            'berkas_ktp_siswa'      => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp,pdf', 'max:5120'],
-            'berkas_ktp_ayah'       => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp,pdf', 'max:5120'],
-            'berkas_ktp_ibu'        => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp,pdf', 'max:5120'],
-            'berkas_ktp_wali'       => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp,pdf', 'max:5120'],
-            'berkas_ijazah'         => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp,pdf', 'max:5120'],
+            'catatan_pmb' => ['nullable', 'string'],
+            'berkas_pasfoto' => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
+            'berkas_kk' => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp,pdf', 'max:5120'],
+            'berkas_akta' => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp,pdf', 'max:5120'],
+            'berkas_ktp_siswa' => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp,pdf', 'max:5120'],
+            'berkas_ktp_ayah' => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp,pdf', 'max:5120'],
+            'berkas_ktp_ibu' => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp,pdf', 'max:5120'],
+            'berkas_ktp_wali' => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp,pdf', 'max:5120'],
+            'berkas_ijazah' => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp,pdf', 'max:5120'],
             'berkas_surat_psikolog' => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp,pdf', 'max:5120'],
         ]);
 
@@ -46,29 +47,29 @@ class PmbPendaftaranController extends Controller
 
         $pmb = PendaftaranPmb::create([
             'nomor_pendaftaran' => $nomorPendaftaran,
-            'nama_lengkap'       => $request->nama_lengkap,
-            'nomor_wa'           => $request->nomor_wa,
+            'nama_lengkap' => $request->nama_lengkap,
+            'nomor_wa' => $request->nomor_wa,
             'kategori_pendaftar' => $request->kategori_pendaftar,
-            'tujuan_program'     => $request->tujuan_program,
-            'daerah_asal'        => $request->daerah_asal,
-            'domisili_saat_ini'  => $request->domisili_saat_ini,
-            'tanggal_lahir'      => $request->tanggal_lahir,
+            'tujuan_program' => $request->tujuan_program,
+            'daerah_asal' => $request->daerah_asal,
+            'domisili_saat_ini' => $request->domisili_saat_ini,
+            'tanggal_lahir' => $request->tanggal_lahir,
             'apakah_luar_negeri' => $request->boolean('apakah_luar_negeri'),
-            'catatan_pmb'        => $request->catatan_pmb,
-            'status'             => 'baru',
-            'pengguna_id'        => null,
+            'catatan_pmb' => $request->catatan_pmb,
+            'status' => 'baru',
+            'pengguna_id' => null,
         ]);
 
         // Simpan Berkas Dokumen Pendukung PMB
         $mapDokumen = [
-            'berkas_pasfoto'        => 'pasfoto',
-            'berkas_kk'             => 'kk',
-            'berkas_akta'           => 'akta',
-            'berkas_ktp_siswa'      => 'ktp_siswa',
-            'berkas_ktp_ayah'       => 'ktp_ayah',
-            'berkas_ktp_ibu'        => 'ktp_ibu',
-            'berkas_ktp_wali'       => 'ktp_wali',
-            'berkas_ijazah'         => 'ijazah_terakhir',
+            'berkas_pasfoto' => 'pasfoto',
+            'berkas_kk' => 'kk',
+            'berkas_akta' => 'akta',
+            'berkas_ktp_siswa' => 'ktp_siswa',
+            'berkas_ktp_ayah' => 'ktp_ayah',
+            'berkas_ktp_ibu' => 'ktp_ibu',
+            'berkas_ktp_wali' => 'ktp_wali',
+            'berkas_ijazah' => 'ijazah_terakhir',
             'berkas_surat_psikolog' => 'surat_psikolog',
         ];
 
@@ -81,10 +82,10 @@ class PmbPendaftaranController extends Controller
 
                 DokumenPesertaDidik::create([
                     'pendaftaran_pmb_id' => $pmb->id,
-                    'jenis_dokumen'      => $jenis,
-                    'nama_berkas'        => $namaBerkas,
-                    'path_berkas'        => $path,
-                    'format_berkas'      => $format,
+                    'jenis_dokumen' => $jenis,
+                    'nama_berkas' => $namaBerkas,
+                    'path_berkas' => $path,
+                    'format_berkas' => $format,
                 ]);
             }
         }
@@ -92,4 +93,3 @@ class PmbPendaftaranController extends Controller
         return view('publik.pmb.sukses', compact('pmb'));
     }
 }
-

@@ -23,14 +23,14 @@ return new class extends Migration
                 ->nullable()
                 ->constrained('keuangan_kategori_label')
                 ->nullOnDelete();
-            
+
             $table->string('judul_tagihan', 150);
             $table->unsignedTinyInteger('periode_bulan')->nullable();
             $table->unsignedSmallInteger('periode_tahun')->nullable();
             $table->decimal('nominal_tagihan', 14, 2);
             $table->date('tanggal_tagihan');
             $table->date('tanggal_jatuh_tempo');
-            
+
             $table->enum('status', [
                 'belum_dibayar',
                 'menunggu_konfirmasi',

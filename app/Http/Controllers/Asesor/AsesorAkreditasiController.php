@@ -15,22 +15,21 @@ use App\Models\ForumMasyarakat;
 use App\Models\IdentifikasiKebutuhanBelajar;
 use App\Models\InventarisPeralatan;
 use App\Models\JadwalKegiatan;
-use App\Models\JurnalDetail;
 use App\Models\JurnalTransaksi;
 use App\Models\KalenderPendidikan;
 use App\Models\KeikutsertaanUjianNasional;
 use App\Models\KurikulumProgram;
-use App\Models\LaporanKeuangan;
 use App\Models\MataPelajaran;
 use App\Models\MitraKerjasama;
 use App\Models\MonevInternal;
-use App\Models\Penghargaan;
 use App\Models\Pengguna;
+use App\Models\Penghargaan;
 use App\Models\PenilaianAkreditasiAsesor;
 use App\Models\PesertaDidik;
 use App\Models\PresensiPendidik;
 use App\Models\ProfilPimpinan;
 use App\Models\ProgramPendidikan;
+use App\Models\RaporAkademik;
 use App\Models\RencanaKerja;
 use App\Models\RencanaPembelajaran;
 use App\Models\Rombel;
@@ -69,15 +68,15 @@ class AsesorAkreditasiController extends Controller
     ];
 
     private array $judulButir = [
-        1  => 'Standar Kompetensi Lulusan (SKL)',
-        2  => 'Capaian Pembelajaran (CP) Kurikulum Merdeka Fase A s.d. F',
-        3  => 'Jenis & Ragam Program Layanan Pendidikan',
-        4  => 'Program Desa / Komunitas Binaan',
-        5  => 'Struktur Kurikulum Program',
-        6  => 'Acuan Regulasi & Kurikulum Operasional',
-        7  => 'Peninjauan & Revisi Kurikulum Berkala',
-        8  => 'Beban Belajar (Tatap Muka, Tutorial, Mandiri)',
-        9  => 'Proporsi Pembelajaran Teori & Praktik',
+        1 => 'Standar Kompetensi Lulusan (SKL)',
+        2 => 'Capaian Pembelajaran (CP) Kurikulum Merdeka Fase A s.d. F',
+        3 => 'Jenis & Ragam Program Layanan Pendidikan',
+        4 => 'Program Desa / Komunitas Binaan',
+        5 => 'Struktur Kurikulum Program',
+        6 => 'Acuan Regulasi & Kurikulum Operasional',
+        7 => 'Peninjauan & Revisi Kurikulum Berkala',
+        8 => 'Beban Belajar (Tatap Muka, Tutorial, Mandiri)',
+        9 => 'Proporsi Pembelajaran Teori & Praktik',
         10 => 'Kalender Pendidikan Resmi Lembaga',
         11 => 'Silabus Pembelajaran Setiap Mata Pelajaran',
         12 => 'Rencana Pelaksanaan Pembelajaran (RPP / Modul Ajar)',
@@ -149,7 +148,7 @@ class AsesorAkreditasiController extends Controller
     public function standar($standar): View
     {
         $standar = (int) $standar;
-        if (!isset($this->pemetaanStandar[$standar])) {
+        if (! isset($this->pemetaanStandar[$standar])) {
             abort(404, 'Standar tidak ditemukan.');
         }
 
@@ -167,12 +166,12 @@ class AsesorAkreditasiController extends Controller
             ->keyBy('butir_nomor');
 
         return view('asesor.standar', [
-            'standar'         => $standar,
-            'namaStandar'     => $namaStandar,
-            'butirList'       => $butirList,
-            'dokumenRepo'     => $dokumenRepo,
+            'standar' => $standar,
+            'namaStandar' => $namaStandar,
+            'butirList' => $butirList,
+            'dokumenRepo' => $dokumenRepo,
             'penilaianAsesor' => $penilaianAsesor,
-            'judulButir'      => $this->judulButir,
+            'judulButir' => $this->judulButir,
         ]);
     }
 
@@ -229,8 +228,8 @@ class AsesorAkreditasiController extends Controller
     {
         $butir = (int) $butir;
         $validated = $request->validate([
-            'status_kelayakan'    => ['required', 'in:memenuhi,belum_memenuhi,perlu_perbaikan'],
-            'skor'                => ['nullable', 'integer', 'min:0', 'max:100'],
+            'status_kelayakan' => ['required', 'in:memenuhi,belum_memenuhi,perlu_perbaikan'],
+            'skor' => ['nullable', 'integer', 'min:0', 'max:100'],
             'catatan_rekomendasi' => ['nullable', 'string'],
         ]);
 
@@ -270,9 +269,13 @@ class AsesorAkreditasiController extends Controller
             foreach ($butirList as $b) {
                 if (isset($penilaian[$b])) {
                     $status = $penilaian[$b]->status_kelayakan;
-                    if ($status === 'memenuhi') $memenuhi++;
-                    elseif ($status === 'belum_memenuhi') $belum++;
-                    elseif ($status === 'perlu_perbaikan') $perlu++;
+                    if ($status === 'memenuhi') {
+                        $memenuhi++;
+                    } elseif ($status === 'belum_memenuhi') {
+                        $belum++;
+                    } elseif ($status === 'perlu_perbaikan') {
+                        $perlu++;
+                    }
 
                     if ($penilaian[$b]->skor !== null) {
                         $skorStd += $penilaian[$b]->skor;
@@ -283,13 +286,13 @@ class AsesorAkreditasiController extends Controller
             }
 
             $ringkasan[$std] = [
-                'nama'      => $this->labelStandar[$std],
-                'total'     => count($butirList),
-                'dinilai'   => $memenuhi + $belum + $perlu,
-                'memenuhi'  => $memenuhi,
-                'belum'     => $belum,
-                'perlu'     => $perlu,
-                'rerata'    => $countStd > 0 ? round($skorStd / $countStd, 1) : 0,
+                'nama' => $this->labelStandar[$std],
+                'total' => count($butirList),
+                'dinilai' => $memenuhi + $belum + $perlu,
+                'memenuhi' => $memenuhi,
+                'belum' => $belum,
+                'perlu' => $perlu,
+                'rerata' => $countStd > 0 ? round($skorStd / $countStd, 1) : 0,
             ];
         }
 
@@ -304,8 +307,8 @@ class AsesorAkreditasiController extends Controller
             'totalDinilai'
         ) + [
             'pemetaanStandar' => $this->pemetaanStandar,
-            'judulButir'      => $this->judulButir,
-            'labelStandar'    => $this->labelStandar,
+            'judulButir' => $this->judulButir,
+            'labelStandar' => $this->labelStandar,
         ]);
     }
 
@@ -327,8 +330,8 @@ class AsesorAkreditasiController extends Controller
             'dokumenRepo'
         ) + [
             'pemetaanStandar' => $this->pemetaanStandar,
-            'judulButir'      => $this->judulButir,
-            'labelStandar'    => $this->labelStandar,
+            'judulButir' => $this->judulButir,
+            'labelStandar' => $this->labelStandar,
         ]);
     }
 
@@ -339,14 +342,14 @@ class AsesorAkreditasiController extends Controller
     {
         return match ($butir) {
             1, 2 => ['program' => ProgramPendidikan::all()],
-            3    => ['program_count' => ProgramPendidikan::count(), 'program' => ProgramPendidikan::all()],
-            4    => ['desa_binaan' => DesaBinaan::all()],
+            3 => ['program_count' => ProgramPendidikan::count(), 'program' => ProgramPendidikan::all()],
+            4 => ['desa_binaan' => DesaBinaan::all()],
             5, 6, 7, 8, 9 => ['kurikulum' => KurikulumProgram::with('program')->get()],
-            10   => ['kalender' => KalenderPendidikan::with('tahunAjaran')->get()],
-            11   => ['silabus_count' => Silabus::count(), 'silabus' => Silabus::with('mataPelajaran')->take(10)->get()],
+            10 => ['kalender' => KalenderPendidikan::with('tahunAjaran')->get()],
+            11 => ['silabus_count' => Silabus::count(), 'silabus' => Silabus::with('mataPelajaran')->take(10)->get()],
             12, 13, 15 => ['rpp_count' => RencanaPembelajaran::count(), 'rpp' => RencanaPembelajaran::with(['mataPelajaran', 'tutor'])->take(10)->get()],
             14, 49 => ['rombel' => Rombel::with('tutor')->get()],
-            17   => ['presensi_tutor_count' => PresensiPendidik::count()],
+            17 => ['presensi_tutor_count' => PresensiPendidik::count()],
             18, 19, 20 => ['tutor' => Pengguna::where('peran', 'tutor')->get()],
             21, 22, 23 => ['tendik' => Pengguna::whereIn('peran', ['admin', 'kepala_sekolah'])->get()],
             24, 27 => ['alat' => InventarisPeralatan::all()],
@@ -362,28 +365,28 @@ class AsesorAkreditasiController extends Controller
             38, 39, 40 => ['rencana_kerja' => RencanaKerja::all()],
             41, 42, 43 => ['ikbm' => IdentifikasiKebutuhanBelajar::all()],
             45, 46 => ['struktur' => StrukturOrganisasi::all()],
-            47   => ['mitra' => MitraKerjasama::all()],
-            48   => ['jadwal' => JadwalKegiatan::all()],
-            50   => ['tahun_ajaran' => TahunAjaran::all()],
+            47 => ['mitra' => MitraKerjasama::all()],
+            48 => ['jadwal' => JadwalKegiatan::all()],
+            50 => ['tahun_ajaran' => TahunAjaran::all()],
             51, 52, 53, 54 => ['monev' => MonevInternal::all()],
             55, 56, 57 => [
                 'laporan_keuangan' => AkunKeuangan::whereIn('kategori', ['pendapatan', 'beban'])->get(),
-                'bosp_bundel'      => BospBundelTahunan::all(),
+                'bosp_bundel' => BospBundelTahunan::all(),
             ],
             58, 59, 60 => [
-                'sumber_dana'      => SumberDana::all(),
-                'akun_pendapatan'  => AkunKeuangan::where('kategori', 'pendapatan')->get(),
-                'lampiran_rkas'    => BospLampiranPdf::where('kategori_lampiran', 'rkas')->get(),
+                'sumber_dana' => SumberDana::all(),
+                'akun_pendapatan' => AkunKeuangan::where('kategori', 'pendapatan')->get(),
+                'lampiran_rkas' => BospLampiranPdf::where('kategori_lampiran', 'rkas')->get(),
             ],
-            61   => ['bendahara' => Pengguna::whereIn('peran', ['admin', 'kepala_sekolah'])->get()],
-            62   => [
-                'kas_utama'       => AkunKeuangan::where('kode_akun', '1101')->first() ?? AkunKeuangan::where('kategori', 'aset')->first(),
-                'jurnal_terbaru'  => JurnalTransaksi::with('detail.akun')->latest('tanggal')->latest('id')->take(10)->get(),
+            61 => ['bendahara' => Pengguna::whereIn('peran', ['admin', 'kepala_sekolah'])->get()],
+            62 => [
+                'kas_utama' => AkunKeuangan::where('kode_akun', '1101')->first() ?? AkunKeuangan::where('kategori', 'aset')->first(),
+                'jurnal_terbaru' => JurnalTransaksi::with('detail.akun')->latest('tanggal')->latest('id')->take(10)->get(),
             ],
             63, 64 => ['mapel' => MataPelajaran::all()],
             65, 66 => ['ujian_nasional' => KeikutsertaanUjianNasional::all()],
-            67   => ['rapor_count' => \App\Models\RaporAkademik::count()],
-            68   => ['lulusan_count' => PesertaDidik::where('status_siswa', 'lulus')->count()],
+            67 => ['rapor_count' => RaporAkademik::count()],
+            68 => ['lulusan_count' => PesertaDidik::where('status_siswa', 'lulus')->count()],
             69, 70, 71, 72 => ['penghargaan' => Penghargaan::all()],
             default => []
         };

@@ -11,7 +11,7 @@ use Illuminate\Support\Str;
 
 class ProgramPendidikan extends Model
 {
-    use HasFactory, DapatDicariMeili;
+    use DapatDicariMeili, HasFactory;
 
     protected $table = 'program_pendidikan';
 
@@ -26,17 +26,18 @@ class ProgramPendidikan extends Model
     public function keArrayPencarian(): array
     {
         return [
-            'id'                   => $this->id,
-            'kode_program'         => $this->kode_program,
-            'judul'                => $this->judul,
-            'slug'                 => $this->slug,
-            'deskripsi_singkat'    => $this->deskripsi_singkat,
-            'deskripsi_lengkap'    => strip_tags((string)$this->deskripsi_lengkap),
-            'jenis_program'        => $this->jenis_program,
-            'is_aktif'             => $this->is_aktif,
-            'urutan'               => $this->urutan,
+            'id' => $this->id,
+            'kode_program' => $this->kode_program,
+            'judul' => $this->judul,
+            'slug' => $this->slug,
+            'deskripsi_singkat' => $this->deskripsi_singkat,
+            'deskripsi_lengkap' => strip_tags((string) $this->deskripsi_lengkap),
+            'jenis_program' => $this->jenis_program,
+            'is_aktif' => $this->is_aktif,
+            'urutan' => $this->urutan,
         ];
     }
+
     protected $fillable = [
         'kode_program',
         'judul',
@@ -56,10 +57,10 @@ class ProgramPendidikan extends Model
     protected function casts(): array
     {
         return [
-            'syarat_json'          => 'array',
+            'syarat_json' => 'array',
             'capaian_pembelajaran' => 'array',
-            'is_aktif'             => 'boolean',
-            'urutan'               => 'integer',
+            'is_aktif' => 'boolean',
+            'urutan' => 'integer',
         ];
     }
 
@@ -93,8 +94,9 @@ class ProgramPendidikan extends Model
     public function getGambarSampulUrlAttribute(): string
     {
         if ($this->gambar_sampul && \Storage::disk('public')->exists($this->gambar_sampul)) {
-            return asset('storage/' . $this->gambar_sampul);
+            return asset('storage/'.$this->gambar_sampul);
         }
+
         return asset('images/placeholder-program.webp');
     }
 }

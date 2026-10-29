@@ -29,6 +29,21 @@
                     <x-komponen.ikon nama="document" kelas="w-4 h-4 text-emerald-600 flex-shrink-0" />
                     <span>Dasar Tarif: <strong>{{ $skAktif->nomor_sk }}</strong> (Berlaku per {{ $skAktif->berlaku_mulai->format('d M Y') }})</span>
                 </div>
+            @else
+                <div class="mt-3 flex flex-wrap items-center gap-2.5 text-xs text-amber-800 bg-amber-50 p-3 rounded-xl border border-amber-200">
+                    <x-komponen.ikon nama="exclamation-circle" kelas="w-5 h-5 text-amber-600 flex-shrink-0" />
+                    <div class="flex-1 min-w-[200px]">
+                        <span class="font-bold">Belum Ada SK Penggajian Aktif:</span>
+                        <span class="text-amber-700 ml-1">Sistem memerlukan dokumen acuan SK Kepala Sekolah untuk menghitung honorarium.</span>
+                    </div>
+                    <form method="POST" action="{{ route('admin.penggajian.sk.inisialisasi_default') }}">
+                        @csrf
+                        <button type="submit" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold text-white bg-amber-600 hover:bg-amber-700 active:scale-95 rounded-lg transition-all shadow-xs cursor-pointer">
+                            <x-komponen.ikon nama="sparkles" kelas="w-3.5 h-3.5" />
+                            Inisialisasi SK Standar
+                        </button>
+                    </form>
+                </div>
             @endif
         </div>
 
@@ -322,79 +337,71 @@
                 @php
                     $payroll = $daftarPayroll->get($tutor->id);
                 @endphp
-                <div class="p-4 space-y-3">
-                    <div class="flex items-start justify-between gap-2">
-                        <div class="flex items-center gap-2.5">
-                            <div class="w-8 h-8 rounded-lg bg-navy-100 text-navy-800 font-bold flex items-center justify-center text-xs flex-shrink-0">
+                <div class="p-4 sm:p-5 space-y-3.5 bg-white hover:bg-slate-50/60 transition-colors">
+                    <div class="flex items-start justify-between gap-2.5">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <div class="w-10 h-10 rounded-xl bg-navy-100 text-navy-800 font-bold flex items-center justify-center text-xs flex-shrink-0 shadow-xs">
                                 {{ substr($tutor->nama, 0, 2) }}
                             </div>
-                            <div>
-                                <div class="font-bold text-slate-900 text-sm">{{ $tutor->nama }}</div>
-                                <div class="text-[11px] text-slate-400">{{ $tutor->email ?? $tutor->username }}</div>
+                            <div class="min-w-0">
+                                <div class="font-bold text-slate-900 text-sm truncate">{{ $tutor->nama }}</div>
+                                <div class="text-[11px] text-slate-400 truncate">{{ $tutor->email ?? $tutor->username }}</div>
                             </div>
                         </div>
                         @if($payroll)
                             @if($payroll->status === 'draf')
-                                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-700 border border-amber-200">Draf</span>
+                                <span class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-amber-50 text-amber-700 border border-amber-200 flex-shrink-0">Draf Rincian</span>
                             @elseif($payroll->status === 'disetujui')
-                                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">Disetujui</span>
+                                <span class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 flex-shrink-0">Disetujui</span>
                             @else
-                                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-50 text-blue-700 border border-blue-200">Dibayar</span>
+                                <span class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-blue-50 text-blue-700 border border-blue-200 flex-shrink-0">Telah Dibayar</span>
                             @endif
                         @else
-                            <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-100 text-slate-500">Belum Ada</span>
+                            <span class="px-2.5 py-1 rounded-full text-[10px] font-semibold bg-slate-100 text-slate-500 border border-slate-200 flex-shrink-0">Belum Dibuat</span>
                         @endif
                     </div>
 
-                    <div class="grid grid-cols-2 gap-2 bg-slate-50 p-2.5 rounded-xl border border-slate-100 text-xs">
+                    <div class="grid grid-cols-2 gap-2 bg-slate-50 p-3 rounded-2xl border border-slate-100 text-xs">
                         <div>
-                            <span class="text-slate-400 text-[10px] block">Durasi Mengajar</span>
+                            <span class="text-slate-400 text-[10px] font-bold uppercase block">Durasi Mengajar</span>
                             <span class="font-bold text-slate-800">{{ $payroll ? $payroll->total_menit_mengajar : 0 }} Menit</span>
+                            <span class="text-[10px] text-slate-400 block font-normal">({{ $payroll ? round($payroll->total_menit_mengajar / 60, 1) : 0 }} jam)</span>
                         </div>
-                        <div>
-                            <span class="text-slate-400 text-[10px] block">Total Diterima</span>
-                            <span class="font-black text-navy-950 text-sm">
+                        <div class="text-right">
+                            <span class="text-slate-400 text-[10px] font-bold uppercase block">Grand Total</span>
+                            <span class="font-black text-navy-950 text-base font-mono">
                                 Rp {{ $payroll ? number_format($payroll->grand_total_diterima, 0, ',', '.') : 0 }}
                             </span>
+                            @if($payroll && $payroll->total_tugas_tambahan > 0)
+                                <span class="text-[10px] text-emerald-600 block font-medium">+Tugas Rp {{ number_format($payroll->total_tugas_tambahan, 0, ',', '.') }}</span>
+                            @endif
                         </div>
                     </div>
 
                     <div class="pt-1 flex items-center justify-end gap-2">
                         @if($payroll)
-                            <x-komponen.ui.tombol 
-                                tipe="link" 
-                                href="{{ route('admin.penggajian.cetak_slip', $payroll->id) }}" 
-                                target="_blank" 
-                                varian="secondary" 
-                                ukuran="sm" 
-                                ikon="printer" 
-                                hanyaIkon="true" 
-                                title="Cetak Slip Gaji"
-                            />
-                            <x-komponen.ui.tombol 
-                                tipe="link" 
-                                href="{{ route('admin.penggajian.detail', $payroll->id) }}" 
-                                varian="primary" 
-                                ukuran="sm" 
-                                kelas="flex-1"
-                            >
-                                Buka Rincian Honor
-                            </x-komponen.ui.tombol>
+                            <a href="{{ route('admin.penggajian.cetak_slip', $payroll->id) }}" 
+                               target="_blank" 
+                               class="min-h-[44px] min-w-[44px] inline-flex items-center justify-center p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 transition-colors cursor-pointer" 
+                               title="Cetak Slip Gaji">
+                                <x-komponen.ikon nama="printer" kelas="w-4 h-4" />
+                            </a>
+                            <a href="{{ route('admin.penggajian.detail', $payroll->id) }}" 
+                               class="min-h-[44px] flex-1 inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-navy-900 hover:bg-navy-800 text-white text-xs font-bold transition-colors shadow-xs cursor-pointer">
+                                <x-komponen.ikon nama="pencil-square" kelas="w-4 h-4" />
+                                <span>Buka Rincian Honor</span>
+                            </a>
                         @else
                             <form method="POST" action="{{ route('admin.penggajian.buat_draf') }}" class="w-full">
                                 @csrf
                                 <input type="hidden" name="tutor_id" value="{{ $tutor->id }}">
                                 <input type="hidden" name="bulan" value="{{ $bulan }}">
                                 <input type="hidden" name="tahun" value="{{ $tahun }}">
-                                <x-komponen.ui.tombol 
-                                    tipe="submit" 
-                                    varian="primary" 
-                                    ukuran="sm" 
-                                    ikon="plus" 
-                                    kelas="w-full"
-                                >
-                                    Buat Draf Penggajian
-                                </x-komponen.ui.tombol>
+                                <button type="submit" 
+                                        class="min-h-[44px] w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-navy-900 hover:bg-navy-800 text-white text-xs font-bold transition-colors shadow-xs cursor-pointer">
+                                    <x-komponen.ikon nama="plus" kelas="w-4 h-4" />
+                                    <span>Buat Draf Penggajian</span>
+                                </button>
                             </form>
                         @endif
                     </div>

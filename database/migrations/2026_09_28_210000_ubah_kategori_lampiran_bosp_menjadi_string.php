@@ -15,7 +15,7 @@ return new class extends Migration
     public function up(): void
     {
         if (Schema::hasTable('bosp_lampiran_pdf') && DB::getDriverName() === 'mysql') {
-            DB::statement("ALTER TABLE `bosp_lampiran_pdf` MODIFY `kategori_lampiran` VARCHAR(100) NOT NULL;");
+            DB::statement('ALTER TABLE `bosp_lampiran_pdf` MODIFY `kategori_lampiran` VARCHAR(100) NOT NULL;');
         }
     }
 

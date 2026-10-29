@@ -8,7 +8,9 @@ use App\Http\Controllers\Publik\BerandaController;
 use App\Http\Controllers\Publik\BeritaPublikController;
 use App\Http\Controllers\Publik\GaleriPublikController;
 use App\Http\Controllers\Publik\KontakPublikController;
+use App\Http\Controllers\Publik\PmbPendaftaranController;
 use App\Http\Controllers\Publik\ProgramPublikController;
+use App\Http\Controllers\Publik\VerifikasiKartuController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -29,29 +31,29 @@ Route::group([], function () {
 
     // Program Pendidikan
     Route::prefix('program')->name('program.')->group(function () {
-        Route::get('/',          [ProgramPublikController::class, 'index'])->name('index');
-        Route::get('/{slug}',    [ProgramPublikController::class, 'tampil'])->name('tampil');
+        Route::get('/', [ProgramPublikController::class, 'index'])->name('index');
+        Route::get('/{slug}', [ProgramPublikController::class, 'tampil'])->name('tampil');
     });
 
     // Berita & Pengumuman
     Route::prefix('berita')->name('berita.')->group(function () {
-        Route::get('/',       [BeritaPublikController::class, 'index'])->name('index');
+        Route::get('/', [BeritaPublikController::class, 'index'])->name('index');
         Route::get('/{slug}', [BeritaPublikController::class, 'tampil'])->name('tampil');
     });
 
     // Halaman Kontak & Widget Form
-    Route::get('/kontak',         [KontakPublikController::class, 'index'])->name('kontak');
-    Route::post('/kontak',        [KontakPublikController::class, 'kirim'])->name('kontak.kirim');
+    Route::get('/kontak', [KontakPublikController::class, 'index'])->name('kontak');
+    Route::post('/kontak', [KontakPublikController::class, 'kirim'])->name('kontak.kirim');
 
     // Halaman Galeri Foto Publik
-    Route::get('/galeri',         [GaleriPublikController::class, 'index'])->name('galeri.index');
+    Route::get('/galeri', [GaleriPublikController::class, 'index'])->name('galeri.index');
 
     // Public QR Validator Kartu Pelajar Digital
-    Route::get('/verifikasi/kartu/{token_qr}', [\App\Http\Controllers\Publik\VerifikasiKartuController::class, 'verifikasi'])->name('verifikasi.kartu');
+    Route::get('/verifikasi/kartu/{token_qr}', [VerifikasiKartuController::class, 'verifikasi'])->name('verifikasi.kartu');
 
     // Pendaftaran PMB Publik (Calon Murid)
-    Route::get('/pmb/daftar', [\App\Http\Controllers\Publik\PmbPendaftaranController::class, 'index'])->name('pmb.daftar');
-    Route::post('/pmb/daftar', [\App\Http\Controllers\Publik\PmbPendaftaranController::class, 'simpan'])->name('pmb.daftar.simpan');
+    Route::get('/pmb/daftar', [PmbPendaftaranController::class, 'index'])->name('pmb.daftar');
+    Route::post('/pmb/daftar', [PmbPendaftaranController::class, 'simpan'])->name('pmb.daftar.simpan');
 });
 
 /* ============================================================
@@ -59,14 +61,14 @@ Route::group([], function () {
    ============================================================ */
 Route::prefix('portal')->name('auth.')->group(function () {
     // Login
-    Route::get('/masuk',     [MasukController::class, 'index'])->name('masuk')
-         ->middleware('guest');
-    Route::post('/masuk',    [MasukController::class, 'proses'])->name('masuk.proses')
-         ->middleware('guest');
+    Route::get('/masuk', [MasukController::class, 'index'])->name('masuk')
+        ->middleware('guest');
+    Route::post('/masuk', [MasukController::class, 'proses'])->name('masuk.proses')
+        ->middleware('guest');
 
     // Logout
     Route::post('/keluar', [MasukController::class, 'keluar'])->name('keluar')
-         ->middleware('auth');
+        ->middleware('auth');
 
     // Lupa kata sandi
     Route::get('/lupa-kata-sandi', function () {
@@ -90,12 +92,12 @@ Route::post('/lupa-kata-sandi', function () {
 Route::prefix('sso')->name('sso.')->group(function () {
     // Inbound: Masuk otomatis dari aplikasi satelit
     Route::get('/presensi', [SsoController::class, 'masukPresensi'])->name('presensi');
-    Route::get('/lapor',    [SsoController::class, 'masukLapor'])->name('lapor');
+    Route::get('/lapor', [SsoController::class, 'masukLapor'])->name('lapor');
 
     // Outbound: Berpindah dari SIMPIKAT ke aplikasi satelit dengan signed token
     Route::middleware('auth')->group(function () {
         Route::get('/ke-presensi', [SsoController::class, 'kePresensi'])->name('ke-presensi');
-        Route::get('/ke-lapor',    [SsoController::class, 'keLapor'])->name('ke-lapor');
+        Route::get('/ke-lapor', [SsoController::class, 'keLapor'])->name('ke-lapor');
     });
 });
 
@@ -142,6 +144,3 @@ Route::middleware(['auth', 'role:asesor'])
     ->prefix('asesor')
     ->name('asesor.')
     ->group(base_path('routes/asesor.php'));
-
-
-

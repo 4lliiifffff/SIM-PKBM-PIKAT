@@ -14,6 +14,7 @@ Setiap AI-Agent **WAJIB** melakukan langkah-langkah berikut sebelum memulai penu
    - Untuk kelengkapan output kode tanpa pemotongan / placeholder: Aktifkan skill `full-output-enforcement`.
    - Untuk audit keamanan dan pentest: Aktifkan skill `strix`.
    - Untuk penyederhanaan / anti-bloat: Aktifkan skill `ponytail`.
+   - Untuk pembuatan diagram Proses Bisnis (BPMN 2.0), UML 2.5, dan ERD (Mermaid `.md` maupun Draw.io `.drawio`): Aktifkan skill `bpmn-diagramming`, `uml-diagramming`, dan `erd-diagramming`.
 3. **Baca Petunjuk `SKILL.md`**: Sebelum mengeksekusi instruksi dari pengguna, baca file `SKILL.md` dari skill terkait menggunakan `view_file` dan patuhi seluruh prinsip di dalamnya.
 
 ---
@@ -101,7 +102,8 @@ Diagram UML wajib disajikan dengan sintaks yang valid (Mermaid atau teks deskrip
 - **Activity Diagram**: *Initial Node*, *Activity Actions*, *Decision/Merge Node*, *Fork/Join Node*, *Swimlanes* (sesuai peran/partisi), dan *Activity Final Node*.
 - **Sequence Diagram**: *Lifelines*, *Activation Bars*, *Synchronous Message* (`->>`), *Asynchronous Message*, *Return Message* (`-->>`), dan blok fragmen (`alt`, `opt`, `loop`, `par`).
 - **Class Diagram**: Nama kelas, atribut dengan visibilitas (`+` public, `-` private, `#` protected) dan tipe data, method/operasi dengan parameter dan return type, serta relasi (*Association, Aggregation, Composition, Generalization/Inheritance, Dependency*).
-- **Entity Relationship Diagram (ERD)**: Notasi *Crow's Foot* resmi dengan tipe data kolom, *Primary Key (PK)*, *Foreign Key (FK)*, dan kardinalitas (1:1, 1:N, M:N).
+- **Entity Relationship Diagram (ERD)**: Notasi *Crow's Foot* resmi dengan tipe data kolom, *Primary Key (PK)*, *Foreign Key (FK)*, dan kardinalitas (1:1, 1:N, M:N) sesuai skill `erd-diagramming`. Untuk file Draw.io (`.drawio`), wajib mengikuti template `docs/ERD/ERD Kelompok Stuck.drawio`: ukuran bangun datar diperbesar (`Entitas` `200x70` / `220x120`, `Relasi Rhombus` `220x110`), nama relasi wajib Kata Kerja Aktif (*Me-*), penggunaan `ISA` konsisten, bebas perpotongan dan tabrakan garis (*Zero Line Crossing & Zero Collision* dengan jarak paralel `>= 50px` serta distribusi port 4 sisi), dan wajib menyertakan blok `Kamus Data:` (`ENTITAS` & `RELASI`) lengkap di dalam kanvas.
+- **Business Process Diagram (BPMN 2.0)**: Mengacu pada skill `bpmn-diagramming` dengan swimlane terpisah per aktor dan sistem, Start Event ("Mulai") lurus vertikal ke proses pertama, simbol jajar genjang untuk data Input/Output, larangan tag `<br>`, dan tepat satu End Event ("Selesai").
 
 ### 4.3 Standar Format Use Case Scenario (Cockburn / IEEE Standard)
 Setiap Use Case **WAJIB** didokumentasikan dengan tabel skenario lengkap yang dapat diverifikasi ke kode program:
@@ -207,8 +209,13 @@ Setiap perancangan atau modifikasi antarmuka Blade **WAJIB** menerapkan prinsip 
    - Pola Presentasi Ganda (*Dual Presentation Architecture*):
      - **Tampilan Desktop (`hidden md:block` / `md:table`)**: Tabel relasional tabular lengkap dengan header kolom rapi, perataan nominal monospace presisi, dan aksi inline.
      - **Tampilan Mobile (`block md:hidden`)**: Setiap baris data otomatis dirender ulang sebagai kartu informasi mandiri (*card view*), dilengkapi badge status kontras, detail penting bernilai tinggi (*glanceable metadata*), serta tombol aksi berukuran sentuh minimal 44x44px yang ramah ketukan jempol (*thumb-friendly*).
-2. **Target Sentuh & Ergonomi Mobile (Touch-Friendly Targets)**:
-   - Seluruh tombol aksi, link navigasi, ikon interaktif, dan kontrol form wajib memiliki area sentuh minimal 44x44 pixel (`min-h-[44px]` atau `p-2.5`) dengan jarak aman antar-elemen untuk mencegah salah tekan (*fat-finger prevention*).
+2. **Kewajiban Mutlak Responsivitas Seluruh Tombol di Mobile (Mandatory Mobile-First Responsive Buttons)**:
+   - **SEMUA TOMBOL SISTEM WAJIB 100% RESPONSIF DI MOBILE TANPA KECUALI**:
+     - Setiap baris atau kelompok tombol aksi (header halaman, toolbar filter, footer modal formulir, maupun tombol pada kartu data mobile) **WAJIB menerapkan layout adaptif**:
+       - Kontainer tombol pada viewport mobile (< sm) wajib menggunakan `flex flex-col sm:flex-row sm:items-center gap-2.5 w-full sm:w-auto`.
+       - Setiap tombol aksi utama di mobile **WAJIB memenuhi lebar kontainer (`w-full sm:w-auto justify-center`)** agar nyaman ditekan oleh jempol (*thumb-friendly*). Dilarang keras membiarkan tombol header berdesakan horizontal, teksnya terpotong, atau saling tumpang tindih pada layar sempit 360px s.d. 414px.
+       - Seluruh tombol aksi, link navigasi, ikon interaktif, dan kontrol form **wajib memiliki target sentuh minimal 44x44 pixel (`min-h-[44px]` atau `p-2.5`)** dengan jarak aman antar-elemen untuk mencegah salah tekan (*fat-finger prevention*).
+       - Pada footer modal dialog/operasional, tombol formulir wajib disusun terbalik di mobile (`flex flex-col-reverse sm:flex-row sm:items-center sm:justify-end gap-2.5`), di mana tombol Simpan/Aksi Utama berada di atas dan tombol Batal berada di bawah agar ergonomis bagi kedua jempol tangan pengguna ponsel.
 3. **Formulir & Filter Pencarian Adaptif**:
    - Grid formulir multi-kolom (2 atau 3 kolom) wajib otomatis berubah menjadi 1 kolom (`grid-cols-1 md:grid-cols-2 lg:grid-cols-3`) pada viewport mobile.
    - Toolbar aksi pencarian dan filter bertransformasi menjadi susunan vertikal atau drawer collapsible.

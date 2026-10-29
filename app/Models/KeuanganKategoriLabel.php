@@ -26,7 +26,7 @@ class KeuanganKategoriLabel extends Model
 
     protected $casts = [
         'is_aktif' => 'boolean',
-        'urutan'   => 'integer',
+        'urutan' => 'integer',
     ];
 
     /**
@@ -35,6 +35,14 @@ class KeuanganKategoriLabel extends Model
     public function transaksi(): HasMany
     {
         return $this->hasMany(KeuanganTransaksiKas::class, 'kategori_label_id');
+    }
+
+    /**
+     * Relasi ke master Akun Keuangan (Bagan Akun / COA) pemetaan.
+     */
+    public function akunPemetaan()
+    {
+        return $this->belongsTo(AkunKeuangan::class, 'kode_akun_pemetaan', 'kode_akun');
     }
 
     /**

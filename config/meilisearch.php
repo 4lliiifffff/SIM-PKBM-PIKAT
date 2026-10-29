@@ -1,6 +1,18 @@
 <?php
 
 declare(strict_types=1);
+use App\Models\BahanAjar;
+use App\Models\BospLampiranPdf;
+use App\Models\DokumenAkreditasi;
+use App\Models\DokumenPesertaDidik;
+use App\Models\InventarisPeralatan;
+use App\Models\KeuanganTransaksiKas;
+use App\Models\MitraKerjasama;
+use App\Models\PesanMasuk;
+use App\Models\PesertaDidik;
+use App\Models\Postingan;
+use App\Models\ProgramPendidikan;
+use App\Models\SkPenggajianTutor;
 
 return [
     /*
@@ -34,7 +46,7 @@ return [
     | Awalan nama indeks untuk menghindari tabrakan data dan batas waktu kueri.
     */
     'index_prefix' => env('MEILISEARCH_INDEX_PREFIX', 'simpikat_'),
-    'timeout'      => (int) env('MEILISEARCH_TIMEOUT', 2), // detik
+    'timeout' => (int) env('MEILISEARCH_TIMEOUT', 2), // detik
 
     /*
     |--------------------------------------------------------------------------
@@ -52,17 +64,17 @@ return [
     | Daftar model yang terdaftar dalam pencarian Meilisearch.
     */
     'model_terindeks' => [
-        \App\Models\PesertaDidik::class         => 'peserta_didik',
-        \App\Models\DokumenPesertaDidik::class  => 'dokumen_peserta_didik',
-        \App\Models\ProgramPendidikan::class    => 'program_pendidikan',
-        \App\Models\Postingan::class            => 'postingan',
-        \App\Models\DokumenAkreditasi::class    => 'dokumen_akreditasi',
-        \App\Models\MitraKerjasama::class       => 'mitra_kerjasama',
-        \App\Models\BahanAjar::class            => 'bahan_ajar',
-        \App\Models\PesanMasuk::class           => 'pesan_masuk',
-        \App\Models\BospLampiranPdf::class      => 'bosp_lampiran_pdf',
-        \App\Models\KeuanganTransaksiKas::class => 'keuangan_transaksi_kas',
-        \App\Models\SkPenggajianTutor::class    => 'sk_penggajian_tutor',
-        \App\Models\InventarisPeralatan::class  => 'inventaris_peralatan',
+        PesertaDidik::class => 'peserta_didik',
+        DokumenPesertaDidik::class => 'dokumen_peserta_didik',
+        ProgramPendidikan::class => 'program_pendidikan',
+        Postingan::class => 'postingan',
+        DokumenAkreditasi::class => 'dokumen_akreditasi',
+        MitraKerjasama::class => 'mitra_kerjasama',
+        BahanAjar::class => 'bahan_ajar',
+        PesanMasuk::class => 'pesan_masuk',
+        BospLampiranPdf::class => 'bosp_lampiran_pdf',
+        KeuanganTransaksiKas::class => 'keuangan_transaksi_kas',
+        SkPenggajianTutor::class => 'sk_penggajian_tutor',
+        InventarisPeralatan::class => 'inventaris_peralatan',
     ],
 ];

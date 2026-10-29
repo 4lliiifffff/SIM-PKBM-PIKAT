@@ -17,6 +17,7 @@
     tagihanDipilih: null,
     cicilanDipilih: null,
     modePaket: 'siswa',
+    entitasEdit: null,
     bukaModalBuat() {
         document.getElementById('modal-buat-tagihan').showModal();
     },
@@ -34,6 +35,17 @@
     bukaModalEdit(item) {
         this.tagihanDipilih = item;
         document.getElementById('modal-edit-tagihan').showModal();
+    },
+    bukaModalKelolaEntitas() {
+        document.getElementById('modal-kelola-entitas-tujuan').showModal();
+    },
+    bukaModalTambahEntitas() {
+        this.entitasEdit = null;
+        document.getElementById('modal-form-entitas-tujuan').showModal();
+    },
+    bukaModalEditEntitas(item) {
+        this.entitasEdit = item;
+        document.getElementById('modal-form-entitas-tujuan').showModal();
     },
     tutupModal(id) {
         document.getElementById(id).close();
@@ -54,12 +66,24 @@
             </p>
         </div>
 
-        <div class="flex flex-wrap items-center gap-2.5">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:flex-wrap gap-2.5 w-full sm:w-auto">
+            <x-komponen.ui.tombol
+                tipe="button"
+                varian="sekunder"
+                ikon="card"
+                ukuran="md"
+                kelas="w-full sm:w-auto justify-center min-h-[44px]"
+                onclick="document.getElementById('modal-kelola-entitas-tujuan').showModal()"
+            >
+                Kelola Rekening
+            </x-komponen.ui.tombol>
+
             <x-komponen.ui.tombol
                 tipe="button"
                 varian="sekunder"
                 ikon="plus"
                 ukuran="md"
+                kelas="w-full sm:w-auto justify-center min-h-[44px]"
                 onclick="document.getElementById('modal-buat-tagihan').showModal()"
             >
                 Tagihan Personal
@@ -70,7 +94,7 @@
                 varian="primer"
                 ikon="document-text"
                 ukuran="md"
-                kelas="shadow-xs"
+                kelas="shadow-xs w-full sm:w-auto justify-center min-h-[44px]"
                 onclick="document.getElementById('modal-buat-paket-tahunan').showModal()"
             >
                 Terbitkan Paket Tahunan & Rekap Keluarga
@@ -622,11 +646,11 @@
             </div>
 
             <div class="pt-3 border-t border-surface-border flex flex-col-reverse sm:flex-row sm:items-center sm:justify-end gap-2.5 sticky bottom-0 bg-white/95 py-2">
-                <x-komponen.ui.tombol tipe="button" varian="netral" ukuran="md" onclick="document.getElementById('modal-buat-paket-tahunan').close()">
+                <x-komponen.ui.tombol tipe="button" varian="netral" ukuran="md" kelas="w-full sm:w-auto justify-center min-h-[44px]" onclick="document.getElementById('modal-buat-paket-tahunan').close()">
                     Batal
                 </x-komponen.ui.tombol>
 
-                <x-komponen.ui.tombol tipe="submit" varian="primer" ikon="check" ukuran="md">
+                <x-komponen.ui.tombol tipe="submit" varian="primer" ikon="check" ukuran="md" kelas="w-full sm:w-auto justify-center min-h-[44px]">
                     Terbitkan Paket & Buka Surat
                 </x-komponen.ui.tombol>
             </div>
@@ -663,13 +687,16 @@
 
             <div>
                 <label class="block text-xs font-bold text-ink-900 mb-1">Rekening Entitas Tujuan <span class="text-rose-500">*</span></label>
-                <select name="entitas_tujuan_id" class="w-full px-3 py-2 text-xs rounded-xl border border-surface-border focus:ring-2 focus:ring-navy-600 focus:outline-none bg-white">
-                    @foreach($daftarEntitas as $e)
-                        <option value="{{ $e->id }}">
-                            {{ $e->nama_bank }} - {{ $e->nama_entitas }} ({{ $e->masuk_kas_sekolah ? 'Masuk Kas Sekolah' : 'Arsip Yayasan' }})
-                        </option>
-                    @endforeach
-                </select>
+                <x-komponen.ui.dropdown-searchable
+                    name="entitas_tujuan_id"
+                    placeholder="Pilih rekening tujuan..."
+                    :nilaiAwal="$daftarEntitas->first()?->id"
+                    :opsi="$daftarEntitas->map(fn($e) => [
+                        'value' => $e->id,
+                        'label' => $e->nama_bank . ' - ' . $e->nomor_rekening . ' (a.n. ' . $e->atas_nama . ')',
+                        'subtext' => $e->nama_entitas . ' • ' . ($e->masuk_kas_sekolah ? 'Masuk Kas Sekolah (BKU)' : 'Arsip Non-Kas Yayasan'),
+                    ])->toArray()"
+                />
             </div>
 
             <div>
@@ -721,11 +748,11 @@
             <input type="hidden" name="tanggal_tagihan" value="{{ date('Y-m-d') }}">
 
             <div class="pt-3 border-t border-surface-border flex flex-col-reverse sm:flex-row sm:items-center sm:justify-end gap-2.5 sticky bottom-0 bg-white/95 py-2">
-                <x-komponen.ui.tombol tipe="button" varian="netral" ukuran="md" onclick="document.getElementById('modal-buat-tagihan').close()">
+                <x-komponen.ui.tombol tipe="button" varian="netral" ukuran="md" kelas="w-full sm:w-auto justify-center min-h-[44px]" onclick="document.getElementById('modal-buat-tagihan').close()">
                     Batal
                 </x-komponen.ui.tombol>
 
-                <x-komponen.ui.tombol tipe="submit" varian="primer" ikon="check" ukuran="md">
+                <x-komponen.ui.tombol tipe="submit" varian="primer" ikon="check" ukuran="md" kelas="w-full sm:w-auto justify-center min-h-[44px]">
                     Terbitkan Tagihan
                 </x-komponen.ui.tombol>
             </div>
@@ -920,7 +947,7 @@
                     <select name="entitas_tujuan_id" x-model="tagihanDipilih.entitas_tujuan_id" class="w-full px-3 py-2 text-xs rounded-xl border border-surface-border focus:ring-2 focus:ring-navy-600 focus:outline-none bg-white">
                         @foreach($daftarEntitas as $e)
                             <option value="{{ $e->id }}">
-                                {{ $e->nama_bank }} - {{ $e->nama_entitas }} ({{ $e->masuk_kas_sekolah ? 'Masuk Kas Sekolah' : 'Arsip Yayasan' }})
+                                {{ $e->nama_bank }} - {{ $e->nomor_rekening }} (a.n. {{ $e->atas_nama }}) • {{ $e->nama_entitas }} ({{ $e->masuk_kas_sekolah ? 'Kas Sekolah' : 'Arsip Yayasan' }})
                             </option>
                         @endforeach
                     </select>
@@ -962,16 +989,307 @@
                 </div>
 
                 <div class="pt-3 border-t border-surface-border flex flex-col-reverse sm:flex-row sm:items-center sm:justify-end gap-2.5 sticky bottom-0 bg-white/95 py-2">
-                    <x-komponen.ui.tombol tipe="button" varian="netral" ukuran="md" onclick="document.getElementById('modal-edit-tagihan').close()">
+                    <x-komponen.ui.tombol tipe="button" varian="netral" ukuran="md" kelas="w-full sm:w-auto justify-center min-h-[44px]" onclick="document.getElementById('modal-edit-tagihan').close()">
                         Batal
                     </x-komponen.ui.tombol>
 
-                    <x-komponen.ui.tombol tipe="submit" varian="primer" ikon="check" ukuran="md">
+                    <x-komponen.ui.tombol tipe="submit" varian="primer" ikon="check" ukuran="md" kelas="w-full sm:w-auto justify-center min-h-[44px]">
                         Simpan Perubahan
                     </x-komponen.ui.tombol>
                 </div>
             </form>
         </template>
+    </x-komponen.ui.modal-operasional>
+
+    {{-- Modal Kelola Rekening Entitas Tujuan --}}
+    <x-komponen.ui.modal-operasional
+        id="modal-kelola-entitas-tujuan"
+        judul="Kelola Rekening Entitas Tujuan"
+        subjudul="Pengaturan nomor rekening bank, peruntukan entitas, serta integrasi buku kas"
+        ikon="card"
+        warnaIkon="navy"
+        lebar="3xl"
+    >
+        <div class="space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 p-3.5 bg-surface-muted rounded-2xl border border-surface-border">
+                <div>
+                    <h4 class="text-xs font-bold text-ink-900">Rekening Tujuan Pembayaran Resmi</h4>
+                    <p class="text-[11px] text-muted-600 mt-0.5">
+                        Rekening aktif akan muncul di formulir tagihan admin, lembar cetak rincian biaya, serta portal wali murid.
+                    </p>
+                </div>
+                <x-komponen.ui.tombol
+                    tipe="button"
+                    varian="primer"
+                    ikon="plus"
+                    ukuran="sm"
+                    kelas="w-full sm:w-auto justify-center min-h-[44px]"
+                    onclick="document.getElementById('modal-form-entitas-tujuan').showModal()"
+                    @click="entitasEdit = null"
+                >
+                    Tambah Rekening
+                </x-komponen.ui.tombol>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+                @forelse($semuaEntitas as $e)
+                    <div class="p-4 rounded-2xl border transition-all {{ $e->is_aktif ? 'bg-white border-surface-border shadow-xs' : 'bg-slate-50 border-slate-200 opacity-70' }} flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-start justify-between gap-2 mb-2">
+                                <div class="flex items-center gap-2">
+                                    <span class="p-2 rounded-xl {{ $e->is_aktif ? 'bg-navy-50 text-navy-800' : 'bg-slate-200 text-slate-600' }}">
+                                        <x-komponen.ikon nama="card" kelas="w-4 h-4" />
+                                    </span>
+                                    <div>
+                                        <h4 class="text-xs font-black text-ink-900">{{ $e->nama_bank }}</h4>
+                                        <p class="text-[10px] text-muted-600 uppercase font-bold tracking-wider">{{ $e->nama_entitas }}</p>
+                                    </div>
+                                </div>
+                                <div class="flex items-center gap-1">
+                                    @if($e->is_aktif)
+                                        <x-komponen.ui.badge-status status="aktif" label="Aktif" ukuran="sm" />
+                                    @else
+                                        <x-komponen.ui.badge-status status="nonaktif" label="Nonaktif" ukuran="sm" />
+                                    @endif
+                                </div>
+                            </div>
+
+                            <div class="bg-surface-base rounded-xl p-2.5 border border-surface-border mb-3">
+                                <div class="text-[10px] text-muted-500 font-medium">Nomor Rekening:</div>
+                                <div class="text-sm font-mono font-black text-ink-900 tracking-wide">{{ $e->nomor_rekening }}</div>
+                                <div class="text-[11px] text-muted-700 font-semibold mt-0.5">a.n. {{ $e->atas_nama }}</div>
+                            </div>
+
+                            <div class="flex flex-wrap items-center gap-1.5 mb-3 text-[10px]">
+                                @if($e->masuk_kas_sekolah)
+                                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 font-semibold">
+                                        <x-komponen.ikon nama="check" kelas="w-3 h-3" />
+                                        Masuk Kas BKU Sekolah
+                                    </span>
+                                @else
+                                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200 font-semibold">
+                                        <x-komponen.ikon nama="arsip" kelas="w-3 h-3" />
+                                        Arsip Non-Kas Yayasan
+                                    </span>
+                                @endif
+                                <span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 font-mono font-medium">
+                                    Urutan: {{ $e->urutan }}
+                                </span>
+                            </div>
+
+                            @if($e->instruksi_pembayaran)
+                                <p class="text-[11px] text-muted-500 line-clamp-2 italic mb-3">
+                                    "{{ $e->instruksi_pembayaran }}"
+                                </p>
+                            @endif
+                        </div>
+
+                        <div class="pt-3 border-t border-surface-border flex items-center justify-between gap-2">
+                            <button
+                                type="button"
+                                @click="bukaModalEditEntitas({{ json_encode($e) }})"
+                                class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-navy-50 text-navy-800 hover:bg-navy-100 text-xs font-bold transition-colors min-h-[44px] flex-1 sm:flex-initial"
+                            >
+                                <x-komponen.ikon nama="edit" kelas="w-4 h-4" />
+                                Ubah Data
+                            </button>
+
+                            <form action="{{ route('admin.keuangan.tagihan.entitas.destroy', $e) }}" method="POST" onsubmit="return confirm('Apakah Anda yakin ingin menghapus atau menonaktifkan rekening {{ $e->nama_bank }} ini?')">
+                                @csrf
+                                @method('DELETE')
+                                <button
+                                    type="submit"
+                                    class="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl text-rose-600 hover:bg-rose-50 hover:text-rose-700 transition-colors"
+                                    title="Hapus atau Nonaktifkan Rekening"
+                                >
+                                    <x-komponen.ikon nama="trash" kelas="w-4 h-4" />
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                @empty
+                    <div class="col-span-2 p-8 text-center bg-surface-muted rounded-2xl border border-surface-border">
+                        <x-komponen.ikon nama="card" kelas="w-8 h-8 mx-auto text-muted-400 mb-2" />
+                        <p class="text-xs font-bold text-ink-900">Belum Ada Rekening Entitas Tujuan</p>
+                        <p class="text-[11px] text-muted-600 mt-1">Tambahkan rekening resmi PKBM agar orang tua dapat melakukan pembayaran.</p>
+                    </div>
+                @endforelse
+            </div>
+
+            <div class="pt-3 border-t border-surface-border flex justify-end">
+                <x-komponen.ui.tombol
+                    tipe="button"
+                    varian="netral"
+                    ukuran="md"
+                    kelas="w-full sm:w-auto justify-center min-h-[44px]"
+                    onclick="document.getElementById('modal-kelola-entitas-tujuan').close()"
+                >
+                    Tutup
+                </x-komponen.ui.tombol>
+            </div>
+        </div>
+    </x-komponen.ui.modal-operasional>
+
+    {{-- Modal Tambah & Ubah Rekening Entitas Tujuan --}}
+    <x-komponen.ui.modal-operasional
+        id="modal-form-entitas-tujuan"
+        judul="Formulir Rekening Entitas Tujuan"
+        subjudul="Atur data rekening bank penerima serta aturan pembukuan kas sekolah"
+        ikon="card"
+        warnaIkon="navy"
+        lebar="lg"
+    >
+        <form
+            :action="entitasEdit ? '{{ url('admin/keuangan/tagihan/entitas-tujuan') }}/' + entitasEdit.id : '{{ route('admin.keuangan.tagihan.entitas.store') }}'"
+            method="POST"
+            class="space-y-4"
+        >
+            @csrf
+            <template x-if="entitasEdit">
+                <input type="hidden" name="_method" value="PUT">
+            </template>
+
+            <div>
+                <label class="block text-xs font-bold text-ink-900 mb-1">
+                    Nama Entitas / Peruntukan <span class="text-rose-500">*</span>
+                </label>
+                <input
+                    type="text"
+                    name="nama_entitas"
+                    :value="entitasEdit ? entitasEdit.nama_entitas : ''"
+                    required
+                    placeholder="Contoh: PKBM Pintar Berbakat (Operasional Sekolah)"
+                    class="w-full px-3 py-2 text-xs rounded-xl border border-surface-border focus:ring-2 focus:ring-navy-600 focus:outline-none bg-white"
+                >
+                <p class="text-[10px] text-muted-500 mt-0.5">Penjelasan kepemilikan atau jenis peruntukan dana.</p>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                    <label class="block text-xs font-bold text-ink-900 mb-1">
+                        Nama Bank <span class="text-rose-500">*</span>
+                    </label>
+                    <input
+                        type="text"
+                        name="nama_bank"
+                        :value="entitasEdit ? entitasEdit.nama_bank : ''"
+                        required
+                        placeholder="Contoh: Bank BNI / Bank Mandiri / BCA"
+                        class="w-full px-3 py-2 text-xs rounded-xl border border-surface-border focus:ring-2 focus:ring-navy-600 focus:outline-none bg-white"
+                    >
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-ink-900 mb-1">
+                        Nomor Rekening <span class="text-rose-500">*</span>
+                    </label>
+                    <input
+                        type="text"
+                        name="nomor_rekening"
+                        :value="entitasEdit ? entitasEdit.nomor_rekening : ''"
+                        required
+                        placeholder="Contoh: 8402584026"
+                        class="w-full px-3 py-2 text-xs rounded-xl border border-surface-border font-mono font-bold focus:ring-2 focus:ring-navy-600 focus:outline-none bg-white"
+                    >
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                    <label class="block text-xs font-bold text-ink-900 mb-1">
+                        Atas Nama Rekening <span class="text-rose-500">*</span>
+                    </label>
+                    <input
+                        type="text"
+                        name="atas_nama"
+                        :value="entitasEdit ? entitasEdit.atas_nama : ''"
+                        required
+                        placeholder="Contoh: PKBM Pintar Berbakat"
+                        class="w-full px-3 py-2 text-xs rounded-xl border border-surface-border focus:ring-2 focus:ring-navy-600 focus:outline-none bg-white"
+                    >
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-ink-900 mb-1">
+                        Urutan Tampilan
+                    </label>
+                    <input
+                        type="number"
+                        name="urutan"
+                        :value="entitasEdit ? entitasEdit.urutan : 1"
+                        min="1"
+                        class="w-full px-3 py-2 text-xs rounded-xl border border-surface-border font-mono focus:ring-2 focus:ring-navy-600 focus:outline-none bg-white"
+                    >
+                </div>
+            </div>
+
+            <div>
+                <label class="block text-xs font-bold text-ink-900 mb-1">
+                    Instruksi Pembayaran (Opsional)
+                </label>
+                <textarea
+                    name="instruksi_pembayaran"
+                    rows="2"
+                    placeholder="Contoh: Rekening resmi untuk pembayaran SPP bulanan, modul ajar, dan asesmen PKBM."
+                    class="w-full px-3 py-2 text-xs rounded-xl border border-surface-border focus:ring-2 focus:ring-navy-600 focus:outline-none bg-white"
+                    :value="entitasEdit ? entitasEdit.instruksi_pembayaran : ''"
+                ></textarea>
+            </div>
+
+            <div class="p-3.5 bg-surface-muted rounded-2xl border border-surface-border space-y-2.5">
+                <label class="flex items-start gap-2.5 cursor-pointer">
+                    <input
+                        type="checkbox"
+                        name="masuk_kas_sekolah"
+                        value="1"
+                        :checked="entitasEdit ? Boolean(entitasEdit.masuk_kas_sekolah) : true"
+                        class="mt-0.5 rounded text-navy-800 focus:ring-navy-600"
+                    >
+                    <div>
+                        <span class="block text-xs font-bold text-ink-900">Integrasikan ke Buku Kas Sekolah (BKU)</span>
+                        <span class="block text-[11px] text-muted-600">
+                            Jika dicentang, pembayaran lunas ke rekening ini akan otomatis dibukukan sebagai Kas Masuk di Buku Kas Umum SIMPIKAT.
+                        </span>
+                    </div>
+                </label>
+
+                <label class="flex items-start gap-2.5 cursor-pointer pt-2 border-t border-surface-border">
+                    <input
+                        type="checkbox"
+                        name="is_aktif"
+                        value="1"
+                        :checked="entitasEdit ? Boolean(entitasEdit.is_aktif) : true"
+                        class="mt-0.5 rounded text-navy-800 focus:ring-navy-600"
+                    >
+                    <div>
+                        <span class="block text-xs font-bold text-ink-900">Status Rekening Aktif</span>
+                        <span class="block text-[11px] text-muted-600">
+                            Rekening aktif akan ditampilkan pada pilihan formulir tagihan dan portal pembayaran orang tua.
+                        </span>
+                    </div>
+                </label>
+            </div>
+
+            <div class="pt-3 border-t border-surface-border flex flex-col-reverse sm:flex-row sm:items-center sm:justify-end gap-2.5">
+                <x-komponen.ui.tombol
+                    tipe="button"
+                    varian="netral"
+                    ukuran="md"
+                    kelas="w-full sm:w-auto justify-center min-h-[44px]"
+                    onclick="document.getElementById('modal-form-entitas-tujuan').close()"
+                >
+                    Batal
+                </x-komponen.ui.tombol>
+
+                <x-komponen.ui.tombol
+                    tipe="submit"
+                    varian="primer"
+                    ikon="check"
+                    ukuran="md"
+                    kelas="w-full sm:w-auto justify-center min-h-[44px]"
+                >
+                    Simpan Rekening
+                </x-komponen.ui.tombol>
+            </div>
+        </form>
     </x-komponen.ui.modal-operasional>
 
 </div>

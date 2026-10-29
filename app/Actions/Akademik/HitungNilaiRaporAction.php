@@ -31,8 +31,8 @@ class HitungNilaiRaporAction
 
         $rapor->update([
             'keputusan_akhir' => $semuaLulus ? 'Lulus / Naik Kelas' : 'Perlu Remedial',
-            'is_terbit'       => true,
-            'tanggal_terbit'  => now()->toDateString(),
+            'is_terbit' => true,
+            'tanggal_terbit' => now()->toDateString(),
         ]);
     }
 }

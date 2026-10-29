@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Tests\Feature;
 
-use App\Models\BahanAjar;
 use App\Models\MataPelajaran;
 use App\Models\PenggajianTutor;
 use App\Models\Pengguna;
@@ -25,10 +24,15 @@ class PortalTutorTerpaduTest extends TestCase
     use RefreshDatabase;
 
     protected Pengguna $tutor;
+
     protected Pengguna $tutorLain;
+
     protected TahunAjaran $tahunAjaran;
+
     protected Rombel $rombel;
+
     protected MataPelajaran $mapel;
+
     protected PesertaDidik $siswaBimbingan;
 
     protected function setUp(): void
@@ -38,22 +42,22 @@ class PortalTutorTerpaduTest extends TestCase
         Role::firstOrCreate(['name' => 'tutor', 'guard_name' => 'web']);
 
         $this->tutor = Pengguna::create([
-            'nama'          => 'Tutor Budi Utomo, S.Pd.',
+            'nama' => 'Tutor Budi Utomo, S.Pd.',
             'nama_pengguna' => 'tutor_budi',
-            'email'         => 'tutor_budi@simpikat.sch.id',
-            'kata_sandi'    => bcrypt('password'),
-            'peran'         => 'tutor',
-            'status'        => 'aktif',
+            'email' => 'tutor_budi@simpikat.sch.id',
+            'kata_sandi' => bcrypt('password'),
+            'peran' => 'tutor',
+            'status' => 'aktif',
         ]);
         $this->tutor->assignRole('tutor');
 
         $this->tutorLain = Pengguna::create([
-            'nama'          => 'Tutor Siti Aminah, S.Pd.',
+            'nama' => 'Tutor Siti Aminah, S.Pd.',
             'nama_pengguna' => 'tutor_siti',
-            'email'         => 'tutor_siti@simpikat.sch.id',
-            'kata_sandi'    => bcrypt('password'),
-            'peran'         => 'tutor',
-            'status'        => 'aktif',
+            'email' => 'tutor_siti@simpikat.sch.id',
+            'kata_sandi' => bcrypt('password'),
+            'peran' => 'tutor',
+            'status' => 'aktif',
         ]);
         $this->tutorLain->assignRole('tutor');
 
@@ -84,21 +88,21 @@ class PortalTutorTerpaduTest extends TestCase
         ]);
 
         $this->siswaBimbingan = PesertaDidik::create([
-            'nomor_register'     => 'REG-2026-9999',
-            'nomor_induk'        => 'REG-2026-9999',
-            'nama_lengkap'       => 'Warga Belajar Uji Tutor',
-            'jenis_kelamin'      => 'L',
-            'nik'                => '3204010101019999',
-            'nisn'               => '0098765499',
-            'tempat_lahir'       => 'Bandung',
-            'tanggal_lahir'      => '2008-01-15',
-            'alamat_lengkap'     => 'Jl. Pahlawan No. 45 Bandung',
-            'nomor_wa'           => '081234567899',
-            'status_siswa'       => 'aktif',
+            'nomor_register' => 'REG-2026-9999',
+            'nomor_induk' => 'REG-2026-9999',
+            'nama_lengkap' => 'Warga Belajar Uji Tutor',
+            'jenis_kelamin' => 'L',
+            'nik' => '3204010101019999',
+            'nisn' => '0098765499',
+            'tempat_lahir' => 'Bandung',
+            'tanggal_lahir' => '2008-01-15',
+            'alamat_lengkap' => 'Jl. Pahlawan No. 45 Bandung',
+            'nomor_wa' => '081234567899',
+            'status_siswa' => 'aktif',
             'program_pendidikan' => 'Paket C',
-            'tingkat_kelas'      => '10',
-            'tutor_id'           => $this->tutor->id,
-            'is_abk'             => false,
+            'tingkat_kelas' => '10',
+            'tutor_id' => $this->tutor->id,
+            'is_abk' => false,
         ]);
 
         RaporAkademik::create([
@@ -254,33 +258,33 @@ class PortalTutorTerpaduTest extends TestCase
     {
         // Buat siswa pindahan
         $siswaPindahan = PesertaDidik::create([
-            'nomor_register'        => 'REG-2026-8888',
-            'nomor_induk'           => 'REG-2026-8888',
-            'nama_lengkap'          => 'Warga Belajar Pindahan',
-            'jenis_kelamin'         => 'P',
-            'tempat_lahir'          => 'Bandung',
-            'tanggal_lahir'         => '2007-06-20',
-            'alamat_lengkap'        => 'Jl. Buah Batu No. 12',
-            'nomor_wa'              => '081234567888',
-            'status_siswa'          => 'aktif',
-            'program_pendidikan'    => 'Paket C',
-            'tingkat_kelas'         => '11',
-            'tutor_id'              => $this->tutor->id,
+            'nomor_register' => 'REG-2026-8888',
+            'nomor_induk' => 'REG-2026-8888',
+            'nama_lengkap' => 'Warga Belajar Pindahan',
+            'jenis_kelamin' => 'P',
+            'tempat_lahir' => 'Bandung',
+            'tanggal_lahir' => '2007-06-20',
+            'alamat_lengkap' => 'Jl. Buah Batu No. 12',
+            'nomor_wa' => '081234567888',
+            'status_siswa' => 'aktif',
+            'program_pendidikan' => 'Paket C',
+            'tingkat_kelas' => '11',
+            'tutor_id' => $this->tutor->id,
             'pindahan_dari_sekolah' => 'SMK Negeri 3 Bandung',
-            'diterima_di_tingkat'   => '11',
+            'diterima_di_tingkat' => '11',
         ]);
 
         RaporAkademik::create([
             'peserta_didik_id' => $siswaPindahan->id,
-            'rombel_id'        => $this->rombel->id,
-            'tahun_ajaran_id'  => $this->tahunAjaran->id,
-            'semester'         => 'ganjil',
+            'rombel_id' => $this->rombel->id,
+            'tahun_ajaran_id' => $this->tahunAjaran->id,
+            'semester' => 'ganjil',
         ]);
 
         // Filter Tahun Ajaran
         $responseTahun = $this->actingAs($this->tutor)->get(route('tutor.warga_belajar.index', [
             'tahun_ajaran_id' => $this->tahunAjaran->id,
-            'semester'        => 'ganjil',
+            'semester' => 'ganjil',
         ]));
         $responseTahun->assertStatus(200);
         $responseTahun->assertSee($this->siswaBimbingan->nama_lengkap);
@@ -311,22 +315,22 @@ class PortalTutorTerpaduTest extends TestCase
         $rapor = $this->siswaBimbingan->rapor()->first();
 
         $responseSimpan = $this->actingAs($this->tutor)->post(route('tutor.warga_belajar.nilai.simpan', $this->siswaBimbingan->id), [
-            'rapor_akademik_id'  => $rapor->id,
-            'mata_pelajaran_id'  => $this->mapel->id,
-            'nilai_pengetahuan'  => 92,
+            'rapor_akademik_id' => $rapor->id,
+            'mata_pelajaran_id' => $this->mapel->id,
+            'nilai_pengetahuan' => 92,
             'nilai_keterampilan' => 95,
-            'nilai_sikap'        => 'A',
-            'deskripsi_capaian'  => 'Menunjukkan pemahaman sangat komprehensif pada penulisan esai argumentasi.',
+            'nilai_sikap' => 'A',
+            'deskripsi_capaian' => 'Menunjukkan pemahaman sangat komprehensif pada penulisan esai argumentasi.',
         ]);
 
         $responseSimpan->assertRedirect(route('tutor.warga_belajar.detail', $this->siswaBimbingan->id));
         $this->assertDatabaseHas('nilai_akademik', [
-            'rapor_akademik_id'    => $rapor->id,
-            'mata_pelajaran_id'    => $this->mapel->id,
-            'tutor_id'             => $this->tutor->id,
-            'nilai_pengetahuan'    => 92,
+            'rapor_akademik_id' => $rapor->id,
+            'mata_pelajaran_id' => $this->mapel->id,
+            'tutor_id' => $this->tutor->id,
+            'nilai_pengetahuan' => 92,
             'predikat_pengetahuan' => 'A',
-            'nilai_keterampilan'   => 95,
+            'nilai_keterampilan' => 95,
         ]);
 
         // Verifikasi tampil di halaman detail

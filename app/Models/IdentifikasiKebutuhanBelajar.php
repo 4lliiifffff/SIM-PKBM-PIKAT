@@ -17,8 +17,8 @@ class IdentifikasiKebutuhanBelajar extends Model
     ];
 
     protected $casts = [
-        'tanggal_pelaksanaan'     => 'date',
-        'program_ditetapkan'      => 'array',
+        'tanggal_pelaksanaan' => 'date',
+        'program_ditetapkan' => 'array',
         'jumlah_peserta_masyarakat' => 'integer',
     ];
 

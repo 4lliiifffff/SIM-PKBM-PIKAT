@@ -24,7 +24,7 @@ class PenilaianAkreditasiAsesor extends Model
 
     protected $casts = [
         'butir_nomor' => 'integer',
-        'skor'        => 'integer',
+        'skor' => 'integer',
     ];
 
     public function asesor(): BelongsTo

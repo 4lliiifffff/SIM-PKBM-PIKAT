@@ -29,8 +29,8 @@ class BospRkas extends Model
 
     protected $casts = [
         'tahun_anggaran' => 'integer',
-        'volume'         => 'integer',
-        'tarif_harga'    => 'integer',
+        'volume' => 'integer',
+        'tarif_harga' => 'integer',
         'total_anggaran' => 'integer',
     ];
 

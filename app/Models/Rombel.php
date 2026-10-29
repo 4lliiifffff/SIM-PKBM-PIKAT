@@ -12,7 +12,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Rombel extends Model
 {
-    use HasFactory, DapatDicariMeili;
+    use DapatDicariMeili, HasFactory;
 
     protected $table = 'rombel';
 
@@ -26,11 +26,11 @@ class Rombel extends Model
     public function keArrayPencarian(): array
     {
         return [
-            'id'          => $this->id,
+            'id' => $this->id,
             'nama_rombel' => $this->nama_rombel,
-            'program'     => $this->program,
-            'tingkat'     => $this->tingkat,
-            'pola_kelas'  => $this->pola_kelas,
+            'program' => $this->program,
+            'tingkat' => $this->tingkat,
+            'pola_kelas' => $this->pola_kelas,
         ];
     }
 
@@ -66,7 +66,7 @@ class Rombel extends Model
     public function mataPelajaran()
     {
         return $this->belongsToMany(MataPelajaran::class, 'rombel_mata_pelajaran', 'rombel_id', 'mata_pelajaran_id')
-                    ->withPivot('tutor_id')
-                    ->withTimestamps();
+            ->withPivot('tutor_id')
+            ->withTimestamps();
     }
 }

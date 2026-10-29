@@ -10,7 +10,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class InventarisPeralatan extends Model
 {
-    use HasFactory, DapatDicariMeili;
+    use DapatDicariMeili, HasFactory;
 
     protected $table = 'inventaris_peralatan';
 
@@ -26,15 +26,15 @@ class InventarisPeralatan extends Model
     public function keArrayPencarian(): array
     {
         return [
-            'id'               => $this->id,
-            'nama_alat'        => $this->nama_alat,
-            'kode_alat'        => $this->kode_alat,
-            'jenis'            => $this->jenis,
-            'jumlah'           => $this->jumlah,
-            'kondisi'          => $this->kondisi,
-            'tahun_pengadaan'  => $this->tahun_pengadaan,
+            'id' => $this->id,
+            'nama_alat' => $this->nama_alat,
+            'kode_alat' => $this->kode_alat,
+            'jenis' => $this->jenis,
+            'jumlah' => $this->jumlah,
+            'kondisi' => $this->kondisi,
+            'tahun_pengadaan' => $this->tahun_pengadaan,
             'sumber_pengadaan' => $this->sumber_pengadaan,
-            'keterangan'       => $this->keterangan,
+            'keterangan' => $this->keterangan,
         ];
     }
 

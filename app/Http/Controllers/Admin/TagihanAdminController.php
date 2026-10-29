@@ -6,21 +6,20 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\SimpanTagihanRequest;
-use App\Models\KeuanganKategoriLabel;
 use App\Models\Pengguna;
 use App\Models\PesertaDidik;
-use App\Models\Rombel;
-use App\Models\TahunAjaran;
 use App\Models\TagihanEntitasTujuan;
 use App\Models\TagihanPaketTahunan;
 use App\Models\TagihanPembayaran;
 use App\Models\TagihanRiwayatPembayaran;
+use App\Models\TahunAjaran;
 use App\Services\Keuangan\PelunasanTagihanService;
 use App\Services\Keuangan\WhatsAppTagihanService;
 use Exception;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Illuminate\View\View;
 
 class TagihanAdminController extends Controller
@@ -51,7 +50,7 @@ class TagihanAdminController extends Controller
             $query->where('status', $status);
         }
 
-        if (!empty($cari)) {
+        if (! empty($cari)) {
             $query->where(function ($q) use ($cari) {
                 $q->where('nomor_tagihan', 'like', "%{$cari}%")
                     ->orWhere('judul_tagihan', 'like', "%{$cari}%")
@@ -85,8 +84,8 @@ class TagihanAdminController extends Controller
 
         // Daftar Orang Tua yang memiliki anak aktif
         $daftarWali = Pengguna::whereHas('anakWali', function ($q) {
-                $q->where('status_siswa', 'aktif');
-            })
+            $q->where('status_siswa', 'aktif');
+        })
             ->with(['anakWali' => function ($q) {
                 $q->where('status_siswa', 'aktif');
             }])
@@ -94,7 +93,8 @@ class TagihanAdminController extends Controller
             ->get();
 
         $daftarEntitas = TagihanEntitasTujuan::aktif()->get();
-        $tahunAjaranAktif = TahunAjaran::where('status', 'aktif')->first() ?? TahunAjaran::latest()->first();
+        $semuaEntitas = TagihanEntitasTujuan::orderBy('urutan')->orderBy('nama_entitas')->get();
+        $tahunAjaranAktif = TahunAjaran::where('is_aktif', true)->first() ?? TahunAjaran::latest()->first();
 
         // Daftar Paket Tahunan Terakhir
         $daftarPaket = TagihanPaketTahunan::with(['pesertaDidik', 'wali', 'tahunAjaran'])
@@ -123,6 +123,7 @@ class TagihanAdminController extends Controller
             'daftarSiswa',
             'daftarWali',
             'daftarEntitas',
+            'semuaEntitas',
             'tahunAjaranAktif',
             'daftarPaket',
             'antreanCicilan'
@@ -143,28 +144,28 @@ class TagihanAdminController extends Controller
         $entitasId = $request->input('entitas_tujuan_id');
 
         // Jika tidak ditentukan entitasnya, default ke Sekolah (BNI PKBM)
-        if (!$entitasId) {
+        if (! $entitasId) {
             $entitasDefault = TagihanEntitasTujuan::where('kode', 'sekolah')->first();
             $entitasId = $entitasDefault?->id;
         }
 
         TagihanPembayaran::create([
-            'nomor_tagihan'       => $nomorTagihan,
-            'peserta_didik_id'    => $validasi['peserta_didik_id'],
-            'kategori_label_id'   => $validasi['kategori_label_id'] ?? null,
-            'entitas_tujuan_id'   => $entitasId,
-            'judul_tagihan'       => $validasi['judul_tagihan'],
-            'uraian'              => $request->input('uraian'),
-            'periode_bulan'       => $validasi['periode_bulan'] ?? null,
-            'periode_tahun'       => $validasi['periode_tahun'] ?? null,
-            'nominal_tagihan'     => $nominal,
-            'total_terbayar'      => 0,
-            'sisa_tagihan'        => $nominal,
-            'tanggal_tagihan'     => $validasi['tanggal_tagihan'],
+            'nomor_tagihan' => $nomorTagihan,
+            'peserta_didik_id' => $validasi['peserta_didik_id'],
+            'kategori_label_id' => $validasi['kategori_label_id'] ?? null,
+            'entitas_tujuan_id' => $entitasId,
+            'judul_tagihan' => $validasi['judul_tagihan'],
+            'uraian' => $request->input('uraian'),
+            'periode_bulan' => $validasi['periode_bulan'] ?? null,
+            'periode_tahun' => $validasi['periode_tahun'] ?? null,
+            'nominal_tagihan' => $nominal,
+            'total_terbayar' => 0,
+            'sisa_tagihan' => $nominal,
+            'tanggal_tagihan' => $validasi['tanggal_tagihan'],
             'tanggal_jatuh_tempo' => $validasi['tanggal_jatuh_tempo'],
-            'status'              => 'belum_dibayar',
-            'catatan_admin'       => $validasi['catatan_admin'] ?? null,
-            'created_by'          => auth()->id(),
+            'status' => 'belum_dibayar',
+            'catatan_admin' => $validasi['catatan_admin'] ?? null,
+            'created_by' => auth()->id(),
         ]);
 
         return redirect()->route('admin.keuangan.tagihan.index')
@@ -178,11 +179,11 @@ class TagihanAdminController extends Controller
     public function storePaketTahunan(Request $request): RedirectResponse
     {
         $request->validate([
-            'mode_paket'      => ['required', 'in:siswa,keluarga'],
-            'peserta_didik_id'=> ['required_if:mode_paket,siswa', 'nullable', 'exists:peserta_didik,id'],
-            'wali_id'         => ['required_if:mode_paket,keluarga', 'nullable', 'exists:pengguna,id'],
+            'mode_paket' => ['required', 'in:siswa,keluarga'],
+            'peserta_didik_id' => ['required_if:mode_paket,siswa', 'nullable', 'exists:peserta_didik,id'],
+            'wali_id' => ['required_if:mode_paket,keluarga', 'nullable', 'exists:pengguna,id'],
             'tahun_ajaran_id' => ['nullable', 'exists:tahun_ajaran,id'],
-            'tanggal_surat'   => ['required', 'date'],
+            'tanggal_surat' => ['required', 'date'],
             'program_layanan' => ['nullable', 'string', 'max:100'],
         ]);
 
@@ -218,18 +219,18 @@ class TagihanAdminController extends Controller
                 $isKelasAkhir = in_array($siswa->tingkat_kelas, ['XII', '12', 'IX', '9', 'VI', '6'], true);
 
                 $paket = TagihanPaketTahunan::create([
-                    'nomor_surat'      => $nomorSurat,
-                    'tahun_ajaran_id'  => $request->input('tahun_ajaran_id'),
+                    'nomor_surat' => $nomorSurat,
+                    'tahun_ajaran_id' => $request->input('tahun_ajaran_id'),
                     'peserta_didik_id' => $siswa->id,
-                    'wali_id'          => $siswa->wali_id ?? $request->input('wali_id'),
-                    'tanggal_surat'    => $request->input('tanggal_surat'),
-                    'program_layanan'  => $program,
-                    'total_kewajiban'  => 0,
-                    'total_terbayar'   => 0,
-                    'sisa_kewajiban'   => 0,
-                    'status_paket'     => 'aktif',
-                    'catatan'          => $request->input('catatan'),
-                    'created_by'       => auth()->id(),
+                    'wali_id' => $siswa->wali_id ?? $request->input('wali_id'),
+                    'tanggal_surat' => $request->input('tanggal_surat'),
+                    'program_layanan' => $program,
+                    'total_kewajiban' => 0,
+                    'total_terbayar' => 0,
+                    'sisa_kewajiban' => 0,
+                    'status_paket' => 'aktif',
+                    'catatan' => $request->input('catatan'),
+                    'created_by' => auth()->id(),
                 ]);
 
                 // Template 14 Baris Resmi PKBM Pintar Berbakat
@@ -241,13 +242,13 @@ class TagihanAdminController extends Controller
                     ['no' => 5,  'judul' => 'SPP Oktober',    'uraian' => '10 Pertemuan @Rp120.000',   'nominal' => 1200000, 'entitas' => $sekolahEntitas?->id, 'tenggat' => "{$tahun}-10-10", 'aktif' => true],
                     ['no' => 6,  'judul' => 'SPP November',   'uraian' => '10 Pertemuan @Rp120.000',   'nominal' => 1200000, 'entitas' => $sekolahEntitas?->id, 'tenggat' => "{$tahun}-11-10", 'aktif' => true],
                     ['no' => 7,  'judul' => 'SPP Desember',   'uraian' => '10 Pertemuan @Rp120.000',   'nominal' => 1200000, 'entitas' => $sekolahEntitas?->id, 'tenggat' => "{$tahun}-12-10", 'aktif' => true],
-                    ['no' => 8,  'judul' => 'Semester Genap',  'uraian' => null,                      'nominal' => 3000000, 'entitas' => $yayasanEntitas?->id, 'tenggat' => ($tahun + 1) . "-02-10", 'aktif' => true],
-                    ['no' => 9,  'judul' => 'SPP Januari',    'uraian' => '9 Pertemuan @Rp120.000',    'nominal' => 1080000, 'entitas' => $sekolahEntitas?->id, 'tenggat' => ($tahun + 1) . "-01-10", 'aktif' => true],
-                    ['no' => 10, 'judul' => 'SPP Februari',   'uraian' => '10 Pertemuan @Rp120.000',   'nominal' => 1200000, 'entitas' => $sekolahEntitas?->id, 'tenggat' => ($tahun + 1) . "-02-10", 'aktif' => true],
-                    ['no' => 11, 'judul' => 'SPP Maret',      'uraian' => '9 Pertemuan @Rp120.000',    'nominal' => 1080000, 'entitas' => $sekolahEntitas?->id, 'tenggat' => ($tahun + 1) . "-03-10", 'aktif' => true],
-                    ['no' => 12, 'judul' => 'SPP April',      'uraian' => '8 Pertemuan @Rp120.000',    'nominal' => 960000,  'entitas' => $sekolahEntitas?->id, 'tenggat' => ($tahun + 1) . "-04-10", 'aktif' => true],
-                    ['no' => 13, 'judul' => 'SPP Mei',        'uraian' => null,                      'nominal' => 0,       'entitas' => $sekolahEntitas?->id, 'tenggat' => ($tahun + 1) . "-05-10", 'aktif' => !$isKelasAkhir],
-                    ['no' => 14, 'judul' => 'SPP Juni',       'uraian' => null,                      'nominal' => 0,       'entitas' => $sekolahEntitas?->id, 'tenggat' => ($tahun + 1) . "-06-10", 'aktif' => !$isKelasAkhir],
+                    ['no' => 8,  'judul' => 'Semester Genap',  'uraian' => null,                      'nominal' => 3000000, 'entitas' => $yayasanEntitas?->id, 'tenggat' => ($tahun + 1).'-02-10', 'aktif' => true],
+                    ['no' => 9,  'judul' => 'SPP Januari',    'uraian' => '9 Pertemuan @Rp120.000',    'nominal' => 1080000, 'entitas' => $sekolahEntitas?->id, 'tenggat' => ($tahun + 1).'-01-10', 'aktif' => true],
+                    ['no' => 10, 'judul' => 'SPP Februari',   'uraian' => '10 Pertemuan @Rp120.000',   'nominal' => 1200000, 'entitas' => $sekolahEntitas?->id, 'tenggat' => ($tahun + 1).'-02-10', 'aktif' => true],
+                    ['no' => 11, 'judul' => 'SPP Maret',      'uraian' => '9 Pertemuan @Rp120.000',    'nominal' => 1080000, 'entitas' => $sekolahEntitas?->id, 'tenggat' => ($tahun + 1).'-03-10', 'aktif' => true],
+                    ['no' => 12, 'judul' => 'SPP April',      'uraian' => '8 Pertemuan @Rp120.000',    'nominal' => 960000,  'entitas' => $sekolahEntitas?->id, 'tenggat' => ($tahun + 1).'-04-10', 'aktif' => true],
+                    ['no' => 13, 'judul' => 'SPP Mei',        'uraian' => null,                      'nominal' => 0,       'entitas' => $sekolahEntitas?->id, 'tenggat' => ($tahun + 1).'-05-10', 'aktif' => ! $isKelasAkhir],
+                    ['no' => 14, 'judul' => 'SPP Juni',       'uraian' => null,                      'nominal' => 0,       'entitas' => $sekolahEntitas?->id, 'tenggat' => ($tahun + 1).'-06-10', 'aktif' => ! $isKelasAkhir],
                 ];
 
                 $totalPaket = 0;
@@ -261,20 +262,20 @@ class TagihanAdminController extends Controller
                     $status = $item['aktif'] ? 'belum_dibayar' : 'tidak_aktif';
 
                     TagihanPembayaran::create([
-                        'nomor_tagihan'       => $nomorTagihan,
-                        'paket_tahunan_id'    => $paket->id,
-                        'peserta_didik_id'    => $siswa->id,
-                        'entitas_tujuan_id'   => $item['entitas'],
-                        'nomor_urut'          => $item['no'],
-                        'judul_tagihan'       => $item['judul'],
-                        'uraian'              => $item['uraian'],
-                        'nominal_tagihan'     => $nominal,
-                        'total_terbayar'      => 0,
-                        'sisa_tagihan'        => $nominal,
-                        'tanggal_tagihan'     => $request->input('tanggal_surat'),
+                        'nomor_tagihan' => $nomorTagihan,
+                        'paket_tahunan_id' => $paket->id,
+                        'peserta_didik_id' => $siswa->id,
+                        'entitas_tujuan_id' => $item['entitas'],
+                        'nomor_urut' => $item['no'],
+                        'judul_tagihan' => $item['judul'],
+                        'uraian' => $item['uraian'],
+                        'nominal_tagihan' => $nominal,
+                        'total_terbayar' => 0,
+                        'sisa_tagihan' => $nominal,
+                        'tanggal_tagihan' => $request->input('tanggal_surat'),
                         'tanggal_jatuh_tempo' => $item['tenggat'],
-                        'status'              => $status,
-                        'created_by'          => auth()->id(),
+                        'status' => $status,
+                        'created_by' => auth()->id(),
                     ]);
 
                     if ($item['aktif']) {
@@ -284,7 +285,7 @@ class TagihanAdminController extends Controller
 
                 $paket->update([
                     'total_kewajiban' => $totalPaket,
-                    'sisa_kewajiban'  => $totalPaket,
+                    'sisa_kewajiban' => $totalPaket,
                 ]);
 
                 $paketDibuat[] = $paket;
@@ -309,6 +310,7 @@ class TagihanAdminController extends Controller
     public function cetakSuratTahunan(TagihanPaketTahunan $paket): View
     {
         $paket->load(['pesertaDidik', 'tahunAjaran', 'posTagihan.entitasTujuan']);
+
         return view('admin.keuangan.tagihan.cetak_surat_tahunan', compact('paket'));
     }
 
@@ -338,9 +340,10 @@ class TagihanAdminController extends Controller
     {
         try {
             $service->verifikasiCicilan($riwayat, auth()->user(), $request->input('catatan_admin'));
+
             return redirect()->back()->with('success', "Pembayaran angsuran #{$riwayat->nomor_transaksi_bayar} berhasil diverifikasi sah.");
         } catch (Exception $e) {
-            return redirect()->back()->with('error', 'Gagal memverifikasi: ' . $e->getMessage());
+            return redirect()->back()->with('error', 'Gagal memverifikasi: '.$e->getMessage());
         }
     }
 
@@ -353,9 +356,10 @@ class TagihanAdminController extends Controller
 
         try {
             $service->tolakCicilan($riwayat, auth()->user(), $request->input('alasan_penolakan'));
+
             return redirect()->back()->with('success', "Bukti angsuran #{$riwayat->nomor_transaksi_bayar} berhasil ditolak.");
         } catch (Exception $e) {
-            return redirect()->back()->with('error', 'Gagal menolak: ' . $e->getMessage());
+            return redirect()->back()->with('error', 'Gagal menolak: '.$e->getMessage());
         }
     }
 
@@ -366,9 +370,10 @@ class TagihanAdminController extends Controller
     {
         try {
             $service->batalkanCicilan($riwayat, auth()->user(), $request->input('alasan_pembatalan'));
+
             return redirect()->back()->with('success', "Persetujuan angsuran #{$riwayat->nomor_transaksi_bayar} berhasil dibatalkan.");
         } catch (Exception $e) {
-            return redirect()->back()->with('error', 'Gagal membatalkan: ' . $e->getMessage());
+            return redirect()->back()->with('error', 'Gagal membatalkan: '.$e->getMessage());
         }
     }
 
@@ -379,7 +384,7 @@ class TagihanAdminController extends Controller
     {
         $url = $waService->generateLinkPengingatPos($tagihan);
 
-        if (!$url) {
+        if (! $url) {
             return redirect()->back()->with('error', 'Nomor WhatsApp orang tua / siswa tidak ditemukan atau tidak valid.');
         }
 
@@ -393,7 +398,7 @@ class TagihanAdminController extends Controller
     {
         $url = $waService->generateLinkPengingatKeluarga($wali);
 
-        if (!$url) {
+        if (! $url) {
             return redirect()->back()->with('error', 'Nomor WhatsApp wali tidak ditemukan atau tidak ada tagihan tertunggak.');
         }
 
@@ -414,18 +419,18 @@ class TagihanAdminController extends Controller
         $sisa = max(0, $nominal - (float) $tagihan->total_terbayar);
 
         $tagihan->update([
-            'peserta_didik_id'    => $validasi['peserta_didik_id'] ?? $tagihan->peserta_didik_id,
-            'kategori_label_id'   => $validasi['kategori_label_id'] ?? null,
-            'entitas_tujuan_id'   => $request->input('entitas_tujuan_id', $tagihan->entitas_tujuan_id),
-            'judul_tagihan'       => $validasi['judul_tagihan'],
-            'uraian'              => $request->input('uraian', $tagihan->uraian),
-            'periode_bulan'       => $validasi['periode_bulan'] ?? null,
-            'periode_tahun'       => $validasi['periode_tahun'] ?? null,
-            'nominal_tagihan'     => $nominal,
-            'sisa_tagihan'        => $sisa,
-            'tanggal_tagihan'     => $validasi['tanggal_tagihan'],
+            'peserta_didik_id' => $validasi['peserta_didik_id'] ?? $tagihan->peserta_didik_id,
+            'kategori_label_id' => $validasi['kategori_label_id'] ?? null,
+            'entitas_tujuan_id' => $request->input('entitas_tujuan_id', $tagihan->entitas_tujuan_id),
+            'judul_tagihan' => $validasi['judul_tagihan'],
+            'uraian' => $request->input('uraian', $tagihan->uraian),
+            'periode_bulan' => $validasi['periode_bulan'] ?? null,
+            'periode_tahun' => $validasi['periode_tahun'] ?? null,
+            'nominal_tagihan' => $nominal,
+            'sisa_tagihan' => $sisa,
+            'tanggal_tagihan' => $validasi['tanggal_tagihan'],
             'tanggal_jatuh_tempo' => $validasi['tanggal_jatuh_tempo'],
-            'catatan_admin'       => $validasi['catatan_admin'] ?? null,
+            'catatan_admin' => $validasi['catatan_admin'] ?? null,
         ]);
 
         return redirect()->route('admin.keuangan.tagihan.index')
@@ -462,7 +467,7 @@ class TagihanAdminController extends Controller
             return redirect()->route('admin.keuangan.tagihan.index')
                 ->with('success', "Tagihan {$tagihan->nomor_tagihan} berhasil dinyatakan LUNAS{$infoKas}.");
         } catch (Exception $e) {
-            return redirect()->back()->with('error', 'Gagal memproses pelunasan: ' . $e->getMessage());
+            return redirect()->back()->with('error', 'Gagal memproses pelunasan: '.$e->getMessage());
         }
     }
 
@@ -475,10 +480,11 @@ class TagihanAdminController extends Controller
 
         try {
             $service->tolakPembayaran($tagihan, auth()->user(), $request->input('alasan_penolakan'));
+
             return redirect()->route('admin.keuangan.tagihan.index')
                 ->with('success', "Konfirmasi bukti tagihan {$tagihan->nomor_tagihan} ditolak.");
         } catch (Exception $e) {
-            return redirect()->back()->with('error', 'Gagal memproses penolakan: ' . $e->getMessage());
+            return redirect()->back()->with('error', 'Gagal memproses penolakan: '.$e->getMessage());
         }
     }
 
@@ -489,10 +495,92 @@ class TagihanAdminController extends Controller
     {
         try {
             $service->batalkanPelunasan($tagihan, auth()->user(), $request->input('alasan_pembatalan'));
+
             return redirect()->route('admin.keuangan.tagihan.index')
                 ->with('success', "Pelunasan tagihan {$tagihan->nomor_tagihan} berhasil dibatalkan.");
         } catch (Exception $e) {
-            return redirect()->back()->with('error', 'Gagal membatalkan pelunasan: ' . $e->getMessage());
+            return redirect()->back()->with('error', 'Gagal membatalkan pelunasan: '.$e->getMessage());
         }
+    }
+
+    /**
+     * Simpan entitas rekening tujuan baru.
+     */
+    public function storeEntitasTujuan(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'nama_entitas' => ['required', 'string', 'max:100'],
+            'kode' => ['nullable', 'string', 'max:50', 'unique:tagihan_entitas_tujuan,kode'],
+            'nama_bank' => ['required', 'string', 'max:100'],
+            'nomor_rekening' => ['required', 'string', 'max:100'],
+            'atas_nama' => ['required', 'string', 'max:150'],
+            'instruksi_pembayaran' => ['nullable', 'string', 'max:1000'],
+            'masuk_kas_sekolah' => ['nullable', 'boolean'],
+            'is_aktif' => ['nullable', 'boolean'],
+            'urutan' => ['nullable', 'integer', 'min:1'],
+        ]);
+
+        if (empty($validated['kode'])) {
+            $validated['kode'] = Str::slug($validated['nama_entitas'].'-'.uniqid());
+        }
+
+        $validated['masuk_kas_sekolah'] = $request->boolean('masuk_kas_sekolah');
+        $validated['is_aktif'] = $request->boolean('is_aktif', true);
+        $validated['urutan'] = (int) ($validated['urutan'] ?? ((int) TagihanEntitasTujuan::max('urutan') + 1));
+
+        TagihanEntitasTujuan::create($validated);
+
+        return redirect()->route('admin.keuangan.tagihan.index')
+            ->with('success', "Rekening entitas {$validated['nama_entitas']} berhasil ditambahkan.");
+    }
+
+    /**
+     * Perbarui data entitas rekening tujuan.
+     */
+    public function updateEntitasTujuan(Request $request, TagihanEntitasTujuan $entitas): RedirectResponse
+    {
+        $validated = $request->validate([
+            'nama_entitas' => ['required', 'string', 'max:100'],
+            'kode' => ['nullable', 'string', 'max:50', 'unique:tagihan_entitas_tujuan,kode,'.$entitas->id],
+            'nama_bank' => ['required', 'string', 'max:100'],
+            'nomor_rekening' => ['required', 'string', 'max:100'],
+            'atas_nama' => ['required', 'string', 'max:150'],
+            'instruksi_pembayaran' => ['nullable', 'string', 'max:1000'],
+            'masuk_kas_sekolah' => ['nullable', 'boolean'],
+            'is_aktif' => ['nullable', 'boolean'],
+            'urutan' => ['nullable', 'integer', 'min:1'],
+        ]);
+
+        if (empty($validated['kode'])) {
+            $validated['kode'] = $entitas->kode ?: Str::slug($validated['nama_entitas']);
+        }
+
+        $validated['masuk_kas_sekolah'] = $request->boolean('masuk_kas_sekolah');
+        $validated['is_aktif'] = $request->boolean('is_aktif');
+        $validated['urutan'] = (int) ($validated['urutan'] ?? $entitas->urutan);
+
+        $entitas->update($validated);
+
+        return redirect()->route('admin.keuangan.tagihan.index')
+            ->with('success', "Rekening entitas {$entitas->nama_entitas} berhasil diperbarui.");
+    }
+
+    /**
+     * Hapus atau nonaktifkan entitas rekening tujuan.
+     */
+    public function destroyEntitasTujuan(TagihanEntitasTujuan $entitas): RedirectResponse
+    {
+        if ($entitas->tagihan()->exists()) {
+            $entitas->update(['is_aktif' => false]);
+
+            return redirect()->route('admin.keuangan.tagihan.index')
+                ->with('info', "Rekening {$entitas->nama_entitas} telah memiliki riwayat tagihan terbit, sehingga statusnya dinonaktifkan (bukan dihapus permanen) demi menjaga integritas data.");
+        }
+
+        $nama = $entitas->nama_entitas;
+        $entitas->delete();
+
+        return redirect()->route('admin.keuangan.tagihan.index')
+            ->with('success', "Rekening entitas {$nama} berhasil dihapus permanen.");
     }
 }

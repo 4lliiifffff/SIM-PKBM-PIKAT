@@ -17,7 +17,7 @@ return new class extends Migration
             $table->json('capaian_pembelajaran')->nullable()->after('skl')
                 ->comment('Capaian pembelajaran per tingkat');
             $table->enum('jenis_program', [
-                'kesetaraan', 'kursus', 'keaksaraan', 'paud', 'life_skill', 'tbm', 'lainnya'
+                'kesetaraan', 'kursus', 'keaksaraan', 'paud', 'life_skill', 'tbm', 'lainnya',
             ])->default('kesetaraan')->after('capaian_pembelajaran')
                 ->comment('Jenis program (Butir 3)');
         });

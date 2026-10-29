@@ -15,30 +15,33 @@ use App\Models\ForumMasyarakat;
 use App\Models\IdentifikasiKebutuhanBelajar;
 use App\Models\InventarisPeralatan;
 use App\Models\JadwalKegiatan;
-use App\Models\JurnalDetail;
 use App\Models\JurnalTransaksi;
 use App\Models\KalenderPendidikan;
 use App\Models\KeikutsertaanUjianNasional;
 use App\Models\KepemilikanGedung;
+use App\Models\KeuanganTransaksiKas;
 use App\Models\KurikulumProgram;
-use App\Models\LaporanKeuangan;
 use App\Models\MataPelajaran;
 use App\Models\MitraKerjasama;
 use App\Models\MonevInternal;
-use App\Models\Penghargaan;
+use App\Models\NilaiAkademik;
 use App\Models\Pengguna;
+use App\Models\Penghargaan;
 use App\Models\PesertaDidik;
+use App\Models\Postingan;
 use App\Models\PresensiPendidik;
 use App\Models\ProfilPimpinan;
 use App\Models\ProgramPendidikan;
-use App\Models\RencanaPembelajaran;
+use App\Models\RaporAkademik;
 use App\Models\RencanaKerja;
+use App\Models\RencanaPembelajaran;
 use App\Models\Rombel;
 use App\Models\Ruangan;
 use App\Models\Silabus;
 use App\Models\StrukturOrganisasi;
 use App\Models\SumberDana;
 use App\Models\TahunAjaran;
+use App\Services\Kearsipan\LayananEkstraksiDokumenTerpadu;
 use App\Services\LayananKonversiWebp;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -52,15 +55,15 @@ class AkreditasiAdminController extends Controller
     // =========================================================================
 
     private array $butirLabel = [
-        1  => 'Rumusan SKL Program Utama',
-        2  => 'Capaian Pembelajaran (CP) Kurikulum Merdeka Paket A, B, C',
-        3  => 'Jenis Program Layanan',
-        4  => 'Desa Binaan Lembaga',
-        5  => 'Struktur Kurikulum Program',
-        6  => 'Acuan Regulasi Kurikulum',
-        7  => 'Peninjauan Kurikulum Berkala',
-        8  => 'Alokasi Jam Belajar',
-        9  => 'Proporsi Jam Teori vs Praktik',
+        1 => 'Rumusan SKL Program Utama',
+        2 => 'Capaian Pembelajaran (CP) Kurikulum Merdeka Paket A, B, C',
+        3 => 'Jenis Program Layanan',
+        4 => 'Desa Binaan Lembaga',
+        5 => 'Struktur Kurikulum Program',
+        6 => 'Acuan Regulasi Kurikulum',
+        7 => 'Peninjauan Kurikulum Berkala',
+        8 => 'Alokasi Jam Belajar',
+        9 => 'Proporsi Jam Teori vs Praktik',
         10 => 'Kalender Pendidikan Tahunan',
         11 => 'Silabus Mata Pelajaran',
         12 => 'Modul Ajar / RPP Per Program',
@@ -127,15 +130,15 @@ class AkreditasiAdminController extends Controller
     ];
 
     private array $syaratButir = [
-        1  => 'Belum ada rumusan SKL pada tabel Program Pendidikan (Paket A, B, atau C).',
-        2  => 'Belum ada pengisian Capaian Pembelajaran (CP) Kurikulum Merdeka Fase A s.d. F.',
-        3  => 'Jumlah program kesetaraan terdaftar kurang dari 3 jenjang (Paket A, B, dan C).',
-        4  => 'Belum ada data desa atau komunitas binaan pada modul kurikulum.',
-        5  => 'Belum ada penetapan data struktur kurikulum program kesetaraan.',
-        6  => 'Belum mencantumkan nomor regulasi acuan resmi (Permendikbudristek No. 12 Tahun 2024).',
-        7  => 'Belum ada pencatatan tanggal peninjauan atau revisi kurikulum berkala.',
-        8  => 'Belum ada alokasi jam belajar tatap muka, tutorial, dan mandiri.',
-        9  => 'Belum ada penetapan proporsi jam teori dan praktik pada kurikulum.',
+        1 => 'Belum ada rumusan SKL pada tabel Program Pendidikan (Paket A, B, atau C).',
+        2 => 'Belum ada pengisian Capaian Pembelajaran (CP) Kurikulum Merdeka Fase A s.d. F.',
+        3 => 'Jumlah program kesetaraan terdaftar kurang dari 3 jenjang (Paket A, B, dan C).',
+        4 => 'Belum ada data desa atau komunitas binaan pada modul kurikulum.',
+        5 => 'Belum ada penetapan data struktur kurikulum program kesetaraan.',
+        6 => 'Belum mencantumkan nomor regulasi acuan resmi (Permendikbudristek No. 12 Tahun 2024).',
+        7 => 'Belum ada pencatatan tanggal peninjauan atau revisi kurikulum berkala.',
+        8 => 'Belum ada alokasi jam belajar tatap muka, tutorial, dan mandiri.',
+        9 => 'Belum ada penetapan proporsi jam teori dan praktik pada kurikulum.',
         10 => 'Belum ada kalender pendidikan resmi lembaga pada tahun ajaran aktif.',
         11 => 'Belum ada data atau dokumen silabus mata pelajaran kesetaraan.',
         12 => 'Belum ada dokumen Modul Ajar / RPP Kurikulum Merdeka yang tercatat.',
@@ -209,16 +212,16 @@ class AkreditasiAdminController extends Controller
         // Deteksi otomatis status per standar berdasarkan keberadaan data
         $cekData = [
             // Standar 1 - SKL
-            1  => ProgramPendidikan::whereNotNull('skl')->exists(),
-            2  => ProgramPendidikan::whereNotNull('capaian_pembelajaran')->exists(),
+            1 => ProgramPendidikan::whereNotNull('skl')->exists(),
+            2 => ProgramPendidikan::whereNotNull('capaian_pembelajaran')->exists(),
             // Standar 2 - Isi
-            3  => ProgramPendidikan::count() >= 3,
-            4  => DesaBinaan::exists(),
-            5  => KurikulumProgram::exists(),
-            6  => KurikulumProgram::whereNotNull('acuan_regulasi')->exists(),
-            7  => KurikulumProgram::whereNotNull('tanggal_revisi')->exists(),
-            8  => KurikulumProgram::where('jam_tatap_muka', '>', 0)->exists(),
-            9  => KurikulumProgram::where('persen_teori', '>', 0)->exists(),
+            3 => ProgramPendidikan::count() >= 3,
+            4 => DesaBinaan::exists(),
+            5 => KurikulumProgram::exists(),
+            6 => KurikulumProgram::whereNotNull('acuan_regulasi')->exists(),
+            7 => KurikulumProgram::whereNotNull('tanggal_revisi')->exists(),
+            8 => KurikulumProgram::where('jam_tatap_muka', '>', 0)->exists(),
+            9 => KurikulumProgram::where('persen_teori', '>', 0)->exists(),
             10 => KalenderPendidikan::exists(),
             // Standar 3 - Proses
             11 => Silabus::exists(),
@@ -226,7 +229,7 @@ class AkreditasiAdminController extends Controller
             13 => RencanaPembelajaran::exists(),
             14 => Rombel::whereNotNull('pola_kelas')->exists(),
             15 => RencanaPembelajaran::whereNotNull('metode_pembelajaran')->exists(),
-            16 => \App\Models\RaporAkademik::where('hadir', '>', 0)->exists(),
+            16 => RaporAkademik::where('hadir', '>', 0)->exists(),
             17 => PresensiPendidik::exists(),
             // Standar 4 - PTK
             18 => Pengguna::whereNotNull('pendidikan_terakhir')->exists(),
@@ -241,7 +244,7 @@ class AkreditasiAdminController extends Controller
             26 => BahanAjar::count() >= 5,
             27 => InventarisPeralatan::where('jenis', 'praktik')->exists(),
             28 => Ruangan::exists(),
-            29 => \App\Models\KepemilikanGedung::exists(),
+            29 => KepemilikanGedung::exists(),
             // Standar 6 - Pengelolaan
             30 => ProfilPimpinan::exists(),
             31 => ProfilPimpinan::whereNotNull('riwayat_diklat')->exists(),
@@ -267,7 +270,7 @@ class AkreditasiAdminController extends Controller
             51 => MonevInternal::exists(),
             52 => MonevInternal::whereNotNull('laporan_url')->exists() || MonevInternal::exists(),
             53 => MonevInternal::whereNotNull('metode')->exists() || MonevInternal::exists(),
-            54 => MonevInternal::whereNotNull('rekomendasi')->exists() || \App\Models\Postingan::exists(),
+            54 => MonevInternal::whereNotNull('rekomendasi')->exists() || Postingan::exists(),
             55 => JurnalTransaksi::exists() || AkunKeuangan::exists(),
             56 => BospBundelTahunan::exists() || BospLampiranPdf::exists(),
             57 => BospBundelTahunan::whereNotNull('file_bundel_pdf_path')->exists() || BospLampiranPdf::exists(),
@@ -276,13 +279,13 @@ class AkreditasiAdminController extends Controller
             59 => SumberDana::count() >= 2 || AkunKeuangan::where('kode_akun', 'like', '4%')->count() >= 2,
             60 => SumberDana::whereNotNull('dokumen_url')->exists() || BospLampiranPdf::where('kategori_lampiran', 'rkas')->exists(),
             61 => Pengguna::whereIn('peran', ['admin', 'kepala_sekolah'])->exists(),
-            62 => \App\Models\KeuanganTransaksiKas::exists() || JurnalTransaksi::exists() || AkunKeuangan::exists(),
+            62 => KeuanganTransaksiKas::exists() || JurnalTransaksi::exists() || AkunKeuangan::exists(),
             // Standar 8 - Penilaian
             63 => MataPelajaran::where('kkm', '>', 0)->exists() || MataPelajaran::exists(),
-            64 => \App\Models\NilaiAkademik::exists() || MataPelajaran::exists(),
+            64 => NilaiAkademik::exists() || MataPelajaran::exists(),
             65 => KeikutsertaanUjianNasional::exists(),
-            66 => \App\Models\RaporAkademik::whereNotNull('keputusan_akhir')->exists() || KeikutsertaanUjianNasional::exists(),
-            67 => \App\Models\RaporAkademik::exists() || KeikutsertaanUjianNasional::exists(),
+            66 => RaporAkademik::whereNotNull('keputusan_akhir')->exists() || KeikutsertaanUjianNasional::exists(),
+            67 => RaporAkademik::exists() || KeikutsertaanUjianNasional::exists(),
             68 => PesertaDidik::where('status_siswa', 'lulus')->exists() || KeikutsertaanUjianNasional::where('jumlah_lulus', '>', 0)->exists(),
             69 => Penghargaan::whereIn('penerima_tipe', ['pendidik', 'lembaga'])->exists(),
             70 => Penghargaan::where('penerima_tipe', 'peserta_didik')->exists() || Penghargaan::exists(),
@@ -327,10 +330,10 @@ class AkreditasiAdminController extends Controller
             }
             $total = count($butirList);
             $progressStandar[$standar] = [
-                'label'      => $labelStandar[$standar],
-                'terpenuhi'  => $terpenuhi,
-                'total'      => $total,
-                'persen'     => $total > 0 ? round($terpenuhi / $total * 100) : 0,
+                'label' => $labelStandar[$standar],
+                'terpenuhi' => $terpenuhi,
+                'total' => $total,
+                'persen' => $total > 0 ? round($terpenuhi / $total * 100) : 0,
                 'butir_list' => $butirList,
             ];
         }
@@ -339,15 +342,15 @@ class AkreditasiAdminController extends Controller
         $dokumenPerButir = DokumenAkreditasi::with('pengunggah')->get()->keyBy('butir_ke');
 
         $subModulMap = [
-            1  => ['nama' => 'Kurikulum & RPP (Tab SKL)', 'url' => route('admin.akreditasi.kurikulum.index'), 'modul' => 'Kurikulum & SKL'],
-            2  => ['nama' => 'Kurikulum & RPP (Tab SKL)', 'url' => route('admin.akreditasi.kurikulum.index'), 'modul' => 'Kurikulum & SKL'],
-            3  => ['nama' => 'Kurikulum Program', 'url' => route('admin.akreditasi.kurikulum.index'), 'modul' => 'Kurikulum'],
-            4  => ['nama' => 'Desa Binaan Lembaga', 'url' => route('admin.akreditasi.kurikulum.index'), 'modul' => 'Kurikulum'],
-            5  => ['nama' => 'Kurikulum Program', 'url' => route('admin.akreditasi.kurikulum.index'), 'modul' => 'Kurikulum'],
-            6  => ['nama' => 'Regulasi Acuan Kurikulum', 'url' => route('admin.akreditasi.kurikulum.index'), 'modul' => 'Kurikulum'],
-            7  => ['nama' => 'Peninjauan Kurikulum', 'url' => route('admin.akreditasi.kurikulum.index'), 'modul' => 'Kurikulum'],
-            8  => ['nama' => 'Alokasi Jam Belajar', 'url' => route('admin.akreditasi.kurikulum.index'), 'modul' => 'Kurikulum'],
-            9  => ['nama' => 'Proporsi Jam Belajar', 'url' => route('admin.akreditasi.kurikulum.index'), 'modul' => 'Kurikulum'],
+            1 => ['nama' => 'Kurikulum & RPP (Tab SKL)', 'url' => route('admin.akreditasi.kurikulum.index'), 'modul' => 'Kurikulum & SKL'],
+            2 => ['nama' => 'Kurikulum & RPP (Tab SKL)', 'url' => route('admin.akreditasi.kurikulum.index'), 'modul' => 'Kurikulum & SKL'],
+            3 => ['nama' => 'Kurikulum Program', 'url' => route('admin.akreditasi.kurikulum.index'), 'modul' => 'Kurikulum'],
+            4 => ['nama' => 'Desa Binaan Lembaga', 'url' => route('admin.akreditasi.kurikulum.index'), 'modul' => 'Kurikulum'],
+            5 => ['nama' => 'Kurikulum Program', 'url' => route('admin.akreditasi.kurikulum.index'), 'modul' => 'Kurikulum'],
+            6 => ['nama' => 'Regulasi Acuan Kurikulum', 'url' => route('admin.akreditasi.kurikulum.index'), 'modul' => 'Kurikulum'],
+            7 => ['nama' => 'Peninjauan Kurikulum', 'url' => route('admin.akreditasi.kurikulum.index'), 'modul' => 'Kurikulum'],
+            8 => ['nama' => 'Alokasi Jam Belajar', 'url' => route('admin.akreditasi.kurikulum.index'), 'modul' => 'Kurikulum'],
+            9 => ['nama' => 'Proporsi Jam Belajar', 'url' => route('admin.akreditasi.kurikulum.index'), 'modul' => 'Kurikulum'],
             10 => ['nama' => 'Kalender Pendidikan', 'url' => route('admin.akreditasi.kurikulum.index'), 'modul' => 'Kurikulum'],
             11 => ['nama' => 'Silabus Mata Pelajaran', 'url' => route('admin.akreditasi.kurikulum.index'), 'modul' => 'Kurikulum'],
             12 => ['nama' => 'Modul Ajar / RPP', 'url' => route('admin.akreditasi.kurikulum.index'), 'modul' => 'Kurikulum'],
@@ -414,9 +417,9 @@ class AkreditasiAdminController extends Controller
         ];
 
         // Identifikasi Butir Belum Lengkap (Gap Analysis)
-        $totalTerpenuhi    = 0;
+        $totalTerpenuhi = 0;
         $butirBelumLengkap = [];
-        $totalButir        = count($cekData);
+        $totalButir = count($cekData);
 
         for ($b = 1; $b <= $totalButir; $b++) {
             $isOk = ($cekData[$b] ?? false) || in_array($b, $dokumenAda);
@@ -431,12 +434,12 @@ class AkreditasiAdminController extends Controller
                     }
                 }
                 $butirBelumLengkap[] = [
-                    'butir'        => $b,
-                    'standar'      => $standarNo,
+                    'butir' => $b,
+                    'standar' => $standarNo,
                     'nama_standar' => $labelStandar[$standarNo],
-                    'judul'        => $this->butirLabel[$b] ?? "Butir {$b}",
-                    'syarat'       => $this->syaratButir[$b] ?? 'Data operasional belum tercatat atau belum ada berkas bukti fisik terunggah.',
-                    'sub_modul'    => $subModulMap[$b] ?? null,
+                    'judul' => $this->butirLabel[$b] ?? "Butir {$b}",
+                    'syarat' => $this->syaratButir[$b] ?? 'Data operasional belum tercatat atau belum ada berkas bukti fisik terunggah.',
+                    'sub_modul' => $subModulMap[$b] ?? null,
                 ];
             }
         }
@@ -444,31 +447,33 @@ class AkreditasiAdminController extends Controller
         $totalBelumLengkap = $totalButir - $totalTerpenuhi;
 
         return [
-            'cekData'           => $cekData,
-            'pemetaanStandar'   => $pemetaanStandar,
-            'labelStandar'      => $labelStandar,
-            'progressStandar'   => $progressStandar,
-            'dokumenAda'        => $dokumenAda,
-            'dokumenPerButir'   => $dokumenPerButir,
-            'subModulMap'       => $subModulMap,
-            'totalTerpenuhi'    => $totalTerpenuhi,
+            'cekData' => $cekData,
+            'pemetaanStandar' => $pemetaanStandar,
+            'labelStandar' => $labelStandar,
+            'progressStandar' => $progressStandar,
+            'dokumenAda' => $dokumenAda,
+            'dokumenPerButir' => $dokumenPerButir,
+            'subModulMap' => $subModulMap,
+            'totalTerpenuhi' => $totalTerpenuhi,
             'totalBelumLengkap' => $totalBelumLengkap,
-            'totalButir'        => $totalButir,
+            'totalButir' => $totalButir,
             'butirBelumLengkap' => $butirBelumLengkap,
-            'butirLabel'        => $this->butirLabel,
-            'syaratButir'       => $this->syaratButir,
+            'butirLabel' => $this->butirLabel,
+            'syaratButir' => $this->syaratButir,
         ];
     }
 
     public function dashboard(): View
     {
         $status = $this->hitungStatusAkreditasi();
+
         return view('admin.akreditasi.index', $status);
     }
 
     public function cetakAudit(): View
     {
         $status = $this->hitungStatusAkreditasi();
+
         return view('admin.akreditasi.cetak_audit', $status);
     }
 
@@ -479,22 +484,23 @@ class AkreditasiAdminController extends Controller
     public function profilPimpinan(): View
     {
         $data = ProfilPimpinan::orderBy('urutan')->get();
+
         return view('admin.akreditasi.profil_pimpinan', compact('data'));
     }
 
     public function simpanProfilPimpinan(Request $request, LayananKonversiWebp $layananWebp): RedirectResponse
     {
         $validated = $request->validate([
-            'nama'                 => ['required', 'string', 'max:255'],
-            'jabatan'              => ['required', 'string', 'max:255'],
-            'pendidikan_terakhir'  => ['nullable', 'in:SD,SLTP,SLTA,D1,D2,D3,S1,S2,S3'],
-            'gelar_akademik'       => ['nullable', 'string', 'max:100'],
+            'nama' => ['required', 'string', 'max:255'],
+            'jabatan' => ['required', 'string', 'max:255'],
+            'pendidikan_terakhir' => ['nullable', 'in:SD,SLTP,SLTA,D1,D2,D3,S1,S2,S3'],
+            'gelar_akademik' => ['nullable', 'string', 'max:100'],
             'institusi_pendidikan' => ['nullable', 'string', 'max:255'],
-            'tahun_lulus'          => ['nullable', 'integer', 'min:1950', 'max:' . date('Y')],
-            'riwayat_diklat'       => ['nullable', 'array'],
-            'foto'                 => ['nullable', 'image', 'max:2048'],
-            'urutan'               => ['nullable', 'integer'],
-            'is_aktif'             => ['nullable', 'boolean'],
+            'tahun_lulus' => ['nullable', 'integer', 'min:1950', 'max:'.date('Y')],
+            'riwayat_diklat' => ['nullable', 'array'],
+            'foto' => ['nullable', 'image', 'max:2048'],
+            'urutan' => ['nullable', 'integer'],
+            'is_aktif' => ['nullable', 'boolean'],
         ]);
 
         $fotoUrl = null;
@@ -514,16 +520,16 @@ class AkreditasiAdminController extends Controller
     public function updateProfilPimpinan(Request $request, ProfilPimpinan $profilPimpinan, LayananKonversiWebp $layananWebp): RedirectResponse
     {
         $validated = $request->validate([
-            'nama'                 => ['required', 'string', 'max:255'],
-            'jabatan'              => ['required', 'string', 'max:255'],
-            'pendidikan_terakhir'  => ['nullable', 'in:SD,SLTP,SLTA,D1,D2,D3,S1,S2,S3'],
-            'gelar_akademik'       => ['nullable', 'string', 'max:100'],
+            'nama' => ['required', 'string', 'max:255'],
+            'jabatan' => ['required', 'string', 'max:255'],
+            'pendidikan_terakhir' => ['nullable', 'in:SD,SLTP,SLTA,D1,D2,D3,S1,S2,S3'],
+            'gelar_akademik' => ['nullable', 'string', 'max:100'],
             'institusi_pendidikan' => ['nullable', 'string', 'max:255'],
-            'tahun_lulus'          => ['nullable', 'integer'],
-            'riwayat_diklat'       => ['nullable', 'array'],
-            'foto'                 => ['nullable', 'image', 'max:2048'],
-            'urutan'               => ['nullable', 'integer'],
-            'is_aktif'             => ['nullable', 'boolean'],
+            'tahun_lulus' => ['nullable', 'integer'],
+            'riwayat_diklat' => ['nullable', 'array'],
+            'foto' => ['nullable', 'image', 'max:2048'],
+            'urutan' => ['nullable', 'integer'],
+            'is_aktif' => ['nullable', 'boolean'],
         ]);
 
         if ($request->hasFile('foto')) {
@@ -548,6 +554,7 @@ class AkreditasiAdminController extends Controller
             Storage::disk('public')->delete($profilPimpinan->foto_url);
         }
         $profilPimpinan->delete();
+
         return redirect()->route('admin.akreditasi.profil_pimpinan')
             ->with('sukses', 'Data profil pimpinan berhasil dihapus.');
     }
@@ -559,17 +566,18 @@ class AkreditasiAdminController extends Controller
     public function strukturOrganisasi(): View
     {
         $data = StrukturOrganisasi::orderBy('urutan')->get();
+
         return view('admin.akreditasi.struktur_organisasi', compact('data'));
     }
 
     public function simpanStrukturOrganisasi(Request $request, LayananKonversiWebp $layananWebp): RedirectResponse
     {
         $validated = $request->validate([
-            'nama'         => ['required', 'string', 'max:255'],
-            'jabatan'      => ['required', 'string', 'max:255'],
+            'nama' => ['required', 'string', 'max:255'],
+            'jabatan' => ['required', 'string', 'max:255'],
             'uraian_tugas' => ['nullable', 'string'],
-            'foto'         => ['nullable', 'image', 'max:2048'],
-            'urutan'       => ['nullable', 'integer'],
+            'foto' => ['nullable', 'image', 'max:2048'],
+            'urutan' => ['nullable', 'integer'],
         ]);
 
         $fotoUrl = null;
@@ -589,11 +597,11 @@ class AkreditasiAdminController extends Controller
     public function updateStrukturOrganisasi(Request $request, StrukturOrganisasi $strukturOrganisasi, LayananKonversiWebp $layananWebp): RedirectResponse
     {
         $validated = $request->validate([
-            'nama'         => ['required', 'string', 'max:255'],
-            'jabatan'      => ['required', 'string', 'max:255'],
+            'nama' => ['required', 'string', 'max:255'],
+            'jabatan' => ['required', 'string', 'max:255'],
             'uraian_tugas' => ['nullable', 'string'],
-            'foto'         => ['nullable', 'image', 'max:2048'],
-            'urutan'       => ['nullable', 'integer'],
+            'foto' => ['nullable', 'image', 'max:2048'],
+            'urutan' => ['nullable', 'integer'],
         ]);
 
         if ($request->hasFile('foto')) {
@@ -618,6 +626,7 @@ class AkreditasiAdminController extends Controller
             Storage::disk('public')->delete($strukturOrganisasi->foto_url);
         }
         $strukturOrganisasi->delete();
+
         return redirect()->route('admin.akreditasi.struktur_organisasi')
             ->with('sukses', 'Data struktur organisasi berhasil dihapus.');
     }
@@ -629,16 +638,17 @@ class AkreditasiAdminController extends Controller
     public function forumMasyarakat(): View
     {
         $data = ForumMasyarakat::latest()->get();
+
         return view('admin.akreditasi.forum_masyarakat', compact('data'));
     }
 
     public function simpanForumMasyarakat(Request $request): RedirectResponse
     {
         $validated = $request->validate([
-            'nama_forum'           => ['required', 'string', 'max:255'],
-            'tanggal_pembentukan'  => ['nullable', 'date'],
-            'anggota'              => ['nullable', 'array'],
-            'keterangan'           => ['nullable', 'string'],
+            'nama_forum' => ['required', 'string', 'max:255'],
+            'tanggal_pembentukan' => ['nullable', 'date'],
+            'anggota' => ['nullable', 'array'],
+            'keterangan' => ['nullable', 'string'],
         ]);
 
         $dokumenUrl = null;
@@ -656,10 +666,10 @@ class AkreditasiAdminController extends Controller
     public function updateForumMasyarakat(Request $request, ForumMasyarakat $forumMasyarakat): RedirectResponse
     {
         $validated = $request->validate([
-            'nama_forum'          => ['required', 'string', 'max:255'],
+            'nama_forum' => ['required', 'string', 'max:255'],
             'tanggal_pembentukan' => ['nullable', 'date'],
-            'anggota'             => ['nullable', 'array'],
-            'keterangan'          => ['nullable', 'string'],
+            'anggota' => ['nullable', 'array'],
+            'keterangan' => ['nullable', 'string'],
         ]);
 
         if ($request->hasFile('dokumen_sk')) {
@@ -682,6 +692,7 @@ class AkreditasiAdminController extends Controller
             Storage::disk('public')->delete($forumMasyarakat->dokumen_sk_url);
         }
         $forumMasyarakat->delete();
+
         return redirect()->route('admin.akreditasi.forum_masyarakat')
             ->with('sukses', 'Data forum masyarakat berhasil dihapus.');
     }
@@ -693,18 +704,19 @@ class AkreditasiAdminController extends Controller
     public function mitraKerjasama(): View
     {
         $data = MitraKerjasama::latest()->get();
+
         return view('admin.akreditasi.mitra_kerjasama', compact('data'));
     }
 
     public function simpanMitraKerjasama(Request $request): RedirectResponse
     {
         $validated = $request->validate([
-            'nama_mitra'      => ['required', 'string', 'max:255'],
+            'nama_mitra' => ['required', 'string', 'max:255'],
             'jenis_kerjasama' => ['nullable', 'string', 'max:255'],
-            'tanggal_mou'     => ['nullable', 'date'],
-            'tanggal_berakhir'=> ['nullable', 'date', 'after_or_equal:tanggal_mou'],
-            'status'          => ['required', 'in:aktif,berakhir,proses'],
-            'keterangan'      => ['nullable', 'string'],
+            'tanggal_mou' => ['nullable', 'date'],
+            'tanggal_berakhir' => ['nullable', 'date', 'after_or_equal:tanggal_mou'],
+            'status' => ['required', 'in:aktif,berakhir,proses'],
+            'keterangan' => ['nullable', 'string'],
         ]);
 
         $dokumenUrl = null;
@@ -722,12 +734,12 @@ class AkreditasiAdminController extends Controller
     public function updateMitraKerjasama(Request $request, MitraKerjasama $mitraKerjasama): RedirectResponse
     {
         $validated = $request->validate([
-            'nama_mitra'       => ['required', 'string', 'max:255'],
-            'jenis_kerjasama'  => ['nullable', 'string', 'max:255'],
-            'tanggal_mou'      => ['nullable', 'date'],
+            'nama_mitra' => ['required', 'string', 'max:255'],
+            'jenis_kerjasama' => ['nullable', 'string', 'max:255'],
+            'tanggal_mou' => ['nullable', 'date'],
             'tanggal_berakhir' => ['nullable', 'date', 'after_or_equal:tanggal_mou'],
-            'status'           => ['required', 'in:aktif,berakhir,proses'],
-            'keterangan'       => ['nullable', 'string'],
+            'status' => ['required', 'in:aktif,berakhir,proses'],
+            'keterangan' => ['nullable', 'string'],
         ]);
 
         if ($request->hasFile('dokumen_mou')) {
@@ -750,6 +762,7 @@ class AkreditasiAdminController extends Controller
             Storage::disk('public')->delete($mitraKerjasama->dokumen_mou_url);
         }
         $mitraKerjasama->delete();
+
         return redirect()->route('admin.akreditasi.mitra_kerjasama')
             ->with('sukses', 'Data mitra kerjasama berhasil dihapus.');
     }
@@ -761,38 +774,38 @@ class AkreditasiAdminController extends Controller
     public function uploadDokumen(Request $request): RedirectResponse
     {
         $validated = $request->validate([
-            'standar'       => ['required', 'integer', 'min:1', 'max:8'],
-            'butir_ke'      => ['required', 'integer', 'min:1', 'max:72'],
-            'judul'         => ['required', 'string', 'max:255'],
-            'deskripsi'     => ['nullable', 'string'],
+            'standar' => ['required', 'integer', 'min:1', 'max:8'],
+            'butir_ke' => ['required', 'integer', 'min:1', 'max:72'],
+            'judul' => ['required', 'string', 'max:255'],
+            'deskripsi' => ['nullable', 'string'],
             'catatan_admin' => ['nullable', 'string'],
-            'file_dokumen'  => ['nullable', 'file', 'mimes:pdf,jpg,jpeg,png,webp,xlsx,docx', 'max:10240'],
-            'status'        => ['required', 'in:ada,tidak_ada,perlu_diperbarui'],
+            'file_dokumen' => ['nullable', 'file', 'mimes:pdf,jpg,jpeg,png,webp,xlsx,docx', 'max:10240'],
+            'status' => ['required', 'in:ada,tidak_ada,perlu_diperbarui'],
         ]);
 
-        $fileUrl  = null;
+        $fileUrl = null;
         $tipeFile = null;
-        $ukuran   = null;
+        $ukuran = null;
 
         if ($request->hasFile('file_dokumen')) {
-            $file     = $request->file('file_dokumen');
+            $file = $request->file('file_dokumen');
             $tipeFile = $file->getClientOriginalExtension();
-            $ukuran   = $file->getSize();
-            $fileUrl  = $file->store('akreditasi/dokumen', 'public');
+            $ukuran = $file->getSize();
+            $fileUrl = $file->store('akreditasi/dokumen', 'public');
         }
 
         $dokumenRecord = DokumenAkreditasi::updateOrCreate(
             ['standar' => $validated['standar'], 'butir_ke' => $validated['butir_ke']],
             array_merge($validated, [
-                'file_url'     => $fileUrl,
-                'tipe_file'    => $tipeFile,
-                'ukuran_file'  => $ukuran,
+                'file_url' => $fileUrl,
+                'tipe_file' => $tipeFile,
+                'ukuran_file' => $ukuran,
                 'diunggah_oleh' => auth()->id(),
             ]),
         );
 
         if ($fileUrl) {
-            app(\App\Services\Kearsipan\LayananEkstraksiDokumenTerpadu::class)->ekstrakDanSimpanKeModel($dokumenRecord, $fileUrl, [
+            app(LayananEkstraksiDokumenTerpadu::class)->ekstrakDanSimpanKeModel($dokumenRecord, $fileUrl, [
                 'catatan' => $validated['judul'] ?? '',
             ]);
         }

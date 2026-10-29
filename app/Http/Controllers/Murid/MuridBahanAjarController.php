@@ -39,7 +39,7 @@ class MuridBahanAjarController extends Controller
         }
 
         if ($mapelIds->isEmpty() && $murid && $murid->program_pendidikan) {
-            $mapelIds = MataPelajaran::where('program', 'like', '%' . $murid->program_pendidikan . '%')
+            $mapelIds = MataPelajaran::where('program', 'like', '%'.$murid->program_pendidikan.'%')
                 ->pluck('id');
         }
 
@@ -55,7 +55,7 @@ class MuridBahanAjarController extends Controller
         if ($mapelIds->isNotEmpty()) {
             $kueri->where(function ($q) use ($mapelIds) {
                 $q->whereIn('mata_pelajaran_id', $mapelIds)
-                  ->orWhereNull('mata_pelajaran_id');
+                    ->orWhereNull('mata_pelajaran_id');
             });
         }
 
@@ -74,19 +74,19 @@ class MuridBahanAjarController extends Controller
             $cari = trim((string) $request->q);
             $kueri->where(function ($q) use ($cari) {
                 $q->where('judul', 'like', "%{$cari}%")
-                  ->orWhere('pengarang', 'like', "%{$cari}%")
-                  ->orWhere('penerbit', 'like', "%{$cari}%")
-                  ->orWhere('isi_teks_dokumen', 'like', "%{$cari}%");
+                    ->orWhere('pengarang', 'like', "%{$cari}%")
+                    ->orWhere('penerbit', 'like', "%{$cari}%")
+                    ->orWhere('isi_teks_dokumen', 'like', "%{$cari}%");
             });
         }
 
         $daftarBahanAjar = $kueri->latest('id')->paginate(12)->withQueryString();
 
         return view('murid.bahan_ajar.index', [
-            'murid'           => $murid,
-            'siswa'           => $murid,
-            'rombelAktif'     => $rombelAktif,
-            'daftarMapel'     => $daftarMapel,
+            'murid' => $murid,
+            'siswa' => $murid,
+            'rombelAktif' => $rombelAktif,
+            'daftarMapel' => $daftarMapel,
             'daftarBahanAjar' => $daftarBahanAjar,
         ]);
     }
@@ -105,7 +105,7 @@ class MuridBahanAjarController extends Controller
 
         if (Storage::disk('public')->exists($relativeUrl)) {
             $ekstensi = pathinfo($relativeUrl, PATHINFO_EXTENSION);
-            $namaUnduh = preg_replace('/[^a-zA-Z0-9_-]/', '_', $bahanAjar->judul) . '.' . ($ekstensi ?: 'pdf');
+            $namaUnduh = preg_replace('/[^a-zA-Z0-9_-]/', '_', $bahanAjar->judul).'.'.($ekstensi ?: 'pdf');
 
             return Storage::disk('public')->download($relativeUrl, $namaUnduh);
         }

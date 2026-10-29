@@ -22,20 +22,20 @@ return new class extends Migration
             $table->bigInteger('pagu_anggaran')->default(0);
             $table->bigInteger('total_realisasi')->default(0);
             $table->bigInteger('sisa_anggaran')->default(0);
-            
+
             // Bab I Narasi
             $table->text('latar_belakang')->nullable();
             $table->text('maksud_tujuan')->nullable();
             $table->text('ruang_lingkup')->nullable();
             $table->text('kesimpulan_penutup')->nullable();
-            
+
             // Personalia Penanggung Jawab
             $table->string('nama_kepala');
             $table->string('nip_nik_kepala')->nullable();
             $table->string('nama_bendahara');
             $table->string('nip_nik_bendahara')->nullable();
             $table->json('tim_pelaksana')->nullable();
-            
+
             $table->enum('status', ['draf', 'diverifikasi', 'final'])->default('draf');
             $table->timestamps();
         });
@@ -65,26 +65,26 @@ return new class extends Migration
             $table->string('nomor_bukti', 100); // BKM / BKK / Kuitansi
             $table->enum('jenis_arus', ['masuk', 'keluar'])->default('keluar');
             $table->enum('metode_pembayaran', ['tunai', 'bank'])->default('bank');
-            
+
             $table->text('uraian');
             $table->string('penerima_pembayar')->nullable();
             $table->bigInteger('nominal')->default(0);
             $table->bigInteger('saldo_berjalan')->default(0);
-            
+
             // Kolom Pajak
             $table->boolean('kena_pajak')->default(false);
             $table->string('jenis_pajak', 50)->nullable(); // PPh 21, PPh 22, PPh 23, PPN
             $table->bigInteger('nominal_pajak')->default(0);
             $table->string('ntpn_billing', 100)->nullable();
             $table->date('tanggal_setor_pajak')->nullable();
-            
+
             // Komponen Belanja SNP & File Bukti
             $table->string('komponen_bosp')->nullable();
             $table->string('kategori_belanja')->nullable(); // Belanja Pegawai, Belanja Barang/Jasa, Belanja Modal
             $table->string('file_kuitansi_url')->nullable();
             $table->string('file_faktur_nota_url')->nullable();
             $table->string('file_foto_barang_url')->nullable();
-            
+
             $table->timestamps();
         });
 
@@ -94,7 +94,7 @@ return new class extends Migration
             $table->enum('jenis_dokumen', [
                 'ktp_kepala', 'npwp_lembaga', 'rekening_bank',
                 'akta_pendirian', 'izin_operasional', 'surat_domisili',
-                'sk_kemenkumham'
+                'sk_kemenkumham',
             ]);
             $table->string('nomor_dokumen')->nullable();
             $table->string('nama_file');

@@ -16,6 +16,6 @@ class SumberDana extends Model
 
     protected $casts = [
         'jumlah' => 'integer',
-        'tahun'  => 'integer',
+        'tahun' => 'integer',
     ];
 }

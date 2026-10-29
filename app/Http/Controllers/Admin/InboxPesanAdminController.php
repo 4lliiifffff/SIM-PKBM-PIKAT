@@ -9,6 +9,7 @@ use App\Http\Controllers\Controller;
 use App\Models\PesanMasuk;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\View\View;
 
 /**
@@ -39,22 +40,22 @@ class InboxPesanAdminController extends Controller
                 $kataKunci = $request->q;
                 $query->where(function ($q) use ($kataKunci) {
                     $q->where('nama_pengirim', 'like', "%{$kataKunci}%")
-                      ->orWhere('nomor_wa', 'like', "%{$kataKunci}%")
-                      ->orWhere('isi_pesan', 'like', "%{$kataKunci}%")
-                      ->orWhere('daerah_asal', 'like', "%{$kataKunci}%");
+                        ->orWhere('nomor_wa', 'like', "%{$kataKunci}%")
+                        ->orWhere('isi_pesan', 'like', "%{$kataKunci}%")
+                        ->orWhere('daerah_asal', 'like', "%{$kataKunci}%");
                 });
             }
 
             $pesanMasuk = $query->latest()->paginate(15)->withQueryString();
 
             $jumlahStat = [
-                'semua'         => PesanMasuk::count(),
+                'semua' => PesanMasuk::count(),
                 'belum_dibalas' => PesanMasuk::where('status', 'belum_dibalas')->count(),
                 'sudah_dibalas' => PesanMasuk::where('status', 'sudah_dibalas')->count(),
-                'diarsipkan'    => PesanMasuk::where('status', 'diarsipkan')->count(),
+                'diarsipkan' => PesanMasuk::where('status', 'diarsipkan')->count(),
             ];
         } catch (\Throwable $e) {
-            $pesanMasuk = new \Illuminate\Pagination\LengthAwarePaginator([], 0, 15);
+            $pesanMasuk = new LengthAwarePaginator([], 0, 15);
             $jumlahStat = ['semua' => 0, 'belum_dibalas' => 0, 'sudah_dibalas' => 0, 'diarsipkan' => 0];
         }
 
@@ -75,7 +76,7 @@ class InboxPesanAdminController extends Controller
     public function updateStatus(Request $request, PesanMasuk $pesan): RedirectResponse
     {
         $validated = $request->validate([
-            'status'        => ['required', 'string', 'in:belum_dibalas,sudah_dibalas,dikonversi_pmb,diarsipkan'],
+            'status' => ['required', 'string', 'in:belum_dibalas,sudah_dibalas,dikonversi_pmb,diarsipkan'],
             'catatan_admin' => ['nullable', 'string'],
         ]);
 
@@ -93,7 +94,7 @@ class InboxPesanAdminController extends Controller
 
         $nomorWa = preg_replace('/[^0-9]/', '', $pesan->nomor_wa);
         if (str_starts_with($nomorWa, '0')) {
-            $nomorWa = '62' . substr($nomorWa, 1);
+            $nomorWa = '62'.substr($nomorWa, 1);
         }
 
         $sapaan = "Halo {$pesan->nama_pengirim}, terima kasih telah menghubungi PKBM Pintar Berbakat. Mengenai pertanyaan Anda:\n\n";
@@ -122,7 +123,7 @@ class InboxPesanAdminController extends Controller
      */
     public function konversiKePmb(PesanMasuk $pesan, KonversiPesanKePmbAction $action): RedirectResponse
     {
-        if (!in_array($pesan->kategori, ['calon_siswa', 'orang_tua'], true)) {
+        if (! in_array($pesan->kategori, ['calon_siswa', 'orang_tua'], true)) {
             return back()->with('error', 'Konversi ke PMB hanya tersedia untuk pesan dari Calon Warga Belajar atau Orang Tua / Wali.');
         }
 

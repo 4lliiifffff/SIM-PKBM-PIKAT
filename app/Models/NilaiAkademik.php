@@ -45,9 +45,16 @@ class NilaiAkademik extends Model
 
     public static function HitungPredikat(int $nilai, int $kkm = 75): string
     {
-        if ($nilai >= 90) return 'A';
-        if ($nilai >= $kkm) return 'B';
-        if ($nilai >= 60) return 'C';
+        if ($nilai >= 90) {
+            return 'A';
+        }
+        if ($nilai >= $kkm) {
+            return 'B';
+        }
+        if ($nilai >= 60) {
+            return 'C';
+        }
+
         return 'D';
     }
 }

@@ -14,14 +14,14 @@ return new class extends Migration
         Schema::create('postingan', function (Blueprint $table) {
             $table->id();
             $table->foreignId('penulis_id')->constrained('pengguna')->cascadeOnDelete()
-                  ->comment('FK ke tabel pengguna (Admin yang menulis)');
+                ->comment('FK ke tabel pengguna (Admin yang menulis)');
             $table->string('judul');
             $table->string('slug')->unique();
             $table->enum('kategori', ['berita', 'pengumuman', 'artikel'])->default('berita');
             $table->text('ringkasan')->nullable();
             $table->longText('konten')->comment('HTML dari WYSIWYG editor, sudah disanitasi');
             $table->string('gambar_utama')->nullable()
-                  ->comment('Path WebP gambar utama/thumbnail');
+                ->comment('Path WebP gambar utama/thumbnail');
             $table->enum('status', ['draf', 'terbit', 'diarsipkan'])->default('draf');
             $table->timestamp('dipublikasikan_pada')->nullable();
             $table->unsignedBigInteger('jumlah_tayang')->default(0);

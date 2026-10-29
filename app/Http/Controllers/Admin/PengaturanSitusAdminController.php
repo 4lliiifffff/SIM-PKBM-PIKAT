@@ -27,32 +27,32 @@ class PengaturanSitusAdminController extends Controller
     public static function ambilDataCmsTerpadu(): array
     {
         try {
-            $pengaturanSemua   = PengaturanSitus::all()->groupBy('grup');
-            $heroSlides        = GaleriMedia::heroSlide()->get();
-            $totalPostingan    = Postingan::count();
-            $postinganTerbit   = Postingan::where('status', 'terbit')->count();
-            $totalProgram      = ProgramPendidikan::count();
-            $totalFaq          = Faq::count();
-            $totalHeroSlide    = GaleriMedia::heroSlide()->count();
-            $totalFotoGaleri   = GaleriMedia::fotoGaleri()->count();
+            $pengaturanSemua = PengaturanSitus::all()->groupBy('grup');
+            $heroSlides = GaleriMedia::heroSlide()->get();
+            $totalPostingan = Postingan::count();
+            $postinganTerbit = Postingan::where('status', 'terbit')->count();
+            $totalProgram = ProgramPendidikan::count();
+            $totalFaq = Faq::count();
+            $totalHeroSlide = GaleriMedia::heroSlide()->count();
+            $totalFotoGaleri = GaleriMedia::fotoGaleri()->count();
             $pesanBelumDibalas = PesanMasuk::where('status', 'belum_dibalas')->count();
-            $totalPengaturan   = PengaturanSitus::count();
+            $totalPengaturan = PengaturanSitus::count();
 
-            $postinganTerbaru  = Postingan::with('penulis')->latest()->limit(5)->get();
-            $pesanTerbaru      = PesanMasuk::latest()->limit(5)->get();
+            $postinganTerbaru = Postingan::with('penulis')->latest()->limit(5)->get();
+            $pesanTerbaru = PesanMasuk::latest()->limit(5)->get();
         } catch (\Throwable $e) {
-            $pengaturanSemua   = collect();
-            $heroSlides        = collect();
-            $totalPostingan    = 0;
-            $postinganTerbit   = 0;
-            $totalProgram      = 0;
-            $totalFaq          = 0;
-            $totalHeroSlide    = 0;
-            $totalFotoGaleri   = 0;
+            $pengaturanSemua = collect();
+            $heroSlides = collect();
+            $totalPostingan = 0;
+            $postinganTerbit = 0;
+            $totalProgram = 0;
+            $totalFaq = 0;
+            $totalHeroSlide = 0;
+            $totalFotoGaleri = 0;
             $pesanBelumDibalas = 0;
-            $totalPengaturan   = 0;
-            $postinganTerbaru  = collect();
-            $pesanTerbaru      = collect();
+            $totalPengaturan = 0;
+            $postinganTerbaru = collect();
+            $pesanTerbaru = collect();
         }
 
         return compact(
@@ -107,7 +107,7 @@ class PengaturanSitusAdminController extends Controller
                     ['kunci' => $kunci],
                     [
                         'nilai' => $nilai,
-                        'grup'  => $grup
+                        'grup' => $grup,
                     ]
                 );
             }
@@ -117,10 +117,10 @@ class PengaturanSitusAdminController extends Controller
         foreach ($request->files->all() as $kunci => $file) {
             if ($request->hasFile($kunci) && $request->file($kunci)->isValid()) {
                 $uploadedFile = $request->file($kunci);
-                
+
                 // Konversi gambar ke format WebP via LayananKonversiWebp
                 $path = $service->konversiDanSimpan($uploadedFile, 'pengaturan');
-                $nilaiUrl = '/storage/' . $path;
+                $nilaiUrl = '/storage/'.$path;
 
                 $grup = 'hero';
                 if ($kunci === 'logo_situs' || $kunci === 'favicon_situs') {
@@ -131,8 +131,8 @@ class PengaturanSitusAdminController extends Controller
                     ['kunci' => $kunci],
                     [
                         'nilai' => $nilaiUrl,
-                        'grup'  => $grup,
-                        'tipe'  => 'gambar'
+                        'grup' => $grup,
+                        'tipe' => 'gambar',
                     ]
                 );
             }

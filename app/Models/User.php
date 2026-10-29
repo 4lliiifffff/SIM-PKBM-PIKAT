@@ -13,7 +13,7 @@ use Illuminate\Notifications\Notifiable;
 /**
  * @deprecated Model ini adalah stub bawaan Laravel.
  * Model otentikasi resmi SIMPIKAT adalah `App\Models\Pengguna` yang terhubung ke tabel `pengguna` dan Spatie RBAC.
- * @see \App\Models\Pengguna
+ * @see Pengguna
  */
 #[Fillable(['name', 'email', 'password'])]
 #[Hidden(['password', 'remember_token'])]

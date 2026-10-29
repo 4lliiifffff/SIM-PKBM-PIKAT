@@ -37,12 +37,12 @@ class BospLpj extends Model
     ];
 
     protected $casts = [
-        'tahun_anggaran'     => 'integer',
+        'tahun_anggaran' => 'integer',
         'tanggal_pengesahan' => 'date',
-        'pagu_anggaran'      => 'integer',
-        'total_realisasi'    => 'integer',
-        'sisa_anggaran'      => 'integer',
-        'tim_pelaksana'      => 'array',
+        'pagu_anggaran' => 'integer',
+        'total_realisasi' => 'integer',
+        'sisa_anggaran' => 'integer',
+        'tim_pelaksana' => 'array',
     ];
 
     public function transaksi(): HasMany

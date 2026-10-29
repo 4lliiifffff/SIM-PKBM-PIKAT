@@ -31,10 +31,10 @@ class TagihanPaketTahunan extends Model
     ];
 
     protected $casts = [
-        'tanggal_surat'   => 'date',
+        'tanggal_surat' => 'date',
         'total_kewajiban' => 'float',
-        'total_terbayar'  => 'float',
-        'sisa_kewajiban'  => 'float',
+        'total_terbayar' => 'float',
+        'sisa_kewajiban' => 'float',
     ];
 
     /**
@@ -95,9 +95,9 @@ class TagihanPaketTahunan extends Model
 
         $this->update([
             'total_kewajiban' => $totalKewajiban,
-            'total_terbayar'  => $totalTerbayar,
-            'sisa_kewajiban'  => $sisaKewajiban,
-            'status_paket'    => $status,
+            'total_terbayar' => $totalTerbayar,
+            'sisa_kewajiban' => $sisaKewajiban,
+            'status_paket' => $status,
         ]);
     }
 
@@ -108,6 +108,7 @@ class TagihanPaketTahunan extends Model
     {
         $bulanRomawi = 'VII'; // Sesuai bulan Juli tahun ajaran baru
         $jumlahAda = static::whereYear('tanggal_surat', $tahun)->count() + 1;
+
         return sprintf('04.%03d/PKBMPIKAT/%s/%d', $jumlahAda, $bulanRomawi, $tahun);
     }
 }

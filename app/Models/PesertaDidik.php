@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use App\Services\LayananTokenQr;
 use App\Traits\DapatDicariMeili;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -13,7 +14,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class PesertaDidik extends Model
 {
-    use HasFactory, DapatDicariMeili;
+    use DapatDicariMeili, HasFactory;
 
     protected $table = 'peserta_didik';
 
@@ -57,44 +58,44 @@ class PesertaDidik extends Model
     public function keArrayPencarian(): array
     {
         return [
-            'id'                               => $this->id,
-            'nomor_register'                   => $this->nomor_register,
-            'nomor_induk'                      => $this->nomor_induk,
-            'nama_lengkap'                     => $this->nama_lengkap,
-            'nama_panggilan'                   => $this->nama_panggilan,
-            'nik'                              => $this->nik,
-            'nisn'                             => $this->nisn,
-            'tempat_lahir'                     => $this->tempat_lahir,
-            'tanggal_lahir'                    => $this->tanggal_lahir ? (string)$this->tanggal_lahir : null,
-            'jenis_kelamin'                    => $this->jenis_kelamin,
-            'agama'                            => $this->agama,
-            'alamat_lengkap'                   => $this->alamat_lengkap,
-            'nomor_wa'                         => $this->nomor_wa,
-            'email'                            => $this->email,
-            'daerah_asal'                      => $this->daerah_asal,
-            'program_pendidikan'               => $this->program_pendidikan,
-            'tingkat_kelas'                    => $this->tingkat_kelas,
-            'status_siswa'                     => $this->status_siswa ?: $this->status,
+            'id' => $this->id,
+            'nomor_register' => $this->nomor_register,
+            'nomor_induk' => $this->nomor_induk,
+            'nama_lengkap' => $this->nama_lengkap,
+            'nama_panggilan' => $this->nama_panggilan,
+            'nik' => $this->nik,
+            'nisn' => $this->nisn,
+            'tempat_lahir' => $this->tempat_lahir,
+            'tanggal_lahir' => $this->tanggal_lahir ? (string) $this->tanggal_lahir : null,
+            'jenis_kelamin' => $this->jenis_kelamin,
+            'agama' => $this->agama,
+            'alamat_lengkap' => $this->alamat_lengkap,
+            'nomor_wa' => $this->nomor_wa,
+            'email' => $this->email,
+            'daerah_asal' => $this->daerah_asal,
+            'program_pendidikan' => $this->program_pendidikan,
+            'tingkat_kelas' => $this->tingkat_kelas,
+            'status_siswa' => $this->status_siswa ?: $this->status,
             // Data Orang Tua & Wali
-            'nama_ayah'                        => $this->nama_ayah,
-            'pekerjaan_ayah'                   => $this->pekerjaan_ayah,
-            'telepon_ayah'                     => $this->telepon_ayah,
-            'nama_ibu'                         => $this->nama_ibu,
-            'pekerjaan_ibu'                    => $this->pekerjaan_ibu,
-            'telepon_ibu'                      => $this->telepon_ibu,
-            'nama_wali'                        => $this->nama_wali,
-            'pekerjaan_wali'                   => $this->pekerjaan_wali,
-            'telepon_wali'                     => $this->telepon_wali,
+            'nama_ayah' => $this->nama_ayah,
+            'pekerjaan_ayah' => $this->pekerjaan_ayah,
+            'telepon_ayah' => $this->telepon_ayah,
+            'nama_ibu' => $this->nama_ibu,
+            'pekerjaan_ibu' => $this->pekerjaan_ibu,
+            'telepon_ibu' => $this->telepon_ibu,
+            'nama_wali' => $this->nama_wali,
+            'pekerjaan_wali' => $this->pekerjaan_wali,
+            'telepon_wali' => $this->telepon_wali,
             // Riwayat Pendidikan Asal & Ijazah
-            'pendidikan_sebelumnya_lulusan'    => $this->pendidikan_sebelumnya_lulusan,
+            'pendidikan_sebelumnya_lulusan' => $this->pendidikan_sebelumnya_lulusan,
             'pendidikan_sebelumnya_nomor_sttb' => $this->pendidikan_sebelumnya_nomor_sttb,
-            'pindahan_dari_sekolah'            => $this->pindahan_dari_sekolah,
-            'akhir_pendidikan_nomor_sttb'      => $this->akhir_pendidikan_nomor_sttb,
+            'pindahan_dari_sekolah' => $this->pindahan_dari_sekolah,
+            'akhir_pendidikan_nomor_sttb' => $this->akhir_pendidikan_nomor_sttb,
             // Beasiswa & Catatan Khusus
-            'beasiswa_dari_1'                  => $this->beasiswa_dari_1,
-            'beasiswa_dari_2'                  => $this->beasiswa_dari_2,
-            'kelainan_jasmani'                 => $this->kelainan_jasmani,
-            'penyakit_diderita'                => $this->penyakit_diderita,
+            'beasiswa_dari_1' => $this->beasiswa_dari_1,
+            'beasiswa_dari_2' => $this->beasiswa_dari_2,
+            'kelainan_jasmani' => $this->kelainan_jasmani,
+            'penyakit_diderita' => $this->penyakit_diderita,
         ];
     }
 
@@ -248,7 +249,7 @@ class PesertaDidik extends Model
     protected static function booted(): void
     {
         static::created(function (self $siswa) {
-            $service = new \App\Services\LayananTokenQr();
+            $service = new LayananTokenQr;
             $service->terbitkanKartu($siswa);
         });
     }
@@ -337,13 +338,14 @@ class PesertaDidik extends Model
 
     public static function buatNomorRegisterAbadi(): string
     {
-        $prefix = 'REG-' . date('Y') . '-';
-        $terakhir = self::where('nomor_register', 'like', $prefix . '%')
+        $prefix = 'REG-'.date('Y').'-';
+        $terakhir = self::where('nomor_register', 'like', $prefix.'%')
             ->orderBy('id', 'desc')
             ->first();
 
         $urutan = $terakhir ? ((int) substr($terakhir->nomor_register, -5)) + 1 : 1;
-        return $prefix . str_pad((string) $urutan, 5, '0', STR_PAD_LEFT);
+
+        return $prefix.str_pad((string) $urutan, 5, '0', STR_PAD_LEFT);
     }
 
     /**
@@ -371,7 +373,7 @@ class PesertaDidik extends Model
      */
     public function getIsPindahanAttribute(): bool
     {
-        return !empty($this->pindahan_dari_sekolah);
+        return ! empty($this->pindahan_dari_sekolah);
     }
 
     /**
@@ -420,21 +422,21 @@ class PesertaDidik extends Model
         if ($this->is_pindahan) {
             $tingkat = $this->tingkat_kelas ?? ($this->tingkat_kelas_pengajuan ?? '-');
             if ($this->is_pindahan_belum_dikonfirmasi) {
-                return 'Pindahan Kelas ' . $tingkat . ' (Belum Terverifikasi Dapodik)';
+                return 'Pindahan Kelas '.$tingkat.' (Belum Terverifikasi Dapodik)';
             }
 
             if ($this->is_pindahan_terkonfirmasi) {
-                return 'Pindahan Sah Kelas ' . $tingkat . ' (Terkonfirmasi Dapodik)';
+                return 'Pindahan Sah Kelas '.$tingkat.' (Terkonfirmasi Dapodik)';
             }
 
-            return 'Pindahan Kelas ' . $tingkat;
+            return 'Pindahan Kelas '.$tingkat;
         }
 
         if ($this->is_tingkat_awal) {
             return 'Murid Baru (Tingkat Awal)';
         }
 
-        return 'Siswa Berjalan (Kelas ' . ($this->tingkat_kelas ?? '-') . ')';
+        return 'Siswa Berjalan (Kelas '.($this->tingkat_kelas ?? '-').')';
     }
 
     /**
@@ -446,15 +448,16 @@ class PesertaDidik extends Model
             $tingkat = $this->tingkat_kelas ?? ($this->tingkat_kelas_pengajuan ?? '-');
 
             if ($this->is_pindahan_belum_dikonfirmasi) {
-                return 'Pindahan dari ' . $this->pindahan_dari_sekolah . ' di Kelas ' . $tingkat . ' (Sesuai Rombel - Menunggu verifikasi berkas mutasi ke Dapodik)';
+                return 'Pindahan dari '.$this->pindahan_dari_sekolah.' di Kelas '.$tingkat.' (Sesuai Rombel - Menunggu verifikasi berkas mutasi ke Dapodik)';
             }
 
             if ($this->is_pindahan_terkonfirmasi) {
                 $tgl = $this->tanggal_konfirmasi_dapodik ? $this->tanggal_konfirmasi_dapodik->translatedFormat('d F Y') : 'Sah';
-                return 'Pindahan dari ' . $this->pindahan_dari_sekolah . ' (Terkonfirmasi Dapodik di Kelas ' . $tingkat . ' pada ' . $tgl . ')';
+
+                return 'Pindahan dari '.$this->pindahan_dari_sekolah.' (Terkonfirmasi Dapodik di Kelas '.$tingkat.' pada '.$tgl.')';
             }
 
-            return 'Asal Sekolah: ' . $this->pindahan_dari_sekolah;
+            return 'Asal Sekolah: '.$this->pindahan_dari_sekolah;
         }
 
         if ($this->is_tingkat_awal) {

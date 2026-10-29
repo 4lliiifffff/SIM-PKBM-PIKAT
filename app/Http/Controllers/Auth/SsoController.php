@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
+use App\Models\Pengguna;
 use App\Services\SsoService;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Http\RedirectResponse;
@@ -42,14 +43,16 @@ class SsoController extends Controller
      */
     public function kePresensi(Request $request, SsoService $ssoService): RedirectResponse
     {
-        /** @var \App\Models\Pengguna $pengguna */
+        /** @var Pengguna $pengguna */
         $pengguna = Auth::user();
 
         try {
             $targetUrl = $ssoService->getOutboundUrl($pengguna, 'presensi');
+
             return redirect()->away($targetUrl);
         } catch (AuthorizationException $e) {
             $dashboardUrl = $ssoService->getDashboardUrl($pengguna);
+
             return redirect()
                 ->to($dashboardUrl)
                 ->with('error', 'Akses ke Presensi Pikat hanya diperuntukkan bagi Admin, Kepala Sekolah, Tutor, dan Murid. Pantau kehadiran anak langsung di menu SIMPIKAT.');
@@ -62,14 +65,16 @@ class SsoController extends Controller
      */
     public function keLapor(Request $request, SsoService $ssoService): RedirectResponse
     {
-        /** @var \App\Models\Pengguna $pengguna */
+        /** @var Pengguna $pengguna */
         $pengguna = Auth::user();
 
         try {
             $targetUrl = $ssoService->getOutboundUrl($pengguna, 'lapor');
+
             return redirect()->away($targetUrl);
         } catch (AuthorizationException $e) {
             $dashboardUrl = $ssoService->getDashboardUrl($pengguna);
+
             return redirect()
                 ->to($dashboardUrl)
                 ->with('error', 'Peran Anda tidak memiliki izin akses ke portal Lapor Pikat.');
@@ -89,14 +94,14 @@ class SsoController extends Controller
         }
 
         $identifier = $ssoService->verifyToken($token, 'sim');
-        if (!$identifier) {
+        if (! $identifier) {
             return redirect()
                 ->route('auth.masuk')
                 ->with('error', "Sesi SSO {$namaSumber} tidak valid atau telah kedaluwarsa. Silakan login kembali.");
         }
 
         $pengguna = $ssoService->findPenggunaByIdentifier($identifier);
-        if (!$pengguna) {
+        if (! $pengguna) {
             return redirect()
                 ->route('auth.masuk')
                 ->with('error', "Akun pengguna dari {$namaSumber} ({$identifier}) tidak ditemukan atau tidak aktif di SIMPIKAT.");

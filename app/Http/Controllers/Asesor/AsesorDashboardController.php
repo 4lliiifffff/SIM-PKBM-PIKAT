@@ -15,22 +15,25 @@ use App\Models\ForumMasyarakat;
 use App\Models\IdentifikasiKebutuhanBelajar;
 use App\Models\InventarisPeralatan;
 use App\Models\JadwalKegiatan;
-use App\Models\JurnalDetail;
 use App\Models\JurnalTransaksi;
 use App\Models\KalenderPendidikan;
 use App\Models\KeikutsertaanUjianNasional;
+use App\Models\KepemilikanGedung;
+use App\Models\KeuanganTransaksiKas;
 use App\Models\KurikulumProgram;
-use App\Models\LaporanKeuangan;
 use App\Models\MataPelajaran;
 use App\Models\MitraKerjasama;
 use App\Models\MonevInternal;
-use App\Models\Penghargaan;
+use App\Models\NilaiAkademik;
 use App\Models\Pengguna;
+use App\Models\Penghargaan;
 use App\Models\PenilaianAkreditasiAsesor;
 use App\Models\PesertaDidik;
+use App\Models\Postingan;
 use App\Models\PresensiPendidik;
 use App\Models\ProfilPimpinan;
 use App\Models\ProgramPendidikan;
+use App\Models\RaporAkademik;
 use App\Models\RencanaKerja;
 use App\Models\RencanaPembelajaran;
 use App\Models\Rombel;
@@ -50,22 +53,22 @@ class AsesorDashboardController extends Controller
 
         // 1. Data Keterpenuhan 72 Butir oleh Sekolah
         $cekData = [
-            1  => ProgramPendidikan::whereNotNull('skl')->exists(),
-            2  => ProgramPendidikan::whereNotNull('capaian_pembelajaran')->exists(),
-            3  => ProgramPendidikan::count() >= 3,
-            4  => DesaBinaan::exists(),
-            5  => KurikulumProgram::exists(),
-            6  => KurikulumProgram::whereNotNull('acuan_regulasi')->exists(),
-            7  => KurikulumProgram::whereNotNull('tanggal_revisi')->exists(),
-            8  => KurikulumProgram::where('jam_tatap_muka', '>', 0)->exists(),
-            9  => KurikulumProgram::where('persen_teori', '>', 0)->exists(),
+            1 => ProgramPendidikan::whereNotNull('skl')->exists(),
+            2 => ProgramPendidikan::whereNotNull('capaian_pembelajaran')->exists(),
+            3 => ProgramPendidikan::count() >= 3,
+            4 => DesaBinaan::exists(),
+            5 => KurikulumProgram::exists(),
+            6 => KurikulumProgram::whereNotNull('acuan_regulasi')->exists(),
+            7 => KurikulumProgram::whereNotNull('tanggal_revisi')->exists(),
+            8 => KurikulumProgram::where('jam_tatap_muka', '>', 0)->exists(),
+            9 => KurikulumProgram::where('persen_teori', '>', 0)->exists(),
             10 => KalenderPendidikan::exists(),
             11 => Silabus::exists(),
             12 => RencanaPembelajaran::exists(),
             13 => RencanaPembelajaran::exists(),
             14 => Rombel::whereNotNull('pola_kelas')->exists(),
             15 => RencanaPembelajaran::whereNotNull('metode_pembelajaran')->exists(),
-            16 => \App\Models\RaporAkademik::where('hadir', '>', 0)->exists(),
+            16 => RaporAkademik::where('hadir', '>', 0)->exists(),
             17 => PresensiPendidik::exists(),
             18 => Pengguna::whereNotNull('pendidikan_terakhir')->exists(),
             19 => Pengguna::whereNotNull('riwayat_sertifikasi')->exists(),
@@ -78,7 +81,7 @@ class AsesorDashboardController extends Controller
             26 => BahanAjar::count() >= 5,
             27 => InventarisPeralatan::where('jenis', 'praktik')->exists(),
             28 => Ruangan::exists(),
-            29 => \App\Models\KepemilikanGedung::exists(),
+            29 => KepemilikanGedung::exists(),
             30 => ProfilPimpinan::exists(),
             31 => ProfilPimpinan::whereNotNull('riwayat_diklat')->exists(),
             32 => ForumMasyarakat::exists(),
@@ -103,7 +106,7 @@ class AsesorDashboardController extends Controller
             51 => MonevInternal::exists(),
             52 => MonevInternal::whereNotNull('laporan_url')->exists() || MonevInternal::exists(),
             53 => MonevInternal::whereNotNull('metode')->exists() || MonevInternal::exists(),
-            54 => MonevInternal::whereNotNull('rekomendasi')->exists() || \App\Models\Postingan::exists(),
+            54 => MonevInternal::whereNotNull('rekomendasi')->exists() || Postingan::exists(),
             55 => JurnalTransaksi::exists() || AkunKeuangan::exists(),
             56 => BospBundelTahunan::exists() || BospLampiranPdf::exists(),
             57 => BospBundelTahunan::whereNotNull('file_bundel_pdf_path')->exists() || BospLampiranPdf::exists(),
@@ -111,12 +114,12 @@ class AsesorDashboardController extends Controller
             59 => SumberDana::count() >= 2 || AkunKeuangan::where('kode_akun', 'like', '4%')->count() >= 2,
             60 => SumberDana::whereNotNull('dokumen_url')->exists() || BospLampiranPdf::where('kategori_lampiran', 'rkas')->exists(),
             61 => Pengguna::whereIn('peran', ['admin', 'kepala_sekolah'])->exists(),
-            62 => JurnalTransaksi::exists() || AkunKeuangan::exists(),
+            62 => KeuanganTransaksiKas::exists() || JurnalTransaksi::exists() || AkunKeuangan::exists(),
             63 => MataPelajaran::where('kkm', '>', 0)->exists() || MataPelajaran::exists(),
-            64 => \App\Models\NilaiAkademik::exists() || MataPelajaran::exists(),
+            64 => NilaiAkademik::exists() || MataPelajaran::exists(),
             65 => KeikutsertaanUjianNasional::exists(),
-            66 => \App\Models\RaporAkademik::whereNotNull('keputusan_akhir')->exists() || KeikutsertaanUjianNasional::exists(),
-            67 => \App\Models\RaporAkademik::exists() || KeikutsertaanUjianNasional::exists(),
+            66 => RaporAkademik::whereNotNull('keputusan_akhir')->exists() || KeikutsertaanUjianNasional::exists(),
+            67 => RaporAkademik::exists() || KeikutsertaanUjianNasional::exists(),
             68 => PesertaDidik::where('status_siswa', 'lulus')->exists() || KeikutsertaanUjianNasional::where('jumlah_lulus', '>', 0)->exists(),
             69 => Penghargaan::whereIn('penerima_tipe', ['pendidik', 'lembaga'])->exists(),
             70 => Penghargaan::where('penerima_tipe', 'peserta_didik')->exists() || Penghargaan::exists(),
@@ -184,12 +187,12 @@ class AsesorDashboardController extends Controller
             $totalMemenuhiAsesor += $memenuhi;
 
             $progressStandar[$standar] = [
-                'label'      => $labelStandar[$standar],
-                'terpenuhi'  => $terpenuhi,
-                'dinilai'    => $dinilai,
-                'memenuhi'   => $memenuhi,
-                'total'      => $total,
-                'persen'     => $total > 0 ? round($terpenuhi / $total * 100) : 0,
+                'label' => $labelStandar[$standar],
+                'terpenuhi' => $terpenuhi,
+                'dinilai' => $dinilai,
+                'memenuhi' => $memenuhi,
+                'total' => $total,
+                'persen' => $total > 0 ? round($terpenuhi / $total * 100) : 0,
                 'butir_list' => $butirList,
             ];
         }

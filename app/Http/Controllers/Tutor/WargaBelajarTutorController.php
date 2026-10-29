@@ -8,7 +8,6 @@ use App\Http\Controllers\Controller;
 use App\Models\MataPelajaran;
 use App\Models\NilaiAkademik;
 use App\Models\PesertaDidik;
-use App\Models\RaporAkademik;
 use App\Models\Rombel;
 use App\Models\TahunAjaran;
 use Illuminate\Http\RedirectResponse;
@@ -28,16 +27,16 @@ class WargaBelajarTutorController extends Controller
         $kueri = PesertaDidik::with(['rombel.tahunAjaran', 'wali', 'dokumen', 'rapor.tahunAjaran'])
             ->where(function ($q) use ($user) {
                 $q->where('tutor_id', $user->id)
-                  ->orWhereHas('rombel', function ($r) use ($user) {
-                      $r->where('tutor_id', $user->id);
-                  })
-                  ->orWhereHas('rapor.rombel', function ($r) use ($user) {
-                      $r->where('tutor_id', $user->id);
-                  });
+                    ->orWhereHas('rombel', function ($r) use ($user) {
+                        $r->where('tutor_id', $user->id);
+                    })
+                    ->orWhereHas('rapor.rombel', function ($r) use ($user) {
+                        $r->where('tutor_id', $user->id);
+                    });
             })
             ->where(function ($q) {
                 $q->where('status_siswa', 'aktif')
-                  ->orWhereNull('status_siswa');
+                    ->orWhereNull('status_siswa');
             });
 
         // 1. Filter Tahun Ajaran
@@ -67,18 +66,18 @@ class WargaBelajarTutorController extends Controller
                 $kueri->where(function ($q) {
                     $q->whereNull('pindahan_dari_sekolah')->orWhere('pindahan_dari_sekolah', '');
                 })->where(function ($q) {
-                    $q->where(fn($sub) => $sub->where('program_pendidikan', 'like', '%Paket A%')->where('tingkat_kelas', '<=', '1'))
-                      ->orWhere(fn($sub) => $sub->where('program_pendidikan', 'like', '%Paket B%')->where('tingkat_kelas', '<=', '7'))
-                      ->orWhere(fn($sub) => $sub->where('program_pendidikan', 'like', '%Paket C%')->where('tingkat_kelas', '<=', '10'))
-                      ->orWhereNotIn('tingkat_kelas', ['2', '3', '4', '5', '6', '8', '9', '11', '12']);
+                    $q->where(fn ($sub) => $sub->where('program_pendidikan', 'like', '%Paket A%')->where('tingkat_kelas', '<=', '1'))
+                        ->orWhere(fn ($sub) => $sub->where('program_pendidikan', 'like', '%Paket B%')->where('tingkat_kelas', '<=', '7'))
+                        ->orWhere(fn ($sub) => $sub->where('program_pendidikan', 'like', '%Paket C%')->where('tingkat_kelas', '<=', '10'))
+                        ->orWhereNotIn('tingkat_kelas', ['2', '3', '4', '5', '6', '8', '9', '11', '12']);
                 });
             } elseif ($request->tipe_masuk === 'lanjutan') {
                 $kueri->where(function ($q) {
                     $q->whereNull('pindahan_dari_sekolah')->orWhere('pindahan_dari_sekolah', '');
                 })->where(function ($q) {
-                    $q->where(fn($sub) => $sub->where('program_pendidikan', 'like', '%Paket A%')->where('tingkat_kelas', '>', '1'))
-                      ->orWhere(fn($sub) => $sub->where('program_pendidikan', 'like', '%Paket B%')->where('tingkat_kelas', '>', '7'))
-                      ->orWhere(fn($sub) => $sub->where('program_pendidikan', 'like', '%Paket C%')->where('tingkat_kelas', '>', '10'));
+                    $q->where(fn ($sub) => $sub->where('program_pendidikan', 'like', '%Paket A%')->where('tingkat_kelas', '>', '1'))
+                        ->orWhere(fn ($sub) => $sub->where('program_pendidikan', 'like', '%Paket B%')->where('tingkat_kelas', '>', '7'))
+                        ->orWhere(fn ($sub) => $sub->where('program_pendidikan', 'like', '%Paket C%')->where('tingkat_kelas', '>', '10'));
                 });
             }
         }
@@ -102,9 +101,9 @@ class WargaBelajarTutorController extends Controller
             $cari = trim((string) $request->q);
             $kueri->where(function ($q) use ($cari) {
                 $q->where('nama_lengkap', 'like', "%{$cari}%")
-                  ->orWhere('nomor_induk', 'like', "%{$cari}%")
-                  ->orWhere('nisn', 'like', "%{$cari}%")
-                  ->orWhere('nik', 'like', "%{$cari}%");
+                    ->orWhere('nomor_induk', 'like', "%{$cari}%")
+                    ->orWhere('nisn', 'like', "%{$cari}%")
+                    ->orWhere('nik', 'like', "%{$cari}%");
             });
         }
 
@@ -112,39 +111,39 @@ class WargaBelajarTutorController extends Controller
 
         // Data Referensi Periode
         $daftarTahunAjaran = TahunAjaran::orderBy('is_aktif', 'desc')->latest()->get();
-        $tahunAjaranAktif  = TahunAjaran::where('is_aktif', true)->first();
+        $tahunAjaranAktif = TahunAjaran::where('is_aktif', true)->first();
 
         // Statistik Cepat Bimbingan Tutor Ini
         $totalBimbingan = PesertaDidik::where(function ($q) use ($user) {
             $q->where('tutor_id', $user->id)
-              ->orWhereHas('rombel', function ($r) use ($user) {
-                  $r->where('tutor_id', $user->id);
-              })
-              ->orWhereHas('rapor.rombel', function ($r) use ($user) {
-                  $r->where('tutor_id', $user->id);
-              });
-        })->where(fn($q) => $q->where('status_siswa', 'aktif')->orWhereNull('status_siswa'))->count();
+                ->orWhereHas('rombel', function ($r) use ($user) {
+                    $r->where('tutor_id', $user->id);
+                })
+                ->orWhereHas('rapor.rombel', function ($r) use ($user) {
+                    $r->where('tutor_id', $user->id);
+                });
+        })->where(fn ($q) => $q->where('status_siswa', 'aktif')->orWhereNull('status_siswa'))->count();
 
         $totalAbk = PesertaDidik::where(function ($q) use ($user) {
             $q->where('tutor_id', $user->id)
-              ->orWhereHas('rombel', function ($r) use ($user) {
-                  $r->where('tutor_id', $user->id);
-              })
-              ->orWhereHas('rapor.rombel', function ($r) use ($user) {
-                  $r->where('tutor_id', $user->id);
-              });
-        })->where(fn($q) => $q->where('status_siswa', 'aktif')->orWhereNull('status_siswa'))->where('is_abk', true)->count();
+                ->orWhereHas('rombel', function ($r) use ($user) {
+                    $r->where('tutor_id', $user->id);
+                })
+                ->orWhereHas('rapor.rombel', function ($r) use ($user) {
+                    $r->where('tutor_id', $user->id);
+                });
+        })->where(fn ($q) => $q->where('status_siswa', 'aktif')->orWhereNull('status_siswa'))->where('is_abk', true)->count();
 
         $totalPindahan = PesertaDidik::where(function ($q) use ($user) {
             $q->where('tutor_id', $user->id)
-              ->orWhereHas('rombel', function ($r) use ($user) {
-                  $r->where('tutor_id', $user->id);
-              })
-              ->orWhereHas('rapor.rombel', function ($r) use ($user) {
-                  $r->where('tutor_id', $user->id);
-              });
-        })->where(fn($q) => $q->where('status_siswa', 'aktif')->orWhereNull('status_siswa'))
-          ->whereNotNull('pindahan_dari_sekolah')->where('pindahan_dari_sekolah', '!=', '')->count();
+                ->orWhereHas('rombel', function ($r) use ($user) {
+                    $r->where('tutor_id', $user->id);
+                })
+                ->orWhereHas('rapor.rombel', function ($r) use ($user) {
+                    $r->where('tutor_id', $user->id);
+                });
+        })->where(fn ($q) => $q->where('status_siswa', 'aktif')->orWhereNull('status_siswa'))
+            ->whereNotNull('pindahan_dari_sekolah')->where('pindahan_dari_sekolah', '!=', '')->count();
 
         return view('tutor.warga_belajar.index', compact(
             'daftarMurid',
@@ -166,10 +165,10 @@ class WargaBelajarTutorController extends Controller
         // Verifikasi Otorisasi
         $isAuthorized = ($pesertaDidik->tutor_id === $user->id) ||
             ($pesertaDidik->rombel && $pesertaDidik->rombel->tutor_id === $user->id) ||
-            $pesertaDidik->rapor()->whereHas('rombel', fn($r) => $r->where('tutor_id', $user->id))->exists() ||
-            $pesertaDidik->rapor()->whereHas('rombel.mataPelajaran', fn($m) => $m->where('rombel_mata_pelajaran.tutor_id', $user->id))->exists();
+            $pesertaDidik->rapor()->whereHas('rombel', fn ($r) => $r->where('tutor_id', $user->id))->exists() ||
+            $pesertaDidik->rapor()->whereHas('rombel.mataPelajaran', fn ($m) => $m->where('rombel_mata_pelajaran.tutor_id', $user->id))->exists();
 
-        if (!$isAuthorized) {
+        if (! $isAuthorized) {
             abort(403, 'Anda tidak memiliki hak akses untuk data warga belajar ini.');
         }
 
@@ -193,7 +192,7 @@ class WargaBelajarTutorController extends Controller
         // Ambil daftar mata pelajaran yang diampu oleh tutor login pada rombel murid ini
         $mapelDiampu = MataPelajaran::whereHas('rombel', function ($q) use ($rombelIds, $user) {
             $q->whereIn('rombel.id', $rombelIds)
-              ->where('rombel_mata_pelajaran.tutor_id', $user->id);
+                ->where('rombel_mata_pelajaran.tutor_id', $user->id);
         })->get();
 
         // Jika tutor bertindak sebagai wali rombel atau pembimbing utama, sediakan seluruh mapel di rombel
@@ -222,20 +221,20 @@ class WargaBelajarTutorController extends Controller
         // Verifikasi Otorisasi
         $isAuthorized = ($pesertaDidik->tutor_id === $user->id) ||
             ($pesertaDidik->rombel && $pesertaDidik->rombel->tutor_id === $user->id) ||
-            $pesertaDidik->rapor()->whereHas('rombel', fn($r) => $r->where('tutor_id', $user->id))->exists() ||
-            $pesertaDidik->rapor()->whereHas('rombel.mataPelajaran', fn($m) => $m->where('rombel_mata_pelajaran.tutor_id', $user->id))->exists();
+            $pesertaDidik->rapor()->whereHas('rombel', fn ($r) => $r->where('tutor_id', $user->id))->exists() ||
+            $pesertaDidik->rapor()->whereHas('rombel.mataPelajaran', fn ($m) => $m->where('rombel_mata_pelajaran.tutor_id', $user->id))->exists();
 
-        if (!$isAuthorized) {
+        if (! $isAuthorized) {
             abort(403, 'Anda tidak memiliki hak otorisasi untuk menilai warga belajar ini.');
         }
 
         $validated = $request->validate([
-            'rapor_akademik_id'  => 'required|exists:rapor_akademik,id',
-            'mata_pelajaran_id'  => 'required|exists:mata_pelajaran,id',
-            'nilai_pengetahuan'  => 'required|numeric|min:0|max:100',
+            'rapor_akademik_id' => 'required|exists:rapor_akademik,id',
+            'mata_pelajaran_id' => 'required|exists:mata_pelajaran,id',
+            'nilai_pengetahuan' => 'required|numeric|min:0|max:100',
             'nilai_keterampilan' => 'required|numeric|min:0|max:100',
-            'nilai_sikap'        => 'required|in:A,B,C,D',
-            'deskripsi_capaian'  => 'nullable|string|max:1000',
+            'nilai_sikap' => 'required|in:A,B,C,D',
+            'deskripsi_capaian' => 'nullable|string|max:1000',
         ]);
 
         // Pastikan rapor_akademik_id milik peserta didik ini
@@ -243,7 +242,7 @@ class WargaBelajarTutorController extends Controller
         $mapel = MataPelajaran::findOrFail($validated['mata_pelajaran_id']);
 
         // Hitung predikat otomatis berdasarkan KKM
-        $predikatPengetahuan  = NilaiAkademik::HitungPredikat((int) $validated['nilai_pengetahuan'], $mapel->kkm ?? 75);
+        $predikatPengetahuan = NilaiAkademik::HitungPredikat((int) $validated['nilai_pengetahuan'], $mapel->kkm ?? 75);
         $predikatKeterampilan = NilaiAkademik::HitungPredikat((int) $validated['nilai_keterampilan'], $mapel->kkm ?? 75);
 
         NilaiAkademik::updateOrCreate(
@@ -252,17 +251,17 @@ class WargaBelajarTutorController extends Controller
                 'mata_pelajaran_id' => $mapel->id,
             ],
             [
-                'tutor_id'              => $user->id,
-                'nilai_pengetahuan'     => (int) $validated['nilai_pengetahuan'],
-                'predikat_pengetahuan'  => $predikatPengetahuan,
-                'nilai_keterampilan'    => (int) $validated['nilai_keterampilan'],
+                'tutor_id' => $user->id,
+                'nilai_pengetahuan' => (int) $validated['nilai_pengetahuan'],
+                'predikat_pengetahuan' => $predikatPengetahuan,
+                'nilai_keterampilan' => (int) $validated['nilai_keterampilan'],
                 'predikat_keterampilan' => $predikatKeterampilan,
-                'nilai_sikap'           => $validated['nilai_sikap'],
-                'deskripsi_capaian'     => $validated['deskripsi_capaian'] ?? '',
+                'nilai_sikap' => $validated['nilai_sikap'],
+                'deskripsi_capaian' => $validated['deskripsi_capaian'] ?? '',
             ]
         );
 
         return redirect()->route('tutor.warga_belajar.detail', $pesertaDidik->id)
-            ->with('sukses', 'Nilai asesmen ' . $mapel->nama_mapel . ' untuk warga belajar ' . $pesertaDidik->nama_lengkap . ' berhasil disimpan.');
+            ->with('sukses', 'Nilai asesmen '.$mapel->nama_mapel.' untuk warga belajar '.$pesertaDidik->nama_lengkap.' berhasil disimpan.');
     }
 }

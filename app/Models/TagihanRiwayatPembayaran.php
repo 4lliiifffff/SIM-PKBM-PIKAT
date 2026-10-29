@@ -34,9 +34,9 @@ class TagihanRiwayatPembayaran extends Model
     ];
 
     protected $casts = [
-        'tanggal_bayar'     => 'date',
-        'nominal_bayar'     => 'float',
-        'cicilan_ke'        => 'integer',
+        'tanggal_bayar' => 'date',
+        'nominal_bayar' => 'float',
+        'cicilan_ke' => 'integer',
         'dikonfirmasi_pada' => 'datetime',
     ];
 
@@ -79,6 +79,7 @@ class TagihanRiwayatPembayaran extends Model
     {
         $bulanTahun = date('Ym');
         $urutan = static::where('nomor_transaksi_bayar', 'like', "BYR-{$bulanTahun}-%")->count() + 1;
+
         return sprintf('BYR-%s-%04d', $bulanTahun, $urutan);
     }
 }

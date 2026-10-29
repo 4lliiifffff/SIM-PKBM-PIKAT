@@ -16,7 +16,7 @@ class BukuKas extends Model
 
     protected $casts = [
         'tanggal' => 'date',
-        'jumlah'  => 'integer',
-        'saldo'   => 'integer',
+        'jumlah' => 'integer',
+        'saldo' => 'integer',
     ];
 }

@@ -7,6 +7,7 @@ namespace App\Models;
 use App\Traits\DapatDicariMeili;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Spatie\Permission\Traits\HasRoles;
@@ -15,18 +16,18 @@ use Spatie\Permission\Traits\HasRoles;
  * Model Pengguna - menggantikan model User bawaan Laravel.
  * Terhubung ke tabel 'pengguna' dengan Spatie Permission & kolom Bahasa Indonesia.
  *
- * @property int    $id
+ * @property int $id
  * @property string $nama
  * @property string $nama_pengguna
  * @property string|null $email
  * @property string $kata_sandi
- * @property string $peran          admin|tutor|peserta_didik|orang_tua
- * @property string $status         aktif|nonaktif|diblokir
+ * @property string $peran admin|tutor|peserta_didik|orang_tua
+ * @property string $status aktif|nonaktif|diblokir
  * @property string|null $foto
  */
 class Pengguna extends Authenticatable
 {
-    use HasFactory, Notifiable, HasRoles, DapatDicariMeili;
+    use DapatDicariMeili, HasFactory, HasRoles, Notifiable;
 
     /**
      * Nama tabel database (Bahasa Indonesia).
@@ -47,16 +48,16 @@ class Pengguna extends Authenticatable
     public function keArrayPencarian(): array
     {
         return [
-            'id'                   => $this->id,
-            'nama'                 => $this->nama,
-            'nama_pengguna'        => $this->nama_pengguna,
-            'email'                => $this->email,
-            'nomor_nuptk'          => $this->nomor_nuptk,
-            'gelar_akademik'       => $this->gelar_akademik,
-            'pendidikan_terakhir'  => $this->pendidikan_terakhir,
+            'id' => $this->id,
+            'nama' => $this->nama,
+            'nama_pengguna' => $this->nama_pengguna,
+            'email' => $this->email,
+            'nomor_nuptk' => $this->nomor_nuptk,
+            'gelar_akademik' => $this->gelar_akademik,
+            'pendidikan_terakhir' => $this->pendidikan_terakhir,
             'institusi_pendidikan' => $this->institusi_pendidikan,
-            'peran'                => $this->peran,
-            'status'               => $this->status,
+            'peran' => $this->peran,
+            'status' => $this->status,
         ];
     }
 
@@ -96,10 +97,10 @@ class Pengguna extends Authenticatable
     {
         return [
             'email_terverifikasi_pada' => 'datetime',
-            'riwayat_sertifikasi'      => 'array',
-            'riwayat_diklat'           => 'array',
-            'pengalaman_tahun'         => 'integer',
-            'tahun_lulus_pendidikan'   => 'integer',
+            'riwayat_sertifikasi' => 'array',
+            'riwayat_diklat' => 'array',
+            'pengalaman_tahun' => 'integer',
+            'tahun_lulus_pendidikan' => 'integer',
         ];
     }
 
@@ -142,7 +143,7 @@ class Pengguna extends Authenticatable
     /**
      * Profil Peserta Didik (jika pengguna adalah Murid/Peserta Didik).
      */
-    public function pesertaDidik(): \Illuminate\Database\Eloquent\Relations\HasOne
+    public function pesertaDidik(): HasOne
     {
         return $this->hasOne(PesertaDidik::class, 'pengguna_id');
     }
@@ -166,7 +167,6 @@ class Pengguna extends Authenticatable
     {
         return $this->peran === 'admin' || $this->hasRole('admin');
     }
-
 
     /**
      * Cek apakah pengguna adalah Kepala Sekolah / Pimpinan PKBM.
@@ -255,10 +255,11 @@ class Pengguna extends Authenticatable
     public function getFotoUrlAttribute(): string
     {
         if ($this->foto && \Storage::disk('public')->exists($this->foto)) {
-            return asset('storage/' . $this->foto);
+            return asset('storage/'.$this->foto);
         }
         // Inisial sebagai placeholder
         $inisial = urlencode(mb_substr($this->nama, 0, 2, 'UTF-8'));
+
         return "https://ui-avatars.com/api/?name={$inisial}&background=3B82F6&color=fff&size=128";
     }
 
@@ -268,13 +269,13 @@ class Pengguna extends Authenticatable
     public function getLabelPeranAttribute(): string
     {
         return match ($this->peran) {
-            'admin'                => 'Administrator',
-            'kepala_sekolah'       => 'Kepala Sekolah',
-            'asesor'               => 'Asesor',
-            'tutor'                => 'Tutor',
+            'admin' => 'Administrator',
+            'kepala_sekolah' => 'Kepala Sekolah',
+            'asesor' => 'Asesor',
+            'tutor' => 'Tutor',
             'murid', 'peserta_didik' => 'Murid',
-            'orang_tua'            => 'Orang Tua',
-            default                => ucfirst($this->peran),
+            'orang_tua' => 'Orang Tua',
+            default => ucfirst($this->peran),
         };
     }
 }

@@ -17,7 +17,7 @@
                     <x-komponen.ikon nama="camera" kelas="w-5 h-5" />
                 </div>
                 <div class="min-w-0">
-                    <h3 class="text-sm sm:text-base font-black text-slate-900 leading-tight truncate">Pemindai Dokumen Fisik BOSP</h3>
+                    <h3 class="text-sm sm:text-base font-black text-slate-900 leading-tight truncate">Pemindai Dokumen Fisik LPJ</h3>
                     <p class="text-[11px] sm:text-xs text-slate-500 font-medium truncate">Potret nota, kuitansi, atau berkas langsung jadi PDF resmi.</p>
                 </div>
             </div>
@@ -127,7 +127,7 @@
                 
                 <form id="form-scanner-bosp" onsubmit="eksekusiSimpanScanPdf(event)" class="space-y-3.5">
                     <input type="hidden" name="tahun_anggaran" id="scan-tahun-anggaran" value="{{ $tahun }}">
-                    <input type="hidden" name="tahap" id="scan-tahap" value="{{ $tahap }}">
+                    <input type="hidden" name="tahap" id="scan-tahap" value="tahunan">
 
                     {{-- Kategori Lampiran BOSP --}}
                     <div>

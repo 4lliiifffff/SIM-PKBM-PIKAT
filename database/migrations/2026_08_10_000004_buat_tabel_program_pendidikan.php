@@ -14,20 +14,20 @@ return new class extends Migration
         Schema::create('program_pendidikan', function (Blueprint $table) {
             $table->id();
             $table->string('kode_program', 20)->unique()
-                  ->comment('Kode unik: paket_a, paket_b, paket_c, vokasi');
+                ->comment('Kode unik: paket_a, paket_b, paket_c, vokasi');
             $table->string('judul');
             $table->string('slug')->unique();
             $table->text('deskripsi_singkat');
             $table->longText('deskripsi_lengkap');
             $table->json('syarat_json')->nullable()
-                  ->comment('Array persyaratan pendaftaran dalam format JSON');
+                ->comment('Array persyaratan pendaftaran dalam format JSON');
             $table->string('ikon_path')->nullable()
-                  ->comment('Path SVG/WebP ikon program');
+                ->comment('Path SVG/WebP ikon program');
             $table->string('gambar_sampul')->nullable()
-                  ->comment('Path WebP gambar sampul program');
+                ->comment('Path WebP gambar sampul program');
             $table->boolean('is_aktif')->default(true);
             $table->unsignedSmallInteger('urutan')->default(0)
-                  ->comment('Urutan tampil di halaman publik');
+                ->comment('Urutan tampil di halaman publik');
             $table->timestamps();
 
             $table->index(['is_aktif', 'urutan']);

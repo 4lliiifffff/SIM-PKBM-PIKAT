@@ -22,14 +22,23 @@ class MultiRoleIntegrationTest extends TestCase
     use RefreshDatabase;
 
     protected Pengguna $admin;
+
     protected Pengguna $kepalaSekolah;
+
     protected Pengguna $tutor;
+
     protected Pengguna $siswaUser;
+
     protected Pengguna $orangTuaUser;
+
     protected PesertaDidik $pesertaDidik;
+
     protected TahunAjaran $tahunAjaran;
+
     protected Rombel $rombel;
+
     protected MataPelajaran $mapel;
+
     protected RaporAkademik $rapor;
 
     protected function setUp(): void

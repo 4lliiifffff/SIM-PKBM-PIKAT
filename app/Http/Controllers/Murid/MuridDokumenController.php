@@ -30,18 +30,18 @@ class MuridDokumenController extends Controller
 
         // Dokumen esensial yang wajib dilengkapi
         $dokumenWajib = [
-            'kk'              => 'Kartu Keluarga (KK)',
-            'akta'            => 'Akta Kelahiran',
+            'kk' => 'Kartu Keluarga (KK)',
+            'akta' => 'Akta Kelahiran',
             'ijazah_terakhir' => 'Ijazah Terakhir / SKL',
-            'pasfoto'         => 'Pasfoto Resmi',
+            'pasfoto' => 'Pasfoto Resmi',
         ];
 
         return view('murid.dokumen.index', [
-            'murid'         => $murid,
-            'siswa'         => $murid,
+            'murid' => $murid,
+            'siswa' => $murid,
             'daftarDokumen' => $daftarDokumen,
-            'dokumenWajib'  => $dokumenWajib,
-            'jenisDokumen'  => DokumenPesertaDidik::DAFTAR_JENIS_DOKUMEN,
+            'dokumenWajib' => $dokumenWajib,
+            'jenisDokumen' => DokumenPesertaDidik::DAFTAR_JENIS_DOKUMEN,
         ]);
     }
 
@@ -52,7 +52,7 @@ class MuridDokumenController extends Controller
     {
         $murid = PesertaDidik::where('pengguna_id', Auth::id())->first();
 
-        if (!$murid) {
+        if (! $murid) {
             abort(404, 'Data kesiswaan tidak ditemukan.');
         }
 
@@ -64,14 +64,14 @@ class MuridDokumenController extends Controller
         $validJenis = implode(',', array_keys(DokumenPesertaDidik::DAFTAR_JENIS_DOKUMEN));
 
         $validated = $request->validate([
-            'jenis_dokumen' => ['required', 'string', 'in:' . $validJenis],
-            'berkas'        => ['required', 'file', 'mimes:jpg,jpeg,png,webp,pdf,docx', 'max:5120'], // Maks 5 MB
+            'jenis_dokumen' => ['required', 'string', 'in:'.$validJenis],
+            'berkas' => ['required', 'file', 'mimes:jpg,jpeg,png,webp,pdf,docx', 'max:5120'], // Maks 5 MB
         ], [
             'jenis_dokumen.required' => 'Pilih jenis dokumen persyaratan.',
-            'jenis_dokumen.in'       => 'Jenis dokumen tidak valid.',
-            'berkas.required'        => 'Pilih berkas dokumen yang akan diunggah.',
-            'berkas.mimes'           => 'Format berkas harus berupa JPG, PNG, WEBP, PDF, atau DOCX.',
-            'berkas.max'             => 'Ukuran berkas maksimal 5 MB.',
+            'jenis_dokumen.in' => 'Jenis dokumen tidak valid.',
+            'berkas.required' => 'Pilih berkas dokumen yang akan diunggah.',
+            'berkas.mimes' => 'Format berkas harus berupa JPG, PNG, WEBP, PDF, atau DOCX.',
+            'berkas.max' => 'Ukuran berkas maksimal 5 MB.',
         ]);
 
         $file = $request->file('berkas');
@@ -82,13 +82,13 @@ class MuridDokumenController extends Controller
 
         $dokumen = DokumenPesertaDidik::create([
             'peserta_didik_id' => $murid->id,
-            'jenis_dokumen'    => $validated['jenis_dokumen'],
-            'nama_berkas'      => $namaAsli,
-            'path_berkas'      => $path,
-            'format_berkas'    => $format,
+            'jenis_dokumen' => $validated['jenis_dokumen'],
+            'nama_berkas' => $namaAsli,
+            'path_berkas' => $path,
+            'format_berkas' => $format,
         ]);
 
-        return back()->with('sukses', 'Dokumen ' . $dokumen->label_jenis_dokumen . ' berhasil diunggah.');
+        return back()->with('sukses', 'Dokumen '.$dokumen->label_jenis_dokumen.' berhasil diunggah.');
     }
 
     /**
@@ -98,15 +98,15 @@ class MuridDokumenController extends Controller
     {
         $murid = PesertaDidik::where('pengguna_id', Auth::id())->first();
 
-        if (!$murid || $dokumen->peserta_didik_id !== $murid->id) {
+        if (! $murid || $dokumen->peserta_didik_id !== $murid->id) {
             abort(403, 'Akses tidak sah ke berkas ini.');
         }
 
-        if (!$dokumen->path_berkas || !Storage::disk('public')->exists($dokumen->path_berkas)) {
+        if (! $dokumen->path_berkas || ! Storage::disk('public')->exists($dokumen->path_berkas)) {
             return back()->with('error', 'Berkas fisik tidak ditemukan di penyimpanan server.');
         }
 
-        $namaUnduh = preg_replace('/[^a-zA-Z0-9_-]/', '_', $dokumen->label_jenis_dokumen) . '_' . ($dokumen->nama_berkas ?: 'dokumen');
+        $namaUnduh = preg_replace('/[^a-zA-Z0-9_-]/', '_', $dokumen->label_jenis_dokumen).'_'.($dokumen->nama_berkas ?: 'dokumen');
 
         return Storage::disk('public')->download($dokumen->path_berkas, $namaUnduh);
     }
@@ -118,7 +118,7 @@ class MuridDokumenController extends Controller
     {
         $murid = PesertaDidik::where('pengguna_id', Auth::id())->first();
 
-        if (!$murid || $dokumen->peserta_didik_id !== $murid->id) {
+        if (! $murid || $dokumen->peserta_didik_id !== $murid->id) {
             abort(403, 'Akses tidak sah.');
         }
 
@@ -134,6 +134,6 @@ class MuridDokumenController extends Controller
         $label = $dokumen->label_jenis_dokumen;
         $dokumen->delete();
 
-        return back()->with('sukses', 'Dokumen ' . $label . ' berhasil dihapus.');
+        return back()->with('sukses', 'Dokumen '.$label.' berhasil dihapus.');
     }
 }

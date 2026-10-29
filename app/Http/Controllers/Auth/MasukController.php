@@ -40,10 +40,10 @@ class MasukController extends Controller
     {
         $request->validate([
             'nama_pengguna' => ['required', 'string'],
-            'kata_sandi'    => ['required', 'string'],
+            'kata_sandi' => ['required', 'string'],
         ], [
             'nama_pengguna.required' => 'Username, email, NISN, atau NIS wajib diisi.',
-            'kata_sandi.required'    => 'Kata sandi wajib diisi.',
+            'kata_sandi.required' => 'Kata sandi wajib diisi.',
         ]);
 
         $loginInput = trim((string) $request->nama_pengguna);
@@ -52,18 +52,18 @@ class MasukController extends Controller
         // 1. Cek apakah input adalah alamat email
         if (filter_var($loginInput, FILTER_VALIDATE_EMAIL)) {
             $berhasil = Auth::attempt([
-                'email'    => $loginInput,
+                'email' => $loginInput,
                 'password' => $request->kata_sandi,
             ], $request->boolean('remember'));
         } else {
             // 2. Coba autentikasi standar via nama_pengguna
             $berhasil = Auth::attempt([
                 'nama_pengguna' => $loginInput,
-                'password'      => $request->kata_sandi,
+                'password' => $request->kata_sandi,
             ], $request->boolean('remember'));
 
             // 3. Jika belum berhasil, periksa apakah input adalah NISN, NIS (Nomor Induk), atau Nomor Register Peserta Didik
-            if (!$berhasil) {
+            if (! $berhasil) {
                 $pesertaDidik = PesertaDidik::where('nisn', $loginInput)
                     ->orWhere('nomor_induk', $loginInput)
                     ->orWhere('nomor_register', $loginInput)
@@ -74,24 +74,24 @@ class MasukController extends Controller
                     if ($akunSiswa) {
                         $berhasil = Auth::attempt([
                             'nama_pengguna' => $akunSiswa->nama_pengguna,
-                            'password'      => $request->kata_sandi,
+                            'password' => $request->kata_sandi,
                         ], $request->boolean('remember'));
                     }
                 }
             }
         }
 
-        if (!$berhasil) {
+        if (! $berhasil) {
             throw ValidationException::withMessages([
                 'nama_pengguna' => 'Username, NISN, NIS, email, atau kata sandi tidak cocok.',
             ]);
         }
 
         // Cek status akun aktif
-        if (!Auth::user()->isAktif()) {
+        if (! Auth::user()->isAktif()) {
             Auth::logout();
             throw ValidationException::withMessages([
-                'nama_pengguna' => 'Akun Anda ' . Auth::user()->status . '. Hubungi Admin untuk informasi lebih lanjut.',
+                'nama_pengguna' => 'Akun Anda '.Auth::user()->status.'. Hubungi Admin untuk informasi lebih lanjut.',
             ]);
         }
 
@@ -134,7 +134,7 @@ class MasukController extends Controller
         $dashboardUrl = $this->getDashboardUrl($pengguna);
         $intendedUrl = session()->get('url.intended');
 
-        if (!$intendedUrl) {
+        if (! $intendedUrl) {
             return $dashboardUrl;
         }
 
@@ -144,32 +144,32 @@ class MasukController extends Controller
         $path = parse_url($intendedUrl, PHP_URL_PATH) ?? '';
 
         // Jika intended URL adalah area admin, hanya izinkan Admin
-        if (str_starts_with($path, '/admin') && !$pengguna->isAdmin()) {
+        if (str_starts_with($path, '/admin') && ! $pengguna->isAdmin()) {
             return $dashboardUrl;
         }
 
         // Jika intended URL adalah area kepala sekolah
-        if (str_starts_with($path, '/kepala-sekolah') && !$pengguna->isKepalaSekolah()) {
+        if (str_starts_with($path, '/kepala-sekolah') && ! $pengguna->isKepalaSekolah()) {
             return $dashboardUrl;
         }
 
         // Jika intended URL adalah area tutor, hanya izinkan Tutor
-        if (str_starts_with($path, '/tutor') && !$pengguna->isTutor()) {
+        if (str_starts_with($path, '/tutor') && ! $pengguna->isTutor()) {
             return $dashboardUrl;
         }
 
         // Jika intended URL adalah area murid / siswa, hanya izinkan Murid
-        if ((str_starts_with($path, '/murid') || str_starts_with($path, '/siswa')) && !$pengguna->isMurid()) {
+        if ((str_starts_with($path, '/murid') || str_starts_with($path, '/siswa')) && ! $pengguna->isMurid()) {
             return $dashboardUrl;
         }
 
         // Jika intended URL adalah area orang tua, hanya izinkan Orang Tua
-        if (str_starts_with($path, '/orang-tua') && !$pengguna->isOrangTua()) {
+        if (str_starts_with($path, '/orang-tua') && ! $pengguna->isOrangTua()) {
             return $dashboardUrl;
         }
 
         // Jika intended URL adalah area asesor, hanya izinkan Asesor
-        if (str_starts_with($path, '/asesor') && !$pengguna->isAsesor()) {
+        if (str_starts_with($path, '/asesor') && ! $pengguna->isAsesor()) {
             return $dashboardUrl;
         }
 

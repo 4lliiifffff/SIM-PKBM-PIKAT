@@ -45,17 +45,17 @@ class TagihanPembayaran extends Model
     ];
 
     protected $casts = [
-        'tanggal_tagihan'     => 'date',
+        'tanggal_tagihan' => 'date',
         'tanggal_jatuh_tempo' => 'date',
-        'tanggal_bayar'       => 'date',
-        'nominal_tagihan'     => 'float',
-        'total_terbayar'      => 'float',
-        'sisa_tagihan'        => 'float',
-        'nominal_dibayar'     => 'float',
-        'dikonfirmasi_pada'   => 'datetime',
-        'periode_bulan'       => 'integer',
-        'periode_tahun'       => 'integer',
-        'nomor_urut'          => 'integer',
+        'tanggal_bayar' => 'date',
+        'nominal_tagihan' => 'float',
+        'total_terbayar' => 'float',
+        'sisa_tagihan' => 'float',
+        'nominal_dibayar' => 'float',
+        'dikonfirmasi_pada' => 'datetime',
+        'periode_bulan' => 'integer',
+        'periode_tahun' => 'integer',
+        'nomor_urut' => 'integer',
     ];
 
     /**
@@ -132,7 +132,7 @@ class TagihanPembayaran extends Model
             ->sum('nominal_bayar');
 
         $sisa = max(0.0, (float) $this->nominal_tagihan - $totalTerbayar);
-        
+
         $adaMenunggu = $this->riwayatPembayaran()
             ->where('status', 'menunggu_konfirmasi')
             ->exists();
@@ -151,10 +151,10 @@ class TagihanPembayaran extends Model
         }
 
         $this->update([
-            'total_terbayar'  => $totalTerbayar,
-            'sisa_tagihan'    => $sisa,
+            'total_terbayar' => $totalTerbayar,
+            'sisa_tagihan' => $sisa,
             'nominal_dibayar' => $totalTerbayar,
-            'status'          => $status,
+            'status' => $status,
         ]);
 
         if ($this->paketTahunan) {
@@ -192,14 +192,14 @@ class TagihanPembayaran extends Model
     public function getLabelStatusAttribute(): string
     {
         return match ($this->status) {
-            'belum_dibayar'       => 'Belum Dibayar',
-            'dicicil'             => 'Sedang Dicicil',
+            'belum_dibayar' => 'Belum Dibayar',
+            'dicicil' => 'Sedang Dicicil',
             'menunggu_konfirmasi' => 'Menunggu Verifikasi',
-            'lunas'               => 'Lunas',
-            'ditolak'             => 'Bukti Ditolak',
-            'dibatalkan'          => 'Dibatalkan',
-            'tidak_aktif'         => 'Tidak Ditagihkan',
-            default               => ucfirst($this->status),
+            'lunas' => 'Lunas',
+            'ditolak' => 'Bukti Ditolak',
+            'dibatalkan' => 'Dibatalkan',
+            'tidak_aktif' => 'Tidak Ditagihkan',
+            default => ucfirst($this->status),
         };
     }
 
@@ -209,13 +209,13 @@ class TagihanPembayaran extends Model
     public function getWarnaBadgeAttribute(): string
     {
         return match ($this->status) {
-            'belum_dibayar'       => 'warning',
-            'dicicil'             => 'info',
+            'belum_dibayar' => 'warning',
+            'dicicil' => 'info',
             'menunggu_konfirmasi' => 'warning',
-            'lunas'               => 'success',
-            'ditolak'             => 'danger',
+            'lunas' => 'success',
+            'ditolak' => 'danger',
             'dibatalkan', 'tidak_aktif' => 'neutral',
-            default               => 'neutral',
+            default => 'neutral',
         };
     }
 
@@ -226,6 +226,7 @@ class TagihanPembayaran extends Model
     {
         $bulanTahun = date('Ym');
         $urutan = static::where('nomor_tagihan', 'like', "TAG-{$bulanTahun}-%")->count() + 1;
+
         return sprintf('TAG-%s-%04d', $bulanTahun, $urutan);
     }
 }

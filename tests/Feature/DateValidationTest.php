@@ -5,9 +5,10 @@ declare(strict_types=1);
 namespace Tests\Feature;
 
 use App\Models\Pengguna;
-use App\Models\ProgramPendidikan;
 use App\Models\TahunAjaran;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Hash;
+use Spatie\Permission\Models\Role;
 use Tests\TestCase;
 
 class DateValidationTest extends TestCase
@@ -15,41 +16,42 @@ class DateValidationTest extends TestCase
     use RefreshDatabase;
 
     private Pengguna $admin;
+
     private TahunAjaran $ta;
 
     protected function setUp(): void
     {
         parent::setUp();
 
-        \Spatie\Permission\Models\Role::firstOrCreate(['name' => 'admin', 'guard_name' => 'web']);
+        Role::firstOrCreate(['name' => 'admin', 'guard_name' => 'web']);
 
         $this->admin = Pengguna::create([
-            'nama'          => 'Admin Test',
+            'nama' => 'Admin Test',
             'nama_pengguna' => 'admin_test',
-            'email'         => 'admin_test@test.com',
-            'kata_sandi'    => \Illuminate\Support\Facades\Hash::make('password123'),
-            'peran'         => 'admin',
-            'status'        => 'aktif',
+            'email' => 'admin_test@test.com',
+            'kata_sandi' => Hash::make('password123'),
+            'peran' => 'admin',
+            'status' => 'aktif',
         ]);
         $this->admin->assignRole('admin');
 
         $this->ta = TahunAjaran::create([
-            'kode'            => '2026/2027-1',
-            'nama'            => '2026/2027 Ganjil',
-            'semester'        => 'ganjil',
-            'tanggal_mulai'   => '2026-07-15',
+            'kode' => '2026/2027-1',
+            'nama' => '2026/2027 Ganjil',
+            'semester' => 'ganjil',
+            'tanggal_mulai' => '2026-07-15',
             'tanggal_selesai' => '2026-12-20',
-            'is_aktif'        => true,
+            'is_aktif' => true,
         ]);
     }
 
     public function test_tahun_ajaran_gagal_jika_tanggal_mulai_lebih_dari_tanggal_selesai(): void
     {
         $response = $this->actingAs($this->admin)->post(route('admin.akademik.tahun_ajaran.tambah'), [
-            'kode'            => '2027/2028-1',
-            'nama'            => '2027/2028 Ganjil',
-            'semester'        => 'ganjil',
-            'tanggal_mulai'   => '2027-03-14',
+            'kode' => '2027/2028-1',
+            'nama' => '2027/2028 Ganjil',
+            'semester' => 'ganjil',
+            'tanggal_mulai' => '2027-03-14',
             'tanggal_selesai' => '2026-03-19', // invalid
         ]);
 
@@ -60,10 +62,10 @@ class DateValidationTest extends TestCase
     {
         $response = $this->actingAs($this->admin)->post(route('admin.akreditasi.kalender.simpan'), [
             'tahun_ajaran_id' => $this->ta->id,
-            'nama_kegiatan'   => 'Ujian Semester Invalid',
-            'tanggal_mulai'   => '2027-03-14',
+            'nama_kegiatan' => 'Ujian Semester Invalid',
+            'tanggal_mulai' => '2027-03-14',
             'tanggal_selesai' => '2026-03-19', // invalid
-            'jenis'           => 'ujian',
+            'jenis' => 'ujian',
         ]);
 
         $response->assertSessionHasErrors(['tanggal_selesai']);
@@ -72,8 +74,8 @@ class DateValidationTest extends TestCase
     public function test_jadwal_kegiatan_gagal_jika_tanggal_mulai_lebih_dari_tanggal_selesai(): void
     {
         $response = $this->actingAs($this->admin)->post(route('admin.akreditasi.pengelolaan.jadwal.simpan'), [
-            'nama_kegiatan'   => 'Workshop Invalid',
-            'tanggal_mulai'   => '2027-03-14',
+            'nama_kegiatan' => 'Workshop Invalid',
+            'tanggal_mulai' => '2027-03-14',
             'tanggal_selesai' => '2026-03-19', // invalid
         ]);
 
@@ -83,10 +85,10 @@ class DateValidationTest extends TestCase
     public function test_mitra_kerjasama_gagal_jika_tanggal_mou_lebih_dari_tanggal_berakhir(): void
     {
         $response = $this->actingAs($this->admin)->post(route('admin.akreditasi.mitra_kerjasama.simpan'), [
-            'nama_mitra'       => 'PT Mitra Invalid',
-            'tanggal_mou'      => '2027-03-14',
+            'nama_mitra' => 'PT Mitra Invalid',
+            'tanggal_mou' => '2027-03-14',
             'tanggal_berakhir' => '2026-03-19', // invalid
-            'status'           => 'aktif',
+            'status' => 'aktif',
         ]);
 
         $response->assertSessionHasErrors(['tanggal_berakhir']);

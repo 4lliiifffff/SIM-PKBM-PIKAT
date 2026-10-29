@@ -6,7 +6,6 @@ namespace App\Console\Commands;
 
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\File;
-use Illuminate\Support\Facades\Storage;
 
 class BersihkanBerkasSementaraCommand extends Command
 {
@@ -45,7 +44,7 @@ class BersihkanBerkasSementaraCommand extends Command
         $totalUkuranByte = 0;
 
         foreach ($direktoriList as $dir) {
-            if (!File::isDirectory($dir)) {
+            if (! File::isDirectory($dir)) {
                 continue;
             }
 
@@ -63,7 +62,7 @@ class BersihkanBerkasSementaraCommand extends Command
 
         $ukuranMB = round($totalUkuranByte / (1024 * 1024), 2);
 
-        $this->info("✅ Pembersihan selesai:");
+        $this->info('✅ Pembersihan selesai:');
         $this->line("   - Berkas terhapus : {$totalTerhapus} berkas");
         $this->line("   - Kapasitas bebas : {$ukuranMB} MB");
 

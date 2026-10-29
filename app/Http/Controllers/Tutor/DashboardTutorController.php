@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Tutor;
 
 use App\Http\Controllers\Controller;
-use App\Models\MataPelajaran;
 use App\Models\PenggajianTutor;
 use App\Models\PesertaDidik;
 use App\Models\RaporAkademik;
@@ -32,7 +31,7 @@ class DashboardTutorController extends Controller
             ->leftJoin('tahun_ajaran', 'tahun_ajaran.id', '=', 'rombel.tahun_ajaran_id')
             ->where(function ($q) use ($user) {
                 $q->where('rombel_mata_pelajaran.tutor_id', $user->id)
-                  ->orWhere('rombel.tutor_id', $user->id);
+                    ->orWhere('rombel.tutor_id', $user->id);
             })
             ->select(
                 'rombel.id as rombel_id',
@@ -48,22 +47,22 @@ class DashboardTutorController extends Controller
             ->get();
 
         $totalRombelMengajar = $tugasMengajar->pluck('rombel_id')->unique()->count();
-        $totalMapelMengajar  = $tugasMengajar->pluck('mapel_id')->unique()->count();
+        $totalMapelMengajar = $tugasMengajar->pluck('mapel_id')->unique()->count();
 
         // 2. Ambil Warga Belajar yang dibimbing langsung
         $wargaBelajarBimbingan = PesertaDidik::with(['rombel', 'wali'])
             ->where(function ($q) use ($user) {
                 $q->where('tutor_id', $user->id)
-                  ->orWhereHas('rombel', function ($r) use ($user) {
-                      $r->where('tutor_id', $user->id);
-                  });
+                    ->orWhereHas('rombel', function ($r) use ($user) {
+                        $r->where('tutor_id', $user->id);
+                    });
             })
-            ->where(fn($q) => $q->where('status_siswa', 'aktif')->orWhereNull('status_siswa'))
+            ->where(fn ($q) => $q->where('status_siswa', 'aktif')->orWhereNull('status_siswa'))
             ->orderBy('nama_lengkap', 'asc')
             ->get();
 
         $totalMuridBimbingan = $wargaBelajarBimbingan->count();
-        $totalMuridAbk       = $wargaBelajarBimbingan->where('is_abk', true)->count();
+        $totalMuridAbk = $wargaBelajarBimbingan->where('is_abk', true)->count();
 
         // 3. Status Evaluasi Penilaian Semester Aktif
         $rombelIds = $tugasMengajar->pluck('rombel_id')->unique();

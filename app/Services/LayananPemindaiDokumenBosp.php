@@ -15,11 +15,12 @@ class LayananPemindaiDokumenBosp
     /**
      * Konversi daftar citra hasil pemindaian (base64 atau path berkas) menjadi satu dokumen PDF multi-halaman.
      *
-     * @param array<int, string> $daftarGambarBase64 Array string Base64 Data URL (data:image/...)
-     * @param int $tahunAnggaran Tahun anggaran BOSP
-     * @param string $kategori Kategori lampiran BOSP
-     * @param string $judulDokumen Judul dokumen untuk penamaan berkas
+     * @param  array<int, string>  $daftarGambarBase64  Array string Base64 Data URL (data:image/...)
+     * @param  int  $tahunAnggaran  Tahun anggaran BOSP
+     * @param  string  $kategori  Kategori lampiran BOSP
+     * @param  string  $judulDokumen  Judul dokumen untuk penamaan berkas
      * @return array{file_path: string, total_halaman: int, ukuran_byte: int}
+     *
      * @throws Exception
      */
     public function konversiGambarKePdf(
@@ -33,8 +34,8 @@ class LayananPemindaiDokumenBosp
         }
 
         // Direktori penyimpanan sementara untuk citra sebelum dimasukkan ke PDF
-        $tempDir = storage_path('app/temp_scan_' . uniqid());
-        if (!File::exists($tempDir)) {
+        $tempDir = storage_path('app/temp_scan_'.uniqid());
+        if (! File::exists($tempDir)) {
             File::makeDirectory($tempDir, 0755, true);
         }
 
@@ -58,7 +59,7 @@ class LayananPemindaiDokumenBosp
                     continue;
                 }
 
-                $tempFilePath = $tempDir . DIRECTORY_SEPARATOR . sprintf('scan_page_%03d.%s', $index + 1, $tipeEkstensi);
+                $tempFilePath = $tempDir.DIRECTORY_SEPARATOR.sprintf('scan_page_%03d.%s', $index + 1, $tipeEkstensi);
                 File::put($tempFilePath, $dataBiner);
 
                 // Optimasi resolusi citra menggunakan GD jika ukuran terlalu besar
@@ -72,7 +73,7 @@ class LayananPemindaiDokumenBosp
             }
 
             // Inisialisasi FPDF / FPDI
-            $pdf = new Fpdi();
+            $pdf = new Fpdi;
             $totalHalaman = 0;
 
             // Ukuran standar lembar dokumen A4 dalam milimeter: 210 x 297 mm
@@ -81,12 +82,12 @@ class LayananPemindaiDokumenBosp
             $margin = 8.0; // Margin 8mm
 
             foreach ($daftarGambarTemp as $imagePath) {
-                if (!File::exists($imagePath)) {
+                if (! File::exists($imagePath)) {
                     continue;
                 }
 
                 $infoGambar = @getimagesize($imagePath);
-                if (!$infoGambar) {
+                if (! $infoGambar) {
                     continue;
                 }
 
@@ -133,11 +134,11 @@ class LayananPemindaiDokumenBosp
             if (empty($slugJudul)) {
                 $slugJudul = 'scan_dokumen_bosp';
             }
-            $namaFilePdf = 'scan_' . $slugJudul . '_' . date('Ymd_His') . '_' . Str::random(6) . '.pdf';
+            $namaFilePdf = 'scan_'.$slugJudul.'_'.date('Ymd_His').'_'.Str::random(6).'.pdf';
             $relatifPath = "bosp/lampiran/{$tahunAnggaran}/{$kategori}/{$namaFilePdf}";
             $fullTargetDir = Storage::disk('public')->path("bosp/lampiran/{$tahunAnggaran}/{$kategori}");
 
-            if (!File::exists($fullTargetDir)) {
+            if (! File::exists($fullTargetDir)) {
                 File::makeDirectory($fullTargetDir, 0755, true);
             }
 
@@ -147,9 +148,9 @@ class LayananPemindaiDokumenBosp
             $ukuranByte = File::size($fullTargetPath);
 
             return [
-                'file_path'     => $relatifPath,
+                'file_path' => $relatifPath,
                 'total_halaman' => $totalHalaman,
-                'ukuran_byte'   => $ukuranByte,
+                'ukuran_byte' => $ukuranByte,
             ];
         } finally {
             // Bersihkan direktori temporary
@@ -164,12 +165,12 @@ class LayananPemindaiDokumenBosp
      */
     protected function optimasiCitraDokumen(string $filePath): void
     {
-        if (!function_exists('imagecreatefromjpeg') || !File::exists($filePath)) {
+        if (! function_exists('imagecreatefromjpeg') || ! File::exists($filePath)) {
             return;
         }
 
         $info = @getimagesize($filePath);
-        if (!$info) {
+        if (! $info) {
             return;
         }
 
@@ -191,7 +192,7 @@ class LayananPemindaiDokumenBosp
             $source = @imagecreatefromwebp($filePath);
         }
 
-        if (!$source) {
+        if (! $source) {
             return;
         }
 

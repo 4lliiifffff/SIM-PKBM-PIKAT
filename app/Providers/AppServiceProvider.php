@@ -3,7 +3,10 @@
 namespace App\Providers;
 
 use Carbon\Carbon;
+use Illuminate\Pagination\Paginator;
+use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -22,7 +25,7 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         if (request()->header('x-forwarded-proto') === 'https' || request()->isSecure() || app()->environment('production')) {
-            \Illuminate\Support\Facades\URL::forceScheme('https');
+            URL::forceScheme('https');
         }
 
         config(['app.locale' => 'id']);
@@ -35,18 +38,25 @@ class AppServiceProvider extends ServiceProvider
         });
 
         // Daftarkan folder resources/views/komponen sebagai komponen Blade bawaan
-        \Illuminate\Support\Facades\Blade::anonymousComponentPath(resource_path('views/komponen'), 'komponen');
-        \Illuminate\Support\Facades\Blade::component('komponen.ikon', 'komponen.ikon');
-        \Illuminate\Support\Facades\Blade::component('komponen.ikon', 'ikon');
-        \Illuminate\Support\Facades\Blade::component('komponen.ui.tombol', 'komponen.ui.tombol');
-        \Illuminate\Support\Facades\Blade::component('komponen.ui.badge-status', 'komponen.ui.badge-status');
-        \Illuminate\Support\Facades\Blade::component('komponen.ui.modal-konfirmasi', 'komponen.ui.modal-konfirmasi');
-        \Illuminate\Support\Facades\Blade::component('komponen.ui.modal-operasional', 'komponen.ui.modal-operasional');
-        \Illuminate\Support\Facades\Blade::component('komponen.ui.modal-operasional', 'modal-operasional');
-        \Illuminate\Support\Facades\Blade::component('komponen.ui.search-filter', 'komponen.ui.search-filter');
-        \Illuminate\Support\Facades\Blade::component('komponen.ui.drag-drop-upload', 'komponen.ui.drag-drop-upload');
-        \Illuminate\Support\Facades\Blade::component('komponen.ui.dropdown-searchable', 'komponen.ui.dropdown-searchable');
-        \Illuminate\Support\Facades\Blade::component('komponen.ui.dropdown-searchable', 'komponen.ui.select-searchable');
-        \Illuminate\Support\Facades\Blade::component('komponen.ui.kartu-statistik', 'komponen.ui.kartu-statistik');
+        Blade::anonymousComponentPath(resource_path('views/komponen'), 'komponen');
+        Blade::component('komponen.ikon', 'komponen.ikon');
+        Blade::component('komponen.ikon', 'ikon');
+        Blade::component('komponen.ui.tombol', 'komponen.ui.tombol');
+        Blade::component('komponen.ui.badge-status', 'komponen.ui.badge-status');
+        Blade::component('komponen.ui.modal-konfirmasi', 'komponen.ui.modal-konfirmasi');
+        Blade::component('komponen.ui.modal-operasional', 'komponen.ui.modal-operasional');
+        Blade::component('komponen.ui.modal-operasional', 'modal-operasional');
+        Blade::component('komponen.ui.search-filter', 'komponen.ui.search-filter');
+        Blade::component('komponen.ui.drag-drop-upload', 'komponen.ui.drag-drop-upload');
+        Blade::component('komponen.ui.drag-drop-upload', 'drag-drop-upload');
+        Blade::component('komponen.ui.dropdown-searchable', 'komponen.ui.dropdown-searchable');
+        Blade::component('komponen.ui.dropdown-searchable', 'komponen.ui.select-searchable');
+        Blade::component('komponen.ui.kartu-statistik', 'komponen.ui.kartu-statistik');
+        Blade::component('komponen.ui.paginasi', 'komponen.ui.paginasi');
+        Blade::component('komponen.ui.paginasi', 'paginasi');
+
+        // Standardisasi Tampilan Paginasi Seluruh Sistem (Mobile-First & Konsisten)
+        Paginator::defaultView('vendor.pagination.tailwind');
+        Paginator::defaultSimpleView('vendor.pagination.simple-tailwind');
     }
 }

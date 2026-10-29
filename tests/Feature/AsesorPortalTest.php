@@ -5,10 +5,7 @@ declare(strict_types=1);
 namespace Tests\Feature;
 
 use App\Models\Pengguna;
-use App\Models\PenilaianAkreditasiAsesor;
 use App\Models\PesertaDidik;
-use App\Models\RaporAkademik;
-use App\Models\TahunAjaran;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
 use Spatie\Permission\Models\Role;
@@ -19,7 +16,9 @@ class AsesorPortalTest extends TestCase
     use RefreshDatabase;
 
     private Pengguna $asesor;
+
     private Pengguna $admin;
+
     private Pengguna $siswaUser;
 
     protected function setUp(): void
@@ -35,32 +34,32 @@ class AsesorPortalTest extends TestCase
         Role::firstOrCreate(['name' => 'orang_tua', 'guard_name' => 'web']);
 
         $this->asesor = Pengguna::create([
-            'nama'          => 'Dr. Bambang Asesor',
+            'nama' => 'Dr. Bambang Asesor',
             'nama_pengguna' => 'asesor_test',
-            'email'         => 'asesor.test@banpnf.test',
-            'kata_sandi'    => Hash::make('12345678'),
-            'peran'         => 'asesor',
-            'status'        => 'aktif',
+            'email' => 'asesor.test@banpnf.test',
+            'kata_sandi' => Hash::make('12345678'),
+            'peran' => 'asesor',
+            'status' => 'aktif',
         ]);
         $this->asesor->assignRole('asesor');
 
         $this->admin = Pengguna::create([
-            'nama'          => 'Admin PKBM',
+            'nama' => 'Admin PKBM',
             'nama_pengguna' => 'admin_test',
-            'email'         => 'admin.test@pkbm.test',
-            'kata_sandi'    => Hash::make('12345678'),
-            'peran'         => 'admin',
-            'status'        => 'aktif',
+            'email' => 'admin.test@pkbm.test',
+            'kata_sandi' => Hash::make('12345678'),
+            'peran' => 'admin',
+            'status' => 'aktif',
         ]);
         $this->admin->assignRole('admin');
 
         $this->siswaUser = Pengguna::create([
-            'nama'          => 'Siswa Pintar',
+            'nama' => 'Siswa Pintar',
             'nama_pengguna' => 'siswa_test',
-            'email'         => 'siswa.test@pkbm.test',
-            'kata_sandi'    => Hash::make('12345678'),
-            'peran'         => 'murid',
-            'status'        => 'aktif',
+            'email' => 'siswa.test@pkbm.test',
+            'kata_sandi' => Hash::make('12345678'),
+            'peran' => 'murid',
+            'status' => 'aktif',
         ]);
         $this->siswaUser->assignRole('murid');
     }
@@ -69,7 +68,7 @@ class AsesorPortalTest extends TestCase
     {
         $res = $this->post(route('auth.masuk.proses'), [
             'nama_pengguna' => 'asesor_test',
-            'kata_sandi'    => '12345678',
+            'kata_sandi' => '12345678',
         ]);
 
         $res->assertRedirect(route('asesor.dashboard'));
@@ -105,17 +104,17 @@ class AsesorPortalTest extends TestCase
 
         // Simpan nilai
         $resPost = $this->post(route('asesor.butir.nilai', 5), [
-            'status_kelayakan'    => 'memenuhi',
-            'skor'                => 95,
+            'status_kelayakan' => 'memenuhi',
+            'skor' => 95,
             'catatan_rekomendasi' => 'Dokumen struktur kurikulum sangat lengkap dan sesuai standar PNF.',
         ]);
 
         $resPost->assertRedirect();
         $this->assertDatabaseHas('penilaian_akreditasi_asesor', [
-            'asesor_id'           => $this->asesor->id,
-            'butir_nomor'         => 5,
-            'status_kelayakan'    => 'memenuhi',
-            'skor'                => 95,
+            'asesor_id' => $this->asesor->id,
+            'butir_nomor' => 5,
+            'status_kelayakan' => 'memenuhi',
+            'skor' => 95,
             'catatan_rekomendasi' => 'Dokumen struktur kurikulum sangat lengkap dan sesuai standar PNF.',
         ]);
     }
@@ -124,21 +123,21 @@ class AsesorPortalTest extends TestCase
     {
         // Buat data siswa
         $peserta = PesertaDidik::create([
-            'pengguna_id'        => $this->siswaUser->id,
-            'nomor_register'     => 'REG-AUDIT-001',
-            'nama_lengkap'       => 'Siswa Pintar',
-            'nik'                => '3171000000000001',
-            'nisn'               => '0099999999',
-            'jenis_kelamin'      => 'L',
-            'tempat_lahir'       => 'Jakarta',
-            'tanggal_lahir'      => '2008-01-01',
-            'nama_ibu_kandung'   => 'Ibu Kandung',
-            'nomor_wa'           => '081234567890',
-            'alamat_lengkap'     => 'Jl. Pendidikan No. 10',
+            'pengguna_id' => $this->siswaUser->id,
+            'nomor_register' => 'REG-AUDIT-001',
+            'nama_lengkap' => 'Siswa Pintar',
+            'nik' => '3171000000000001',
+            'nisn' => '0099999999',
+            'jenis_kelamin' => 'L',
+            'tempat_lahir' => 'Jakarta',
+            'tanggal_lahir' => '2008-01-01',
+            'nama_ibu_kandung' => 'Ibu Kandung',
+            'nomor_wa' => '081234567890',
+            'alamat_lengkap' => 'Jl. Pendidikan No. 10',
             'program_pendidikan' => 'Paket C',
-            'tingkat_kelas'      => 10,
-            'status_siswa'       => 'aktif',
-            'is_dikunci'         => true,
+            'tingkat_kelas' => 10,
+            'status_siswa' => 'aktif',
+            'is_dikunci' => true,
         ]);
 
         $this->actingAs($this->asesor);

@@ -24,14 +24,14 @@ class DokumenAkreditasi extends Model
     public function keArrayPencarian(): array
     {
         return [
-            'id'               => $this->id,
-            'standar'          => $this->standar,
-            'butir_ke'         => $this->butir_ke,
-            'judul'            => $this->judul,
-            'deskripsi'        => $this->deskripsi,
+            'id' => $this->id,
+            'standar' => $this->standar,
+            'butir_ke' => $this->butir_ke,
+            'judul' => $this->judul,
+            'deskripsi' => $this->deskripsi,
             'isi_teks_dokumen' => $this->isi_teks_dokumen,
-            'catatan_admin'    => $this->catatan_admin,
-            'status'           => $this->status,
+            'catatan_admin' => $this->catatan_admin,
+            'status' => $this->status,
         ];
     }
 
@@ -41,9 +41,9 @@ class DokumenAkreditasi extends Model
     ];
 
     protected $casts = [
-        'standar'      => 'integer',
-        'butir_ke'     => 'integer',
-        'ukuran_file'  => 'integer',
+        'standar' => 'integer',
+        'butir_ke' => 'integer',
+        'ukuran_file' => 'integer',
     ];
 
     public function pengunggah(): BelongsTo

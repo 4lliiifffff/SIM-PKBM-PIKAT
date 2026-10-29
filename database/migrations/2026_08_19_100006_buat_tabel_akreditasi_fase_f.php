@@ -15,7 +15,7 @@ return new class extends Migration
             $table->id();
             $table->integer('tahun');
             $table->enum('jenis', [
-                'pemerintah_pusat', 'pemerintah_daerah', 'csr', 'swadana', 'hibah', 'lainnya'
+                'pemerintah_pusat', 'pemerintah_daerah', 'csr', 'swadana', 'hibah', 'lainnya',
             ])->default('swadana');
             $table->string('nama_sumber');
             $table->bigInteger('jumlah')->default(0);

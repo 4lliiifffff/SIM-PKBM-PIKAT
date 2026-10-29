@@ -23,7 +23,7 @@ class ProgramAdminController extends Controller
             if ($cari) {
                 $query->where(function ($q) use ($cari) {
                     $q->where('judul', 'like', "%{$cari}%")
-                      ->orWhere('deskripsi_singkat', 'like', "%{$cari}%");
+                        ->orWhere('deskripsi_singkat', 'like', "%{$cari}%");
                 });
             }
 
@@ -39,17 +39,17 @@ class ProgramAdminController extends Controller
     public function simpan(Request $request): RedirectResponse
     {
         $request->validate([
-            'judul'             => ['required', 'string', 'max:255'],
+            'judul' => ['required', 'string', 'max:255'],
             'deskripsi_singkat' => ['required', 'string'],
         ]);
 
         ProgramPendidikan::create([
-            'kode_program'      => Str::slug($request->judul, '_'),
-            'judul'             => $request->judul,
-            'slug'              => Str::slug($request->judul),
+            'kode_program' => Str::slug($request->judul, '_'),
+            'judul' => $request->judul,
+            'slug' => Str::slug($request->judul),
             'deskripsi_singkat' => $request->deskripsi_singkat,
             'deskripsi_lengkap' => $request->deskripsi_singkat,
-            'is_aktif'          => true,
+            'is_aktif' => true,
         ]);
 
         return back()->with('sukses', 'Program pendidikan berhasil ditambahkan.');
@@ -58,12 +58,12 @@ class ProgramAdminController extends Controller
     public function update(Request $request, ProgramPendidikan $program): RedirectResponse
     {
         $request->validate([
-            'judul'             => ['required', 'string', 'max:255'],
+            'judul' => ['required', 'string', 'max:255'],
             'deskripsi_singkat' => ['required', 'string'],
         ]);
 
         $program->update([
-            'judul'             => $request->judul,
+            'judul' => $request->judul,
             'deskripsi_singkat' => $request->deskripsi_singkat,
         ]);
 
@@ -73,6 +73,7 @@ class ProgramAdminController extends Controller
     public function hapus(ProgramPendidikan $program): RedirectResponse
     {
         $program->delete();
+
         return back()->with('sukses', 'Program pendidikan berhasil dihapus.');
     }
 }

@@ -28,11 +28,11 @@ class SkPenggajianItem extends Model
     ];
 
     protected $casts = [
-        'is_abk'            => 'boolean',
+        'is_abk' => 'boolean',
         'is_custom_nominal' => 'boolean',
-        'nominal_tarif'     => 'float',
-        'durasi_menit'      => 'integer',
-        'urutan'            => 'integer',
+        'nominal_tarif' => 'float',
+        'durasi_menit' => 'integer',
+        'urutan' => 'integer',
     ];
 
     /**

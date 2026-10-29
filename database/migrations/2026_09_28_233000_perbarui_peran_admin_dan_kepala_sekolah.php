@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Models\Pengguna;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Support\Facades\DB;
 use Spatie\Permission\Models\Role;
@@ -43,7 +44,7 @@ return new class extends Migration
         if ($adminRole) {
             foreach ($adminUsers as $userId) {
                 DB::table('model_has_roles')->updateOrInsert(
-                    ['model_type' => \App\Models\Pengguna::class, 'model_id' => $userId],
+                    ['model_type' => Pengguna::class, 'model_id' => $userId],
                     ['role_id' => $adminRole->id]
                 );
             }
@@ -52,7 +53,7 @@ return new class extends Migration
         if ($kepalaRole) {
             foreach ($kepalaUsers as $userId) {
                 DB::table('model_has_roles')->updateOrInsert(
-                    ['model_type' => \App\Models\Pengguna::class, 'model_id' => $userId],
+                    ['model_type' => Pengguna::class, 'model_id' => $userId],
                     ['role_id' => $kepalaRole->id]
                 );
             }

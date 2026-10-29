@@ -14,27 +14,27 @@ return new class extends Migration
             [
                 'kunci' => 'tujuan_lembaga',
                 'nilai' => 'Mewujudkan layanan pendidikan nonformal yang inklusif, adaptif, dan berorientasi pada kemandirian peserta didik.',
-                'grup'  => 'profil',
+                'grup' => 'profil',
                 'label' => 'Tujuan Lembaga (Butir 36)',
-                'tipe'  => 'textarea',
+                'tipe' => 'textarea',
                 'created_at' => now(),
                 'updated_at' => now(),
             ],
             [
                 'kunci' => 'renstra_ringkasan',
                 'nilai' => 'Rencana Strategis 5 Tahunan PKBM Pintar Berbakat mencakup peningkatan mutu PTK, digitalisasi pembelajaran, dan perluasan kemitraan.',
-                'grup'  => 'profil',
+                'grup' => 'profil',
                 'label' => 'Ringkasan Rencana Strategis (Butir 38)',
-                'tipe'  => 'textarea',
+                'tipe' => 'textarea',
                 'created_at' => now(),
                 'updated_at' => now(),
             ],
             [
                 'kunci' => 'renstra_dokumen_url',
                 'nilai' => null,
-                'grup'  => 'profil',
+                'grup' => 'profil',
                 'label' => 'Dokumen Renstra 5 Tahun (Butir 38)',
-                'tipe'  => 'url',
+                'tipe' => 'url',
                 'created_at' => now(),
                 'updated_at' => now(),
             ],
@@ -51,7 +51,7 @@ return new class extends Migration
     public function down(): void
     {
         DB::table('pengaturan_situs')->whereIn('kunci', [
-            'tujuan_lembaga', 'renstra_ringkasan', 'renstra_dokumen_url'
+            'tujuan_lembaga', 'renstra_ringkasan', 'renstra_dokumen_url',
         ])->delete();
     }
 };

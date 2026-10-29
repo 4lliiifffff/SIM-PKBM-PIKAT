@@ -27,8 +27,8 @@ class GaleriPublikController extends Controller
         if ($cari) {
             $query->where(function ($q) use ($cari) {
                 $q->where('judul', 'like', "%{$cari}%")
-                  ->orWhere('deskripsi', 'like', "%{$cari}%")
-                  ->orWhere('kategori', 'like', "%{$cari}%");
+                    ->orWhere('deskripsi', 'like', "%{$cari}%")
+                    ->orWhere('kategori', 'like', "%{$cari}%");
             });
         }
 

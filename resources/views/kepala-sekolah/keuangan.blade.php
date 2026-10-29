@@ -1,12 +1,12 @@
 @extends('layouts.admin')
 
-@section('judul_halaman', 'Laporan Keuangan & BOSP Pimpinan')
+@section('judul_halaman', 'Laporan Keuangan & LPJ Pimpinan')
 
 @section('breadcrumb')
     <nav class="flex items-center gap-1.5 text-sm text-muted-600">
         <a href="{{ route('kepala_sekolah.dashboard') }}" class="hover:text-ink-900 transition-colors">Dashboard</a>
         <span>/</span>
-        <span class="font-medium text-ink-900">Laporan Keuangan & BOSP</span>
+        <span class="font-medium text-ink-900">Laporan Keuangan & LPJ</span>
     </nav>
 @endsection
 

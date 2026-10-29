@@ -33,7 +33,7 @@ class PelunasanTagihanService
         }
 
         if ($nominalBayar > $sisaSaatIni) {
-            throw new Exception('Nominal pembayaran (Rp ' . number_format($nominalBayar, 0, ',', '.') . ') melebihi sisa kewajiban tagihan (Rp ' . number_format($sisaSaatIni, 0, ',', '.') . ').');
+            throw new Exception('Nominal pembayaran (Rp '.number_format($nominalBayar, 0, ',', '.').') melebihi sisa kewajiban tagihan (Rp '.number_format($sisaSaatIni, 0, ',', '.').').');
         }
 
         return DB::transaction(function () use ($tagihan, $payload, $wali, $nominalBayar) {
@@ -41,29 +41,29 @@ class PelunasanTagihanService
             $nomorTransaksi = TagihanRiwayatPembayaran::generateNomorTransaksi();
 
             $riwayat = TagihanRiwayatPembayaran::create([
-                'nomor_transaksi_bayar'   => $nomorTransaksi,
-                'tagihan_pembayaran_id'   => $tagihan->id,
-                'cicilan_ke'              => $urutanCicilan,
-                'nominal_bayar'           => $nominalBayar,
-                'tanggal_bayar'           => $payload['tanggal_bayar'] ?? now()->toDateString(),
-                'bank_pengirim'           => $payload['bank_pengirim'] ?? null,
+                'nomor_transaksi_bayar' => $nomorTransaksi,
+                'tagihan_pembayaran_id' => $tagihan->id,
+                'cicilan_ke' => $urutanCicilan,
+                'nominal_bayar' => $nominalBayar,
+                'tanggal_bayar' => $payload['tanggal_bayar'] ?? now()->toDateString(),
+                'bank_pengirim' => $payload['bank_pengirim'] ?? null,
                 'nomor_rekening_pengirim' => $payload['nomor_rekening_pengirim'] ?? null,
-                'nama_pengirim'           => $payload['nama_pengirim'] ?? $wali->nama,
-                'file_bukti_bayar'        => $payload['file_bukti_bayar'],
-                'catatan_pembayar'        => $payload['catatan_pembayar'] ?? null,
-                'status'                  => 'menunggu_konfirmasi',
-                'created_by'              => $wali->id,
+                'nama_pengirim' => $payload['nama_pengirim'] ?? $wali->nama,
+                'file_bukti_bayar' => $payload['file_bukti_bayar'],
+                'catatan_pembayar' => $payload['catatan_pembayar'] ?? null,
+                'status' => 'menunggu_konfirmasi',
+                'created_by' => $wali->id,
             ]);
 
             // Perbarui data ringkasan di tagihan induk
             $tagihan->update([
-                'nominal_dibayar'         => $nominalBayar,
-                'tanggal_bayar'           => $payload['tanggal_bayar'] ?? now()->toDateString(),
-                'bank_pengirim'           => $payload['bank_pengirim'] ?? null,
+                'nominal_dibayar' => $nominalBayar,
+                'tanggal_bayar' => $payload['tanggal_bayar'] ?? now()->toDateString(),
+                'bank_pengirim' => $payload['bank_pengirim'] ?? null,
                 'nomor_rekening_pengirim' => $payload['nomor_rekening_pengirim'] ?? null,
-                'file_bukti_bayar'        => $payload['file_bukti_bayar'],
-                'catatan_pembayar'        => $payload['catatan_pembayar'] ?? null,
-                'status'                  => 'menunggu_konfirmasi',
+                'file_bukti_bayar' => $payload['file_bukti_bayar'],
+                'catatan_pembayar' => $payload['catatan_pembayar'] ?? null,
+                'status' => 'menunggu_konfirmasi',
             ]);
 
             return $riwayat;
@@ -125,16 +125,16 @@ class PelunasanTagihanService
                 $tanggalKas = $riwayat->tanggal_bayar ? $riwayat->tanggal_bayar->toDateString() : now()->toDateString();
 
                 $transaksiKas = KeuanganTransaksiKas::create([
-                    'nomor_transaksi'   => $nomorTransaksiKas,
-                    'tanggal'           => $tanggalKas,
-                    'jenis'             => 'masuk',
+                    'nomor_transaksi' => $nomorTransaksiKas,
+                    'tanggal' => $tanggalKas,
+                    'jenis' => 'masuk',
                     'kategori_label_id' => $kategoriId,
-                    'label_kategori'    => $labelKategori,
-                    'nominal'           => (float) $riwayat->nominal_bayar,
-                    'keterangan'        => "Pembayaran Angsuran ke-{$riwayat->cicilan_ke} (#{$riwayat->nomor_transaksi_bayar}) Tagihan #{$tagihan->nomor_tagihan} - {$tagihan->judul_tagihan} (Siswa: {$namaSiswa})",
-                    'nama_pihak'        => "{$namaWali} (Wali dari {$namaSiswa})",
-                    'file_bukti'        => $riwayat->file_bukti_bayar,
-                    'created_by'        => $admin->id,
+                    'label_kategori' => $labelKategori,
+                    'nominal' => (float) $riwayat->nominal_bayar,
+                    'keterangan' => "Pembayaran Angsuran ke-{$riwayat->cicilan_ke} (#{$riwayat->nomor_transaksi_bayar}) Tagihan #{$tagihan->nomor_tagihan} - {$tagihan->judul_tagihan} (Siswa: {$namaSiswa})",
+                    'nama_pihak' => "{$namaWali} (Wali dari {$namaSiswa})",
+                    'file_bukti' => $riwayat->file_bukti_bayar,
+                    'created_by' => $admin->id,
                 ]);
 
                 $transaksiKasId = $transaksiKas->id;
@@ -142,17 +142,17 @@ class PelunasanTagihanService
 
             // Perbarui data riwayat pembayaran cicilan
             $riwayat->update([
-                'status'            => 'diterima',
-                'transaksi_kas_id'  => $transaksiKasId,
+                'status' => 'diterima',
+                'transaksi_kas_id' => $transaksiKasId,
                 'dikonfirmasi_oleh' => $admin->id,
                 'dikonfirmasi_pada' => now(),
-                'catatan_admin'     => $catatanAdmin,
+                'catatan_admin' => $catatanAdmin,
             ]);
 
             // Hubungkan transaksi_kas_id terakhir ke tagihan induk jika masuk kas
             if ($transaksiKasId) {
                 $tagihan->update([
-                    'transaksi_kas_id'  => $transaksiKasId,
+                    'transaksi_kas_id' => $transaksiKasId,
                     'dikonfirmasi_oleh' => $admin->id,
                     'dikonfirmasi_pada' => now(),
                 ]);
@@ -172,8 +172,8 @@ class PelunasanTagihanService
     {
         return DB::transaction(function () use ($riwayat, $admin, $alasanPenolakan) {
             $riwayat->update([
-                'status'            => 'ditolak',
-                'catatan_admin'     => $alasanPenolakan,
+                'status' => 'ditolak',
+                'catatan_admin' => $alasanPenolakan,
                 'dikonfirmasi_oleh' => $admin->id,
                 'dikonfirmasi_pada' => now(),
             ]);
@@ -207,11 +207,11 @@ class PelunasanTagihanService
             $catatan = $alasan ? "Persetujuan dibatalkan: {$alasan}" : 'Persetujuan pembayaran dibatalkan oleh admin.';
 
             $riwayat->update([
-                'status'            => 'menunggu_konfirmasi',
-                'transaksi_kas_id'  => null,
+                'status' => 'menunggu_konfirmasi',
+                'transaksi_kas_id' => null,
                 'dikonfirmasi_oleh' => $admin->id,
                 'dikonfirmasi_pada' => now(),
-                'catatan_admin'     => $catatan,
+                'catatan_admin' => $catatan,
             ]);
 
             $tagihan = $riwayat->tagihan;
@@ -241,23 +241,23 @@ class PelunasanTagihanService
                 ->latest()
                 ->first();
 
-            if (!$riwayat) {
+            if (! $riwayat) {
                 $urutanCicilan = $tagihan->riwayatPembayaran()->count() + 1;
                 $nomorTransaksi = TagihanRiwayatPembayaran::generateNomorTransaksi();
 
                 $riwayat = TagihanRiwayatPembayaran::create([
-                    'nomor_transaksi_bayar'   => $nomorTransaksi,
-                    'tagihan_pembayaran_id'   => $tagihan->id,
-                    'cicilan_ke'              => $urutanCicilan,
-                    'nominal_bayar'           => $tagihan->nominal_dibayar && $tagihan->nominal_dibayar > 0 ? (float) $tagihan->nominal_dibayar : $sisa,
-                    'tanggal_bayar'           => $tagihan->tanggal_bayar ?? now()->toDateString(),
-                    'bank_pengirim'           => $tagihan->bank_pengirim,
+                    'nomor_transaksi_bayar' => $nomorTransaksi,
+                    'tagihan_pembayaran_id' => $tagihan->id,
+                    'cicilan_ke' => $urutanCicilan,
+                    'nominal_bayar' => $tagihan->nominal_dibayar && $tagihan->nominal_dibayar > 0 ? (float) $tagihan->nominal_dibayar : $sisa,
+                    'tanggal_bayar' => $tagihan->tanggal_bayar ?? now()->toDateString(),
+                    'bank_pengirim' => $tagihan->bank_pengirim,
                     'nomor_rekening_pengirim' => $tagihan->nomor_rekening_pengirim,
-                    'nama_pengirim'           => $tagihan->pesertaDidik?->wali?->nama,
-                    'file_bukti_bayar'        => $tagihan->file_bukti_bayar ?? 'bukti_tagihan/manual.jpg',
-                    'catatan_pembayar'        => $tagihan->catatan_pembayar,
-                    'status'                  => 'menunggu_konfirmasi',
-                    'created_by'              => $tagihan->pesertaDidik?->wali_id ?? $admin->id,
+                    'nama_pengirim' => $tagihan->pesertaDidik?->wali?->nama,
+                    'file_bukti_bayar' => $tagihan->file_bukti_bayar ?? 'bukti_tagihan/manual.jpg',
+                    'catatan_pembayar' => $tagihan->catatan_pembayar,
+                    'status' => 'menunggu_konfirmasi',
+                    'created_by' => $tagihan->pesertaDidik?->wali_id ?? $admin->id,
                 ]);
             }
 
@@ -282,8 +282,8 @@ class PelunasanTagihanService
                 $this->tolakCicilan($riwayat, $admin, $alasanPenolakan);
             } else {
                 $tagihan->update([
-                    'status'            => 'ditolak',
-                    'catatan_admin'     => $alasanPenolakan,
+                    'status' => 'ditolak',
+                    'catatan_admin' => $alasanPenolakan,
                     'dikonfirmasi_oleh' => $admin->id,
                     'dikonfirmasi_pada' => now(),
                 ]);
@@ -317,11 +317,11 @@ class PelunasanTagihanService
                 }
 
                 $tagihan->update([
-                    'status'            => 'menunggu_konfirmasi',
-                    'transaksi_kas_id'  => null,
+                    'status' => 'menunggu_konfirmasi',
+                    'transaksi_kas_id' => null,
                     'dikonfirmasi_oleh' => $admin->id,
                     'dikonfirmasi_pada' => now(),
-                    'catatan_admin'     => $alasan ? "Pelunasan dibatalkan: {$alasan}" : 'Pelunasan dibatalkan oleh admin.',
+                    'catatan_admin' => $alasan ? "Pelunasan dibatalkan: {$alasan}" : 'Pelunasan dibatalkan oleh admin.',
                 ]);
             }
 

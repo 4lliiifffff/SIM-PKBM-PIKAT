@@ -15,8 +15,8 @@ class LayananKonversiWebp
      */
     public function konversiDanSimpan(UploadedFile $file, string $direktori = 'uploads'): string
     {
-        $namaUnik = Str::uuid()->toString() . '.webp';
-        $pathTujuan = trim($direktori, '/') . '/' . $namaUnik;
+        $namaUnik = Str::uuid()->toString().'.webp';
+        $pathTujuan = trim($direktori, '/').'/'.$namaUnik;
 
         // Jika GD extension tersedia, lakukan konversi asli WebP
         if (function_exists('imagecreatefromstring') && function_exists('imagewebp')) {
@@ -30,12 +30,14 @@ class LayananKonversiWebp
                 imagedestroy($resource);
 
                 Storage::disk('public')->put($pathTujuan, $webpData);
+
                 return $pathTujuan;
             }
         }
 
         // Fallback langsung simpan jika GD tidak aktif
         $pathSimpan = $file->storeAs($direktori, $namaUnik, 'public');
+
         return $pathSimpan;
     }
 }

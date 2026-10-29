@@ -43,6 +43,20 @@
     // Basis Layout & Ergonomi
     $baseKelas = "inline-flex items-center justify-center font-bold tracking-normal transition-all duration-150 select-none focus:outline-none focus:ring-2 focus:ring-offset-1 disabled:opacity-50 disabled:pointer-events-none active:scale-[0.98]";
 
+    // Dukungan Alias Bahasa Indonesia & Normalisasi Varian
+    $varianNormal = strtolower(trim((string) $varian));
+    $aliasVarian = [
+        'primer'     => 'primary',
+        'sekunder'   => 'secondary',
+        'netral'     => 'secondary',
+        'bahaya'     => 'danger',
+        'sukses'     => 'emerald',
+        'peringatan' => 'amber',
+        'batal'      => 'secondary',
+        'hapus'      => 'danger',
+    ];
+    $varianKunci = $aliasVarian[$varianNormal] ?? $varianNormal;
+
     // Ukuran Padding & Font (Kompak, Proporsional, Tanpa Ruang Berlebih)
     if ($hanyaIkon) {
         $ukuranMap = [
@@ -92,7 +106,7 @@
         'action-print' => 'bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 focus:ring-indigo-400',
     ];
 
-    $varianClass = $varianMap[$varian] ?? $varianMap['primary'];
+    $varianClass = $varianMap[$varianKunci] ?? $varianMap['primary'];
     $finalClass = "{$baseKelas} {$ukuranClass} {$varianClass} {$kelas}";
 @endphp
 

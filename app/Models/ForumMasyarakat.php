@@ -15,7 +15,7 @@ class ForumMasyarakat extends Model
     ];
 
     protected $casts = [
-        'anggota'             => 'array',
+        'anggota' => 'array',
         'tanggal_pembentukan' => 'date',
     ];
 }

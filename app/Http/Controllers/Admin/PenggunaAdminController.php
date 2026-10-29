@@ -43,23 +43,23 @@ class PenggunaAdminController extends Controller
             $keyword = trim($request->q);
             $query->where(function ($q) use ($keyword) {
                 $q->where('nama', 'like', "%{$keyword}%")
-                  ->orWhere('nama_pengguna', 'like', "%{$keyword}%")
-                  ->orWhere('email', 'like', "%{$keyword}%");
+                    ->orWhere('nama_pengguna', 'like', "%{$keyword}%")
+                    ->orWhere('email', 'like', "%{$keyword}%");
             });
         }
 
         $penggunaList = $query->latest('id')->paginate(15)->withQueryString();
 
         $statistik = [
-            'total'          => Pengguna::count(),
-            'admin'          => Pengguna::where('peran', 'admin')->count(),
+            'total' => Pengguna::count(),
+            'admin' => Pengguna::where('peran', 'admin')->count(),
             'kepala_sekolah' => Pengguna::where('peran', 'kepala_sekolah')->count(),
-            'asesor'         => Pengguna::where('peran', 'asesor')->count(),
-            'tutor'          => Pengguna::where('peran', 'tutor')->count(),
-            'murid'          => Pengguna::whereIn('peran', ['murid', 'peserta_didik'])->count(),
-            'orang_tua'      => Pengguna::where('peran', 'orang_tua')->count(),
-            'aktif'          => Pengguna::where('status', 'aktif')->count(),
-            'diblokir'       => Pengguna::where('status', 'diblokir')->count(),
+            'asesor' => Pengguna::where('peran', 'asesor')->count(),
+            'tutor' => Pengguna::where('peran', 'tutor')->count(),
+            'murid' => Pengguna::whereIn('peran', ['murid', 'peserta_didik'])->count(),
+            'orang_tua' => Pengguna::where('peran', 'orang_tua')->count(),
+            'aktif' => Pengguna::where('status', 'aktif')->count(),
+            'diblokir' => Pengguna::where('status', 'diblokir')->count(),
         ];
 
         return view('admin.pengguna.index', compact('penggunaList', 'statistik'));
@@ -71,8 +71,8 @@ class PenggunaAdminController extends Controller
     public function buat(): View
     {
         return view('admin.pengguna.form', [
-            'pengguna' => new Pengguna(),
-            'isEdit'   => false,
+            'pengguna' => new Pengguna,
+            'isEdit' => false,
         ]);
     }
 
@@ -82,31 +82,31 @@ class PenggunaAdminController extends Controller
     public function simpan(Request $request): RedirectResponse
     {
         $validasi = $request->validate([
-            'nama'          => ['required', 'string', 'max:255'],
+            'nama' => ['required', 'string', 'max:255'],
             'nama_pengguna' => ['required', 'string', 'max:100', 'unique:pengguna,nama_pengguna'],
-            'email'         => ['nullable', 'email', 'max:255', 'unique:pengguna,email'],
-            'kata_sandi'    => ['required', 'string', Password::min(6)],
-            'peran'         => ['required', Rule::in(['admin', 'kepala_sekolah', 'asesor', 'tutor', 'murid', 'orang_tua'])],
-            'status'        => ['required', Rule::in(['aktif', 'nonaktif', 'diblokir'])],
-            'foto'          => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+            'email' => ['nullable', 'email', 'max:255', 'unique:pengguna,email'],
+            'kata_sandi' => ['required', 'string', Password::min(6)],
+            'peran' => ['required', Rule::in(['admin', 'kepala_sekolah', 'asesor', 'tutor', 'murid', 'orang_tua'])],
+            'status' => ['required', Rule::in(['aktif', 'nonaktif', 'diblokir'])],
+            'foto' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
         ], [
             'nama_pengguna.unique' => 'Username ini sudah digunakan.',
-            'email.unique'         => 'Email ini sudah terdaftar.',
-            'kata_sandi.min'       => 'Kata sandi minimal 6 karakter.',
+            'email.unique' => 'Email ini sudah terdaftar.',
+            'kata_sandi.min' => 'Kata sandi minimal 6 karakter.',
         ]);
 
         // Cegah pengguna non-admin membuat akun dengan peran Administrator
-        if ($validasi['peran'] === 'admin' && !auth()->user()->isAdmin()) {
+        if ($validasi['peran'] === 'admin' && ! auth()->user()->isAdmin()) {
             return back()->withInput()->with('error', 'Hanya Administrator yang berwenang membuat akun dengan peran Administrator.');
         }
 
         $data = [
-            'nama'          => $validasi['nama'],
+            'nama' => $validasi['nama'],
             'nama_pengguna' => $validasi['nama_pengguna'],
-            'email'         => $validasi['email'] ?? null,
-            'kata_sandi'    => Hash::make($validasi['kata_sandi']),
-            'peran'         => $validasi['peran'],
-            'status'        => $validasi['status'],
+            'email' => $validasi['email'] ?? null,
+            'kata_sandi' => Hash::make($validasi['kata_sandi']),
+            'peran' => $validasi['peran'],
+            'status' => $validasi['status'],
         ];
 
         if ($request->hasFile('foto')) {
@@ -137,7 +137,7 @@ class PenggunaAdminController extends Controller
     {
         return view('admin.pengguna.form', [
             'pengguna' => $pengguna,
-            'isEdit'   => true,
+            'isEdit' => true,
         ]);
     }
 
@@ -147,16 +147,16 @@ class PenggunaAdminController extends Controller
     public function update(Request $request, Pengguna $pengguna): RedirectResponse
     {
         $validasi = $request->validate([
-            'nama'          => ['required', 'string', 'max:255'],
+            'nama' => ['required', 'string', 'max:255'],
             'nama_pengguna' => ['required', 'string', 'max:100', Rule::unique('pengguna', 'nama_pengguna')->ignore($pengguna->id)],
-            'email'         => ['nullable', 'email', 'max:255', Rule::unique('pengguna', 'email')->ignore($pengguna->id)],
-            'peran'         => ['required', Rule::in(['admin', 'kepala_sekolah', 'asesor', 'tutor', 'murid', 'orang_tua'])],
-            'status'        => ['required', Rule::in(['aktif', 'nonaktif', 'diblokir'])],
-            'foto'          => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+            'email' => ['nullable', 'email', 'max:255', Rule::unique('pengguna', 'email')->ignore($pengguna->id)],
+            'peran' => ['required', Rule::in(['admin', 'kepala_sekolah', 'asesor', 'tutor', 'murid', 'orang_tua'])],
+            'status' => ['required', Rule::in(['aktif', 'nonaktif', 'diblokir'])],
+            'foto' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
         ]);
 
         // Cegah pengguna non-admin mengubah akun Administrator atau memberikan peran Administrator
-        if (($pengguna->isAdmin() || $validasi['peran'] === 'admin') && !auth()->user()->isAdmin()) {
+        if (($pengguna->isAdmin() || $validasi['peran'] === 'admin') && ! auth()->user()->isAdmin()) {
             return back()->withInput()->with('error', 'Hanya Administrator yang berwenang mengelola akun atau memberikan peran Administrator.');
         }
 
@@ -171,11 +171,11 @@ class PenggunaAdminController extends Controller
         $dataLama = $pengguna->only(['nama', 'nama_pengguna', 'email', 'peran', 'status']);
 
         $data = [
-            'nama'          => $validasi['nama'],
+            'nama' => $validasi['nama'],
             'nama_pengguna' => $validasi['nama_pengguna'],
-            'email'         => $validasi['email'] ?? null,
-            'peran'         => $validasi['peran'],
-            'status'        => $validasi['status'],
+            'email' => $validasi['email'] ?? null,
+            'peran' => $validasi['peran'],
+            'status' => $validasi['status'],
         ];
 
         if ($request->hasFile('foto')) {
@@ -207,7 +207,7 @@ class PenggunaAdminController extends Controller
      */
     public function gantiPassword(Request $request, Pengguna $pengguna): RedirectResponse
     {
-        if ($pengguna->isAdmin() && !auth()->user()->isAdmin()) {
+        if ($pengguna->isAdmin() && ! auth()->user()->isAdmin()) {
             return back()->with('error', 'Hanya Administrator Utama yang berwenang mereset kata sandi akun Administrator.');
         }
 
@@ -215,7 +215,7 @@ class PenggunaAdminController extends Controller
             'kata_sandi_baru' => ['required', 'string', Password::min(6)],
         ], [
             'kata_sandi_baru.required' => 'Kata sandi baru wajib diisi.',
-            'kata_sandi_baru.min'      => 'Kata sandi minimal 6 karakter.',
+            'kata_sandi_baru.min' => 'Kata sandi minimal 6 karakter.',
         ]);
 
         $pengguna->update([
@@ -242,14 +242,14 @@ class PenggunaAdminController extends Controller
             return back()->with('error', 'Anda tidak dapat mengubah status akun Anda sendiri.');
         }
 
-        if ($pengguna->isAdmin() && !auth()->user()->isAdmin()) {
+        if ($pengguna->isAdmin() && ! auth()->user()->isAdmin()) {
             return back()->with('error', 'Hanya Administrator Utama yang berwenang mengubah status akun Administrator.');
         }
 
         $statusBaru = match ($pengguna->status) {
-            'aktif'    => 'diblokir',
+            'aktif' => 'diblokir',
             'diblokir' => 'aktif',
-            default    => 'aktif',
+            default => 'aktif',
         };
 
         $statusLama = $pengguna->status;
@@ -276,7 +276,7 @@ class PenggunaAdminController extends Controller
         }
 
         if ($pengguna->isAdmin()) {
-            if (!auth()->user()->isAdmin()) {
+            if (! auth()->user()->isAdmin()) {
                 return back()->with('error', 'Hanya Administrator Utama yang berwenang menghapus akun Administrator.');
             }
 

@@ -174,7 +174,7 @@
                 </a>
 
                 <h3 x-show="!sidebarMinimized" class="px-3 text-[10px] font-bold text-muted-400 uppercase tracking-[0.2em] mb-2 mt-5 flex items-center gap-1.5">
-                    Keuangan & BOSP
+                    Keuangan & LPJ
                 </h3>
                 <a href="{{ route('admin.keuangan.index') }}" :class="sidebarMinimized ? 'justify-center !px-0' : ''" @class([
                     'flex items-center px-3.5 py-2.5 text-xs font-semibold rounded-xl transition-all duration-200 group relative',
@@ -227,7 +227,7 @@
                     <div class="flex-shrink-0 w-5 h-5 flex items-center justify-center">
                         <x-komponen.ikon nama="bosp" kelas="w-5 h-5 transition-transform duration-300 group-hover:scale-105" />
                     </div>
-                    <span x-show="!sidebarMinimized" class="ml-3 whitespace-nowrap">Kearsipan & Bundel BOSP</span>
+                    <span x-show="!sidebarMinimized" class="ml-3 whitespace-nowrap">Kearsipan & Bundel LPJ</span>
                 </a>
 
                 {{-- ============================================================
@@ -598,7 +598,7 @@
                     <div class="flex-shrink-0 w-5 h-5 flex items-center justify-center">
                         <x-komponen.ikon nama="wallet" kelas="w-5 h-5 transition-transform duration-300 group-hover:scale-105" />
                     </div>
-                    <span x-show="!sidebarMinimized" class="ml-3 whitespace-nowrap">Laporan Keuangan & BOSP</span>
+                    <span x-show="!sidebarMinimized" class="ml-3 whitespace-nowrap">Laporan Keuangan & LPJ</span>
                 </a>
 
                 <a href="{{ route('kepala_sekolah.akreditasi') }}" :class="sidebarMinimized ? 'justify-center !px-0' : ''" @class([

@@ -29,9 +29,9 @@ class PenggajianTutorDetail extends Model
 
     protected $casts = [
         'tanggal_kegiatan' => 'date',
-        'volume'           => 'integer',
-        'tarif_satuan'     => 'float',
-        'subtotal'         => 'float',
+        'volume' => 'integer',
+        'tarif_satuan' => 'float',
+        'subtotal' => 'float',
     ];
 
     /**

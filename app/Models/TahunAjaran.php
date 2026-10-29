@@ -29,6 +29,11 @@ class TahunAjaran extends Model
         'tanggal_selesai' => 'date',
     ];
 
+    public function scopeAktif($query)
+    {
+        return $query->where('is_aktif', true);
+    }
+
     public function rombel(): HasMany
     {
         return $this->hasMany(Rombel::class, 'tahun_ajaran_id');

@@ -24,14 +24,14 @@ class BospBerkasLegalitas extends Model
     public static function labelJenis(string $jenis): string
     {
         return match ($jenis) {
-            'ktp_kepala'       => 'Salinan / Fotocopy KTP Kepala Sekolah',
-            'npwp_lembaga'     => 'Salinan / Fotocopy NPWP Lembaga & Pimpinan',
-            'rekening_bank'    => 'Salinan / Fotocopy Rekening Buku Tabungan Bank',
-            'akta_pendirian'   => 'Salinan Akta Pendirian Lembaga (Notaris & Kemenkumham)',
+            'ktp_kepala' => 'Salinan / Fotocopy KTP Kepala Sekolah',
+            'npwp_lembaga' => 'Salinan / Fotocopy NPWP Lembaga & Pimpinan',
+            'rekening_bank' => 'Salinan / Fotocopy Rekening Buku Tabungan Bank',
+            'akta_pendirian' => 'Salinan Akta Pendirian Lembaga (Notaris & Kemenkumham)',
             'izin_operasional' => 'Salinan Ijin Operasional Lembaga',
-            'surat_domisili'   => 'Salinan Surat Keterangan Domisili Lembaga',
-            'sk_kemenkumham'   => 'Salinan SK Pengesahan Kemenkumham',
-            default            => ucwords(str_replace('_', ' ', $jenis)),
+            'surat_domisili' => 'Salinan Surat Keterangan Domisili Lembaga',
+            'sk_kemenkumham' => 'Salinan SK Pengesahan Kemenkumham',
+            default => ucwords(str_replace('_', ' ', $jenis)),
         };
     }
 }

@@ -8,7 +8,6 @@ use App\Models\KeuanganKategoriLabel;
 use App\Models\KeuanganTransaksiKas;
 use App\Models\Pengguna;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Hash;
 use Spatie\Permission\Models\Role;
 use Tests\TestCase;
@@ -18,8 +17,11 @@ class CetakKeuanganMultiPeriodeTest extends TestCase
     use RefreshDatabase;
 
     protected Pengguna $admin;
+
     protected Pengguna $tutor;
+
     protected KeuanganKategoriLabel $kategoriMasuk;
+
     protected KeuanganKategoriLabel $kategoriKeluar;
 
     protected function setUp(): void
@@ -30,40 +32,40 @@ class CetakKeuanganMultiPeriodeTest extends TestCase
         Role::firstOrCreate(['name' => 'tutor', 'guard_name' => 'web']);
 
         $this->admin = Pengguna::create([
-            'nama'          => 'Admin Keuangan',
+            'nama' => 'Admin Keuangan',
             'nama_pengguna' => 'admin_keuangan',
-            'email'         => 'admin.keuangan@test.com',
-            'kata_sandi'    => Hash::make('password123'),
-            'peran'         => 'admin',
-            'status'        => 'aktif',
+            'email' => 'admin.keuangan@test.com',
+            'kata_sandi' => Hash::make('password123'),
+            'peran' => 'admin',
+            'status' => 'aktif',
         ]);
         $this->admin->assignRole('admin');
 
         $this->tutor = Pengguna::create([
-            'nama'          => 'Tutor Pengajar',
+            'nama' => 'Tutor Pengajar',
             'nama_pengguna' => 'tutor_pengajar',
-            'email'         => 'tutor.pengajar@test.com',
-            'kata_sandi'    => Hash::make('password123'),
-            'peran'         => 'tutor',
-            'status'        => 'aktif',
+            'email' => 'tutor.pengajar@test.com',
+            'kata_sandi' => Hash::make('password123'),
+            'peran' => 'tutor',
+            'status' => 'aktif',
         ]);
         $this->tutor->assignRole('tutor');
 
         $this->kategoriMasuk = KeuanganKategoriLabel::create([
-            'nama_label'         => 'SPP Paket C',
-            'jenis'              => 'masuk',
-            'kategori_bosp'      => 'BOSP-01',
-            'is_aktif'           => true,
-            'deskripsi'          => 'Iuran SPP Warga Belajar',
+            'nama_label' => 'SPP Paket C',
+            'jenis' => 'masuk',
+            'kategori_bosp' => 'BOSP-01',
+            'is_aktif' => true,
+            'deskripsi' => 'Iuran SPP Warga Belajar',
             'kode_akun_pemetaan' => '4101',
         ]);
 
         $this->kategoriKeluar = KeuanganKategoriLabel::create([
-            'nama_label'         => 'Honorarium Tutor',
-            'jenis'              => 'keluar',
-            'kategori_bosp'      => 'BOSP-02',
-            'is_aktif'           => true,
-            'deskripsi'          => 'Honor Mengajar Tutor',
+            'nama_label' => 'Honorarium Tutor',
+            'jenis' => 'keluar',
+            'kategori_bosp' => 'BOSP-02',
+            'is_aktif' => true,
+            'deskripsi' => 'Honor Mengajar Tutor',
             'kode_akun_pemetaan' => '5101',
         ]);
     }
@@ -72,53 +74,53 @@ class CetakKeuanganMultiPeriodeTest extends TestCase
     {
         // 1. Buat transaksi bulan lalu (menjadi saldo awal)
         KeuanganTransaksiKas::create([
-            'nomor_transaksi'   => 'KAS-MASUK-001',
-            'tanggal'           => '2026-02-28',
-            'jenis'             => 'masuk',
+            'nomor_transaksi' => 'KAS-MASUK-001',
+            'tanggal' => '2026-02-28',
+            'jenis' => 'masuk',
             'kategori_label_id' => $this->kategoriMasuk->id,
-            'label_kategori'    => $this->kategoriMasuk->nama_label,
-            'nominal'           => 1500000,
-            'keterangan'        => 'Kas Masuk Bulan Lalu',
-            'created_by'        => $this->admin->id,
+            'label_kategori' => $this->kategoriMasuk->nama_label,
+            'nominal' => 1500000,
+            'keterangan' => 'Kas Masuk Bulan Lalu',
+            'created_by' => $this->admin->id,
         ]);
 
         // 2. Buat transaksi paruh pertama Maret (1 s.d. 15 Maret 2026)
         KeuanganTransaksiKas::create([
-            'nomor_transaksi'   => 'KAS-MASUK-002',
-            'tanggal'           => '2026-03-05',
-            'jenis'             => 'masuk',
+            'nomor_transaksi' => 'KAS-MASUK-002',
+            'tanggal' => '2026-03-05',
+            'jenis' => 'masuk',
             'kategori_label_id' => $this->kategoriMasuk->id,
-            'label_kategori'    => $this->kategoriMasuk->nama_label,
-            'nominal'           => 500000,
-            'keterangan'        => 'SPP Siswa A',
-            'created_by'        => $this->admin->id,
+            'label_kategori' => $this->kategoriMasuk->nama_label,
+            'nominal' => 500000,
+            'keterangan' => 'SPP Siswa A',
+            'created_by' => $this->admin->id,
         ]);
 
         KeuanganTransaksiKas::create([
-            'nomor_transaksi'   => 'KAS-KELUAR-001',
-            'tanggal'           => '2026-03-10',
-            'jenis'             => 'keluar',
+            'nomor_transaksi' => 'KAS-KELUAR-001',
+            'tanggal' => '2026-03-10',
+            'jenis' => 'keluar',
             'kategori_label_id' => $this->kategoriKeluar->id,
-            'label_kategori'    => $this->kategoriKeluar->nama_label,
-            'nominal'           => 300000,
-            'keterangan'        => 'Honor Tutor 1',
-            'created_by'        => $this->admin->id,
+            'label_kategori' => $this->kategoriKeluar->nama_label,
+            'nominal' => 300000,
+            'keterangan' => 'Honor Tutor 1',
+            'created_by' => $this->admin->id,
         ]);
 
         // 3. Buat transaksi paruh kedua Maret (18 Maret 2026)
         KeuanganTransaksiKas::create([
-            'nomor_transaksi'   => 'KAS-MASUK-003',
-            'tanggal'           => '2026-03-18',
-            'jenis'             => 'masuk',
+            'nomor_transaksi' => 'KAS-MASUK-003',
+            'tanggal' => '2026-03-18',
+            'jenis' => 'masuk',
             'kategori_label_id' => $this->kategoriMasuk->id,
-            'label_kategori'    => $this->kategoriMasuk->nama_label,
-            'nominal'           => 700000,
-            'keterangan'        => 'SPP Siswa B',
-            'created_by'        => $this->admin->id,
+            'label_kategori' => $this->kategoriMasuk->nama_label,
+            'nominal' => 700000,
+            'keterangan' => 'SPP Siswa B',
+            'created_by' => $this->admin->id,
         ]);
 
         $response = $this->actingAs($this->admin)->get(route('admin.keuangan.cetak_laporan', [
-            'mode'  => 'setengah_bulan',
+            'mode' => 'setengah_bulan',
             'tahun' => 2026,
             'bulan' => 3,
             'paruh' => 1,
@@ -139,30 +141,30 @@ class CetakKeuanganMultiPeriodeTest extends TestCase
     {
         // Mutasi tgl 5 Maret
         KeuanganTransaksiKas::create([
-            'nomor_transaksi'   => 'KAS-MASUK-101',
-            'tanggal'           => '2026-03-05',
-            'jenis'             => 'masuk',
+            'nomor_transaksi' => 'KAS-MASUK-101',
+            'tanggal' => '2026-03-05',
+            'jenis' => 'masuk',
             'kategori_label_id' => $this->kategoriMasuk->id,
-            'label_kategori'    => $this->kategoriMasuk->nama_label,
-            'nominal'           => 1000000,
-            'keterangan'        => 'Pemasukan Paruh 1',
-            'created_by'        => $this->admin->id,
+            'label_kategori' => $this->kategoriMasuk->nama_label,
+            'nominal' => 1000000,
+            'keterangan' => 'Pemasukan Paruh 1',
+            'created_by' => $this->admin->id,
         ]);
 
         // Mutasi tgl 20 Maret (Paruh 2)
         KeuanganTransaksiKas::create([
-            'nomor_transaksi'   => 'KAS-KELUAR-102',
-            'tanggal'           => '2026-03-20',
-            'jenis'             => 'keluar',
+            'nomor_transaksi' => 'KAS-KELUAR-102',
+            'tanggal' => '2026-03-20',
+            'jenis' => 'keluar',
             'kategori_label_id' => $this->kategoriKeluar->id,
-            'label_kategori'    => $this->kategoriKeluar->nama_label,
-            'nominal'           => 400000,
-            'keterangan'        => 'Pengeluaran Paruh 2',
-            'created_by'        => $this->admin->id,
+            'label_kategori' => $this->kategoriKeluar->nama_label,
+            'nominal' => 400000,
+            'keterangan' => 'Pengeluaran Paruh 2',
+            'created_by' => $this->admin->id,
         ]);
 
         $response = $this->actingAs($this->admin)->get(route('admin.keuangan.cetak_laporan', [
-            'mode'  => 'setengah_bulan',
+            'mode' => 'setengah_bulan',
             'tahun' => 2026,
             'bulan' => 3,
             'paruh' => 2,
@@ -180,32 +182,32 @@ class CetakKeuanganMultiPeriodeTest extends TestCase
     public function test_cetak_laporan_keuangan_mode_rentang_hari(): void
     {
         KeuanganTransaksiKas::create([
-            'nomor_transaksi'   => 'KAS-MASUK-201',
-            'tanggal'           => '2026-04-10',
-            'jenis'             => 'masuk',
+            'nomor_transaksi' => 'KAS-MASUK-201',
+            'tanggal' => '2026-04-10',
+            'jenis' => 'masuk',
             'kategori_label_id' => $this->kategoriMasuk->id,
-            'label_kategori'    => $this->kategoriMasuk->nama_label,
-            'nominal'           => 2000000,
-            'keterangan'        => 'SPP April Awal',
-            'created_by'        => $this->admin->id,
+            'label_kategori' => $this->kategoriMasuk->nama_label,
+            'nominal' => 2000000,
+            'keterangan' => 'SPP April Awal',
+            'created_by' => $this->admin->id,
         ]);
 
         KeuanganTransaksiKas::create([
-            'nomor_transaksi'   => 'KAS-MASUK-202',
-            'tanggal'           => '2026-04-12',
-            'jenis'             => 'masuk',
+            'nomor_transaksi' => 'KAS-MASUK-202',
+            'tanggal' => '2026-04-12',
+            'jenis' => 'masuk',
             'kategori_label_id' => $this->kategoriMasuk->id,
-            'label_kategori'    => $this->kategoriMasuk->nama_label,
-            'nominal'           => 800000,
-            'keterangan'        => 'SPP April Tengah',
-            'created_by'        => $this->admin->id,
+            'label_kategori' => $this->kategoriMasuk->nama_label,
+            'nominal' => 800000,
+            'keterangan' => 'SPP April Tengah',
+            'created_by' => $this->admin->id,
         ]);
 
         $response = $this->actingAs($this->admin)->get(route('admin.keuangan.cetak_laporan', [
-            'mode'          => 'rentang_hari',
-            'tanggal_awal'  => '2026-04-11',
+            'mode' => 'rentang_hari',
+            'tanggal_awal' => '2026-04-11',
             'tanggal_akhir' => '2026-04-15',
-            'jenis'         => 'bku',
+            'jenis' => 'bku',
         ]));
 
         $response->assertStatus(200);
@@ -220,30 +222,30 @@ class CetakKeuanganMultiPeriodeTest extends TestCase
     public function test_cetak_laporan_keuangan_filter_jenis_masuk_dan_keluar(): void
     {
         KeuanganTransaksiKas::create([
-            'nomor_transaksi'   => 'KAS-IN-301',
-            'tanggal'           => '2026-05-02',
-            'jenis'             => 'masuk',
+            'nomor_transaksi' => 'KAS-IN-301',
+            'tanggal' => '2026-05-02',
+            'jenis' => 'masuk',
             'kategori_label_id' => $this->kategoriMasuk->id,
-            'label_kategori'    => $this->kategoriMasuk->nama_label,
-            'nominal'           => 600000,
-            'keterangan'        => 'Donasi Masuk',
-            'created_by'        => $this->admin->id,
+            'label_kategori' => $this->kategoriMasuk->nama_label,
+            'nominal' => 600000,
+            'keterangan' => 'Donasi Masuk',
+            'created_by' => $this->admin->id,
         ]);
 
         KeuanganTransaksiKas::create([
-            'nomor_transaksi'   => 'KAS-OUT-302',
-            'tanggal'           => '2026-05-03',
-            'jenis'             => 'keluar',
+            'nomor_transaksi' => 'KAS-OUT-302',
+            'tanggal' => '2026-05-03',
+            'jenis' => 'keluar',
             'kategori_label_id' => $this->kategoriKeluar->id,
-            'label_kategori'    => $this->kategoriKeluar->nama_label,
-            'nominal'           => 250000,
-            'keterangan'        => 'Beli Kertas ATK',
-            'created_by'        => $this->admin->id,
+            'label_kategori' => $this->kategoriKeluar->nama_label,
+            'nominal' => 250000,
+            'keterangan' => 'Beli Kertas ATK',
+            'created_by' => $this->admin->id,
         ]);
 
         // Uji cetak penerimaan kas masuk saja
         $responseMasuk = $this->actingAs($this->admin)->get(route('admin.keuangan.cetak_laporan', [
-            'mode'  => 'bulan',
+            'mode' => 'bulan',
             'tahun' => 2026,
             'bulan' => 5,
             'jenis' => 'masuk',
@@ -256,7 +258,7 @@ class CetakKeuanganMultiPeriodeTest extends TestCase
 
         // Uji cetak pengeluaran kas keluar saja
         $responseKeluar = $this->actingAs($this->admin)->get(route('admin.keuangan.cetak_laporan', [
-            'mode'  => 'bulan',
+            'mode' => 'bulan',
             'tahun' => 2026,
             'bulan' => 5,
             'jenis' => 'keluar',
@@ -271,7 +273,7 @@ class CetakKeuanganMultiPeriodeTest extends TestCase
     public function test_non_admin_tidak_dapat_mencetak_laporan_keuangan(): void
     {
         $response = $this->actingAs($this->tutor)->get(route('admin.keuangan.cetak_laporan', [
-            'mode'  => 'tahun',
+            'mode' => 'tahun',
             'tahun' => 2026,
             'jenis' => 'bku',
         ]));

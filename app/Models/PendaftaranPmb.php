@@ -13,7 +13,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class PendaftaranPmb extends Model
 {
-    use HasFactory, DapatDicariMeili;
+    use DapatDicariMeili, HasFactory;
 
     protected $table = 'pendaftaran_pmb';
 
@@ -32,16 +32,16 @@ class PendaftaranPmb extends Model
     public function keArrayPencarian(): array
     {
         return [
-            'id'                 => $this->id,
-            'nomor_pendaftaran'  => $this->nomor_pendaftaran,
-            'nama_lengkap'       => $this->nama_lengkap,
-            'nomor_wa'           => $this->nomor_wa,
-            'tujuan_program'     => $this->tujuan_program,
+            'id' => $this->id,
+            'nomor_pendaftaran' => $this->nomor_pendaftaran,
+            'nama_lengkap' => $this->nama_lengkap,
+            'nomor_wa' => $this->nomor_wa,
+            'tujuan_program' => $this->tujuan_program,
             'kategori_pendaftar' => $this->kategori_pendaftar,
-            'daerah_asal'        => $this->daerah_asal,
-            'domisili_saat_ini'  => $this->domisili_saat_ini,
-            'catatan_pmb'        => $this->catatan_pmb,
-            'status'             => $this->status,
+            'daerah_asal' => $this->daerah_asal,
+            'domisili_saat_ini' => $this->domisili_saat_ini,
+            'catatan_pmb' => $this->catatan_pmb,
+            'status' => $this->status,
         ];
     }
 
@@ -86,15 +86,15 @@ class PendaftaranPmb extends Model
         return $this->hasMany(DokumenPesertaDidik::class, 'pendaftaran_pmb_id');
     }
 
-
     public static function buatNomorPendaftaranUnik(): string
     {
-        $prefix = 'PMB-' . date('Ym') . '-';
-        $terakhir = self::where('nomor_pendaftaran', 'like', $prefix . '%')
+        $prefix = 'PMB-'.date('Ym').'-';
+        $terakhir = self::where('nomor_pendaftaran', 'like', $prefix.'%')
             ->orderBy('id', 'desc')
             ->first();
 
         $urutan = $terakhir ? ((int) substr($terakhir->nomor_pendaftaran, -4)) + 1 : 1;
-        return $prefix . str_pad((string) $urutan, 4, '0', STR_PAD_LEFT);
+
+        return $prefix.str_pad((string) $urutan, 4, '0', STR_PAD_LEFT);
     }
 }

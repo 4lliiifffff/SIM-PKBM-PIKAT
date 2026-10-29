@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
 class DesaBinaan extends Model
 {
@@ -18,6 +17,6 @@ class DesaBinaan extends Model
 
     protected $casts = [
         'program_fokus' => 'array',
-        'is_aktif'      => 'boolean',
+        'is_aktif' => 'boolean',
     ];
 }

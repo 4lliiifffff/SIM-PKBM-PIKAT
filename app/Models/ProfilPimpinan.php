@@ -18,7 +18,7 @@ class ProfilPimpinan extends Model
 
     protected $casts = [
         'riwayat_diklat' => 'array',
-        'tahun_lulus'    => 'integer',
-        'is_aktif'       => 'boolean',
+        'tahun_lulus' => 'integer',
+        'is_aktif' => 'boolean',
     ];
 }

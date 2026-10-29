@@ -51,7 +51,7 @@ class MuridDashboardController extends Controller
             }
 
             if ($mapelIds->isEmpty() && $murid->program_pendidikan) {
-                $mapelIds = MataPelajaran::where('program', 'like', '%' . $murid->program_pendidikan . '%')
+                $mapelIds = MataPelajaran::where('program', 'like', '%'.$murid->program_pendidikan.'%')
                     ->pluck('id');
             }
 
@@ -63,12 +63,12 @@ class MuridDashboardController extends Controller
         }
 
         return view('murid.dashboard', [
-            'murid'          => $murid,
-            'siswa'          => $murid, // Kompatibilitas variabel
-            'raporTerbaru'   => $raporTerbaru,
-            'rombelAktif'    => $rombelAktif,
+            'murid' => $murid,
+            'siswa' => $murid, // Kompatibilitas variabel
+            'raporTerbaru' => $raporTerbaru,
+            'rombelAktif' => $rombelAktif,
             'totalBahanAjar' => $totalBahanAjar,
-            'totalDokumen'   => $totalDokumen,
+            'totalDokumen' => $totalDokumen,
         ]);
     }
 
@@ -97,7 +97,7 @@ class MuridDashboardController extends Controller
                     ->first();
             }
 
-            if (!$rapor && $daftarRapor->isNotEmpty()) {
+            if (! $rapor && $daftarRapor->isNotEmpty()) {
                 $rapor = RaporAkademik::with(['rombel.waliTutor', 'tahunAjaran', 'nilaiAkademik.mataPelajaran', 'nilaiAkademik.tutor'])
                     ->where('peserta_didik_id', $murid->id)
                     ->latest('id')
@@ -106,9 +106,9 @@ class MuridDashboardController extends Controller
         }
 
         return view('murid.raport', [
-            'murid'       => $murid,
-            'siswa'       => $murid,
-            'rapor'       => $rapor,
+            'murid' => $murid,
+            'siswa' => $murid,
+            'rapor' => $rapor,
             'daftarRapor' => $daftarRapor,
         ]);
     }
@@ -154,11 +154,11 @@ class MuridDashboardController extends Controller
         }
 
         return view('murid.rombel', [
-            'murid'               => $murid,
-            'siswa'               => $murid,
-            'rombel'              => $rombel,
+            'murid' => $murid,
+            'siswa' => $murid,
+            'rombel' => $rombel,
             'daftarMataPelajaran' => $daftarMataPelajaran,
-            'temanSekelas'        => $temanSekelas,
+            'temanSekelas' => $temanSekelas,
         ]);
     }
 

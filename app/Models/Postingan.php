@@ -12,7 +12,7 @@ use Illuminate\Support\Str;
 
 class Postingan extends Model
 {
-    use HasFactory, DapatDicariMeili;
+    use DapatDicariMeili, HasFactory;
 
     protected $table = 'postingan';
 
@@ -26,16 +26,17 @@ class Postingan extends Model
     public function keArrayPencarian(): array
     {
         return [
-            'id'                  => $this->id,
-            'judul'               => $this->judul,
-            'slug'                => $this->slug,
-            'kategori'            => $this->kategori,
-            'ringkasan'           => $this->ringkasan,
-            'konten'              => strip_tags((string)$this->konten),
-            'status'              => $this->status,
-            'dipublikasikan_pada' => $this->dipublikasikan_pada ? (string)$this->dipublikasikan_pada : null,
+            'id' => $this->id,
+            'judul' => $this->judul,
+            'slug' => $this->slug,
+            'kategori' => $this->kategori,
+            'ringkasan' => $this->ringkasan,
+            'konten' => strip_tags((string) $this->konten),
+            'status' => $this->status,
+            'dipublikasikan_pada' => $this->dipublikasikan_pada ? (string) $this->dipublikasikan_pada : null,
         ];
     }
+
     protected $fillable = [
         'penulis_id',
         'judul',
@@ -53,7 +54,7 @@ class Postingan extends Model
     {
         return [
             'dipublikasikan_pada' => 'datetime',
-            'jumlah_tayang'       => 'integer',
+            'jumlah_tayang' => 'integer',
         ];
     }
 
@@ -77,8 +78,8 @@ class Postingan extends Model
     public function scopeTerbit($query)
     {
         return $query->where('status', 'terbit')
-                     ->whereNotNull('dipublikasikan_pada')
-                     ->where('dipublikasikan_pada', '<=', now());
+            ->whereNotNull('dipublikasikan_pada')
+            ->where('dipublikasikan_pada', '<=', now());
     }
 
     public function scopeKategori($query, string $kategori)
@@ -105,8 +106,9 @@ class Postingan extends Model
     public function getGambarUrlAttribute(): string
     {
         if ($this->gambar_utama && \Storage::disk('public')->exists($this->gambar_utama)) {
-            return asset('storage/' . $this->gambar_utama);
+            return asset('storage/'.$this->gambar_utama);
         }
+
         return asset('images/placeholder-berita.webp');
     }
 
@@ -116,10 +118,10 @@ class Postingan extends Model
     public function getLabelKategoriAttribute(): string
     {
         return match ($this->kategori) {
-            'berita'      => 'Berita',
-            'pengumuman'  => 'Pengumuman',
-            'artikel'     => 'Artikel',
-            default       => ucfirst($this->kategori),
+            'berita' => 'Berita',
+            'pengumuman' => 'Pengumuman',
+            'artikel' => 'Artikel',
+            default => ucfirst($this->kategori),
         };
     }
 
@@ -131,6 +133,7 @@ class Postingan extends Model
         if ($this->ringkasan) {
             return $this->ringkasan;
         }
+
         return Str::limit(strip_tags($this->konten), 150);
     }
 }

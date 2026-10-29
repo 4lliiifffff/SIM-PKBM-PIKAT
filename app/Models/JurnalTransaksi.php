@@ -12,14 +12,14 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 /**
  * Model JurnalTransaksi - Header Jurnal Umum Akuntansi.
  *
- * @property int    $id
+ * @property int $id
  * @property string $nomor_transaksi
  * @property string $tanggal
  * @property string|null $nomor_referensi
  * @property string $uraian
- * @property float  $total_nominal
+ * @property float $total_nominal
  * @property string|null $dokumen_bukti_url
- * @property int|null    $created_by
+ * @property int|null $created_by
  */
 class JurnalTransaksi extends Model
 {
@@ -31,6 +31,7 @@ class JurnalTransaksi extends Model
         'nomor_transaksi',
         'tanggal',
         'nomor_referensi',
+        'sumber_transaksi',
         'uraian',
         'total_nominal',
         'dokumen_bukti_url',
@@ -40,7 +41,7 @@ class JurnalTransaksi extends Model
     protected function casts(): array
     {
         return [
-            'tanggal'       => 'date:Y-m-d',
+            'tanggal' => 'date:Y-m-d',
             'total_nominal' => 'decimal:2',
         ];
     }
@@ -60,8 +61,8 @@ class JurnalTransaksi extends Model
      */
     public static function buatNomorTransaksi(): string
     {
-        $prefix = 'JRN-' . date('Ym') . '-';
-        $terakhir = self::where('nomor_transaksi', 'like', $prefix . '%')
+        $prefix = 'JRN-'.date('Ym').'-';
+        $terakhir = self::where('nomor_transaksi', 'like', $prefix.'%')
             ->orderByDesc('nomor_transaksi')
             ->value('nomor_transaksi');
 
@@ -71,6 +72,6 @@ class JurnalTransaksi extends Model
             $nomorUrut = 1;
         }
 
-        return $prefix . str_pad((string) $nomorUrut, 4, '0', STR_PAD_LEFT);
+        return $prefix.str_pad((string) $nomorUrut, 4, '0', STR_PAD_LEFT);
     }
 }

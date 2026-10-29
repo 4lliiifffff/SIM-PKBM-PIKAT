@@ -16,7 +16,7 @@ return new class extends Migration
             $table->string('pertanyaan');
             $table->text('jawaban');
             $table->string('kategori', 50)->default('umum')
-                  ->comment('Pengelompokan FAQ: umum, pmb, akademik, teknis');
+                ->comment('Pengelompokan FAQ: umum, pmb, akademik, teknis');
             $table->unsignedSmallInteger('urutan')->default(0);
             $table->boolean('is_aktif')->default(true);
             $table->timestamps();

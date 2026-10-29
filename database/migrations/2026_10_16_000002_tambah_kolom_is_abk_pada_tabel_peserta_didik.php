@@ -14,7 +14,7 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('peserta_didik', function (Blueprint $table) {
-            if (!Schema::hasColumn('peserta_didik', 'is_abk')) {
+            if (! Schema::hasColumn('peserta_didik', 'is_abk')) {
                 $table->boolean('is_abk')->default(false)->after('status_siswa');
             }
         });

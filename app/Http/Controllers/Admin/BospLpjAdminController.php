@@ -6,8 +6,10 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\BospBundelTahunan;
+use App\Models\BospKategori;
 use App\Models\BospLampiranPdf;
 use App\Models\LogAudit;
+use App\Services\Kearsipan\LayananEkstraksiDokumenTerpadu;
 use App\Services\LayananPemindaiDokumenBosp;
 use App\Services\LayananPenggabungPdf;
 use Illuminate\Http\JsonResponse;
@@ -16,19 +18,18 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
+use setasign\Fpdi\Fpdi;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use ZipArchive;
-use setasign\Fpdi\Fpdi;
 
 class BospLpjAdminController extends Controller
 {
     /**
      * Normalisasi nomor urutan lampiran agar selalu unik dan sekuensial rapat (1, 2, 3, ... N).
      */
-    protected function normalisasiUrutan(int $tahun, string $tahap): void
+    protected function normalisasiUrutan(int $tahun, string $tahap = 'tahunan'): void
     {
         $items = BospLampiranPdf::where('tahun_anggaran', $tahun)
-            ->where('tahap', $tahap)
             ->orderBy('urutan')
             ->orderBy('id')
             ->get();
@@ -43,39 +44,39 @@ class BospLpjAdminController extends Controller
     }
 
     /**
-     * Halaman Utama: Kearsipan Lampiran PDF & Penggabung Bundel LPJ BOSP Tahunan.
+     * Halaman Utama: Kearsipan Lampiran PDF & Penggabung Bundel LPJ Tahunan.
      */
     public function index(Request $request): View
     {
         $tahun = (int) ($request->query('tahun', date('Y')));
-        $tahap = (string) ($request->query('tahap', 'tahunan'));
+        $tahap = 'tahunan';
 
         // Normalisasi urutan terlebih dahulu agar data selalu terurut 1..N tanpa duplikasi nomor
         $this->normalisasiUrutan($tahun, $tahap);
 
-        // Ambil daftar seluruh lampiran PDF untuk tahun & tahap terpilih
+        // Ambil daftar seluruh lampiran PDF untuk tahun terpilih
         $daftarLampiran = BospLampiranPdf::with('pengunggah')
             ->where('tahun_anggaran', $tahun)
-            ->where('tahap', $tahap)
             ->orderBy('urutan')
             ->orderBy('id')
             ->get();
 
-        // Kategori bawaan terdefinisi
-        $kategoriList = BospLampiranPdf::KATEGORI_DAFTAR;
+        // Ambil kategori dinamis terdefinisi dari basis data
+        $kategoriList = BospKategori::ambilDaftar();
 
         // Kumpulkan kategori dinamis (bawaan + kustom yang ada pada data lampiran)
         $semuaKategori = $kategoriList;
         foreach ($daftarLampiran as $lampiran) {
             $katKey = $lampiran->kategori_lampiran;
-            if (!isset($semuaKategori[$katKey])) {
+            if (! isset($semuaKategori[$katKey])) {
                 $semuaKategori[$katKey] = [
-                    'label'     => ucfirst(str_replace('_', ' ', $katKey)),
+                    'id' => null,
+                    'label' => ucfirst(str_replace('_', ' ', $katKey)),
                     'deskripsi' => 'Kategori kustom tambahan oleh administrator lembaga.',
-                    'wajib'     => false,
-                    'urutan'    => $lampiran->urutan,
-                    'icon'      => 'folder',
-                    'is_custom' => true,
+                    'wajib' => false,
+                    'urutan' => $lampiran->urutan,
+                    'icon' => 'folder',
+                    'is_bawaan' => false,
                 ];
             }
         }
@@ -87,7 +88,7 @@ class BospLpjAdminController extends Controller
         $totalWajib = collect($kategoriList)->where('wajib', true)->count();
         $terisiWajib = 0;
         foreach ($kategoriList as $katKey => $katVal) {
-            if ($katVal['wajib'] && isset($lampiranPerKategori[$katKey]) && $lampiranPerKategori[$katKey]->count() > 0) {
+            if (! empty($katVal['wajib']) && isset($lampiranPerKategori[$katKey]) && $lampiranPerKategori[$katKey]->count() > 0) {
                 $terisiWajib++;
             }
         }
@@ -96,7 +97,7 @@ class BospLpjAdminController extends Controller
         // Ambil data bundel PDF yang sudah pernah digabungkan
         $bundelAktif = BospBundelTahunan::with('kompilator')
             ->where('tahun_anggaran', $tahun)
-            ->where('tahap', $tahap)
+            ->latest('id')
             ->first();
 
         // Ringkasan Statistik Berkas
@@ -127,29 +128,29 @@ class BospLpjAdminController extends Controller
     public function simpanLampiran(Request $request): RedirectResponse
     {
         $validated = $request->validate([
-            'tahun_anggaran'    => ['required', 'integer', 'min:2020', 'max:2100'],
-            'tahap'             => ['required', 'in:tahap_1,tahap_2,tahunan'],
+            'tahun_anggaran' => ['required', 'integer', 'min:2020', 'max:2100'],
+            'tahap' => ['nullable', 'string'],
             'kategori_lampiran' => ['required', 'string', 'max:100'],
-            'kategori_kustom'   => ['nullable', 'string', 'max:100'],
-            'judul_dokumen'     => ['required', 'string', 'max:255'],
-            'nomor_surat_berkas'=> ['nullable', 'string', 'max:100'],
-            'tanggal_berkas'    => ['nullable', 'date'],
-            'urutan'            => ['nullable', 'integer', 'min:1', 'max:999'],
-            'berkas_pdf'        => ['required', 'file', 'mimes:pdf', 'max:25600'], // Maksimal 25MB per PDF
+            'kategori_kustom' => ['nullable', 'string', 'max:100'],
+            'judul_dokumen' => ['required', 'string', 'max:255'],
+            'nomor_surat_berkas' => ['nullable', 'string', 'max:100'],
+            'tanggal_berkas' => ['nullable', 'date'],
+            'urutan' => ['nullable', 'integer', 'min:1', 'max:999'],
+            'berkas_pdf' => ['required', 'file', 'mimes:pdf', 'max:25600'], // Maksimal 25MB per PDF
         ], [
             'berkas_pdf.required' => 'Berkas PDF wajib dipilih.',
-            'berkas_pdf.mimes'    => 'Format berkas harus berupa dokumen PDF (.pdf).',
-            'berkas_pdf.max'      => 'Ukuran berkas PDF tidak boleh melebihi 25MB.',
+            'berkas_pdf.mimes' => 'Format berkas harus berupa dokumen PDF (.pdf).',
+            'berkas_pdf.max' => 'Ukuran berkas PDF tidak boleh melebihi 25MB.',
         ]);
 
         try {
             $file = $request->file('berkas_pdf');
             $tahun = (int) $validated['tahun_anggaran'];
-            $tahap = $validated['tahap'];
+            $tahap = 'tahunan';
 
             // Tangani kategori kustom jika dipilih
             $kategori = $validated['kategori_lampiran'];
-            if ($kategori === 'kustom_baru' && !empty($validated['kategori_kustom'])) {
+            if ($kategori === 'kustom_baru' && ! empty($validated['kategori_kustom'])) {
                 $kategori = strtolower(trim(preg_replace('/[^A-Za-z0-9_]/', '_', $validated['kategori_kustom'])));
             }
 
@@ -161,51 +162,50 @@ class BospLpjAdminController extends Controller
             $jumlahHalaman = 1;
             try {
                 $fullPath = Storage::disk('public')->path($path);
-                $pdf = new Fpdi();
+                $pdf = new Fpdi;
                 $jumlahHalaman = $pdf->setSourceFile($fullPath);
             } catch (\Throwable $e) {
                 $jumlahHalaman = 1;
             }
 
             // Tentukan urutan berkas & geser berkas yang berurutan >= urutan baru
-            if (!empty($validated['urutan'])) {
+            if (! empty($validated['urutan'])) {
                 $urutan = (int) $validated['urutan'];
                 BospLampiranPdf::where('tahun_anggaran', $tahun)
-                    ->where('tahap', $tahap)
                     ->where('urutan', '>=', $urutan)
                     ->increment('urutan');
             } else {
                 $maxUrutan = BospLampiranPdf::where('tahun_anggaran', $tahun)
-                    ->where('tahap', $tahap)
                     ->max('urutan');
                 $urutan = ($maxUrutan ?? 0) + 1;
             }
 
-            $isWajib = BospLampiranPdf::KATEGORI_DAFTAR[$kategori]['wajib'] ?? false;
+            $kategoriDb = BospKategori::where('kode', $kategori)->first();
+            $isWajib = $kategoriDb ? (bool) $kategoriDb->wajib : (BospLampiranPdf::KATEGORI_DAFTAR[$kategori]['wajib'] ?? false);
 
             $lampiran = BospLampiranPdf::create([
-                'tahun_anggaran'     => $tahun,
-                'tahap'              => $tahap,
-                'kategori_lampiran'  => $kategori,
-                'judul_dokumen'      => $validated['judul_dokumen'],
+                'tahun_anggaran' => $tahun,
+                'tahap' => 'tahunan',
+                'kategori_lampiran' => $kategori,
+                'judul_dokumen' => $validated['judul_dokumen'],
                 'nomor_surat_berkas' => $validated['nomor_surat_berkas'] ?? null,
-                'tanggal_berkas'     => $validated['tanggal_berkas'] ?? null,
-                'nama_rekanan'       => $request->input('nama_rekanan'),
-                'rincian_item'       => $request->input('rincian_item'),
-                'file_pdf_path'      => $path,
-                'ukuran_file_byte'   => $ukuranByte,
-                'jumlah_halaman'     => $jumlahHalaman,
-                'urutan'             => $urutan,
-                'is_wajib'           => $isWajib,
-                'diunggah_oleh'      => auth()->id(),
+                'tanggal_berkas' => $validated['tanggal_berkas'] ?? null,
+                'nama_rekanan' => $request->input('nama_rekanan'),
+                'rincian_item' => $request->input('rincian_item'),
+                'file_pdf_path' => $path,
+                'ukuran_file_byte' => $ukuranByte,
+                'jumlah_halaman' => $jumlahHalaman,
+                'urutan' => $urutan,
+                'is_wajib' => $isWajib,
+                'diunggah_oleh' => auth()->id(),
             ]);
 
             // Ekstrak isi teks dokumen PDF untuk pencarian terpadu
-            app(\App\Services\Kearsipan\LayananEkstraksiDokumenTerpadu::class)->ekstrakDanSimpanKeModel($lampiran, $path, [
+            app(LayananEkstraksiDokumenTerpadu::class)->ekstrakDanSimpanKeModel($lampiran, $path, [
                 'nomor_kuitansi' => $validated['nomor_surat_berkas'] ?? null,
-                'nama_rekanan'   => $request->input('nama_rekanan'),
-                'rincian_item'   => $request->input('rincian_item'),
-                'catatan'        => $validated['judul_dokumen'],
+                'nama_rekanan' => $request->input('nama_rekanan'),
+                'rincian_item' => $request->input('rincian_item'),
+                'catatan' => $validated['judul_dokumen'],
             ]);
 
             // Normalisasi agar urutan sekuensial rapat 1..N
@@ -213,15 +213,15 @@ class BospLpjAdminController extends Controller
 
             LogAudit::catat(
                 'unggah_lampiran_bosp',
-                "Mengunggah lampiran PDF BOSP '{$lampiran->judul_dokumen}' ({$lampiran->kategori_lampiran}) Tahun {$tahun} [Urutan #{$urutan}]"
+                "Mengunggah lampiran PDF LPJ '{$lampiran->judul_dokumen}' ({$lampiran->kategori_lampiran}) Tahun {$tahun} [Urutan #{$urutan}]"
             );
 
-            return redirect()->route('admin.bosp.index', ['tahun' => $tahun, 'tahap' => $tahap])
+            return redirect()->route('admin.bosp.index', ['tahun' => $tahun])
                 ->with('sukses', "Berkas PDF '{$lampiran->judul_dokumen}' berhasil diunggah pada urutan ke-{$lampiran->urutan}.");
         } catch (\Throwable $e) {
             return redirect()->back()
                 ->withInput()
-                ->with('error', 'Gagal mengunggah berkas PDF: ' . $e->getMessage());
+                ->with('error', 'Gagal mengunggah berkas PDF: '.$e->getMessage());
         }
     }
 
@@ -231,16 +231,16 @@ class BospLpjAdminController extends Controller
     public function simpanScan(Request $request, LayananPemindaiDokumenBosp $layananPemindai): JsonResponse|RedirectResponse
     {
         $validated = $request->validate([
-            'tahun_anggaran'     => ['required', 'integer', 'min:2020', 'max:2099'],
-            'tahap'              => ['required', 'string', 'in:tahunan,tahap_1,tahap_2'],
-            'kategori_lampiran'  => ['required', 'string', 'max:100'],
-            'kategori_kustom'    => ['nullable', 'string', 'max:100'],
-            'judul_dokumen'      => ['required', 'string', 'max:255'],
+            'tahun_anggaran' => ['required', 'integer', 'min:2020', 'max:2099'],
+            'tahap' => ['nullable', 'string'],
+            'kategori_lampiran' => ['required', 'string', 'max:100'],
+            'kategori_kustom' => ['nullable', 'string', 'max:100'],
+            'judul_dokumen' => ['required', 'string', 'max:255'],
             'nomor_surat_berkas' => ['nullable', 'string', 'max:100'],
-            'tanggal_berkas'     => ['nullable', 'date'],
-            'urutan'             => ['nullable', 'integer', 'min:1', 'max:999'],
-            'daftar_gambar'      => ['required', 'array', 'min:1'],
-            'daftar_gambar.*'    => ['required', 'string'],
+            'tanggal_berkas' => ['nullable', 'date'],
+            'urutan' => ['nullable', 'integer', 'min:1', 'max:999'],
+            'daftar_gambar' => ['required', 'array', 'min:1'],
+            'daftar_gambar.*' => ['required', 'string'],
         ], [
             'daftar_gambar.required' => 'Minimal 1 lembar foto dokumen hasil scan harus tersedia.',
             'judul_dokumen.required' => 'Judul atau keterangan dokumen scan wajib diisi.',
@@ -248,11 +248,11 @@ class BospLpjAdminController extends Controller
 
         try {
             $tahun = (int) $validated['tahun_anggaran'];
-            $tahap = $validated['tahap'];
+            $tahap = 'tahunan';
 
             // Tangani kategori kustom jika dipilih
             $kategori = $validated['kategori_lampiran'];
-            if ($kategori === 'kustom_baru' && !empty($validated['kategori_kustom'])) {
+            if ($kategori === 'kustom_baru' && ! empty($validated['kategori_kustom'])) {
                 $kategori = strtolower(trim(preg_replace('/[^A-Za-z0-9_]/', '_', $validated['kategori_kustom'])));
             }
 
@@ -265,44 +265,43 @@ class BospLpjAdminController extends Controller
             );
 
             // Tentukan urutan berkas & geser berkas lainnya jika diperlukan
-            if (!empty($validated['urutan'])) {
+            if (! empty($validated['urutan'])) {
                 $urutan = (int) $validated['urutan'];
                 BospLampiranPdf::where('tahun_anggaran', $tahun)
-                    ->where('tahap', $tahap)
                     ->where('urutan', '>=', $urutan)
                     ->increment('urutan');
             } else {
                 $maxUrutan = BospLampiranPdf::where('tahun_anggaran', $tahun)
-                    ->where('tahap', $tahap)
                     ->max('urutan');
                 $urutan = ($maxUrutan ?? 0) + 1;
             }
 
-            $isWajib = BospLampiranPdf::KATEGORI_DAFTAR[$kategori]['wajib'] ?? false;
+            $kategoriDb = BospKategori::where('kode', $kategori)->first();
+            $isWajib = $kategoriDb ? (bool) $kategoriDb->wajib : (BospLampiranPdf::KATEGORI_DAFTAR[$kategori]['wajib'] ?? false);
 
             $lampiran = BospLampiranPdf::create([
-                'tahun_anggaran'     => $tahun,
-                'tahap'              => $tahap,
-                'kategori_lampiran'  => $kategori,
-                'judul_dokumen'      => $validated['judul_dokumen'],
+                'tahun_anggaran' => $tahun,
+                'tahap' => 'tahunan',
+                'kategori_lampiran' => $kategori,
+                'judul_dokumen' => $validated['judul_dokumen'],
                 'nomor_surat_berkas' => $validated['nomor_surat_berkas'] ?? null,
-                'tanggal_berkas'     => $validated['tanggal_berkas'] ?? null,
-                'nama_rekanan'       => $request->input('nama_rekanan'),
-                'rincian_item'       => $request->input('rincian_item'),
-                'file_pdf_path'      => $hasilPdf['file_path'],
-                'ukuran_file_byte'   => $hasilPdf['ukuran_byte'],
-                'jumlah_halaman'     => $hasilPdf['total_halaman'],
-                'urutan'             => $urutan,
-                'is_wajib'           => $isWajib,
-                'diunggah_oleh'      => auth()->id(),
+                'tanggal_berkas' => $validated['tanggal_berkas'] ?? null,
+                'nama_rekanan' => $request->input('nama_rekanan'),
+                'rincian_item' => $request->input('rincian_item'),
+                'file_pdf_path' => $hasilPdf['file_path'],
+                'ukuran_file_byte' => $hasilPdf['ukuran_byte'],
+                'jumlah_halaman' => $hasilPdf['total_halaman'],
+                'urutan' => $urutan,
+                'is_wajib' => $isWajib,
+                'diunggah_oleh' => auth()->id(),
             ]);
 
             // Ekstrak isi teks dokumen PDF hasil scan untuk pencarian terpadu
-            app(\App\Services\Kearsipan\LayananEkstraksiDokumenTerpadu::class)->ekstrakDanSimpanKeModel($lampiran, $hasilPdf['file_path'], [
+            app(LayananEkstraksiDokumenTerpadu::class)->ekstrakDanSimpanKeModel($lampiran, $hasilPdf['file_path'], [
                 'nomor_kuitansi' => $validated['nomor_surat_berkas'] ?? null,
-                'nama_rekanan'   => $request->input('nama_rekanan'),
-                'rincian_item'   => $request->input('rincian_item'),
-                'catatan'        => $validated['judul_dokumen'],
+                'nama_rekanan' => $request->input('nama_rekanan'),
+                'rincian_item' => $request->input('rincian_item'),
+                'catatan' => $validated['judul_dokumen'],
             ]);
 
             // Normalisasi agar urutan sekuensial rapat 1..N
@@ -310,30 +309,30 @@ class BospLpjAdminController extends Controller
 
             LogAudit::catat(
                 'scan_lampiran_bosp',
-                "Memindai & mengonversi otomatis dokumen BOSP '{$lampiran->judul_dokumen}' ({$lampiran->jumlah_halaman} Hlm) Tahun {$tahun} [Urutan #{$urutan}]"
+                "Memindai & mengonversi otomatis dokumen LPJ '{$lampiran->judul_dokumen}' ({$lampiran->jumlah_halaman} Hlm) Tahun {$tahun} [Urutan #{$urutan}]"
             );
 
             if ($request->expectsJson() || $request->ajax()) {
                 return response()->json([
                     'sukses' => true,
-                    'pesan'  => "Dokumen '{$lampiran->judul_dokumen}' berhasil dipindai dan dikonversi menjadi PDF ({$lampiran->jumlah_halaman} Halaman).",
-                    'data'   => $lampiran,
+                    'pesan' => "Dokumen '{$lampiran->judul_dokumen}' berhasil dipindai dan dikonversi menjadi PDF ({$lampiran->jumlah_halaman} Halaman).",
+                    'data' => $lampiran,
                 ]);
             }
 
-            return redirect()->route('admin.bosp.index', ['tahun' => $tahun, 'tahap' => $tahap])
+            return redirect()->route('admin.bosp.index', ['tahun' => $tahun])
                 ->with('sukses', "Dokumen '{$lampiran->judul_dokumen}' berhasil dipindai dan dikonversi menjadi PDF resmi ({$lampiran->jumlah_halaman} Halaman).");
         } catch (\Throwable $e) {
             if ($request->expectsJson() || $request->ajax()) {
                 return response()->json([
                     'sukses' => false,
-                    'pesan'  => 'Gagal memproses pemindaian dokumen: ' . $e->getMessage(),
+                    'pesan' => 'Gagal memproses pemindaian dokumen: '.$e->getMessage(),
                 ], 500);
             }
 
             return redirect()->back()
                 ->withInput()
-                ->with('error', 'Gagal memproses pemindaian dokumen: ' . $e->getMessage());
+                ->with('error', 'Gagal memproses pemindaian dokumen: '.$e->getMessage());
         }
     }
 
@@ -343,38 +342,36 @@ class BospLpjAdminController extends Controller
     public function updateLampiran(Request $request, BospLampiranPdf $lampiran): RedirectResponse
     {
         $validated = $request->validate([
-            'judul_dokumen'      => ['required', 'string', 'max:255'],
-            'kategori_lampiran'  => ['required', 'string', 'max:100'],
-            'kategori_kustom'    => ['nullable', 'string', 'max:100'],
+            'judul_dokumen' => ['required', 'string', 'max:255'],
+            'kategori_lampiran' => ['required', 'string', 'max:100'],
+            'kategori_kustom' => ['nullable', 'string', 'max:100'],
             'nomor_surat_berkas' => ['nullable', 'string', 'max:100'],
-            'tanggal_berkas'     => ['nullable', 'date'],
-            'urutan'             => ['required', 'integer', 'min:1', 'max:999'],
-            'berkas_pdf'         => ['nullable', 'file', 'mimes:pdf', 'max:25600'],
+            'tanggal_berkas' => ['nullable', 'date'],
+            'urutan' => ['required', 'integer', 'min:1', 'max:999'],
+            'berkas_pdf' => ['nullable', 'file', 'mimes:pdf', 'max:25600'],
         ]);
 
         try {
             $kategori = $validated['kategori_lampiran'];
-            if ($kategori === 'kustom_baru' && !empty($validated['kategori_kustom'])) {
+            if ($kategori === 'kustom_baru' && ! empty($validated['kategori_kustom'])) {
                 $kategori = strtolower(trim(preg_replace('/[^A-Za-z0-9_]/', '_', $validated['kategori_kustom'])));
             }
 
             $targetUrutan = (int) $validated['urutan'];
             $urutanLama = $lampiran->urutan;
             $tahun = $lampiran->tahun_anggaran;
-            $tahap = $lampiran->tahap;
+            $tahap = 'tahunan';
 
             // Jika urutan berubah, sesuaikan urutan berkas lainnya
             if ($targetUrutan !== $urutanLama) {
                 if ($targetUrutan < $urutanLama) {
                     BospLampiranPdf::where('tahun_anggaran', $tahun)
-                        ->where('tahap', $tahap)
                         ->where('id', '!=', $lampiran->id)
                         ->where('urutan', '>=', $targetUrutan)
                         ->where('urutan', '<', $urutanLama)
                         ->increment('urutan');
                 } else {
                     BospLampiranPdf::where('tahun_anggaran', $tahun)
-                        ->where('tahap', $tahap)
                         ->where('id', '!=', $lampiran->id)
                         ->where('urutan', '>', $urutanLama)
                         ->where('urutan', '<=', $targetUrutan)
@@ -383,16 +380,16 @@ class BospLpjAdminController extends Controller
             }
 
             $updateData = [
-                'judul_dokumen'      => $validated['judul_dokumen'],
-                'kategori_lampiran'  => $kategori,
+                'judul_dokumen' => $validated['judul_dokumen'],
+                'kategori_lampiran' => $kategori,
                 'nomor_surat_berkas' => $validated['nomor_surat_berkas'] ?? null,
-                'tanggal_berkas'     => $validated['tanggal_berkas'] ?? null,
-                'urutan'             => $targetUrutan,
+                'tanggal_berkas' => $validated['tanggal_berkas'] ?? null,
+                'urutan' => $targetUrutan,
             ];
 
             if ($request->hasFile('berkas_pdf')) {
                 $file = $request->file('berkas_pdf');
-                
+
                 // Hapus file lama jika ada
                 if ($lampiran->file_pdf_path && Storage::disk('public')->exists($lampiran->file_pdf_path)) {
                     Storage::disk('public')->delete($lampiran->file_pdf_path);
@@ -404,7 +401,7 @@ class BospLpjAdminController extends Controller
 
                 try {
                     $fullPath = Storage::disk('public')->path($path);
-                    $pdf = new Fpdi();
+                    $pdf = new Fpdi;
                     $updateData['jumlah_halaman'] = $pdf->setSourceFile($fullPath);
                 } catch (\Throwable $e) {
                     $updateData['jumlah_halaman'] = 1;
@@ -416,20 +413,19 @@ class BospLpjAdminController extends Controller
             // Normalisasi agar nomor urut tetap rapat 1..N
             $this->normalisasiUrutan($tahun, $tahap);
 
-            LogAudit::catat('update_lampiran_bosp', "Memperbarui metadata lampiran BOSP '{$lampiran->judul_dokumen}'");
+            LogAudit::catat('update_lampiran_bosp', "Memperbarui metadata lampiran LPJ '{$lampiran->judul_dokumen}'");
 
-            return redirect()->route('admin.bosp.index', ['tahun' => $tahun, 'tahap' => $tahap])
+            return redirect()->route('admin.bosp.index', ['tahun' => $tahun])
                 ->with('sukses', "Data lampiran PDF '{$lampiran->judul_dokumen}' berhasil diperbarui.");
         } catch (\Throwable $e) {
             return redirect()->back()
                 ->withInput()
-                ->with('error', 'Gagal memperbarui lampiran: ' . $e->getMessage());
+                ->with('error', 'Gagal memperbarui lampiran: '.$e->getMessage());
         }
     }
 
     /**
      * Ubah Posisi / Urutan Lampiran PDF secara Dinamis (Naik / Turun).
-     * Menggunakan koleksi index-swapping yang 100% deterministik dan bebas angka kembar.
      */
     public function ubahUrutan(Request $request, BospLampiranPdf $lampiran): RedirectResponse
     {
@@ -439,33 +435,28 @@ class BospLpjAdminController extends Controller
 
         $arah = $validated['arah'];
         $tahun = $lampiran->tahun_anggaran;
-        $tahap = $lampiran->tahap;
+        $tahap = 'tahunan';
 
-        // Ambil seluruh lampiran untuk tahun & tahap ini dalam urutan saat ini
         $items = BospLampiranPdf::where('tahun_anggaran', $tahun)
-            ->where('tahap', $tahap)
             ->orderBy('urutan')
             ->orderBy('id')
             ->get();
 
-        $currentIndex = $items->search(fn($item) => $item->id === $lampiran->id);
+        $currentIndex = $items->search(fn ($item) => $item->id === $lampiran->id);
 
         if ($currentIndex !== false) {
             if ($arah === 'naik' && $currentIndex > 0) {
-                // Tukar posisi dengan item di atasnya
                 $targetIndex = $currentIndex - 1;
                 $temp = $items[$currentIndex];
                 $items[$currentIndex] = $items[$targetIndex];
                 $items[$targetIndex] = $temp;
             } elseif ($arah === 'turun' && $currentIndex < $items->count() - 1) {
-                // Tukar posisi dengan item di bawahnya
                 $targetIndex = $currentIndex + 1;
                 $temp = $items[$currentIndex];
                 $items[$currentIndex] = $items[$targetIndex];
                 $items[$targetIndex] = $temp;
             }
 
-            // Terapkan penomoran sekuensial rapat 1, 2, 3, ... N ke seluruh item
             $urutanBaru = 1;
             foreach ($items as $item) {
                 if ($item->urutan !== $urutanBaru) {
@@ -475,7 +466,7 @@ class BospLpjAdminController extends Controller
             }
         }
 
-        return redirect()->route('admin.bosp.index', ['tahun' => $tahun, 'tahap' => $tahap])
+        return redirect()->route('admin.bosp.index', ['tahun' => $tahun])
             ->with('sukses', "Urutan lampiran '{$lampiran->judul_dokumen}' berhasil dipindahkan.");
     }
 
@@ -485,7 +476,7 @@ class BospLpjAdminController extends Controller
     public function hapusLampiran(BospLampiranPdf $lampiran): RedirectResponse
     {
         $tahun = $lampiran->tahun_anggaran;
-        $tahap = $lampiran->tahap;
+        $tahap = 'tahunan';
         $judul = $lampiran->judul_dokumen;
 
         if ($lampiran->file_pdf_path && Storage::disk('public')->exists($lampiran->file_pdf_path)) {
@@ -497,91 +488,114 @@ class BospLpjAdminController extends Controller
         // Normalisasi nomor urutan agar tidak berlubang (1..N)
         $this->normalisasiUrutan($tahun, $tahap);
 
-        LogAudit::catat('hapus_lampiran_bosp', "Menghapus lampiran PDF BOSP '{$judul}' Tahun {$tahun}");
+        LogAudit::catat('hapus_lampiran_bosp', "Menghapus lampiran PDF LPJ '{$judul}' Tahun {$tahun}");
 
-        return redirect()->route('admin.bosp.index', ['tahun' => $tahun, 'tahap' => $tahap])
+        return redirect()->route('admin.bosp.index', ['tahun' => $tahun])
             ->with('sukses', "Lampiran PDF '{$judul}' berhasil dihapus.");
     }
 
     /**
-     * Mesin Penggabung PDF Otomatis: Menggabungkan seluruh lampiran PDF tahun terpilih menjadi 1 File Bundel LPJ BOSP Resmi.
+     * Mesin Penggabung PDF Otomatis: Menggabungkan seluruh lampiran PDF dengan Halaman Cover Dinamis.
      */
-    public function gabungkanPdf(Request $request, int $tahun, string $tahap, LayananPenggabungPdf $mergerService): RedirectResponse
+    public function gabungkanPdf(Request $request, int $tahun, LayananPenggabungPdf $mergerService, ?string $tahap = 'tahunan'): RedirectResponse
     {
+        $validated = $request->validate([
+            'judul_cover' => ['nullable', 'string', 'max:255'],
+            'subjudul_cover' => ['nullable', 'string', 'max:255'],
+            'nama_lembaga' => ['nullable', 'string', 'max:255'],
+            'subteks_lembaga' => ['nullable', 'string', 'max:255'],
+            'nomor_sptjm' => ['nullable', 'string', 'max:150'],
+            'nama_kepala' => ['nullable', 'string', 'max:150'],
+            'nip_nik_kepala' => ['nullable', 'string', 'max:100'],
+            'tempat_tanggal_pengesahan' => ['nullable', 'string', 'max:150'],
+            'catatan_kaki_cover' => ['nullable', 'string', 'max:255'],
+            'tampilkan_daftar_isi' => ['nullable'],
+        ]);
+
+        $tahap = 'tahunan';
+
         // 1. Pastikan urutan ternormalisasi sebelum kompilasi
         $this->normalisasiUrutan($tahun, $tahap);
 
         // 2. Ambil seluruh berkas lampiran PDF
         $daftarLampiran = BospLampiranPdf::where('tahun_anggaran', $tahun)
-            ->where('tahap', $tahap)
             ->orderBy('urutan')
             ->orderBy('id')
             ->get();
 
         if ($daftarLampiran->isEmpty()) {
             return redirect()->back()
-                ->with('error', "Tidak ada berkas lampiran PDF yang diunggah untuk Tahun {$tahun} ({$tahap}). Silakan unggah lampiran terlebih dahulu.");
+                ->with('error', "Tidak ada berkas lampiran PDF yang diunggah untuk Tahun {$tahun}. Silakan unggah lampiran terlebih dahulu.");
         }
 
         try {
             $berkasPayload = $daftarLampiran->map(function ($item) {
                 return [
-                    'path'     => $item->file_pdf_path,
-                    'judul'    => "{$item->label_kategori} - {$item->judul_dokumen}",
+                    'path' => $item->file_pdf_path,
+                    'judul' => "{$item->label_kategori} - {$item->judul_dokumen}",
                     'kategori' => $item->kategori_lampiran,
                 ];
             })->toArray();
 
             $metadata = [
-                'tahun'        => $tahun,
-                'tahap'        => $tahap,
-                'nama_lembaga' => (string) setting('nama_lembaga', 'PKBM Pintar Berbakat'),
-                'nomor_sptjm'  => "SPTJM-BOP/{$tahun}/" . strtoupper(str_replace('_', '-', $tahap)),
-                'kepala'       => (string) setting('nama_pimpinan', 'Drs. H. Ahmad Sudrajat, M.Pd.'),
+                'tahun' => $tahun,
+                'tahap' => 'tahunan',
+                'judul_cover' => ! empty($validated['judul_cover']) ? $validated['judul_cover'] : 'BUNDEL LAPORAN PERTANGGUNGJAWABAN (LPJ)',
+                'subjudul_cover' => ! empty($validated['subjudul_cover']) ? $validated['subjudul_cover'] : 'PENDIDIKAN NON-FORMAL KESETARAAN',
+                'nama_lembaga' => ! empty($validated['nama_lembaga']) ? $validated['nama_lembaga'] : (string) setting('nama_lembaga', 'PKBM Pintar Berbakat'),
+                'subteks_lembaga' => ! empty($validated['subteks_lembaga']) ? $validated['subteks_lembaga'] : 'Pendidikan Non-Formal Kesetaraan Paket A, Paket B, dan Paket C',
+                'nomor_sptjm' => ! empty($validated['nomor_sptjm']) ? $validated['nomor_sptjm'] : ("SPTJM-LPJ/{$tahun}/TAHUNAN"),
+                'nama_kepala' => ! empty($validated['nama_kepala']) ? $validated['nama_kepala'] : (string) setting('nama_pimpinan', 'Drs. H. Ahmad Sudrajat, M.Pd.'),
+                'nip_nik_kepala' => $validated['nip_nik_kepala'] ?? null,
+                'tempat_tanggal_pengesahan' => ! empty($validated['tempat_tanggal_pengesahan']) ? $validated['tempat_tanggal_pengesahan'] : ('Bekasi, '.now()->translatedFormat('d F Y')),
+                'catatan_kaki_cover' => ! empty($validated['catatan_kaki_cover']) ? $validated['catatan_kaki_cover'] : 'Disusun dan Disahkan untuk Keperluan Audit Dinas Pendidikan & Visitasi Asesor BAN-PDM',
+                'tampilkan_daftar_isi' => $request->has('tampilkan_daftar_isi') ? (bool) $request->input('tampilkan_daftar_isi') : true,
             ];
 
-            // Eksekusi penggabungan berkas
+            // Eksekusi penggabungan berkas dengan cover kustom
             $hasilKompilasi = $mergerService->gabungkanPdf($berkasPayload, $metadata);
 
             // Simpan ke catatan Bundel
             $bundel = BospBundelTahunan::updateOrCreate(
-                ['tahun_anggaran' => $tahun, 'tahap' => $tahap],
+                ['tahun_anggaran' => $tahun],
                 [
-                    'nama_bundel'             => "Bundel Lengkap LPJ BOP Kesetaraan {$tahun} ({$tahap})",
-                    'file_bundel_pdf_path'    => $hasilKompilasi['file_path'],
-                    'total_halaman'           => $hasilKompilasi['total_halaman'],
+                    'tahap' => 'tahunan',
+                    'nama_bundel' => "Bundel Lengkap LPJ Kesetaraan {$tahun}",
+                    'file_bundel_pdf_path' => $hasilKompilasi['file_path'],
+                    'total_halaman' => $hasilKompilasi['total_halaman'],
                     'total_lampiran_digabung' => count($berkasPayload),
-                    'ukuran_file_byte'        => $hasilKompilasi['ukuran_byte'],
-                    'status_kelengkapan'      => 'lengkap',
-                    'tanggal_kompilasi'       => now(),
-                    'dikompilasi_oleh'        => auth()->id(),
+                    'ukuran_file_byte' => $hasilKompilasi['ukuran_byte'],
+                    'status_kelengkapan' => 'lengkap',
+                    'metadata_cover' => $metadata,
+                    'tanggal_kompilasi' => now(),
+                    'dikompilasi_oleh' => auth()->id(),
                 ]
             );
 
             LogAudit::catat(
                 'gabungkan_bundel_bosp',
-                "Menggabungkan {$bundel->total_lampiran_digabung} lampiran PDF menjadi 1 file bundel LPJ BOSP {$tahun} ({$bundel->total_halaman} Halaman)"
+                "Menggabungkan {$bundel->total_lampiran_digabung} lampiran PDF menjadi 1 file bundel LPJ {$tahun} ({$bundel->total_halaman} Halaman) dengan cover dinamis"
             );
 
-            return redirect()->route('admin.bosp.index', ['tahun' => $tahun, 'tahap' => $tahap])
-                ->with('sukses', "Berhasil menggabungkan {$bundel->total_lampiran_digabung} lampiran PDF menjadi 1 File Bundel LPJ BOSP Resmi ({$bundel->total_halaman} Halaman).");
+            return redirect()->route('admin.bosp.index', ['tahun' => $tahun])
+                ->with('sukses', "Berhasil menggabungkan {$bundel->total_lampiran_digabung} lampiran PDF menjadi 1 File Bundel LPJ Resmi ({$bundel->total_halaman} Halaman) dengan cover yang disesuaikan.");
         } catch (\Throwable $e) {
             return redirect()->back()
-                ->with('error', 'Gagal menggabungkan berkas PDF: ' . $e->getMessage());
+                ->with('error', 'Gagal menggabungkan berkas PDF: '.$e->getMessage());
         }
     }
 
     /**
-     * Unduh File Bundel Lengkap LPJ BOSP Hasil Penggabungan.
+     * Unduh File Bundel Lengkap LPJ Hasil Penggabungan.
      */
     public function unduhBundelPdf(BospBundelTahunan $bundel): BinaryFileResponse|RedirectResponse
     {
-        if (!$bundel->file_bundel_pdf_path || !Storage::disk('public')->exists($bundel->file_bundel_pdf_path)) {
+        if (! $bundel->file_bundel_pdf_path || ! Storage::disk('public')->exists($bundel->file_bundel_pdf_path)) {
             return redirect()->back()->with('error', 'Berkas bundel PDF belum dibuat atau tidak ditemukan.');
         }
 
         $fullPath = Storage::disk('public')->path($bundel->file_bundel_pdf_path);
-        $namaDownload = "LPJ_BOSP_{$bundel->tahun_anggaran}_{$bundel->tahap}_PKBM_PINTAR_BERBAKAT.pdf";
+        $namaDownload = "LPJ_{$bundel->tahun_anggaran}_PKBM_PINTAR_BERBAKAT.pdf";
 
         return response()->download($fullPath, $namaDownload, [
             'Content-Type' => 'application/pdf',
@@ -591,10 +605,9 @@ class BospLpjAdminController extends Controller
     /**
      * Unduh Seluruh Berkas Lampiran PDF dalam Satu Arsip ZIP.
      */
-    public function downloadZip(int $tahun, string $tahap): BinaryFileResponse|RedirectResponse
+    public function downloadZip(int $tahun, ?string $tahap = 'tahunan'): BinaryFileResponse|RedirectResponse
     {
         $daftarLampiran = BospLampiranPdf::where('tahun_anggaran', $tahun)
-            ->where('tahap', $tahap)
             ->orderBy('urutan')
             ->orderBy('id')
             ->get();
@@ -603,11 +616,11 @@ class BospLpjAdminController extends Controller
             return redirect()->back()->with('error', "Tidak ada berkas lampiran PDF untuk Tahun {$tahun}.");
         }
 
-        $zipName = "Arsip_Lampiran_BOSP_{$tahun}_{$tahap}.zip";
+        $zipName = "Arsip_Lampiran_LPJ_{$tahun}.zip";
         Storage::disk('public')->makeDirectory('bosp/temp');
-        $zipPath = Storage::disk('public')->path('bosp/temp/' . $zipName);
+        $zipPath = Storage::disk('public')->path('bosp/temp/'.$zipName);
 
-        $zip = new ZipArchive();
+        $zip = new ZipArchive;
         if ($zip->open($zipPath, ZipArchive::CREATE | ZipArchive::OVERWRITE) !== true) {
             return redirect()->back()->with('error', 'Gagal membuat berkas ZIP.');
         }
@@ -625,5 +638,103 @@ class BospLpjAdminController extends Controller
         $zip->close();
 
         return response()->download($zipPath, $zipName)->deleteFileAfterSend(true);
+    }
+
+    /**
+     * Simpan Kategori Lampiran BOSP Baru.
+     */
+    public function simpanKategori(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'label' => ['required', 'string', 'max:150'],
+            'kode' => ['nullable', 'string', 'max:100', 'regex:/^[a-zA-Z0-9_]+$/'],
+            'deskripsi' => ['nullable', 'string', 'max:500'],
+            'wajib' => ['nullable'],
+            'urutan' => ['nullable', 'integer', 'min:1', 'max:999'],
+            'icon' => ['nullable', 'string', 'max:50'],
+        ], [
+            'label.required' => 'Nama/Label kategori wajib diisi.',
+            'kode.regex' => 'Format kode kategori hanya boleh berupa huruf, angka, dan garis bawah (_).',
+        ]);
+
+        $kode = ! empty($validated['kode'])
+            ? strtolower(trim($validated['kode']))
+            : BospKategori::buatSlugKode($validated['label']);
+
+        if (BospKategori::where('kode', $kode)->exists()) {
+            return redirect()->back()
+                ->withInput()
+                ->with('error', "Kode kategori '{$kode}' sudah digunakan. Silakan gunakan nama/kode lain.");
+        }
+
+        $urutan = ! empty($validated['urutan'])
+            ? (int) $validated['urutan']
+            : ((BospKategori::max('urutan') ?? 0) + 1);
+
+        $kategori = BospKategori::create([
+            'kode' => $kode,
+            'label' => $validated['label'],
+            'deskripsi' => $validated['deskripsi'] ?? null,
+            'wajib' => $request->has('wajib') ? (bool) $request->input('wajib') : false,
+            'urutan' => $urutan,
+            'icon' => ! empty($validated['icon']) ? $validated['icon'] : 'folder',
+            'is_bawaan' => false,
+            'is_aktif' => true,
+        ]);
+
+        LogAudit::catat('tambah_kategori_bosp', "Menambahkan kategori lampiran BOSP baru: '{$kategori->label}' [{$kategori->kode}]");
+
+        return redirect()->back()
+            ->with('sukses', "Kategori lampiran BOSP '{$kategori->label}' berhasil ditambahkan.");
+    }
+
+    /**
+     * Perbarui Kategori Lampiran BOSP (Label, Deskripsi, Status Wajib, Urutan, Ikon).
+     */
+    public function updateKategori(Request $request, BospKategori $kategori): RedirectResponse
+    {
+        $validated = $request->validate([
+            'label' => ['required', 'string', 'max:150'],
+            'deskripsi' => ['nullable', 'string', 'max:500'],
+            'wajib' => ['nullable'],
+            'urutan' => ['required', 'integer', 'min:1', 'max:999'],
+            'icon' => ['nullable', 'string', 'max:50'],
+        ], [
+            'label.required' => 'Nama/Label kategori wajib diisi.',
+            'urutan.required' => 'Nomor urutan wajib diisi.',
+        ]);
+
+        $kategori->update([
+            'label' => $validated['label'],
+            'deskripsi' => $validated['deskripsi'] ?? null,
+            'wajib' => $request->has('wajib') ? (bool) $request->input('wajib') : false,
+            'urutan' => (int) $validated['urutan'],
+            'icon' => ! empty($validated['icon']) ? $validated['icon'] : $kategori->icon,
+        ]);
+
+        LogAudit::catat('update_kategori_bosp', "Memperbarui kategori BOSP '{$kategori->label}' [{$kategori->kode}]");
+
+        return redirect()->back()
+            ->with('sukses', "Kategori BOSP '{$kategori->label}' berhasil diperbarui.");
+    }
+
+    /**
+     * Hapus Kategori Lampiran BOSP Kustom.
+     */
+    public function hapusKategori(BospKategori $kategori): RedirectResponse
+    {
+        $totalPenggunaan = BospLampiranPdf::where('kategori_lampiran', $kategori->kode)->count();
+        if ($totalPenggunaan > 0) {
+            return redirect()->back()
+                ->with('error', "Kategori '{$kategori->label}' tidak dapat dihapus karena masih digunakan oleh {$totalPenggunaan} berkas lampiran.");
+        }
+
+        $label = $kategori->label;
+        $kategori->delete();
+
+        LogAudit::catat('hapus_kategori_bosp', "Menghapus kategori lampiran BOSP '{$label}'");
+
+        return redirect()->back()
+            ->with('sukses', "Kategori lampiran BOSP '{$label}' berhasil dihapus.");
     }
 }

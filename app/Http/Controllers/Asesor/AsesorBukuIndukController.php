@@ -18,8 +18,8 @@ class AsesorBukuIndukController extends Controller
     public function index(Request $request): View
     {
         $program = $request->get('program');
-        $status  = $request->get('status');
-        $cari    = $request->get('cari');
+        $status = $request->get('status');
+        $cari = $request->get('cari');
 
         $query = PesertaDidik::with(['pengguna', 'rombel']);
 
@@ -34,9 +34,9 @@ class AsesorBukuIndukController extends Controller
         if ($cari) {
             $query->where(function ($q) use ($cari) {
                 $q->where('nama_lengkap', 'like', "%{$cari}%")
-                  ->orWhere('nomor_register', 'like', "%{$cari}%")
-                  ->orWhere('nisn', 'like', "%{$cari}%")
-                  ->orWhere('nik', 'like', "%{$cari}%");
+                    ->orWhere('nomor_register', 'like', "%{$cari}%")
+                    ->orWhere('nisn', 'like', "%{$cari}%")
+                    ->orWhere('nik', 'like', "%{$cari}%");
             });
         }
 

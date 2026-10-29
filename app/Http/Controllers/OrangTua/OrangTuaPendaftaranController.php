@@ -5,23 +5,70 @@ declare(strict_types=1);
 namespace App\Http\Controllers\OrangTua;
 
 use App\Http\Controllers\Controller;
+use App\Models\DokumenPesertaDidik;
 use App\Models\PendaftaranPmb;
 use App\Models\PesertaDidik;
 use App\Models\ProgramPendidikan;
+use App\Models\TagihanPembayaran;
+use App\Models\TagihanRiwayatPembayaran;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
 
 class OrangTuaPendaftaranController extends Controller
 {
     public function dashboard(): View
     {
+        $waliId = Auth::id();
         $anakList = PesertaDidik::with(['rombel', 'dokumen'])
-            ->where('wali_id', Auth::id())
+            ->where('wali_id', $waliId)
             ->get();
 
-        return view('orangtua.dashboard', compact('anakList'));
+        $anakIds = $anakList->pluck('id')->toArray();
+
+        // Statistik Finansial Tagihan Anak
+        $totalKewajiban = 0.0;
+        $totalTerbayar = 0.0;
+        $totalBelumDibayar = 0.0;
+        $totalMenungguKonfirmasi = 0;
+        $tagihanAktifList = collect();
+
+        if (! empty($anakIds)) {
+            $totalKewajiban = (float) TagihanPembayaran::whereIn('peserta_didik_id', $anakIds)
+                ->where('status', '!=', 'tidak_aktif')
+                ->sum('nominal_tagihan');
+
+            $totalTerbayar = (float) TagihanPembayaran::whereIn('peserta_didik_id', $anakIds)
+                ->where('status', '!=', 'tidak_aktif')
+                ->sum('total_terbayar');
+
+            $totalBelumDibayar = max(0.0, $totalKewajiban - $totalTerbayar);
+
+            $totalMenungguKonfirmasi = TagihanRiwayatPembayaran::whereHas('tagihan', function ($q) use ($anakIds) {
+                $q->whereIn('peserta_didik_id', $anakIds);
+            })->where('status_verifikasi', 'menunggu')->count();
+
+            $tagihanAktifList = TagihanPembayaran::with(['pesertaDidik', 'kategoriLabel'])
+                ->whereIn('peserta_didik_id', $anakIds)
+                ->whereIn('status', ['belum_dibayar', 'dicicil', 'menunggu_konfirmasi'])
+                ->orderBy('tanggal_jatuh_tempo')
+                ->take(5)
+                ->get();
+        }
+
+        $totalDokumen = $anakList->sum(fn ($a) => $a->dokumen->count());
+
+        return view('orangtua.dashboard', compact(
+            'anakList',
+            'totalKewajiban',
+            'totalTerbayar',
+            'totalBelumDibayar',
+            'totalMenungguKonfirmasi',
+            'tagihanAktifList',
+            'totalDokumen'
+        ));
     }
 
     public function index(): View
@@ -38,22 +85,22 @@ class OrangTuaPendaftaranController extends Controller
     public function simpan(Request $request): RedirectResponse
     {
         $request->validate([
-            'nama_lengkap'       => ['required', 'string', 'max:255'],
-            'nomor_wa'           => ['required', 'string', 'max:50'],
-            'tujuan_program'     => ['required', 'string', 'max:255'],
-            'daerah_asal'        => ['required', 'string', 'max:255'],
-            'domisili_saat_ini'  => ['required', 'string', 'max:255'],
-            'tanggal_lahir'      => ['required', 'date'],
+            'nama_lengkap' => ['required', 'string', 'max:255'],
+            'nomor_wa' => ['required', 'string', 'max:50'],
+            'tujuan_program' => ['required', 'string', 'max:255'],
+            'daerah_asal' => ['required', 'string', 'max:255'],
+            'domisili_saat_ini' => ['required', 'string', 'max:255'],
+            'tanggal_lahir' => ['required', 'date'],
             'apakah_luar_negeri' => ['nullable', 'boolean'],
-            'catatan_pmb'        => ['nullable', 'string'],
-            'berkas_pasfoto'        => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
-            'berkas_kk'             => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp,pdf', 'max:5120'],
-            'berkas_akta'           => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp,pdf', 'max:5120'],
-            'berkas_ktp_siswa'      => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp,pdf', 'max:5120'],
-            'berkas_ktp_ayah'       => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp,pdf', 'max:5120'],
-            'berkas_ktp_ibu'        => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp,pdf', 'max:5120'],
-            'berkas_ktp_wali'       => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp,pdf', 'max:5120'],
-            'berkas_ijazah'         => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp,pdf', 'max:5120'],
+            'catatan_pmb' => ['nullable', 'string'],
+            'berkas_pasfoto' => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
+            'berkas_kk' => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp,pdf', 'max:5120'],
+            'berkas_akta' => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp,pdf', 'max:5120'],
+            'berkas_ktp_siswa' => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp,pdf', 'max:5120'],
+            'berkas_ktp_ayah' => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp,pdf', 'max:5120'],
+            'berkas_ktp_ibu' => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp,pdf', 'max:5120'],
+            'berkas_ktp_wali' => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp,pdf', 'max:5120'],
+            'berkas_ijazah' => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp,pdf', 'max:5120'],
             'berkas_surat_psikolog' => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp,pdf', 'max:5120'],
         ]);
 
@@ -61,29 +108,29 @@ class OrangTuaPendaftaranController extends Controller
 
         $pmb = PendaftaranPmb::create([
             'nomor_pendaftaran' => $nomorPendaftaran,
-            'nama_lengkap'       => $request->nama_lengkap,
-            'nomor_wa'           => $request->nomor_wa,
+            'nama_lengkap' => $request->nama_lengkap,
+            'nomor_wa' => $request->nomor_wa,
             'kategori_pendaftar' => 'orang_tua',
-            'tujuan_program'     => $request->tujuan_program,
-            'daerah_asal'        => $request->daerah_asal,
-            'domisili_saat_ini'  => $request->domisili_saat_ini,
-            'tanggal_lahir'      => $request->tanggal_lahir,
+            'tujuan_program' => $request->tujuan_program,
+            'daerah_asal' => $request->daerah_asal,
+            'domisili_saat_ini' => $request->domisili_saat_ini,
+            'tanggal_lahir' => $request->tanggal_lahir,
             'apakah_luar_negeri' => $request->boolean('apakah_luar_negeri'),
-            'catatan_pmb'        => $request->catatan_pmb,
-            'status'             => 'baru',
-            'pengguna_id'        => Auth::id(),
+            'catatan_pmb' => $request->catatan_pmb,
+            'status' => 'baru',
+            'pengguna_id' => Auth::id(),
         ]);
 
         // Simpan Berkas Dokumen Pendukung PMB
         $mapDokumen = [
-            'berkas_pasfoto'        => 'pasfoto',
-            'berkas_kk'             => 'kk',
-            'berkas_akta'           => 'akta',
-            'berkas_ktp_siswa'      => 'ktp_siswa',
-            'berkas_ktp_ayah'       => 'ktp_ayah',
-            'berkas_ktp_ibu'        => 'ktp_ibu',
-            'berkas_ktp_wali'       => 'ktp_wali',
-            'berkas_ijazah'         => 'ijazah_terakhir',
+            'berkas_pasfoto' => 'pasfoto',
+            'berkas_kk' => 'kk',
+            'berkas_akta' => 'akta',
+            'berkas_ktp_siswa' => 'ktp_siswa',
+            'berkas_ktp_ayah' => 'ktp_ayah',
+            'berkas_ktp_ibu' => 'ktp_ibu',
+            'berkas_ktp_wali' => 'ktp_wali',
+            'berkas_ijazah' => 'ijazah_terakhir',
             'berkas_surat_psikolog' => 'surat_psikolog',
         ];
 
@@ -94,18 +141,18 @@ class OrangTuaPendaftaranController extends Controller
                 $format = $file->getClientOriginalExtension();
                 $path = $file->store('dokumen_pmb', 'public');
 
-                \App\Models\DokumenPesertaDidik::create([
+                DokumenPesertaDidik::create([
                     'pendaftaran_pmb_id' => $pmb->id,
-                    'jenis_dokumen'      => $jenis,
-                    'nama_berkas'        => $namaBerkas,
-                    'path_berkas'        => $path,
-                    'format_berkas'      => $format,
+                    'jenis_dokumen' => $jenis,
+                    'nama_berkas' => $namaBerkas,
+                    'path_berkas' => $path,
+                    'format_berkas' => $format,
                 ]);
             }
         }
 
         return redirect()->route('orangtua.pendaftaran')
-            ->with('sukses', 'Pendaftaran anak Anda berhasil dikirim dengan Nomor: ' . $nomorPendaftaran . '.');
+            ->with('sukses', 'Pendaftaran anak Anda berhasil dikirim dengan Nomor: '.$nomorPendaftaran.'.');
     }
 
     public function perkembangan(Request $request): View
@@ -115,8 +162,8 @@ class OrangTuaPendaftaranController extends Controller
             ->get();
 
         $selectedAnakId = $request->query('anak_id', $anakList->first()?->id);
-        $selectedAnak = $anakList->firstWhere('id', (int)$selectedAnakId) ?? $anakList->first();
-        
+        $selectedAnak = $anakList->firstWhere('id', (int) $selectedAnakId) ?? $anakList->first();
+
         $raporTerbaru = null;
         if ($selectedAnak) {
             $raporTerbaru = $selectedAnak->rapor()
@@ -126,9 +173,9 @@ class OrangTuaPendaftaranController extends Controller
         }
 
         return view('orangtua.perkembangan', [
-            'anakList'     => $anakList,
+            'anakList' => $anakList,
             'selectedAnak' => $selectedAnak,
-            'rapor'        => $raporTerbaru,
+            'rapor' => $raporTerbaru,
         ]);
     }
 
@@ -139,24 +186,24 @@ class OrangTuaPendaftaranController extends Controller
             ->get();
 
         $selectedAnakId = $request->query('anak_id', $anakList->first()?->id);
-        $selectedAnak = $anakList->firstWhere('id', (int)$selectedAnakId) ?? $anakList->first();
+        $selectedAnak = $anakList->firstWhere('id', (int) $selectedAnakId) ?? $anakList->first();
 
         $raporList = $selectedAnak ? $selectedAnak->rapor()->with('tahunAjaran')->latest()->get() : collect();
 
         return view('orangtua.kehadiran', [
-            'anakList'     => $anakList,
+            'anakList' => $anakList,
             'selectedAnak' => $selectedAnak,
-            'raporList'    => $raporList,
+            'raporList' => $raporList,
         ]);
     }
 
     public function unggahDokumen(Request $request, PesertaDidik $siswa): RedirectResponse
     {
-        $validJenis = implode(',', array_keys(\App\Models\DokumenPesertaDidik::DAFTAR_JENIS_DOKUMEN));
+        $validJenis = implode(',', array_keys(DokumenPesertaDidik::DAFTAR_JENIS_DOKUMEN));
 
         $request->validate([
-            'jenis_dokumen' => ['required', 'string', 'in:' . $validJenis],
-            'berkas'        => ['required', 'file', 'mimes:jpg,jpeg,png,webp,pdf,docx', 'max:5120'],
+            'jenis_dokumen' => ['required', 'string', 'in:'.$validJenis],
+            'berkas' => ['required', 'file', 'mimes:jpg,jpeg,png,webp,pdf,docx', 'max:5120'],
         ]);
 
         // Pastikan siswa ini memang anak dari orang tua yang login
@@ -167,22 +214,22 @@ class OrangTuaPendaftaranController extends Controller
         $file = $request->file('berkas');
         $namaBerkas = $file->getClientOriginalName();
         $format = $file->getClientOriginalExtension();
-        
+
         // Simpan file ke storage public
         $path = $file->store('dokumen_siswa', 'public');
 
-        $dokumenBaru = \App\Models\DokumenPesertaDidik::create([
+        $dokumenBaru = DokumenPesertaDidik::create([
             'peserta_didik_id' => $siswa->id,
-            'jenis_dokumen'    => $request->jenis_dokumen,
-            'nama_berkas'      => $namaBerkas,
-            'path_berkas'      => $path,
-            'format_berkas'    => $format,
+            'jenis_dokumen' => $request->jenis_dokumen,
+            'nama_berkas' => $namaBerkas,
+            'path_berkas' => $path,
+            'format_berkas' => $format,
         ]);
 
-        return back()->with('sukses', 'Dokumen ' . $dokumenBaru->label_jenis_dokumen . ' berhasil diunggah.');
+        return back()->with('sukses', 'Dokumen '.$dokumenBaru->label_jenis_dokumen.' berhasil diunggah.');
     }
 
-    public function hapusDokumen(\App\Models\DokumenPesertaDidik $dokumen): RedirectResponse
+    public function hapusDokumen(DokumenPesertaDidik $dokumen): RedirectResponse
     {
         // Pastikan dokumen milik siswa yang diwalikan oleh orang tua yang login
         if ($dokumen->pesertaDidik->wali_id !== Auth::id()) {
@@ -190,8 +237,8 @@ class OrangTuaPendaftaranController extends Controller
         }
 
         // Hapus file fisik
-        if ($dokumen->path_berkas && \Illuminate\Support\Facades\Storage::disk('public')->exists($dokumen->path_berkas)) {
-            \Illuminate\Support\Facades\Storage::disk('public')->delete($dokumen->path_berkas);
+        if ($dokumen->path_berkas && Storage::disk('public')->exists($dokumen->path_berkas)) {
+            Storage::disk('public')->delete($dokumen->path_berkas);
         }
 
         $dokumen->delete();

@@ -11,14 +11,14 @@ return new class extends Migration
      */
     public function up(): void
     {
-        $tableNames      = config('permission.table_names');
-        $columnNames     = config('permission.column_names');
+        $tableNames = config('permission.table_names');
+        $columnNames = config('permission.column_names');
         $pivotPermission = $columnNames['permission_pivot_key'] ?? 'permission_id';
-        $pivotRole       = $columnNames['role_pivot_key'] ?? 'role_id';
-        $modelMorphKey   = $columnNames['model_morph_key'] ?? 'model_id';
+        $pivotRole = $columnNames['role_pivot_key'] ?? 'role_id';
+        $modelMorphKey = $columnNames['model_morph_key'] ?? 'model_id';
 
         if (empty($tableNames)) {
-            throw new \Exception('Error: config/permission.php not loaded. Run [php artisan config:clear] and try again.');
+            throw new Exception('Error: config/permission.php not loaded. Run [php artisan config:clear] and try again.');
         }
 
         Schema::create($tableNames['permissions'], function (Blueprint $table) {
@@ -106,7 +106,7 @@ return new class extends Migration
         $tableNames = config('permission.table_names');
 
         if (empty($tableNames)) {
-            throw new \Exception('Error: config/permission.php not loaded. Run [php artisan config:clear] and try again.');
+            throw new Exception('Error: config/permission.php not loaded. Run [php artisan config:clear] and try again.');
         }
 
         Schema::dropIfExists($tableNames['role_has_permissions']);

@@ -15,7 +15,9 @@ class SuperAdminTest extends TestCase
     use RefreshDatabase;
 
     protected Pengguna $admin;
+
     protected Pengguna $kepalaSekolah;
+
     protected Pengguna $tutor;
 
     protected function setUp(): void
@@ -25,38 +27,38 @@ class SuperAdminTest extends TestCase
         // Siapkan roles
         Role::firstOrCreate(['name' => 'admin', 'guard_name' => 'web']);
         Role::firstOrCreate(['name' => 'kepala_sekolah', 'guard_name' => 'web']);
-        
+
         Role::firstOrCreate(['name' => 'tutor', 'guard_name' => 'web']);
         Role::firstOrCreate(['name' => 'peserta_didik', 'guard_name' => 'web']);
         Role::firstOrCreate(['name' => 'orang_tua', 'guard_name' => 'web']);
 
         $this->admin = Pengguna::create([
-            'nama'          => 'Administrator Utama Test',
+            'nama' => 'Administrator Utama Test',
             'nama_pengguna' => 'admin_test',
-            'email'         => 'admin@test.com',
-            'kata_sandi'    => Hash::make('password123'),
-            'peran'         => 'admin',
-            'status'        => 'aktif',
+            'email' => 'admin@test.com',
+            'kata_sandi' => Hash::make('password123'),
+            'peran' => 'admin',
+            'status' => 'aktif',
         ]);
         $this->admin->assignRole('admin');
 
         $this->kepalaSekolah = Pengguna::create([
-            'nama'          => 'Kepala Sekolah Test',
+            'nama' => 'Kepala Sekolah Test',
             'nama_pengguna' => 'kepala_test',
-            'email'         => 'kepala@test.com',
-            'kata_sandi'    => Hash::make('password123'),
-            'peran'         => 'kepala_sekolah',
-            'status'        => 'aktif',
+            'email' => 'kepala@test.com',
+            'kata_sandi' => Hash::make('password123'),
+            'peran' => 'kepala_sekolah',
+            'status' => 'aktif',
         ]);
         $this->kepalaSekolah->assignRole('kepala_sekolah');
 
         $this->tutor = Pengguna::create([
-            'nama'          => 'Tutor Test',
+            'nama' => 'Tutor Test',
             'nama_pengguna' => 'tutor_test',
-            'email'         => 'tutor@test.com',
-            'kata_sandi'    => Hash::make('password123'),
-            'peran'         => 'tutor',
-            'status'        => 'aktif',
+            'email' => 'tutor@test.com',
+            'kata_sandi' => Hash::make('password123'),
+            'peran' => 'tutor',
+            'status' => 'aktif',
         ]);
         $this->tutor->assignRole('tutor');
     }
@@ -118,19 +120,19 @@ class SuperAdminTest extends TestCase
     public function test_admin_dapat_membuat_pengguna_baru(): void
     {
         $response = $this->actingAs($this->admin)->post('/admin/pengguna', [
-            'nama'          => 'Pengguna Baru',
+            'nama' => 'Pengguna Baru',
             'nama_pengguna' => 'penggunabaru',
-            'email'         => 'baru@test.com',
-            'kata_sandi'    => 'secret123',
-            'peran'         => 'kepala_sekolah',
-            'status'        => 'aktif',
+            'email' => 'baru@test.com',
+            'kata_sandi' => 'secret123',
+            'peran' => 'kepala_sekolah',
+            'status' => 'aktif',
         ]);
 
         $response->assertRedirect('/admin/pengguna');
         $this->assertDatabaseHas('pengguna', [
             'nama_pengguna' => 'penggunabaru',
-            'email'         => 'baru@test.com',
-            'peran'         => 'kepala_sekolah',
+            'email' => 'baru@test.com',
+            'peran' => 'kepala_sekolah',
         ]);
     }
 

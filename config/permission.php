@@ -1,5 +1,8 @@
 <?php
 
+use Spatie\Permission\Models\Permission;
+use Spatie\Permission\Models\Role;
+
 return [
 
     'models' => [
@@ -7,8 +10,8 @@ return [
         /*
          * Model pengguna sistem yang menggunakan Spatie Permission.
          */
-        'permission' => Spatie\Permission\Models\Permission::class,
-        'role' => Spatie\Permission\Models\Role::class,
+        'permission' => Permission::class,
+        'role' => Role::class,
 
     ],
 
@@ -53,7 +56,7 @@ return [
 
     'cache' => [
 
-        'expiration_time' => \DateInterval::createFromDateString('24 hours'),
+        'expiration_time' => DateInterval::createFromDateString('24 hours'),
 
         'key' => 'spatie.permission.cache',
 

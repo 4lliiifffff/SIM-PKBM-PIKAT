@@ -20,7 +20,7 @@ class RencanaPembelajaran extends Model
 
     protected $casts = [
         'metode_pembelajaran' => 'array',
-        'alokasi_waktu'       => 'integer',
+        'alokasi_waktu' => 'integer',
     ];
 
     public function mataPelajaran(): BelongsTo

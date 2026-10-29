@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Actions\Kontak;
 
-use App\Models\PengaturanSitus;
 use App\Models\PesanMasuk;
 
 /**
@@ -20,24 +19,24 @@ final class ProsesFormKontakAction
     /**
      * Eksekusi action.
      *
-     * @param array $data Data tervalidasi dari FormKontakRequest
+     * @param  array  $data  Data tervalidasi dari FormKontakRequest
      * @return array{pesan_masuk: PesanMasuk, url_wa: string}
      */
     public function execute(array $data): array
     {
         // 1. Simpan ke database
         $pesanMasuk = PesanMasuk::create([
-            'kategori'           => $data['kategori'],
-            'nama_pengirim'      => $data['nama_pengirim'],
-            'nomor_wa'           => $data['nomor_wa'],
-            'daerah_asal'        => $data['daerah_asal'] ?? null,
-            'domisili_saat_ini'  => $data['domisili_saat_ini'] ?? null,
-            'tanggal_lahir'      => $data['tanggal_lahir'] ?? null,
+            'kategori' => $data['kategori'],
+            'nama_pengirim' => $data['nama_pengirim'],
+            'nomor_wa' => $data['nomor_wa'],
+            'daerah_asal' => $data['daerah_asal'] ?? null,
+            'domisili_saat_ini' => $data['domisili_saat_ini'] ?? null,
+            'tanggal_lahir' => $data['tanggal_lahir'] ?? null,
             'apakah_luar_negeri' => (bool) ($data['apakah_luar_negeri'] ?? false),
-            'tujuan_program'     => $data['tujuan_program'] ?? null,
-            'isi_pesan'          => $data['isi_pesan'] ?? null,
-            'nama_instansi'      => $data['nama_instansi'] ?? null,
-            'status'             => 'belum_dibalas',
+            'tujuan_program' => $data['tujuan_program'] ?? null,
+            'isi_pesan' => $data['isi_pesan'] ?? null,
+            'nama_instansi' => $data['nama_instansi'] ?? null,
+            'status' => 'belum_dibalas',
         ]);
 
         // 2. Bangun URL WhatsApp
@@ -45,7 +44,7 @@ final class ProsesFormKontakAction
 
         return [
             'pesan_masuk' => $pesanMasuk,
-            'url_wa'      => $urlWa,
+            'url_wa' => $urlWa,
         ];
     }
 
@@ -76,7 +75,7 @@ final class ProsesFormKontakAction
             $baris[] = "🎯 *Program Tujuan:* {$pesanMasuk->tujuan_program}";
         }
         if ($pesanMasuk->apakah_luar_negeri) {
-            $baris[] = "✈️ *Status:* WNI di Luar Negeri";
+            $baris[] = '✈️ *Status:* WNI di Luar Negeri';
         }
         if ($pesanMasuk->nama_instansi) {
             $baris[] = "🏢 *Instansi:* {$pesanMasuk->nama_instansi}";
@@ -88,7 +87,7 @@ final class ProsesFormKontakAction
         $baris[] = '━━━━━━━━━━━━━━━━━━━━━━━';
         $baris[] = "_ID Pesan: #{$pesanMasuk->id}_";
 
-        $teksWa  = implode("\n", $baris);
+        $teksWa = implode("\n", $baris);
         $encoded = urlencode($teksWa);
 
         return "https://api.whatsapp.com/send?phone={$nomorAdmin}&text={$encoded}";

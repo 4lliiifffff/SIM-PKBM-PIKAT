@@ -6,11 +6,11 @@ namespace App\Http\Controllers\Tutor;
 
 use App\Http\Controllers\Controller;
 use App\Models\MataPelajaran;
-use App\Models\Rombel;
-use App\Models\RaporAkademik;
 use App\Models\NilaiAkademik;
-use Illuminate\Http\Request;
+use App\Models\RaporAkademik;
+use App\Models\Rombel;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
@@ -27,7 +27,7 @@ class PenilaianTutorController extends Controller
             ->join('tahun_ajaran', 'tahun_ajaran.id', '=', 'rombel.tahun_ajaran_id')
             ->where(function ($q) use ($user) {
                 $q->where('rombel_mata_pelajaran.tutor_id', $user->id)
-                  ->orWhere('rombel.tutor_id', $user->id);
+                    ->orWhere('rombel.tutor_id', $user->id);
             })
             ->select(
                 'rombel.id as rombel_id',
@@ -57,16 +57,16 @@ class PenilaianTutorController extends Controller
             ->where('mata_pelajaran_id', $mapel->id)
             ->where(function ($q) {
                 $q->where('tutor_id', auth()->id())
-                  ->orWhereExists(function ($sub) {
-                      $sub->select(DB::raw(1))
-                          ->from('rombel')
-                          ->whereColumn('rombel.id', 'rombel_mata_pelajaran.rombel_id')
-                          ->where('rombel.tutor_id', auth()->id());
-                  });
+                    ->orWhereExists(function ($sub) {
+                        $sub->select(DB::raw(1))
+                            ->from('rombel')
+                            ->whereColumn('rombel.id', 'rombel_mata_pelajaran.rombel_id')
+                            ->where('rombel.tutor_id', auth()->id());
+                    });
             })
             ->exists();
 
-        if (!$isAssigned) {
+        if (! $isAssigned) {
             abort(403, 'Anda tidak ditugaskan untuk mengajar mata pelajaran ini di kelas tersebut.');
         }
 
@@ -83,9 +83,9 @@ class PenilaianTutorController extends Controller
             ->keyBy('rapor_akademik_id');
 
         return view('tutor.nilai_input', [
-            'rombel'        => $rombel,
-            'mapel'         => $mapel,
-            'raporSiswa'    => $raporSiswa,
+            'rombel' => $rombel,
+            'mapel' => $mapel,
+            'raporSiswa' => $raporSiswa,
             'existingNilai' => $existingNilai,
         ]);
     }
@@ -97,51 +97,51 @@ class PenilaianTutorController extends Controller
             ->where('mata_pelajaran_id', $mapel->id)
             ->where(function ($q) {
                 $q->where('tutor_id', auth()->id())
-                  ->orWhereExists(function ($sub) {
-                      $sub->select(DB::raw(1))
-                          ->from('rombel')
-                          ->whereColumn('rombel.id', 'rombel_mata_pelajaran.rombel_id')
-                          ->where('rombel.tutor_id', auth()->id());
-                  });
+                    ->orWhereExists(function ($sub) {
+                        $sub->select(DB::raw(1))
+                            ->from('rombel')
+                            ->whereColumn('rombel.id', 'rombel_mata_pelajaran.rombel_id')
+                            ->where('rombel.tutor_id', auth()->id());
+                    });
             })
             ->exists();
 
-        if (!$isAssigned) {
+        if (! $isAssigned) {
             abort(403, 'Anda tidak ditugaskan untuk mengajar mata pelajaran ini di kelas tersebut.');
         }
 
-        $nilaiPengetahuan  = $request->input('nilai_pengetahuan', []);
+        $nilaiPengetahuan = $request->input('nilai_pengetahuan', []);
         $nilaiKeterampilan = $request->input('nilai_keterampilan', []);
-        $nilaiSikap        = $request->input('nilai_sikap', []);
-        $deskripsiCapaian  = $request->input('deskripsi_capaian', []);
+        $nilaiSikap = $request->input('nilai_sikap', []);
+        $deskripsiCapaian = $request->input('deskripsi_capaian', []);
 
         foreach ($nilaiPengetahuan as $raporId => $pengetahuan) {
             $keterampilan = $nilaiKeterampilan[$raporId] ?? 0;
-            $sikap        = $nilaiSikap[$raporId] ?? 'B';
-            $deskripsi    = $deskripsiCapaian[$raporId] ?? '';
+            $sikap = $nilaiSikap[$raporId] ?? 'B';
+            $deskripsi = $deskripsiCapaian[$raporId] ?? '';
 
             // Hitung predikat otomatis berdasarkan KKM
-            $predikatPengetahuan  = NilaiAkademik::HitungPredikat((int)$pengetahuan, $mapel->kkm);
-            $predikatKeterampilan = NilaiAkademik::HitungPredikat((int)$keterampilan, $mapel->kkm);
+            $predikatPengetahuan = NilaiAkademik::HitungPredikat((int) $pengetahuan, $mapel->kkm);
+            $predikatKeterampilan = NilaiAkademik::HitungPredikat((int) $keterampilan, $mapel->kkm);
 
             NilaiAkademik::updateOrCreate(
                 [
-                    'rapor_akademik_id' => (int)$raporId,
+                    'rapor_akademik_id' => (int) $raporId,
                     'mata_pelajaran_id' => $mapel->id,
                 ],
                 [
-                    'tutor_id'              => auth()->id(),
-                    'nilai_pengetahuan'     => (int)$pengetahuan,
-                    'predikat_pengetahuan'  => $predikatPengetahuan,
-                    'nilai_keterampilan'    => (int)$keterampilan,
+                    'tutor_id' => auth()->id(),
+                    'nilai_pengetahuan' => (int) $pengetahuan,
+                    'predikat_pengetahuan' => $predikatPengetahuan,
+                    'nilai_keterampilan' => (int) $keterampilan,
                     'predikat_keterampilan' => $predikatKeterampilan,
-                    'nilai_sikap'           => $sikap,
-                    'deskripsi_capaian'     => $deskripsi,
+                    'nilai_sikap' => $sikap,
+                    'deskripsi_capaian' => $deskripsi,
                 ]
             );
         }
 
         return redirect()->route('tutor.nilai')
-            ->with('sukses', 'Nilai akhir untuk mata pelajaran ' . $mapel->nama_mapel . ' di ' . $rombel->nama_rombel . ' berhasil disimpan.');
+            ->with('sukses', 'Nilai akhir untuk mata pelajaran '.$mapel->nama_mapel.' di '.$rombel->nama_rombel.' berhasil disimpan.');
     }
 }

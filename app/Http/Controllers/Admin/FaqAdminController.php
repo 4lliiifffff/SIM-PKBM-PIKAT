@@ -22,7 +22,7 @@ class FaqAdminController extends Controller
             if ($cari) {
                 $query->where(function ($q) use ($cari) {
                     $q->where('pertanyaan', 'like', "%{$cari}%")
-                      ->orWhere('jawaban', 'like', "%{$cari}%");
+                        ->orWhere('jawaban', 'like', "%{$cari}%");
                 });
             }
 
@@ -39,15 +39,15 @@ class FaqAdminController extends Controller
     {
         $request->validate([
             'pertanyaan' => ['required', 'string'],
-            'jawaban'    => ['required', 'string'],
+            'jawaban' => ['required', 'string'],
         ]);
 
         Faq::create([
             'pertanyaan' => $request->pertanyaan,
-            'jawaban'    => $request->jawaban,
-            'kategori'   => 'umum',
-            'is_aktif'   => true,
-            'urutan'     => (Faq::max('urutan') ?? 0) + 1,
+            'jawaban' => $request->jawaban,
+            'kategori' => 'umum',
+            'is_aktif' => true,
+            'urutan' => (Faq::max('urutan') ?? 0) + 1,
         ]);
 
         return back()->with('sukses', 'Pertanyaan FAQ berhasil ditambahkan.');
@@ -57,12 +57,12 @@ class FaqAdminController extends Controller
     {
         $request->validate([
             'pertanyaan' => ['required', 'string'],
-            'jawaban'    => ['required', 'string'],
+            'jawaban' => ['required', 'string'],
         ]);
 
         $faq->update([
             'pertanyaan' => $request->pertanyaan,
-            'jawaban'    => $request->jawaban,
+            'jawaban' => $request->jawaban,
         ]);
 
         return back()->with('sukses', 'FAQ berhasil diperbarui.');
@@ -71,6 +71,7 @@ class FaqAdminController extends Controller
     public function hapus(Faq $faq): RedirectResponse
     {
         $faq->delete();
+
         return back()->with('sukses', 'FAQ berhasil dihapus.');
     }
 }

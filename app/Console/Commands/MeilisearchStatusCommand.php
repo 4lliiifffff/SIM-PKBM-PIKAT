@@ -10,6 +10,7 @@ use Illuminate\Console\Command;
 class MeilisearchStatusCommand extends Command
 {
     protected $signature = 'meili:status';
+
     protected $description = 'Memeriksa status kesehatan koneksi dan statistik indeks di Meilisearch';
 
     public function handle(LayananMeilisearch $service): int
@@ -17,7 +18,7 @@ class MeilisearchStatusCommand extends Command
         $this->info('=== STATUS SERVER MEILISEARCH SIMPIKAT ===');
 
         $aktif = config('meilisearch.aktif');
-        $host  = config('meilisearch.host');
+        $host = config('meilisearch.host');
 
         $this->table(
             ['Parameter', 'Nilai'],
@@ -29,16 +30,17 @@ class MeilisearchStatusCommand extends Command
             ]
         );
 
-        if (!$service->cekKoneksi()) {
+        if (! $service->cekKoneksi()) {
             $this->warn("\n[PERINGATAN] Tidak dapat terhubung ke server Meilisearch di {$host}");
             $this->line(" Sistem saat ini beroperasi menggunakan mode: Database Fallback Search.\n");
+
             return 0;
         }
 
         $info = $service->infoServer();
         $this->info("\n[SUKSES] Terhubung ke Meilisearch Server!");
         if ($info) {
-            $this->line(" Versi Meilisearch: " . ($info['pkgVersion'] ?? 'N/A'));
+            $this->line(' Versi Meilisearch: '.($info['pkgVersion'] ?? 'N/A'));
         }
 
         $modelTerindeks = config('meilisearch.model_terindeks', []);

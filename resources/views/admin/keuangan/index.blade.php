@@ -46,6 +46,16 @@
                 Catat Uang Keluar
             </x-komponen.ui.tombol>
 
+            {{-- Tombol Kelola Kategori Kas --}}
+            <x-komponen.ui.tombol
+                onclick="document.getElementById('modal-kelola-kategori').showModal()"
+                varian="secondary"
+                ukuran="sm"
+                ikon="adjustments-horizontal"
+                kelas="w-full sm:w-auto shadow-xs text-slate-700 bg-white border-slate-200 hover:bg-slate-50">
+                Kelola Kategori Kas
+            </x-komponen.ui.tombol>
+
             {{-- Tombol Cetak BKU & Laporan Fleksibel --}}
             <x-komponen.ui.tombol
                 onclick="document.getElementById('modal-cetak-keuangan').showModal()"
@@ -476,10 +486,31 @@
 
             {{-- Ringkasan Neraca Akuntansi (Double-Entry Overview) --}}
             <div class="p-5 rounded-2xl bg-white border border-slate-200 shadow-sm space-y-4">
-                <div class="flex items-center justify-between">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <div>
-                        <h2 class="text-base font-bold text-slate-900">Bagan Akun Perkiraan (Chart of Accounts)</h2>
-                        <p class="text-xs text-slate-500 mt-0.5">Pemetaan otomatis kategori transaksi ke 21 akun akuntansi standar PKBM.</p>
+                        <div class="flex items-center gap-2">
+                            <h2 class="text-base font-bold text-slate-900">Bagan Akun Perkiraan (Chart of Accounts)</h2>
+                            <span class="px-2 py-0.5 text-[10px] font-bold rounded-md bg-navy-50 text-navy-800 border border-navy-200">
+                                Standar BAN-PDM Standar 7
+                            </span>
+                        </div>
+                        <p class="text-xs text-slate-500 mt-0.5">Pemetaan otomatis kategori transaksi ke akun akuntansi institusi PKBM. Akun inti institusi dilindungi dari penghapusan.</p>
+                    </div>
+
+                    <div class="flex items-center gap-2">
+                        <button type="button"
+                                onclick="document.getElementById('modal-tambah-akun').showModal()"
+                                class="px-3 py-2 text-xs font-bold rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 transition-colors flex items-center gap-1.5 shadow-xs">
+                            <x-komponen.ikon nama="plus" kelas="w-3.5 h-3.5 text-navy-800" />
+                            <span>Tambah Akun Baru</span>
+                        </button>
+
+                        <button type="button"
+                                onclick="document.getElementById('modal-tambah-jurnal').showModal()"
+                                class="px-3 py-2 text-xs font-bold rounded-xl bg-navy-800 hover:bg-navy-900 text-white transition-colors flex items-center gap-1.5 shadow-xs">
+                            <x-komponen.ikon nama="document-plus" kelas="w-3.5 h-3.5 text-white" />
+                            <span>Jurnal Penyesuaian</span>
+                        </button>
                     </div>
                 </div>
 
@@ -490,8 +521,10 @@
                                 <th class="py-2.5 px-3 w-24">Kode Akun</th>
                                 <th class="py-2.5 px-3">Nama Akun</th>
                                 <th class="py-2.5 px-3 w-28">Kategori</th>
-                                <th class="py-2.5 px-3 w-28 text-center">Saldo Normal</th>
+                                <th class="py-2.5 px-3 w-24 text-center">Saldo Normal</th>
                                 <th class="py-2.5 px-3 w-36 text-right">Saldo Akhir</th>
+                                <th class="py-2.5 px-3 w-32 text-center">Status Proteksi</th>
+                                <th class="py-2.5 px-3 w-20 text-center">Aksi</th>
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-slate-100">
@@ -502,6 +535,33 @@
                                     <td class="py-2 px-3 text-slate-600 uppercase text-[10px] font-bold tracking-wider">{{ $ak->kategori }}</td>
                                     <td class="py-2 px-3 text-center text-slate-500 uppercase text-[10px]">{{ $ak->saldo_normal }}</td>
                                     <td class="py-2 px-3 text-right font-mono font-bold text-slate-800">Rp {{ number_format($ak->saldo_akhir, 0, ',', '.') }}</td>
+                                    <td class="py-2 px-3 text-center">
+                                        @if($ak->is_system_core)
+                                            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-navy-50 text-navy-800 border border-navy-200" title="Akun inti wajib akreditasi BAN-PDM">
+                                                <x-komponen.ikon nama="lock-closed" kelas="w-2.5 h-2.5 text-navy-700" />
+                                                <span>Inti BAN-PDM</span>
+                                            </span>
+                                        @else
+                                            <span class="px-2 py-0.5 rounded-full text-[10px] font-medium bg-slate-100 text-slate-600">
+                                                Kustom
+                                            </span>
+                                        @endif
+                                    </td>
+                                    <td class="py-2 px-3 text-center">
+                                        @if($ak->is_system_core)
+                                            <span class="text-slate-300 cursor-not-allowed" title="Akun inti tidak dapat dihapus">-</span>
+                                        @else
+                                            <form method="POST"
+                                                  action="{{ route('admin.keuangan.akun.hapus', $ak->id) }}"
+                                                  onsubmit="return confirm('Hapus akun perkiraan kustom {{ $ak->kode_akun }} - {{ $ak->nama_akun }}?');">
+                                                @csrf
+                                                @method('DELETE')
+                                                <button type="submit" class="text-rose-600 hover:text-rose-800 text-[11px] font-bold">
+                                                    Hapus
+                                                </button>
+                                            </form>
+                                        @endif
+                                    </td>
                                 </tr>
                             @endforeach
                         </tbody>
@@ -828,6 +888,409 @@
             <p class="text-[11px] leading-relaxed">
                 Format laporan telah disesuaikan dengan lembar kerja A4 resmi PKBM Pintar Berbakat, lengkap dengan perhitungan saldo berjalan per transaksi, terbilang nominal, dan kolom pengesahan pimpinan.
             </p>
+        </div>
+    </div>
+</x-komponen.ui.modal-operasional>
+
+{{-- =========================================================================
+     MODAL 4: KELOLA KATEGORI KAS DINAMIS (ADMIN & DUKUNGAN MASA DEPAN)
+     ========================================================================= --}}
+<x-komponen.ui.modal-operasional
+    id="modal-kelola-kategori"
+    judul="Kelola Master Kategori Kas"
+    subjudul="Atur kategori pemasukan & pengeluaran operasional serta pemetaan akunnya"
+    ikon="adjustments-horizontal"
+    warnaIkon="navy"
+    lebar="3xl">
+
+    <div x-data="{ tabKategori: 'daftar' }" class="space-y-4">
+        {{-- Navigasi Tab Mini Modal --}}
+        <div class="flex items-center justify-between border-b border-slate-200 pb-2">
+            <div class="flex gap-2">
+                <button type="button"
+                        @click="tabKategori = 'daftar'"
+                        :class="tabKategori === 'daftar' ? 'bg-navy-800 text-white font-bold' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'"
+                        class="px-3 py-1.5 rounded-lg text-xs transition-colors flex items-center gap-1.5">
+                    <x-komponen.ikon nama="list-bullet" kelas="w-3.5 h-3.5" />
+                    <span>Daftar Kategori Kas</span>
+                    <span class="px-1.5 py-0.2 rounded-full text-[10px] bg-white/20">{{ count($daftarSemuaKategori) }}</span>
+                </button>
+                <button type="button"
+                        @click="tabKategori = 'tambah'"
+                        :class="tabKategori === 'tambah' ? 'bg-emerald-600 text-white font-bold' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'"
+                        class="px-3 py-1.5 rounded-lg text-xs transition-colors flex items-center gap-1.5">
+                    <x-komponen.ikon nama="plus" kelas="w-3.5 h-3.5" />
+                    <span>+ Tambah Kategori Baru</span>
+                </button>
+            </div>
+            <span class="text-[11px] text-slate-400">Total: {{ count($daftarSemuaKategori) }} Label</span>
+        </div>
+
+        {{-- SUB-TAB 1: DAFTAR KATEGORI KAS --}}
+        <div x-show="tabKategori === 'daftar'" class="space-y-3">
+            <div class="max-h-[380px] overflow-y-auto border border-slate-200 rounded-xl">
+                <table class="w-full text-left border-collapse text-xs">
+                    <thead class="sticky top-0 bg-slate-50 border-b border-slate-200 text-slate-600 font-bold uppercase text-[10px]">
+                        <tr>
+                            <th class="py-2.5 px-3">Nama Label Kategori</th>
+                            <th class="py-2.5 px-3 w-24 text-center">Jenis</th>
+                            <th class="py-2.5 px-3">Akun Pemetaan Akuntansi</th>
+                            <th class="py-2.5 px-3 w-20 text-center">Status</th>
+                            <th class="py-2.5 px-3 w-16 text-center">Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100">
+                        @forelse($daftarSemuaKategori as $kat)
+                            <tr class="hover:bg-slate-50/60 transition-colors">
+                                <td class="py-2 px-3 font-semibold text-slate-800">
+                                    {{ $kat->nama_label }}
+                                    @if($kat->deskripsi)
+                                        <div class="text-[10px] text-slate-400 font-normal">{{ $kat->deskripsi }}</div>
+                                    @endif
+                                </td>
+                                <td class="py-2 px-3 text-center">
+                                    @if($kat->jenis === 'masuk')
+                                        <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                                            Masuk (+)
+                                        </span>
+                                    @else
+                                        <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-50 text-rose-700 border border-rose-200">
+                                            Keluar (-)
+                                        </span>
+                                    @endif
+                                </td>
+                                <td class="py-2 px-3">
+                                    @if($kat->akunPemetaan)
+                                        <span class="font-mono font-bold text-navy-800 text-[11px]">{{ $kat->akunPemetaan->kode_akun }}</span>
+                                        <span class="text-slate-600 text-[11px]">- {{ $kat->akunPemetaan->nama_akun }}</span>
+                                    @elseif($kat->kode_akun_pemetaan)
+                                        <span class="font-mono text-slate-500 text-[11px]">{{ $kat->kode_akun_pemetaan }}</span>
+                                    @else
+                                        <span class="text-slate-400 italic text-[11px]">Otomatis (Akun Lain-Lain)</span>
+                                    @endif
+                                </td>
+                                <td class="py-2 px-3 text-center">
+                                    @if($kat->is_aktif)
+                                        <span class="inline-block w-2 h-2 rounded-full bg-emerald-500" title="Aktif"></span>
+                                    @else
+                                        <span class="inline-block w-2 h-2 rounded-full bg-slate-300" title="Non-aktif"></span>
+                                    @endif
+                                </td>
+                                <td class="py-2 px-3 text-center">
+                                    <form method="POST"
+                                          action="{{ route('admin.keuangan.kategori.hapus', $kat->id) }}"
+                                          onsubmit="return confirm('Hapus atau nonaktifkan kategori kas {{ $kat->nama_label }}?');">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="submit" class="text-rose-600 hover:text-rose-800 text-[11px] font-bold p-1" title="Hapus / Nonaktifkan">
+                                            Hapus
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                        @empty
+                            <tr>
+                                <td colspan="5" class="py-6 text-center text-slate-400">Belum ada kategori kas.</td>
+                            </tr>
+                        @endforelse
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="p-3 bg-slate-50 rounded-xl border border-slate-200 text-[11px] text-slate-600 flex items-start gap-2">
+                <x-komponen.ikon nama="information-circle" kelas="w-4 h-4 text-navy-600 shrink-0 mt-0.5" />
+                <p>Kategori yang sudah memiliki riwayat transaksi akan otomatis dinonaktifkan (tidak dihapus fisik) untuk menjaga integritas data keuangan masa lalu.</p>
+            </div>
+        </div>
+
+        {{-- SUB-TAB 2: FORM TAMBAH KATEGORI BARU --}}
+        <div x-show="tabKategori === 'tambah'" class="space-y-3">
+            <form method="POST" action="{{ route('admin.keuangan.kategori.simpan') }}" class="space-y-3">
+                @csrf
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    {{-- Nama Kategori --}}
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Nama Label Kategori Kas <span class="text-rose-500">*</span></label>
+                        <input type="text"
+                               name="nama_label"
+                               required
+                               placeholder="Contoh: Biaya Wisuda & Pelepasan Siswa"
+                               class="w-full text-xs rounded-xl border-slate-200 focus:border-navy-600 focus:ring-navy-600 py-2.5 min-h-[44px]">
+                    </div>
+
+                    {{-- Jenis Kas --}}
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Jenis Kas <span class="text-rose-500">*</span></label>
+                        <select name="jenis" required class="w-full text-xs rounded-xl border-slate-200 focus:border-navy-600 focus:ring-navy-600 py-2.5 min-h-[44px]">
+                            <option value="masuk">Uang Masuk (Penerimaan / Pemasukan)</option>
+                            <option value="keluar" selected>Uang Keluar (Pengeluaran / Beban Operasional)</option>
+                        </select>
+                    </div>
+                </div>
+
+                {{-- Akun Induk Pemetaan --}}
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Pemetaan Akun Akuntansi / COA (Opsional)</label>
+                    <select name="kode_akun_pemetaan" class="w-full text-xs rounded-xl border-slate-200 focus:border-navy-600 focus:ring-navy-600 py-2.5 min-h-[44px]">
+                        <option value="">-- Otomatis Dipetakan ke Akun Lain-Lain (Default Aman) --</option>
+                        <optgroup label="Akun Pendapatan (Kode 4xxx)">
+                            @foreach($daftarAkun->where('kategori', 'pendapatan') as $ak)
+                                <option value="{{ $ak->kode_akun }}">[{{ $ak->kode_akun }}] {{ $ak->nama_akun }}</option>
+                            @endforeach
+                        </optgroup>
+                        <optgroup label="Akun Beban Operasional (Kode 5xxx)">
+                            @foreach($daftarAkun->where('kategori', 'beban') as $ak)
+                                <option value="{{ $ak->kode_akun }}">[{{ $ak->kode_akun }}] {{ $ak->nama_akun }}</option>
+                            @endforeach
+                        </optgroup>
+                        <optgroup label="Akun Aset & Kas (Kode 1xxx)">
+                            @foreach($daftarAkun->where('kategori', 'aset') as $ak)
+                                <option value="{{ $ak->kode_akun }}">[{{ $ak->kode_akun }}] {{ $ak->nama_akun }}</option>
+                            @endforeach
+                        </optgroup>
+                    </select>
+                    <p class="text-[10px] text-slate-400 mt-1">Jika dikosongkan, sistem secara otomatis mengaitkan uang masuk ke Akun 4199 dan uang keluar ke Akun 5299.</p>
+                </div>
+
+                {{-- Deskripsi --}}
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Keterangan / Deskripsi Kategori</label>
+                    <textarea name="deskripsi" rows="2" placeholder="Keterangan singkat penggunaan kategori kas ini..." class="w-full text-xs rounded-xl border-slate-200 focus:border-navy-600 focus:ring-navy-600 p-2.5"></textarea>
+                </div>
+
+                <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
+                    <button type="button" @click="tabKategori = 'daftar'" class="px-3 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100 rounded-xl">
+                        Batal
+                    </button>
+                    <button type="submit" class="px-4 py-2 text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl shadow-xs">
+                        Simpan Kategori Baru
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</x-komponen.ui.modal-operasional>
+
+{{-- =========================================================================
+     MODAL 5: TAMBAH BAGAN AKUN PERKIRAAN BARU (AKUNTAN / ADVANCED MODE)
+     ========================================================================= --}}
+<x-komponen.ui.modal-operasional
+    id="modal-tambah-akun"
+    judul="Tambah Bagan Akun Perkiraan (COA)"
+    subjudul="Tambah akun buku besar baru untuk perluasan klasifikasi akuntansi"
+    ikon="plus"
+    warnaIkon="navy"
+    lebar="lg"
+    :formAction="route('admin.keuangan.akun.simpan')"
+    formMethod="POST"
+    teksSubmit="Simpan Akun Perkiraan"
+    varianSubmit="primary">
+
+    <div class="space-y-3">
+        <div class="grid grid-cols-2 gap-3">
+            <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Kode Akun <span class="text-rose-500">*</span></label>
+                <input type="text"
+                       name="kode_akun"
+                       required
+                       placeholder="Misal: 1105 / 5208"
+                       class="w-full text-xs font-mono rounded-xl border-slate-200 focus:border-navy-600 focus:ring-navy-600 py-2.5 min-h-[44px]">
+            </div>
+            <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Kategori Akun <span class="text-rose-500">*</span></label>
+                <select name="kategori" required class="w-full text-xs rounded-xl border-slate-200 focus:border-navy-600 focus:ring-navy-600 py-2.5 min-h-[44px]">
+                    <option value="aset">Aset / Harta (1xxx)</option>
+                    <option value="kewajiban">Kewajiban / Utang (2xxx)</option>
+                    <option value="ekuitas">Ekuitas / Modal (3xxx)</option>
+                    <option value="pendapatan">Pendapatan (4xxx)</option>
+                    <option value="beban" selected>Beban Operasional (5xxx)</option>
+                </select>
+            </div>
+        </div>
+
+        <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Nama Akun Perkiraan <span class="text-rose-500">*</span></label>
+            <input type="text"
+                   name="nama_akun"
+                   required
+                   placeholder="Misal: Bank BJB Operasional PKBM"
+                   class="w-full text-xs rounded-xl border-slate-200 focus:border-navy-600 focus:ring-navy-600 py-2.5 min-h-[44px]">
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+            <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Saldo Normal <span class="text-rose-500">*</span></label>
+                <select name="saldo_normal" required class="w-full text-xs rounded-xl border-slate-200 focus:border-navy-600 focus:ring-navy-600 py-2.5 min-h-[44px]">
+                    <option value="debit" selected>Debit (Bertambah di Debit)</option>
+                    <option value="kredit">Kredit (Bertambah di Kredit)</option>
+                </select>
+            </div>
+            <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Saldo Awal (Rp)</label>
+                <input type="number"
+                       name="saldo_awal"
+                       value="0"
+                       min="0"
+                       class="w-full text-xs font-mono rounded-xl border-slate-200 focus:border-navy-600 focus:ring-navy-600 py-2.5 min-h-[44px]">
+            </div>
+        </div>
+
+        <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Deskripsi / Peruntukan Akun</label>
+            <textarea name="deskripsi" rows="2" placeholder="Catatan peruntukan akun buku besar ini..." class="w-full text-xs rounded-xl border-slate-200 focus:border-navy-600 focus:ring-navy-600 p-2.5"></textarea>
+        </div>
+
+        <input type="hidden" name="is_aktif" value="1">
+    </div>
+</x-komponen.ui.modal-operasional>
+
+{{-- =========================================================================
+     MODAL 6: JURNAL PENYESUAIAN MANUAL (MULTI-ROW BALANCED DEBIT/CREDIT)
+     ========================================================================= --}}
+<x-komponen.ui.modal-operasional
+    id="modal-tambah-jurnal"
+    judul="Jurnal Penyesuaian & Umum Manual"
+    subjudul="Pencatatan penyesuaian akuntansi berimbang (Debit & Kredit Seimbang)"
+    ikon="document-plus"
+    warnaIkon="navy"
+    lebar="3xl"
+    :formAction="route('admin.keuangan.jurnal.simpan')"
+    formMethod="POST"
+    enctype="multipart/form-data"
+    teksSubmit="Posting Jurnal Umum"
+    varianSubmit="primary">
+
+    <div x-data="{
+        rows: [
+            { akun_id: '', debit: 0, kredit: 0, keterangan_baris: '' },
+            { akun_id: '', debit: 0, kredit: 0, keterangan_baris: '' }
+        ],
+        tambahBaris() {
+            this.rows.push({ akun_id: '', debit: 0, kredit: 0, keterangan_baris: '' });
+        },
+        hapusBaris(index) {
+            if (this.rows.length > 2) {
+                this.rows.splice(index, 1);
+            }
+        },
+        get totalDebit() {
+            return this.rows.reduce((sum, r) => sum + (parseFloat(r.debit) || 0), 0);
+        },
+        get totalKredit() {
+            return this.rows.reduce((sum, r) => sum + (parseFloat(r.kredit) || 0), 0);
+        },
+        get selisih() {
+            return Math.abs(this.totalDebit - this.totalKredit);
+        },
+        get isBalanced() {
+            return this.totalDebit > 0 && Math.abs(this.totalDebit - this.totalKredit) < 0.01;
+        }
+    }" class="space-y-4">
+
+        {{-- Header Transaksi Jurnal --}}
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Tanggal Transaksi <span class="text-rose-500">*</span></label>
+                <input type="date" name="tanggal" value="{{ date('Y-m-d') }}" required class="w-full text-xs rounded-xl border-slate-200 focus:border-navy-600 focus:ring-navy-600 py-2 min-h-[44px]">
+            </div>
+            <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Nomor Referensi (Opsional)</label>
+                <input type="text" name="nomor_referensi" placeholder="Misal: ADJ-2026/10-01" class="w-full text-xs font-mono rounded-xl border-slate-200 focus:border-navy-600 focus:ring-navy-600 py-2 min-h-[44px]">
+            </div>
+        </div>
+
+        <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Uraian / Keterangan Jurnal <span class="text-rose-500">*</span></label>
+            <input type="text" name="uraian" required placeholder="Contoh: Penyusutan Inventaris Komputer Lab Pembelajaran Bulan Oktober 2026" class="w-full text-xs rounded-xl border-slate-200 focus:border-navy-600 focus:ring-navy-600 py-2 min-h-[44px]">
+        </div>
+
+        {{-- Unggah Bukti Lampiran Jurnal --}}
+        <div>
+            <x-komponen.ui.drag-drop-upload
+                name="dokumen_bukti"
+                label="Dokumen Lampiran Bukti (Opsional)"
+                accept="image/jpeg,image/png,application/pdf"
+                :required="false"
+                hint="Format: JPG, PNG, PDF (Maksimal 5MB)"
+                height="h-28"
+                :crop="false"
+            />
+        </div>
+
+        {{-- Tabel Multi-Baris Debit & Kredit --}}
+        <div class="border border-slate-200 rounded-xl overflow-hidden">
+            <div class="p-2.5 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
+                <span class="text-xs font-bold text-slate-700">Rincian Akun & Mutasi Berimbang</span>
+                <button type="button" @click="tambahBaris()" class="text-xs font-bold text-navy-800 hover:text-navy-950 flex items-center gap-1">
+                    <x-komponen.ikon nama="plus-circle" kelas="w-3.5 h-3.5" />
+                    <span>Tambah Baris Akun</span>
+                </button>
+            </div>
+
+            <div class="p-3 space-y-2.5 max-h-[300px] overflow-y-auto">
+                <template x-for="(row, idx) in rows" :key="idx">
+                    <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 items-center p-2 rounded-lg bg-slate-50/50 border border-slate-100">
+                        {{-- Pilih Akun --}}
+                        <div class="sm:col-span-5">
+                            <select :name="'akun_id[' + idx + ']'" x-model="row.akun_id" required class="w-full text-xs rounded-lg border-slate-200 py-1.5 focus:border-navy-600 focus:ring-navy-600">
+                                <option value="">-- Pilih Akun Perkiraan --</option>
+                                @foreach($daftarAkun as $ak)
+                                    <option value="{{ $ak->id }}">[{{ $ak->kode_akun }}] {{ $ak->nama_akun }} ({{ $ak->kategori }})</option>
+                                @endforeach
+                            </select>
+                        </div>
+
+                        {{-- Debit --}}
+                        <div class="sm:col-span-3">
+                            <div class="relative">
+                                <span class="absolute inset-y-0 left-0 pl-2 flex items-center text-[10px] text-slate-400 font-mono">D:</span>
+                                <input type="number" :name="'debit[' + idx + ']'" x-model.number="row.debit" min="0" placeholder="Debit Rp" class="w-full text-xs font-mono rounded-lg border-slate-200 pl-6 pr-2 py-1.5 focus:border-navy-600 focus:ring-navy-600">
+                            </div>
+                        </div>
+
+                        {{-- Kredit --}}
+                        <div class="sm:col-span-3">
+                            <div class="relative">
+                                <span class="absolute inset-y-0 left-0 pl-2 flex items-center text-[10px] text-slate-400 font-mono">K:</span>
+                                <input type="number" :name="'kredit[' + idx + ']'" x-model.number="row.kredit" min="0" placeholder="Kredit Rp" class="w-full text-xs font-mono rounded-lg border-slate-200 pl-6 pr-2 py-1.5 focus:border-navy-600 focus:ring-navy-600">
+                            </div>
+                        </div>
+
+                        {{-- Tombol Hapus Baris --}}
+                        <div class="sm:col-span-1 text-center">
+                            <button type="button" @click="hapusBaris(idx)" x-show="rows.length > 2" class="text-rose-500 hover:text-rose-700 p-1" title="Hapus Baris">
+                                <x-komponen.ikon nama="trash" kelas="w-3.5 h-3.5" />
+                            </button>
+                        </div>
+                    </div>
+                </template>
+            </div>
+
+            {{-- Kalkulator Live Keseimbangan (Balance Box) --}}
+            <div class="p-3 bg-slate-100/70 border-t border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+                <div class="flex items-center gap-4">
+                    <div>
+                        <span class="text-slate-500">Total Debit:</span>
+                        <strong class="font-mono text-slate-800 ml-1">Rp <span x-text="new Intl.NumberFormat('id-ID').format(totalDebit)"></span></strong>
+                    </div>
+                    <div>
+                        <span class="text-slate-500">Total Kredit:</span>
+                        <strong class="font-mono text-slate-800 ml-1">Rp <span x-text="new Intl.NumberFormat('id-ID').format(totalKredit)"></span></strong>
+                    </div>
+                </div>
+
+                <div>
+                    <span x-show="isBalanced" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-300">
+                        <x-komponen.ikon nama="check-circle" kelas="w-3.5 h-3.5 text-emerald-700" />
+                        <span>SEIMBANG (Balanced)</span>
+                    </span>
+                    <span x-show="!isBalanced" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-bold bg-rose-100 text-rose-800 border border-rose-300">
+                        <x-komponen.ikon nama="exclamation-circle" kelas="w-3.5 h-3.5 text-rose-700" />
+                        <span>TIDAK SEIMBANG (Selisih: Rp <span x-text="new Intl.NumberFormat('id-ID').format(selisih)"></span>)</span>
+                    </span>
+                </div>
+            </div>
         </div>
     </div>
 </x-komponen.ui.modal-operasional>

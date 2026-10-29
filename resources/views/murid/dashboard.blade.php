@@ -15,13 +15,13 @@
             <div class="max-w-2xl">
                 <div class="inline-flex items-center gap-2 px-3 py-1 bg-indigo-50 text-indigo-800 text-[11px] font-bold rounded-full mb-3 border border-indigo-200">
                     <span class="w-2 h-2 rounded-full bg-indigo-500 animate-pulse"></span>
-                    Portal Informasi Akademik & Kesiswaan SIMPIKAT
+                    Portal Informasi Akademik dan Kesiswaan SIMPIKAT
                 </div>
                 <h2 class="text-2xl sm:text-3xl font-bold text-ink-900 mb-2">
                     Selamat Datang, {{ Auth::user()->nama }}!
                 </h2>
-                <p class="text-muted-600 text-sm leading-relaxed font-medium">
-                    Ruang belajar dan informasi akademik resmi PKBM Pintar Berbakat. Anda dapat mengakses lembar e-Rapor capaian kompetensi, modul ajar digital, jadwal rombel, berkas persyaratan, dan kartu pelajar digital Anda.
+                <p class="text-muted-600 text-xs sm:text-sm leading-relaxed font-medium">
+                    Ruang belajar dan informasi akademik resmi PKBM Pintar Berbakat. Anda dapat mengakses lembar e-Rapor capaian kompetensi, modul ajar digital, jadwal rombel, berkas persyaratan, serta kartu pelajar digital Anda.
                 </p>
             </div>
             <div class="flex flex-col sm:flex-row flex-wrap gap-2.5 w-full lg:w-auto">
@@ -76,10 +76,11 @@
             @endif
         @endif
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 mb-8">
+        {{-- Grid Statistik Bento 4 Kolom Identitas Siswa --}}
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 mb-8">
             <div class="bg-white rounded-2xl border border-surface-border p-5 shadow-xs">
                 <span class="text-[10px] font-bold text-muted-400 uppercase tracking-wider block">Nomor Register Abadi</span>
-                <span class="text-base font-bold text-ink-900 font-mono block mt-1">{{ $siswa->nomor_register }}</span>
+                <span class="text-base font-bold text-ink-900 font-mono block mt-1">{{ $siswa->nomor_register ?: '-' }}</span>
                 <span class="text-[10px] text-muted-600 block mt-0.5">Buku Induk Sah Kemendikbudristek</span>
             </div>
             <div class="bg-white rounded-2xl border border-surface-border p-5 shadow-xs">
@@ -88,7 +89,7 @@
                 <span class="text-[10px] text-muted-600 block mt-0.5">NIK: {{ $siswa->nik }}</span>
             </div>
             <div class="bg-white rounded-2xl border border-surface-border p-5 shadow-xs">
-                <span class="text-[10px] font-bold text-muted-400 uppercase tracking-wider block">Program & Tingkat</span>
+                <span class="text-[10px] font-bold text-muted-400 uppercase tracking-wider block">Program dan Tingkat</span>
                 <span class="text-base font-bold text-ink-900 block mt-1">{{ $siswa->program_pendidikan }}</span>
                 <span class="text-[10px] text-muted-600 block mt-0.5">Kelas {{ $siswa->tingkat_kelas }} ({{ $siswa->label_kategori_masuk }})</span>
             </div>
@@ -98,7 +99,7 @@
                     @if($siswa->is_dikunci)
                         <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
                             <x-komponen.ikon nama="lock" kelas="w-3 h-3" />
-                            Terkunci & Sah
+                            Terkunci dan Sah
                         </span>
                     @else
                         <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-amber-50 text-amber-700 border border-amber-200">
@@ -111,10 +112,10 @@
             </div>
         </div>
 
-        {{-- Bento Grid Fitur Siswa --}}
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
-            {{-- Kartu Rombel Aktif --}}
-            <div class="bg-white rounded-3xl border border-surface-border p-6 shadow-xs flex flex-col justify-between">
+        {{-- Bento Grid Fitur Siswa (4 Kolom) --}}
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+            {{-- Kartu 1: Rombel Aktif --}}
+            <div class="bg-white rounded-3xl border border-surface-border p-6 shadow-xs flex flex-col justify-between hover:border-slate-300 transition-all">
                 <div>
                     <div class="flex items-center justify-between mb-4">
                         <div class="w-12 h-12 rounded-2xl bg-indigo-50 text-indigo-700 flex items-center justify-center">
@@ -124,10 +125,10 @@
                             Rombel
                         </span>
                     </div>
-                    <h3 class="text-lg font-bold text-ink-900 mb-1">
+                    <h3 class="text-base sm:text-lg font-bold text-ink-900 mb-1">
                         {{ $rombelAktif ? $rombelAktif->nama_rombel : 'Belum Ditentukan' }}
                     </h3>
-                    <p class="text-xs text-muted-600 mb-4">
+                    <p class="text-xs text-muted-600 mb-4 leading-relaxed">
                         @if($rombelAktif && $rombelAktif->waliTutor)
                             Wali Kelas: <span class="font-semibold text-ink-900">{{ $rombelAktif->waliTutor->nama }}</span>
                         @else
@@ -136,15 +137,15 @@
                     </p>
                 </div>
                 <div class="pt-4 border-t border-surface-border">
-                    <a href="{{ route('murid.rombel') }}" class="inline-flex items-center gap-1 text-xs font-bold text-navy-950 hover:underline">
-                        Lihat Detail Rombel & Pengampu
+                    <a href="{{ route('murid.rombel') }}" class="inline-flex items-center gap-1.5 text-xs font-bold text-indigo-700 hover:underline">
+                        Lihat Detail Rombel
                         <x-komponen.ikon nama="arrow-right" kelas="w-3.5 h-3.5" />
                     </a>
                 </div>
             </div>
 
-            {{-- Kartu Bahan Ajar --}}
-            <div class="bg-white rounded-3xl border border-surface-border p-6 shadow-xs flex flex-col justify-between">
+            {{-- Kartu 2: Bahan Ajar --}}
+            <div class="bg-white rounded-3xl border border-surface-border p-6 shadow-xs flex flex-col justify-between hover:border-slate-300 transition-all">
                 <div>
                     <div class="flex items-center justify-between mb-4">
                         <div class="w-12 h-12 rounded-2xl bg-amber-50 text-amber-700 flex items-center justify-center">
@@ -154,42 +155,72 @@
                             {{ $totalBahanAjar }} Modul
                         </span>
                     </div>
-                    <h3 class="text-lg font-bold text-ink-900 mb-1">
-                        Bank Bahan & Modul Ajar
+                    <h3 class="text-base sm:text-lg font-bold text-ink-900 mb-1">
+                        Bank Modul Belajar
                     </h3>
-                    <p class="text-xs text-muted-600 mb-4">
-                        Akses modul ajar resmi Kurikulum Merdeka, buku teks digital, dan panduan belajar yang diunggah tutor pengampu.
+                    <p class="text-xs text-muted-600 mb-4 leading-relaxed">
+                        Akses modul ajar resmi Kurikulum Merdeka, buku teks digital, dan panduan belajar dari tutor.
                     </p>
                 </div>
                 <div class="pt-4 border-t border-surface-border">
-                    <a href="{{ route('murid.bahan_ajar.index') }}" class="inline-flex items-center gap-1 text-xs font-bold text-amber-800 hover:underline">
+                    <a href="{{ route('murid.bahan_ajar.index') }}" class="inline-flex items-center gap-1.5 text-xs font-bold text-amber-800 hover:underline">
                         Jelajahi Modul Belajar
                         <x-komponen.ikon nama="arrow-right" kelas="w-3.5 h-3.5" />
                     </a>
                 </div>
             </div>
 
-            {{-- Kartu Berkas & Dokumen --}}
-            <div class="bg-white rounded-3xl border border-surface-border p-6 shadow-xs flex flex-col justify-between">
+            {{-- Kartu 3: e-Rapor & Capaian Belajar --}}
+            <div class="bg-white rounded-3xl border border-surface-border p-6 shadow-xs flex flex-col justify-between hover:border-slate-300 transition-all">
                 <div>
                     <div class="flex items-center justify-between mb-4">
-                        <div class="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-700 flex items-center justify-center">
-                            <x-komponen.ikon nama="archive" kelas="w-6 h-6" />
+                        <div class="w-12 h-12 rounded-2xl bg-sky-50 text-sky-700 flex items-center justify-center">
+                            <x-komponen.ikon nama="chart" kelas="w-6 h-6" />
                         </div>
-                        <span class="text-xs font-bold font-mono px-2.5 py-1 bg-emerald-100 text-emerald-800 rounded-full">
-                            {{ $totalDokumen }} Berkas
+                        <span class="text-xs font-bold font-mono px-2.5 py-1 bg-sky-100 text-sky-800 rounded-full">
+                            {{ $raporTerbaru ? 'Ada Rapor' : 'Belum Terbit' }}
                         </span>
                     </div>
-                    <h3 class="text-lg font-bold text-ink-900 mb-1">
-                        Berkas Persyaratan Kesiswaan
+                    <h3 class="text-base sm:text-lg font-bold text-ink-900 mb-1">
+                        Lembar e-Rapor
                     </h3>
-                    <p class="text-xs text-muted-600 mb-4">
-                        Kelengkapan dokumen identitas (KK, Akta Kelahiran, Ijazah Terakhir) untuk validasi administrasi dan akreditasi.
+                    <p class="text-xs text-muted-600 mb-4 leading-relaxed">
+                        @if($raporTerbaru)
+                            Rapor {{ $raporTerbaru->semester }} {{ $raporTerbaru->tahunAjaran->tahun ?? '' }} telah disahkan oleh lembaga.
+                        @else
+                            Lembar penilaian capaian kompetensi akan diterbitkan di akhir semester.
+                        @endif
                     </p>
                 </div>
                 <div class="pt-4 border-t border-surface-border">
-                    <a href="{{ route('murid.dokumen.index') }}" class="inline-flex items-center gap-1 text-xs font-bold text-emerald-800 hover:underline">
-                        Kelola Berkas Saya
+                    <a href="{{ route('murid.raport') }}" class="inline-flex items-center gap-1.5 text-xs font-bold text-sky-800 hover:underline">
+                        Buka Lembar Rapor
+                        <x-komponen.ikon nama="arrow-right" kelas="w-3.5 h-3.5" />
+                    </a>
+                </div>
+            </div>
+
+            {{-- Kartu 4: Kartu Pelajar Digital --}}
+            <div class="bg-white rounded-3xl border border-surface-border p-6 shadow-xs flex flex-col justify-between hover:border-slate-300 transition-all">
+                <div>
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-700 flex items-center justify-center">
+                            <x-komponen.ikon nama="card" kelas="w-6 h-6" />
+                        </div>
+                        <span class="text-xs font-bold font-mono px-2.5 py-1 bg-emerald-100 text-emerald-800 rounded-full">
+                            ID Card
+                        </span>
+                    </div>
+                    <h3 class="text-base sm:text-lg font-bold text-ink-900 mb-1">
+                        Kartu Pelajar Digital
+                    </h3>
+                    <p class="text-xs text-muted-600 mb-4 leading-relaxed">
+                        Kartu identitas resmi format standar ID-1 dilengkapi barcode dan QR autentikasi kesiswaan.
+                    </p>
+                </div>
+                <div class="pt-4 border-t border-surface-border">
+                    <a href="{{ route('murid.kartu') }}" class="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-800 hover:underline">
+                        Lihat Kartu Digital
                         <x-komponen.ikon nama="arrow-right" kelas="w-3.5 h-3.5" />
                     </a>
                 </div>

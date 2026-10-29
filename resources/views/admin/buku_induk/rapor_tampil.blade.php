@@ -79,7 +79,9 @@
         {{-- Tabel Capaian Nilai --}}
         <div class="mb-8">
             <h4 class="text-xs font-bold uppercase tracking-wider text-ink-900 mb-3">A. NILAI AKADEMIS MATA PELAJARAN</h4>
-            <table class="w-full text-left text-xs border border-slate-300 border-collapse">
+            {{-- Tampilan Desktop & Cetak: Format Tabular Standar Resmi --}}
+            <div class="hidden md:block print:block overflow-x-auto">
+                <table class="w-full text-left text-xs border border-slate-300 border-collapse">
                 <thead class="bg-slate-50">
                     <tr class="divide-x divide-slate-300 border-b border-slate-300">
                         <th class="px-3 py-2 text-center w-8">No</th>
@@ -122,12 +124,63 @@
                     @endforelse
                 </tbody>
             </table>
+            </div>
+
+            {{-- Tampilan Mobile: Kartu Mata Pelajaran (Table-to-Card Pattern) --}}
+            <div class="block md:hidden print:hidden space-y-3">
+                @forelse($rapor->nilaiAkademik as $idx => $nilai)
+                    <div class="p-4 bg-white rounded-2xl border border-slate-200 shadow-xs space-y-3">
+                        <div class="flex items-start justify-between gap-2">
+                            <div class="flex items-center gap-2">
+                                <span class="w-6 h-6 rounded-lg bg-navy-50 text-navy-800 font-bold font-mono text-xs flex items-center justify-center border border-navy-100">
+                                    {{ $idx + 1 }}
+                                </span>
+                                <div>
+                                    <h5 class="font-bold text-slate-900 text-sm leading-snug">{{ $nilai->mataPelajaran->nama_mapel }}</h5>
+                                    <div class="text-[10px] text-slate-400 font-mono">Tutor: {{ $nilai->tutor->nama ?? 'Pengajar Rombel' }}</div>
+                                </div>
+                            </div>
+                            <span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-slate-100 text-slate-700 border border-slate-200">
+                                KKM: {{ $nilai->mataPelajaran->kkm }}
+                            </span>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-2 text-xs py-2 px-3 bg-slate-50 rounded-xl border border-slate-100">
+                            <div>
+                                <span class="text-[10px] font-bold uppercase text-slate-400 block">Pengetahuan</span>
+                                <div class="mt-0.5">
+                                    <span class="font-black text-slate-900 text-sm font-mono">{{ $nilai->nilai_pengetahuan }}</span>
+                                    <span class="text-[11px] font-bold text-slate-600 ml-1">({{ $nilai->predikat_pengetahuan }})</span>
+                                </div>
+                            </div>
+                            <div class="text-right">
+                                <span class="text-[10px] font-bold uppercase text-slate-400 block">Keterampilan</span>
+                                <div class="mt-0.5">
+                                    <span class="font-black text-slate-900 text-sm font-mono">{{ $nilai->nilai_keterampilan }}</span>
+                                    <span class="text-[11px] font-bold text-slate-600 ml-1">({{ $nilai->predikat_keterampilan }})</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center justify-between text-xs pt-1 border-t border-slate-100 text-slate-600">
+                            <span>Sikap dalam Mapel: <strong class="text-slate-900">{{ $nilai->sikap_dalam_mapel }}</strong></span>
+                            <span>Antar Mapel: <strong class="text-slate-900">{{ $nilai->sikap_antar_mapel }}</strong></span>
+                        </div>
+                    </div>
+                @empty
+                    <div class="p-6 text-center text-slate-400 text-xs bg-white rounded-2xl border border-slate-200">
+                        Belum ada nilai mata pelajaran yang diinput.
+                    </div>
+                @endforelse
+            </div>
         </div>
 
         {{-- Ekstrakurikuler --}}
         <div class="mb-8">
             <h4 class="text-xs font-bold uppercase tracking-wider text-ink-900 mb-3">B. KEGIATAN EKSTRAKURIKULER</h4>
-            <table class="w-full text-left text-xs border border-slate-300 border-collapse">
+            {{-- Tampilan Desktop & Cetak: Format Tabular Standar Resmi --}}
+            <div class="hidden md:block print:block overflow-x-auto">
+                <table class="w-full text-left text-xs border border-slate-300 border-collapse">
                 <thead class="bg-slate-50">
                     <tr class="divide-x divide-slate-300 border-b border-slate-300">
                         <th class="px-3 py-2 text-center w-8">No</th>
@@ -158,7 +211,9 @@
         {{-- Prestasi Rapor --}}
         <div class="mb-8">
             <h4 class="text-xs font-bold uppercase tracking-wider text-ink-900 mb-3">C. PRESTASI YANG PERNAH DIRAIH</h4>
-            <table class="w-full text-left text-xs border border-slate-300 border-collapse">
+            {{-- Tampilan Desktop & Cetak: Format Tabular Standar Resmi --}}
+            <div class="hidden md:block print:block overflow-x-auto">
+                <table class="w-full text-left text-xs border border-slate-300 border-collapse">
                 <thead class="bg-slate-50">
                     <tr class="divide-x divide-slate-300 border-b border-slate-300">
                         <th class="px-3 py-2 text-center w-8">No</th>
@@ -189,7 +244,9 @@
         {{-- Akhlak, Keterampilan Non-Akademis, Kehadiran --}}
         <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
             {{-- Perilaku & Karakter --}}
-            <table class="w-full text-left text-xs border border-slate-300 border-collapse">
+            {{-- Tampilan Desktop & Cetak: Format Tabular Standar Resmi --}}
+            <div class="hidden md:block print:block overflow-x-auto">
+                <table class="w-full text-left text-xs border border-slate-300 border-collapse">
                 <thead class="bg-slate-50">
                     <tr class="border-b border-slate-300">
                         <th class="px-4 py-2" colspan="3">D. PERILAKU & SIKAP MANDIRI</th>

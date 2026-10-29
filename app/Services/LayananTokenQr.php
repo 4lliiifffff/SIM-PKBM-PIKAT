@@ -14,17 +14,17 @@ class LayananTokenQr
      */
     public function terbitkanKartu(PesertaDidik $siswa): KartuPelajarDigital
     {
-        $nomorKartu = 'KPD-' . date('Y') . '-' . str_pad((string) $siswa->id, 5, '0', STR_PAD_LEFT);
+        $nomorKartu = 'KPD-'.date('Y').'-'.str_pad((string) $siswa->id, 5, '0', STR_PAD_LEFT);
         $tokenQr = KartuPelajarDigital::buatTokenQrUnik();
 
         return KartuPelajarDigital::updateOrCreate(
             ['peserta_didik_id' => $siswa->id],
             [
-                'nomor_kartu'        => $nomorKartu,
-                'token_qr'           => $tokenQr,
-                'tanggal_terbit'     => now()->toDateString(),
+                'nomor_kartu' => $nomorKartu,
+                'token_qr' => $tokenQr,
+                'tanggal_terbit' => now()->toDateString(),
                 'tanggal_kadaluarsa' => now()->addYears(3)->toDateString(),
-                'status'             => 'aktif',
+                'status' => 'aktif',
             ]
         );
     }

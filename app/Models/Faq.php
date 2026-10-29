@@ -10,25 +10,26 @@ use Illuminate\Database\Eloquent\Model;
 /**
  * Model Faq - Pertanyaan yang Sering Diajukan untuk halaman publik.
  *
- * @property int    $id
+ * @property int $id
  * @property string $pertanyaan
  * @property string $jawaban
  * @property string $kategori
- * @property int    $urutan
- * @property bool   $is_aktif
+ * @property int $urutan
+ * @property bool $is_aktif
  */
 class Faq extends Model
 {
     use HasFactory;
 
-    protected $table    = 'faq';
+    protected $table = 'faq';
+
     protected $fillable = ['pertanyaan', 'jawaban', 'kategori', 'urutan', 'is_aktif'];
 
     protected function casts(): array
     {
         return [
             'is_aktif' => 'boolean',
-            'urutan'   => 'integer',
+            'urutan' => 'integer',
         ];
     }
 

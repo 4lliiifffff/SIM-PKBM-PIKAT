@@ -17,11 +17,11 @@ class LaporanKeuangan extends Model
     ];
 
     protected $casts = [
-        'periode_mulai'     => 'date',
-        'periode_selesai'   => 'date',
-        'penerima_laporan'  => 'array',
-        'total_pemasukan'   => 'integer',
+        'periode_mulai' => 'date',
+        'periode_selesai' => 'date',
+        'penerima_laporan' => 'array',
+        'total_pemasukan' => 'integer',
         'total_pengeluaran' => 'integer',
-        'saldo_akhir'       => 'integer',
+        'saldo_akhir' => 'integer',
     ];
 }

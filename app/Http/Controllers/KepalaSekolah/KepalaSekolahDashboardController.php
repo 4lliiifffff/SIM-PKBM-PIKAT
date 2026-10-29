@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\KepalaSekolah;
 
+use App\Http\Controllers\Admin\AkreditasiAdminController;
 use App\Http\Controllers\Controller;
 use App\Models\AkunKeuangan;
 use App\Models\BospBundelTahunan;
@@ -14,7 +15,6 @@ use App\Models\PesertaDidik;
 use App\Models\Rombel;
 use App\Models\TahunAjaran;
 use Illuminate\Contracts\View\View;
-use Illuminate\Http\Request;
 
 /**
  * Controller Dashboard Eksekutif Kepala Sekolah / Pimpinan PKBM.
@@ -38,10 +38,17 @@ class KepalaSekolahDashboardController extends Controller
         $totalTutor = Pengguna::where('peran', 'tutor')->count();
         $totalRombel = Rombel::count();
 
-        // Statistik Kesiapan Akreditasi 72 Butir
-        $totalButir = 72;
-        $butirTerpenuhi = DokumenAkreditasi::distinct('butir_ke')->count('butir_ke');
+        // Statistik Kesiapan Akreditasi 72 Butir (Terintegrasi Penuh)
+        $akreditasiCtrl = app(AkreditasiAdminController::class);
+        $reflection = new \ReflectionMethod($akreditasiCtrl, 'hitungStatusAkreditasi');
+        $reflection->setAccessible(true);
+        $statusAkreditasi = $reflection->invoke($akreditasiCtrl);
+
+        $totalButir = $statusAkreditasi['totalButir'];
+        $butirTerpenuhi = $statusAkreditasi['totalTerpenuhi'];
         $persentaseAkreditasi = $totalButir > 0 ? round(($butirTerpenuhi / $totalButir) * 100, 1) : 0;
+        $butirBelumLengkap = $statusAkreditasi['butirBelumLengkap'];
+        $progressStandar = $statusAkreditasi['progressStandar'];
 
         // Statistik Keuangan Berjalan
         $saldoKas = AkunKeuangan::where('kategori', 'aset')->get()->sum(fn ($a) => (float) $a->saldo_akhir);
@@ -64,7 +71,9 @@ class KepalaSekolahDashboardController extends Controller
             'saldoKas',
             'totalPenerimaan',
             'totalPengeluaran',
-            'bundelBosp'
+            'bundelBosp',
+            'butirBelumLengkap',
+            'progressStandar'
         ));
     }
 

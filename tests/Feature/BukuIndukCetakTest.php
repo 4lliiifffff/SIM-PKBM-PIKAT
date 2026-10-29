@@ -16,6 +16,7 @@ class BukuIndukCetakTest extends TestCase
     use RefreshDatabase;
 
     private Pengguna $admin;
+
     private PesertaDidik $siswa;
 
     protected function setUp(): void
@@ -25,29 +26,29 @@ class BukuIndukCetakTest extends TestCase
         Role::firstOrCreate(['name' => 'admin', 'guard_name' => 'web']);
 
         $this->admin = Pengguna::create([
-            'nama'          => 'Admin Test',
+            'nama' => 'Admin Test',
             'nama_pengguna' => 'admin_test',
-            'email'         => 'admin_test@test.com',
-            'kata_sandi'    => Hash::make('password123'),
-            'peran'         => 'admin',
-            'status'        => 'aktif',
+            'email' => 'admin_test@test.com',
+            'kata_sandi' => Hash::make('password123'),
+            'peran' => 'admin',
+            'status' => 'aktif',
         ]);
         $this->admin->assignRole('admin');
 
         $this->siswa = PesertaDidik::create([
-            'nomor_register'     => 'REG-2026-0001',
-            'nama_lengkap'       => 'Ahmad Fulan',
-            'nama_panggilan'     => 'Ahmad',
-            'jenis_kelamin'      => 'L',
-            'tempat_lahir'       => 'Jakarta',
-            'tanggal_lahir'      => '2008-05-12',
-            'agama'              => 'Islam',
-            'kewarganegaraan'    => 'WNI',
+            'nomor_register' => 'REG-2026-0001',
+            'nama_lengkap' => 'Ahmad Fulan',
+            'nama_panggilan' => 'Ahmad',
+            'jenis_kelamin' => 'L',
+            'tempat_lahir' => 'Jakarta',
+            'tanggal_lahir' => '2008-05-12',
+            'agama' => 'Islam',
+            'kewarganegaraan' => 'WNI',
             'program_pendidikan' => 'Paket C',
-            'tingkat_kelas'      => '10',
-            'status'             => 'aktif',
-            'nomor_wa'           => '08123456789',
-            'alamat_lengkap'     => 'Jl. Merdeka No. 10',
+            'tingkat_kelas' => '10',
+            'status' => 'aktif',
+            'nomor_wa' => '08123456789',
+            'alamat_lengkap' => 'Jl. Merdeka No. 10',
         ]);
     }
 

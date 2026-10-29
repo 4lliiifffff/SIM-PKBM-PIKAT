@@ -11,15 +11,15 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 /**
  * Model AkunKeuangan - Bagan Akun (Chart of Accounts / COA).
  *
- * @property int    $id
+ * @property int $id
  * @property string $kode_akun
  * @property string $nama_akun
- * @property string $kategori       aset|kewajiban|ekuitas|pendapatan|beban
- * @property string $saldo_normal   debit|kredit
- * @property float  $saldo_awal
+ * @property string $kategori aset|kewajiban|ekuitas|pendapatan|beban
+ * @property string $saldo_normal debit|kredit
+ * @property float $saldo_awal
  * @property string|null $deskripsi
- * @property bool   $is_aktif
- * @property int    $urutan
+ * @property bool $is_aktif
+ * @property int $urutan
  */
 class AkunKeuangan extends Model
 {
@@ -33,6 +33,7 @@ class AkunKeuangan extends Model
         'kategori',
         'saldo_normal',
         'saldo_awal',
+        'is_system_core',
         'deskripsi',
         'is_aktif',
         'urutan',
@@ -42,8 +43,9 @@ class AkunKeuangan extends Model
     {
         return [
             'saldo_awal' => 'decimal:2',
-            'is_aktif'   => 'boolean',
-            'urutan'     => 'integer',
+            'is_system_core' => 'boolean',
+            'is_aktif' => 'boolean',
+            'urutan' => 'integer',
         ];
     }
 
@@ -90,12 +92,12 @@ class AkunKeuangan extends Model
     public function getLabelKategoriAttribute(): string
     {
         return match ($this->kategori) {
-            'aset'       => '1 - Aset & Kas',
-            'kewajiban'  => '2 - Kewajiban / Utang',
-            'ekuitas'    => '3 - Ekuitas & Modal',
+            'aset' => '1 - Aset & Kas',
+            'kewajiban' => '2 - Kewajiban / Utang',
+            'ekuitas' => '3 - Ekuitas & Modal',
             'pendapatan' => '4 - Pendapatan',
-            'beban'      => '5 - Beban Operasional',
-            default      => ucfirst($this->kategori),
+            'beban' => '5 - Beban Operasional',
+            default => ucfirst($this->kategori),
         };
     }
 }

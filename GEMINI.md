@@ -14,9 +14,10 @@ Dokumen ini mereferensikan dan menegakkan seluruh aturan resmi yang didefinisika
    - **Semua Tabel Data di Mobile Wajib Menjadi Kartu**: Setiap data pada tabel WAJIB 100% ditampilkan sebagai kartu (*card view*) pada tampilan mobile agar pengguna nyaman melihat data tanpa terpotong atau scroll horizontal.
 3. **Memori Proyek SIMPIKAT & Kebaruan Kurikulum**: Memahami secara utuh domain *SIM PKBM Pintar Berbakat* yang berfokus murni pada **Pendidikan Kesetaraan (Paket A, Paket B, dan Paket C)**. Mengikuti regulasi Kurikulum Merdeka terbaru (Permendikbudristek No. 12 Tahun 2024) di mana **sudah tidak ada penjurusan IPA dan IPS pada Paket C**, serta pada PKBM objek penelitian **TIDAK ADA program kecakapan hidup, kursus, maupun pelatihan vokasi**.
 
-4. **Standarisasi Dokumen SRS & Diagram UML 2.5**:
+4. **Standarisasi Dokumen SRS, BPMN 2.0, ERD, & Diagram UML 2.5 (`bpmn-diagramming`, `uml-diagramming`, `erd-diagramming`)**:
    - SRS wajib mengikuti struktur standar IEEE Std 830-1998 / ISO/IEC/IEEE 29148.
    - Diagram UML wajib standar resmi UML 2.5: **Use Case Diagram** (Batas Sistem, 6 Aktor RBAC, elips Use Case berawalan Kata Kerja Aktif, relasi `<<include>>`, `<<extend>>`, asosiasi, generalisasi), Activity Diagram (Swimlanes), Sequence Diagram, Class Diagram, dan ERD Crow's Foot.
+   - Pembuatan ERD pada Draw.io (`.drawio`) wajib mengikuti template `docs/ERD/ERD Kelompok Stuck.drawio` sesuai skill `erd-diagramming`: ukuran bangun datar diperbesar (`Entitas` `200x70` / `220x120`, `Relasi Rhombus` `220x110`), nama relasi wajib Kata Kerja Aktif (*Me-*), simbol `ISA` konsisten, bebas perpotongan dan tabrakan garis (*Zero Line Crossing & Zero Collision* dengan jarak paralel `>= 50px` serta distribusi port 4 sisi), dan wajib memuat blok `Kamus Data:` (`ENTITAS` & `RELASI`) lengkap di dalam kanvas.
    - Setiap Use Case **WAJIB disertai Use Case Scenario standar industri (Cockburn / IEEE)** yang mencakup ID Use Case, Nama, ID Kebutuhan SRS, Tingkat, Aktor Utama, Aktor Sekunder, Pemicu, Prakondisi, Pascakondisi Sukses/Gagal, Alur Utama bernomor urut, Alur Alternatif, Alur Pengecualian, Aturan Bisnis, serta **Metadata Implementasi Kode Laravel** (Controller, Method, Form Request, Model/Tabel, Rute URL).
 5. **Wajib Bahasa Indonesia**: Seluruh komunikasi, penjelasan teknis, dokumentasi, penamaan modul bisnis (misal: `BukuInduk`, `Akreditasi`, `Sarpras`, `WargaBelajar`, `Rombel`), dan antarmuka pengguna wajib menggunakan Bahasa Indonesia yang baku dan konsisten.
 6. **Wajib Pelacakan Progres Proyek & Sinkronisasi Spesifikasi (Project Progress & Specification Tracking)**:
@@ -32,10 +33,15 @@ Dokumen ini mereferensikan dan menegakkan seluruh aturan resmi yang didefinisika
    - Dilarang keras menggunakan karakter `—` (em-dash) atau `–` (en-dash) dalam respon percakapan, dokumentasi, komentar kode, maupun teks antarmuka Blade.
    - Gunakan tanda baca standar bahasa Indonesia yang bersih dan natural: titik (`.`), koma (`,`), tanda hubung standar (`-`), titik dua (`:`), atau tanda kurung `(...)`.
    - Hindari ungkapan klise hiperbolik khas AI. Gunakan bahasa lugas, teknis, dan profesional.
-9. **Wajib Responsivitas Mobile-First & Transformasi Mutlak Tabel ke Kartu (Mandatory Table-to-Card)**:
+9. **Wajib Responsivitas Mobile-First, Transformasi Tabel ke Kartu, & Responsivitas Mutlak Seluruh Tombol**:
    - Seluruh halaman wajib optimal pada layar smartphone (360px - 414px) hingga desktop tanpa overflow horizontal.
    - **KEWAJIBAN MUTLAK TABEL**: Di mobile (`block md:hidden`), **SETIAP DATA PADA TABEL WAJIB DIJADIKAN SEBAGAI KARTU (*CARD*)**. Dilarang keras membiarkan tabel mentah lebar terpotong atau memaksa scroll horizontal di smartphone. Format kartu vertikal wajib menyajikan badge status yang kontras, informasi penting yang mudah dipindai, dan tombol aksi sentuh yang nyaman (minimal 44x44px).
-   - Target sentuh tombol dan elemen interaktif minimal 44x44px.
+   - **KEWAJIBAN MUTLAK RESPONSIVITAS TOMBOL DI MOBILE**:
+     - Setiap baris/kelompok tombol aksi (header halaman, toolbar filter, footer modal, atau kartu data) **WAJIB 100% responsif di mobile**.
+     - Kontainer tombol pada layar ponsel (`< sm`) wajib menggunakan `flex flex-col sm:flex-row sm:items-center gap-2.5 w-full sm:w-auto`.
+     - Tombol aksi utama di mobile **WAJIB memenuhi lebar kontainer (`w-full sm:w-auto justify-center min-h-[44px]`)** agar tombol tidak berdesakan, tidak saling tumpang tindih, dan tidak terpotong teksnya.
+     - Seluruh tombol interaktif wajib memenuhi target sentuh ergonomis minimal 44x44px untuk kenyamanan ketukan jempol (*fat-finger prevention*).
+     - Pada footer modal, tombol wajib disusun terbalik di mobile (`flex flex-col-reverse sm:flex-row sm:justify-end gap-2.5`) dengan tombol aksi utama di atas tombol batal.
    - Form multi-kolom otomatis menjadi 1 kolom di mobile, modal dialog bertransformasi menjadi modal adaptif / bottom-sheet drawer.
 10. **Wajib Larangan Efek Backdrop Blur & Standardisasi Drop Overlay Hitam Beropacity**:
     - Dilarang keras menggunakan `backdrop-blur`, `backdrop-filter: blur(...)`, atau sejenisnya pada modal, drawer, maupun popup.

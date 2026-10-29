@@ -58,8 +58,8 @@ class TagihanOrangTuaController extends Controller
         $totalBelumDibayar = max(0.0, $totalKewajibanKeluarga - $totalTerbayarKeluarga);
 
         $totalMenungguVerifikasi = TagihanRiwayatPembayaran::whereHas('tagihan', function ($q) use ($anakIds) {
-                $q->whereIn('peserta_didik_id', $anakIds);
-            })
+            $q->whereIn('peserta_didik_id', $anakIds);
+        })
             ->where('status', 'menunggu_konfirmasi')
             ->count();
 
@@ -99,7 +99,7 @@ class TagihanOrangTuaController extends Controller
 
         // Validasi Otorisasi: Pastikan tagihan ini milik anak dari orang tua yang sedang login
         $siswa = $tagihan->pesertaDidik;
-        if (!$siswa || (int) $siswa->wali_id !== (int) $waliId) {
+        if (! $siswa || (int) $siswa->wali_id !== (int) $waliId) {
             abort(403, 'Anda tidak memiliki hak akses terhadap tagihan ini.');
         }
 
@@ -111,18 +111,18 @@ class TagihanOrangTuaController extends Controller
 
         // Unggah berkas bukti pembayaran
         $fileBukti = $request->file('file_bukti_bayar');
-        $namaBerkas = 'bukti_bayar_' . $tagihan->nomor_tagihan . '_' . time() . '.' . $fileBukti->getClientOriginalExtension();
+        $namaBerkas = 'bukti_bayar_'.$tagihan->nomor_tagihan.'_'.time().'.'.$fileBukti->getClientOriginalExtension();
         $path = $fileBukti->storeAs('bukti_tagihan', $namaBerkas, 'public');
 
         try {
             $payload = [
-                'nominal_dibayar'         => $validasi['nominal_dibayar'],
-                'tanggal_bayar'           => $validasi['tanggal_bayar'],
-                'bank_pengirim'           => $validasi['bank_pengirim'],
+                'nominal_dibayar' => $validasi['nominal_dibayar'],
+                'tanggal_bayar' => $validasi['tanggal_bayar'],
+                'bank_pengirim' => $validasi['bank_pengirim'],
                 'nomor_rekening_pengirim' => $validasi['nomor_rekening_pengirim'] ?? null,
-                'nama_pengirim'           => auth()->user()->nama,
-                'file_bukti_bayar'        => $path,
-                'catatan_pembayar'        => $validasi['catatan_pembayar'] ?? null,
+                'nama_pengirim' => auth()->user()->nama,
+                'file_bukti_bayar' => $path,
+                'catatan_pembayar' => $validasi['catatan_pembayar'] ?? null,
             ];
 
             $service->ajukanCicilan($tagihan, $payload, auth()->user());
@@ -134,6 +134,7 @@ class TagihanOrangTuaController extends Controller
             if (Storage::disk('public')->exists($path)) {
                 Storage::disk('public')->delete($path);
             }
+
             return redirect()->back()->withInput()->with('error', $e->getMessage());
         }
     }
@@ -146,7 +147,7 @@ class TagihanOrangTuaController extends Controller
         $waliId = auth()->id();
         $siswa = $tagihan->pesertaDidik;
 
-        if (!$siswa || (int) $siswa->wali_id !== (int) $waliId) {
+        if (! $siswa || (int) $siswa->wali_id !== (int) $waliId) {
             abort(403, 'Anda tidak memiliki hak akses terhadap kuitansi ini.');
         }
 
@@ -166,7 +167,7 @@ class TagihanOrangTuaController extends Controller
         $tagihan = $riwayat->tagihan;
         $siswa = $tagihan?->pesertaDidik;
 
-        if (!$siswa || (int) $siswa->wali_id !== (int) $waliId) {
+        if (! $siswa || (int) $siswa->wali_id !== (int) $waliId) {
             abort(403, 'Anda tidak memiliki hak akses terhadap kuitansi angsuran ini.');
         }
 
@@ -185,11 +186,12 @@ class TagihanOrangTuaController extends Controller
         $waliId = auth()->id();
         $siswa = $paket->pesertaDidik;
 
-        if (!$siswa || (int) $siswa->wali_id !== (int) $waliId) {
+        if (! $siswa || (int) $siswa->wali_id !== (int) $waliId) {
             abort(403, 'Anda tidak memiliki hak akses terhadap Kartu SPP ini.');
         }
 
         $paket->load(['pesertaDidik', 'tahunAjaran', 'posTagihan.entitasTujuan']);
+
         return view('admin.keuangan.tagihan.cetak_surat_tahunan', compact('paket'));
     }
 }

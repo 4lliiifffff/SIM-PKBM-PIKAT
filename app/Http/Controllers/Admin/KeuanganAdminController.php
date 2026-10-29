@@ -52,7 +52,7 @@ class KeuanganAdminController extends Controller
             $kasQuery->where('kategori_label_id', $kategoriId);
         }
 
-        if (!empty($cari)) {
+        if (! empty($cari)) {
             $kasQuery->where(function ($q) use ($cari) {
                 $q->where('nomor_transaksi', 'like', "%{$cari}%")
                     ->orWhere('keterangan', 'like', "%{$cari}%")
@@ -68,6 +68,7 @@ class KeuanganAdminController extends Controller
 
         $kategoriMasuk = KeuanganKategoriLabel::pemasukan()->orderBy('urutan')->get();
         $kategoriKeluar = KeuanganKategoriLabel::pengeluaran()->orderBy('urutan')->get();
+        $daftarSemuaKategori = KeuanganKategoriLabel::with('akunPemetaan')->orderBy('jenis')->orderBy('urutan')->get();
 
         // Statistik Kas Operasional
         $baseStatistik = KeuanganTransaksiKas::whereYear('tanggal', $tahun);
@@ -134,11 +135,11 @@ class KeuanganAdminController extends Controller
         $surplusDefisit = $totalPendapatan - $totalBeban;
 
         $ringkasan = [
-            'total_aset'       => $totalAsetKas,
-            'total_kewajiban'  => $totalKewajiban,
+            'total_aset' => $totalAsetKas,
+            'total_kewajiban' => $totalKewajiban,
             'total_pendapatan' => $totalPendapatan,
-            'total_beban'      => $totalBeban,
-            'surplus_defisit'  => $surplusDefisit,
+            'total_beban' => $totalBeban,
+            'surplus_defisit' => $surplusDefisit,
         ];
 
         return view('admin.keuangan.index', compact(
@@ -151,6 +152,7 @@ class KeuanganAdminController extends Controller
             'daftarKasHarian',
             'kategoriMasuk',
             'kategoriKeluar',
+            'daftarSemuaKategori',
             'totalKasMasuk',
             'totalKasKeluar',
             'jumlahTransaksiMasuk',
@@ -175,13 +177,13 @@ class KeuanganAdminController extends Controller
     public function simpanKasSederhana(Request $request): RedirectResponse
     {
         $validated = $request->validate([
-            'tanggal'           => 'required|date',
-            'jenis'             => 'required|in:masuk,keluar',
+            'tanggal' => 'required|date',
+            'jenis' => 'required|in:masuk,keluar',
             'kategori_label_id' => 'required|exists:keuangan_kategori_label,id',
-            'nominal'           => 'required|numeric|min:1',
-            'keterangan'        => 'nullable|string|max:500',
-            'nama_pihak'        => 'nullable|string|max:150',
-            'file_bukti'        => 'nullable|file|mimes:jpeg,jpg,png,pdf|max:3072',
+            'nominal' => 'required|numeric|min:1',
+            'keterangan' => 'nullable|string|max:500',
+            'nama_pihak' => 'nullable|string|max:150',
+            'file_bukti' => 'nullable|file|mimes:jpeg,jpg,png,pdf|max:3072',
         ]);
 
         $kategori = KeuanganKategoriLabel::findOrFail($validated['kategori_label_id']);
@@ -198,65 +200,77 @@ class KeuanganAdminController extends Controller
         try {
             // 1. Simpan Transaksi Kas Sederhana
             KeuanganTransaksiKas::create([
-                'nomor_transaksi'   => $nomorTrx,
-                'tanggal'           => $validated['tanggal'],
-                'jenis'             => $validated['jenis'],
+                'nomor_transaksi' => $nomorTrx,
+                'tanggal' => $validated['tanggal'],
+                'jenis' => $validated['jenis'],
                 'kategori_label_id' => $kategori->id,
-                'label_kategori'    => $kategori->nama_label,
-                'nominal'           => $nominal,
-                'keterangan'        => $validated['keterangan'] ?? null,
-                'nama_pihak'        => $validated['nama_pihak'] ?? null,
-                'file_bukti'        => $filePath,
-                'created_by'        => auth()->id(),
+                'label_kategori' => $kategori->nama_label,
+                'nominal' => $nominal,
+                'keterangan' => $validated['keterangan'] ?? null,
+                'nama_pihak' => $validated['nama_pihak'] ?? null,
+                'file_bukti' => $filePath,
+                'created_by' => auth()->id(),
             ]);
 
             // 2. Pemetaan Otomatis ke Jurnal Umum Double-Entry di Balik Layar
             $kasUtama = AkunKeuangan::where('kode_akun', '1101')->first();
-            if ($kasUtama && $kategori->kode_akun_pemetaan) {
-                $akunLawan = AkunKeuangan::where('kode_akun', $kategori->kode_akun_pemetaan)->first();
+            $kodePemetaan = $kategori->kode_akun_pemetaan;
+            if (! $kodePemetaan) {
+                // Fallback otomatis ke akun pendapatan/beban penampung
+                $kodePemetaan = ($validated['jenis'] === 'masuk') ? '4199' : '5299';
+            }
+
+            if ($kasUtama && $kodePemetaan) {
+                $akunLawan = AkunKeuangan::where('kode_akun', $kodePemetaan)->first();
+                if (! $akunLawan) {
+                    $akunLawan = ($validated['jenis'] === 'masuk')
+                        ? AkunKeuangan::where('kategori', 'pendapatan')->first()
+                        : AkunKeuangan::where('kategori', 'beban')->first();
+                }
 
                 if ($akunLawan) {
                     $jurnal = JurnalTransaksi::create([
-                        'nomor_transaksi'   => JurnalTransaksi::buatNomorTransaksi(),
-                        'tanggal'           => $validated['tanggal'],
-                        'nomor_referensi'   => $nomorTrx,
-                        'uraian'            => $validated['keterangan'] ?? "Transaksi Kas: {$kategori->nama_label}",
-                        'total_nominal'     => $nominal,
+                        'nomor_transaksi' => JurnalTransaksi::buatNomorTransaksi(),
+                        'tanggal' => $validated['tanggal'],
+                        'nomor_referensi' => $nomorTrx,
+                        'sumber_transaksi' => 'kas_harian',
+                        'uraian' => $validated['keterangan'] ?? "Transaksi Kas: {$kategori->nama_label}",
+                        'total_nominal' => $nominal,
                         'dokumen_bukti_url' => $filePath,
-                        'created_by'        => auth()->id(),
+                        'created_by' => auth()->id(),
                     ]);
 
                     if ($validated['jenis'] === 'masuk') {
                         // Debit Kas, Kredit Pendapatan
                         JurnalDetail::create([
                             'jurnal_transaksi_id' => $jurnal->id,
-                            'akun_keuangan_id'    => $kasUtama->id,
-                            'debit'               => $nominal,
-                            'kredit'              => 0,
-                            'keterangan'          => "Kas Masuk ({$nomorTrx}) - {$kategori->nama_label}",
+                            'akun_keuangan_id' => $kasUtama->id,
+                            'debit' => $nominal,
+                            'kredit' => 0,
+                            'keterangan' => "Kas Masuk ({$nomorTrx}) - {$kategori->nama_label}",
                         ]);
                         JurnalDetail::create([
                             'jurnal_transaksi_id' => $jurnal->id,
-                            'akun_keuangan_id'    => $akunLawan->id,
-                            'debit'               => 0,
-                            'kredit'              => $nominal,
-                            'keterangan'          => $validated['keterangan'] ?? $kategori->nama_label,
+                            'akun_keuangan_id' => $akunLawan->id,
+                            'debit' => 0,
+                            'kredit' => $nominal,
+                            'keterangan' => $validated['keterangan'] ?? $kategori->nama_label,
                         ]);
                     } else {
                         // Debit Beban, Kredit Kas
                         JurnalDetail::create([
                             'jurnal_transaksi_id' => $jurnal->id,
-                            'akun_keuangan_id'    => $akunLawan->id,
-                            'debit'               => $nominal,
-                            'kredit'              => 0,
-                            'keterangan'          => $validated['keterangan'] ?? $kategori->nama_label,
+                            'akun_keuangan_id' => $akunLawan->id,
+                            'debit' => $nominal,
+                            'kredit' => 0,
+                            'keterangan' => $validated['keterangan'] ?? $kategori->nama_label,
                         ]);
                         JurnalDetail::create([
                             'jurnal_transaksi_id' => $jurnal->id,
-                            'akun_keuangan_id'    => $kasUtama->id,
-                            'debit'               => 0,
-                            'kredit'              => $nominal,
-                            'keterangan'          => "Kas Keluar ({$nomorTrx}) - {$kategori->nama_label}",
+                            'akun_keuangan_id' => $kasUtama->id,
+                            'debit' => 0,
+                            'kredit' => $nominal,
+                            'keterangan' => "Kas Keluar ({$nomorTrx}) - {$kategori->nama_label}",
                         ]);
                     }
                 }
@@ -264,18 +278,19 @@ class KeuanganAdminController extends Controller
 
             LogAudit::catat(
                 'catat_kas',
-                "Mencatat kas {$validated['jenis']} {$nomorTrx} sebesar Rp " . number_format($nominal, 0, ',', '.') . " ({$kategori->nama_label})"
+                "Mencatat kas {$validated['jenis']} {$nomorTrx} sebesar Rp ".number_format($nominal, 0, ',', '.')." ({$kategori->nama_label})"
             );
 
             DB::commit();
 
             return redirect()->route('admin.keuangan.index', ['tab' => 'kas_harian'])
-                ->with('sukses', "Transaksi kas {$nomorTrx} sebesar Rp " . number_format($nominal, 0, ',', '.') . " berhasil dicatat.");
+                ->with('sukses', "Transaksi kas {$nomorTrx} sebesar Rp ".number_format($nominal, 0, ',', '.').' berhasil dicatat.');
         } catch (\Throwable $e) {
             DB::rollBack();
+
             return redirect()->back()
                 ->withInput()
-                ->with('error', 'Gagal mencatat transaksi kas: ' . $e->getMessage());
+                ->with('error', 'Gagal mencatat transaksi kas: '.$e->getMessage());
         }
     }
 
@@ -310,7 +325,8 @@ class KeuanganAdminController extends Controller
                 ->with('sukses', "Transaksi kas {$nomorTrx} berhasil dihapus.");
         } catch (\Throwable $e) {
             DB::rollBack();
-            return redirect()->back()->with('error', 'Gagal menghapus transaksi kas: ' . $e->getMessage());
+
+            return redirect()->back()->with('error', 'Gagal menghapus transaksi kas: '.$e->getMessage());
         }
     }
 
@@ -333,13 +349,13 @@ class KeuanganAdminController extends Controller
 
             // 1. Simpan Header Jurnal
             $jurnal = JurnalTransaksi::create([
-                'nomor_transaksi'   => JurnalTransaksi::buatNomorTransaksi(),
-                'tanggal'           => $validated['tanggal'],
-                'nomor_referensi'   => $validated['nomor_referensi'] ?? null,
-                'uraian'            => $validated['uraian'],
-                'total_nominal'     => $totalNominal,
+                'nomor_transaksi' => JurnalTransaksi::buatNomorTransaksi(),
+                'tanggal' => $validated['tanggal'],
+                'nomor_referensi' => $validated['nomor_referensi'] ?? null,
+                'uraian' => $validated['uraian'],
+                'total_nominal' => $totalNominal,
                 'dokumen_bukti_url' => $dokumenUrl,
-                'created_by'        => auth()->id(),
+                'created_by' => auth()->id(),
             ]);
 
             // 2. Simpan Detail Mutasi Akun
@@ -351,15 +367,15 @@ class KeuanganAdminController extends Controller
                 if ($debit > 0 || $kredit > 0) {
                     JurnalDetail::create([
                         'jurnal_transaksi_id' => $jurnal->id,
-                        'akun_keuangan_id'    => (int) $akunId,
-                        'debit'               => $debit,
-                        'kredit'              => $kredit,
-                        'keterangan'          => $ket,
+                        'akun_keuangan_id' => (int) $akunId,
+                        'debit' => $debit,
+                        'kredit' => $kredit,
+                        'keterangan' => $ket,
                     ]);
                 }
             }
 
-            LogAudit::catat('buat_jurnal', "Mencatat Jurnal Transaksi {$jurnal->nomor_transaksi} senilai Rp " . number_format($totalNominal, 0, ',', '.'));
+            LogAudit::catat('buat_jurnal', "Mencatat Jurnal Transaksi {$jurnal->nomor_transaksi} senilai Rp ".number_format($totalNominal, 0, ',', '.'));
 
             DB::commit();
 
@@ -367,9 +383,10 @@ class KeuanganAdminController extends Controller
                 ->with('sukses', "Jurnal {$jurnal->nomor_transaksi} berhasil dicatat.");
         } catch (\Throwable $e) {
             DB::rollBack();
+
             return redirect()->back()
                 ->withInput()
-                ->with('error', 'Gagal mencatat jurnal: ' . $e->getMessage());
+                ->with('error', 'Gagal mencatat jurnal: '.$e->getMessage());
         }
     }
 
@@ -396,7 +413,8 @@ class KeuanganAdminController extends Controller
                 ->with('sukses', "Jurnal {$nomor} berhasil dihapus.");
         } catch (\Throwable $e) {
             DB::rollBack();
-            return redirect()->back()->with('error', 'Gagal menghapus jurnal: ' . $e->getMessage());
+
+            return redirect()->back()->with('error', 'Gagal menghapus jurnal: '.$e->getMessage());
         }
     }
 
@@ -431,18 +449,100 @@ class KeuanganAdminController extends Controller
     }
 
     /**
-     * Hapus Bagan Akun (jika belum ada transaksi).
+     * Hapus Bagan Akun (jika belum ada transaksi dan bukan akun inti sistem BAN-PDM).
      */
     public function hapusAkun(AkunKeuangan $akun): RedirectResponse
     {
+        if ($akun->is_system_core) {
+            return redirect()->back()
+                ->with('error', "Akun [{$akun->kode_akun}] {$akun->nama_akun} adalah Akun Inti Institusi yang dilindungi untuk pemenuhan Akreditasi BAN-PDM Standar 7 dan tidak dapat dihapus.");
+        }
+
         if ($akun->jurnalDetail()->exists()) {
             return redirect()->back()
                 ->with('error', "Akun {$akun->kode_akun} tidak dapat dihapus karena sudah memiliki riwayat transaksi jurnal.");
         }
 
         $akun->delete();
+
         return redirect()->route('admin.keuangan.index', ['tab' => 'laporan'])
             ->with('sukses', "Akun {$akun->kode_akun} berhasil dihapus.");
+    }
+
+    /**
+     * Simpan Kategori Kas Baru.
+     */
+    public function simpanKategori(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'nama_label' => 'required|string|max:150',
+            'jenis' => 'required|in:masuk,keluar',
+            'kode_akun_pemetaan' => 'nullable|string|max:20|exists:akun_keuangan,kode_akun',
+            'kategori_bosp' => 'nullable|string|max:100',
+            'deskripsi' => 'nullable|string|max:500',
+            'urutan' => 'nullable|integer|min:1',
+        ]);
+
+        $maxUrutan = (int) KeuanganKategoriLabel::where('jenis', $validated['jenis'])->max('urutan');
+        $validated['urutan'] = $validated['urutan'] ?? ($maxUrutan + 1);
+        $validated['is_aktif'] = true;
+
+        $kategori = KeuanganKategoriLabel::create($validated);
+
+        LogAudit::catat('tambah_kategori_kas', "Menambahkan Kategori Kas [{$kategori->jenis}]: {$kategori->nama_label}");
+
+        return redirect()->back()
+            ->with('sukses', "Kategori kas '{$kategori->nama_label}' berhasil ditambahkan.");
+    }
+
+    /**
+     * Perbarui Kategori Kas.
+     */
+    public function updateKategori(Request $request, KeuanganKategoriLabel $kategori): RedirectResponse
+    {
+        $validated = $request->validate([
+            'nama_label' => 'required|string|max:150',
+            'jenis' => 'required|in:masuk,keluar',
+            'kode_akun_pemetaan' => 'nullable|string|max:20|exists:akun_keuangan,kode_akun',
+            'kategori_bosp' => 'nullable|string|max:100',
+            'deskripsi' => 'nullable|string|max:500',
+            'is_aktif' => 'nullable',
+            'urutan' => 'nullable|integer|min:1',
+        ]);
+
+        $validated['is_aktif'] = $request->has('is_aktif');
+
+        $kategori->update($validated);
+
+        LogAudit::catat('update_kategori_kas', "Memperbarui Kategori Kas ID {$kategori->id}: {$kategori->nama_label}");
+
+        return redirect()->back()
+            ->with('sukses', "Kategori kas '{$kategori->nama_label}' berhasil diperbarui.");
+    }
+
+    /**
+     * Hapus / Nonaktifkan Kategori Kas.
+     */
+    public function hapusKategori(KeuanganKategoriLabel $kategori): RedirectResponse
+    {
+        $hasTransaksi = $kategori->transaksi()->exists();
+
+        if ($hasTransaksi) {
+            // Jika sudah ada transaksi, lindungi integritas finansial: ubah status ke non-aktif
+            $kategori->update(['is_aktif' => false]);
+            LogAudit::catat('nonaktif_kategori_kas', "Menonaktifkan Kategori Kas ID {$kategori->id}: {$kategori->nama_label} karena memiliki riwayat transaksi");
+
+            return redirect()->back()
+                ->with('sukses', "Kategori '{$kategori->nama_label}' dinonaktifkan (tidak dihapus fisik) karena memiliki riwayat transaksi.");
+        }
+
+        $nama = $kategori->nama_label;
+        $kategori->delete();
+
+        LogAudit::catat('hapus_kategori_kas', "Menghapus Kategori Kas: {$nama}");
+
+        return redirect()->back()
+            ->with('sukses', "Kategori kas '{$nama}' berhasil dihapus.");
     }
 
     /**
@@ -464,11 +564,11 @@ class KeuanganAdminController extends Controller
                 if ($paruh === 1) {
                     $tanggalMulai = Carbon::create($tahun, $bulan, 1)->startOfDay();
                     $tanggalSelesai = Carbon::create($tahun, $bulan, 15)->endOfDay();
-                    $labelPeriode = "Periode: 01 s.d. 15 " . $tanggalMulai->translatedFormat('F Y') . " (Setengah Bulan Pertama)";
+                    $labelPeriode = 'Periode: 01 s.d. 15 '.$tanggalMulai->translatedFormat('F Y').' (Setengah Bulan Pertama)';
                 } else {
                     $tanggalMulai = Carbon::create($tahun, $bulan, 16)->startOfDay();
                     $tanggalSelesai = Carbon::create($tahun, $bulan, 1)->endOfMonth()->endOfDay();
-                    $labelPeriode = "Periode: 16 s.d. " . $tanggalSelesai->translatedFormat('d F Y') . " (Setengah Bulan Kedua)";
+                    $labelPeriode = 'Periode: 16 s.d. '.$tanggalSelesai->translatedFormat('d F Y').' (Setengah Bulan Kedua)';
                 }
                 break;
 
@@ -485,13 +585,13 @@ class KeuanganAdminController extends Controller
                 }
 
                 $selisihHari = $tanggalMulai->diffInDays($tanggalSelesai) + 1;
-                $labelPeriode = "Periode: " . $tanggalMulai->translatedFormat('d F Y') . " s.d. " . $tanggalSelesai->translatedFormat('d F Y') . " ({$selisihHari} Hari)";
+                $labelPeriode = 'Periode: '.$tanggalMulai->translatedFormat('d F Y').' s.d. '.$tanggalSelesai->translatedFormat('d F Y')." ({$selisihHari} Hari)";
                 break;
 
             case 'bulan':
                 $tanggalMulai = Carbon::create($tahun, $bulan, 1)->startOfMonth();
                 $tanggalSelesai = Carbon::create($tahun, $bulan, 1)->endOfMonth()->endOfDay();
-                $labelPeriode = "Periode Bulan: " . $tanggalMulai->translatedFormat('F Y') . " (01 s.d. " . $tanggalSelesai->translatedFormat('d F Y') . ")";
+                $labelPeriode = 'Periode Bulan: '.$tanggalMulai->translatedFormat('F Y').' (01 s.d. '.$tanggalSelesai->translatedFormat('d F Y').')';
                 break;
 
             case 'tahun':

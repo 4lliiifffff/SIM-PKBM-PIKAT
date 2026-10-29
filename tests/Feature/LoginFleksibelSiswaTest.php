@@ -16,6 +16,7 @@ class LoginFleksibelSiswaTest extends TestCase
     use RefreshDatabase;
 
     protected Pengguna $akunSiswa;
+
     protected PesertaDidik $pesertaDidik;
 
     protected function setUp(): void
@@ -25,29 +26,29 @@ class LoginFleksibelSiswaTest extends TestCase
         Role::firstOrCreate(['name' => 'murid', 'guard_name' => 'web']);
 
         $this->akunSiswa = Pengguna::create([
-            'nama'          => 'Alika Futhri Azkiatunnisa',
+            'nama' => 'Alika Futhri Azkiatunnisa',
             'nama_pengguna' => 'alika.futhri.azkiatunnisa',
-            'email'         => 'alika.futhri.azkiatunnisa@siswa.simpikat.sch.id',
-            'kata_sandi'    => Hash::make('password123'),
-            'peran'         => 'murid',
-            'status'        => 'aktif',
+            'email' => 'alika.futhri.azkiatunnisa@siswa.simpikat.sch.id',
+            'kata_sandi' => Hash::make('password123'),
+            'peran' => 'murid',
+            'status' => 'aktif',
         ]);
         $this->akunSiswa->assignRole('murid');
 
         $this->pesertaDidik = PesertaDidik::create([
-            'pengguna_id'        => $this->akunSiswa->id,
-            'nomor_register'     => 'REG-2025-00020',
-            'nomor_induk'        => '25070091',
-            'nisn'               => '0097796769',
-            'nama_lengkap'       => 'Alika Futhri Azkiatunnisa',
-            'jenis_kelamin'      => 'P',
-            'tempat_lahir'       => 'Bandung',
-            'tanggal_lahir'      => '2007-07-15',
-            'alamat_lengkap'     => 'Jl. Terusan Buah Batu No. 20 Bandung',
-            'nomor_wa'           => '081234567020',
-            'status_siswa'       => 'aktif',
+            'pengguna_id' => $this->akunSiswa->id,
+            'nomor_register' => 'REG-2025-00020',
+            'nomor_induk' => '25070091',
+            'nisn' => '0097796769',
+            'nama_lengkap' => 'Alika Futhri Azkiatunnisa',
+            'jenis_kelamin' => 'P',
+            'tempat_lahir' => 'Bandung',
+            'tanggal_lahir' => '2007-07-15',
+            'alamat_lengkap' => 'Jl. Terusan Buah Batu No. 20 Bandung',
+            'nomor_wa' => '081234567020',
+            'status_siswa' => 'aktif',
             'program_pendidikan' => 'Paket C',
-            'tingkat_kelas'      => '12',
+            'tingkat_kelas' => '12',
         ]);
     }
 
@@ -58,7 +59,7 @@ class LoginFleksibelSiswaTest extends TestCase
     {
         $response = $this->post(route('auth.masuk.proses'), [
             'nama_pengguna' => 'alika.futhri.azkiatunnisa',
-            'kata_sandi'    => 'password123',
+            'kata_sandi' => 'password123',
         ]);
 
         $response->assertRedirect(route('murid.dashboard'));
@@ -72,7 +73,7 @@ class LoginFleksibelSiswaTest extends TestCase
     {
         $response = $this->post(route('auth.masuk.proses'), [
             'nama_pengguna' => 'alika.futhri.azkiatunnisa@siswa.simpikat.sch.id',
-            'kata_sandi'    => 'password123',
+            'kata_sandi' => 'password123',
         ]);
 
         $response->assertRedirect(route('murid.dashboard'));
@@ -86,7 +87,7 @@ class LoginFleksibelSiswaTest extends TestCase
     {
         $response = $this->post(route('auth.masuk.proses'), [
             'nama_pengguna' => '0097796769',
-            'kata_sandi'    => 'password123',
+            'kata_sandi' => 'password123',
         ]);
 
         $response->assertRedirect(route('murid.dashboard'));
@@ -100,7 +101,7 @@ class LoginFleksibelSiswaTest extends TestCase
     {
         $response = $this->post(route('auth.masuk.proses'), [
             'nama_pengguna' => '25070091',
-            'kata_sandi'    => 'password123',
+            'kata_sandi' => 'password123',
         ]);
 
         $response->assertRedirect(route('murid.dashboard'));
@@ -114,7 +115,7 @@ class LoginFleksibelSiswaTest extends TestCase
     {
         $response = $this->post(route('auth.masuk.proses'), [
             'nama_pengguna' => 'REG-2025-00020',
-            'kata_sandi'    => 'password123',
+            'kata_sandi' => 'password123',
         ]);
 
         $response->assertRedirect(route('murid.dashboard'));
@@ -128,7 +129,7 @@ class LoginFleksibelSiswaTest extends TestCase
     {
         $response = $this->post(route('auth.masuk.proses'), [
             'nama_pengguna' => '0097796769',
-            'kata_sandi'    => 'salah12345',
+            'kata_sandi' => 'salah12345',
         ]);
 
         $response->assertSessionHasErrors('nama_pengguna');

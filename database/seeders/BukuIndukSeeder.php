@@ -106,7 +106,7 @@ class BukuIndukSeeder extends Seeder
                     $syncMapel[$mapel->id] = ['tutor_id' => $tutorPengajar];
                 }
             }
-            if (!empty($syncMapel)) {
+            if (! empty($syncMapel)) {
                 $r->mataPelajaran()->sync($syncMapel);
             }
         }
@@ -138,24 +138,24 @@ class BukuIndukSeeder extends Seeder
             foreach ($siswaList as $s) {
                 $hasDocs = $existingDocs->get($s->id, []);
 
-                if (!in_array('Kartu Keluarga (KK)', $hasDocs, true)) {
+                if (! in_array('Kartu Keluarga (KK)', $hasDocs, true)) {
                     $docInserts[] = [
                         'peserta_didik_id' => $s->id,
                         'jenis_dokumen' => 'Kartu Keluarga (KK)',
-                        'nama_berkas' => 'KK_' . $s->nomor_induk . '.pdf',
-                        'path_berkas' => 'dokumen/pmb/kk_' . $s->id . '.pdf',
+                        'nama_berkas' => 'KK_'.$s->nomor_induk.'.pdf',
+                        'path_berkas' => 'dokumen/pmb/kk_'.$s->id.'.pdf',
                         'format_berkas' => 'application/pdf',
                         'created_at' => $now,
                         'updated_at' => $now,
                     ];
                 }
 
-                if (!in_array('Akta Kelahiran', $hasDocs, true)) {
+                if (! in_array('Akta Kelahiran', $hasDocs, true)) {
                     $docInserts[] = [
                         'peserta_didik_id' => $s->id,
                         'jenis_dokumen' => 'Akta Kelahiran',
-                        'nama_berkas' => 'Akta_' . $s->nomor_induk . '.pdf',
-                        'path_berkas' => 'dokumen/pmb/akta_' . $s->id . '.pdf',
+                        'nama_berkas' => 'Akta_'.$s->nomor_induk.'.pdf',
+                        'path_berkas' => 'dokumen/pmb/akta_'.$s->id.'.pdf',
                         'format_berkas' => 'application/pdf',
                         'created_at' => $now,
                         'updated_at' => $now,
@@ -163,7 +163,7 @@ class BukuIndukSeeder extends Seeder
                 }
             }
 
-            if (!empty($docInserts)) {
+            if (! empty($docInserts)) {
                 DB::table('dokumen_peserta_didik')->insert($docInserts);
             }
 
@@ -175,7 +175,7 @@ class BukuIndukSeeder extends Seeder
 
                 $pemeriksaanInserts = [];
                 foreach ($siswaList as $s) {
-                    if (!in_array($s->id, $existingPemeriksaan, true)) {
+                    if (! in_array($s->id, $existingPemeriksaan, true)) {
                         $pemeriksaanInserts[] = [
                             'peserta_didik_id' => $s->id,
                             'pemeriksa_id' => $kepalaSekolah->id,
@@ -188,7 +188,7 @@ class BukuIndukSeeder extends Seeder
                     }
                 }
 
-                if (!empty($pemeriksaanInserts)) {
+                if (! empty($pemeriksaanInserts)) {
                     DB::table('pemeriksaan_buku_induk')->insert($pemeriksaanInserts);
                 }
             }

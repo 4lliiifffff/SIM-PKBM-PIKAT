@@ -17,6 +17,6 @@ class Penghargaan extends Model
 
     protected $casts = [
         'tanggal' => 'date',
-        'tahun'   => 'integer',
+        'tahun' => 'integer',
     ];
 }

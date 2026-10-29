@@ -38,11 +38,11 @@ class BospTransaksi extends Model
     ];
 
     protected $casts = [
-        'tanggal'             => 'date',
-        'nominal'             => 'integer',
-        'saldo_berjalan'      => 'integer',
-        'kena_pajak'          => 'boolean',
-        'nominal_pajak'       => 'integer',
+        'tanggal' => 'date',
+        'nominal' => 'integer',
+        'saldo_berjalan' => 'integer',
+        'kena_pajak' => 'boolean',
+        'nominal_pajak' => 'integer',
         'tanggal_setor_pajak' => 'date',
     ];
 

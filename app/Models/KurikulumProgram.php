@@ -21,8 +21,8 @@ class KurikulumProgram extends Model
 
     protected $casts = [
         'tanggal_penetapan' => 'date',
-        'tanggal_revisi'    => 'date',
-        'is_aktif'          => 'boolean',
+        'tanggal_revisi' => 'date',
+        'is_aktif' => 'boolean',
     ];
 
     public function programPendidikan(): BelongsTo

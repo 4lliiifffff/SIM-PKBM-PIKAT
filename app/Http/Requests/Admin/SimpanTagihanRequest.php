@@ -26,17 +26,17 @@ class SimpanTagihanRequest extends FormRequest
         $isUpdate = $this->isMethod('PUT') || $this->isMethod('PATCH');
 
         return [
-            'tipe_target'         => $isUpdate ? ['nullable', 'in:single'] : ['required', 'in:single,rombel'],
-            'peserta_didik_id'    => ['required_if:tipe_target,single', 'nullable', 'exists:peserta_didik,id'],
-            'rombel_id'           => ['required_if:tipe_target,rombel', 'nullable', 'exists:rombel,id'],
-            'judul_tagihan'       => ['required', 'string', 'max:150'],
-            'kategori_label_id'   => ['nullable', 'exists:keuangan_kategori_label,id'],
-            'nominal_tagihan'     => ['required', 'numeric', 'min:1000'],
-            'tanggal_tagihan'     => ['required', 'date'],
+            'tipe_target' => $isUpdate ? ['nullable', 'in:single'] : ['required', 'in:single,rombel'],
+            'peserta_didik_id' => ['required_if:tipe_target,single', 'nullable', 'exists:peserta_didik,id'],
+            'rombel_id' => ['required_if:tipe_target,rombel', 'nullable', 'exists:rombel,id'],
+            'judul_tagihan' => ['required', 'string', 'max:150'],
+            'kategori_label_id' => ['nullable', 'exists:keuangan_kategori_label,id'],
+            'nominal_tagihan' => ['required', 'numeric', 'min:1000'],
+            'tanggal_tagihan' => ['required', 'date'],
             'tanggal_jatuh_tempo' => ['required', 'date', 'after_or_equal:tanggal_tagihan'],
-            'periode_bulan'       => ['nullable', 'integer', 'min:1', 'max:12'],
-            'periode_tahun'       => ['nullable', 'integer', 'min:2020', 'max:2040'],
-            'catatan_admin'       => ['nullable', 'string', 'max:1000'],
+            'periode_bulan' => ['nullable', 'integer', 'min:1', 'max:12'],
+            'periode_tahun' => ['nullable', 'integer', 'min:2020', 'max:2040'],
+            'catatan_admin' => ['nullable', 'string', 'max:1000'],
         ];
     }
 
@@ -48,13 +48,13 @@ class SimpanTagihanRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'peserta_didik_id.required_if'    => 'Pilih warga belajar yang akan diberikan tagihan.',
-            'rombel_id.required_if'            => 'Pilih rombel untuk penerbitan tagihan massal.',
-            'judul_tagihan.required'           => 'Judul tagihan wajib diisi.',
-            'nominal_tagihan.required'         => 'Nominal tagihan wajib diisi.',
-            'nominal_tagihan.min'              => 'Nominal tagihan minimal Rp 1.000.',
-            'tanggal_tagihan.required'         => 'Tanggal tagihan wajib ditentukan.',
-            'tanggal_jatuh_tempo.required'     => 'Tanggal jatuh tempo wajib ditentukan.',
+            'peserta_didik_id.required_if' => 'Pilih warga belajar yang akan diberikan tagihan.',
+            'rombel_id.required_if' => 'Pilih rombel untuk penerbitan tagihan massal.',
+            'judul_tagihan.required' => 'Judul tagihan wajib diisi.',
+            'nominal_tagihan.required' => 'Nominal tagihan wajib diisi.',
+            'nominal_tagihan.min' => 'Nominal tagihan minimal Rp 1.000.',
+            'tanggal_tagihan.required' => 'Tanggal tagihan wajib ditentukan.',
+            'tanggal_jatuh_tempo.required' => 'Tanggal jatuh tempo wajib ditentukan.',
             'tanggal_jatuh_tempo.after_or_equal' => 'Tanggal jatuh tempo tidak boleh mendahului tanggal tagihan.',
         ];
     }

@@ -11,15 +11,16 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 /**
  * Model BospBundelTahunan - Hasil Kompilasi 1 File PDF Bundel Lengkap LPJ BOSP.
  *
- * @property int    $id
- * @property int    $tahun_anggaran
+ * @property int $id
+ * @property int $tahun_anggaran
  * @property string $tahap
  * @property string $nama_bundel
  * @property string|null $file_bundel_pdf_path
- * @property int    $total_halaman
- * @property int    $total_lampiran_digabung
- * @property int    $ukuran_file_byte
+ * @property int $total_halaman
+ * @property int $total_lampiran_digabung
+ * @property int $ukuran_file_byte
  * @property string $status_kelengkapan
+ * @property array|null $metadata_cover
  * @property string|null $tanggal_kompilasi
  * @property int|null $dikompilasi_oleh
  */
@@ -38,6 +39,7 @@ class BospBundelTahunan extends Model
         'total_lampiran_digabung',
         'ukuran_file_byte',
         'status_kelengkapan',
+        'metadata_cover',
         'tanggal_kompilasi',
         'dikompilasi_oleh',
     ];
@@ -45,11 +47,12 @@ class BospBundelTahunan extends Model
     protected function casts(): array
     {
         return [
-            'tahun_anggaran'          => 'integer',
-            'total_halaman'           => 'integer',
+            'tahun_anggaran' => 'integer',
+            'total_halaman' => 'integer',
             'total_lampiran_digabung' => 'integer',
-            'ukuran_file_byte'        => 'integer',
-            'tanggal_kompilasi'       => 'datetime',
+            'ukuran_file_byte' => 'integer',
+            'metadata_cover' => 'array',
+            'tanggal_kompilasi' => 'datetime',
         ];
     }
 
@@ -62,16 +65,14 @@ class BospBundelTahunan extends Model
     {
         $bytes = $this->ukuran_file_byte;
         if ($bytes >= 1048576) {
-            return round($bytes / 1048576, 2) . ' MB';
+            return round($bytes / 1048576, 2).' MB';
         }
-        return round($bytes / 1024, 1) . ' KB';
+
+        return round($bytes / 1024, 1).' KB';
     }
 
-    public function getUrlDownloadAttribute(): ?string
+    public function getUrlDownloadAttribute(): string
     {
-        if (!$this->file_bundel_pdf_path) {
-            return null;
-        }
-        return asset('storage/' . $this->file_bundel_pdf_path);
+        return asset('storage/'.$this->file_bundel_pdf_path);
     }
 }

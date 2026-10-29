@@ -38,12 +38,12 @@ class LogAudit extends Model
     {
         return self::create([
             'pengguna_id' => auth()->id(),
-            'tindakan'    => $tindakan,
-            'modul'       => $modul,
-            'target_id'   => $targetId,
-            'data_lama'   => $lama,
-            'data_baru'   => $baru,
-            'alamat_ip'   => request()->ip(),
+            'tindakan' => $tindakan,
+            'modul' => $modul,
+            'target_id' => $targetId,
+            'data_lama' => $lama,
+            'data_baru' => $baru,
+            'alamat_ip' => request()->ip(),
         ]);
     }
 }

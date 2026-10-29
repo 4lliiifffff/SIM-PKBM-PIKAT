@@ -9,8 +9,6 @@ use App\Models\LogAudit;
 use App\Models\PengajuanDapodik;
 use App\Models\PengaturanSitus;
 use App\Models\PesertaDidik;
-use App\Models\Rombel;
-use App\Models\TahunAjaran;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -50,14 +48,14 @@ class PengajuanDapodikAdminController extends Controller
 
         // Pencarian Kata Kunci
         if ($request->filled('q')) {
-            $cari = trim((string)$request->q);
+            $cari = trim((string) $request->q);
             $query->where(function ($q) use ($cari) {
                 $q->where('nama_lengkap', 'like', "%{$cari}%")
-                  ->orWhere('nomor_induk', 'like', "%{$cari}%")
-                  ->orWhere('nisn', 'like', "%{$cari}%")
-                  ->orWhere('nik', 'like', "%{$cari}%")
-                  ->orWhere('nomor_register', 'like', "%{$cari}%")
-                  ->orWhere('diterima_di_kelompok', 'like', "%{$cari}%");
+                    ->orWhere('nomor_induk', 'like', "%{$cari}%")
+                    ->orWhere('nisn', 'like', "%{$cari}%")
+                    ->orWhere('nik', 'like', "%{$cari}%")
+                    ->orWhere('nomor_register', 'like', "%{$cari}%")
+                    ->orWhere('diterima_di_kelompok', 'like', "%{$cari}%");
             });
         }
 
@@ -70,21 +68,21 @@ class PengajuanDapodikAdminController extends Controller
         // Ringkasan Statistik Riil Monitoring Dapodik
         $baseQuery = PesertaDidik::where('status_siswa', 'aktif');
         $statistik = [
-            'total_siswa'     => (clone $baseQuery)->count(),
-            'belum_nisn'      => (clone $baseQuery)->where(fn($q) => $q->whereNull('nisn')->orWhere('nisn', ''))->count(),
-            'sudah_nisn'      => (clone $baseQuery)->whereNotNull('nisn')->where('nisn', '!=', '')->count(),
-            'pindahan'        => (clone $baseQuery)->whereNotNull('pindahan_dari_sekolah')->where('pindahan_dari_sekolah', '!=', '')->count(),
-            'terkonfirmasi'   => (clone $baseQuery)->where('status_konfirmasi_dapodik', 'terkonfirmasi')->count(),
-            'belum_konfirmasi'=> (clone $baseQuery)->where('status_konfirmasi_dapodik', 'belum_dikonfirmasi')->count(),
+            'total_siswa' => (clone $baseQuery)->count(),
+            'belum_nisn' => (clone $baseQuery)->where(fn ($q) => $q->whereNull('nisn')->orWhere('nisn', ''))->count(),
+            'sudah_nisn' => (clone $baseQuery)->whereNotNull('nisn')->where('nisn', '!=', '')->count(),
+            'pindahan' => (clone $baseQuery)->whereNotNull('pindahan_dari_sekolah')->where('pindahan_dari_sekolah', '!=', '')->count(),
+            'terkonfirmasi' => (clone $baseQuery)->where('status_konfirmasi_dapodik', 'terkonfirmasi')->count(),
+            'belum_konfirmasi' => (clone $baseQuery)->where('status_konfirmasi_dapodik', 'belum_dikonfirmasi')->count(),
         ];
 
         return view('admin.pengajuan_dapodik.index', [
-            'daftarSiswa'       => $daftarSiswa,
-            'statistik'         => $statistik,
-            'kategoriList'      => PengajuanDapodik::DAFTAR_JENIS_PENGAJUAN,
-            'filterProgram'     => $request->program,
+            'daftarSiswa' => $daftarSiswa,
+            'statistik' => $statistik,
+            'kategoriList' => PengajuanDapodik::DAFTAR_JENIS_PENGAJUAN,
+            'filterProgram' => $request->program,
             'filterStatusDapodik' => $request->status_dapodik,
-            'pencarian'         => $request->q,
+            'pencarian' => $request->q,
         ]);
     }
 
@@ -95,8 +93,8 @@ class PengajuanDapodikAdminController extends Controller
     {
         $request->validate([
             'nomor_konfirmasi_dapodik' => ['required', 'string', 'max:150'],
-            'tanggal_konfirmasi_sah'   => ['required', 'date'],
-            'catatan_verifikasi'       => ['nullable', 'string', 'max:1000'],
+            'tanggal_konfirmasi_sah' => ['required', 'date'],
+            'catatan_verifikasi' => ['nullable', 'string', 'max:1000'],
         ]);
 
         try {
@@ -105,10 +103,10 @@ class PengajuanDapodikAdminController extends Controller
             $dataLama = $siswa->toArray();
 
             $siswa->update([
-                'status_konfirmasi_dapodik'      => 'terkonfirmasi',
+                'status_konfirmasi_dapodik' => 'terkonfirmasi',
                 'nomor_surat_konfirmasi_dapodik' => $request->nomor_konfirmasi_dapodik,
-                'tanggal_konfirmasi_dapodik'     => $request->tanggal_konfirmasi_sah,
-                'catatan_konfirmasi_dapodik'     => $request->catatan_verifikasi ?: 'Terkonfirmasi dan disahkan pada SP Dapodik pusat.',
+                'tanggal_konfirmasi_dapodik' => $request->tanggal_konfirmasi_sah,
+                'catatan_konfirmasi_dapodik' => $request->catatan_verifikasi ?: 'Terkonfirmasi dan disahkan pada SP Dapodik pusat.',
             ]);
 
             LogAudit::catat(
@@ -125,7 +123,8 @@ class PengajuanDapodikAdminController extends Controller
                 ->with('sukses', "Status Dapodik untuk warga belajar '{$siswa->nama_lengkap}' berhasil disahkan.");
         } catch (\Throwable $e) {
             DB::rollBack();
-            return back()->with('error', 'Gagal mengonfirmasi status Dapodik: ' . $e->getMessage());
+
+            return back()->with('error', 'Gagal mengonfirmasi status Dapodik: '.$e->getMessage());
         }
     }
 
@@ -136,9 +135,9 @@ class PengajuanDapodikAdminController extends Controller
     {
         $siswa->load(['rombel.tahunAjaran']);
 
-        $kategoriId = (int)$request->query('kategori', (!$siswa->nisn ? 1 : ($siswa->pindahan_dari_sekolah ? 4 : 3)));
+        $kategoriId = (int) $request->query('kategori', (! $siswa->nisn ? 1 : ($siswa->pindahan_dari_sekolah ? 4 : 3)));
         $kategoriMap = PengajuanDapodik::DAFTAR_JENIS_PENGAJUAN;
-        
+
         $kategoriLabel = 'Approval Peserta Didik Baru dalam Antrian SP Dapodik';
         foreach ($kategoriMap as $kKey => $kVal) {
             if (($kVal['id_kategori'] ?? 0) === $kategoriId) {
@@ -148,22 +147,22 @@ class PengajuanDapodikAdminController extends Controller
         }
 
         $pengaturan = [
-            'nama_lembaga'      => PengaturanSitus::ambil('nama_sekolah', 'PKBM PINTAR BERBAKAT'),
-            'npsn'              => PengaturanSitus::ambil('npsn', 'P9997451'),
-            'ijin_operasional'  => PengaturanSitus::ambil('ijin_operasional', '421.9/015/DISDIK-PNFI/2020'),
+            'nama_lembaga' => PengaturanSitus::ambil('nama_sekolah', 'PKBM PINTAR BERBAKAT'),
+            'npsn' => PengaturanSitus::ambil('npsn', 'P9997451'),
+            'ijin_operasional' => PengaturanSitus::ambil('ijin_operasional', '421.9/015/DISDIK-PNFI/2020'),
             'status_akreditasi' => PengaturanSitus::ambil('status_akreditasi', 'Terakreditasi B (BAN-PDM)'),
-            'alamat'            => PengaturanSitus::ambil('site_address', 'Jl. Raya Pendidikan No. 45, Kota Bandung, Jawa Barat'),
-            'telepon'           => PengaturanSitus::ambil('site_phone', '0812-3456-7890'),
-            'email'             => PengaturanSitus::ambil('site_email', 'pkbmpikat@gmail.com'),
-            'kepala_sekolah'    => PengaturanSitus::ambil('nama_kepala_sekolah', 'H. Muhammad Ali, M.Pd.'),
-            'nip_kepala'        => PengaturanSitus::ambil('nip_kepala_sekolah', '197508152000031002'),
+            'alamat' => PengaturanSitus::ambil('site_address', 'Jl. Raya Pendidikan No. 45, Kota Bandung, Jawa Barat'),
+            'telepon' => PengaturanSitus::ambil('site_phone', '0812-3456-7890'),
+            'email' => PengaturanSitus::ambil('site_email', 'pkbmpikat@gmail.com'),
+            'kepala_sekolah' => PengaturanSitus::ambil('nama_kepala_sekolah', 'H. Muhammad Ali, M.Pd.'),
+            'nip_kepala' => PengaturanSitus::ambil('nip_kepala_sekolah', '197508152000031002'),
         ];
 
         return view('admin.pengajuan_dapodik.cetak_surat_pengantar', [
-            'siswa'          => $siswa,
-            'kategoriId'     => $kategoriId,
-            'kategoriLabel'  => $kategoriLabel,
-            'pengaturan'     => $pengaturan,
+            'siswa' => $siswa,
+            'kategoriId' => $kategoriId,
+            'kategoriLabel' => $kategoriLabel,
+            'pengaturan' => $pengaturan,
         ]);
     }
 }

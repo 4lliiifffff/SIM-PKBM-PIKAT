@@ -9,8 +9,8 @@ use App\Models\Faq;
 use App\Models\GaleriMedia;
 use App\Models\Postingan;
 use App\Models\ProgramPendidikan;
-use Illuminate\Http\Request;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 /**
@@ -56,7 +56,7 @@ class BerandaController extends Controller
     public function autocomplete(Request $request): JsonResponse
     {
         $cari = $request->input('cari');
-        if (!$cari) {
+        if (! $cari) {
             return response()->json([]);
         }
 
@@ -66,7 +66,7 @@ class BerandaController extends Controller
         $programs = ProgramPendidikan::cariMeili($cari, ['judul', 'deskripsi_singkat', 'kode_program'], 3);
 
         foreach ($programs as $p) {
-            if (!$p->is_aktif) {
+            if (! $p->is_aktif) {
                 continue;
             }
             $hasil[] = [

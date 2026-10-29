@@ -9,6 +9,7 @@ use App\Http\Controllers\Controller;
 use App\Models\PendaftaranPmb;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\View\View;
 
 class PmbAdminController extends Controller
@@ -33,19 +34,19 @@ class PmbAdminController extends Controller
 
             $pendaftarPmb = $query->paginate(15);
             $jumlahStat = [
-                'semua'     => PendaftaranPmb::count(),
-                'baru'      => PendaftaranPmb::where('status', 'baru')->count(),
-                'diproses'  => PendaftaranPmb::where('status', 'diproses')->count(),
-                'diterima'  => PendaftaranPmb::where('status', 'diterima')->count(),
+                'semua' => PendaftaranPmb::count(),
+                'baru' => PendaftaranPmb::where('status', 'baru')->count(),
+                'diproses' => PendaftaranPmb::where('status', 'diproses')->count(),
+                'diterima' => PendaftaranPmb::where('status', 'diterima')->count(),
             ];
         } catch (\Throwable $e) {
-            $pendaftarPmb = new \Illuminate\Pagination\LengthAwarePaginator([], 0, 15);
+            $pendaftarPmb = new LengthAwarePaginator([], 0, 15);
             $jumlahStat = ['semua' => 0, 'baru' => 0, 'diproses' => 0, 'diterima' => 0];
         }
 
         return view('admin.pmb.index', [
             'pendaftarPmb' => $pendaftarPmb,
-            'jumlahStat'   => $jumlahStat,
+            'jumlahStat' => $jumlahStat,
         ]);
     }
 

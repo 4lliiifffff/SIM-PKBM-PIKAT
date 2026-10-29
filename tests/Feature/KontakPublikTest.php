@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\ProgramPendidikan;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -19,14 +20,14 @@ class KontakPublikTest extends TestCase
 
     public function test_pencarian_program_publik_berhasil(): void
     {
-        \App\Models\ProgramPendidikan::create([
-            'kode_program'      => 'paket_c',
-            'judul'             => 'Pendidikan Kesetaraan Paket C',
-            'slug'              => 'paket-c',
+        ProgramPendidikan::create([
+            'kode_program' => 'paket_c',
+            'judul' => 'Pendidikan Kesetaraan Paket C',
+            'slug' => 'paket-c',
             'deskripsi_singkat' => 'Setara SMA',
             'deskripsi_lengkap' => '<p>Program setara SMA.</p>',
-            'is_aktif'          => true,
-            'urutan'            => 1,
+            'is_aktif' => true,
+            'urutan' => 1,
         ]);
 
         $response = $this->get('/program?cari=paket%20c');
@@ -37,14 +38,14 @@ class KontakPublikTest extends TestCase
 
     public function test_autocomplete_pencarian_publik_berhasil(): void
     {
-        \App\Models\ProgramPendidikan::create([
-            'kode_program'      => 'paket_b',
-            'judul'             => 'Pendidikan Kesetaraan Paket B',
-            'slug'              => 'paket-b',
+        ProgramPendidikan::create([
+            'kode_program' => 'paket_b',
+            'judul' => 'Pendidikan Kesetaraan Paket B',
+            'slug' => 'paket-b',
             'deskripsi_singkat' => 'Setara SMP',
             'deskripsi_lengkap' => '<p>Program setara SMP.</p>',
-            'is_aktif'          => true,
-            'urutan'            => 1,
+            'is_aktif' => true,
+            'urutan' => 1,
         ]);
 
         $response = $this->get('/autocomplete?cari=paket');

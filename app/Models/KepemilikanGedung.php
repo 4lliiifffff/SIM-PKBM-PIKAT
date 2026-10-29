@@ -17,7 +17,7 @@ class KepemilikanGedung extends Model
 
     protected $casts = [
         'tanggal_sertifikat' => 'date',
-        'luas_tanah_m2'      => 'float',
-        'luas_bangunan_m2'   => 'float',
+        'luas_tanah_m2' => 'float',
+        'luas_bangunan_m2' => 'float',
     ];
 }

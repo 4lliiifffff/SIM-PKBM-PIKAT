@@ -11,7 +11,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class BahanAjar extends Model
 {
-    use HasFactory, DapatDicariMeili;
+    use DapatDicariMeili, HasFactory;
 
     protected $table = 'bahan_ajar';
 
@@ -27,16 +27,16 @@ class BahanAjar extends Model
     public function keArrayPencarian(): array
     {
         return [
-            'id'                => $this->id,
-            'mata_pelajaran'    => $this->mataPelajaran ? $this->mataPelajaran->nama_mapel : null,
-            'judul'             => $this->judul,
-            'jenis'             => $this->jenis,
-            'pengarang'         => $this->pengarang,
-            'penerbit'          => $this->penerbit,
-            'tahun_terbit'      => $this->tahun_terbit,
-            'isbn'              => $this->isbn,
-            'isi_teks_dokumen'  => $this->isi_teks_dokumen,
-            'dokumen_url'       => $this->dokumen_url,
+            'id' => $this->id,
+            'mata_pelajaran' => $this->mataPelajaran ? $this->mataPelajaran->nama_mapel : null,
+            'judul' => $this->judul,
+            'jenis' => $this->jenis,
+            'pengarang' => $this->pengarang,
+            'penerbit' => $this->penerbit,
+            'tahun_terbit' => $this->tahun_terbit,
+            'isbn' => $this->isbn,
+            'isi_teks_dokumen' => $this->isi_teks_dokumen,
+            'dokumen_url' => $this->dokumen_url,
         ];
     }
 

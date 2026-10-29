@@ -173,7 +173,7 @@
         </div>
 
         @php
-            $itemMengajar = $penggajian->details->filter(fn($d) => in_array($d->jenis_kegiatan, ['komunitas', 'distance_learning']));
+            $itemMengajar = $penggajian->details->filter(fn($d) => in_array($d->jenis_kegiatan, ['komunitas', 'distance_learning', 'tutorial']));
         @endphp
 
         @if($itemMengajar->count() > 0)
@@ -251,33 +251,57 @@
                 </table>
             </div>
 
-            {{-- Kartu Mobile --}}
+            {{-- Kartu Mobile (Table-to-Card Pattern) --}}
             <div class="block md:hidden divide-y divide-slate-100">
                 @foreach($itemMengajar as $item)
-                    <div class="p-4 space-y-2 text-xs">
-                        <div class="flex items-center justify-between">
-                            <span class="font-bold text-slate-900">
-                                {{ $item->tanggal_kegiatan ? $item->tanggal_kegiatan->format('d M Y') : 'Sesi Terjadwal' }}
-                            </span>
-                            <span class="font-black text-slate-900">
-                                Rp {{ number_format($item->subtotal, 0, ',', '.') }}
-                            </span>
+                    <div class="p-4 space-y-3 bg-white hover:bg-slate-50/60 transition-colors">
+                        <div class="flex items-start justify-between gap-2">
+                            <div class="space-y-1">
+                                <div class="flex items-center gap-1.5 flex-wrap">
+                                    <span class="px-2 py-0.5 rounded-md text-[11px] font-bold {{ $item->jenis_kegiatan === 'komunitas' ? 'bg-blue-50 text-blue-700 border border-blue-200' : 'bg-purple-50 text-purple-700 border border-purple-200' }}">
+                                        {{ $item->jenis_kegiatan === 'komunitas' ? 'Komunitas' : 'Distance Learning' }}
+                                    </span>
+                                    @if($item->is_abk)
+                                        <span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-amber-50 text-amber-700 border border-amber-200">
+                                            ABK
+                                        </span>
+                                    @endif
+                                </div>
+                                <div class="font-bold text-slate-900 text-sm">
+                                    {{ $item->tanggal_kegiatan ? $item->tanggal_kegiatan->format('d M Y') : 'Sesi Terjadwal' }}
+                                </div>
+                                @if($item->deskripsi)
+                                    <div class="text-[11px] text-slate-500">{{ $item->deskripsi }}</div>
+                                @endif
+                            </div>
+                            <div class="text-right">
+                                <div class="text-sm font-black text-slate-900 font-mono">
+                                    Rp {{ number_format($item->subtotal, 0, ',', '.') }}
+                                </div>
+                                <span class="text-[10px] text-slate-400 block font-normal">Subtotal</span>
+                            </div>
                         </div>
-                        <div class="flex items-center gap-2 text-[11px] text-slate-500">
-                            <span>{{ $item->jenis_kegiatan === 'komunitas' ? 'Komunitas' : 'Distance Learning' }}</span>
-                            <span>•</span>
-                            <span>{{ $item->durasi_menit }} mnt</span>
-                            @if($item->is_abk)
-                                <span>•</span>
-                                <span class="text-amber-600 font-bold">ABK</span>
-                            @endif
+
+                        <div class="grid grid-cols-2 gap-2 text-xs py-2 px-3 bg-slate-50 rounded-xl border border-slate-100">
+                            <div>
+                                <span class="text-[10px] font-bold uppercase text-slate-400 block">Durasi</span>
+                                <span class="font-semibold text-slate-700">{{ $item->durasi_menit ?? 0 }} Menit</span>
+                            </div>
+                            <div class="text-right">
+                                <span class="text-[10px] font-bold uppercase text-slate-400 block">Tarif SK</span>
+                                <span class="font-semibold text-slate-700">Rp {{ number_format($item->tarif_satuan, 0, ',', '.') }}</span>
+                            </div>
                         </div>
+
                         @if($penggajian->status === 'draf')
                             <div class="pt-1 flex justify-end">
-                                <form method="POST" action="{{ route('admin.penggajian.hapus_item', $item->id) }}" onsubmit="return confirm('Hapus?')">
+                                <form method="POST" action="{{ route('admin.penggajian.hapus_item', $item->id) }}" onsubmit="return confirm('Hapus sesi ini?')">
                                     @csrf
                                     @method('DELETE')
-                                    <button type="submit" class="text-rose-500 text-[11px] font-bold">Hapus Sesi</button>
+                                    <button type="submit" class="min-h-[44px] px-3.5 inline-flex items-center gap-1.5 text-rose-600 hover:text-rose-700 bg-rose-50 hover:bg-rose-100 rounded-xl text-xs font-bold transition-colors cursor-pointer">
+                                        <x-komponen.ikon nama="trash" kelas="w-4 h-4" />
+                                        <span>Hapus Sesi</span>
+                                    </button>
                                 </form>
                             </div>
                         @endif
@@ -316,21 +340,31 @@
                 <p class="text-xs text-slate-500 mt-0.5">Matrikulasi, Kasus Khusus, Soal/Periksa STS/SAS/SAT, e-Rapor, Rapat, Outing, dan Tugas Lembaga.</p>
             </div>
             @if($penggajian->status === 'draf')
-                <button type="button" onclick="document.getElementById('modal-tambah-item').showModal()" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold text-emerald-800 bg-white hover:bg-slate-50 border border-slate-200 rounded-xl transition-colors shadow-xs">
-                    <x-komponen.ikon nama="plus" kelas="w-3.5 h-3.5" />
-                    <span>Tambah Komponen Poin 3-9</span>
-                </button>
+                <div class="flex flex-wrap items-center gap-2">
+                    <form method="POST" action="{{ route('admin.penggajian.sync_rapor', $penggajian->id) }}" onsubmit="return confirm('Tarik dan sinkronkan data honor e-Rapor resmi yang sudah diterbitkan?')">
+                        @csrf
+                        <button type="submit" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold text-navy-800 bg-navy-50 hover:bg-navy-100 border border-navy-200 rounded-xl transition-colors shadow-xs cursor-pointer">
+                            <x-komponen.ikon nama="arrow-path" kelas="w-3.5 h-3.5" />
+                            <span>Sinkronkan e-Rapor Terbit</span>
+                        </button>
+                    </form>
+                    <button type="button" onclick="document.getElementById('modal-tambah-item').showModal()" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold text-emerald-800 bg-white hover:bg-slate-50 border border-slate-200 rounded-xl transition-colors shadow-xs cursor-pointer">
+                        <x-komponen.ikon nama="plus" kelas="w-3.5 h-3.5" />
+                        <span>Tambah Komponen Poin 3-9</span>
+                    </button>
+                </div>
             @endif
         </div>
 
         @php
-            $itemLain = $penggajian->details->filter(fn($d) => !in_array($d->jenis_kegiatan, ['komunitas', 'distance_learning']));
+            $itemLain = $penggajian->details->filter(fn($d) => !in_array($d->jenis_kegiatan, ['komunitas', 'distance_learning', 'tutorial']));
         @endphp
 
         @if($itemLain->count() > 0)
-            <div class="divide-y divide-slate-100">
+            {{-- Tampilan Desktop --}}
+            <div class="hidden md:block divide-y divide-slate-100">
                 @foreach($itemLain as $item)
-                    <div class="p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-slate-50/50 transition-colors">
+                    <div class="p-4 sm:p-5 flex items-center justify-between gap-4 hover:bg-slate-50/50 transition-colors">
                         <div class="space-y-1">
                             <div class="flex items-center gap-2">
                                 <span class="px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider {{ $item->tipe_nilai === 'pengurang' ? 'bg-rose-50 text-rose-700 border border-rose-200' : 'bg-slate-100 text-slate-700 border border-slate-200' }}">
@@ -349,7 +383,7 @@
                             </div>
                         </div>
 
-                        <div class="flex items-center justify-between sm:justify-end gap-4">
+                        <div class="flex items-center gap-4">
                             <div class="text-right">
                                 <div class="text-sm font-black {{ $item->tipe_nilai === 'pengurang' ? 'text-rose-600' : 'text-slate-900' }}">
                                     {{ $item->tipe_nilai === 'pengurang' ? '-' : '' }}Rp {{ number_format($item->subtotal, 0, ',', '.') }}
@@ -360,12 +394,61 @@
                                 <form method="POST" action="{{ route('admin.penggajian.hapus_item', $item->id) }}" onsubmit="return confirm('Hapus komponen ini?')">
                                     @csrf
                                     @method('DELETE')
-                                    <button type="submit" class="text-rose-500 hover:text-rose-700 p-1.5 rounded-lg hover:bg-rose-50 transition-colors">
+                                    <button type="submit" class="text-rose-500 hover:text-rose-700 p-2 rounded-xl hover:bg-rose-50 transition-colors cursor-pointer" title="Hapus Komponen">
                                         <x-komponen.ikon nama="trash" kelas="w-4 h-4" />
                                     </button>
                                 </form>
                             @endif
                         </div>
+                    </div>
+                @endforeach
+            </div>
+
+            {{-- Tampilan Mobile (Table-to-Card Pattern) --}}
+            <div class="block md:hidden divide-y divide-slate-100">
+                @foreach($itemLain as $item)
+                    <div class="p-4 space-y-3 bg-white hover:bg-slate-50/60 transition-colors">
+                        <div class="flex items-start justify-between gap-2">
+                            <div class="space-y-1">
+                                <span class="px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider {{ $item->tipe_nilai === 'pengurang' ? 'bg-rose-50 text-rose-700 border border-rose-200' : 'bg-slate-100 text-slate-700 border border-slate-200' }}">
+                                    {{ $item->jenis_kegiatan }}
+                                </span>
+                                <h4 class="font-bold text-slate-900 text-sm leading-snug">{{ $item->deskripsi }}</h4>
+                                @if($item->tanggal_kegiatan)
+                                    <div class="text-[11px] text-slate-400">Tgl: {{ $item->tanggal_kegiatan->format('d/m/Y') }}</div>
+                                @endif
+                            </div>
+                            <div class="text-right">
+                                <div class="text-sm font-black {{ $item->tipe_nilai === 'pengurang' ? 'text-rose-600' : 'text-slate-900' }} font-mono">
+                                    {{ $item->tipe_nilai === 'pengurang' ? '-' : '' }}Rp {{ number_format($item->subtotal, 0, ',', '.') }}
+                                </div>
+                                <span class="text-[10px] text-slate-400 block">{{ $item->tipe_nilai === 'pengurang' ? 'Potongan' : 'Penambah' }}</span>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-2 text-xs py-2 px-3 bg-slate-50 rounded-xl border border-slate-100">
+                            <div>
+                                <span class="text-[10px] font-bold uppercase text-slate-400 block">Volume</span>
+                                <span class="font-semibold text-slate-700">{{ $item->volume }} Satuan</span>
+                            </div>
+                            <div class="text-right">
+                                <span class="text-[10px] font-bold uppercase text-slate-400 block">Tarif Satuan</span>
+                                <span class="font-semibold text-slate-700">Rp {{ number_format($item->tarif_satuan, 0, ',', '.') }}</span>
+                            </div>
+                        </div>
+
+                        @if($penggajian->status === 'draf')
+                            <div class="pt-1 flex justify-end">
+                                <form method="POST" action="{{ route('admin.penggajian.hapus_item', $item->id) }}" onsubmit="return confirm('Hapus komponen ini?')">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button type="submit" class="min-h-[44px] px-3.5 inline-flex items-center gap-1.5 text-rose-600 hover:text-rose-700 bg-rose-50 hover:bg-rose-100 rounded-xl text-xs font-bold transition-colors cursor-pointer">
+                                        <x-komponen.ikon nama="trash" kelas="w-4 h-4" />
+                                        <span>Hapus Komponen</span>
+                                    </button>
+                                </form>
+                            </div>
+                        @endif
                     </div>
                 @endforeach
             </div>

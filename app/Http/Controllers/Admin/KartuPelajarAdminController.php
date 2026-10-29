@@ -9,9 +9,9 @@ use App\Models\KartuPelajarDigital;
 use App\Models\PesertaDidik;
 use App\Services\LayananTokenQr;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\View\View;
-
 use Illuminate\Http\Request;
+use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\View\View;
 
 class KartuPelajarAdminController extends Controller
 {
@@ -25,25 +25,25 @@ class KartuPelajarAdminController extends Controller
             if ($cari) {
                 $query->where(function ($q) use ($cari) {
                     $q->where('nomor_kartu', 'like', "%{$cari}%")
-                      ->orWhereHas('pesertaDidik', function ($sq) use ($cari) {
-                          $sq->where('nama_lengkap', 'like', "%{$cari}%")
-                             ->orWhere('nomor_register', 'like', "%{$cari}%");
-                      });
+                        ->orWhereHas('pesertaDidik', function ($sq) use ($cari) {
+                            $sq->where('nama_lengkap', 'like', "%{$cari}%")
+                                ->orWhere('nomor_register', 'like', "%{$cari}%");
+                        });
                 });
             }
 
             $kartu = $query->paginate(15)->withQueryString();
             $siswaTanpaKartu = PesertaDidik::doesntHave('kartuPelajar')->get();
         } catch (\Throwable $e) {
-            $kartu = new \Illuminate\Pagination\LengthAwarePaginator([], 0, 15);
+            $kartu = new LengthAwarePaginator([], 0, 15);
             $siswaTanpaKartu = collect();
             $cari = null;
         }
 
         return view('admin.kartu_pelajar.index', [
-            'kartu'           => $kartu,
+            'kartu' => $kartu,
             'siswaTanpaKartu' => $siswaTanpaKartu,
-            'cari'            => $cari,
+            'cari' => $cari,
         ]);
     }
 

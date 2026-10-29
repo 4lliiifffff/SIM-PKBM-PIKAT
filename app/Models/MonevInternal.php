@@ -17,7 +17,7 @@ class MonevInternal extends Model
     ];
 
     protected $casts = [
-        'tanggal'       => 'date',
+        'tanggal' => 'date',
         'aspek_dinilai' => 'array',
     ];
 

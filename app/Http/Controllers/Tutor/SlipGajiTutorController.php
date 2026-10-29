@@ -6,7 +6,6 @@ namespace App\Http\Controllers\Tutor;
 
 use App\Http\Controllers\Controller;
 use App\Models\PenggajianTutor;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\View\View;
 
@@ -41,7 +40,7 @@ class SlipGajiTutorController extends Controller
         $user = Auth::user();
 
         // Verifikasi kepemilikan slip gaji
-        if ($penggajian->tutor_id !== $user->id && !$user->isAdmin()) {
+        if ($penggajian->tutor_id !== $user->id && ! $user->isAdmin()) {
             abort(403, 'Anda tidak memiliki hak akses untuk lembar slip gaji ini.');
         }
 

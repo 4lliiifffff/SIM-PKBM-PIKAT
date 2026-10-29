@@ -15,7 +15,7 @@ class Ruangan extends Model
     ];
 
     protected $casts = [
-        'luas_m2'   => 'float',
+        'luas_m2' => 'float',
         'kapasitas' => 'integer',
     ];
 }

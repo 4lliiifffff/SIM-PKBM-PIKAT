@@ -11,9 +11,9 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 /**
  * Model JurnalDetail - Baris Mutasi Debit & Kredit Akuntansi.
  *
- * @property int   $id
- * @property int   $jurnal_transaksi_id
- * @property int   $akun_keuangan_id
+ * @property int $id
+ * @property int $jurnal_transaksi_id
+ * @property int $akun_keuangan_id
  * @property float $debit
  * @property float $kredit
  * @property string|null $keterangan
@@ -35,7 +35,7 @@ class JurnalDetail extends Model
     protected function casts(): array
     {
         return [
-            'debit'  => 'decimal:2',
+            'debit' => 'decimal:2',
             'kredit' => 'decimal:2',
         ];
     }

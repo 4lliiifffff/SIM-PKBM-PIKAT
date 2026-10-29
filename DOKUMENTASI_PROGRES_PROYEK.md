@@ -12,7 +12,7 @@
 | **Domain Operasional** | ERP & Sistem Manajemen Pendidikan Non-Formal (Fokus Murni: Kesetaraan Paket A, Paket B, dan Paket C) |
 | **Teknologi Utama** | PHP 8.2+, Laravel 11/12 (MVC), MySQL 8.0, Blade Engine, Tailwind CSS, Alpine.js, Vanilla JS |
 | **Pustaka Utama** | `spatie/laravel-permission` (RBAC), `setasign/fpdi` & `setasign/fpdf` (PDF Engine & Merger) |
-| **Terakhir Diperbarui** | 2026-09-28 |
+| **Terakhir Diperbarui** | 2026-10-29 |
 | **Status Keseluruhan** | **Produksi & Terintegrasi Penuh (100% Fitur Inti Beroperasi)** |
 
 ---
@@ -182,6 +182,7 @@ graph TD
 | **REQ-TAG-09** | Pembayaran Angsuran / Pencicilan Bertahap dengan Kuitansi Cicilan | `OrangTua\TagihanOrangTuaController`, `PelunasanTagihanService` | `TagihanRiwayatPembayaran`, `TagihanPembayaran` | `orangtua.tagihan.bayar_cicilan` | Selesai |
 | **REQ-TAG-10** | Selektivitas Pembukuan Kas BKU Sekolah vs Arsip Non-Kas Yayasan | `PelunasanTagihanService` | `TagihanEntitasTujuan`, `KeuanganTransaksiKas` | Internal Service / Event | Selesai |
 | **REQ-TAG-11** | Notifikasi Pengingat WhatsApp Instan 1-Klik dari Sistem | `Admin\TagihanAdminController`, `WhatsAppTagihanService` | `TagihanPembayaran`, `TagihanPaketTahunan`, `PesertaDidik` | `admin.keuangan.tagihan.kirim_wa` | Selesai |
+| **REQ-TAG-12** | Manajemen Dinamis Rekening Entitas Tujuan (CRUD Rekening Admin, Pengaturan BKU Kas & Status Aktif) | `Admin\TagihanAdminController` | `TagihanEntitasTujuan` | `admin.keuangan.tagihan.entitas.*` | Selesai |
 
 ---
 
@@ -1254,6 +1255,154 @@ erDiagram
      - Mendaftarkan rute `admin.akreditasi.cetak_audit` pada [routes/admin.php](file:///c:/laragon/www/SIMPIKAT/routes/admin.php).
      - Mengembangkan template cetak resmi [resources/views/admin/akreditasi/cetak_audit.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/admin/akreditasi/cetak_audit.blade.php) berstandar A4 print formal berlogo PKBM Pintar Berbakat, tabel rekapitulasi capaian 8 standar, rincian butir yang belum lengkap beserta petunjuk tindak lanjut, dan blok tanda tangan pengesahan pimpinan.
 - **Kepatuhan Aturan**: Bebas karakter em-dash (`—`), bebas efek backdrop-blur (`bg-black/60`), touch target >= 44x44px, dan 100% Bahasa Indonesia baku.
+
+---
+
+### [2026-10-23] Modernisasi dan Penyelarasan Menyeluruh Dashboard Seluruh Peran Pengguna
+- **Latar Belakang & Kebutuhan Pengguna**:
+  - Pengguna meminta pembaruan dashboard untuk setiap peran (Super Admin, Admin TU, Kepala Sekolah, Asesor, Tutor, Murid/Warga Belajar, Orang Tua/Wali).
+  - Diperlukan modernisasi tata letak berbasis Bento Grid, penyelarasan metrik data riil, penyelesaian inkonsistensi persentase akreditasi antara Admin TU dan Kepala Sekolah, serta penerapan responsivitas mobile-first tanpa horizontal scroll.
+- **Implementasi Fitur & Penyelarasan Kode**:
+  1. **Dashboard Super Admin & Admin TU**:
+     - Memperbarui [app/Http/Controllers/Admin/DashboardAdminController.php](file:///c:/laragon/www/SIMPIKAT/app/Http/Controllers/Admin/DashboardAdminController.php) untuk menyelaraskan 100% deteksi butir akreditasi dengan `AkreditasiAdminController` (butir 2 CP Kurikulum Merdeka dan butir 62 transaksi kas riil).
+     - Menjamin metrik audit 8 standar mencerminkan data aktual 68/72 butir (94%).
+  2. **Dashboard Kepala Sekolah (Pimpinan PKBM)**:
+     - Memperbarui [app/Http/Controllers/KepalaSekolah/KepalaSekolahDashboardController.php](file:///c:/laragon/www/SIMPIKAT/app/Http/Controllers/KepalaSekolah/KepalaSekolahDashboardController.php) menggunakan fungsi terpusat `hitungStatusAkreditasi()`, memecahkan masalah inkonsistensi di mana dashboard kepala sekolah sebelumnya hanya menghitung dokumen unggah manual sehingga menampilkan skor rendah.
+     - Memperbarui [resources/views/kepala-sekolah/dashboard.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/kepala-sekolah/dashboard.blade.php) dengan progress bar akurat, daftar butir prioritas yang belum lengkap, serta tombol cetak audit kesiapan A4 resmi.
+  3. **Dashboard Asesor Akreditasi**:
+     - Menyelaraskan deteksi butir 62 pada [app/Http/Controllers/Asesor/AsesorDashboardController.php](file:///c:/laragon/www/SIMPIKAT/app/Http/Controllers/Asesor/AsesorDashboardController.php) dengan transaksi kas keuangan riil.
+  4. **Dashboard Orang Tua / Wali Murid**:
+     - Memperbarui [app/Http/Controllers/OrangTua/OrangTuaPendaftaranController.php](file:///c:/laragon/www/SIMPIKAT/app/Http/Controllers/OrangTua/OrangTuaPendaftaranController.php) untuk menghitung statistik keuangan keluarga (total kewajiban, total terbayar, sisa tanggungan SPP, dan pembayaran menunggu verifikasi) serta tagihan aktif anak.
+     - Memperbarui [resources/views/orangtua/dashboard.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/orangtua/dashboard.blade.php) dengan 4 kartu Bento KPI (Putra/Putri, Tanggungan SPP, Verifikasi Bayar, Dokumen Murid), kartu profil anak komprehensif dengan modal upload adaptif, dan panel tagihan SPP aktif dengan tombol aksi langsung.
+  5. **Dashboard Murid / Warga Belajar**:
+     - Memperbarui [resources/views/murid/dashboard.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/murid/dashboard.blade.php) dengan 4 Bento Cards simetris (Rombel Aktif & Wali Tutor, Bank Modul Belajar, Lembar e-Rapor, dan Kartu Pelajar Digital ID-1 dengan QR kesiswaan).
+  6. **Dashboard Tutor / Pendidik**:
+     - Mengoptimalkan responsivitas Bento Grid 4 kolom (Rombel Diampu, Warga Belajar Bimbingan, Mata Pelajaran, Slip Honorarium Terakhir) dan aksi kontak wali cepat via WhatsApp resmi.
+- **Kepatuhan Aturan**: Bebas karakter em-dash (`—`), bebas backdrop-blur (`bg-black/60`), touch target >= 44x44px, dan 100% Bahasa Indonesia baku.
+
+---
+
+### [2026-10-29] Manajemen Dinamis Rekening Entitas Tujuan & Perbaikan Query Tahun Ajaran
+- **Latar Belakang & Kebutuhan Pengguna**:
+  - Memperbaiki kegagalan sistem `SQLSTATE[42S22]: Unknown column 'status' in where clause` pada tabel `tahun_ajaran` di halaman Tagihan Keuangan.
+  - Mengabulkan permintaan admin agar "Rekening Entitas Tujuan" dapat dikelola secara dinamis (tambah, ubah, nonaktifkan/hapus) langsung dari antarmuka web SIMPIKAT tanpa perlu menyentuh basis data manual.
+- **Implementasi Fitur & Penyelarasan Kode**:
+  1. **Perbaikan Query Tahun Ajaran**:
+     - Memperbarui [app/Http/Controllers/Admin/TagihanAdminController.php](file:///c:/laragon/www/SIMPIKAT/app/Http/Controllers/Admin/TagihanAdminController.php) menggunakan kolom skema yang valid `TahunAjaran::where('is_aktif', true)->first()`.
+     - Menambahkan scope pembantu `scopeAktif()` pada [app/Models/TahunAjaran.php](file:///c:/laragon/www/SIMPIKAT/app/Models/TahunAjaran.php).
+  2. **Rute & Logika Bisnis CRUD Entitas Tujuan**:
+     - Menambahkan rute pengelolaan rekening pada [routes/admin.php](file:///c:/laragon/www/SIMPIKAT/routes/admin.php): `admin.keuangan.tagihan.entitas.store`, `admin.keuangan.tagihan.entitas.update`, dan `admin.keuangan.tagihan.entitas.destroy`.
+     - Menambahkan method `storeEntitasTujuan()`, `updateEntitasTujuan()`, dan `destroyEntitasTujuan()` pada [app/Http/Controllers/Admin/TagihanAdminController.php](file:///c:/laragon/www/SIMPIKAT/app/Http/Controllers/Admin/TagihanAdminController.php).
+     - Menjamin proteksi integritas data: rekening yang telah memiliki riwayat tagihan terbit hanya akan dinonaktifkan (`is_aktif = false`) secara aman agar riwayat keuangan masa lalu tidak korup.
+  3. **Antarmuka Pengguna Reusable (Blade & Alpine.js)**:
+     - Menambahkan tombol **"Kelola Rekening"** pada header [resources/views/admin/keuangan/tagihan/index.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/admin/keuangan/tagihan/index.blade.php).
+     - Membuat modal daftar kartu rekening berstandar `<x-komponen.ui.modal-operasional id="modal-kelola-entitas-tujuan" ... />` dengan badge status aktif/nonaktif dan badge integrasi Buku Kas Umum (BKU).
+     - Membuat modal formulir tambah dan ubah rekening `<x-komponen.ui.modal-operasional id="modal-form-entitas-tujuan" ... />` yang adaptif mobile-first.
+     - Mengganti `<select>` manual pada form pembuatan tagihan dengan komponen terstandarisasi `<x-komponen.ui.dropdown-searchable>`.
+  4. **Pengujian Otomatis (Feature Test)**:
+     - Menambahkan berkas pengujian [tests/Feature/TagihanEntitasTujuanCrudTest.php](file:///c:/laragon/www/SIMPIKAT/tests/Feature/TagihanEntitasTujuanCrudTest.php) (5 skenario pengujian, 20 asersi, seluruhnya lulus 100%).
+- **Kepatuhan Aturan**: 100% Bahasa Indonesia baku, bebas karakter em-dash, bebas efek blur, desain adaptif mobile-first, dan anti-redundansi ikon.
+
+---
+
+### [2026-10-29] Kustomisasi Dinamis Cover Bundel LPJ & Master Kelompok Kategori BOSP
+- **Latar Belakang & Kebutuhan Pengguna**:
+  - Menyediakan fleksibilitas penuh bagi administrator lembaga untuk mengedit dan menyesuaikan halaman sampul (cover) bundel LPJ BOSP resmi ukuran A4 sebelum atau sesudah kompilasi PDF.
+  - Memungkinkan kelompok kategori lampiran BOSP dikelola secara dinamis (tambah baru, edit label, deskripsi, urutan, status wajib BAN-PDM, dan hapus) langsung dari antarmuka web.
+- **Implementasi Fitur & Penyelarasan Kode**:
+  1. **Migrasi Basis Data**:
+     - Membuat tabel [bosp_kategori](file:///c:/laragon/www/SIMPIKAT/database/migrations/2026_10_29_020000_buat_tabel_bosp_kategori_dan_tambah_cover_bundel.php) (`id`, `kode`, `label`, `deskripsi`, `wajib`, `urutan`, `icon`, `is_bawaan`, `is_aktif`).
+     - Menginjeksi seeder 8 kategori standar LPJ BOSP kesetaraan (SK Tim, SPTJM, RKAS, Rekening Koran, Kuitansi/Nota, Bukti Pajak, BAST/Foto, Lainnya).
+     - Menambahkan kolom `metadata_cover` (`json()->nullable()`) pada tabel `bosp_bundel_tahunan`.
+  2. **Model & Layanan**:
+     - Membuat model [app/Models/BospKategori.php](file:///c:/laragon/www/SIMPIKAT/app/Models/BospKategori.php) dengan helper `ambilDaftar()` dan `buatSlugKode()`.
+     - Memperbarui [app/Models/BospBundelTahunan.php](file:///c:/laragon/www/SIMPIKAT/app/Models/BospBundelTahunan.php) dan [app/Models/BospLampiranPdf.php](file:///c:/laragon/www/SIMPIKAT/app/Models/BospLampiranPdf.php).
+     - Memperbarui [app/Services/LayananPenggabungPdf.php](file:///c:/laragon/www/SIMPIKAT/app/Services/LayananPenggabungPdf.php) agar merender halaman cover A4 yang dinamis (judul cover, subjudul, nama lembaga, subteks, nomor SPTJM, blok tanda tangan pimpinan, tempat & tanggal pengesahan, catatan kaki audit, dan tabel daftar isi).
+  3. **Rute & Kontroler Admin**:
+     - Menambahkan rute pengelolaan kategori pada [routes/admin.php](file:///c:/laragon/www/SIMPIKAT/routes/admin.php): `admin.bosp.kategori.simpan`, `admin.bosp.kategori.update`, dan `admin.bosp.kategori.hapus`.
+     - Memperbarui [app/Http/Controllers/Admin/BospLpjAdminController.php](file:///c:/laragon/www/SIMPIKAT/app/Http/Controllers/Admin/BospLpjAdminController.php) dengan method `simpanKategori()`, `updateKategori()`, `hapusKategori()`, serta penyesuaian `gabungkanPdf()` untuk memproses cover kustom.
+  4. **Antarmuka Pengguna Reusable (Blade)**:
+     - Memperbarui [resources/views/admin/bosp/index.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/admin/bosp/index.blade.php) dengan Modal Kustomisasi Cover `#modal-sesuaikan-cover`, Modal Tambah Kategori `#modal-tambah-kategori`, dan Modal Edit Kategori `#modal-edit-kategori`.
+  5. **Pengujian Otomatis**:
+     - Memperbarui [tests/Feature/BospLpjTest.php](file:///c:/laragon/www/SIMPIKAT/tests/Feature/BospLpjTest.php) (14 skenario pengujian, 46 asersi, seluruhnya lulus 100%).
+- **Kepatuhan Aturan**: 100% Bahasa Indonesia baku, bebas karakter em-dash, bebas efek blur, desain adaptif mobile-first, dan anti-redundansi ikon.
+
+### [2026-10-29] Perbaikan Ketahanan Modul Penggajian Tutor & Otomasi Inisialisasi SK Standar
+- **Latar Belakang & Kendala**:
+  - Terjadi kendala `RuntimeException: Belum ada data SK Tarif Penggajian Kepala Sekolah yang terdaftar` pada saat pembuatan draf penggajian tutor (`POST /admin/penggajian/draf`) akibat tabel `sk_penggajian_tutor` belum terisi di lingkungan server produksi.
+- **Implementasi Solusi & Perbaikan Kode**:
+  1. **Otomasi Inisialisasi SK Default (*On-The-Fly Auto-Seeding*)**:
+     - Memperbarui `getOrCreateDrafPayroll()` pada [app/Services/PenggajianTutorService.php](file:///c:/laragon/www/SIMPIKAT/app/Services/PenggajianTutorService.php#L24-L37) agar otomatis memanggil `SkPenggajianTutorSeeder` secara instan ketika data SK masih kosong di basis data.
+  2. **Penanganan Eksepsi Anggun (*Graceful Exception Handling*)**:
+     - Membungkus method `buatDraf()` pada [app/Http/Controllers/Admin/PenggajianAdminController.php](file:///c:/laragon/www/SIMPIKAT/app/Http/Controllers/Admin/PenggajianAdminController.php#L80-L100) dengan blok `try...catch` dan pesan flash ramah pengguna sehingga tidak lagi memicu halaman kesalahan 500.
+     - Menambahkan method `skInisialisasiDefault()` pada kontroler penggajian dan mendaftarkan rute `POST /admin/penggajian/sk/inisialisasi-default` pada [routes/admin.php](file:///c:/laragon/www/SIMPIKAT/routes/admin.php).
+  3. **Antarmuka Pengguna & Peringatan Proaktif**:
+     - Memperbarui [resources/views/admin/penggajian/index.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/admin/penggajian/index.blade.php) dan [resources/views/admin/penggajian/sk_index.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/admin/penggajian/sk_index.blade.php) dengan banner notifikasi interaktif serta tombol instan untuk menginisialisasi SK Standar Kepala Sekolah (1 Juli 2024).
+  4. **Pembersihan Transaksi Kas Saat Buka Kunci**:
+     - Menyempurnakan method `bukaKunci()` agar otomatis menghapus entri transaksi kas terkait jika draf dikembalikan untuk revisi.
+- **Kepatuhan Aturan**: 100% Bahasa Indonesia baku, bebas karakter em-dash, bebas efek blur, desain adaptif mobile-first, dan anti-redundansi ikon.
+
+### [2026-10-29] Restrukturisasi Modul LPJ Tahunan Murni & Eliminasi Tahap 1 / Tahap 2
+- **Latar Belakang & Kebutuhan Pengguna**:
+  - Menyederhanakan alur kearsipan dan kompilasi laporan pertanggungjawaban dari sebelumnya terfragmentasi menjadi 3 opsi (Tahap 1, Tahap 2, Tahunan) menjadi alur **LPJ Tahunan Murni (1 Tahun Anggaran = 1 Siklus Dokumen LPJ)**.
+  - Menghilangkan sepenuhnya selektor Tahap 1 dan 2 dari antarmuka web, kontroler, rute, dan layanan PDF guna memangkas redundansi birokrasi bagi staf Tata Usaha.
+- **Implementasi Solusi & Penyesuaian Kode**:
+  1. **Migrasi Basis Data**:
+     - Membuat migrasi [database/migrations/2026_10_29_030000_sederhanakan_alur_lpj_tahunan.php](file:///c:/laragon/www/SIMPIKAT/database/migrations/2026_10_29_030000_sederhanakan_alur_lpj_tahunan.php).
+     - Menyeragamkan seluruh data lampiran dan bundel eksisting menjadi `tahap = 'tahunan'`.
+     - Mengubah indeks unik pada tabel `bosp_bundel_tahunan` menjadi unik murni per `tahun_anggaran` (`uniq_bosp_bundel_tahun`).
+  2. **Layanan Kompilasi PDF ([app/Services/LayananPenggabungPdf.php](file:///c:/laragon/www/SIMPIKAT/app/Services/LayananPenggabungPdf.php))**:
+     - Menghapus label tahap pada cover A4 resmi; mencetak teks bersih `TAHUN ANGGARAN [TAHUN]`.
+     - Menstandarisasi penamaan berkas bundel kompilasi menjadi `LPJ_[TAHUN]_LENGKAP.pdf`.
+  3. **Kontroler Admin ([app/Http/Controllers/Admin/BospLpjAdminController.php](file:///c:/laragon/www/SIMPIKAT/app/Http/Controllers/Admin/BospLpjAdminController.php))**:
+     - Menghapus parameter dan filter tahap dari seluruh method (`index`, `simpanLampiran`, `simpanScan`, `updateLampiran`, `ubahUrutan`, `hapusLampiran`, `gabungkanPdf`, `downloadZip`).
+     - Menyederhanakan penomoran default SPTJM menjadi `SPTJM-LPJ/{tahun}/TAHUNAN`.
+  4. **Rute Sistem ([routes/admin.php](file:///c:/laragon/www/SIMPIKAT/routes/admin.php))**:
+     - Memperbarui rute kompilasi menjadi `/gabungkan-pdf/{tahun}` dan rute unduh arsip menjadi `/download-zip/{tahun}` dengan tetap mempertahankan rute lama sebagai fallback.
+  5. **Antarmuka Pengguna & Navigasi**:
+     - Memperbarui [resources/views/admin/bosp/index.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/admin/bosp/index.blade.php) dengan menghapus dropdown pemilih tahap dan menyajikan filter tunggal Tahun Anggaran.
+     - Memperbarui [resources/views/admin/bosp/partials/modal_scanner.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/admin/bosp/partials/modal_scanner.blade.php).
+     - Menyelaraskan teks sidebar navigasi pada [resources/views/layouts/partials/sidebar.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/layouts/partials/sidebar.blade.php), [resources/views/layouts/admin.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/layouts/admin.blade.php), dan [resources/views/kepala-sekolah/dashboard.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/kepala-sekolah/dashboard.blade.php) menjadi **"Kearsipan & Bundel LPJ"**.
+  6. **Pengujian Fitur (*Feature Test*)**:
+     - Memperbarui [tests/Feature/BospLpjTest.php](file:///c:/laragon/www/SIMPIKAT/tests/Feature/BospLpjTest.php) (14 pengujian, 47 asersi, seluruhnya lulus 100%).
+- **Kepatuhan Aturan**: 100% Bahasa Indonesia baku, bebas karakter em-dash, bebas efek blur, desain adaptif mobile-first, dan anti-redundansi ikon.
+
+### [2026-10-29] Standardisasi Tampilan Paginasi Sistem (Mobile-First, Adaptif, Bebas Style Default)
+- **Latar Belakang & Kebutuhan Pengguna**:
+  - Menghilangkan *style pagination* bawaan/default Laravel (Tailwind abu-abu kaku dengan teks bahasa Inggris dan kontrol ponsel yang tidak ergonomis).
+  - Menerapkan desain paginasi kustom yang seragam, elegan, dan adaptif untuk seluruh tabel data berpaginasi di SIMPIKAT.
+  - Memastikan navigasi halaman pada layar *smartphone* (360px s.d. 414px) ramah sentuhan jempol (*thumb-friendly*) dengan target sentuh minimal 44x44px tanpa tombol berhimpitan atau angka yang meluber.
+- **Implementasi Solusi & Penyesuaian Kode**:
+  1. **Template Paginasi Kustom Standar ([resources/views/vendor/pagination/tailwind.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/vendor/pagination/tailwind.blade.php))**:
+     - *Layout Mobile* (`sm:hidden`): Teks ringkasan data di tengah ("Menampilkan X sampai Y dari Z data"), tombol "Sebelumnya" dan "Berikutnya" lebar penuh ergonomis (`min-h-[44px]`), serta indikator nomor halaman saat ini (`currentPage / lastPage`).
+     - *Layout Desktop* (`hidden sm:flex`): Teks rentang data di sisi kiri, nomor halaman aktif dengan palet resmi Navy `#1B3A78` (`bg-navy-900 text-white font-black shadow-xs rounded-xl h-9 min-w-[36px]`), tombol panah Sebelumnya/Berikutnya dengan SVG Chevron konsisten, dan separator ellipsis (`...`).
+  2. **Template Paginasi Sederhana ([resources/views/vendor/pagination/simple-tailwind.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/vendor/pagination/simple-tailwind.blade.php))**:
+     - Navigasi dua arah (*Previous/Next*) untuk `simplePaginate()` dengan target sentuh minimal 44x44px di mobile dan penanda posisi halaman tengah.
+  3. **Komponen Reusable Blade ([resources/views/komponen/ui/paginasi.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/komponen/ui/paginasi.blade.php))**:
+     - Menyediakan tag `<x-komponen.ui.paginasi :paginator="$data" />` yang otomatis membungkus paginasi dengan pembatas atas (`pt-4 border-t border-slate-100`) dan margin terstandarisasi.
+  4. **Pendaftaran Global di Service Provider ([app/Providers/AppServiceProvider.php](file:///c:/laragon/www/SIMPIKAT/app/Providers/AppServiceProvider.php))**:
+     - Memanggil `Paginator::defaultView('vendor.pagination.tailwind')` dan `Paginator::defaultSimpleView('vendor.pagination.simple-tailwind')`.
+     - Seluruh 26 tampilan eksisting yang memanggil `$data->links()` otomatis mengadopsi gaya baru tanpa perlu modifikasi manual pada masing-masing view.
+     - Mendaftarkan alias komponen Blade: `komponen.ui.paginasi` dan `paginasi`.
+  5. **Pengujian Unit & Fitur ([tests/Unit/PaginatorStyleTest.php](file:///c:/laragon/www/SIMPIKAT/tests/Unit/PaginatorStyleTest.php))**:
+     - Memverifikasi rendering `LengthAwarePaginator`, `Paginator` (sederhana), dan komponen Blade `<x-komponen.ui.paginasi />` (seluruh tes lulus 100%).
+- **Kepatuhan Aturan**: 100% Bahasa Indonesia baku, bebas karakter em-dash, tanpa efek blur, touch target minimal 44x44px, dan palet warna selaras tema SIMPIKAT.
+
+### [2026-10-29] Standardisasi Menyeluruh Input Unggah Berkas (Zero Default File Input)
+- **Latar Belakang & Kebutuhan Pengguna**:
+  - Memastikan seluruh modul sistem tidak lagi menggunakan elemen input file bawaan peramban (*default browser file input*) yang kaku dan tidak konsisten.
+  - Menegakkan kewajiban 100% penggunaan komponen terstandarisasi `<x-komponen.ui.drag-drop-upload ... />` atau `@include('komponen.ui.drag-drop-upload', [...])` di seluruh form unggah berkas (Admin, Murid, Orang Tua, Tutor, Asesor, dan Publik).
+- **Implementasi Solusi & Penyesuaian Kode**:
+  1. **Audit & Penyelarasan Input File**:
+     - Memeriksa seluruh 58 formulir yang menerima berkas di SIMPIKAT.
+     - Mengganti elemen `<input type="file">` bawaan pada modal entri jurnal penyesuaian di [resources/views/admin/keuangan/index.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/admin/keuangan/index.blade.php) menjadi komponen `<x-komponen.ui.drag-drop-upload name="dokumen_bukti" ... />`.
+     - Memastikan tidak ada sisa kelas pseudo-element Tailwind bawaan peramban (`file:*`) di seluruh view Blade sistem.
+  2. **Penyempurnaan Komponen Reusable & Alias**:
+     - Mendaftarkan alias Blade component tambahan `<x-drag-drop-upload ... />` di [app/Providers/AppServiceProvider.php](file:///c:/laragon/www/SIMPIKAT/app/Providers/AppServiceProvider.php).
+     - Menjaga kepatuhan aturan UI: zona drop responsif mobile, preview instan untuk foto dan dokumen PDF, modal editor/cropper tanpa efek blur (`bg-slate-950/80`), dan touch target minimal 44x44px.
+  3. **Pengujian Unit Otomatis**:
+     - Membuat pengujian unit [tests/Unit/DragDropUploadStyleTest.php](file:///c:/laragon/www/SIMPIKAT/tests/Unit/DragDropUploadStyleTest.php) untuk memverifikasi rendering komponen standar, alias, dan `@include`.
+- **Kepatuhan Aturan**: 100% Bahasa Indonesia baku, bebas em-dash, tanpa efek blur, dan bebas input file default peramban.
 
 ---
 

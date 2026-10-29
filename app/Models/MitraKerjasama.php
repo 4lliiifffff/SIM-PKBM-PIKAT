@@ -10,7 +10,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class MitraKerjasama extends Model
 {
-    use HasFactory, DapatDicariMeili;
+    use DapatDicariMeili, HasFactory;
 
     protected $table = 'mitra_kerjasama';
 
@@ -25,16 +25,16 @@ class MitraKerjasama extends Model
     public function keArrayPencarian(): array
     {
         return [
-            'id'               => $this->id,
-            'nama_mitra'       => $this->nama_mitra,
-            'nomor_mou'        => $this->nomor_mou,
-            'jenis_kerjasama'  => $this->jenis_kerjasama,
-            'status'           => $this->status,
-            'keterangan'       => $this->keterangan,
+            'id' => $this->id,
+            'nama_mitra' => $this->nama_mitra,
+            'nomor_mou' => $this->nomor_mou,
+            'jenis_kerjasama' => $this->jenis_kerjasama,
+            'status' => $this->status,
+            'keterangan' => $this->keterangan,
             'isi_teks_dokumen' => $this->isi_teks_dokumen,
-            'tanggal_mou'      => $this->tanggal_mou ? $this->tanggal_mou->format('Y-m-d') : null,
+            'tanggal_mou' => $this->tanggal_mou ? $this->tanggal_mou->format('Y-m-d') : null,
             'tanggal_berakhir' => $this->tanggal_berakhir ? $this->tanggal_berakhir->format('Y-m-d') : null,
-            'dokumen_mou_url'  => $this->dokumen_mou_url,
+            'dokumen_mou_url' => $this->dokumen_mou_url,
         ];
     }
 
@@ -44,7 +44,7 @@ class MitraKerjasama extends Model
     ];
 
     protected $casts = [
-        'tanggal_mou'     => 'date',
+        'tanggal_mou' => 'date',
         'tanggal_berakhir' => 'date',
     ];
 }

@@ -5,6 +5,9 @@ declare(strict_types=1);
 namespace Tests\Feature;
 
 use App\Models\Pengguna;
+use App\Models\PesertaDidik;
+use App\Models\Rombel;
+use App\Models\TahunAjaran;
 use App\Services\SsoService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Auth;
@@ -17,11 +20,17 @@ class SsoIntegrationTest extends TestCase
     use RefreshDatabase;
 
     protected Pengguna $admin;
+
     protected Pengguna $kepalaSekolah;
+
     protected Pengguna $tutor;
+
     protected Pengguna $murid;
+
     protected Pengguna $orangTua;
+
     protected Pengguna $asesor;
+
     protected SsoService $ssoService;
 
     protected function setUp(): void
@@ -41,66 +50,66 @@ class SsoIntegrationTest extends TestCase
         Role::firstOrCreate(['name' => 'orang_tua', 'guard_name' => 'web']);
 
         $this->admin = Pengguna::create([
-            'nama'          => 'Admin SSO Test',
+            'nama' => 'Admin SSO Test',
             'nama_pengguna' => 'admin_sso',
-            'email'         => 'admin_sso@example.com',
-            'kata_sandi'    => Hash::make('secret123'),
-            'peran'         => 'admin',
-            'status'        => 'aktif',
+            'email' => 'admin_sso@example.com',
+            'kata_sandi' => Hash::make('secret123'),
+            'peran' => 'admin',
+            'status' => 'aktif',
         ]);
         $this->admin->assignRole('admin');
 
         $this->kepalaSekolah = Pengguna::create([
-            'nama'          => 'Kepsek SSO Test',
+            'nama' => 'Kepsek SSO Test',
             'nama_pengguna' => 'kepsek_sso',
-            'email'         => 'kepsek_sso@example.com',
-            'kata_sandi'    => Hash::make('secret123'),
-            'peran'         => 'kepala_sekolah',
-            'status'        => 'aktif',
+            'email' => 'kepsek_sso@example.com',
+            'kata_sandi' => Hash::make('secret123'),
+            'peran' => 'kepala_sekolah',
+            'status' => 'aktif',
         ]);
         $this->kepalaSekolah->assignRole('kepala_sekolah');
 
         $this->tutor = Pengguna::create([
-            'nama'          => 'Tutor SSO Test',
+            'nama' => 'Tutor SSO Test',
             'nama_pengguna' => 'tutor_sso',
-            'email'         => 'tutor_sso@example.com',
-            'kata_sandi'    => Hash::make('secret123'),
-            'peran'         => 'tutor',
-            'status'        => 'aktif',
+            'email' => 'tutor_sso@example.com',
+            'kata_sandi' => Hash::make('secret123'),
+            'peran' => 'tutor',
+            'status' => 'aktif',
         ]);
         $this->tutor->assignRole('tutor');
 
         $this->murid = Pengguna::create([
-            'nama'          => 'Murid SSO Test',
+            'nama' => 'Murid SSO Test',
             'nama_pengguna' => 'murid_sso',
-            'email'         => 'murid_sso@example.com',
-            'kata_sandi'    => Hash::make('secret123'),
-            'peran'         => 'murid',
-            'status'        => 'aktif',
+            'email' => 'murid_sso@example.com',
+            'kata_sandi' => Hash::make('secret123'),
+            'peran' => 'murid',
+            'status' => 'aktif',
         ]);
         $this->murid->assignRole('murid');
 
         $this->orangTua = Pengguna::create([
-            'nama'          => 'Orang Tua SSO Test',
+            'nama' => 'Orang Tua SSO Test',
             'nama_pengguna' => 'orangtua_sso',
-            'email'         => 'orangtua_sso@example.com',
-            'kata_sandi'    => Hash::make('secret123'),
-            'peran'         => 'orang_tua',
-            'status'        => 'aktif',
+            'email' => 'orangtua_sso@example.com',
+            'kata_sandi' => Hash::make('secret123'),
+            'peran' => 'orang_tua',
+            'status' => 'aktif',
         ]);
         $this->orangTua->assignRole('orang_tua');
 
         $this->asesor = Pengguna::create([
-            'nama'          => 'Asesor SSO Test',
+            'nama' => 'Asesor SSO Test',
             'nama_pengguna' => 'asesor_sso',
-            'email'         => 'asesor_sso@example.com',
-            'kata_sandi'    => Hash::make('secret123'),
-            'peran'         => 'asesor',
-            'status'        => 'aktif',
+            'email' => 'asesor_sso@example.com',
+            'kata_sandi' => Hash::make('secret123'),
+            'peran' => 'asesor',
+            'status' => 'aktif',
         ]);
         $this->asesor->assignRole('asesor');
 
-        $this->ssoService = new SsoService();
+        $this->ssoService = new SsoService;
     }
 
     /**
@@ -112,14 +121,14 @@ class SsoIntegrationTest extends TestCase
         $payload = [
             'identifier' => $identifier,
             'target_app' => $targetApp,
-            'nonce'      => $nonce ?? bin2hex(random_bytes(8)),
-            'exp'        => time() + $ttl,
+            'nonce' => $nonce ?? bin2hex(random_bytes(8)),
+            'exp' => time() + $ttl,
         ];
 
         $encodedPayload = rtrim(strtr(base64_encode((string) json_encode($payload)), '+/', '-_'), '=');
         $signature = hash_hmac('sha256', $encodedPayload, $secret);
 
-        return $encodedPayload . '.' . $signature;
+        return $encodedPayload.'.'.$signature;
     }
 
     public function test_inbound_sso_valid_token_authenticates_admin_and_redirects_to_admin_dashboard(): void
@@ -170,7 +179,7 @@ class SsoIntegrationTest extends TestCase
     public function test_inbound_sso_tampered_signature_is_rejected(): void
     {
         $token = $this->createInboundToken($this->admin->nama_pengguna);
-        $tamperedToken = $token . 'tampered';
+        $tamperedToken = $token.'tampered';
 
         $response = $this->get(route('sso.lapor', ['token' => $tamperedToken]));
 
@@ -203,12 +212,12 @@ class SsoIntegrationTest extends TestCase
     public function test_inbound_sso_inactive_user_is_rejected(): void
     {
         $inactiveUser = Pengguna::create([
-            'nama'          => 'Inactive User',
+            'nama' => 'Inactive User',
             'nama_pengguna' => 'user_nonaktif',
-            'email'         => 'inactive@example.com',
-            'kata_sandi'    => Hash::make('secret123'),
-            'peran'         => 'murid',
-            'status'        => 'nonaktif',
+            'email' => 'inactive@example.com',
+            'kata_sandi' => Hash::make('secret123'),
+            'peran' => 'murid',
+            'status' => 'nonaktif',
         ]);
 
         $token = $this->createInboundToken($inactiveUser->nama_pengguna);
@@ -322,26 +331,26 @@ class SsoIntegrationTest extends TestCase
     public function test_outbound_sso_murid_token_includes_academic_package_and_class_payload(): void
     {
         // Hubungkan akun murid dengan Peserta Didik
-        $pesertaDidik = \App\Models\PesertaDidik::create([
-            'pengguna_id'        => $this->murid->id,
-            'nomor_register'     => 'REG-2026-00001',
-            'nomor_induk'        => 'IND-2026-001',
-            'nisn'               => '0087654321',
-            'nik'                => '3201234567890001',
-            'nama_lengkap'       => 'Murid SSO Test',
-            'jenis_kelamin'      => 'L',
-            'tempat_lahir'       => 'Jakarta',
-            'tanggal_lahir'      => '2008-01-01',
-            'nomor_wa'           => '081234567890',
-            'alamat_lengkap'     => 'Jl. Pendidikan No. 123',
+        $pesertaDidik = PesertaDidik::create([
+            'pengguna_id' => $this->murid->id,
+            'nomor_register' => 'REG-2026-00001',
+            'nomor_induk' => 'IND-2026-001',
+            'nisn' => '0087654321',
+            'nik' => '3201234567890001',
+            'nama_lengkap' => 'Murid SSO Test',
+            'jenis_kelamin' => 'L',
+            'tempat_lahir' => 'Jakarta',
+            'tanggal_lahir' => '2008-01-01',
+            'nomor_wa' => '081234567890',
+            'alamat_lengkap' => 'Jl. Pendidikan No. 123',
             'program_pendidikan' => 'Paket C',
-            'tingkat_kelas'      => '10',
-            'status'             => 'aktif',
+            'tingkat_kelas' => '10',
+            'status' => 'aktif',
         ]);
 
         $token = $this->ssoService->generateToken($this->murid, 'presensi');
         [$encodedPayload] = explode('.', $token);
-        
+
         $remainder = strlen($encodedPayload) % 4;
         if ($remainder) {
             $encodedPayload .= str_repeat('=', 4 - $remainder);
@@ -358,24 +367,24 @@ class SsoIntegrationTest extends TestCase
 
     public function test_outbound_sso_tutor_token_includes_assigned_rombel_payload(): void
     {
-        $tahunAjaran = \App\Models\TahunAjaran::create([
-            'kode'       => '2025/2026-GANJIL',
-            'nama'       => '2025/2026',
-            'semester'   => 'ganjil',
-            'is_aktif'   => true,
+        $tahunAjaran = TahunAjaran::create([
+            'kode' => '2025/2026-GANJIL',
+            'nama' => '2025/2026',
+            'semester' => 'ganjil',
+            'is_aktif' => true,
         ]);
 
-        \App\Models\Rombel::create([
+        Rombel::create([
             'tahun_ajaran_id' => $tahunAjaran->id,
-            'tutor_id'        => $this->tutor->id,
-            'nama_rombel'     => 'Paket B Kelas 8',
-            'program'         => 'Paket B',
-            'tingkat'         => '8',
+            'tutor_id' => $this->tutor->id,
+            'nama_rombel' => 'Paket B Kelas 8',
+            'program' => 'Paket B',
+            'tingkat' => '8',
         ]);
 
         $token = $this->ssoService->generateToken($this->tutor, 'presensi');
         [$encodedPayload] = explode('.', $token);
-        
+
         $remainder = strlen($encodedPayload) % 4;
         if ($remainder) {
             $encodedPayload .= str_repeat('=', 4 - $remainder);

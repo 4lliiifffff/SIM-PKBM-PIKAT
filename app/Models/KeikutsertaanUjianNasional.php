@@ -18,7 +18,7 @@ class KeikutsertaanUjianNasional extends Model
 
     protected $casts = [
         'jumlah_peserta' => 'integer',
-        'jumlah_lulus'   => 'integer',
+        'jumlah_lulus' => 'integer',
     ];
 
     public function tahunAjaran(): BelongsTo

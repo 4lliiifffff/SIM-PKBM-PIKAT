@@ -9,9 +9,11 @@ use App\Models\KeuanganTransaksiKas;
 use App\Models\PenggajianTutor;
 use App\Models\PenggajianTutorDetail;
 use App\Models\Pengguna;
-use App\Models\PesertaDidik;
+use App\Models\RaporAkademik;
+use App\Models\Rombel;
 use App\Models\SkPenggajianItem;
 use App\Models\SkPenggajianTutor;
+use Database\Seeders\SkPenggajianTutorSeeder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 
@@ -23,25 +25,39 @@ class PenggajianTutorService
     public function getOrCreateDrafPayroll(Pengguna $tutor, int $bulan, int $tahun): PenggajianTutor
     {
         $skAktif = SkPenggajianTutor::getSkAktif() ?? SkPenggajianTutor::latest('id')->first();
-        if (!$skAktif) {
-            throw new \RuntimeException('Belum ada data SK Tarif Penggajian Kepala Sekolah yang terdaftar.');
+        if (! $skAktif) {
+            // Otomatis inisialisasi SK Default dari Seeder jika database belum memiliki SK
+            try {
+                (new SkPenggajianTutorSeeder)->run();
+                $skAktif = SkPenggajianTutor::getSkAktif() ?? SkPenggajianTutor::latest('id')->first();
+            } catch (\Throwable $e) {
+                Log::warning('Gagal auto-seed SK Penggajian: '.$e->getMessage());
+            }
+        }
+
+        if (! $skAktif) {
+            throw new \RuntimeException('Belum ada data SK Tarif Penggajian Kepala Sekolah yang terdaftar. Silakan tambahkan SK terlebih dahulu pada menu Master Tarif SK.');
         }
 
         $payroll = PenggajianTutor::firstOrCreate(
             [
-                'tutor_id'      => $tutor->id,
+                'tutor_id' => $tutor->id,
                 'periode_bulan' => $bulan,
                 'periode_tahun' => $tahun,
             ],
             [
                 'sk_penggajian_tutor_id' => $skAktif->id,
-                'total_honor_tutorial'   => 0,
-                'total_honor_tambahan'   => 0,
-                'total_potongan'         => 0,
-                'grand_total_diterima'   => 0,
-                'status'                 => 'draf',
+                'total_honor_tutorial' => 0,
+                'total_honor_tambahan' => 0,
+                'total_potongan' => 0,
+                'grand_total_diterima' => 0,
+                'status' => 'draf',
             ]
         );
+
+        if ($payroll->wasRecentlyCreated) {
+            $this->autoGeneratePoinRapor($payroll);
+        }
 
         return $payroll;
     }
@@ -59,8 +75,9 @@ class PenggajianTutorService
         $tarifPerSiswa = $skItem ? (float) $skItem->nominal_tarif : 50000.0;
 
         // Cari rombel yang diwalikan atau diajar oleh tutor
-        $rombelIds = \App\Models\Rombel::where('tutor_id', $tutor->id)->pluck('id');
-        $jumlahSiswa = \App\Models\RaporAkademik::whereIn('rombel_id', $rombelIds)
+        $rombelIds = Rombel::where('tutor_id', $tutor->id)->pluck('id');
+        $jumlahSiswa = RaporAkademik::whereIn('rombel_id', $rombelIds)
+            ->where('is_terbit', true)
             ->distinct('peserta_didik_id')
             ->count('peserta_didik_id');
 
@@ -71,27 +88,27 @@ class PenggajianTutorService
             $subtotal = $jumlahSiswa * $tarifPerSiswa;
 
             PenggajianTutorDetail::create([
-                'penggajian_tutor_id'   => $payroll->id,
+                'penggajian_tutor_id' => $payroll->id,
                 'sk_penggajian_item_id' => $skItem?->id,
-                'tanggal_kegiatan'      => now()->toDateString(),
-                'jenis_kegiatan'        => 'rapor',
-                'deskripsi'             => "Penyusunan e-Rapor ({$jumlahSiswa} Siswa)",
-                'volume'                => $jumlahSiswa,
-                'tarif_satuan'          => $tarifPerSiswa,
-                'subtotal'              => $subtotal,
-                'tipe_nilai'            => 'penambah',
-                'sumber_data'           => 'sistem_rapor',
+                'tanggal_kegiatan' => now()->toDateString(),
+                'jenis_kegiatan' => 'rapor',
+                'deskripsi' => "Penyusunan e-Rapor ({$jumlahSiswa} Siswa)",
+                'volume' => $jumlahSiswa,
+                'tarif_satuan' => $tarifPerSiswa,
+                'subtotal' => $subtotal,
+                'tipe_nilai' => 'penambah',
+                'sumber_data' => 'sistem_rapor',
             ]);
         }
 
         $payroll->hitungUlangTotal();
+        $payroll->refresh();
     }
 
     /**
      * Proses impor data kehadiran mengajar tutor dari array hasil parse presensi-pikat-v2.
      * Hanya memproses Poin 1 (Komunitas) dan Poin 2 (Distance Learning).
      *
-     * @param  PenggajianTutor  $payroll
      * @param  array  $daftarSesiMengajar  Array of ['tanggal', 'jenis', 'durasi_menit', 'is_abk', 'keterangan', 'jumlah_rombel']
      */
     public function importDurasiMengajarPresensi(PenggajianTutor $payroll, array $daftarSesiMengajar): void
@@ -107,6 +124,10 @@ class PenggajianTutorService
             $isAbk = (bool) ($sesi['is_abk'] ?? false);
             $tanggal = $sesi['tanggal'] ?? now()->toDateString();
             $jumlahRombel = max(1, (int) ($sesi['jumlah_rombel'] ?? 1));
+            $kategoriNama = ! empty($sesi['kategori_nama']) ? trim((string) $sesi['kategori_nama']) : null;
+            $nominalHonorPresensi = (isset($sesi['nominal_honor']) && is_numeric($sesi['nominal_honor']) && (float) $sesi['nominal_honor'] > 0)
+                ? (float) $sesi['nominal_honor']
+                : null;
 
             $matchedItem = null;
             $volume = 1;
@@ -138,29 +159,39 @@ class PenggajianTutorService
                 }
             }
 
-            if ($matchedItem) {
-                $tarif = (float) $matchedItem->nominal_tarif;
+            // Prioritaskan nominal honor terhitung langsung dari sistem presensi (mendukung Flat Pertemuan, dsb.)
+            if ($nominalHonorPresensi !== null) {
+                $tarif = $nominalHonorPresensi;
+                $volume = 1;
+                if (! empty($kategoriNama)) {
+                    $deskripsi = $kategoriNama;
+                }
             } else {
-                $tarif = ($durasi >= 120) ? 75000.0 : 50000.0;
+                if ($matchedItem) {
+                    $tarif = (float) $matchedItem->nominal_tarif;
+                } else {
+                    $tarif = ($durasi >= 120) ? 75000.0 : 50000.0;
+                }
             }
 
             $subtotal = $volume * $tarif;
 
             PenggajianTutorDetail::create([
-                'penggajian_tutor_id'   => $payroll->id,
+                'penggajian_tutor_id' => $payroll->id,
                 'sk_penggajian_item_id' => $matchedItem?->id,
-                'tanggal_kegiatan'      => $tanggal,
-                'jenis_kegiatan'        => 'tutorial',
-                'deskripsi'             => $deskripsi . (!empty($sesi['keterangan']) ? " - {$sesi['keterangan']}" : ''),
-                'volume'                => $volume,
-                'tarif_satuan'          => $tarif,
-                'subtotal'              => $subtotal,
-                'tipe_nilai'            => 'penambah',
-                'sumber_data'           => 'import_presensi',
+                'tanggal_kegiatan' => $tanggal,
+                'jenis_kegiatan' => 'tutorial',
+                'deskripsi' => $deskripsi.(! empty($sesi['keterangan']) ? " - {$sesi['keterangan']}" : ''),
+                'volume' => $volume,
+                'tarif_satuan' => $tarif,
+                'subtotal' => $subtotal,
+                'tipe_nilai' => 'penambah',
+                'sumber_data' => 'import_presensi',
             ]);
         }
 
         $payroll->hitungUlangTotal();
+        $payroll->refresh();
     }
 
     /**
@@ -179,19 +210,20 @@ class PenggajianTutorService
         $subtotal = $volume * $tarifSatuan;
 
         $detail = PenggajianTutorDetail::create([
-            'penggajian_tutor_id'   => $payroll->id,
+            'penggajian_tutor_id' => $payroll->id,
             'sk_penggajian_item_id' => $skItemId,
-            'tanggal_kegiatan'      => $tanggal ?? now()->toDateString(),
-            'jenis_kegiatan'        => $jenisKegiatan,
-            'deskripsi'             => $deskripsi,
-            'volume'                => $volume,
-            'tarif_satuan'          => $tarifSatuan,
-            'subtotal'              => $subtotal,
-            'tipe_nilai'            => $tipeNilai,
-            'sumber_data'           => 'input_manual',
+            'tanggal_kegiatan' => $tanggal ?? now()->toDateString(),
+            'jenis_kegiatan' => $jenisKegiatan,
+            'deskripsi' => $deskripsi,
+            'volume' => $volume,
+            'tarif_satuan' => $tarifSatuan,
+            'subtotal' => $subtotal,
+            'tipe_nilai' => $tipeNilai,
+            'sumber_data' => 'input_manual',
         ]);
 
         $payroll->hitungUlangTotal();
+
         return $detail;
     }
 
@@ -203,8 +235,9 @@ class PenggajianTutorService
         DB::transaction(function () use ($payroll, $approver, $catatan) {
             $payroll->hitungUlangTotal();
 
-            // 1. Cari kategori label "Honorarium Tutor"
-            $kategoriLabel = KeuanganKategoriLabel::where('nama_label', 'Honorarium Tutor')->first()
+            // 1. Cari kategori label "Honorarium Tutor" / "Honorarium Tutor Pengajar"
+            $kategoriLabel = KeuanganKategoriLabel::where('nama_label', 'like', '%Honorarium Tutor%')->first()
+                ?? KeuanganKategoriLabel::where('nama_label', 'like', '%Honorarium%')->first()
                 ?? KeuanganKategoriLabel::where('jenis', 'keluar')->first();
 
             $nomorTrx = KeuanganTransaksiKas::generateNomorTransaksi('keluar');
@@ -212,24 +245,24 @@ class PenggajianTutorService
 
             // 2. Buat Transaksi Pengeluaran Kas di SIMPIKAT
             $transaksiKas = KeuanganTransaksiKas::create([
-                'nomor_transaksi'   => $nomorTrx,
-                'tanggal'           => $tglBayar,
-                'jenis'             => 'keluar',
+                'nomor_transaksi' => $nomorTrx,
+                'tanggal' => $tglBayar,
+                'jenis' => 'keluar',
                 'kategori_label_id' => $kategoriLabel?->id,
-                'label_kategori'    => $kategoriLabel?->nama_label ?? 'Honorarium Tutor',
-                'nominal'           => $payroll->grand_total_diterima,
-                'nama_pihak'        => $payroll->tutor->nama,
-                'keterangan'        => "Pembayaran Honorarium Tutor {$payroll->tutor->nama} Periode {$payroll->nama_periode}",
-                'created_by'        => $approver->id,
+                'label_kategori' => $kategoriLabel?->nama_label ?? 'Honorarium Tutor',
+                'nominal' => $payroll->grand_total_diterima,
+                'nama_pihak' => $payroll->tutor->nama,
+                'keterangan' => "Pembayaran Honorarium Tutor {$payroll->tutor->nama} Periode {$payroll->nama_periode}",
+                'created_by' => $approver->id,
             ]);
 
             // 3. Update Status Payroll menjadi Disetujui/Dibayarkan
             $payroll->update([
-                'status'              => 'disetujui',
-                'tanggal_bayar'       => $tglBayar,
+                'status' => 'disetujui',
+                'tanggal_bayar' => $tglBayar,
                 'nomor_transaksi_kas' => $nomorTrx,
-                'catatan_admin'       => $catatan,
-                'disetujui_oleh'      => $approver->id,
+                'catatan_admin' => $catatan,
+                'disetujui_oleh' => $approver->id,
             ]);
 
             Log::info("[Payroll SIMPIKAT] Gaji tutor ID {$payroll->tutor_id} disetujui. TRX: {$nomorTrx}, Nominal: Rp {$payroll->grand_total_diterima}");

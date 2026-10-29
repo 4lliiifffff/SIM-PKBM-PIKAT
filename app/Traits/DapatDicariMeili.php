@@ -58,6 +58,7 @@ trait DapatDicariMeili
     public function sinkronkanKeMeili(): bool
     {
         $service = app(LayananMeilisearch::class);
+
         return $service->indeksDokumen(
             $this->getNamaIndeksMeili(),
             $this->keArrayPencarian()
@@ -70,6 +71,7 @@ trait DapatDicariMeili
     public function hapusDariMeili(): bool
     {
         $service = app(LayananMeilisearch::class);
+
         return $service->hapusDokumen(
             $this->getNamaIndeksMeili(),
             $this->getKey()
@@ -112,13 +114,13 @@ trait DapatDicariMeili
         }
 
         $instance = new static;
-        $service  = app(LayananMeilisearch::class);
+        $service = app(LayananMeilisearch::class);
 
         $defaultFields = property_exists($instance, 'kolomPencarianFallback')
             ? $instance->kolomPencarianFallback
             : ['*'];
 
-        $targetFields = !empty($fields) ? $fields : $defaultFields;
+        $targetFields = ! empty($fields) ? $fields : $defaultFields;
 
         // 1. Coba kueri Meilisearch
         $hasilMeili = $service->cari(
@@ -133,14 +135,14 @@ trait DapatDicariMeili
         if ($hasilMeili !== null) {
             $ids = $hasilMeili['ids'];
             if (empty($ids)) {
-                return new Collection();
+                return new Collection;
             }
 
             // Ambil model Eloquent asli berdasarkan ID dengan mempertahankan urutan relevansi Meilisearch
             $models = static::whereIn($instance->getKeyName(), $ids)->get()->keyBy($instance->getKeyName());
             $hitsById = collect($hasilMeili['hits'] ?? [])->keyBy('id');
 
-            $ordered = new Collection();
+            $ordered = new Collection;
             foreach ($ids as $id) {
                 if (isset($models[$id])) {
                     $model = $models[$id];

@@ -56,7 +56,8 @@
             <span class="text-xs text-muted-600 font-medium">Standar KKM: 75</span>
         </div>
 
-        <div class="overflow-x-auto">
+        {{-- Tampilan Desktop: Tabel Relasional --}}
+        <div class="hidden md:block overflow-x-auto">
             <table class="w-full text-left text-xs">
                 <thead class="bg-surface-base border-b border-surface-border text-muted-600 font-bold uppercase tracking-wider text-[10px]">
                     <tr>
@@ -99,6 +100,55 @@
                     @endforelse
                 </tbody>
             </table>
+        </div>
+
+        {{-- Tampilan Mobile: Kartu Mandiri (Table-to-Card Pattern) --}}
+        <div class="block md:hidden divide-y divide-surface-border">
+            @forelse($rapor->nilaiAkademik as $index => $nilai)
+                <div class="p-4 space-y-3 bg-white hover:bg-surface-base/40 transition-colors">
+                    <div class="flex items-start justify-between gap-2">
+                        <div class="flex items-center gap-2">
+                            <span class="w-6 h-6 rounded-lg bg-surface-base text-muted-600 font-bold font-mono text-xs flex items-center justify-center border border-surface-border">
+                                {{ $index + 1 }}
+                            </span>
+                            <h4 class="font-bold text-ink-900 text-sm leading-snug">
+                                {{ $nilai->mataPelajaran?->nama_mapel ?? 'Mata Pelajaran' }}
+                            </h4>
+                        </div>
+                        <span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-emerald-50 text-emerald-800 border border-emerald-200">
+                            Sikap: {{ $nilai->nilai_sikap ?? 'A' }}
+                        </span>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-2 text-xs py-2 px-3 bg-surface-base/70 rounded-2xl border border-surface-border">
+                        <div>
+                            <span class="text-[10px] font-bold uppercase text-muted-600 block">Pengetahuan</span>
+                            <div class="mt-0.5">
+                                <span class="font-extrabold text-ink-900 text-sm">{{ $nilai->nilai_pengetahuan ?? '-' }}</span>
+                                <span class="text-[11px] font-bold text-muted-600 ml-1">({{ $nilai->predikat_pengetahuan ?? '-' }})</span>
+                            </div>
+                        </div>
+                        <div class="text-right">
+                            <span class="text-[10px] font-bold uppercase text-muted-600 block">Keterampilan</span>
+                            <div class="mt-0.5">
+                                <span class="font-extrabold text-ink-900 text-sm">{{ $nilai->nilai_keterampilan ?? '-' }}</span>
+                                <span class="text-[11px] font-bold text-muted-600 ml-1">({{ $nilai->predikat_keterampilan ?? '-' }})</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    @if($nilai->deskripsi_capaian)
+                        <div class="text-[11px] text-muted-600 bg-white p-2.5 rounded-xl border border-surface-border/80 leading-relaxed">
+                            <span class="font-bold text-ink-900 block text-[10px] uppercase mb-0.5">Capaian Kompetensi:</span>
+                            {{ $nilai->deskripsi_capaian }}
+                        </div>
+                    @endif
+                </div>
+            @empty
+                <div class="p-6 text-center text-muted-600 text-xs">
+                    Belum ada rincian nilai mata pelajaran yang diinput.
+                </div>
+            @endforelse
         </div>
     </div>
 

@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Models\Pengguna;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Support\Facades\DB;
 use Spatie\Permission\Models\Role;
@@ -51,7 +52,7 @@ return new class extends Migration
             $roleTarget = Role::where('name', $p->peran)->first();
             if ($roleTarget) {
                 DB::table('model_has_roles')->updateOrInsert(
-                    ['model_type' => \App\Models\Pengguna::class, 'model_id' => $p->id],
+                    ['model_type' => Pengguna::class, 'model_id' => $p->id],
                     ['role_id' => $roleTarget->id]
                 );
             }

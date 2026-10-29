@@ -10,7 +10,7 @@ use Illuminate\Database\Eloquent\Model;
 /**
  * Model PengaturanSitus - CMS konfigurasi global website.
  *
- * @property int    $id
+ * @property int $id
  * @property string $kunci
  * @property string|null $nilai
  * @property string $grup
@@ -21,7 +21,8 @@ class PengaturanSitus extends Model
 {
     use HasFactory;
 
-    protected $table    = 'pengaturan_situs';
+    protected $table = 'pengaturan_situs';
+
     protected $fillable = ['kunci', 'nilai', 'grup', 'label', 'tipe'];
 
     /**
@@ -33,12 +34,12 @@ class PengaturanSitus extends Model
      * Ambil nilai pengaturan berdasarkan kunci.
      * Menggunakan cache in-memory agar tidak query berulang.
      *
-     * @param string $kunci    Kunci pengaturan (misal: 'wa_admin_phone')
-     * @param mixed  $bawaan   Nilai fallback jika kunci tidak ditemukan
+     * @param  string  $kunci  Kunci pengaturan (misal: 'wa_admin_phone')
+     * @param  mixed  $bawaan  Nilai fallback jika kunci tidak ditemukan
      */
     public static function ambil(string $kunci, mixed $bawaan = null): mixed
     {
-        if (!isset(static::$cache[$kunci])) {
+        if (! isset(static::$cache[$kunci])) {
             $setting = static::where('kunci', $kunci)->first();
             static::$cache[$kunci] = $setting?->nilai ?? $bawaan;
         }
@@ -48,9 +49,6 @@ class PengaturanSitus extends Model
 
     /**
      * Simpan atau perbarui nilai pengaturan.
-     *
-     * @param string $kunci
-     * @param mixed  $nilai
      */
     public static function tetapkan(string $kunci, mixed $nilai): static
     {
@@ -76,7 +74,6 @@ class PengaturanSitus extends Model
     /**
      * Ambil semua pengaturan dalam satu grup.
      *
-     * @param string $grup
      * @return array<string, mixed>
      */
     public static function ambilGrup(string $grup): array

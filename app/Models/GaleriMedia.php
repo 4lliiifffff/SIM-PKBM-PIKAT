@@ -39,7 +39,7 @@ class GaleriMedia extends Model
     ];
 
     protected $casts = [
-        'urutan'   => 'integer',
+        'urutan' => 'integer',
         'is_aktif' => 'boolean',
     ];
 

@@ -28,8 +28,8 @@ class TagihanEntitasTujuan extends Model
 
     protected $casts = [
         'masuk_kas_sekolah' => 'boolean',
-        'is_aktif'          => 'boolean',
-        'urutan'            => 'integer',
+        'is_aktif' => 'boolean',
+        'urutan' => 'integer',
     ];
 
     /**

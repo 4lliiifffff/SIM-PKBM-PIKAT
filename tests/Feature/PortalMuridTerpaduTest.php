@@ -14,6 +14,7 @@ use App\Models\Rombel;
 use App\Models\TahunAjaran;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
 use Spatie\Permission\Models\Role;
 use Tests\TestCase;
@@ -23,8 +24,11 @@ class PortalMuridTerpaduTest extends TestCase
     use RefreshDatabase;
 
     private Pengguna $muridUser;
+
     private PesertaDidik $siswa;
+
     private Rombel $rombel;
+
     private TahunAjaran $tahunAjaran;
 
     protected function setUp(): void
@@ -35,45 +39,45 @@ class PortalMuridTerpaduTest extends TestCase
         Role::firstOrCreate(['name' => 'peserta_didik', 'guard_name' => 'web']);
 
         $this->muridUser = Pengguna::create([
-            'nama'          => 'Warga Belajar Uji',
+            'nama' => 'Warga Belajar Uji',
             'nama_pengguna' => 'murid.uji',
-            'email'         => 'murid.uji@simpikat.test',
-            'kata_sandi'    => \Illuminate\Support\Facades\Hash::make('password123'),
-            'peran'         => 'murid',
-            'status'        => 'aktif',
+            'email' => 'murid.uji@simpikat.test',
+            'kata_sandi' => Hash::make('password123'),
+            'peran' => 'murid',
+            'status' => 'aktif',
         ]);
         $this->muridUser->assignRole('murid');
 
         $this->tahunAjaran = TahunAjaran::create([
-            'kode'     => '2025/2026-GANJIL',
-            'nama'     => '2025/2026',
+            'kode' => '2025/2026-GANJIL',
+            'nama' => '2025/2026',
             'semester' => 'ganjil',
             'is_aktif' => true,
         ]);
 
         $this->rombel = Rombel::create([
             'tahun_ajaran_id' => $this->tahunAjaran->id,
-            'nama_rombel'     => 'Paket C - Kelas 12 Merdeka',
-            'program'         => 'Paket C',
-            'tingkat'         => '12',
+            'nama_rombel' => 'Paket C - Kelas 12 Merdeka',
+            'program' => 'Paket C',
+            'tingkat' => '12',
         ]);
 
         $this->siswa = PesertaDidik::create([
-            'pengguna_id'        => $this->muridUser->id,
-            'nomor_register'     => 'REG-2026-99001',
-            'nomor_induk'        => '26079901',
-            'nama_lengkap'       => 'Warga Belajar Uji',
-            'jenis_kelamin'      => 'L',
-            'tempat_lahir'       => 'Bandung',
-            'tanggal_lahir'      => '2008-01-01',
-            'alamat_lengkap'     => 'Jl. Uji Kesiswaan No. 1',
-            'nomor_wa'           => '081234567890',
-            'nik'                => '3201123456780001',
-            'nisn'               => '0081234567',
+            'pengguna_id' => $this->muridUser->id,
+            'nomor_register' => 'REG-2026-99001',
+            'nomor_induk' => '26079901',
+            'nama_lengkap' => 'Warga Belajar Uji',
+            'jenis_kelamin' => 'L',
+            'tempat_lahir' => 'Bandung',
+            'tanggal_lahir' => '2008-01-01',
+            'alamat_lengkap' => 'Jl. Uji Kesiswaan No. 1',
+            'nomor_wa' => '081234567890',
+            'nik' => '3201123456780001',
+            'nisn' => '0081234567',
             'program_pendidikan' => 'Paket C',
-            'tingkat_kelas'      => '12',
-            'status_siswa'       => 'aktif',
-            'is_dikunci'         => false,
+            'tingkat_kelas' => '12',
+            'status_siswa' => 'aktif',
+            'is_dikunci' => false,
         ]);
     }
 
@@ -88,7 +92,7 @@ class PortalMuridTerpaduTest extends TestCase
         $response = $this->actingAs($this->muridUser)->get(route('murid.dashboard'));
 
         $response->assertOk();
-        $response->assertSee('Selamat Datang, ' . $this->muridUser->nama);
+        $response->assertSee('Selamat Datang, '.$this->muridUser->nama);
         $response->assertSee($this->siswa->nomor_register);
         $response->assertSee('Paket C');
     }
@@ -97,10 +101,10 @@ class PortalMuridTerpaduTest extends TestCase
     {
         $rapor1 = RaporAkademik::create([
             'peserta_didik_id' => $this->siswa->id,
-            'tahun_ajaran_id'  => $this->tahunAjaran->id,
-            'rombel_id'        => $this->rombel->id,
-            'is_terbit'        => true,
-            'hadir'            => 40,
+            'tahun_ajaran_id' => $this->tahunAjaran->id,
+            'rombel_id' => $this->rombel->id,
+            'is_terbit' => true,
+            'hadir' => 40,
         ]);
 
         $response = $this->actingAs($this->muridUser)->get(route('murid.raport', ['rapor_id' => $rapor1->id]));
@@ -115,8 +119,8 @@ class PortalMuridTerpaduTest extends TestCase
         $mapel = MataPelajaran::create([
             'kode_mapel' => 'MAPEL-001',
             'nama_mapel' => 'Bahasa Indonesia Merdeka',
-            'program'    => 'Paket C',
-            'kkm'        => 75,
+            'program' => 'Paket C',
+            'kkm' => 75,
         ]);
 
         $this->rombel->mataPelajaran()->attach($mapel->id, ['tutor_id' => null]);
@@ -124,9 +128,9 @@ class PortalMuridTerpaduTest extends TestCase
         // Buat rapor agar rombel terikat
         RaporAkademik::create([
             'peserta_didik_id' => $this->siswa->id,
-            'tahun_ajaran_id'  => $this->tahunAjaran->id,
-            'rombel_id'        => $this->rombel->id,
-            'is_terbit'        => true,
+            'tahun_ajaran_id' => $this->tahunAjaran->id,
+            'rombel_id' => $this->rombel->id,
+            'is_terbit' => true,
         ]);
 
         $response = $this->actingAs($this->muridUser)->get(route('murid.rombel'));
@@ -149,17 +153,17 @@ class PortalMuridTerpaduTest extends TestCase
         $mapel = MataPelajaran::create([
             'kode_mapel' => 'IND-01',
             'nama_mapel' => 'Literasi Kebangsaan',
-            'program'    => 'Paket C',
-            'kkm'        => 75,
+            'program' => 'Paket C',
+            'kkm' => 75,
         ]);
 
         BahanAjar::create([
             'mata_pelajaran_id' => $mapel->id,
-            'judul'             => 'Modul Pengayaan Bahasa dan Sastra',
-            'jenis'             => 'modul',
-            'pengarang'         => 'Kemdikbudristek',
-            'penerbit'          => 'Pusat Kurikulum',
-            'tahun_terbit'      => 2024,
+            'judul' => 'Modul Pengayaan Bahasa dan Sastra',
+            'jenis' => 'modul',
+            'pengarang' => 'Kemdikbudristek',
+            'penerbit' => 'Pusat Kurikulum',
+            'tahun_terbit' => 2024,
         ]);
 
         $response = $this->actingAs($this->muridUser)->get(route('murid.bahan_ajar.index', ['q' => 'Pengayaan']));
@@ -176,13 +180,13 @@ class PortalMuridTerpaduTest extends TestCase
 
         $response = $this->actingAs($this->muridUser)->post(route('murid.dokumen.unggah'), [
             'jenis_dokumen' => 'kk',
-            'berkas'        => $file,
+            'berkas' => $file,
         ]);
 
         $response->assertRedirect();
         $this->assertDatabaseHas('dokumen_peserta_didik', [
             'peserta_didik_id' => $this->siswa->id,
-            'jenis_dokumen'    => 'kk',
+            'jenis_dokumen' => 'kk',
         ]);
 
         $dokumen = DokumenPesertaDidik::where('peserta_didik_id', $this->siswa->id)->first();
@@ -205,14 +209,14 @@ class PortalMuridTerpaduTest extends TestCase
 
         $response = $this->actingAs($this->muridUser)->post(route('murid.dokumen.unggah'), [
             'jenis_dokumen' => 'akta',
-            'berkas'        => $file,
+            'berkas' => $file,
         ]);
 
         $response->assertRedirect();
         $response->assertSessionHas('error');
         $this->assertDatabaseMissing('dokumen_peserta_didik', [
             'peserta_didik_id' => $this->siswa->id,
-            'jenis_dokumen'    => 'akta',
+            'jenis_dokumen' => 'akta',
         ]);
     }
 }

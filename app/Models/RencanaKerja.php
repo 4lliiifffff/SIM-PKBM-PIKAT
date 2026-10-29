@@ -15,8 +15,8 @@ class RencanaKerja extends Model
     ];
 
     protected $casts = [
-        'isi_rencana'    => 'array',
+        'isi_rencana' => 'array',
         'anggaran_total' => 'integer',
-        'tahun'          => 'integer',
+        'tahun' => 'integer',
     ];
 }

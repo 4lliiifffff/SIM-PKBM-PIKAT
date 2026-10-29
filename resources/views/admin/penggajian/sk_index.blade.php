@@ -86,8 +86,19 @@
                 </div>
             </div>
         @empty
-            <div class="col-span-full bg-white p-12 rounded-2xl border border-slate-200 text-center text-slate-400">
-                Belum ada dokumen SK Penggajian tersimpan.
+            <div class="col-span-full bg-white p-12 rounded-2xl border border-slate-200 text-center text-slate-400 space-y-3">
+                <x-komponen.ikon nama="document" kelas="w-10 h-10 text-slate-300 mx-auto" />
+                <p class="text-sm font-semibold text-slate-600">Belum ada dokumen SK Penggajian tersimpan.</p>
+                <p class="text-xs text-slate-400 max-w-md mx-auto">Anda dapat menginisialisasi dokumen standar SK Kepala Sekolah (1 Juli 2024) lengkap dengan 16 butir tarif layanannya secara instan.</p>
+                <div class="pt-2">
+                    <form method="POST" action="{{ route('admin.penggajian.sk.inisialisasi_default') }}">
+                        @csrf
+                        <button type="submit" class="inline-flex items-center gap-2 px-4 py-2 text-xs font-bold text-white bg-navy-700 hover:bg-navy-800 rounded-xl transition-all shadow-xs cursor-pointer">
+                            <x-komponen.ikon nama="sparkles" kelas="w-4 h-4" />
+                            Inisialisasi SK Standar Sekarang
+                        </button>
+                    </form>
+                </div>
             </div>
         @endforelse
     </div>

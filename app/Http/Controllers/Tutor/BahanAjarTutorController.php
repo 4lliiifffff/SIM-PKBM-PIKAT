@@ -49,8 +49,8 @@ class BahanAjarTutorController extends Controller
             $cari = trim((string) $request->q);
             $kueri->where(function ($q) use ($cari) {
                 $q->where('judul', 'like', "%{$cari}%")
-                  ->orWhere('pengarang', 'like', "%{$cari}%")
-                  ->orWhere('isi_teks_dokumen', 'like', "%{$cari}%");
+                    ->orWhere('pengarang', 'like', "%{$cari}%")
+                    ->orWhere('isi_teks_dokumen', 'like', "%{$cari}%");
             });
         }
 
@@ -66,20 +66,20 @@ class BahanAjarTutorController extends Controller
     {
         $validated = $request->validate([
             'mata_pelajaran_id' => 'required|exists:mata_pelajaran,id',
-            'judul'             => 'required|string|max:255',
-            'jenis'             => 'required|string|max:50',
-            'pengarang'         => 'nullable|string|max:255',
-            'penerbit'          => 'nullable|string|max:255',
-            'tahun_terbit'      => 'nullable|integer|min:2000|max:' . (date('Y') + 1),
-            'berkas'            => 'required|file|mimes:pdf,docx,doc|max:20480', // Maks 20 MB
+            'judul' => 'required|string|max:255',
+            'jenis' => 'required|string|max:50',
+            'pengarang' => 'nullable|string|max:255',
+            'penerbit' => 'nullable|string|max:255',
+            'tahun_terbit' => 'nullable|integer|min:2000|max:'.(date('Y') + 1),
+            'berkas' => 'required|file|mimes:pdf,docx,doc|max:20480', // Maks 20 MB
         ]);
 
         $dokumenUrl = null;
-        $isiTeks    = null;
+        $isiTeks = null;
 
         if ($request->hasFile('berkas')) {
             $file = $request->file('berkas');
-            $namaFile = time() . '_' . preg_replace('/[^a-zA-Z0-9._-]/', '', $file->getClientOriginalName());
+            $namaFile = time().'_'.preg_replace('/[^a-zA-Z0-9._-]/', '', $file->getClientOriginalName());
             $path = $file->storeAs('modul_ajar', $namaFile, 'public');
             $dokumenUrl = Storage::url($path);
 
@@ -91,16 +91,16 @@ class BahanAjarTutorController extends Controller
 
         BahanAjar::create([
             'mata_pelajaran_id' => $validated['mata_pelajaran_id'],
-            'judul'             => $validated['judul'],
-            'jenis'             => $validated['jenis'],
-            'pengarang'         => $validated['pengarang'] ?? Auth::user()->nama,
-            'penerbit'          => $validated['penerbit'] ?? 'PKBM Pintar Berbakat',
-            'tahun_terbit'      => $validated['tahun_terbit'] ?? (int) date('Y'),
-            'dokumen_url'       => $dokumenUrl,
-            'isi_teks_dokumen'  => $isiTeks,
+            'judul' => $validated['judul'],
+            'jenis' => $validated['jenis'],
+            'pengarang' => $validated['pengarang'] ?? Auth::user()->nama,
+            'penerbit' => $validated['penerbit'] ?? 'PKBM Pintar Berbakat',
+            'tahun_terbit' => $validated['tahun_terbit'] ?? (int) date('Y'),
+            'dokumen_url' => $dokumenUrl,
+            'isi_teks_dokumen' => $isiTeks,
         ]);
 
         return redirect()->route('tutor.bahan_ajar.index')
-            ->with('sukses', 'Bahan ajar "' . $validated['judul'] . '" berhasil diunggah.');
+            ->with('sukses', 'Bahan ajar "'.$validated['judul'].'" berhasil diunggah.');
     }
 }

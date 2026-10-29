@@ -2,6 +2,9 @@
 
 declare(strict_types=1);
 
+use App\Http\Controllers\Admin\ProfilController;
+use App\Http\Controllers\OrangTua\OrangTuaPendaftaranController;
+use App\Http\Controllers\OrangTua\TagihanOrangTuaController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -13,32 +16,32 @@ use Illuminate\Support\Facades\Route;
 */
 
 // Beranda / Dashboard Orang Tua
-Route::get('/', [\App\Http\Controllers\OrangTua\OrangTuaPendaftaranController::class, 'dashboard'])->name('dashboard');
+Route::get('/', [OrangTuaPendaftaranController::class, 'dashboard'])->name('dashboard');
 
 // Pendaftaran Anak baru oleh Orang Tua
-Route::get('/pendaftaran', [\App\Http\Controllers\OrangTua\OrangTuaPendaftaranController::class, 'index'])->name('pendaftaran');
-Route::post('/pendaftaran', [\App\Http\Controllers\OrangTua\OrangTuaPendaftaranController::class, 'simpan'])->name('pendaftaran.simpan');
+Route::get('/pendaftaran', [OrangTuaPendaftaranController::class, 'index'])->name('pendaftaran');
+Route::post('/pendaftaran', [OrangTuaPendaftaranController::class, 'simpan'])->name('pendaftaran.simpan');
 
 // Rute Pantau Perkembangan Anak & Kehadiran
-Route::get('/perkembangan', [\App\Http\Controllers\OrangTua\OrangTuaPendaftaranController::class, 'perkembangan'])->name('perkembangan');
-Route::get('/kehadiran', [\App\Http\Controllers\OrangTua\OrangTuaPendaftaranController::class, 'kehadiran'])->name('kehadiran');
+Route::get('/perkembangan', [OrangTuaPendaftaranController::class, 'perkembangan'])->name('perkembangan');
+Route::get('/kehadiran', [OrangTuaPendaftaranController::class, 'kehadiran'])->name('kehadiran');
 
 // Rute Kelola Dokumen Anak
-Route::post('/dokumen/unggah/{siswa}', [\App\Http\Controllers\OrangTua\OrangTuaPendaftaranController::class, 'unggahDokumen'])->name('dokumen.unggah');
-Route::delete('/dokumen/hapus/{dokumen}', [\App\Http\Controllers\OrangTua\OrangTuaPendaftaranController::class, 'hapusDokumen'])->name('dokumen.hapus');
+Route::post('/dokumen/unggah/{siswa}', [OrangTuaPendaftaranController::class, 'unggahDokumen'])->name('dokumen.unggah');
+Route::delete('/dokumen/hapus/{dokumen}', [OrangTuaPendaftaranController::class, 'hapusDokumen'])->name('dokumen.hapus');
 
 // Rute Tagihan & Pembayaran Administrasi Siswa
 Route::prefix('tagihan')->name('tagihan.')->group(function () {
-    Route::get('/', [\App\Http\Controllers\OrangTua\TagihanOrangTuaController::class, 'index'])->name('index');
-    Route::post('/{tagihan}/bayar', [\App\Http\Controllers\OrangTua\TagihanOrangTuaController::class, 'kirimBukti'])->name('bayar');
-    Route::get('/{tagihan}/kuitansi', [\App\Http\Controllers\OrangTua\TagihanOrangTuaController::class, 'kuitansi'])->name('kuitansi');
-    Route::get('/cicilan/{riwayat}/kuitansi', [\App\Http\Controllers\OrangTua\TagihanOrangTuaController::class, 'kuitansiCicilan'])->name('cicilan.kuitansi');
-    Route::get('/paket/{paket}/kartu-spp', [\App\Http\Controllers\OrangTua\TagihanOrangTuaController::class, 'cetakKartuSpp'])->name('kartu_spp');
+    Route::get('/', [TagihanOrangTuaController::class, 'index'])->name('index');
+    Route::post('/{tagihan}/bayar', [TagihanOrangTuaController::class, 'kirimBukti'])->name('bayar');
+    Route::get('/{tagihan}/kuitansi', [TagihanOrangTuaController::class, 'kuitansi'])->name('kuitansi');
+    Route::get('/cicilan/{riwayat}/kuitansi', [TagihanOrangTuaController::class, 'kuitansiCicilan'])->name('cicilan.kuitansi');
+    Route::get('/paket/{paket}/kartu-spp', [TagihanOrangTuaController::class, 'cetakKartuSpp'])->name('kartu_spp');
 });
 
 // Rute Profil
 Route::prefix('profil')->name('profil.')->group(function () {
-    Route::get('/', [\App\Http\Controllers\Admin\ProfilController::class, 'index'])->name('index');
-    Route::put('/', [\App\Http\Controllers\Admin\ProfilController::class, 'perbaruiProfil'])->name('perbarui');
-    Route::put('/password', [\App\Http\Controllers\Admin\ProfilController::class, 'gantiPassword'])->name('ganti-password');
+    Route::get('/', [ProfilController::class, 'index'])->name('index');
+    Route::put('/', [ProfilController::class, 'perbaruiProfil'])->name('perbarui');
+    Route::put('/password', [ProfilController::class, 'gantiPassword'])->name('ganti-password');
 });

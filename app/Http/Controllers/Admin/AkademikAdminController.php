@@ -6,14 +6,14 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\MataPelajaran;
-use App\Models\Rombel;
-use App\Models\TahunAjaran;
 use App\Models\Pengguna;
 use App\Models\PesertaDidik;
-use App\Models\RaporAkademik;
 use App\Models\ProgramPendidikan;
-use Illuminate\Http\Request;
+use App\Models\RaporAkademik;
+use App\Models\Rombel;
+use App\Models\TahunAjaran;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
 
@@ -22,32 +22,32 @@ class AkademikAdminController extends Controller
     public function index(): View
     {
         try {
-            $tahunAjaran   = TahunAjaran::orderBy('is_aktif', 'desc')->latest()->get();
-            $rombel        = Rombel::with('tahunAjaran', 'waliTutor', 'mataPelajaran')->latest()->get();
+            $tahunAjaran = TahunAjaran::orderBy('is_aktif', 'desc')->latest()->get();
+            $rombel = Rombel::with('tahunAjaran', 'waliTutor', 'mataPelajaran')->latest()->get();
             $mataPelajaran = MataPelajaran::orderBy('urutan')->get();
-            $tutors        = Pengguna::where('peran', 'tutor')->where('status', 'aktif')->orderBy('nama')->get();
-            $paketList     = ProgramPendidikan::orderBy('urutan')->get();
+            $tutors = Pengguna::where('peran', 'tutor')->where('status', 'aktif')->orderBy('nama')->get();
+            $paketList = ProgramPendidikan::orderBy('urutan')->get();
         } catch (\Throwable $e) {
-            $tahunAjaran   = collect();
-            $rombel        = collect();
+            $tahunAjaran = collect();
+            $rombel = collect();
             $mataPelajaran = collect();
-            $tutors        = collect();
-            $paketList     = collect();
+            $tutors = collect();
+            $paketList = collect();
         }
 
         return view('admin.akademik.index', [
-            'tahunAjaran'   => $tahunAjaran,
-            'rombel'        => $rombel,
+            'tahunAjaran' => $tahunAjaran,
+            'rombel' => $rombel,
             'mataPelajaran' => $mataPelajaran,
-            'tutors'        => $tutors,
-            'paketList'     => $paketList,
+            'tutors' => $tutors,
+            'paketList' => $paketList,
         ]);
     }
 
     public function manageMapel(Rombel $rombel): View
     {
         $tutors = Pengguna::where('peran', 'tutor')->where('status', 'aktif')->orderBy('nama')->get();
-        
+
         // Ambil mapel yang sesuai dengan program rombel ini
         $mataPelajaran = MataPelajaran::where('program', $rombel->program)
             ->orderBy('urutan')
@@ -62,10 +62,10 @@ class AkademikAdminController extends Controller
         $mappedMapel = $rombel->mataPelajaran->pluck('pivot.tutor_id', 'id')->toArray();
 
         return view('admin.akademik.rombel_mapel', [
-            'rombel'        => $rombel,
+            'rombel' => $rombel,
             'mataPelajaran' => $mataPelajaran,
-            'tutors'        => $tutors,
-            'mappedMapel'   => $mappedMapel,
+            'tutors' => $tutors,
+            'mappedMapel' => $mappedMapel,
         ]);
     }
 
@@ -91,31 +91,31 @@ class AkademikAdminController extends Controller
         foreach ($students as $student) {
             RaporAkademik::firstOrCreate([
                 'peserta_didik_id' => $student->id,
-                'tahun_ajaran_id'  => $rombel->tahun_ajaran_id,
-                'rombel_id'        => $rombel->id,
+                'tahun_ajaran_id' => $rombel->tahun_ajaran_id,
+                'rombel_id' => $rombel->id,
             ]);
         }
 
         return redirect()->route('admin.akademik.index')
-            ->with('sukses', 'Mata pelajaran untuk rombel ' . $rombel->nama_rombel . ' berhasil diperbarui dan siswa berhasil di-enroll.');
+            ->with('sukses', 'Mata pelajaran untuk rombel '.$rombel->nama_rombel.' berhasil diperbarui dan siswa berhasil di-enroll.');
     }
 
     public function tambahRombel(Request $request): RedirectResponse
     {
         $request->validate([
-            'nama_rombel'     => ['required', 'string', 'max:255'],
-            'program'         => ['required', 'string', 'max:255'],
-            'tingkat'         => ['required', 'string', 'max:50'],
+            'nama_rombel' => ['required', 'string', 'max:255'],
+            'program' => ['required', 'string', 'max:255'],
+            'tingkat' => ['required', 'string', 'max:50'],
             'tahun_ajaran_id' => ['required', 'exists:tahun_ajaran,id'],
-            'tutor_id'        => ['nullable', 'exists:pengguna,id'],
+            'tutor_id' => ['nullable', 'exists:pengguna,id'],
         ]);
 
         Rombel::create([
-            'nama_rombel'     => $request->nama_rombel,
-            'program'         => $request->program,
-            'tingkat'         => $request->tingkat,
+            'nama_rombel' => $request->nama_rombel,
+            'program' => $request->program,
+            'tingkat' => $request->tingkat,
             'tahun_ajaran_id' => $request->tahun_ajaran_id,
-            'tutor_id'        => $request->tutor_id,
+            'tutor_id' => $request->tutor_id,
         ]);
 
         return redirect()->route('admin.akademik.index')
@@ -125,19 +125,19 @@ class AkademikAdminController extends Controller
     public function updateRombel(Request $request, Rombel $rombel): RedirectResponse
     {
         $request->validate([
-            'nama_rombel'     => ['required', 'string', 'max:255'],
-            'program'         => ['required', 'string', 'max:255'],
-            'tingkat'         => ['required', 'string', 'max:50'],
+            'nama_rombel' => ['required', 'string', 'max:255'],
+            'program' => ['required', 'string', 'max:255'],
+            'tingkat' => ['required', 'string', 'max:50'],
             'tahun_ajaran_id' => ['required', 'exists:tahun_ajaran,id'],
-            'tutor_id'        => ['nullable', 'exists:pengguna,id'],
+            'tutor_id' => ['nullable', 'exists:pengguna,id'],
         ]);
 
         $rombel->update([
-            'nama_rombel'     => $request->nama_rombel,
-            'program'         => $request->program,
-            'tingkat'         => $request->tingkat,
+            'nama_rombel' => $request->nama_rombel,
+            'program' => $request->program,
+            'tingkat' => $request->tingkat,
             'tahun_ajaran_id' => $request->tahun_ajaran_id,
-            'tutor_id'        => $request->tutor_id,
+            'tutor_id' => $request->tutor_id,
         ]);
 
         return redirect()->route('admin.akademik.index')
@@ -157,17 +157,17 @@ class AkademikAdminController extends Controller
         $request->validate([
             'kode_mapel' => ['required', 'string', 'max:255', 'unique:mata_pelajaran,kode_mapel'],
             'nama_mapel' => ['required', 'string', 'max:255'],
-            'program'    => ['required', 'string', 'max:255'],
-            'kkm'        => ['required', 'integer', 'min:0', 'max:100'],
-            'urutan'     => ['required', 'integer'],
+            'program' => ['required', 'string', 'max:255'],
+            'kkm' => ['required', 'integer', 'min:0', 'max:100'],
+            'urutan' => ['required', 'integer'],
         ]);
 
         MataPelajaran::create([
             'kode_mapel' => $request->kode_mapel,
             'nama_mapel' => $request->nama_mapel,
-            'program'    => $request->program,
-            'kkm'        => $request->kkm,
-            'urutan'     => $request->urutan,
+            'program' => $request->program,
+            'kkm' => $request->kkm,
+            'urutan' => $request->urutan,
         ]);
 
         return redirect()->route('admin.akademik.index')
@@ -177,19 +177,19 @@ class AkademikAdminController extends Controller
     public function updateMapel(Request $request, MataPelajaran $mapel): RedirectResponse
     {
         $request->validate([
-            'kode_mapel' => ['required', 'string', 'max:255', 'unique:mata_pelajaran,kode_mapel,' . $mapel->id],
+            'kode_mapel' => ['required', 'string', 'max:255', 'unique:mata_pelajaran,kode_mapel,'.$mapel->id],
             'nama_mapel' => ['required', 'string', 'max:255'],
-            'program'    => ['required', 'string', 'max:255'],
-            'kkm'        => ['required', 'integer', 'min:0', 'max:100'],
-            'urutan'     => ['required', 'integer'],
+            'program' => ['required', 'string', 'max:255'],
+            'kkm' => ['required', 'integer', 'min:0', 'max:100'],
+            'urutan' => ['required', 'integer'],
         ]);
 
         $mapel->update([
             'kode_mapel' => $request->kode_mapel,
             'nama_mapel' => $request->nama_mapel,
-            'program'    => $request->program,
-            'kkm'        => $request->kkm,
-            'urutan'     => $request->urutan,
+            'program' => $request->program,
+            'kkm' => $request->kkm,
+            'urutan' => $request->urutan,
         ]);
 
         return redirect()->route('admin.akademik.index')
@@ -207,18 +207,18 @@ class AkademikAdminController extends Controller
     public function tambahPaket(Request $request): RedirectResponse
     {
         $request->validate([
-            'judul'             => ['required', 'string', 'max:255'],
+            'judul' => ['required', 'string', 'max:255'],
             'deskripsi_singkat' => ['required', 'string'],
         ]);
 
         ProgramPendidikan::create([
-            'kode_program'      => Str::slug($request->judul, '_'),
-            'judul'             => $request->judul,
-            'slug'              => Str::slug($request->judul),
+            'kode_program' => Str::slug($request->judul, '_'),
+            'judul' => $request->judul,
+            'slug' => Str::slug($request->judul),
             'deskripsi_singkat' => $request->deskripsi_singkat,
             'deskripsi_lengkap' => $request->deskripsi_singkat,
-            'is_aktif'          => true,
-            'urutan'            => (ProgramPendidikan::max('urutan') ?? 0) + 1,
+            'is_aktif' => true,
+            'urutan' => (ProgramPendidikan::max('urutan') ?? 0) + 1,
         ]);
 
         return redirect()->route('admin.akademik.index')
@@ -228,12 +228,12 @@ class AkademikAdminController extends Controller
     public function updatePaket(Request $request, ProgramPendidikan $paket): RedirectResponse
     {
         $request->validate([
-            'judul'             => ['required', 'string', 'max:255'],
+            'judul' => ['required', 'string', 'max:255'],
             'deskripsi_singkat' => ['required', 'string'],
         ]);
 
         $paket->update([
-            'judul'             => $request->judul,
+            'judul' => $request->judul,
             'deskripsi_singkat' => $request->deskripsi_singkat,
         ]);
 
@@ -252,20 +252,20 @@ class AkademikAdminController extends Controller
     public function tambahTahunAjaran(Request $request): RedirectResponse
     {
         $request->validate([
-            'kode'            => ['required', 'string', 'max:255', 'unique:tahun_ajaran,kode'],
-            'nama'            => ['required', 'string', 'max:255'],
-            'semester'        => ['required', 'in:ganjil,genap'],
-            'tanggal_mulai'   => ['nullable', 'date'],
+            'kode' => ['required', 'string', 'max:255', 'unique:tahun_ajaran,kode'],
+            'nama' => ['required', 'string', 'max:255'],
+            'semester' => ['required', 'in:ganjil,genap'],
+            'tanggal_mulai' => ['nullable', 'date'],
             'tanggal_selesai' => ['nullable', 'date', 'after_or_equal:tanggal_mulai'],
         ]);
 
         TahunAjaran::create([
-            'kode'            => $request->kode,
-            'nama'            => $request->nama,
-            'semester'        => $request->semester,
-            'tanggal_mulai'   => $request->tanggal_mulai,
+            'kode' => $request->kode,
+            'nama' => $request->nama,
+            'semester' => $request->semester,
+            'tanggal_mulai' => $request->tanggal_mulai,
             'tanggal_selesai' => $request->tanggal_selesai,
-            'is_aktif'        => false,
+            'is_aktif' => false,
         ]);
 
         return redirect()->route('admin.akademik.index')
@@ -275,18 +275,18 @@ class AkademikAdminController extends Controller
     public function updateTahunAjaran(Request $request, TahunAjaran $tahunAjaran): RedirectResponse
     {
         $request->validate([
-            'kode'            => ['required', 'string', 'max:255', 'unique:tahun_ajaran,kode,' . $tahunAjaran->id],
-            'nama'            => ['required', 'string', 'max:255'],
-            'semester'        => ['required', 'in:ganjil,genap'],
-            'tanggal_mulai'   => ['nullable', 'date'],
+            'kode' => ['required', 'string', 'max:255', 'unique:tahun_ajaran,kode,'.$tahunAjaran->id],
+            'nama' => ['required', 'string', 'max:255'],
+            'semester' => ['required', 'in:ganjil,genap'],
+            'tanggal_mulai' => ['nullable', 'date'],
             'tanggal_selesai' => ['nullable', 'date', 'after_or_equal:tanggal_mulai'],
         ]);
 
         $tahunAjaran->update([
-            'kode'            => $request->kode,
-            'nama'            => $request->nama,
-            'semester'        => $request->semester,
-            'tanggal_mulai'   => $request->tanggal_mulai,
+            'kode' => $request->kode,
+            'nama' => $request->nama,
+            'semester' => $request->semester,
+            'tanggal_mulai' => $request->tanggal_mulai,
             'tanggal_selesai' => $request->tanggal_selesai,
         ]);
 
@@ -311,6 +311,6 @@ class AkademikAdminController extends Controller
         $tahunAjaran->update(['is_aktif' => true]);
 
         return redirect()->route('admin.akademik.index')
-            ->with('sukses', 'Tahun Ajaran ' . $tahunAjaran->kode . ' berhasil diaktifkan secara global.');
+            ->with('sukses', 'Tahun Ajaran '.$tahunAjaran->kode.' berhasil diaktifkan secara global.');
     }
 }
