@@ -155,7 +155,12 @@
     {{-- Catatan Wali & Kehadiran --}}
     <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
         <div class="bg-white border border-surface-border p-6 rounded-3xl shadow-xs">
-            <h3 class="font-bold text-xs uppercase tracking-wider text-muted-600 mb-3">Rekapitulasi Presensi Semester</h3>
+            <h3 class="font-bold text-xs uppercase tracking-wider text-muted-600 mb-3 flex items-center justify-between">
+                <span>Rekapitulasi Presensi Semester</span>
+                <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-200">
+                    Standar Butir 16 BAN-PDM
+                </span>
+            </h3>
             <div class="grid grid-cols-4 gap-2 text-center text-xs">
                 <div class="p-3 bg-emerald-50 rounded-xl border border-emerald-200">
                     <span class="block font-extrabold text-emerald-800 text-base">{{ $rapor->hadir }}</span>
@@ -173,6 +178,15 @@
                     <span class="block font-extrabold text-rose-800 text-base">{{ $rapor->alpa }}</span>
                     <span class="text-[10px] font-bold text-rose-600 uppercase">Alpa</span>
                 </div>
+            </div>
+            <div class="mt-3 pt-3 border-t border-surface-border flex items-center justify-between text-xs">
+                <span class="font-semibold text-muted-600">Tingkat Kehadiran:</span>
+                <span class="font-bold font-mono text-ink-900 flex items-center gap-1.5">
+                    {{ $rapor->persentase_kehadiran }}%
+                    <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full {{ $rapor->persentase_kehadiran >= 85 ? 'bg-emerald-100 text-emerald-800' : ($rapor->persentase_kehadiran >= 70 ? 'bg-blue-100 text-blue-800' : 'bg-rose-100 text-rose-800') }}">
+                        {{ $rapor->predikat_kehadiran }}
+                    </span>
+                </span>
             </div>
         </div>
 

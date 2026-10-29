@@ -349,6 +349,12 @@ class AsesorAkreditasiController extends Controller
             11 => ['silabus_count' => Silabus::count(), 'silabus' => Silabus::with('mataPelajaran')->take(10)->get()],
             12, 13, 15 => ['rpp_count' => RencanaPembelajaran::count(), 'rpp' => RencanaPembelajaran::with(['mataPelajaran', 'tutor'])->take(10)->get()],
             14, 49 => ['rombel' => Rombel::with('tutor')->get()],
+            16 => [
+                'total_rapor_terdata' => RaporAkademik::count(),
+                'rapor_dengan_presensi_terisi' => RaporAkademik::where('hadir', '>', 0)->count(),
+                'rata_rata_kehadiran_siswa' => ($rata = RaporAkademik::whereRaw('(hadir + sakit + izin + alpa) > 0')->selectRaw('AVG(hadir * 100.0 / (hadir + sakit + izin + alpa)) as avg_hadir')->value('avg_hadir')) ? round((float) $rata, 1).'%' : '0%',
+                'status_standar_ban_pdm' => (($rata ?? 0) >= 85) ? 'Memenuhi Standar Unggul (>= 85%)' : ((($rata ?? 0) >= 70) ? 'Memenuhi Standar Baik (70% - 84%)' : 'Perlu Peningkatan (< 70%)'),
+            ],
             17 => ['presensi_tutor_count' => PresensiPendidik::count()],
             18, 19, 20 => ['tutor' => Pengguna::where('peran', 'tutor')->get()],
             21, 22, 23 => ['tendik' => Pengguna::whereIn('peran', ['admin', 'kepala_sekolah'])->get()],

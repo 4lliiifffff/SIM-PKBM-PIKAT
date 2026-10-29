@@ -70,4 +70,45 @@ class RaporAkademik extends Model
     {
         return $this->nilaiAkademik();
     }
+
+    /**
+     * Hitung total hari efektif belajar pada semester ini (Hadir + Sakit + Izin + Alpa).
+     */
+    public function getTotalHariEfektifAttribute(): int
+    {
+        return (int) $this->hadir + (int) $this->sakit + (int) $this->izin + (int) $this->alpa;
+    }
+
+    /**
+     * Hitung persentase kehadiran peserta didik untuk pemenuhan Standar Butir 16 BAN-PDM.
+     */
+    public function getPersentaseKehadiranAttribute(): float
+    {
+        $total = $this->total_hari_efektif;
+
+        return $total > 0 ? round(((int) $this->hadir / $total) * 100, 1) : 0.0;
+    }
+
+    /**
+     * Predikat tingkat kehadiran sesuai rubrik evaluasi akreditasi BAN-PDM:
+     * - >= 85%: Sangat Baik (A) - Standar Unggul
+     * - 70% - 84%: Baik (B) - Standar Memenuhi
+     * - 60% - 69%: Cukup (C)
+     * - < 60%: Kurang (D)
+     */
+    public function getPredikatKehadiranAttribute(): string
+    {
+        $persen = $this->persentase_kehadiran;
+        if ($persen >= 85) {
+            return 'Sangat Baik (A)';
+        }
+        if ($persen >= 70) {
+            return 'Baik (B)';
+        }
+        if ($persen >= 60) {
+            return 'Cukup (C)';
+        }
+
+        return 'Kurang (D)';
+    }
 }

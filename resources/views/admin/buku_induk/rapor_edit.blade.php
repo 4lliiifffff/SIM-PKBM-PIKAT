@@ -300,29 +300,102 @@
                     </div>
                 </div>
 
-                {{-- Absensi & Catatan Wali --}}
-                <div class="bg-white rounded-xl border border-surface-border p-6 shadow-2xs space-y-4">
-                    <h3 class="text-xs font-bold text-ink-900 uppercase tracking-wider border-b border-surface-border pb-3 mb-2">
-                        Rekapitulasi Kehadiran & Catatan
-                    </h3>
+                {{-- Absensi & Catatan Wali (Standar Butir 16 BAN-PDM) --}}
+                <div class="bg-white rounded-xl border border-surface-border p-6 shadow-2xs space-y-4"
+                     x-data="{
+                         hadir: {{ (int) old('hadir', $rapor->hadir) }},
+                         sakit: {{ (int) old('sakit', $rapor->sakit) }},
+                         izin: {{ (int) old('izin', $rapor->izin) }},
+                         alpa: {{ (int) old('alpa', $rapor->alpa) }},
+                         totalHari() {
+                             return Number(this.hadir || 0) + Number(this.sakit || 0) + Number(this.izin || 0) + Number(this.alpa || 0);
+                         },
+                         persenHadir() {
+                             const total = this.totalHari();
+                             return total > 0 ? ((Number(this.hadir || 0) / total) * 100).toFixed(1) : '0.0';
+                         }
+                     }">
+                    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between border-b border-surface-border pb-3 mb-2 gap-2">
+                        <div>
+                            <h3 class="text-xs font-bold text-ink-900 uppercase tracking-wider flex items-center gap-2">
+                                Rekapitulasi Kehadiran & Catatan
+                                <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-200">
+                                    Standar Butir 16 BAN-PDM
+                                </span>
+                            </h3>
+                            <p class="text-[11px] text-muted-500 mt-0.5">
+                                Rekapitulasi kehadiran warga belajar semester ini sebagai bukti instrumen akreditasi.
+                            </p>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <span class="text-[11px] font-semibold text-muted-600">Tingkat Kehadiran:</span>
+                            <span class="font-mono text-xs font-bold px-2 py-0.5 rounded-md"
+                                  :class="Number(persenHadir()) >= 85 ? 'bg-emerald-100 text-emerald-800' : (Number(persenHadir()) >= 70 ? 'bg-blue-100 text-blue-800' : 'bg-rose-100 text-rose-800')">
+                                <span x-text="persenHadir()"></span>%
+                            </span>
+                        </div>
+                    </div>
 
-                    <div class="grid grid-cols-3 gap-3">
-                        <div>
-                            <label class="block text-[10px] font-bold text-muted-600 uppercase tracking-wider mb-1">Sakit (Hari)</label>
-                            <input type="number" name="sakit" value="{{ old('sakit', $rapor->sakit) }}" required min="0"
-                                   class="w-full px-3 py-2 text-xs border border-surface-border rounded-lg bg-surface-base focus:outline-none">
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                        <div class="p-3 bg-emerald-50/60 rounded-xl border border-emerald-200/80">
+                            <label class="block text-[10px] font-bold text-emerald-800 uppercase tracking-wider mb-1">
+                                Hadir (Hari/Sesi) <span class="text-rose-500">*</span>
+                            </label>
+                            <input type="number" name="hadir" x-model.number="hadir" value="{{ old('hadir', $rapor->hadir) }}" required min="0"
+                                   class="w-full px-3 py-2 text-xs font-bold border border-emerald-300 rounded-lg bg-white text-emerald-900 focus:outline-none focus:ring-1 focus:ring-emerald-500">
                         </div>
-                        <div>
-                            <label class="block text-[10px] font-bold text-muted-600 uppercase tracking-wider mb-1">Izin (Hari)</label>
-                            <input type="number" name="izin" value="{{ old('izin', $rapor->izin) }}" required min="0"
-                                   class="w-full px-3 py-2 text-xs border border-surface-border rounded-lg bg-surface-base focus:outline-none">
+                        <div class="p-3 bg-blue-50/60 rounded-xl border border-blue-200/80">
+                            <label class="block text-[10px] font-bold text-blue-800 uppercase tracking-wider mb-1">
+                                Sakit (Hari) <span class="text-rose-500">*</span>
+                            </label>
+                            <input type="number" name="sakit" x-model.number="sakit" value="{{ old('sakit', $rapor->sakit) }}" required min="0"
+                                   class="w-full px-3 py-2 text-xs font-semibold border border-blue-300 rounded-lg bg-white text-blue-900 focus:outline-none focus:ring-1 focus:ring-blue-500">
                         </div>
-                        <div>
-                            <label class="block text-[10px] font-bold text-muted-600 uppercase tracking-wider mb-1">Alpa (Hari)</label>
-                            <input type="number" name="alpa" value="{{ old('alpa', $rapor->alpa) }}" required min="0"
-                                   class="w-full px-3 py-2 text-xs border border-surface-border rounded-lg bg-surface-base focus:outline-none">
+                        <div class="p-3 bg-amber-50/60 rounded-xl border border-amber-200/80">
+                            <label class="block text-[10px] font-bold text-amber-800 uppercase tracking-wider mb-1">
+                                Izin (Hari) <span class="text-rose-500">*</span>
+                            </label>
+                            <input type="number" name="izin" x-model.number="izin" value="{{ old('izin', $rapor->izin) }}" required min="0"
+                                   class="w-full px-3 py-2 text-xs font-semibold border border-amber-300 rounded-lg bg-white text-amber-900 focus:outline-none focus:ring-1 focus:ring-amber-500">
                         </div>
-                        <input type="hidden" name="hadir" value="0">
+                        <div class="p-3 bg-rose-50/60 rounded-xl border border-rose-200/80">
+                            <label class="block text-[10px] font-bold text-rose-800 uppercase tracking-wider mb-1">
+                                Alpa (Hari) <span class="text-rose-500">*</span>
+                            </label>
+                            <input type="number" name="alpa" x-model.number="alpa" value="{{ old('alpa', $rapor->alpa) }}" required min="0"
+                                   class="w-full px-3 py-2 text-xs font-semibold border border-rose-300 rounded-lg bg-white text-rose-900 focus:outline-none focus:ring-1 focus:ring-rose-500">
+                        </div>
+                    </div>
+
+                    {{-- Live Indicator BAN-PDM Butir 16 --}}
+                    <div class="p-3 bg-surface-base border border-surface-border rounded-xl flex flex-wrap items-center justify-between gap-2 text-xs">
+                        <div class="flex items-center gap-2">
+                            <span class="text-muted-500">Total Hari Efektif Belajar:</span>
+                            <span class="font-bold text-ink-900 font-mono" x-text="totalHari() + ' Hari'"></span>
+                        </div>
+                        <div class="flex items-center gap-1.5">
+                            <span class="text-muted-500">Status BAN-PDM:</span>
+                            <template x-if="Number(persenHadir()) >= 85">
+                                <span class="text-[11px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">
+                                    ✓ Sangat Baik / Unggul (≥ 85%)
+                                </span>
+                            </template>
+                            <template x-if="Number(persenHadir()) >= 70 && Number(persenHadir()) < 85">
+                                <span class="text-[11px] font-semibold text-blue-700 bg-blue-50 px-2 py-0.5 rounded border border-blue-200">
+                                    ✓ Baik / Memenuhi Standar (70% - 84%)
+                                </span>
+                            </template>
+                            <template x-if="Number(persenHadir()) < 70 && totalHari() > 0">
+                                <span class="text-[11px] font-semibold text-amber-700 bg-amber-50 px-2 py-0.5 rounded border border-amber-200">
+                                    ⚠ Perlu Remedial Kehadiran (&lt; 70%)
+                                </span>
+                            </template>
+                            <template x-if="totalHari() === 0">
+                                <span class="text-[11px] font-medium text-muted-500 italic">
+                                    (Belum ada data hari efektif yang dimasukkan)
+                                </span>
+                            </template>
+                        </div>
                     </div>
 
                     <div class="pt-4 border-t border-surface-border">

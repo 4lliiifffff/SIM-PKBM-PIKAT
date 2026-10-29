@@ -903,137 +903,352 @@
     warnaIkon="navy"
     lebar="3xl">
 
-    <div x-data="{ tabKategori: 'daftar' }" class="space-y-4">
+    <div x-data="{
+        tabKategori: 'daftar',
+        searchKategori: '',
+        filterJenis: 'semua',
+        formEdit: {
+            id: null,
+            nama_label: '',
+            jenis: 'keluar',
+            kode_akun_pemetaan: '',
+            deskripsi: '',
+            is_aktif: true,
+            urutan: 1
+        },
+        bukaEdit(kat) {
+            this.formEdit = {
+                id: kat.id,
+                nama_label: kat.nama_label,
+                jenis: kat.jenis,
+                kode_akun_pemetaan: kat.kode_akun_pemetaan || '',
+                deskripsi: kat.deskripsi || '',
+                is_aktif: kat.is_aktif ? true : false,
+                urutan: kat.urutan || 1
+            };
+            this.tabKategori = 'edit';
+        }
+    }" class="space-y-4">
+
         {{-- Navigasi Tab Mini Modal --}}
-        <div class="flex items-center justify-between border-b border-slate-200 pb-2">
-            <div class="flex gap-2">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 border-b border-slate-200 pb-2.5">
+            <div class="flex flex-wrap items-center gap-2">
                 <button type="button"
                         @click="tabKategori = 'daftar'"
-                        :class="tabKategori === 'daftar' ? 'bg-navy-800 text-white font-bold' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'"
-                        class="px-3 py-1.5 rounded-lg text-xs transition-colors flex items-center gap-1.5">
-                    <x-komponen.ikon nama="list-bullet" kelas="w-3.5 h-3.5" />
-                    <span>Daftar Kategori Kas</span>
-                    <span class="px-1.5 py-0.2 rounded-full text-[10px] bg-white/20">{{ count($daftarSemuaKategori) }}</span>
+                        :class="tabKategori === 'daftar' ? 'bg-navy-900 text-white font-bold shadow-xs' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'"
+                        class="px-3.5 py-2 min-h-[40px] rounded-xl text-xs transition-all flex items-center gap-2">
+                    <x-komponen.ikon nama="list-bullet" kelas="w-4 h-4 shrink-0" />
+                    <span>Daftar Kategori</span>
+                    <span class="px-2 py-0.5 rounded-full text-[10px] font-bold"
+                          :class="tabKategori === 'daftar' ? 'bg-white/20 text-white' : 'bg-slate-200 text-slate-700'">{{ count($daftarSemuaKategori) }}</span>
                 </button>
                 <button type="button"
                         @click="tabKategori = 'tambah'"
-                        :class="tabKategori === 'tambah' ? 'bg-emerald-600 text-white font-bold' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'"
-                        class="px-3 py-1.5 rounded-lg text-xs transition-colors flex items-center gap-1.5">
-                    <x-komponen.ikon nama="plus" kelas="w-3.5 h-3.5" />
-                    <span>+ Tambah Kategori Baru</span>
+                        :class="tabKategori === 'tambah' ? 'bg-emerald-600 text-white font-bold shadow-xs' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'"
+                        class="px-3.5 py-2 min-h-[40px] rounded-xl text-xs transition-all flex items-center gap-2">
+                    <x-komponen.ikon nama="plus" kelas="w-4 h-4 shrink-0" />
+                    <span>Tambah Kategori</span>
+                </button>
+                <button type="button"
+                        x-show="tabKategori === 'edit'"
+                        x-cloak
+                        class="px-3.5 py-2 min-h-[40px] rounded-xl text-xs transition-all flex items-center gap-2 bg-amber-600 text-white font-bold shadow-xs">
+                    <x-komponen.ikon nama="pencil-square" kelas="w-4 h-4 shrink-0" />
+                    <span>Edit Kategori</span>
                 </button>
             </div>
-            <span class="text-[11px] text-slate-400">Total: {{ count($daftarSemuaKategori) }} Label</span>
+            <div class="text-[11px] font-medium text-slate-500 hidden sm:block">
+                Total: <strong class="text-slate-800">{{ count($daftarSemuaKategori) }}</strong> Label Terdaftar
+            </div>
         </div>
 
         {{-- SUB-TAB 1: DAFTAR KATEGORI KAS --}}
-        <div x-show="tabKategori === 'daftar'" class="space-y-3">
-            <div class="max-h-[380px] overflow-y-auto border border-slate-200 rounded-xl">
+        <div x-show="tabKategori === 'daftar'" class="space-y-3.5">
+            {{-- Toolbar Filter & Pencarian Cepat --}}
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                {{-- Input Pencarian Real-Time --}}
+                <div class="relative flex-1">
+                    <span class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
+                        <x-komponen.ikon nama="magnifying-glass" kelas="w-4 h-4" />
+                    </span>
+                    <input type="text"
+                           x-model="searchKategori"
+                           placeholder="Cari nama kategori atau kode akun..."
+                           class="w-full pl-9 pr-3 py-2 text-xs rounded-xl border border-slate-200 bg-white focus:border-navy-800 focus:ring-1 focus:ring-navy-800 min-h-[40px]">
+                </div>
+
+                {{-- Filter Jenis Kas --}}
+                <div class="flex items-center gap-1 p-1 bg-slate-100 rounded-xl shrink-0">
+                    <button type="button"
+                            @click="filterJenis = 'semua'"
+                            :class="filterJenis === 'semua' ? 'bg-white text-navy-950 font-bold shadow-2xs' : 'text-slate-600 hover:text-slate-900'"
+                            class="px-3 py-1.5 rounded-lg text-xs transition-all">
+                        Semua
+                    </button>
+                    <button type="button"
+                            @click="filterJenis = 'masuk'"
+                            :class="filterJenis === 'masuk' ? 'bg-emerald-600 text-white font-bold shadow-2xs' : 'text-slate-600 hover:text-emerald-700'"
+                            class="px-3 py-1.5 rounded-lg text-xs transition-all">
+                        Masuk (+)
+                    </button>
+                    <button type="button"
+                            @click="filterJenis = 'keluar'"
+                            :class="filterJenis === 'keluar' ? 'bg-rose-600 text-white font-bold shadow-2xs' : 'text-slate-600 hover:text-rose-700'"
+                            class="px-3 py-1.5 rounded-lg text-xs transition-all">
+                        Keluar (-)
+                    </button>
+                </div>
+            </div>
+
+            {{-- TAMPILAN DESKTOP: TABEL RELASIONAL (hidden md:block) --}}
+            <div class="hidden md:block max-h-[380px] overflow-y-auto border border-slate-200 rounded-xl shadow-2xs">
                 <table class="w-full text-left border-collapse text-xs">
-                    <thead class="sticky top-0 bg-slate-50 border-b border-slate-200 text-slate-600 font-bold uppercase text-[10px]">
+                    <thead class="sticky top-0 bg-slate-50 border-b border-slate-200 text-slate-600 font-bold uppercase text-[10px] z-10">
                         <tr>
                             <th class="py-2.5 px-3">Nama Label Kategori</th>
-                            <th class="py-2.5 px-3 w-24 text-center">Jenis</th>
-                            <th class="py-2.5 px-3">Akun Pemetaan Akuntansi</th>
+                            <th class="py-2.5 px-3 w-28 text-center">Jenis</th>
+                            <th class="py-2.5 px-3">Pemetaan Akun Akuntansi (COA)</th>
                             <th class="py-2.5 px-3 w-20 text-center">Status</th>
-                            <th class="py-2.5 px-3 w-16 text-center">Aksi</th>
+                            <th class="py-2.5 px-3 w-24 text-center">Aksi</th>
                         </tr>
                     </thead>
-                    <tbody class="divide-y divide-slate-100">
+                    <tbody class="divide-y divide-slate-100 bg-white">
                         @forelse($daftarSemuaKategori as $kat)
-                            <tr class="hover:bg-slate-50/60 transition-colors">
-                                <td class="py-2 px-3 font-semibold text-slate-800">
-                                    {{ $kat->nama_label }}
+                            <tr x-show="(filterJenis === 'semua' || filterJenis === '{{ $kat->jenis }}') && ('{{ strtolower(addslashes($kat->nama_label . ' ' . $kat->kode_akun_pemetaan . ' ' . ($kat->akunPemetaan->nama_akun ?? ''))) }}'.includes(searchKategori.toLowerCase().trim()))"
+                                class="hover:bg-slate-50/70 transition-colors">
+                                <td class="py-2.5 px-3">
+                                    <div class="font-bold text-slate-900">{{ $kat->nama_label }}</div>
                                     @if($kat->deskripsi)
-                                        <div class="text-[10px] text-slate-400 font-normal">{{ $kat->deskripsi }}</div>
+                                        <div class="text-[10px] text-slate-500 font-normal mt-0.5">{{ $kat->deskripsi }}</div>
                                     @endif
                                 </td>
-                                <td class="py-2 px-3 text-center">
+                                <td class="py-2.5 px-3 text-center">
                                     @if($kat->jenis === 'masuk')
-                                        <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
-                                            Masuk (+)
+                                        <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-black bg-emerald-50 text-emerald-700 border border-emerald-200">
+                                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                                            <span>Masuk (+)</span>
                                         </span>
                                     @else
-                                        <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-50 text-rose-700 border border-rose-200">
-                                            Keluar (-)
+                                        <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-black bg-rose-50 text-rose-700 border border-rose-200">
+                                            <span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span>
+                                            <span>Keluar (-)</span>
                                         </span>
                                     @endif
                                 </td>
-                                <td class="py-2 px-3">
+                                <td class="py-2.5 px-3">
                                     @if($kat->akunPemetaan)
-                                        <span class="font-mono font-bold text-navy-800 text-[11px]">{{ $kat->akunPemetaan->kode_akun }}</span>
-                                        <span class="text-slate-600 text-[11px]">- {{ $kat->akunPemetaan->nama_akun }}</span>
+                                        <div class="flex items-center gap-1.5">
+                                            <span class="font-mono font-bold text-navy-900 bg-navy-50 border border-navy-100 px-1.5 py-0.5 rounded text-[11px]">{{ $kat->akunPemetaan->kode_akun }}</span>
+                                            <span class="text-slate-700 text-[11px] font-medium">{{ $kat->akunPemetaan->nama_akun }}</span>
+                                            <span class="text-[10px] text-slate-400 font-mono">({{ $kat->akunPemetaan->kategori }})</span>
+                                        </div>
                                     @elseif($kat->kode_akun_pemetaan)
-                                        <span class="font-mono text-slate-500 text-[11px]">{{ $kat->kode_akun_pemetaan }}</span>
+                                        <span class="font-mono text-slate-600 text-[11px]">{{ $kat->kode_akun_pemetaan }}</span>
                                     @else
                                         <span class="text-slate-400 italic text-[11px]">Otomatis (Akun Lain-Lain)</span>
                                     @endif
                                 </td>
-                                <td class="py-2 px-3 text-center">
+                                <td class="py-2.5 px-3 text-center">
                                     @if($kat->is_aktif)
-                                        <span class="inline-block w-2 h-2 rounded-full bg-emerald-500" title="Aktif"></span>
+                                        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                                            <span>Aktif</span>
+                                        </span>
                                     @else
-                                        <span class="inline-block w-2 h-2 rounded-full bg-slate-300" title="Non-aktif"></span>
+                                        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-600 border border-slate-200">
+                                            <span class="w-1.5 h-1.5 rounded-full bg-slate-400"></span>
+                                            <span>Nonaktif</span>
+                                        </span>
                                     @endif
                                 </td>
-                                <td class="py-2 px-3 text-center">
-                                    <form method="POST"
-                                          action="{{ route('admin.keuangan.kategori.hapus', $kat->id) }}"
-                                          onsubmit="return confirm('Hapus atau nonaktifkan kategori kas {{ $kat->nama_label }}?');">
-                                        @csrf
-                                        @method('DELETE')
-                                        <button type="submit" class="text-rose-600 hover:text-rose-800 text-[11px] font-bold p-1" title="Hapus / Nonaktifkan">
-                                            Hapus
+                                <td class="py-2.5 px-3 text-center">
+                                    <div class="flex items-center justify-center gap-1">
+                                        {{-- Tombol Edit --}}
+                                        <button type="button"
+                                                @click="bukaEdit({{ json_encode($kat) }})"
+                                                class="p-1.5 text-slate-600 hover:text-navy-900 hover:bg-slate-100 rounded-lg transition-colors"
+                                                title="Edit Kategori">
+                                            <x-komponen.ikon nama="pencil-square" kelas="w-4 h-4" />
                                         </button>
-                                    </form>
+
+                                        {{-- Tombol Hapus / Nonaktifkan --}}
+                                        <form method="POST"
+                                              action="{{ route('admin.keuangan.kategori.hapus', $kat->id) }}"
+                                              onsubmit="return confirm('Hapus atau nonaktifkan kategori kas {{ $kat->nama_label }}?');"
+                                              class="inline-block">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button type="submit"
+                                                    class="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors"
+                                                    title="Hapus / Nonaktifkan">
+                                                <x-komponen.ikon nama="trash" kelas="w-4 h-4" />
+                                            </button>
+                                        </form>
+                                    </div>
                                 </td>
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="5" class="py-6 text-center text-slate-400">Belum ada kategori kas.</td>
+                                <td colspan="5" class="py-8 text-center text-slate-400">Belum ada kategori kas yang terdaftar.</td>
                             </tr>
                         @endforelse
                     </tbody>
                 </table>
             </div>
 
-            <div class="p-3 bg-slate-50 rounded-xl border border-slate-200 text-[11px] text-slate-600 flex items-start gap-2">
+            {{-- TAMPILAN MOBILE: KARTU-KARTU RESPONSIF (block md:hidden) --}}
+            <div class="block md:hidden space-y-3 max-h-[420px] overflow-y-auto pr-1">
+                @forelse($daftarSemuaKategori as $kat)
+                    <div x-show="(filterJenis === 'semua' || filterJenis === '{{ $kat->jenis }}') && ('{{ strtolower(addslashes($kat->nama_label . ' ' . $kat->kode_akun_pemetaan . ' ' . ($kat->akunPemetaan->nama_akun ?? ''))) }}'.includes(searchKategori.toLowerCase().trim()))"
+                         class="bg-white border border-slate-200 rounded-2xl p-3.5 shadow-2xs flex flex-col gap-3 transition-all">
+                        
+                        {{-- Baris 1: Nama Kategori, Badge Jenis & Status --}}
+                        <div class="flex items-start justify-between gap-2">
+                            <div class="min-w-0 flex-1">
+                                <h4 class="text-xs sm:text-sm font-bold text-slate-900 leading-snug">
+                                    {{ $kat->nama_label }}
+                                </h4>
+                                @if($kat->deskripsi)
+                                    <p class="text-[11px] text-slate-500 mt-0.5 leading-relaxed">
+                                        {{ $kat->deskripsi }}
+                                    </p>
+                                @endif
+                            </div>
+
+                            <div class="flex flex-col items-end gap-1 shrink-0">
+                                @if($kat->jenis === 'masuk')
+                                    <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-black bg-emerald-50 text-emerald-700 border border-emerald-200">
+                                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                                        <span>Masuk (+)</span>
+                                    </span>
+                                @else
+                                    <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-black bg-rose-50 text-rose-700 border border-rose-200">
+                                        <span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span>
+                                        <span>Keluar (-)</span>
+                                    </span>
+                                @endif
+
+                                @if($kat->is_aktif)
+                                    <span class="text-[10px] font-bold text-emerald-700 flex items-center gap-1">
+                                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                                        <span>Aktif</span>
+                                    </span>
+                                @else
+                                    <span class="text-[10px] font-bold text-slate-400 flex items-center gap-1">
+                                        <span class="w-1.5 h-1.5 rounded-full bg-slate-300"></span>
+                                        <span>Nonaktif</span>
+                                    </span>
+                                @endif
+                            </div>
+                        </div>
+
+                        {{-- Baris 2: Pemetaan Akun Akuntansi (COA) --}}
+                        <div class="p-2.5 bg-slate-50 border border-slate-200/80 rounded-xl flex items-center justify-between gap-2 text-xs">
+                            <div class="flex items-center gap-2 min-w-0">
+                                <span class="w-6 h-6 rounded-lg bg-navy-50 text-navy-800 flex items-center justify-center shrink-0">
+                                    <x-komponen.ikon nama="building-library" kelas="w-3.5 h-3.5 text-navy-800" />
+                                </span>
+                                <div class="min-w-0 truncate">
+                                    @if($kat->akunPemetaan)
+                                        <span class="font-mono font-bold text-navy-950 text-xs">{{ $kat->akunPemetaan->kode_akun }}</span>
+                                        <span class="text-slate-600 text-xs truncate"> - {{ $kat->akunPemetaan->nama_akun }}</span>
+                                    @elseif($kat->kode_akun_pemetaan)
+                                        <span class="font-mono text-slate-700 font-bold text-xs">{{ $kat->kode_akun_pemetaan }}</span>
+                                    @else
+                                        <span class="text-slate-400 italic text-xs">Otomatis (Akun Lain-Lain)</span>
+                                    @endif
+                                </div>
+                            </div>
+                            @if($kat->akunPemetaan)
+                                <span class="px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider bg-slate-200/70 text-slate-700 shrink-0">
+                                    {{ $kat->akunPemetaan->kategori }}
+                                </span>
+                            @endif
+                        </div>
+
+                        {{-- Baris 3: Tombol Aksi Sentuh Jempol Ergonomis (Touch Target >= 44x44px) --}}
+                        <div class="grid grid-cols-2 gap-2 pt-2 border-t border-slate-100">
+                            <button type="button"
+                                    @click="bukaEdit({{ json_encode($kat) }})"
+                                    class="min-h-[44px] flex items-center justify-center gap-1.5 px-3 py-2 bg-slate-100 hover:bg-slate-200 active:bg-slate-300 text-slate-800 rounded-xl font-bold text-xs active:scale-95 transition-all">
+                                <x-komponen.ikon nama="pencil-square" kelas="w-4 h-4 text-slate-600" />
+                                <span>Edit Kategori</span>
+                            </button>
+
+                            <form method="POST"
+                                  action="{{ route('admin.keuangan.kategori.hapus', $kat->id) }}"
+                                  onsubmit="return confirm('Hapus atau nonaktifkan kategori kas {{ $kat->nama_label }}?');"
+                                  class="w-full">
+                                @csrf
+                                @method('DELETE')
+                                <button type="submit"
+                                        class="min-h-[44px] w-full flex items-center justify-center gap-1.5 px-3 py-2 bg-rose-50 hover:bg-rose-100 active:bg-rose-200 text-rose-700 border border-rose-200 rounded-xl font-bold text-xs active:scale-95 transition-all">
+                                    <x-komponen.ikon nama="trash" kelas="w-4 h-4 text-rose-600" />
+                                    <span>Hapus</span>
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                @empty
+                    <div class="py-8 text-center bg-slate-50 border border-slate-200 rounded-2xl">
+                        <x-komponen.ikon nama="inbox" kelas="w-8 h-8 text-slate-300 mx-auto mb-2" />
+                        <p class="text-xs text-slate-500 font-medium">Belum ada kategori kas yang terdaftar.</p>
+                    </div>
+                @endforelse
+            </div>
+
+            {{-- Informasi Integritas Data --}}
+            <div class="p-3 bg-slate-50 rounded-xl border border-slate-200 text-[11px] text-slate-600 flex items-start gap-2.5">
                 <x-komponen.ikon nama="information-circle" kelas="w-4 h-4 text-navy-600 shrink-0 mt-0.5" />
-                <p>Kategori yang sudah memiliki riwayat transaksi akan otomatis dinonaktifkan (tidak dihapus fisik) untuk menjaga integritas data keuangan masa lalu.</p>
+                <p class="leading-relaxed">Kategori yang sudah memiliki riwayat transaksi akan otomatis dinonaktifkan (tidak dihapus fisik) untuk menjaga integritas pembukuan masa lalu.</p>
             </div>
         </div>
 
         {{-- SUB-TAB 2: FORM TAMBAH KATEGORI BARU --}}
-        <div x-show="tabKategori === 'tambah'" class="space-y-3">
-            <form method="POST" action="{{ route('admin.keuangan.kategori.simpan') }}" class="space-y-3">
+        <div x-show="tabKategori === 'tambah'" class="space-y-4">
+            <form method="POST" action="{{ route('admin.keuangan.kategori.simpan') }}" class="space-y-4">
                 @csrf
 
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                     {{-- Nama Kategori --}}
                     <div>
-                        <label class="block text-xs font-bold text-slate-700 mb-1">Nama Label Kategori Kas <span class="text-rose-500">*</span></label>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">
+                            Nama Label Kategori Kas <span class="text-rose-500">*</span>
+                        </label>
                         <input type="text"
                                name="nama_label"
                                required
                                placeholder="Contoh: Biaya Wisuda & Pelepasan Siswa"
-                               class="w-full text-xs rounded-xl border-slate-200 focus:border-navy-600 focus:ring-navy-600 py-2.5 min-h-[44px]">
+                               class="w-full text-xs rounded-xl border-slate-200 focus:border-navy-800 focus:ring-1 focus:ring-navy-800 py-2.5 min-h-[44px]">
                     </div>
 
-                    {{-- Jenis Kas --}}
+                    {{-- Jenis Kas (Toggle Segmented Ramah Jempol) --}}
                     <div>
-                        <label class="block text-xs font-bold text-slate-700 mb-1">Jenis Kas <span class="text-rose-500">*</span></label>
-                        <select name="jenis" required class="w-full text-xs rounded-xl border-slate-200 focus:border-navy-600 focus:ring-navy-600 py-2.5 min-h-[44px]">
-                            <option value="masuk">Uang Masuk (Penerimaan / Pemasukan)</option>
-                            <option value="keluar" selected>Uang Keluar (Pengeluaran / Beban Operasional)</option>
-                        </select>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">
+                            Jenis Aliran Kas <span class="text-rose-500">*</span>
+                        </label>
+                        <div x-data="{ selectedJenis: 'keluar' }" class="grid grid-cols-2 gap-2">
+                            <label class="relative flex items-center justify-center p-2.5 rounded-xl border cursor-pointer min-h-[44px] transition-all"
+                                   :class="selectedJenis === 'masuk' ? 'bg-emerald-50 border-emerald-500 text-emerald-800 font-bold ring-2 ring-emerald-500/20' : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-50'">
+                                <input type="radio" name="jenis" value="masuk" x-model="selectedJenis" class="sr-only">
+                                <span class="text-xs">Uang Masuk (+)</span>
+                            </label>
+                            <label class="relative flex items-center justify-center p-2.5 rounded-xl border cursor-pointer min-h-[44px] transition-all"
+                                   :class="selectedJenis === 'keluar' ? 'bg-rose-50 border-rose-500 text-rose-800 font-bold ring-2 ring-rose-500/20' : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-50'">
+                                <input type="radio" name="jenis" value="keluar" x-model="selectedJenis" class="sr-only">
+                                <span class="text-xs">Uang Keluar (-)</span>
+                            </label>
+                        </div>
                     </div>
                 </div>
 
                 {{-- Akun Induk Pemetaan --}}
                 <div>
-                    <label class="block text-xs font-bold text-slate-700 mb-1">Pemetaan Akun Akuntansi / COA (Opsional)</label>
-                    <select name="kode_akun_pemetaan" class="w-full text-xs rounded-xl border-slate-200 focus:border-navy-600 focus:ring-navy-600 py-2.5 min-h-[44px]">
-                        <option value="">-- Otomatis Dipetakan ke Akun Lain-Lain (Default Aman) --</option>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">
+                        Pemetaan Akun Akuntansi / COA (Opsional)
+                    </label>
+                    <select name="kode_akun_pemetaan" class="w-full text-xs rounded-xl border-slate-200 focus:border-navy-800 focus:ring-1 focus:ring-navy-800 py-2.5 min-h-[44px]">
+                        <option value="">Otomatis Dipetakan ke Akun Lain-Lain (Default Aman)</option>
                         <optgroup label="Akun Pendapatan (Kode 4xxx)">
                             @foreach($daftarAkun->where('kategori', 'pendapatan') as $ak)
                                 <option value="{{ $ak->kode_akun }}">[{{ $ak->kode_akun }}] {{ $ak->nama_akun }}</option>
@@ -1056,19 +1271,125 @@
                 {{-- Deskripsi --}}
                 <div>
                     <label class="block text-xs font-bold text-slate-700 mb-1">Keterangan / Deskripsi Kategori</label>
-                    <textarea name="deskripsi" rows="2" placeholder="Keterangan singkat penggunaan kategori kas ini..." class="w-full text-xs rounded-xl border-slate-200 focus:border-navy-600 focus:ring-navy-600 p-2.5"></textarea>
+                    <textarea name="deskripsi" rows="2" placeholder="Keterangan singkat penggunaan kategori kas ini..." class="w-full text-xs rounded-xl border-slate-200 focus:border-navy-800 focus:ring-1 focus:ring-navy-800 p-2.5"></textarea>
                 </div>
 
-                <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
-                    <button type="button" @click="tabKategori = 'daftar'" class="px-3 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100 rounded-xl">
+                {{-- Tombol Aksi Formulir --}}
+                <div class="flex flex-col-reverse sm:flex-row sm:items-center sm:justify-end gap-2.5 pt-3 border-t border-slate-100">
+                    <button type="button"
+                            @click="tabKategori = 'daftar'"
+                            class="min-h-[44px] w-full sm:w-auto px-4 py-2.5 text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-xl transition-colors">
                         Batal
                     </button>
-                    <button type="submit" class="px-4 py-2 text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl shadow-xs">
-                        Simpan Kategori Baru
+                    <button type="submit"
+                            class="min-h-[44px] w-full sm:w-auto px-5 py-2.5 text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 active:scale-95 rounded-xl shadow-xs transition-all flex items-center justify-center gap-2">
+                        <x-komponen.ikon nama="check" kelas="w-4 h-4" />
+                        <span>Simpan Kategori Baru</span>
                     </button>
                 </div>
             </form>
         </div>
+
+        {{-- SUB-TAB 3: FORM EDIT KATEGORI --}}
+        <div x-show="tabKategori === 'edit'" class="space-y-4">
+            <form method="POST" :action="'/admin/keuangan/kategori/' + formEdit.id" class="space-y-4">
+                @csrf
+                @method('PUT')
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                    {{-- Nama Kategori --}}
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">
+                            Nama Label Kategori Kas <span class="text-rose-500">*</span>
+                        </label>
+                        <input type="text"
+                               name="nama_label"
+                               x-model="formEdit.nama_label"
+                               required
+                               placeholder="Nama kategori..."
+                               class="w-full text-xs rounded-xl border-slate-200 focus:border-navy-800 focus:ring-1 focus:ring-navy-800 py-2.5 min-h-[44px]">
+                    </div>
+
+                    {{-- Jenis Kas (Toggle Segmented) --}}
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">
+                            Jenis Aliran Kas <span class="text-rose-500">*</span>
+                        </label>
+                        <div class="grid grid-cols-2 gap-2">
+                            <label class="relative flex items-center justify-center p-2.5 rounded-xl border cursor-pointer min-h-[44px] transition-all"
+                                   :class="formEdit.jenis === 'masuk' ? 'bg-emerald-50 border-emerald-500 text-emerald-800 font-bold ring-2 ring-emerald-500/20' : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-50'">
+                                <input type="radio" name="jenis" value="masuk" x-model="formEdit.jenis" class="sr-only">
+                                <span class="text-xs">Uang Masuk (+)</span>
+                            </label>
+                            <label class="relative flex items-center justify-center p-2.5 rounded-xl border cursor-pointer min-h-[44px] transition-all"
+                                   :class="formEdit.jenis === 'keluar' ? 'bg-rose-50 border-rose-500 text-rose-800 font-bold ring-2 ring-rose-500/20' : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-50'">
+                                <input type="radio" name="jenis" value="keluar" x-model="formEdit.jenis" class="sr-only">
+                                <span class="text-xs">Uang Keluar (-)</span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                {{-- Akun Induk Pemetaan --}}
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">
+                        Pemetaan Akun Akuntansi / COA (Opsional)
+                    </label>
+                    <select name="kode_akun_pemetaan" x-model="formEdit.kode_akun_pemetaan" class="w-full text-xs rounded-xl border-slate-200 focus:border-navy-800 focus:ring-1 focus:ring-navy-800 py-2.5 min-h-[44px]">
+                        <option value="">Otomatis Dipetakan ke Akun Lain-Lain (Default Aman)</option>
+                        <optgroup label="Akun Pendapatan (Kode 4xxx)">
+                            @foreach($daftarAkun->where('kategori', 'pendapatan') as $ak)
+                                <option value="{{ $ak->kode_akun }}">[{{ $ak->kode_akun }}] {{ $ak->nama_akun }}</option>
+                            @endforeach
+                        </optgroup>
+                        <optgroup label="Akun Beban Operasional (Kode 5xxx)">
+                            @foreach($daftarAkun->where('kategori', 'beban') as $ak)
+                                <option value="{{ $ak->kode_akun }}">[{{ $ak->kode_akun }}] {{ $ak->nama_akun }}</option>
+                            @endforeach
+                        </optgroup>
+                        <optgroup label="Akun Aset & Kas (Kode 1xxx)">
+                            @foreach($daftarAkun->where('kategori', 'aset') as $ak)
+                                <option value="{{ $ak->kode_akun }}">[{{ $ak->kode_akun }}] {{ $ak->nama_akun }}</option>
+                            @endforeach
+                        </optgroup>
+                    </select>
+                </div>
+
+                {{-- Deskripsi --}}
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Keterangan / Deskripsi Kategori</label>
+                    <textarea name="deskripsi" x-model="formEdit.deskripsi" rows="2" placeholder="Keterangan singkat..." class="w-full text-xs rounded-xl border-slate-200 focus:border-navy-800 focus:ring-1 focus:ring-navy-800 p-2.5"></textarea>
+                </div>
+
+                {{-- Status Aktif Toggle --}}
+                <div class="flex items-center gap-3 p-3 bg-slate-50 border border-slate-200 rounded-xl">
+                    <input type="checkbox"
+                           id="edit-is-aktif"
+                           name="is_aktif"
+                           value="1"
+                           x-model="formEdit.is_aktif"
+                           class="w-4 h-4 rounded text-navy-800 focus:ring-navy-800 border-slate-300">
+                    <label for="edit-is-aktif" class="text-xs font-semibold text-slate-700 cursor-pointer">
+                        Aktifkan Kategori (Kategori yang aktif akan muncul di formulir pencatatan kas harian)
+                    </label>
+                </div>
+
+                {{-- Tombol Aksi Formulir Edit --}}
+                <div class="flex flex-col-reverse sm:flex-row sm:items-center sm:justify-end gap-2.5 pt-3 border-t border-slate-100">
+                    <button type="button"
+                            @click="tabKategori = 'daftar'"
+                            class="min-h-[44px] w-full sm:w-auto px-4 py-2.5 text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-xl transition-colors">
+                        Batal
+                    </button>
+                    <button type="submit"
+                            class="min-h-[44px] w-full sm:w-auto px-5 py-2.5 text-xs font-bold text-white bg-navy-900 hover:bg-navy-800 active:scale-95 rounded-xl shadow-xs transition-all flex items-center justify-center gap-2">
+                        <x-komponen.ikon nama="check" kelas="w-4 h-4" />
+                        <span>Simpan Perubahan</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+
     </div>
 </x-komponen.ui.modal-operasional>
 

@@ -1404,6 +1404,26 @@ erDiagram
      - Membuat pengujian unit [tests/Unit/DragDropUploadStyleTest.php](file:///c:/laragon/www/SIMPIKAT/tests/Unit/DragDropUploadStyleTest.php) untuk memverifikasi rendering komponen standar, alias, dan `@include`.
 - **Kepatuhan Aturan**: 100% Bahasa Indonesia baku, bebas em-dash, tanpa efek blur, dan bebas input file default peramban.
 
+### [2026-10-29] Peningkatan Responsivitas Layout & Transformasi Tabel-ke-Kartu Master Kategori Kas
+- **Latar Belakang & Kebutuhan Pengguna**:
+  - Memperbaiki tata letak modal "Kelola Master Kategori Kas" pada modul Keuangan agar adaptif di layar smartphone (< 640px) dan desktop.
+  - Menerapkan pola wajib *Mandatory Table-to-Card*: data kategori yang sebelumnya berupa tabel relasional kaku kini bertransformasi menjadi kumpulan kartu (*cards*) informatif di mobile tanpa scroll horizontal.
+  - Mengintegrasikan fitur pencarian instan (*client-side live filter*) dan form edit kategori yang sebelumnya belum tersambung ke antarmuka.
+- **Implementasi Solusi & Penyesuaian Kode**:
+  1. **Dual Presentation Architecture**:
+     - *Tampilan Desktop (`hidden md:block`)*: Tabel data rapi dengan sticky header, badge status kontras, kode akun akuntansi, dan tombol aksi inline.
+     - *Tampilan Mobile (`block md:hidden`)*: Setiap baris kategori dirender sebagai kartu terpisah (`border border-slate-200 rounded-2xl p-3.5 shadow-2xs`), memuat badge jenis (`Masuk (+)` / `Keluar (-)`), indikator status (Aktif/Nonaktif), box pemetaan akun akuntansi COA, serta tombol aksi sentuh jempol berukuran minimal 44x44px.
+  2. **Pencarian Real-Time & Filter Cepat**:
+     - Ditambahkan input pencarian instan nama kategori dan kode akun (`x-model="searchKategori"`).
+     - Filter pill toggle: Semua, Masuk (+), dan Keluar (-).
+  3. **Penyempurnaan Formulir Tambah & Edit Kategori**:
+     - Toggle jenis aliran kas ergonomis menggunakan *Thumb-Friendly Segmented Radio Button* (warna emerald untuk masuk, rose untuk keluar).
+     - Dukungan penuh pengeditan kategori kas (`tabKategori === 'edit'`) yang terhubung langsung ke method `KeuanganAdminController::updateKategori`.
+     - Tombol formulir disusun terbalik di mobile (`flex flex-col-reverse sm:flex-row`), dengan tombol aksi utama di atas tombol batal dan target sentuh minimal 44x44px.
+  4. **Pengujian Fitur**:
+     - Dibuat feature test [tests/Feature/MasterKategoriKasTest.php](file:///c:/laragon/www/SIMPIKAT/tests/Feature/MasterKategoriKasTest.php) (4 pengujian, 12 asersi, 100% lulus).
+- **Kepatuhan Aturan**: 100% Bahasa Indonesia baku, bebas em-dash, tanpa efek blur, anti-redundansi ikon, dan touch target minimal 44x44px.
+
 ---
 
 ## 6. Panduan Penggunaan Dokumen Ini untuk Pembuatan Dokumen Formal
