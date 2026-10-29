@@ -18,11 +18,16 @@
         </p>
     </div>
 
-    @if($errors->any())
-        <div class="alert alert-bahaya mb-6 flex flex-col gap-1 p-4 rounded-2xl bg-merah-50 border border-merah-100 text-merah-700 text-sm">
-            @foreach ($errors->all() as $error)
-                <p class="font-semibold">• {{ $error }}</p>
-            @endforeach
+        @if($errors->any())
+        <div class="mb-6 p-4 rounded-2xl bg-rose-50 border border-rose-200 text-rose-800 text-xs shadow-xs flex items-start gap-3">
+            <div class="p-1.5 rounded-xl bg-rose-100 text-rose-600 shrink-0 mt-0.5">
+                <x-komponen.ikon nama="alert" kelas="w-4 h-4" />
+            </div>
+            <div class="space-y-1">
+                @foreach ($errors->all() as $error)
+                    <p class="font-medium leading-relaxed">• {{ $error }}</p>
+                @endforeach
+            </div>
         </div>
     @endif
 

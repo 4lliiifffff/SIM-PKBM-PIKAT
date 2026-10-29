@@ -1424,6 +1424,29 @@ erDiagram
      - Dibuat feature test [tests/Feature/MasterKategoriKasTest.php](file:///c:/laragon/www/SIMPIKAT/tests/Feature/MasterKategoriKasTest.php) (4 pengujian, 12 asersi, 100% lulus).
 - **Kepatuhan Aturan**: 100% Bahasa Indonesia baku, bebas em-dash, tanpa efek blur, anti-redundansi ikon, dan touch target minimal 44x44px.
 
+### [2026-10-29] Standarisasi Menyeluruh Notifikasi, Toast Alert, dan Dialog Konfirmasi Sistem
+- **Latar Belakang & Masalah Teridentifikasi**:
+  - Ditemukan notifikasi website yang masih menggunakan dialog bawaan peramban (browser default `alert()` dan `confirm()`) yang kaku, memblokir thread UI peramban, dan tidak mencerminkan identitas visual SIMPIKAT.
+  - Komponen notifikasi pop-up toast floating (`komponen.ui.notifikasi-alert`) belum terpasang di `layouts/auth.blade.php`, dan hanya mendengarkan key `sukses`, sehingga puluhan controller yang menggunakan `->with('success', ...)` atau `->with('status', ...)` gagal memunculkan umpan balik ke pengguna.
+  - Terdapat notifikasi banner statis ad-hoc dengan simbol karakter polos `✕` dan `✓` di halaman login dan lupa kata sandi, serta banner duplikat di detail warga belajar tutor.
+- **Implementasi Solusi & Penyesuaian Kode**:
+  1. **Ekspansi Cakupan Key Flash Session Terpadu**:
+     - Mengembangkan [resources/views/komponen/ui/notifikasi-alert.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/komponen/ui/notifikasi-alert.blade.php) untuk mendukung seluruh alias key Laravel: `sukses`, `pesan_sukses`, `success`, `error`, `pesan_error`, `gagal`, `peringatan`, `warning`, `info`, `pesan`, dan `status`.
+     - Menyediakan API JavaScript global `window.notifikasi = { sukses, error, peringatan, info, tambah }` dengan progress timer auto-dismiss dan ikon SVG resmi.
+  2. **Pemasangan Notifikasi Terpadu di Seluruh Layout**:
+     - Menyertakan komponen toast notifikasi di [resources/views/layouts/auth.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/layouts/auth.blade.php), melengkapi layout admin dan publik yang sudah ada.
+  3. **Penghapusan Seluruh `window.alert()` Bawaan Peramban (Zero Browser Alert)**:
+     - Menggantikan 8 titik pemanggilan `alert()` browser pada modul Buku Induk, Tagihan Orang Tua, Kategori Kas BOSP, Modal Scanner Kamera BOSP, dan Kartu Pelajar Digital menjadi `window.notifikasi.sukses`, `window.notifikasi.peringatan`, atau `window.notifikasi.error`.
+  4. **Standarisasi Modal Konfirmasi Terpusat Pengganti `window.confirm()`**:
+     - Memperbarui komponen [resources/views/komponen/ui/modal-konfirmasi.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/komponen/ui/modal-konfirmasi.blade.php) dengan pola adaptif mobile-first bottom-sheet, backdrop hitam pekat tanpa blur (`bg-black/60`), dan integrasi form target otomatis.
+     - Memasang `<x-komponen.ui.modal-konfirmasi id="global-konfirmasi" />` di layout admin dan layout publik.
+     - Mengintegrasikan intersep otomatis di [resources/js/app.js](file:///c:/laragon/www/SIMPIKAT/resources/js/app.js) sehingga seluruh elemen `[data-konfirmasi-hapus]`, form `[data-form-hapus]`, dan form dengan `onsubmit="return confirm(...)"` otomatis dialihkan ke modal konfirmasi resmi SIMPIKAT tanpa popup default peramban.
+  5. **Pembersihan Alert Ad-Hoc & Standarisasi Desain**:
+     - Menstandarisasi card alert formulir di halaman login dan lupa kata sandi menggunakan ikon SVG resmi sistem dan border lembut.
+     - Menghapus banner hijau duplikat di detail warga belajar tutor.
+     - Menstandarisasi tampilan pesan error formulir pada halaman profil tutor, murid, orang tua, dan asesor.
+- **Kepatuhan Aturan**: 100% Bahasa Indonesia baku, bebas em-dash, tanpa efek blur, anti-redundansi ikon, mobile-first, dan touch target minimal 44x44px.
+
 ---
 
 ## 6. Panduan Penggunaan Dokumen Ini untuk Pembuatan Dokumen Formal

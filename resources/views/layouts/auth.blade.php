@@ -10,6 +10,9 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="bg-mesh antialiased">
+    {{-- Pop-up Notifikasi Floating Terpadu --}}
+    @include('komponen.ui.notifikasi-alert')
+
     {{-- Preloader Premium PKBM Pikat --}}
     @include('komponen.preloader', ['subtitle' => 'Sistem Informasi Manajemen'])
 

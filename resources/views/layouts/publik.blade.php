@@ -185,6 +185,9 @@
     {{-- ===== MODAL PENCARIAN GLOBAL ===== --}}
     @include('publik.partials._modal_pencarian')
 
+    {{-- Modal Konfirmasi Global Terpadu SIMPIKAT --}}
+    <x-komponen.ui.modal-konfirmasi id="global-konfirmasi" />
+
     {{-- ===== FOOTER ===== --}}
     @include('komponen.publik.footer')
 

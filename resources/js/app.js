@@ -388,32 +388,90 @@ Alpine.start();
 })();
 
 /* ============================================================
-   6. KONFIRMASI HAPUS — Native Dialog
+   6. KONFIRMASI HAPUS & OPERASIONAL — Standardized SIMPIKAT Modal
+   Menggantikan dialog browser default (confirm) dengan UI Modal SIMPIKAT
    ============================================================ */
 (function initKonfirmasiHapus() {
-    document.querySelectorAll('[data-konfirmasi-hapus]').forEach((el) => {
-        el.addEventListener('click', (e) => {
-            const pesan = el.dataset.konfirmasiHapus
-                || 'Apakah Anda yakin ingin menghapus data ini? Tindakan ini tidak dapat dibatalkan.';
+    const bindKonfirmasiForm = (form) => {
+        if (form.dataset.konfirmasiTerikat === 'true') return;
 
-            if (!window.confirm(pesan)) {
-                e.preventDefault();
-                e.stopPropagation();
+        let pesan = form.dataset.formHapus || form.dataset.konfirmasi || '';
+        const onsubmitAttr = form.getAttribute('onsubmit');
+
+        if (!pesan && onsubmitAttr && onsubmitAttr.includes('confirm(')) {
+            const match = onsubmitAttr.match(/confirm\s*\(\s*['"]([^'"]+)['"]\s*\)/);
+            if (match && match[1]) {
+                pesan = match[1];
             }
-        });
-    });
+            form.removeAttribute('onsubmit');
+        }
 
-    // Form-based delete confirmation
-    document.querySelectorAll('form[data-form-hapus]').forEach((form) => {
+        if (!pesan) return;
+
+        form.dataset.konfirmasiTerikat = 'true';
         form.addEventListener('submit', (e) => {
-            const pesan = form.dataset.formHapus
-                || 'Apakah Anda yakin ingin menghapus data ini?';
+            if (form.dataset.dikonfirmasi === 'true') {
+                return;
+            }
 
-            if (!window.confirm(pesan)) {
-                e.preventDefault();
+            e.preventDefault();
+            e.stopImmediatePropagation();
+
+            if (typeof window.bukaKonfirmasiGlobal === 'function') {
+                window.bukaKonfirmasiGlobal({
+                    judul: 'Konfirmasi Tindakan',
+                    pesan: pesan,
+                    tipe: 'bahaya',
+                    form: form
+                });
+            } else if (window.confirm(pesan)) {
+                form.dataset.dikonfirmasi = 'true';
+                form.submit();
             }
         });
-    });
+    };
+
+    const attachAll = () => {
+        // Element-based action triggers
+        document.querySelectorAll('[data-konfirmasi-hapus]').forEach((el) => {
+            if (el.dataset.konfirmasiTerikat === 'true') return;
+            el.dataset.konfirmasiTerikat = 'true';
+
+            el.addEventListener('click', (e) => {
+                const pesan = el.dataset.konfirmasiHapus
+                    || 'Apakah Anda yakin ingin menghapus data ini? Tindakan ini tidak dapat dibatalkan.';
+                const form = el.closest('form');
+
+                if (typeof window.bukaKonfirmasiGlobal === 'function') {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    window.bukaKonfirmasiGlobal({
+                        judul: 'Konfirmasi Tindakan',
+                        pesan: pesan,
+                        tipe: 'bahaya',
+                        form: form,
+                        url: el.getAttribute('href') || (form ? form.action : '#')
+                    });
+                } else if (!window.confirm(pesan)) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                }
+            });
+        });
+
+        // Form-based confirmations (both data-form-hapus and inline onsubmit confirm)
+        document.querySelectorAll('form[data-form-hapus], form[data-konfirmasi], form[onsubmit*="confirm("]').forEach(bindKonfirmasiForm);
+    };
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', attachAll);
+    } else {
+        attachAll();
+    }
+
+    // Observer untuk form yang dimuat secara dinamis atau modal
+    const observer = new MutationObserver(() => attachAll());
+    observer.observe(document.body, { childList: true, subtree: true });
 })();
 
 /* ============================================================

@@ -10,9 +10,11 @@
 </p>
 
 @if(session('status'))
-    <div class="notifikasi notifikasi-sukses" style="margin-bottom:1.5rem;">
-        <span>✓</span>
-        <p style="font-size:0.875rem;">{{ session('status') }}</p>
+    <div class="p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs flex items-start gap-2.5 mb-5 shadow-xs">
+        <div class="p-1 rounded-lg bg-emerald-100 text-emerald-600 shrink-0 mt-0.5">
+            <x-komponen.ikon nama="check-circle" kelas="w-3.5 h-3.5" />
+        </div>
+        <p class="font-medium leading-relaxed">{{ session('status') }}</p>
     </div>
 @endif
 

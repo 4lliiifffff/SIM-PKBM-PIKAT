@@ -356,7 +356,7 @@ function ambilFotoLembar() {
     const video = document.getElementById('scanner-video');
     const canvas = document.getElementById('scanner-canvas');
     if (!video || !canvas || !scannerMediaStream) {
-        alert('Kamera belum aktif. Silakan pilih foto dari galeri berkas.');
+        window.notifikasi.peringatan('Kamera belum aktif. Silakan pilih foto dari galeri berkas.', 'Kamera Belum Aktif');
         return;
     }
 
@@ -556,7 +556,7 @@ async function eksekusiSimpanScanPdf(event) {
     event.preventDefault();
 
     if (daftarLembarHasilScan.length === 0) {
-        alert('Silakan potret minimal 1 lembar dokumen sebelum menyimpan.');
+        window.notifikasi.peringatan('Silakan potret minimal 1 lembar dokumen sebelum menyimpan.', 'Dokumen Masih Kosong');
         return;
     }
 
@@ -592,13 +592,13 @@ async function eksekusiSimpanScanPdf(event) {
             tutupModalScannerBosp();
             window.location.reload();
         } else {
-            alert(result.pesan || 'Gagal mengonversi dokumen ke PDF.');
+            window.notifikasi.error(result.pesan || 'Gagal mengonversi dokumen ke PDF.', 'Konversi Gagal');
             btnSubmit.disabled = false;
             btnSubmit.innerHTML = teksTombolAsli;
         }
     } catch (err) {
         console.error('Error saat menyimpan scan PDF:', err);
-        alert('Terjadi kesalahan jaringan atau server saat memproses dokumen.');
+        window.notifikasi.error('Terjadi kesalahan jaringan atau server saat memproses dokumen.', 'Gagal Memproses');
         btnSubmit.disabled = false;
         btnSubmit.innerHTML = teksTombolAsli;
     }

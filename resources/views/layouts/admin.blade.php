@@ -171,6 +171,9 @@
     {{-- Modal Spotlight Search Terpadu Global (Ctrl + K) --}}
     @include('komponen.ui.modal-spotlight-search')
 
+    {{-- Modal Konfirmasi Global Terpadu SIMPIKAT --}}
+    <x-komponen.ui.modal-konfirmasi id="global-konfirmasi" />
+
     {{-- Global Auto-Validation for Date Ranges --}}
     <script>
         document.addEventListener('DOMContentLoaded', () => {

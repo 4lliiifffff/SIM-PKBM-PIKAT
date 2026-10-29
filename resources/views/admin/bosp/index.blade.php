@@ -986,7 +986,7 @@
         if (kategori.id) {
             form.action = '/admin/bosp/kategori/' + kategori.id;
         } else {
-            alert('Kategori kustom ini belum tersimpan di basis data.');
+            window.notifikasi.peringatan('Kategori kustom ini belum tersimpan di basis data.', 'Perhatian');
             return;
         }
 

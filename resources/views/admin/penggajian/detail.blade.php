@@ -203,13 +203,17 @@
                                     @endif
                                 </td>
                                 <td class="px-4 py-3.5">
-                                    @if($item->jenis_kegiatan === 'komunitas')
-                                        <span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-blue-50 text-blue-700 border border-blue-200">
-                                            Komunitas (Tatap Muka)
-                                        </span>
-                                    @else
+                                    @if($item->is_dl)
                                         <span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-purple-50 text-purple-700 border border-purple-200">
                                             Distance Learning (Online)
+                                        </span>
+                                    @elseif(str_contains($item->moda_label, 'Gabungan'))
+                                        <span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200">
+                                            Gabungan Komunitas
+                                        </span>
+                                    @else
+                                        <span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-blue-50 text-blue-700 border border-blue-200">
+                                            Komunitas (Tatap Muka)
                                         </span>
                                     @endif
                                 </td>
@@ -258,8 +262,8 @@
                         <div class="flex items-start justify-between gap-2">
                             <div class="space-y-1">
                                 <div class="flex items-center gap-1.5 flex-wrap">
-                                    <span class="px-2 py-0.5 rounded-md text-[11px] font-bold {{ $item->jenis_kegiatan === 'komunitas' ? 'bg-blue-50 text-blue-700 border border-blue-200' : 'bg-purple-50 text-purple-700 border border-purple-200' }}">
-                                        {{ $item->jenis_kegiatan === 'komunitas' ? 'Komunitas' : 'Distance Learning' }}
+                                    <span class="px-2 py-0.5 rounded-md text-[11px] font-bold {{ $item->is_dl ? 'bg-purple-50 text-purple-700 border border-purple-200' : 'bg-blue-50 text-blue-700 border border-blue-200' }}">
+                                        {{ $item->moda_label }}
                                     </span>
                                     @if($item->is_abk)
                                         <span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-amber-50 text-amber-700 border border-amber-200">

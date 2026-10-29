@@ -28,7 +28,7 @@
     },
     salinRekening(nomor, bank) {
         navigator.clipboard.writeText(nomor);
-        alert('Nomor rekening ' + bank + ' (' + nomor + ') berhasil disalin ke clipboard.');
+        window.notifikasi.sukses('Nomor rekening ' + bank + ' (' + nomor + ') berhasil disalin ke clipboard.', 'Rekening Disalin');
     }
 }" class="space-y-6">
 

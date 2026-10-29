@@ -313,7 +313,7 @@
                                     console.error("PDF generation error: ", err);
                                     btnPdf.innerHTML = originalText;
                                     btnPdf.disabled = false;
-                                    alert("Gagal mengunduh PDF. Silakan coba kembali.");
+                                    window.notifikasi.error("Gagal mengunduh PDF kartu pelajar. Silakan coba kembali.", "Unduh Gagal");
                                 });
                             });
                         });

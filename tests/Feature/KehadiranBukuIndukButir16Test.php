@@ -149,7 +149,7 @@ class KehadiranBukuIndukButir16Test extends TestCase
             route('admin.buku_induk.rapor.tampil', [$this->siswa->id, $this->rapor->id])
         );
         $responseTampil->assertOk();
-        $responseTampil->assertSee('E. REKAPITULASI KEHADIRAN (STANDAR BUTIR 16 BAN-PDM)');
+        $responseTampil->assertSee('E. REKAPITULASI KEHADIRAN');
         $responseTampil->assertSee('Tingkat Kehadiran Siswa');
     }
 

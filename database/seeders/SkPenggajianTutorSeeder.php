@@ -40,6 +40,17 @@ class SkPenggajianTutorSeeder extends Seeder
                 'urutan' => 1,
             ],
             [
+                'kode_item' => 'KOM_FLAT',
+                'kategori' => 'tutorial_komunitas',
+                'nama_layanan' => 'Tutorial Komunitas Flat (Bebas Waktu & Jumlah Murid)',
+                'durasi_menit' => null,
+                'is_abk' => false,
+                'satuan' => 'pertemuan',
+                'nominal_tarif' => 75000,
+                'is_custom_nominal' => false,
+                'urutan' => 2,
+            ],
+            [
                 'kode_item' => 'KOM_2JAM_ABK',
                 'kategori' => 'tutorial_komunitas',
                 'nama_layanan' => 'Tutorial Komunitas ABK (Durasi 2 Jam)',
@@ -48,7 +59,7 @@ class SkPenggajianTutorSeeder extends Seeder
                 'satuan' => 'pertemuan',
                 'nominal_tarif' => 100000,
                 'is_custom_nominal' => false,
-                'urutan' => 2,
+                'urutan' => 3,
             ],
             [
                 'kode_item' => 'KOM_3JAM',
@@ -59,7 +70,7 @@ class SkPenggajianTutorSeeder extends Seeder
                 'satuan' => 'pertemuan',
                 'nominal_tarif' => 100000,
                 'is_custom_nominal' => false,
-                'urutan' => 3,
+                'urutan' => 4,
             ],
             [
                 'kode_item' => 'KOM_GABUNGAN',
@@ -70,7 +81,7 @@ class SkPenggajianTutorSeeder extends Seeder
                 'satuan' => 'rombel',
                 'nominal_tarif' => 50000,
                 'is_custom_nominal' => false,
-                'urutan' => 4,
+                'urutan' => 5,
             ],
 
             // 2. Tutorial Distance Learning / DL
@@ -83,7 +94,7 @@ class SkPenggajianTutorSeeder extends Seeder
                 'satuan' => 'pertemuan',
                 'nominal_tarif' => 100000,
                 'is_custom_nominal' => false,
-                'urutan' => 5,
+                'urutan' => 6,
             ],
             [
                 'kode_item' => 'DL_1_5JAM_ABK',
@@ -94,7 +105,7 @@ class SkPenggajianTutorSeeder extends Seeder
                 'satuan' => 'pertemuan',
                 'nominal_tarif' => 130000,
                 'is_custom_nominal' => false,
-                'urutan' => 6,
+                'urutan' => 7,
             ],
 
             // 3. Tutorial Matrikulasi Komunitas & DL
@@ -107,7 +118,7 @@ class SkPenggajianTutorSeeder extends Seeder
                 'satuan' => 'pertemuan',
                 'nominal_tarif' => 100000,
                 'is_custom_nominal' => false,
-                'urutan' => 7,
+                'urutan' => 8,
             ],
 
             // 4. Tutorial Kasus Khusus
@@ -120,7 +131,7 @@ class SkPenggajianTutorSeeder extends Seeder
                 'satuan' => 'pertemuan',
                 'nominal_tarif' => 0,
                 'is_custom_nominal' => true,
-                'urutan' => 8,
+                'urutan' => 9,
             ],
 
             // 5. Asesmen STS, SAS, SAT
@@ -133,7 +144,7 @@ class SkPenggajianTutorSeeder extends Seeder
                 'satuan' => 'mapel_kelas',
                 'nominal_tarif' => 50000,
                 'is_custom_nominal' => false,
-                'urutan' => 9,
+                'urutan' => 10,
             ],
             [
                 'kode_item' => 'ASESMEN_SAS_SOAL',
@@ -144,7 +155,7 @@ class SkPenggajianTutorSeeder extends Seeder
                 'satuan' => 'mapel_kelas',
                 'nominal_tarif' => 50000,
                 'is_custom_nominal' => false,
-                'urutan' => 10,
+                'urutan' => 11,
             ],
             [
                 'kode_item' => 'ASESMEN_SAS_PENGAWAS',
@@ -155,7 +166,7 @@ class SkPenggajianTutorSeeder extends Seeder
                 'satuan' => 'ruangan',
                 'nominal_tarif' => 50000,
                 'is_custom_nominal' => false,
-                'urutan' => 11,
+                'urutan' => 12,
             ],
             [
                 'kode_item' => 'ASESMEN_MATRIKULASI',
@@ -166,7 +177,7 @@ class SkPenggajianTutorSeeder extends Seeder
                 'satuan' => 'pertemuan',
                 'nominal_tarif' => 0,
                 'is_custom_nominal' => false,
-                'urutan' => 12,
+                'urutan' => 13,
             ],
 
             // 6. Penyusunan Rapor
@@ -179,7 +190,7 @@ class SkPenggajianTutorSeeder extends Seeder
                 'satuan' => 'siswa',
                 'nominal_tarif' => 50000,
                 'is_custom_nominal' => false,
-                'urutan' => 13,
+                'urutan' => 14,
             ],
 
             // 7. Rapat Koordinasi
@@ -192,7 +203,7 @@ class SkPenggajianTutorSeeder extends Seeder
                 'satuan' => 'pertemuan',
                 'nominal_tarif' => 50000,
                 'is_custom_nominal' => false,
-                'urutan' => 14,
+                'urutan' => 15,
             ],
 
             // 8. Pendampingan Outing
@@ -205,7 +216,7 @@ class SkPenggajianTutorSeeder extends Seeder
                 'satuan' => 'kegiatan',
                 'nominal_tarif' => 100000,
                 'is_custom_nominal' => false,
-                'urutan' => 15,
+                'urutan' => 16,
             ],
 
             // 9. Tugas Tambahan
@@ -218,7 +229,7 @@ class SkPenggajianTutorSeeder extends Seeder
                 'satuan' => 'kegiatan',
                 'nominal_tarif' => 0,
                 'is_custom_nominal' => true,
-                'urutan' => 16,
+                'urutan' => 17,
             ],
         ];
 

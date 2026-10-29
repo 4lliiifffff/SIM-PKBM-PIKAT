@@ -123,7 +123,7 @@ class PenggajianTutor extends Model
             : $this->details()->where('jenis_kegiatan', 'tutorial')->with('skItem')->get();
 
         return (int) $tutorialItems->sum(function ($detail) {
-            $durasi = $detail->skItem?->durasi_menit;
+            $durasi = $detail->durasi_menit ?? $detail->skItem?->durasi_menit;
             if (! $durasi) {
                 if (preg_match('/(\d+)\s*Jam/i', $detail->deskripsi, $matches)) {
                     $durasi = (int) $matches[1] * 60;

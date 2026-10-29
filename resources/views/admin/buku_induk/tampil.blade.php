@@ -52,7 +52,7 @@
                         }
                     @endphp
                     <button type="button"
-                            onclick="navigator.clipboard.writeText(`{{ addslashes($pesanWa) }}`).then(() => alert('Teks informasi akun berhasil disalin ke clipboard! Siap dikirim ke WhatsApp orang tua/siswa.'))"
+                            onclick="navigator.clipboard.writeText(`{{ addslashes($pesanWa) }}`).then(() => window.notifikasi.sukses('Teks informasi akun berhasil disalin ke clipboard! Siap dikirim ke WhatsApp orang tua/siswa.', 'Berhasil Disalin'))"
                             class="inline-flex items-center gap-2 px-4 py-2.5 bg-emerald-700 hover:bg-emerald-800 text-white rounded-xl text-xs font-bold uppercase tracking-wider transition-colors shadow-2xs">
                         <x-komponen.ikon nama="whatsapp" kelas="w-4 h-4" /> Salin Info Akun ke WA
                     </button>

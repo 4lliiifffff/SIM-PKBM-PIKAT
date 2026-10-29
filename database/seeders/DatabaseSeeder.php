@@ -32,6 +32,7 @@ class DatabaseSeeder extends Seeder
             RombelSeeder::class,
             BukuIndukSeeder::class,
             AkreditasiSeeder::class,
+            SkPenggajianTutorSeeder::class,
             // KeuanganAkuntansiSeeder::class, // Disembunyikan sementara sesuai kebutuhan
             // KeuanganKategoriLabelSeeder::class, // Disembunyikan sementara sesuai kebutuhan
             BospSeeder::class,

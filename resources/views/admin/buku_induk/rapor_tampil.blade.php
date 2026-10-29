@@ -244,63 +244,69 @@
         {{-- Akhlak, Keterampilan Non-Akademis, Kehadiran --}}
         <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
             {{-- Perilaku & Karakter --}}
-            {{-- Tampilan Desktop & Cetak: Format Tabular Standar Resmi --}}
-            <div class="hidden md:block print:block overflow-x-auto">
-                <table class="w-full text-left text-xs border border-slate-300 border-collapse">
-                <thead class="bg-slate-50">
-                    <tr class="border-b border-slate-300">
-                        <th class="px-4 py-2" colspan="3">D. PERILAKU & SIKAP MANDIRI</th>
-                    </tr>
-                </thead>
-                <tbody class="divide-y divide-slate-300">
-                    <tr class="divide-x divide-slate-300">
-                        <td class="px-4 py-2.5 font-bold w-32 text-ink-900">1. Akhlak mulia</td>
-                        <td class="px-3 py-2.5 text-center font-bold w-16">{{ $rapor->akhlak_nilai ?? 'B' }}</td>
-                        <td class="px-4 py-2.5 text-muted-600 font-medium">{{ $rapor->akhlak_keterangan ?? 'Sangat baik dan sopan.' }}</td>
-                    </tr>
-                    <tr class="divide-x divide-slate-300">
-                        <td class="px-4 py-2.5 font-bold w-32 text-ink-900">2. Keterampilan</td>
-                        <td class="px-3 py-2.5 text-center font-bold w-16">{{ $rapor->keterampilan_nilai ?? 'B' }}</td>
-                        <td class="px-4 py-2.5 text-muted-600 font-medium">{{ $rapor->keterampilan_keterangan ?? 'Aktif berpartisipasi.' }}</td>
-                    </tr>
-                </tbody>
-            </table>
+            <div class="overflow-x-auto">
+                <table class="w-full text-left text-xs border border-slate-300 border-collapse h-full">
+                    <thead class="bg-slate-50">
+                        <tr class="border-b border-slate-300">
+                            <th class="px-4 py-2" colspan="3">D. PERILAKU & SIKAP MANDIRI</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-300">
+                        <tr class="divide-x divide-slate-300">
+                            <td class="px-4 py-2.5 font-bold w-32 text-ink-900">1. Akhlak mulia</td>
+                            <td class="px-3 py-2.5 text-center font-bold w-16">{{ $rapor->akhlak_nilai ?? 'B' }}</td>
+                            <td class="px-4 py-2.5 text-muted-600 font-medium">{{ $rapor->akhlak_keterangan ?? 'Sangat baik dan sopan.' }}</td>
+                        </tr>
+                        <tr class="divide-x divide-slate-300">
+                            <td class="px-4 py-2.5 font-bold w-32 text-ink-900">2. Keterampilan</td>
+                            <td class="px-3 py-2.5 text-center font-bold w-16">{{ $rapor->keterampilan_nilai ?? 'B' }}</td>
+                            <td class="px-4 py-2.5 text-muted-600 font-medium">{{ $rapor->keterampilan_keterangan ?? 'Aktif berpartisipasi.' }}</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
 
             {{-- Rekap Absensi & Butir 16 BAN-PDM --}}
-            <table class="w-full text-left text-xs border border-slate-300 border-collapse h-fit">
-                <thead class="bg-slate-50">
-                    <tr class="border-b border-slate-300">
-                        <th class="px-4 py-2" colspan="2">E. REKAPITULASI KEHADIRAN (STANDAR BUTIR 16 BAN-PDM)</th>
-                    </tr>
-                </thead>
-                <tbody class="divide-y divide-slate-300">
-                    <tr class="divide-x divide-slate-300 bg-emerald-50/40">
-                        <td class="px-4 py-2 w-48 font-semibold text-ink-900">1. Hadir</td>
-                        <td class="px-4 py-2 font-bold font-mono text-emerald-800">{{ $rapor->hadir }} Hari</td>
-                    </tr>
-                    <tr class="divide-x divide-slate-300">
-                        <td class="px-4 py-2 w-48 font-semibold text-ink-900">2. Sakit</td>
-                        <td class="px-4 py-2 font-bold font-mono">{{ $rapor->sakit }} Hari</td>
-                    </tr>
-                    <tr class="divide-x divide-slate-300">
-                        <td class="px-4 py-2 w-48 font-semibold text-ink-900">3. Izin</td>
-                        <td class="px-4 py-2 font-bold font-mono">{{ $rapor->izin }} Hari</td>
-                    </tr>
-                    <tr class="divide-x divide-slate-300">
-                        <td class="px-4 py-2 w-48 font-semibold text-ink-900">4. Tanpa Keterangan (Alpa)</td>
-                        <td class="px-4 py-2 font-bold font-mono text-rose-700">{{ $rapor->alpa }} Hari</td>
-                    </tr>
-                    <tr class="divide-x divide-slate-300 bg-slate-50 font-bold">
-                        <td class="px-4 py-2 w-48 text-ink-900">Tingkat Kehadiran Siswa</td>
-                        <td class="px-4 py-2 font-mono text-indigo-900">
-                            {{ $rapor->persentase_kehadiran }}% 
-                            <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full {{ $rapor->persentase_kehadiran >= 85 ? 'bg-emerald-100 text-emerald-800' : ($rapor->persentase_kehadiran >= 70 ? 'bg-blue-100 text-blue-800' : 'bg-rose-100 text-rose-800') }}">
-                                {{ $rapor->predikat_kehadiran }}
-                            </span>
-                        </td>
-                    </tr>
-                </tbody>
-            </table>
+            <div class="overflow-x-auto">
+                <table class="w-full text-left text-xs border border-slate-300 border-collapse h-full">
+                    <thead class="bg-slate-50">
+                        <tr class="border-b border-slate-300">
+                            <th class="px-4 py-2" colspan="2">E. REKAPITULASI KEHADIRAN</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-300">
+                        <tr class="divide-x divide-slate-300 bg-emerald-50/40">
+                            <td class="px-4 py-2 w-48 font-semibold text-ink-900">1. Hadir</td>
+                            <td class="px-4 py-2 font-bold font-mono text-emerald-800">{{ $rapor->hadir ?? 0 }} Hari</td>
+                        </tr>
+                        <tr class="divide-x divide-slate-300">
+                            <td class="px-4 py-2 w-48 font-semibold text-ink-900">2. Sakit</td>
+                            <td class="px-4 py-2 font-bold font-mono">{{ $rapor->sakit ?? 0 }} Hari</td>
+                        </tr>
+                        <tr class="divide-x divide-slate-300">
+                            <td class="px-4 py-2 w-48 font-semibold text-ink-900">3. Izin</td>
+                            <td class="px-4 py-2 font-bold font-mono">{{ $rapor->izin ?? 0 }} Hari</td>
+                        </tr>
+                        <tr class="divide-x divide-slate-300">
+                            <td class="px-4 py-2 w-48 font-semibold text-ink-900">4. Tanpa Keterangan (Alpa)</td>
+                            <td class="px-4 py-2 font-bold font-mono text-rose-700">{{ $rapor->alpa ?? 0 }} Hari</td>
+                        </tr>
+                        <tr class="divide-x divide-slate-300 bg-slate-50 font-bold">
+                            <td class="px-4 py-2 w-48 text-ink-900">Tingkat Kehadiran Siswa</td>
+                            <td class="px-4 py-2 font-mono text-indigo-900">
+                                @if($rapor->total_hari_efektif > 0)
+                                    {{ $rapor->persentase_kehadiran }}% 
+                                    <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full {{ $rapor->persentase_kehadiran >= 85 ? 'bg-emerald-100 text-emerald-800' : ($rapor->persentase_kehadiran >= 70 ? 'bg-blue-100 text-blue-800' : 'bg-rose-100 text-rose-800') }}">
+                                        {{ $rapor->predikat_kehadiran }}
+                                    </span>
+                                @else
+                                    <span class="text-muted-500 font-normal italic text-[11px]">- (Belum ada hari efektif)</span>
+                                @endif
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
         </div>
 
         {{-- Catatan Wali & Kenaikan --}}

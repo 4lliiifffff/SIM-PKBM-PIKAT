@@ -4,9 +4,13 @@ declare(strict_types=1);
 
 namespace Database\Seeders;
 
+use App\Models\DokumenPesertaDidik;
 use App\Models\KartuPelajarDigital;
+use App\Models\MataPelajaran;
+use App\Models\PemeriksaanBukuInduk;
 use App\Models\Pengguna;
 use App\Models\PesertaDidik;
+use App\Models\PresensiPendidik;
 use App\Models\ProfilPimpinan;
 use App\Models\RaporAkademik;
 use App\Models\Rombel;
@@ -19,14 +23,17 @@ use Illuminate\Support\Str;
 use Spatie\Permission\Models\Role;
 
 /**
- * Seeder Distribusi Akun Terpadu dari Project presensi-pikat-v2 ke SIMPIKAT.
+ * Seeder Distribusi Akun Terpadu Resmi PKBM Pintar Berbakat ke SIMPIKAT.
  *
  * Mendistribusikan:
  * 1. 10 Akun Pendidik & Tenaga Kependidikan riil (Kepala Sekolah, Admin TU, dan 8 Tutor Pengajar).
  * 2. 12 Rombongan Belajar (Rombel Tingkat 1 s.d. 12) dengan Tutor Wali Rombel.
- * 3. 92 Peserta Didik riil ke Buku Induk Register Abadi Kemendikbudristek dengan relasi pengampuan langsung tutor_id.
+ * 3. Tepat 70 Peserta Didik Riil Resmi:
+ *    - 25 Peserta Didik Reguler TA 2026/2027 (Paket A: 10 siswa, Paket B: 2 siswa, Paket C: 13 siswa)
+ *    - 45 Peserta Didik Program Pembelajaran Masyarakat Kecamatan Regol (Paket A: 2 siswa, Paket B: 8 siswa, Paket C: 35 siswa)
  * 4. Akun Login Peserta Didik (Role: murid) dan Akun Orang Tua/Wali (Role: orang_tua).
  * 5. Penugasan ke Rapor Akademik dan Penerbitan Kartu Pelajar Digital ber-QR Token.
+ * 6. Pembersihan otomatis cascade terhadap akun atau data murid usang di luar 70 siswa resmi.
  */
 class DistribusiAkunPresensiSeeder extends Seeder
 {
@@ -224,703 +231,989 @@ class DistribusiAkunPresensiSeeder extends Seeder
             $rombelMap[$t] = $rombel->id;
         }
 
-        // 5. Data 92 Peserta Didik Riil dari presensi-pikat-v2
-        $muridList = [
-            0 => [
-                'no_absen' => 1,
-                'nama_murid' => 'Ari Tri Agusta',
-                'tingkat' => '1',
-                'tutor_id' => 'TTR001',
-                'nis' => null,
-                'nisn' => null,
-                'is_abk' => false,
-            ],
-            1 => [
-                'no_absen' => 2,
-                'nama_murid' => 'Rafardhan Izzatul Ibad Barliant',
-                'tingkat' => '2',
-                'tutor_id' => 'TTR005',
-                'nis' => '25070090',
-                'nisn' => '3174248579',
-                'is_abk' => false,
-            ],
-            2 => [
-                'no_absen' => 3,
-                'nama_murid' => 'Reiya Arfan Faizan',
-                'tingkat' => '2',
-                'tutor_id' => 'TTR005',
-                'nis' => '26040106',
-                'nisn' => '3183215853',
-                'is_abk' => false,
-            ],
-            3 => [
-                'no_absen' => 4,
-                'nama_murid' => 'Gelvan Purwo Yonanta',
-                'tingkat' => '3',
-                'tutor_id' => 'TTR005',
-                'nis' => '26040107',
-                'nisn' => '3180297643',
-                'is_abk' => false,
-            ],
-            4 => [
-                'no_absen' => 5,
-                'nama_murid' => 'Zefa Aryan Pranata Indra',
-                'tingkat' => '3',
-                'tutor_id' => 'TTR005',
-                'nis' => '25090097',
-                'nisn' => '3167270518',
-                'is_abk' => false,
-            ],
-            5 => [
-                'no_absen' => 6,
-                'nama_murid' => 'Muhammad Rianza Fariz',
-                'tingkat' => '4',
-                'tutor_id' => 'TTR004',
-                'nis' => '23070080',
-                'nisn' => '3167684838',
-                'is_abk' => false,
-            ],
-            6 => [
-                'no_absen' => 7,
-                'nama_murid' => 'Ratu Hazel Kevamouza',
-                'tingkat' => '4',
-                'tutor_id' => 'TTR001',
-                'nis' => '26040108',
-                'nisn' => '3170169549',
-                'is_abk' => false,
-            ],
-            7 => [
-                'no_absen' => 8,
-                'nama_murid' => 'Treivenn Wee',
-                'tingkat' => '4',
-                'tutor_id' => 'TTR004',
-                'nis' => '26010105',
-                'nisn' => '3168612555',
-                'is_abk' => false,
-            ],
-            8 => [
-                'no_absen' => 9,
-                'nama_murid' => 'Violeta Yasmin',
-                'tingkat' => '5',
-                'tutor_id' => 'TTR003',
-                'nis' => '26040109',
-                'nisn' => '3141214948',
-                'is_abk' => false,
-            ],
-            9 => [
-                'no_absen' => 10,
-                'nama_murid' => 'Muhammad Gibran Al Mughni',
-                'tingkat' => '6',
-                'tutor_id' => 'TTR003',
-                'nis' => '24070082',
-                'nisn' => '3134281675',
-                'is_abk' => false,
-            ],
-            10 => [
-                'no_absen' => 11,
-                'nama_murid' => 'Raeesa Qamra Ramandita',
-                'tingkat' => '8',
-                'tutor_id' => 'TTR005',
-                'nis' => '26010104',
-                'nisn' => null,
-                'is_abk' => false,
-            ],
-            11 => [
-                'no_absen' => 12,
-                'nama_murid' => 'Audric Sebastian Tiago',
-                'tingkat' => '9',
-                'tutor_id' => 'TTR001',
-                'nis' => '25090096',
-                'nisn' => '0113131545',
-                'is_abk' => false,
-            ],
-            12 => [
-                'no_absen' => 13,
-                'nama_murid' => 'Andrean Nur Rauf',
-                'tingkat' => '10',
-                'tutor_id' => null,
-                'nis' => null,
-                'nisn' => '0095161665',
-                'is_abk' => false,
-            ],
-            13 => [
-                'no_absen' => 14,
-                'nama_murid' => 'Muhammad Labibul Akmal',
-                'tingkat' => '10',
-                'tutor_id' => 'TTR002',
-                'nis' => '25070092',
-                'nisn' => '0095569642',
-                'is_abk' => false,
-            ],
-            14 => [
-                'no_absen' => 15,
-                'nama_murid' => 'Sandi Agung Pamungkas',
-                'tingkat' => '10',
-                'tutor_id' => null,
-                'nis' => null,
-                'nisn' => '9987568925',
-                'is_abk' => false,
-            ],
-            15 => [
-                'no_absen' => 16,
-                'nama_murid' => 'Arini Ulvy Khairunnisa',
-                'tingkat' => '11',
-                'tutor_id' => 'TTR003',
-                'nis' => '25080095',
-                'nisn' => '0093023125',
-                'is_abk' => false,
-            ],
-            16 => [
-                'no_absen' => 17,
-                'nama_murid' => 'Najmi Abyakta Wiguna',
-                'tingkat' => '11',
-                'tutor_id' => 'TTR004',
-                'nis' => '26010103',
-                'nisn' => '0091949940',
-                'is_abk' => false,
-            ],
-            17 => [
-                'no_absen' => 18,
-                'nama_murid' => 'Raihan Bestari Putra',
-                'tingkat' => '11',
-                'tutor_id' => 'TTR002',
-                'nis' => '23020061',
-                'nisn' => '0079455858',
-                'is_abk' => false,
-            ],
-            18 => [
-                'no_absen' => 19,
-                'nama_murid' => 'Shakira Aurasatriani Muhaimin',
-                'tingkat' => '11',
-                'tutor_id' => 'TTR005',
-                'nis' => '25060089',
-                'nisn' => '0107082312',
-                'is_abk' => false,
-            ],
-            19 => [
-                'no_absen' => 20,
-                'nama_murid' => 'Alika Futhri Azkiatunnisa',
-                'tingkat' => '12',
-                'tutor_id' => 'TTR004',
-                'nis' => '25070091',
-                'nisn' => '0097796769',
-                'is_abk' => false,
-            ],
-            20 => [
-                'no_absen' => 21,
-                'nama_murid' => 'Felicia Nuni Morozin',
-                'tingkat' => '12',
-                'tutor_id' => 'TTR005',
-                'nis' => '24070081',
-                'nisn' => '3087962498',
-                'is_abk' => false,
-            ],
-            21 => [
-                'no_absen' => 22,
-                'nama_murid' => 'Melody Saisha Galenina Satyanagh',
-                'tingkat' => '12',
-                'tutor_id' => 'TTR001',
-                'nis' => '24070084',
-                'nisn' => '0086828897',
-                'is_abk' => false,
-            ],
-            22 => [
-                'no_absen' => 23,
-                'nama_murid' => 'Muhammad Akasyah Nur Zaidan',
-                'tingkat' => '12',
-                'tutor_id' => 'TTR004',
-                'nis' => '22120059',
-                'nisn' => '0074596517',
-                'is_abk' => false,
-            ],
-            23 => [
-                'no_absen' => 24,
-                'nama_murid' => 'Thalyta Nayla Putri Nugraha',
-                'tingkat' => '12',
-                'tutor_id' => 'TTR004',
-                'nis' => '25060088',
-                'nisn' => '0085845008',
-                'is_abk' => false,
-            ],
-            24 => [
-                'no_absen' => 25,
-                'nama_murid' => 'Zahira Fatina Putri Erwina',
-                'tingkat' => '12',
-                'tutor_id' => 'TTR008',
-                'nis' => '24070085',
-                'nisn' => '3096843185',
-                'is_abk' => false,
-            ],
-            25 => [
-                'no_absen' => 26,
-                'nama_murid' => 'Yasir Bazaz',
-                'tingkat' => '4',
-                'tutor_id' => 'TTR006',
-                'is_abk' => false,
-            ],
-            26 => [
-                'no_absen' => 27,
-                'nama_murid' => 'Helena Clarisa',
-                'tingkat' => '6',
-                'tutor_id' => 'TTR006',
-                'is_abk' => false,
-            ],
-            27 => [
-                'no_absen' => 28,
-                'nama_murid' => 'Mia Angelina',
-                'tingkat' => '6',
-                'tutor_id' => 'TTR006',
-                'is_abk' => false,
-            ],
-            28 => [
-                'no_absen' => 29,
-                'nama_murid' => 'Mochamad Hafidz Erdiansyah',
-                'tingkat' => '6',
-                'tutor_id' => 'TTR006',
-                'is_abk' => false,
-            ],
-            29 => [
-                'no_absen' => 30,
-                'nama_murid' => 'Muhamad Arsyakara',
-                'tingkat' => '6',
-                'tutor_id' => 'TTR006',
-                'is_abk' => false,
-            ],
-            30 => [
-                'no_absen' => 31,
-                'nama_murid' => 'Christopher',
-                'tingkat' => '7',
-                'tutor_id' => 'TTR006',
-                'is_abk' => false,
-            ],
-            31 => [
-                'no_absen' => 32,
-                'nama_murid' => 'Ferdi Wisnu',
-                'tingkat' => '7',
-                'tutor_id' => 'TTR006',
-                'is_abk' => false,
-            ],
-            32 => [
-                'no_absen' => 33,
-                'nama_murid' => 'Muhamad Bagja Permana',
-                'tingkat' => '7',
-                'tutor_id' => 'TTR006',
-                'is_abk' => false,
-            ],
-            33 => [
-                'no_absen' => 34,
-                'nama_murid' => 'Muhamad Najib Fauzan',
-                'tingkat' => '7',
-                'tutor_id' => 'TTR006',
-                'is_abk' => false,
-            ],
-            34 => [
-                'no_absen' => 35,
-                'nama_murid' => 'Angga Saputra',
-                'tingkat' => '8',
-                'tutor_id' => 'TTR006',
-                'is_abk' => false,
-            ],
-            35 => [
-                'no_absen' => 36,
-                'nama_murid' => 'Enan Jaka Suhara',
-                'tingkat' => '8',
-                'tutor_id' => 'TTR006',
-                'is_abk' => false,
-            ],
-            36 => [
-                'no_absen' => 37,
-                'nama_murid' => 'Ilwa Adam Assyauri',
-                'tingkat' => '8',
-                'tutor_id' => 'TTR006',
-                'is_abk' => false,
-            ],
-            37 => [
-                'no_absen' => 38,
-                'nama_murid' => 'Jeni Melani',
-                'tingkat' => '8',
-                'tutor_id' => 'TTR006',
-                'is_abk' => false,
-            ],
-            38 => [
-                'no_absen' => 39,
-                'nama_murid' => 'Muhamad Fazri',
-                'tingkat' => '8',
-                'tutor_id' => 'TTR006',
-                'is_abk' => false,
-            ],
-            39 => [
-                'no_absen' => 40,
-                'nama_murid' => 'Anne Denia Agustina',
-                'tingkat' => '9',
-                'tutor_id' => 'TTR006',
-                'is_abk' => false,
-            ],
-            40 => [
-                'no_absen' => 41,
-                'nama_murid' => 'Ardli Hidayat',
-                'tingkat' => '9',
-                'tutor_id' => 'TTR006',
-                'is_abk' => false,
-            ],
-            41 => [
-                'no_absen' => 42,
-                'nama_murid' => 'Faisal Azhar',
-                'tingkat' => '9',
-                'tutor_id' => 'TTR006',
-                'is_abk' => false,
-            ],
-            42 => [
-                'no_absen' => 43,
-                'nama_murid' => 'Fitriani Aulianisa',
-                'tingkat' => '9',
-                'tutor_id' => 'TTR006',
-                'is_abk' => false,
-            ],
-            43 => [
-                'no_absen' => 44,
-                'nama_murid' => 'Fitria Putri Hidayanti',
-                'tingkat' => '9',
-                'tutor_id' => 'TTR006',
-                'is_abk' => false,
-            ],
-            44 => [
-                'no_absen' => 45,
-                'nama_murid' => 'Maman Sulaeman',
-                'tingkat' => '9',
-                'tutor_id' => 'TTR006',
-                'is_abk' => false,
-            ],
-            45 => [
-                'no_absen' => 46,
-                'nama_murid' => 'Muhammad Khadafi',
-                'tingkat' => '9',
-                'tutor_id' => 'TTR006',
-                'is_abk' => false,
-            ],
-            46 => [
-                'no_absen' => 47,
-                'nama_murid' => 'Patimah',
-                'tingkat' => '9',
-                'tutor_id' => 'TTR006',
-                'is_abk' => false,
-            ],
-            47 => [
-                'no_absen' => 48,
-                'nama_murid' => 'Rasya Chandra Putra',
-                'tingkat' => '9',
-                'tutor_id' => 'TTR006',
-                'is_abk' => false,
-            ],
-            48 => [
-                'no_absen' => 49,
-                'nama_murid' => 'Ade Mulyani',
-                'tingkat' => '10',
-                'tutor_id' => 'TTR006',
-                'is_abk' => false,
-            ],
-            49 => [
-                'no_absen' => 50,
-                'nama_murid' => 'Aliza Rizki Chrissanti',
-                'tingkat' => '10',
-                'tutor_id' => 'TTR006',
-                'is_abk' => false,
-            ],
-            50 => [
-                'no_absen' => 51,
-                'nama_murid' => 'Anah',
-                'tingkat' => '10',
-                'tutor_id' => 'TTR006',
-                'is_abk' => false,
-            ],
-            51 => [
-                'no_absen' => 52,
-                'nama_murid' => 'Ardhan Syafutra',
-                'tingkat' => '10',
-                'tutor_id' => 'TTR006',
-                'is_abk' => false,
-            ],
-            52 => [
-                'no_absen' => 53,
-                'nama_murid' => 'Hendru Gunawan Septian',
-                'tingkat' => '10',
-                'tutor_id' => 'TTR006',
-                'is_abk' => false,
-            ],
-            53 => [
-                'no_absen' => 54,
-                'nama_murid' => 'Kenny Destiana Nugraha',
-                'tingkat' => '10',
-                'tutor_id' => 'TTR006',
-                'is_abk' => false,
-            ],
-            54 => [
-                'no_absen' => 55,
-                'nama_murid' => 'Keyza Pratama',
-                'tingkat' => '10',
-                'tutor_id' => 'TTR006',
-                'is_abk' => false,
-            ],
-            55 => [
-                'no_absen' => 56,
-                'nama_murid' => 'Mochmad Restu Maulana',
-                'tingkat' => '10',
-                'tutor_id' => 'TTR006',
-                'is_abk' => false,
-            ],
-            56 => [
-                'no_absen' => 57,
-                'nama_murid' => 'Nabila Putri Patarani',
-                'tingkat' => '10',
-                'tutor_id' => 'TTR006',
-                'is_abk' => false,
-            ],
-            57 => [
-                'no_absen' => 58,
-                'nama_murid' => 'Nendi Nurzaman',
-                'tingkat' => '10',
-                'tutor_id' => 'TTR006',
-                'is_abk' => false,
-            ],
-            58 => [
-                'no_absen' => 59,
-                'nama_murid' => 'Ridho Aliansyah',
-                'tingkat' => '10',
-                'tutor_id' => 'TTR006',
-                'is_abk' => false,
-            ],
-            59 => [
-                'no_absen' => 60,
-                'nama_murid' => 'Rizky Ardiansah',
-                'tingkat' => '10',
-                'tutor_id' => 'TTR006',
-                'is_abk' => false,
-            ],
-            60 => [
-                'no_absen' => 61,
-                'nama_murid' => 'Sifa Indra Pratama Putri',
-                'tingkat' => '10',
-                'tutor_id' => 'TTR006',
-                'is_abk' => false,
-            ],
-            61 => [
-                'no_absen' => 62,
-                'nama_murid' => 'Sundafa Ashar Alkatiri',
-                'tingkat' => '10',
-                'tutor_id' => 'TTR006',
-                'is_abk' => false,
-            ],
-            62 => [
-                'no_absen' => 63,
-                'nama_murid' => 'Supriadin',
-                'tingkat' => '10',
-                'tutor_id' => 'TTR006',
-                'is_abk' => false,
-            ],
-            63 => [
-                'no_absen' => 64,
-                'nama_murid' => 'Agung Rizki Nurrahman',
-                'tingkat' => '11',
-                'tutor_id' => 'TTR006',
-                'is_abk' => false,
-            ],
-            64 => [
-                'no_absen' => 65,
-                'nama_murid' => 'Ardhi Annizah',
-                'tingkat' => '11',
-                'tutor_id' => 'TTR006',
-                'is_abk' => false,
-            ],
-            65 => [
-                'no_absen' => 66,
-                'nama_murid' => 'Elsa Oktaviani Ramadhan',
-                'tingkat' => '11',
-                'tutor_id' => 'TTR006',
-                'is_abk' => false,
-            ],
-            66 => [
-                'no_absen' => 67,
-                'nama_murid' => 'Evi Kurniawati',
-                'tingkat' => '11',
-                'tutor_id' => 'TTR006',
-                'is_abk' => false,
-            ],
-            67 => [
-                'no_absen' => 68,
-                'nama_murid' => 'Faqih Sendo Maulana',
-                'tingkat' => '11',
-                'tutor_id' => 'TTR006',
-                'is_abk' => false,
-            ],
-            68 => [
-                'no_absen' => 69,
-                'nama_murid' => 'Muhammad Nur Rizki',
-                'tingkat' => '11',
-                'tutor_id' => 'TTR006',
-                'is_abk' => false,
-            ],
-            69 => [
-                'no_absen' => 70,
-                'nama_murid' => 'Putra Azis Satriani',
-                'tingkat' => '11',
-                'tutor_id' => 'TTR006',
-                'is_abk' => false,
-            ],
-            70 => [
-                'no_absen' => 71,
-                'nama_murid' => 'Syalwa Nur Fithria',
-                'tingkat' => '11',
-                'tutor_id' => 'TTR006',
-                'is_abk' => false,
-            ],
-            71 => [
-                'no_absen' => 72,
-                'nama_murid' => 'Suherlan',
-                'tingkat' => '11',
-                'tutor_id' => 'TTR006',
-                'is_abk' => false,
-            ],
-            72 => [
-                'no_absen' => 73,
-                'nama_murid' => 'Taufik',
-                'tingkat' => '11',
-                'tutor_id' => 'TTR006',
-                'is_abk' => false,
-            ],
-            73 => [
-                'no_absen' => 74,
-                'nama_murid' => 'Am Ridwan',
-                'tingkat' => '12',
-                'tutor_id' => 'TTR006',
-                'is_abk' => false,
-            ],
-            74 => [
-                'no_absen' => 75,
-                'nama_murid' => 'Asep Ugan Suhara',
-                'tingkat' => '12',
-                'tutor_id' => 'TTR006',
-                'is_abk' => false,
-            ],
-            75 => [
-                'no_absen' => 76,
-                'nama_murid' => 'Azidjah Noer Djannah',
-                'tingkat' => '12',
-                'tutor_id' => 'TTR006',
-                'is_abk' => false,
-            ],
-            76 => [
-                'no_absen' => 77,
-                'nama_murid' => 'Christina Winata Suryanata',
-                'tingkat' => '12',
-                'tutor_id' => 'TTR006',
-                'is_abk' => false,
-            ],
-            77 => [
-                'no_absen' => 78,
-                'nama_murid' => 'Dhea Putri Rahmawati',
-                'tingkat' => '12',
-                'tutor_id' => 'TTR006',
-                'is_abk' => false,
-            ],
-            78 => [
-                'no_absen' => 79,
-                'nama_murid' => 'Fizky Bilqist Azzahra',
-                'tingkat' => '12',
-                'tutor_id' => 'TTR006',
-                'is_abk' => false,
-            ],
-            79 => [
-                'no_absen' => 80,
-                'nama_murid' => 'Ghaida Khansa Nabalah',
-                'tingkat' => '12',
-                'tutor_id' => 'TTR006',
-                'is_abk' => false,
-            ],
-            80 => [
-                'no_absen' => 81,
-                'nama_murid' => 'Halimah',
-                'tingkat' => '12',
-                'tutor_id' => 'TTR006',
-                'is_abk' => false,
-            ],
-            81 => [
-                'no_absen' => 82,
-                'nama_murid' => 'Hasanah',
-                'tingkat' => '12',
-                'tutor_id' => 'TTR006',
-                'is_abk' => false,
-            ],
-            82 => [
-                'no_absen' => 83,
-                'nama_murid' => 'Lilis Kurniawati',
-                'tingkat' => '12',
-                'tutor_id' => 'TTR006',
-                'is_abk' => false,
-            ],
-            83 => [
-                'no_absen' => 84,
-                'nama_murid' => 'Mochammad Guntur Merinda S',
-                'tingkat' => '12',
-                'tutor_id' => 'TTR006',
-                'is_abk' => false,
-            ],
-            84 => [
-                'no_absen' => 85,
-                'nama_murid' => 'Nuri Kartini',
-                'tingkat' => '12',
-                'tutor_id' => 'TTR006',
-                'is_abk' => false,
-            ],
-            85 => [
-                'no_absen' => 86,
-                'nama_murid' => 'Risma Yanti Apriella',
-                'tingkat' => '12',
-                'tutor_id' => 'TTR006',
-                'is_abk' => false,
-            ],
-            86 => [
-                'no_absen' => 87,
-                'nama_murid' => 'Riyanti',
-                'tingkat' => '12',
-                'tutor_id' => 'TTR006',
-                'is_abk' => false,
-            ],
-            87 => [
-                'no_absen' => 88,
-                'nama_murid' => 'Rizky Ruskandi',
-                'tingkat' => '12',
-                'tutor_id' => 'TTR006',
-                'is_abk' => false,
-            ],
-            88 => [
-                'no_absen' => 89,
-                'nama_murid' => 'Salma Nurhaerani',
-                'tingkat' => '12',
-                'tutor_id' => 'TTR006',
-                'is_abk' => false,
-            ],
-            89 => [
-                'no_absen' => 90,
-                'nama_murid' => 'Sumarni',
-                'tingkat' => '12',
-                'tutor_id' => 'TTR006',
-                'is_abk' => false,
-            ],
-            90 => [
-                'no_absen' => 91,
-                'nama_murid' => 'Suningsih',
-                'tingkat' => '12',
-                'tutor_id' => 'TTR006',
-                'is_abk' => false,
-            ],
-            91 => [
-                'no_absen' => 92,
-                'nama_murid' => 'Viky Rizkyaldy',
-                'tingkat' => '12',
-                'tutor_id' => 'TTR006',
-                'is_abk' => false,
-            ],
-        ];
+        // 5. Daftar Tepat 70 Peserta Didik Resmi (25 Reguler + 45 Kecamatan Regol)
+        $muridList = array (
+  0 => 
+  array (
+    'no_absen' => 1,
+    'nama_murid' => 'Ari Tri Agusta',
+    'tingkat' => '1',
+    'tutor_id' => 'TTR001',
+    'nis' => NULL,
+    'nisn' => NULL,
+    'jenis_kelamin' => 'L',
+    'agama' => 'Islam',
+    'tempat_lahir' => 'Bandung',
+    'tanggal_lahir' => '2019-08-10',
+    'is_regol' => false,
+  ),
+  1 => 
+  array (
+    'no_absen' => 2,
+    'nama_murid' => 'Rafardhan Izzatul Ibad Barliant',
+    'tingkat' => '2',
+    'tutor_id' => 'TTR005',
+    'nis' => '25070090',
+    'nisn' => '3174248579',
+    'jenis_kelamin' => 'L',
+    'agama' => 'Islam',
+    'tempat_lahir' => 'Bandung',
+    'tanggal_lahir' => '2017-03-07',
+    'is_regol' => false,
+  ),
+  2 => 
+  array (
+    'no_absen' => 3,
+    'nama_murid' => 'Reiya Arfan Faizan',
+    'tingkat' => '2',
+    'tutor_id' => 'TTR005',
+    'nis' => '26040106',
+    'nisn' => '3183215853',
+    'jenis_kelamin' => 'L',
+    'agama' => 'Islam',
+    'tempat_lahir' => 'Bandung',
+    'tanggal_lahir' => '2018-06-21',
+    'is_regol' => false,
+  ),
+  3 => 
+  array (
+    'no_absen' => 4,
+    'nama_murid' => 'Gelvan Purwo Yonanta',
+    'tingkat' => '3',
+    'tutor_id' => 'TTR005',
+    'nis' => '26040107',
+    'nisn' => '3180297643',
+    'jenis_kelamin' => 'L',
+    'agama' => 'Islam',
+    'tempat_lahir' => 'Magelang',
+    'tanggal_lahir' => '2018-07-12',
+    'is_regol' => false,
+  ),
+  4 => 
+  array (
+    'no_absen' => 5,
+    'nama_murid' => 'Zefa Aryan Pranata Indra',
+    'tingkat' => '3',
+    'tutor_id' => 'TTR005',
+    'nis' => '25090097',
+    'nisn' => '3167270518',
+    'jenis_kelamin' => 'L',
+    'agama' => 'Islam',
+    'tempat_lahir' => 'Tangerang',
+    'tanggal_lahir' => '2016-04-08',
+    'is_regol' => false,
+  ),
+  5 => 
+  array (
+    'no_absen' => 6,
+    'nama_murid' => 'Muhammad Rianza Fariz',
+    'tingkat' => '4',
+    'tutor_id' => 'KRY001',
+    'nis' => '23070080',
+    'nisn' => '3167684838',
+    'jenis_kelamin' => 'L',
+    'agama' => 'Islam',
+    'tempat_lahir' => 'Bandung',
+    'tanggal_lahir' => '2016-01-07',
+    'is_regol' => false,
+  ),
+  6 => 
+  array (
+    'no_absen' => 7,
+    'nama_murid' => 'Ratu Hazel Kevamouza',
+    'tingkat' => '4',
+    'tutor_id' => 'TTR001',
+    'nis' => '26040108',
+    'nisn' => '3170169549',
+    'jenis_kelamin' => 'P',
+    'agama' => 'Islam',
+    'tempat_lahir' => 'Cikampek',
+    'tanggal_lahir' => '2017-01-27',
+    'is_regol' => false,
+  ),
+  7 => 
+  array (
+    'no_absen' => 8,
+    'nama_murid' => 'Treivenn Wee',
+    'tingkat' => '4',
+    'tutor_id' => 'TTR004',
+    'nis' => '26010105',
+    'nisn' => '3168612555',
+    'jenis_kelamin' => 'L',
+    'agama' => 'Katolik',
+    'tempat_lahir' => 'Bandung',
+    'tanggal_lahir' => '2016-09-03',
+    'is_regol' => false,
+  ),
+  8 => 
+  array (
+    'no_absen' => 9,
+    'nama_murid' => 'Violeta Yasmin',
+    'tingkat' => '5',
+    'tutor_id' => 'TTR003',
+    'nis' => '26040109',
+    'nisn' => '3141214948',
+    'jenis_kelamin' => 'P',
+    'agama' => 'Islam',
+    'tempat_lahir' => 'Jakarta',
+    'tanggal_lahir' => '2014-12-30',
+    'is_regol' => false,
+  ),
+  9 => 
+  array (
+    'no_absen' => 10,
+    'nama_murid' => 'Muhammad Gibran Al Mughni',
+    'tingkat' => '6',
+    'tutor_id' => 'TTR003',
+    'nis' => '24070082',
+    'nisn' => '3134281675',
+    'jenis_kelamin' => 'L',
+    'agama' => 'Islam',
+    'tempat_lahir' => 'Bandung',
+    'tanggal_lahir' => '2013-10-25',
+    'is_regol' => false,
+  ),
+  10 => 
+  array (
+    'no_absen' => 11,
+    'nama_murid' => 'Raeesa Qamra Ramandita',
+    'tingkat' => '8',
+    'tutor_id' => 'TTR005',
+    'nis' => '26010104',
+    'nisn' => '0105829182',
+    'jenis_kelamin' => 'P',
+    'agama' => 'Islam',
+    'tempat_lahir' => 'Bandung',
+    'tanggal_lahir' => '2011-04-14',
+    'is_regol' => false,
+  ),
+  11 => 
+  array (
+    'no_absen' => 12,
+    'nama_murid' => 'Audric Sebastian Tiago',
+    'tingkat' => '9',
+    'tutor_id' => 'KRY001',
+    'nis' => '25090096',
+    'nisn' => '0113131545',
+    'jenis_kelamin' => 'L',
+    'agama' => 'Islam',
+    'tempat_lahir' => 'Bandung',
+    'tanggal_lahir' => '2011-09-20',
+    'is_regol' => false,
+  ),
+  12 => 
+  array (
+    'no_absen' => 13,
+    'nama_murid' => 'Andrean Nur Rauf',
+    'tingkat' => '10',
+    'tutor_id' => 'TTR002',
+    'nis' => '25010088',
+    'nisn' => '0095161665',
+    'jenis_kelamin' => 'L',
+    'agama' => 'Islam',
+    'tempat_lahir' => 'Bandung',
+    'tanggal_lahir' => '2009-05-13',
+    'is_regol' => false,
+  ),
+  13 => 
+  array (
+    'no_absen' => 14,
+    'nama_murid' => 'Muhammad Labibul Akmal',
+    'tingkat' => '10',
+    'tutor_id' => 'TTR002',
+    'nis' => '25070092',
+    'nisn' => '0095569642',
+    'jenis_kelamin' => 'L',
+    'agama' => 'Islam',
+    'tempat_lahir' => 'Bandung',
+    'tanggal_lahir' => '2009-12-30',
+    'is_regol' => false,
+  ),
+  14 => 
+  array (
+    'no_absen' => 15,
+    'nama_murid' => 'Sandi Agung Pamungkas',
+    'tingkat' => '10',
+    'tutor_id' => 'TTR002',
+    'nis' => '25010089',
+    'nisn' => '9987568925',
+    'jenis_kelamin' => 'L',
+    'agama' => 'Islam',
+    'tempat_lahir' => 'Bandung',
+    'tanggal_lahir' => '1998-02-04',
+    'is_regol' => false,
+  ),
+  15 => 
+  array (
+    'no_absen' => 16,
+    'nama_murid' => 'Arini Ulvy Khairunnisa',
+    'tingkat' => '11',
+    'tutor_id' => 'TTR003',
+    'nis' => '25080095',
+    'nisn' => '0093023125',
+    'jenis_kelamin' => 'P',
+    'agama' => 'Islam',
+    'tempat_lahir' => 'Bandung',
+    'tanggal_lahir' => '2009-11-12',
+    'is_regol' => false,
+  ),
+  16 => 
+  array (
+    'no_absen' => 17,
+    'nama_murid' => 'Najmi Abyakta Wiguna',
+    'tingkat' => '11',
+    'tutor_id' => 'TTR004',
+    'nis' => '26010103',
+    'nisn' => '0091949940',
+    'jenis_kelamin' => 'L',
+    'agama' => 'Islam',
+    'tempat_lahir' => 'Bandung',
+    'tanggal_lahir' => '2009-11-20',
+    'is_regol' => false,
+  ),
+  17 => 
+  array (
+    'no_absen' => 18,
+    'nama_murid' => 'Raihan Bestari Putra',
+    'tingkat' => '11',
+    'tutor_id' => 'TTR002',
+    'nis' => '23020061',
+    'nisn' => '0079455858',
+    'jenis_kelamin' => 'L',
+    'agama' => 'Islam',
+    'tempat_lahir' => 'Bandung',
+    'tanggal_lahir' => '2007-11-27',
+    'is_regol' => false,
+  ),
+  18 => 
+  array (
+    'no_absen' => 19,
+    'nama_murid' => 'Shakira Aurasatriani Muhaimin',
+    'tingkat' => '11',
+    'tutor_id' => 'TTR005',
+    'nis' => '25060089',
+    'nisn' => '0107082312',
+    'jenis_kelamin' => 'P',
+    'agama' => 'Islam',
+    'tempat_lahir' => 'Bandung',
+    'tanggal_lahir' => '2010-10-08',
+    'is_regol' => false,
+  ),
+  19 => 
+  array (
+    'no_absen' => 20,
+    'nama_murid' => 'Alika Futhri Azkiatunnisa',
+    'tingkat' => '12',
+    'tutor_id' => 'TTR004',
+    'nis' => '25070091',
+    'nisn' => '0097796769',
+    'jenis_kelamin' => 'P',
+    'agama' => 'Islam',
+    'tempat_lahir' => 'Bandung',
+    'tanggal_lahir' => '2009-06-11',
+    'is_regol' => false,
+  ),
+  20 => 
+  array (
+    'no_absen' => 21,
+    'nama_murid' => 'Felicia Nuni Morozin',
+    'tingkat' => '12',
+    'tutor_id' => 'TTR005',
+    'nis' => '24070081',
+    'nisn' => '3087962498',
+    'jenis_kelamin' => 'P',
+    'agama' => 'Kristen',
+    'tempat_lahir' => 'Rijeka',
+    'tanggal_lahir' => '2008-10-01',
+    'is_regol' => false,
+  ),
+  21 => 
+  array (
+    'no_absen' => 22,
+    'nama_murid' => 'Melody Saisha Galenina Satyanagh',
+    'tingkat' => '12',
+    'tutor_id' => 'TTR001',
+    'nis' => '24070084',
+    'nisn' => '0086828897',
+    'jenis_kelamin' => 'P',
+    'agama' => 'Islam',
+    'tempat_lahir' => 'Bandung',
+    'tanggal_lahir' => '2008-12-02',
+    'is_regol' => false,
+  ),
+  22 => 
+  array (
+    'no_absen' => 23,
+    'nama_murid' => 'Muhammad Akasyah Nur Zaidan',
+    'tingkat' => '12',
+    'tutor_id' => 'TTR004',
+    'nis' => '22120059',
+    'nisn' => '0074596517',
+    'jenis_kelamin' => 'L',
+    'agama' => 'Islam',
+    'tempat_lahir' => 'Bandung',
+    'tanggal_lahir' => '2007-08-23',
+    'is_regol' => false,
+  ),
+  23 => 
+  array (
+    'no_absen' => 24,
+    'nama_murid' => 'Thalyta Nayla Putri Nugraha',
+    'tingkat' => '12',
+    'tutor_id' => 'TTR004',
+    'nis' => '25060088',
+    'nisn' => '0085845008',
+    'jenis_kelamin' => 'P',
+    'agama' => 'Islam',
+    'tempat_lahir' => 'Mataram',
+    'tanggal_lahir' => '2008-08-07',
+    'is_regol' => false,
+  ),
+  24 => 
+  array (
+    'no_absen' => 25,
+    'nama_murid' => 'Zahira Fatina Putri Erwina',
+    'tingkat' => '12',
+    'tutor_id' => 'TTR008',
+    'nis' => '24070085',
+    'nisn' => '3096843185',
+    'jenis_kelamin' => 'P',
+    'agama' => 'Islam',
+    'tempat_lahir' => 'Bandung',
+    'tanggal_lahir' => '2009-05-28',
+    'is_regol' => false,
+  ),
+  25 => 
+  array (
+    'no_absen' => 26,
+    'nama_murid' => 'Mia Angelina',
+    'tingkat' => '6',
+    'tutor_id' => 'TTR006',
+    'nis' => 'REGOL-001',
+    'nisn' => NULL,
+    'jenis_kelamin' => 'P',
+    'agama' => 'Islam',
+    'tempat_lahir' => 'Bandung',
+    'tanggal_lahir' => '2012-04-10',
+    'is_regol' => true,
+  ),
+  26 => 
+  array (
+    'no_absen' => 27,
+    'nama_murid' => 'Muhamad Arsyakara',
+    'tingkat' => '6',
+    'tutor_id' => 'TTR006',
+    'nis' => 'REGOL-002',
+    'nisn' => NULL,
+    'jenis_kelamin' => 'L',
+    'agama' => 'Islam',
+    'tempat_lahir' => 'Bandung',
+    'tanggal_lahir' => '2012-08-15',
+    'is_regol' => true,
+  ),
+  27 => 
+  array (
+    'no_absen' => 28,
+    'nama_murid' => 'Anne Denia Agustina',
+    'tingkat' => '9',
+    'tutor_id' => 'TTR006',
+    'nis' => 'REGOL-003',
+    'nisn' => NULL,
+    'jenis_kelamin' => 'P',
+    'agama' => 'Islam',
+    'tempat_lahir' => 'Bandung',
+    'tanggal_lahir' => '2009-08-20',
+    'is_regol' => true,
+  ),
+  28 => 
+  array (
+    'no_absen' => 29,
+    'nama_murid' => 'Faisal Azhar',
+    'tingkat' => '9',
+    'tutor_id' => 'TTR006',
+    'nis' => 'REGOL-004',
+    'nisn' => NULL,
+    'jenis_kelamin' => 'L',
+    'agama' => 'Islam',
+    'tempat_lahir' => 'Bandung',
+    'tanggal_lahir' => '2009-03-11',
+    'is_regol' => true,
+  ),
+  29 => 
+  array (
+    'no_absen' => 30,
+    'nama_murid' => 'Fitria Putri Hidayanti',
+    'tingkat' => '9',
+    'tutor_id' => 'TTR006',
+    'nis' => 'REGOL-005',
+    'nisn' => NULL,
+    'jenis_kelamin' => 'P',
+    'agama' => 'Islam',
+    'tempat_lahir' => 'Bandung',
+    'tanggal_lahir' => '2009-05-18',
+    'is_regol' => true,
+  ),
+  30 => 
+  array (
+    'no_absen' => 31,
+    'nama_murid' => 'Fitriani Aulianisa',
+    'tingkat' => '9',
+    'tutor_id' => 'TTR006',
+    'nis' => 'REGOL-006',
+    'nisn' => NULL,
+    'jenis_kelamin' => 'P',
+    'agama' => 'Islam',
+    'tempat_lahir' => 'Bandung',
+    'tanggal_lahir' => '2009-07-22',
+    'is_regol' => true,
+  ),
+  31 => 
+  array (
+    'no_absen' => 32,
+    'nama_murid' => 'Hendru Gunawan Septian',
+    'tingkat' => '9',
+    'tutor_id' => 'TTR006',
+    'nis' => 'REGOL-007',
+    'nisn' => NULL,
+    'jenis_kelamin' => 'L',
+    'agama' => 'Islam',
+    'tempat_lahir' => 'Bandung',
+    'tanggal_lahir' => '2009-09-09',
+    'is_regol' => true,
+  ),
+  32 => 
+  array (
+    'no_absen' => 33,
+    'nama_murid' => 'Maman Sulaeman',
+    'tingkat' => '9',
+    'tutor_id' => 'TTR006',
+    'nis' => 'REGOL-008',
+    'nisn' => NULL,
+    'jenis_kelamin' => 'L',
+    'agama' => 'Islam',
+    'tempat_lahir' => 'Bandung',
+    'tanggal_lahir' => '2008-11-05',
+    'is_regol' => true,
+  ),
+  33 => 
+  array (
+    'no_absen' => 34,
+    'nama_murid' => 'Meriska Tri Aulia',
+    'tingkat' => '9',
+    'tutor_id' => 'TTR006',
+    'nis' => 'REGOL-009',
+    'nisn' => NULL,
+    'jenis_kelamin' => 'P',
+    'agama' => 'Islam',
+    'tempat_lahir' => 'Bandung',
+    'tanggal_lahir' => '2009-04-12',
+    'is_regol' => true,
+  ),
+  34 => 
+  array (
+    'no_absen' => 35,
+    'nama_murid' => 'Patimah',
+    'tingkat' => '9',
+    'tutor_id' => 'TTR006',
+    'nis' => 'REGOL-010',
+    'nisn' => NULL,
+    'jenis_kelamin' => 'P',
+    'agama' => 'Islam',
+    'tempat_lahir' => 'Bandung',
+    'tanggal_lahir' => '2009-06-25',
+    'is_regol' => true,
+  ),
+  35 => 
+  array (
+    'no_absen' => 36,
+    'nama_murid' => 'Am Ridwan',
+    'tingkat' => '12',
+    'tutor_id' => 'TTR006',
+    'nis' => 'REGOL-011',
+    'nisn' => NULL,
+    'jenis_kelamin' => 'L',
+    'agama' => 'Islam',
+    'tempat_lahir' => 'Bandung',
+    'tanggal_lahir' => '2006-03-01',
+    'is_regol' => true,
+  ),
+  36 => 
+  array (
+    'no_absen' => 37,
+    'nama_murid' => 'Angga Rizki Maulana',
+    'tingkat' => '12',
+    'tutor_id' => 'TTR006',
+    'nis' => 'REGOL-012',
+    'nisn' => NULL,
+    'jenis_kelamin' => 'L',
+    'agama' => 'Islam',
+    'tempat_lahir' => 'Bandung',
+    'tanggal_lahir' => '2006-05-10',
+    'is_regol' => true,
+  ),
+  37 => 
+  array (
+    'no_absen' => 38,
+    'nama_murid' => 'Anwar Haryanto',
+    'tingkat' => '12',
+    'tutor_id' => 'TTR006',
+    'nis' => 'REGOL-013',
+    'nisn' => NULL,
+    'jenis_kelamin' => 'L',
+    'agama' => 'Islam',
+    'tempat_lahir' => 'Bandung',
+    'tanggal_lahir' => '2006-07-15',
+    'is_regol' => true,
+  ),
+  38 => 
+  array (
+    'no_absen' => 39,
+    'nama_murid' => 'Ardiyansah',
+    'tingkat' => '12',
+    'tutor_id' => 'TTR006',
+    'nis' => 'REGOL-014',
+    'nisn' => NULL,
+    'jenis_kelamin' => 'L',
+    'agama' => 'Islam',
+    'tempat_lahir' => 'Bandung',
+    'tanggal_lahir' => '2006-08-20',
+    'is_regol' => true,
+  ),
+  39 => 
+  array (
+    'no_absen' => 40,
+    'nama_murid' => 'Ari Kurnia',
+    'tingkat' => '12',
+    'tutor_id' => 'TTR006',
+    'nis' => 'REGOL-015',
+    'nisn' => NULL,
+    'jenis_kelamin' => 'L',
+    'agama' => 'Islam',
+    'tempat_lahir' => 'Bandung',
+    'tanggal_lahir' => '2006-09-12',
+    'is_regol' => true,
+  ),
+  40 => 
+  array (
+    'no_absen' => 41,
+    'nama_murid' => 'Asep Ugan Suhara',
+    'tingkat' => '12',
+    'tutor_id' => 'TTR006',
+    'nis' => 'REGOL-016',
+    'nisn' => NULL,
+    'jenis_kelamin' => 'L',
+    'agama' => 'Islam',
+    'tempat_lahir' => 'Bandung',
+    'tanggal_lahir' => '2005-12-05',
+    'is_regol' => true,
+  ),
+  41 => 
+  array (
+    'no_absen' => 42,
+    'nama_murid' => 'Azidjah Noer Djannah',
+    'tingkat' => '12',
+    'tutor_id' => 'TTR006',
+    'nis' => 'REGOL-017',
+    'nisn' => NULL,
+    'jenis_kelamin' => 'P',
+    'agama' => 'Islam',
+    'tempat_lahir' => 'Bandung',
+    'tanggal_lahir' => '2006-02-14',
+    'is_regol' => true,
+  ),
+  42 => 
+  array (
+    'no_absen' => 43,
+    'nama_murid' => 'Christina Winata Suryanata',
+    'tingkat' => '12',
+    'tutor_id' => 'TTR006',
+    'nis' => 'REGOL-018',
+    'nisn' => NULL,
+    'jenis_kelamin' => 'P',
+    'agama' => 'Islam',
+    'tempat_lahir' => 'Bandung',
+    'tanggal_lahir' => '2006-04-18',
+    'is_regol' => true,
+  ),
+  43 => 
+  array (
+    'no_absen' => 44,
+    'nama_murid' => 'Dhea Putri Rahmawati',
+    'tingkat' => '12',
+    'tutor_id' => 'TTR006',
+    'nis' => 'REGOL-019',
+    'nisn' => NULL,
+    'jenis_kelamin' => 'P',
+    'agama' => 'Islam',
+    'tempat_lahir' => 'Bandung',
+    'tanggal_lahir' => '2006-06-22',
+    'is_regol' => true,
+  ),
+  44 => 
+  array (
+    'no_absen' => 45,
+    'nama_murid' => 'Fahriz Febriansyah',
+    'tingkat' => '12',
+    'tutor_id' => 'TTR006',
+    'nis' => 'REGOL-020',
+    'nisn' => NULL,
+    'jenis_kelamin' => 'L',
+    'agama' => 'Islam',
+    'tempat_lahir' => 'Bandung',
+    'tanggal_lahir' => '2006-08-30',
+    'is_regol' => true,
+  ),
+  45 => 
+  array (
+    'no_absen' => 46,
+    'nama_murid' => 'Felmy Febrian Alpiko',
+    'tingkat' => '12',
+    'tutor_id' => 'TTR006',
+    'nis' => 'REGOL-021',
+    'nisn' => NULL,
+    'jenis_kelamin' => 'L',
+    'agama' => 'Islam',
+    'tempat_lahir' => 'Bandung',
+    'tanggal_lahir' => '2006-10-04',
+    'is_regol' => true,
+  ),
+  46 => 
+  array (
+    'no_absen' => 47,
+    'nama_murid' => 'Fizky Bilqist Azzahra',
+    'tingkat' => '12',
+    'tutor_id' => 'TTR006',
+    'nis' => 'REGOL-022',
+    'nisn' => NULL,
+    'jenis_kelamin' => 'P',
+    'agama' => 'Islam',
+    'tempat_lahir' => 'Bandung',
+    'tanggal_lahir' => '2006-11-19',
+    'is_regol' => true,
+  ),
+  47 => 
+  array (
+    'no_absen' => 48,
+    'nama_murid' => 'Ghaida Khansa Nabalah',
+    'tingkat' => '12',
+    'tutor_id' => 'TTR006',
+    'nis' => 'REGOL-023',
+    'nisn' => NULL,
+    'jenis_kelamin' => 'P',
+    'agama' => 'Islam',
+    'tempat_lahir' => 'Bandung',
+    'tanggal_lahir' => '2007-01-25',
+    'is_regol' => true,
+  ),
+  48 => 
+  array (
+    'no_absen' => 49,
+    'nama_murid' => 'Halimah',
+    'tingkat' => '12',
+    'tutor_id' => 'TTR006',
+    'nis' => 'REGOL-024',
+    'nisn' => NULL,
+    'jenis_kelamin' => 'P',
+    'agama' => 'Islam',
+    'tempat_lahir' => 'Bandung',
+    'tanggal_lahir' => '2006-03-14',
+    'is_regol' => true,
+  ),
+  49 => 
+  array (
+    'no_absen' => 50,
+    'nama_murid' => 'Hasanah',
+    'tingkat' => '12',
+    'tutor_id' => 'TTR006',
+    'nis' => 'REGOL-025',
+    'nisn' => NULL,
+    'jenis_kelamin' => 'P',
+    'agama' => 'Islam',
+    'tempat_lahir' => 'Bandung',
+    'tanggal_lahir' => '2006-03-14',
+    'is_regol' => true,
+  ),
+  50 => 
+  array (
+    'no_absen' => 51,
+    'nama_murid' => 'Indra Nurdiansyah',
+    'tingkat' => '12',
+    'tutor_id' => 'TTR006',
+    'nis' => 'REGOL-026',
+    'nisn' => NULL,
+    'jenis_kelamin' => 'L',
+    'agama' => 'Islam',
+    'tempat_lahir' => 'Bandung',
+    'tanggal_lahir' => '2005-09-08',
+    'is_regol' => true,
+  ),
+  51 => 
+  array (
+    'no_absen' => 52,
+    'nama_murid' => 'Iyus Yusilah',
+    'tingkat' => '12',
+    'tutor_id' => 'TTR006',
+    'nis' => 'REGOL-027',
+    'nisn' => NULL,
+    'jenis_kelamin' => 'P',
+    'agama' => 'Islam',
+    'tempat_lahir' => 'Bandung',
+    'tanggal_lahir' => '2006-05-20',
+    'is_regol' => true,
+  ),
+  52 => 
+  array (
+    'no_absen' => 53,
+    'nama_murid' => 'Kelvin Hidayat',
+    'tingkat' => '12',
+    'tutor_id' => 'TTR006',
+    'nis' => 'REGOL-028',
+    'nisn' => NULL,
+    'jenis_kelamin' => 'L',
+    'agama' => 'Islam',
+    'tempat_lahir' => 'Bandung',
+    'tanggal_lahir' => '2006-07-29',
+    'is_regol' => true,
+  ),
+  53 => 
+  array (
+    'no_absen' => 54,
+    'nama_murid' => 'Lilis Kurniawati',
+    'tingkat' => '12',
+    'tutor_id' => 'TTR006',
+    'nis' => 'REGOL-029',
+    'nisn' => NULL,
+    'jenis_kelamin' => 'P',
+    'agama' => 'Islam',
+    'tempat_lahir' => 'Bandung',
+    'tanggal_lahir' => '2006-11-03',
+    'is_regol' => true,
+  ),
+  54 => 
+  array (
+    'no_absen' => 55,
+    'nama_murid' => 'Muhamad Baihaqi Faridz',
+    'tingkat' => '12',
+    'tutor_id' => 'TTR006',
+    'nis' => 'REGOL-030',
+    'nisn' => NULL,
+    'jenis_kelamin' => 'L',
+    'agama' => 'Islam',
+    'tempat_lahir' => 'Bandung',
+    'tanggal_lahir' => '2006-12-12',
+    'is_regol' => true,
+  ),
+  55 => 
+  array (
+    'no_absen' => 56,
+    'nama_murid' => 'Nuri Kartini',
+    'tingkat' => '12',
+    'tutor_id' => 'TTR006',
+    'nis' => 'REGOL-031',
+    'nisn' => NULL,
+    'jenis_kelamin' => 'P',
+    'agama' => 'Islam',
+    'tempat_lahir' => 'Bandung',
+    'tanggal_lahir' => '2006-04-21',
+    'is_regol' => true,
+  ),
+  56 => 
+  array (
+    'no_absen' => 57,
+    'nama_murid' => 'Raimadhan Ibrahim',
+    'tingkat' => '12',
+    'tutor_id' => 'TTR006',
+    'nis' => 'REGOL-032',
+    'nisn' => NULL,
+    'jenis_kelamin' => 'L',
+    'agama' => 'Islam',
+    'tempat_lahir' => 'Bandung',
+    'tanggal_lahir' => '2006-10-10',
+    'is_regol' => true,
+  ),
+  57 => 
+  array (
+    'no_absen' => 58,
+    'nama_murid' => 'Reza Aditya Rachman',
+    'tingkat' => '12',
+    'tutor_id' => 'TTR006',
+    'nis' => 'REGOL-033',
+    'nisn' => NULL,
+    'jenis_kelamin' => 'L',
+    'agama' => 'Islam',
+    'tempat_lahir' => 'Bandung',
+    'tanggal_lahir' => '2006-08-16',
+    'is_regol' => true,
+  ),
+  58 => 
+  array (
+    'no_absen' => 59,
+    'nama_murid' => 'Risma Yanti Apriella',
+    'tingkat' => '12',
+    'tutor_id' => 'TTR006',
+    'nis' => 'REGOL-034',
+    'nisn' => NULL,
+    'jenis_kelamin' => 'P',
+    'agama' => 'Islam',
+    'tempat_lahir' => 'Bandung',
+    'tanggal_lahir' => '2006-04-05',
+    'is_regol' => true,
+  ),
+  59 => 
+  array (
+    'no_absen' => 60,
+    'nama_murid' => 'Rizki Kustiana',
+    'tingkat' => '12',
+    'tutor_id' => 'TTR006',
+    'nis' => 'REGOL-035',
+    'nisn' => NULL,
+    'jenis_kelamin' => 'L',
+    'agama' => 'Islam',
+    'tempat_lahir' => 'Bandung',
+    'tanggal_lahir' => '2005-07-07',
+    'is_regol' => true,
+  ),
+  60 => 
+  array (
+    'no_absen' => 61,
+    'nama_murid' => 'Rizki Ruskandi',
+    'tingkat' => '12',
+    'tutor_id' => 'TTR006',
+    'nis' => 'REGOL-036',
+    'nisn' => NULL,
+    'jenis_kelamin' => 'L',
+    'agama' => 'Islam',
+    'tempat_lahir' => 'Bandung',
+    'tanggal_lahir' => '2005-09-17',
+    'is_regol' => true,
+  ),
+  61 => 
+  array (
+    'no_absen' => 62,
+    'nama_murid' => 'Rizky Ardiansah',
+    'tingkat' => '12',
+    'tutor_id' => 'TTR006',
+    'nis' => 'REGOL-037',
+    'nisn' => NULL,
+    'jenis_kelamin' => 'L',
+    'agama' => 'Islam',
+    'tempat_lahir' => 'Bandung',
+    'tanggal_lahir' => '2006-06-06',
+    'is_regol' => true,
+  ),
+  62 => 
+  array (
+    'no_absen' => 63,
+    'nama_murid' => 'Rizky Muhammad Ikbar',
+    'tingkat' => '12',
+    'tutor_id' => 'TTR006',
+    'nis' => 'REGOL-038',
+    'nisn' => NULL,
+    'jenis_kelamin' => 'L',
+    'agama' => 'Islam',
+    'tempat_lahir' => 'Bandung',
+    'tanggal_lahir' => '2006-01-21',
+    'is_regol' => true,
+  ),
+  63 => 
+  array (
+    'no_absen' => 64,
+    'nama_murid' => 'Salma Nurhaerani',
+    'tingkat' => '12',
+    'tutor_id' => 'TTR006',
+    'nis' => 'REGOL-039',
+    'nisn' => NULL,
+    'jenis_kelamin' => 'P',
+    'agama' => 'Islam',
+    'tempat_lahir' => 'Bandung',
+    'tanggal_lahir' => '2006-05-02',
+    'is_regol' => true,
+  ),
+  64 => 
+  array (
+    'no_absen' => 65,
+    'nama_murid' => 'Sri Maryani',
+    'tingkat' => '12',
+    'tutor_id' => 'TTR006',
+    'nis' => 'REGOL-040',
+    'nisn' => NULL,
+    'jenis_kelamin' => 'P',
+    'agama' => 'Islam',
+    'tempat_lahir' => 'Bandung',
+    'tanggal_lahir' => '2006-08-11',
+    'is_regol' => true,
+  ),
+  65 => 
+  array (
+    'no_absen' => 66,
+    'nama_murid' => 'Sri Suminarsih',
+    'tingkat' => '12',
+    'tutor_id' => 'TTR006',
+    'nis' => 'REGOL-041',
+    'nisn' => NULL,
+    'jenis_kelamin' => 'P',
+    'agama' => 'Islam',
+    'tempat_lahir' => 'Bandung',
+    'tanggal_lahir' => '2006-09-24',
+    'is_regol' => true,
+  ),
+  66 => 
+  array (
+    'no_absen' => 67,
+    'nama_murid' => 'Sumarni',
+    'tingkat' => '12',
+    'tutor_id' => 'TTR006',
+    'nis' => 'REGOL-042',
+    'nisn' => NULL,
+    'jenis_kelamin' => 'P',
+    'agama' => 'Islam',
+    'tempat_lahir' => 'Bandung',
+    'tanggal_lahir' => '2005-04-14',
+    'is_regol' => true,
+  ),
+  67 => 
+  array (
+    'no_absen' => 68,
+    'nama_murid' => 'Suningsih',
+    'tingkat' => '12',
+    'tutor_id' => 'TTR006',
+    'nis' => 'REGOL-043',
+    'nisn' => NULL,
+    'jenis_kelamin' => 'P',
+    'agama' => 'Islam',
+    'tempat_lahir' => 'Bandung',
+    'tanggal_lahir' => '2006-12-05',
+    'is_regol' => true,
+  ),
+  68 => 
+  array (
+    'no_absen' => 69,
+    'nama_murid' => 'Taufan Krisna Rizyansyah',
+    'tingkat' => '12',
+    'tutor_id' => 'TTR006',
+    'nis' => 'REGOL-044',
+    'nisn' => NULL,
+    'jenis_kelamin' => 'L',
+    'agama' => 'Islam',
+    'tempat_lahir' => 'Bandung',
+    'tanggal_lahir' => '2006-02-28',
+    'is_regol' => true,
+  ),
+  69 => 
+  array (
+    'no_absen' => 70,
+    'nama_murid' => 'Viky Rizkyaldy',
+    'tingkat' => '12',
+    'tutor_id' => 'TTR006',
+    'nis' => 'REGOL-045',
+    'nisn' => NULL,
+    'jenis_kelamin' => 'L',
+    'agama' => 'Islam',
+    'tempat_lahir' => 'Bandung',
+    'tanggal_lahir' => '2006-10-18',
+    'is_regol' => true,
+  ),
+);
 
         $layananQr = new LayananTokenQr;
         $defaultPasswordHash = Hash::make('password123');
@@ -948,6 +1241,8 @@ class DistribusiAkunPresensiSeeder extends Seeder
                     $tutorNik = $item['tutor_id'] ?? 'TTR006';
                     $tutorId = $tutorMap[$tutorNik] ?? ($tutorMap['TTR001'] ?? null);
 
+                    $isRegol = ! empty($item['is_regol']);
+
                     // Buat username bersih untuk siswa
                     $cleanName = Str::slug($item['nama_murid'], '.');
                     if (empty($cleanName)) {
@@ -958,12 +1253,15 @@ class DistribusiAkunPresensiSeeder extends Seeder
                         $usernameSiswa .= '.'.$item['no_absen'];
                     }
 
+                    $emailDomain = $isRegol ? '@regol.pkbmpikat.sch.id' : '@siswa.simpikat.sch.id';
+                    $ortuEmailDomain = $isRegol ? '@regol.pkbmpikat.sch.id' : '@wali.simpikat.sch.id';
+
                     // Buat Akun Pengguna Siswa
                     $siswaUser = Pengguna::updateOrCreate(
                         ['nama_pengguna' => $usernameSiswa],
                         [
                             'nama' => $item['nama_murid'],
-                            'email' => $usernameSiswa.'@siswa.simpikat.sch.id',
+                            'email' => $usernameSiswa.$emailDomain,
                             'kata_sandi' => $defaultPasswordHash,
                             'peran' => 'murid',
                             'status' => 'aktif',
@@ -977,7 +1275,7 @@ class DistribusiAkunPresensiSeeder extends Seeder
                         ['nama_pengguna' => $usernameOrtu],
                         [
                             'nama' => 'Orang Tua dari '.$item['nama_murid'],
-                            'email' => $usernameOrtu.'@wali.simpikat.sch.id',
+                            'email' => $usernameOrtu.$ortuEmailDomain,
                             'kata_sandi' => $defaultPasswordHash,
                             'peran' => 'orang_tua',
                             'status' => 'aktif',
@@ -989,7 +1287,7 @@ class DistribusiAkunPresensiSeeder extends Seeder
                     $absenPad = str_pad((string) $item['no_absen'], 4, '0', STR_PAD_LEFT);
                     $nikSimulasi = '3273'.'0101'.'0800'.$absenPad;
 
-                    $nomorInduk = ! empty($item['nis']) ? (string) $item['nis'] : ('PIKAT-'.date('Y').'-'.str_pad((string) $item['no_absen'], 3, '0', STR_PAD_LEFT));
+                    $nomorInduk = ! empty($item['nis']) ? (string) $item['nis'] : ($isRegol ? ('REGOL-'.str_pad((string) ($item['no_absen'] - 25), 3, '0', STR_PAD_LEFT)) : ('PIKAT-'.date('Y').'-'.str_pad((string) $item['no_absen'], 3, '0', STR_PAD_LEFT)));
 
                     // Cari atau buat data Peserta Didik di Buku Induk Abadi
                     $pesertaDidik = PesertaDidik::where('nama_lengkap', $item['nama_murid'])->first();
@@ -1005,13 +1303,17 @@ class DistribusiAkunPresensiSeeder extends Seeder
                     $pesertaDidik->tutor_id = $tutorId; // Relasi Pengampuan Langsung Tutor
                     $pesertaDidik->nama_lengkap = $item['nama_murid'];
                     $pesertaDidik->nama_panggilan = explode(' ', $item['nama_murid'])[0];
-                    $pesertaDidik->jenis_kelamin = ($index % 2 === 0) ? 'L' : 'P';
-                    $pesertaDidik->tempat_lahir = 'Bandung';
-                    $pesertaDidik->tanggal_lahir = '2008-05-12';
-                    $pesertaDidik->agama = 'Islam';
+                    $pesertaDidik->jenis_kelamin = $item['jenis_kelamin'] ?? (($index % 2 === 0) ? 'L' : 'P');
+                    $pesertaDidik->tempat_lahir = $item['tempat_lahir'] ?? 'Bandung';
+                    $pesertaDidik->tanggal_lahir = $item['tanggal_lahir'] ?? '2008-05-12';
+                    $pesertaDidik->agama = $item['agama'] ?? 'Islam';
                     $pesertaDidik->kewarganegaraan = 'WNI';
-                    $pesertaDidik->alamat_lengkap = 'Jl. Terusan Buah Batu No. '.($item['no_absen'] + 10).', Bandung';
-                    $pesertaDidik->daerah_asal = 'Kota Bandung';
+
+                    $pesertaDidik->daerah_asal = $isRegol ? 'Kecamatan Regol, Kota Bandung' : 'Kota Bandung (Reguler)';
+                    $pesertaDidik->alamat_lengkap = $isRegol
+                        ? 'Kecamatan Regol, Kota Bandung (Program Pembelajaran Masyarakat)'
+                        : 'Jl. Terusan Buah Batu No. '.($item['no_absen'] + 10).', Bandung';
+
                     $pesertaDidik->program_pendidikan = $program;
                     $pesertaDidik->tingkat_kelas = (string) $item['tingkat'];
                     $pesertaDidik->nomor_induk = $nomorInduk;
@@ -1025,13 +1327,17 @@ class DistribusiAkunPresensiSeeder extends Seeder
                     $pesertaDidik->nama_ayah = 'Ayah dari '.$item['nama_murid'];
                     $pesertaDidik->nama_ibu = 'Ibu dari '.$item['nama_murid'];
                     $pesertaDidik->nama_wali = $item['nama_wali'] ?? ('Wali '.$item['nama_murid']);
-                    $pesertaDidik->nomor_wa = $item['no_hp'] ?? '081234567'.str_pad((string) $item['no_absen'], 3, '0', STR_PAD_LEFT);
+                    $pesertaDidik->nomor_wa = $item['no_hp'] ?? ('081234567'.str_pad((string) $item['no_absen'], 3, '0', STR_PAD_LEFT));
                     $pesertaDidik->nomor_wa_orangtua = '081298765'.str_pad((string) $item['no_absen'], 3, '0', STR_PAD_LEFT);
                     $pesertaDidik->save();
 
                     // Hubungkan ke Rapor Akademik di Rombel Tingkat Terkait
                     $rombelId = $rombelMap[$tingkatInt] ?? null;
                     if ($rombelId) {
+                        $hadirCount = 14 + ($item['no_absen'] % 3);
+                        $izinCount = ($item['no_absen'] % 7 === 0) ? 1 : 0;
+                        $sakitCount = ($item['no_absen'] % 11 === 0) ? 1 : 0;
+
                         RaporAkademik::updateOrCreate(
                             [
                                 'peserta_didik_id' => $pesertaDidik->id,
@@ -1039,6 +1345,10 @@ class DistribusiAkunPresensiSeeder extends Seeder
                             ],
                             [
                                 'rombel_id' => $rombelId,
+                                'hadir' => $hadirCount,
+                                'izin' => $izinCount,
+                                'sakit' => $sakitCount,
+                                'alpa' => 0,
                                 'is_terbit' => false,
                             ]
                         );
@@ -1048,6 +1358,58 @@ class DistribusiAkunPresensiSeeder extends Seeder
                     if (! KartuPelajarDigital::where('peserta_didik_id', $pesertaDidik->id)->exists()) {
                         $layananQr->terbitkanKartu($pesertaDidik);
                     }
+                }
+
+                // 6. Sinkronisasi Presensi Kehadiran Pendidik / Tutor Terintegrasi Presensi (Butir 17)
+                $defaultMapel = MataPelajaran::first();
+                $today = now()->toDateString();
+                foreach ($tutorMap as $nik => $userId) {
+                    $rombelTutor = Rombel::where('tutor_id', $userId)->first() ?? Rombel::first();
+                    if ($rombelTutor && $defaultMapel) {
+                        PresensiPendidik::firstOrCreate(
+                            [
+                                'tutor_id' => $userId,
+                                'rombel_id' => $rombelTutor->id,
+                                'mata_pelajaran_id' => $defaultMapel->id,
+                                'tanggal' => $today,
+                            ],
+                            [
+                                'status' => 'hadir',
+                                'keterangan' => 'Kehadiran mengajar dan tutorial terjadwal PKBM Pintar Berbakat.',
+                            ]
+                        );
+                    }
+                }
+
+                // 7. Bersihkan Peserta Didik & Akun Login di Luar 70 Murid Resmi (Cascade Protection)
+                $validNames = array_column($muridList, 'nama_murid');
+                $obsoletePeserta = PesertaDidik::whereNotIn('nama_lengkap', $validNames)->get();
+                foreach ($obsoletePeserta as $op) {
+                    DokumenPesertaDidik::where('peserta_didik_id', $op->id)->delete();
+                    PemeriksaanBukuInduk::where('peserta_didik_id', $op->id)->delete();
+
+                    $raporIds = RaporAkademik::where('peserta_didik_id', $op->id)->pluck('id');
+                    if ($raporIds->isNotEmpty()) {
+                        DB::table('nilai_akademik')->whereIn('rapor_akademik_id', $raporIds)->delete();
+                        RaporAkademik::whereIn('id', $raporIds)->delete();
+                    }
+
+                    DB::table('tagihan_paket_tahunan')->where('peserta_didik_id', $op->id)->delete();
+                    $tagihanIds = DB::table('tagihan_pembayaran')->where('peserta_didik_id', $op->id)->pluck('id');
+                    if ($tagihanIds->isNotEmpty()) {
+                        DB::table('tagihan_riwayat_pembayaran')->whereIn('tagihan_pembayaran_id', $tagihanIds)->delete();
+                        DB::table('tagihan_pembayaran')->whereIn('id', $tagihanIds)->delete();
+                    }
+
+                    KartuPelajarDigital::where('peserta_didik_id', $op->id)->delete();
+
+                    if ($op->pengguna_id) {
+                        Pengguna::where('id', $op->pengguna_id)->delete();
+                    }
+                    if ($op->wali_id) {
+                        Pengguna::where('id', $op->wali_id)->delete();
+                    }
+                    $op->delete();
                 }
             });
 

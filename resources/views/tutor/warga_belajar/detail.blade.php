@@ -13,18 +13,7 @@
 @endsection
 
 @section('konten')
-    {{-- Alert Flash Message --}}
-    @if(session('sukses'))
-        <div class="mb-6 p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold flex items-center justify-between">
-            <div class="flex items-center gap-2">
-                <x-komponen.ikon nama="check-circle" kelas="w-4 h-4 text-emerald-600 shrink-0" />
-                <span>{{ session('sukses') }}</span>
-            </div>
-            <button type="button" onclick="this.parentElement.remove()" class="text-emerald-600 hover:text-emerald-900 cursor-pointer">
-                <x-komponen.ikon nama="x" kelas="w-3.5 h-3.5" />
-            </button>
-        </div>
-    @endif
+
 
     {{-- Header Profil --}}
     <div class="mb-6 flex flex-col md:flex-row md:items-center md:justify-between gap-4">

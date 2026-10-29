@@ -31,15 +31,20 @@
                 <div id="notifikasi-kontak" class="notifikasi hidden mb-5" aria-live="polite"></div>
 
                 @if(session('sukses'))
-                    <div class="notifikasi notifikasi-sukses mb-5">
-                        <span>✓</span>
-                        <div>
-                            <p>{{ session('sukses') }}</p>
+                    <div class="mb-6 p-4 sm:p-5 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-xs shadow-xs flex items-start gap-3.5">
+                        <div class="p-2 rounded-xl bg-emerald-100 text-emerald-700 shrink-0 mt-0.5">
+                            <x-komponen.ikon nama="check-circle" kelas="w-5 h-5" />
+                        </div>
+                        <div class="space-y-2 flex-1">
+                            <p class="font-bold text-sm leading-snug">{{ session('sukses') }}</p>
                             @if(session('url_wa'))
-                                <a href="{{ session('url_wa') }}" target="_blank" rel="noopener noreferrer"
-                                   class="btn btn-emerald btn-sm mt-3">
-                                    Lanjut ke WhatsApp →
-                                </a>
+                                <div class="pt-1">
+                                    <a href="{{ session('url_wa') }}" target="_blank" rel="noopener noreferrer"
+                                       class="inline-flex items-center gap-2 px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold transition-all shadow-xs">
+                                        <x-komponen.ikon nama="whatsapp" kelas="w-4 h-4" />
+                                        <span>Lanjut ke WhatsApp Admin</span>
+                                    </a>
+                                </div>
                             @endif
                         </div>
                     </div>

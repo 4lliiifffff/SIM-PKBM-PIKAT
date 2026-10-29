@@ -6,6 +6,7 @@
 <div x-data="{
         notifikasiList: [],
         tambah(tipe, pesan, judul = '', durasi = 4500) {
+            if (!pesan) return;
             const id = Date.now() + Math.random().toString(36).substr(2, 4);
             const item = { id, tipe, pesan, judul, show: true, durasi };
             this.notifikasiList.push(item);
@@ -25,18 +26,27 @@
         }
     }"
     x-init="
-        @if(session('sukses') || session('pesan_sukses'))
-            tambah('sukses', {{ Js::from(session('sukses') ?? session('pesan_sukses')) }}, 'Berhasil!', 4500);
+        {{-- Flash Session Sukses (Mendukung 'sukses', 'pesan_sukses', 'success') --}}
+        @if(session('sukses') || session('pesan_sukses') || session('success'))
+            tambah('sukses', {{ Js::from(session('sukses') ?? session('pesan_sukses') ?? session('success')) }}, 'Berhasil!', 4500);
         @endif
-        @if(session('error') || session('pesan_error'))
-            tambah('error', {{ Js::from(session('error') ?? session('pesan_error')) }}, 'Gagal!', 6000);
+
+        {{-- Flash Session Error (Mendukung 'error', 'pesan_error', 'gagal') --}}
+        @if(session('error') || session('pesan_error') || session('gagal'))
+            tambah('error', {{ Js::from(session('error') ?? session('pesan_error') ?? session('gagal')) }}, 'Gagal!', 6000);
         @endif
-        @if(session('peringatan'))
-            tambah('peringatan', {{ Js::from(session('peringatan')) }}, 'Perhatian!', 5000);
+
+        {{-- Flash Session Peringatan (Mendukung 'peringatan', 'warning') --}}
+        @if(session('peringatan') || session('warning'))
+            tambah('peringatan', {{ Js::from(session('peringatan') ?? session('warning')) }}, 'Perhatian!', 5000);
         @endif
-        @if(session('info'))
-            tambah('info', {{ Js::from(session('info')) }}, 'Informasi', 4500);
+
+        {{-- Flash Session Info (Mendukung 'info', 'pesan', 'status') --}}
+        @if(session('info') || session('pesan') || session('status'))
+            tambah('info', {{ Js::from(session('info') ?? session('pesan') ?? session('status')) }}, 'Informasi', 4500);
         @endif
+
+        {{-- Validasi Kesalahan Formulir Laravel ($errors) --}}
         @if(isset($errors) && $errors->any())
             @php
                 $pesanErrorGabungan = implode(' • ', $errors->all());
@@ -44,18 +54,19 @@
             tambah('error', {{ Js::from($pesanErrorGabungan) }}, 'Kesalahan Validasi Formulir', 7000);
         @endif
 
+        {{-- Event Listener Global JavaScript --}}
         window.addEventListener('notifikasi', (e) => {
             if (e.detail) {
                 tambah(
                     e.detail.tipe || 'sukses',
                     e.detail.pesan || '',
-                    e.detail.judul || (e.detail.tipe === 'error' ? 'Gagal!' : (e.detail.tipe === 'peringatan' ? 'Perhatian!' : 'Berhasil!')),
+                    e.detail.judul || (e.detail.tipe === 'error' ? 'Gagal!' : (e.detail.tipe === 'peringatan' ? 'Perhatian!' : (e.detail.tipe === 'info' ? 'Informasi' : 'Berhasil!'))),
                     e.detail.durasi || 4500
                 );
             }
         });
     "
-    class="fixed top-5 right-4 sm:right-6 z-[9999] max-w-sm sm:max-w-md w-[calc(100vw-2rem)] flex flex-col gap-3 pointer-events-none"
+    class="fixed top-5 right-4 sm:right-6 z-[99999] max-w-sm sm:max-w-md w-[calc(100vw-2rem)] flex flex-col gap-3 pointer-events-none"
     role="region"
     aria-label="Pemberitahuan Sistem">
 
@@ -120,3 +131,28 @@
         </div>
     </template>
 </div>
+
+{{-- Global Helper Script untuk Pemanggilan JavaScript Simpel --}}
+<script>
+    if (typeof window.notifikasi === 'undefined') {
+        window.notifikasi = {
+            tambah(tipe, pesan, judul = '', durasi = 4500) {
+                window.dispatchEvent(new CustomEvent('notifikasi', {
+                    detail: { tipe, pesan, judul, durasi }
+                }));
+            },
+            sukses(pesan, judul = 'Berhasil!', durasi = 4500) {
+                this.tambah('sukses', pesan, judul, durasi);
+            },
+            error(pesan, judul = 'Gagal!', durasi = 6000) {
+                this.tambah('error', pesan, judul, durasi);
+            },
+            peringatan(pesan, judul = 'Perhatian!', durasi = 5000) {
+                this.tambah('peringatan', pesan, judul, durasi);
+            },
+            info(pesan, judul = 'Informasi', durasi = 4500) {
+                this.tambah('info', pesan, judul, durasi);
+            }
+        };
+    }
+</script>

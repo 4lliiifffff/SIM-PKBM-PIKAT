@@ -20,6 +20,9 @@ class PenggajianTutorDetail extends Model
         'tanggal_kegiatan',
         'jenis_kegiatan',
         'deskripsi',
+        'durasi_menit',
+        'is_abk',
+        'jumlah_rombel',
         'volume',
         'tarif_satuan',
         'subtotal',
@@ -29,10 +32,63 @@ class PenggajianTutorDetail extends Model
 
     protected $casts = [
         'tanggal_kegiatan' => 'date',
+        'durasi_menit' => 'integer',
+        'is_abk' => 'boolean',
+        'jumlah_rombel' => 'integer',
         'volume' => 'integer',
         'tarif_satuan' => 'float',
         'subtotal' => 'float',
     ];
+
+    /**
+     * Accessor durasi sesi mengajar (dalam menit), fallback ke acuan durasi SK jika belum tersimpan.
+     */
+    public function getDurasiMenitAttribute(): ?int
+    {
+        return $this->attributes['durasi_menit'] ?? $this->skItem?->durasi_menit ?? null;
+    }
+
+    /**
+     * Accessor indikator kelas ABK, fallback ke acuan SK jika belum tersimpan.
+     */
+    public function getIsAbkAttribute(): bool
+    {
+        return (bool) ($this->attributes['is_abk'] ?? $this->skItem?->is_abk ?? false);
+    }
+
+    /**
+     * Accessor jumlah rombel pada sesi gabungan.
+     */
+    public function getJumlahRombelAttribute(): int
+    {
+        return (int) ($this->attributes['jumlah_rombel'] ?? ($this->jenis_kegiatan === 'gabungan_komunitas' ? $this->volume : 1));
+    }
+
+    /**
+     * Accessor label moda pembelajaran (Komunitas vs Distance Learning).
+     */
+    public function getModaLabelAttribute(): string
+    {
+        if ($this->skItem && str_starts_with($this->skItem->kode_item, 'DL')) {
+            return 'Distance Learning (Online)';
+        }
+        if (str_contains(strtolower($this->deskripsi), 'distance learning') || str_contains(strtolower($this->deskripsi), 'online')) {
+            return 'Distance Learning (Online)';
+        }
+        if (($this->skItem && $this->skItem->kode_item === 'KOM_GABUNGAN') || str_contains(strtolower($this->deskripsi), 'gabungan')) {
+            return 'Gabungan Komunitas';
+        }
+
+        return 'Komunitas (Tatap Muka)';
+    }
+
+    /**
+     * Cek apakah sesi bertipe Distance Learning / Online.
+     */
+    public function getIsDlAttribute(): bool
+    {
+        return str_contains($this->moda_label, 'Distance Learning');
+    }
 
     /**
      * Relasi ke induk penggajian.

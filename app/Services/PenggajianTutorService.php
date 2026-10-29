@@ -138,6 +138,9 @@ class PenggajianTutorService
                 if ($isAbk) {
                     $matchedItem = $skItems->firstWhere('kode_item', 'KOM_2JAM_ABK');
                     $deskripsi = 'Tutorial Komunitas ABK (2 Jam)';
+                } elseif (! empty($sesi['is_flat_pertemuan']) && $skItems->firstWhere('kode_item', 'KOM_FLAT')) {
+                    $matchedItem = $skItems->firstWhere('kode_item', 'KOM_FLAT');
+                    $deskripsi = 'Tutorial Komunitas Flat (Bebas Waktu & Jumlah Murid)';
                 } elseif ($durasi >= 180) {
                     $matchedItem = $skItems->firstWhere('kode_item', 'KOM_3JAM');
                     $deskripsi = 'Tutorial Komunitas (3 Jam)';
@@ -182,6 +185,9 @@ class PenggajianTutorService
                 'tanggal_kegiatan' => $tanggal,
                 'jenis_kegiatan' => 'tutorial',
                 'deskripsi' => $deskripsi.(! empty($sesi['keterangan']) ? " - {$sesi['keterangan']}" : ''),
+                'durasi_menit' => $durasi,
+                'is_abk' => $isAbk,
+                'jumlah_rombel' => $jumlahRombel,
                 'volume' => $volume,
                 'tarif_satuan' => $tarif,
                 'subtotal' => $subtotal,
