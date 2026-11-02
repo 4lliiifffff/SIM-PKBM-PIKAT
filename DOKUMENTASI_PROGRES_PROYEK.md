@@ -1447,6 +1447,68 @@ erDiagram
      - Menstandarisasi tampilan pesan error formulir pada halaman profil tutor, murid, orang tua, dan asesor.
 - **Kepatuhan Aturan**: 100% Bahasa Indonesia baku, bebas em-dash, tanpa efek blur, anti-redundansi ikon, mobile-first, dan touch target minimal 44x44px.
 
+### [2026-10-30] Pembaruan Dokumen PMB (Rapor Terakhir) & Perbaikan URL Pasfoto 403 Forbidden
+- **Latar Belakang & Masalah Teridentifikasi**:
+  - Pada formulir PMB online (`/pmb/daftar`) dan portal orang tua (`/orangtua/pendaftaran`), dokumen akademik yang disediakan baru sebatas Ijazah Terakhir/SKL dan Surat Psikolog, belum menyediakan slot unggah untuk dokumen wajib Rapor Terakhir / Transkrip Nilai Terakhir.
+  - Tautan berkas pasfoto peserta didik hasil konversi PMB menghasilkan HTTP 403 Forbidden (`https://www.vericult.biz.id/storage/storage/dokumen_pmb/sqWSjUr6CK94e1FvyJJrrCjIpeC1mdprZIL7Ekzm.jpg`). Masalah ini dipicu oleh penambahan string manual `'storage/' . $dokumenPasfoto->path_berkas` pada [TerimaPmbKeBukuIndukAction.php](file:///c:/laragon/www/SIMPIKAT/app/Actions/PMB/TerimaPmbKeBukuIndukAction.php), sementara seluruh template Blade memanggil fungsi bawaan `asset('storage/' . $siswa->pasfoto_url)`. Akibatnya terjadi duplikasi awalan URL menjadi `/storage/storage/...` yang ditolak oleh web server.
+- **Implementasi Solusi & Penyesuaian Kode**:
+  1. **Penambahan Input Dokumen Rapor Terakhir pada PMB**:
+     - Memperbarui formulir pendaftaran publik [resources/views/publik/pmb/daftar.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/publik/pmb/daftar.blade.php) dengan menambahkan komponen drag-and-drop upload untuk `berkas_rapor` (label: "Rapor Terakhir / Transkrip Nilai").
+     - Memperbarui formulir pendaftaran orang tua [resources/views/orangtua/pendaftaran.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/orangtua/pendaftaran.blade.php) dengan slot unggah `berkas_rapor`.
+     - Memperbarui controller [PmbPendaftaranController.php](file:///c:/laragon/www/SIMPIKAT/app/Http/Controllers/Publik/PmbPendaftaranController.php) dan [OrangTuaPendaftaranController.php](file:///c:/laragon/www/SIMPIKAT/app/Http/Controllers/OrangTua/OrangTuaPendaftaranController.php) untuk memvalidasi `berkas_rapor` (mimes: jpg, jpeg, png, webp, pdf maks 5MB) dan menyimpannya secara otomatis ke `DokumenPesertaDidik` dengan jenis dokumen `rapor_sebelumnya`.
+     - Memperbarui konstanta `DAFTAR_JENIS_DOKUMEN` pada [DokumenPesertaDidik.php](file:///c:/laragon/www/SIMPIKAT/app/Models/DokumenPesertaDidik.php) agar mengenali `rapor_terakhir` dan `rapor_sebelumnya` dengan label baku "Rapor / Transkrip Nilai Terakhir".
+  2. **Perbaikan Masalah URL Pasfoto 403 Forbidden**:
+     - Menghilangkan hardcoded prefix `'storage/'` pada [TerimaPmbKeBukuIndukAction.php](file:///c:/laragon/www/SIMPIKAT/app/Actions/PMB/TerimaPmbKeBukuIndukAction.php), sehingga path pasfoto disimpan bersih relatif terhadap disk public (`dokumen_pmb/...`).
+     - Menambahkan accessor dan mutator otomatis pada [PesertaDidik.php](file:///c:/laragon/www/SIMPIKAT/app/Models/PesertaDidik.php) (`getPasfotoUrlAttribute` & `setPasfotoUrlAttribute`) dan [DokumenPesertaDidik.php](file:///c:/laragon/www/SIMPIKAT/app/Models/DokumenPesertaDidik.php) (`getPathBerkasAttribute` & `setPathBerkasAttribute`) untuk menyaring dan memotong awalan `storage/` jika tidak sengaja tersimpan.
+     - Membersihkan baris data eksisting di basis data MySQL di mana pasfoto tersimpan dengan prefix `storage/` menjadi `dokumen_pmb/...`.
+  3. **Pengujian Otomatis**:
+     - Dibuat feature test baru [tests/Feature/PmbDokumenDanPasfotoTest.php](file:///c:/laragon/www/SIMPIKAT/tests/Feature/PmbDokumenDanPasfotoTest.php) dengan 4 skenario pengujian komprehensif (100% lulus).
+     - Menjalankan seluruh test suite sistem (189 tests, 800 assertions, 100% passed).
+- **Kepatuhan Aturan**: 100% Bahasa Indonesia baku, bebas karakter em-dash, tanpa efek blur, anti-redundansi simbol, layout responsif mobile-first, dan touch target minimal 44x44px.
+
+### [2026-10-30] Implementasi Halaman Detail Pendaftar PMB & Alur Manajemen Status
+- **Latar Belakang & Masalah Teridentifikasi**:
+  - Pada antarmuka admin PMB sebelumnya (`admin.pmb.index`), admin hanya dapat melihat ringkasan singkat dalam tabel dan langsung menekan tombol terima ke Buku Induk tanpa memiliki halaman khusus untuk meninjau secara mendalam biodata lengkap, riwayat formulir, catatan pendaftar, dan pratinjau berkas dokumen yang diunggah.
+  - Belum tersedia fitur bagi admin untuk memperbarui status pendaftar (menandai 'baru', 'sedang diproses', atau 'ditolak') secara terstruktur.
+- **Implementasi Solusi & Penyesuaian Kode**:
+  1. **Pembuatan Rute & Method Controller**:
+     - Menambahkan rute `admin.pmb.tampil` (`GET /admin/pmb/{pmb}`), `admin.pmb.status` (`PATCH /admin/pmb/{pmb}/status`), dan `admin.pmb.hapus` (`DELETE /admin/pmb/{pmb}`) pada [routes/admin.php](file:///c:/laragon/www/SIMPIKAT/routes/admin.php).
+     - Menambahkan method `tampil()`, `updateStatus()`, dan `hapus()` pada [PmbAdminController.php](file:///c:/laragon/www/SIMPIKAT/app/Http/Controllers/Admin/PmbAdminController.php) dengan proteksi integritas agar pendaftar yang sudah berstatus 'diterima' tidak dapat diubah status atau dihapus sembarangan.
+  2. **Pembuatan Tampilan Detail PMB Terstandarisasi**:
+     - Membuat berkas antarmuka [resources/views/admin/pmb/tampil.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/admin/pmb/tampil.blade.php) dengan arsitektur Bento Grid & Double-Bezel Card yang mencakup:
+       - Pratinjau pasfoto resmi 3x4 dan badge status kontras.
+       - Tabel biodata lengkap (Nama, WhatsApp, TTL & Usia terhitung, asal daerah, domisili, status domisili luar negeri, program kesetaraan, akun pemohon).
+       - Galeri kartu dokumen persyaratan (Pasfoto, KK, Akta, KTP, Ijazah, Rapor Terakhir, Asesmen Psikolog) dengan tombol pratinjau langsung ke tab baru.
+       - Panel alur tahapan verifikasi PMB 3 langkah dan checklist berkas wajib Kemendikbudristek.
+       - Modal operasional adaptif mobile-first bottom-sheet (`modal-operasional`) dengan live-search dropdown (`dropdown-searchable`) untuk memperbarui status verifikasi.
+  3. **Penyelarasan Tampilan Daftar PMB (`index.blade.php`)**:
+     - Menambahkan tombol aksi "Detail" pada setiap baris tabel desktop dan tombol "Lihat Detail" ramah jempol pada kartu mobile.
+     - Nama pendaftar kini dapat diklik langsung untuk menuju ke halaman detail.
+  4. **Pengujian Fungsionalitas**:
+     - Menambahkan skenario uji pada [tests/Feature/PmbDokumenDanPasfotoTest.php](file:///c:/laragon/www/SIMPIKAT/tests/Feature/PmbDokumenDanPasfotoTest.php) (6 pengujian, 29 asersi, 100% lulus).
+     - Menjalankan seluruh test suite Laravel (193 tests, 816 assertions, 100% passed).
+- **Kepatuhan Aturan**: 100% Bahasa Indonesia baku, bebas karakter em-dash, tanpa efek blur, anti-redundansi ikon, layout responsif mobile-first, dan touch target minimal 44x44px.
+
+### [2026-11-02] Pembersihan Data Klaim Non-Faktual & Penyelarasan Keunggulan Kelembagaan
+- **Latar Belakang & Masalah Teridentifikasi**:
+  - Ditemukan data statistik klaim pemasaran yang tidak faktual dan tidak aktual pada halaman beranda publik ([resources/views/publik/beranda.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/publik/beranda.blade.php)), seperti: *"Dipercaya ribuan keluarga Indonesia"*, *"1.500+ Lulusan Aktif"*, *"98% Tingkat Kelulusan"*, *"15+ Tahun Beroperasi"*, *"12+ Mitra Lembaga"*, serta teks peninggalan program vokasi pada slider hero.
+  - Klaim angka artifisial tersebut bertentangan dengan prinsip integritas data riil PKBM Pintar Berbakat yang berfokus murni pada Pendidikan Kesetaraan Paket A, Paket B, dan Paket C.
+- **Implementasi Solusi & Penyesuaian Kode**:
+  1. **Penghapusan Seluruh Klaim Angka Non-Faktual**:
+     - Menghapus blok kartu statistik buatan *"1.500+ Lulusan Aktif"*, *"98% Tingkat Kelulusan"*, *"15+ Tahun Beroperasi"*, dan *"12+ Mitra Lembaga"*.
+     - Menghapus baris komentar usang yang menyimpan skema statistik lama di beranda.
+     - Membersihkan penyebutan *"Kursus Vokasi"* pada fallback deskripsi hero slider agar selaras dengan ketetapan fokus murni pendidikan kesetaraan.
+  2. **Penggantian dengan Pilar Keunggulan Faktual & Terverifikasi**:
+     - Menggantikan visual card beranda dengan kartu pilar kelembagaan resmi berarsitektur bento:
+       - **Regulasi Resmi**: Kurikulum Merdeka Kemendikbudristek No. 12 Tahun 2024 (Fase A s.d. Fase F tanpa sekat penjurusan).
+       - **Ijazah Negara**: Hak kesetaraan penuh yang diakui sah secara nasional untuk melanjutkan kuliah ke PTN/PTS atau karir kerja.
+       - **Integritas Data**: Buku Induk Register Abadi Kemendikbudristek Bagian A s.d. L dengan nomor registrasi unik dan validasi NISN.
+       - **Moda Belajar**: Fleksibel dan adaptif (tutorial tatap muka dan mandiri daring bagi warga belajar domestik hingga mancanegara).
+       - Status legalitas: Terdaftar resmi di Dapodik Kemendikbudristek dan binaan Dinas Pendidikan Kota Bandung.
+  3. **Pengujian Sistem**:
+     - Memastikan seluruh pengujian otomatis (193 tests, 816 assertions, 100% passed) berjalan mulus tanpa kegagalan.
+- **Kepatuhan Aturan**: 100% Bahasa Indonesia baku, bebas karakter em-dash, tanpa efek blur, anti-redundansi ikon, layout responsif mobile-first, dan touch target minimal 44x44px.
+
 ---
 
 ## 6. Panduan Penggunaan Dokumen Ini untuk Pembuatan Dokumen Formal

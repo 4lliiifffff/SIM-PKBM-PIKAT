@@ -1,4 +1,4 @@
-@extends('layouts.publik')
+﻿@extends('layouts.publik')
 
 @section('judul', 'Pendaftaran Murid Baru (PMB) - ' . setting('nama_lembaga', 'PKBM Pintar Berbakat'))
 @section('deskripsi', 'Formulir pendaftaran Penerimaan Murid Baru (PMB) kesetaraan Paket A, B, C, dan Vokasi.')
@@ -10,7 +10,7 @@
     <div class="wadah relative z-2 max-w-2xl mx-auto">
         {{-- Header Section --}}
         <div class="text-center mb-12">
-            <h1 class="text-4xl sm:text-5xl font-serif italic text-ink-900 mt-2 tracking-tight">
+            <h1 class="text-3xl sm:text-4xl md:text-5xl font-serif italic text-ink-900 mt-2 tracking-tight">
                 Formulir Pendaftaran
             </h1>
             <p class="text-sm sm:text-base text-muted-600 mt-3 font-medium max-w-md mx-auto leading-relaxed">
@@ -19,7 +19,7 @@
         </div>
 
         {{-- Form Card --}}
-        <div class="bg-white rounded-3xl border border-surface-border p-6 sm:p-10 shadow-xs">
+        <div class="bg-white rounded-2xl sm:rounded-3xl border border-surface-border p-4 sm:p-7 md:p-10 shadow-xs">
             @if($errors->any())
                 <div class="mb-6 p-4 bg-merah-50 border border-merah-100 rounded-2xl text-xs text-merah-700 space-y-1">
                     @foreach ($errors->all() as $error)
@@ -34,15 +34,15 @@
                 {{-- Kategori Pendaftar --}}
                 <div>
                     <label class="block text-xs font-bold uppercase tracking-wider text-muted-600 mb-2.5">Kategori Pendaftar</label>
-                    <div class="grid grid-cols-2 gap-4">
-                        <label class="flex items-center gap-3 p-4 border border-surface-border rounded-2xl cursor-pointer hover:bg-surface-base transition-colors">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
+                        <label class="flex items-center gap-3 p-3.5 sm:p-4 border border-surface-border rounded-xl sm:rounded-2xl cursor-pointer hover:bg-surface-base transition-colors">
                             <input type="radio" name="kategori_pendaftar" value="calon_siswa" checked required class="text-navy-800 focus:ring-navy-800">
                             <div>
                                 <span class="text-sm font-bold text-ink-900 block">Calon Murid</span>
                                 <span class="text-[10px] text-muted-600 font-medium">Mendaftar sendiri</span>
                             </div>
                         </label>
-                        <label class="flex items-center gap-3 p-4 border border-surface-border rounded-2xl cursor-pointer hover:bg-surface-base transition-colors">
+                        <label class="flex items-center gap-3 p-3.5 sm:p-4 border border-surface-border rounded-xl sm:rounded-2xl cursor-pointer hover:bg-surface-base transition-colors">
                             <input type="radio" name="kategori_pendaftar" value="orang_tua" required class="text-navy-800 focus:ring-navy-800">
                             <div>
                                 <span class="text-sm font-bold text-ink-900 block">Orang Tua / Wali</span>
@@ -102,8 +102,8 @@
                 </div>
 
                 {{-- Upload Dokumen Persyaratan --}}
-                <div class="p-5 bg-slate-50 border border-slate-200 rounded-2xl space-y-4">
-                    <div class="flex items-center justify-between border-b border-slate-200 pb-2">
+                <div class="p-3.5 sm:p-5 bg-slate-50 border border-slate-200 rounded-xl sm:rounded-2xl space-y-4">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between border-b border-slate-200 pb-2 gap-1 sm:gap-0">
                         <h3 class="text-xs font-bold uppercase tracking-wider text-navy-800 flex items-center gap-2">
                             <span></span> Dokumen Persyaratan (Opsional / Dapat Menyusul)
                         </h3>
@@ -190,17 +190,26 @@
                                     'name' => 'berkas_ijazah',
                                     'label' => 'Ijazah Terakhir / SKL',
                                     'accept' => 'image/jpeg,image/png,image/webp,application/pdf',
-                                    'hint' => 'Ijazah jenjang sebelumnya (SD/SMP) atau SKL',
+                                    'hint' => 'Ijazah jenjang sebelumnya (SD/SMP) atau SKL (Maks. 5MB)',
                                     'height' => 'h-32'
                                 ])
                             </div>
                             <div>
                                 @include('komponen.ui.drag-drop-upload', [
-                                    'name' => 'berkas_surat_psikolog',
-                                    'label' => 'Surat Keterangan / Asesmen Psikolog',
+                                    'name' => 'berkas_rapor',
+                                    'label' => 'Rapor Terakhir / Transkrip Nilai',
                                     'accept' => 'image/jpeg,image/png,image/webp,application/pdf',
-                                    'hint' => 'Khusus murid berkebutuhan khusus (ABK) atau rekomendasi asesmen',
+                                    'hint' => 'Scan/foto buku rapor semester/jenjang terakhir (Maks. 5MB)',
                                     'height' => 'h-32'
+                                ])
+                            </div>
+                            <div class="sm:col-span-2">
+                                @include('komponen.ui.drag-drop-upload', [
+                                    'name' => 'berkas_surat_psikolog',
+                                    'label' => 'Surat Keterangan / Asesmen Psikolog (Opsional)',
+                                    'accept' => 'image/jpeg,image/png,image/webp,application/pdf',
+                                    'hint' => 'Khusus murid berkebutuhan khusus (ABK) atau rekomendasi asesmen psikolog',
+                                    'height' => 'h-28'
                                 ])
                             </div>
                         </div>
@@ -224,7 +233,7 @@
                 </div>
 
                 <div class="pt-4 border-t border-surface-border">
-                    <button type="submit" class="w-full py-3.5 bg-navy-800 hover:bg-navy-700 text-white font-bold uppercase tracking-wider text-xs rounded-2xl transition-colors shadow-xs">
+                    <button type="submit" class="w-full py-3.5 bg-navy-800 hover:bg-navy-700 text-white font-bold uppercase tracking-wider text-xs sm:text-sm rounded-xl sm:rounded-2xl transition-all shadow-md active:scale-[0.99] min-h-[46px] flex items-center justify-center">
                         Kirim Pendaftaran Murid Baru
                     </button>
                 </div>

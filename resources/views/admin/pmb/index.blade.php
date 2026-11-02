@@ -86,7 +86,7 @@
                         <tr class="hover:bg-surface-subtle transition-colors">
                             <td class="px-6 py-4 font-mono font-semibold text-ink-900 text-xs">{{ $p->nomor_pendaftaran }}</td>
                             <td class="px-6 py-4">
-                                <div class="font-semibold text-ink-900">{{ $p->nama_lengkap }}</div>
+                                <a href="{{ route('admin.pmb.tampil', $p->id) }}" class="font-semibold text-ink-900 hover:text-navy-800 hover:underline block">{{ $p->nama_lengkap }}</a>
                                 @if($p->dokumen && $p->dokumen->count() > 0)
                                     <div class="flex flex-wrap gap-1.5 mt-1.5">
                                         @foreach($p->dokumen as $doc)
@@ -115,19 +115,17 @@
                                 @endif
                             </td>
                             <td class="px-6 py-4 text-right">
-                                @if($p->status !== 'diterima')
-                                    <form method="POST" action="{{ route('admin.pmb.terima', $p->id) }}" class="inline">
-                                        @csrf
-                                        <x-komponen.ui.tombol tipe="submit" varian="primary" ukuran="xs" ikon="check">
-                                            Terima & Register Siswa
-                                        </x-komponen.ui.tombol>
-                                    </form>
-                                @else
-                                    <span class="inline-flex items-center gap-1 text-xs font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-lg">
-                                        <x-komponen.ikon nama="check" kelas="w-3.5 h-3.5 text-emerald-600" />
-                                        Terdaftar di Buku Induk
-                                    </span>
-                                @endif
+                                <div class="flex items-center justify-end gap-1.5">
+                                    <x-komponen.ui.tombol tautan="{{ route('admin.pmb.tampil', $p->id) }}" varian="secondary" ukuran="xs" ikon="eye" label="Detail" />
+                                    @if($p->status !== 'diterima')
+                                        <form method="POST" action="{{ route('admin.pmb.terima', $p->id) }}" class="inline">
+                                            @csrf
+                                            <x-komponen.ui.tombol tipe="submit" varian="primary" ukuran="xs" ikon="check" label="Terima" />
+                                        </form>
+                                    @else
+                                        <x-komponen.ui.tombol tautan="{{ route('admin.buku_induk.tampil', $p->pesertaDidik?->id ?? 1) }}" varian="secondary" ukuran="xs" ikon="external-link" label="Buku Induk" />
+                                    @endif
+                                </div>
                             </td>
                         </tr>
                     @empty
@@ -195,19 +193,15 @@
                     @endif
 
                     {{-- Aksi Mobile: Tombol Ramah Sentuh --}}
-                    <div class="pt-1 border-t border-slate-100">
+                    <div class="pt-2 border-t border-slate-100 flex flex-col sm:flex-row items-center gap-2">
+                        <x-komponen.ui.tombol tautan="{{ route('admin.pmb.tampil', $p->id) }}" varian="secondary" ukuran="md" ikon="eye" label="Lihat Detail" kelas="w-full sm:flex-1 justify-center min-h-[44px]" />
                         @if($p->status !== 'diterima')
-                            <form method="POST" action="{{ route('admin.pmb.terima', $p->id) }}" class="w-full">
+                            <form method="POST" action="{{ route('admin.pmb.terima', $p->id) }}" class="w-full sm:flex-1">
                                 @csrf
-                                <x-komponen.ui.tombol tipe="submit" varian="primary" ukuran="md" ikon="check" kelas="w-full justify-center">
-                                    Terima & Register Siswa
-                                </x-komponen.ui.tombol>
+                                <x-komponen.ui.tombol tipe="submit" varian="primary" ukuran="md" ikon="check" label="Terima Siswa" kelas="w-full justify-center min-h-[44px]" />
                             </form>
                         @else
-                            <div class="min-h-[44px] flex items-center justify-center gap-1.5 text-xs font-semibold text-emerald-700 bg-emerald-50 rounded-lg border border-emerald-200">
-                                <x-komponen.ikon nama="check" kelas="w-4 h-4 text-emerald-600" />
-                                <span>Terdaftar di Buku Induk</span>
-                            </div>
+                            <x-komponen.ui.tombol tautan="{{ route('admin.buku_induk.tampil', $p->pesertaDidik?->id ?? 1) }}" varian="secondary" ukuran="md" ikon="external-link" label="Buku Induk" kelas="w-full sm:flex-1 justify-center min-h-[44px]" />
                         @endif
                     </div>
                 </div>

@@ -1,4 +1,4 @@
-@extends('layouts.publik')
+﻿@extends('layouts.publik')
 
 @section('judul', 'Hubungi Kami - ' . setting('nama_lembaga', 'PKBM Pintar Berbakat'))
 @section('deskripsi', 'Kirim pesan atau pertanyaan Anda kepada tim ' . setting('nama_lembaga', 'PKBM Pintar Berbakat') . '. Kami akan merespon melalui WhatsApp dalam waktu cepat.')
@@ -22,7 +22,7 @@
         <div class="grid grid-cols-1 lg:grid-cols-[1.5fr_1fr] gap-8 lg:gap-10 items-start">
 
             {{-- ========= FORMULIR KONTAK ========= --}}
-            <div class="aniamsi-masuk kartu p-6 sm:p-8">
+            <div class="aniamsi-masuk kartu p-4.5 sm:p-6 md:p-8">
                 <h2 class="text-xl font-bold text-ink-900 mb-5 tracking-tight">
                     Kirim Pesan
                 </h2>
@@ -182,7 +182,7 @@
             {{-- ========= INFO KONTAK ========= --}}
             <div class="flex flex-col gap-5">
                 {{-- Kontak Card --}}
-                <div class="kartu p-6 sm:p-7">
+                <div class="kartu p-4.5 sm:p-6 md:p-7">
                     <h3 class="text-base font-bold text-ink-900 mb-5">Informasi Kontak</h3>
                     <div class="flex flex-col gap-5">
                         @if(setting('alamat_lembaga'))
@@ -236,7 +236,7 @@
                 </div>
 
                 {{-- WhatsApp Direct --}}
-                <div class="kartu p-6 sm:p-7 bg-[rgba(52,101,56,0.02)] border-[rgba(52,101,56,0.15)]">
+                <div class="kartu p-4.5 sm:p-6 md:p-7 bg-[rgba(52,101,56,0.02)] border-[rgba(52,101,56,0.15)]">
                     <div class="flex items-start gap-3.5">
                         <div class="text-status-success shrink-0 mt-0.5">
                             <x-komponen.ikon nama="whatsapp" kelas="w-6 h-6 text-emerald-600" />
@@ -246,7 +246,7 @@
                             <p class="text-xs text-muted-600 leading-relaxed mb-4">Untuk pertanyaan mendesak, hubungi kami langsung melalui WhatsApp.</p>
                             <a href="https://api.whatsapp.com/send?phone={{ setting('wa_admin_phone', '6281234567890') }}&text={{ urlencode(setting('wa_message_template', 'Halo Admin PKBM, saya ingin bertanya.')) }}"
                                target="_blank" rel="noopener noreferrer"
-                               class="btn btn-emerald btn-sm">
+                               class="btn btn-emerald btn-sm w-full sm:w-auto justify-center">
                                 Buka WhatsApp →
                             </a>
                         </div>
@@ -268,8 +268,8 @@
 
         {{-- ========= PETA LOKASI GOOGLE MAPS ========= --}}
         <div class="mt-8 md:mt-10 aniamsi-masuk">
-            <div class="kartu p-5 md:p-7">
-                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-5 pb-4 border-b border-surface-border">
+            <div class="kartu p-4 sm:p-5 md:p-7">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 mb-4 sm:mb-5 pb-4 border-b border-surface-border">
                     <div>
                         <h2 class="text-lg font-bold text-ink-900 flex items-center gap-2">
                             <x-komponen.ikon nama="location" kelas="w-5 h-5 text-status-crimson shrink-0" />
@@ -282,13 +282,13 @@
                     @if(setting('alamat_lembaga'))
                         <a href="https://www.google.com/maps/search/?api=1&query={{ urlencode(setting('nama_lembaga', 'PKBM Pintar Berbakat') . ' ' . setting('alamat_lembaga')) }}" 
                            target="_blank" rel="noopener noreferrer"
-                           class="btn btn-kaca btn-sm shrink-0">
+                           class="btn btn-kaca btn-sm w-full sm:w-auto justify-center shrink-0">
                             Buka di Google Maps ↗
                         </a>
                     @endif
                 </div>
 
-                <div class="w-full h-80 sm:h-96 rounded-xl overflow-hidden border border-surface-border bg-surface-subtle relative peta-lokasi-wrapper">
+                <div class="w-full h-64 sm:h-80 md:h-96 rounded-xl overflow-hidden border border-surface-border bg-surface-subtle relative peta-lokasi-wrapper">
                     @if(setting('peta_iframe'))
                         @if(str_contains(setting('peta_iframe'), '<iframe'))
                             {!! setting('peta_iframe') !!}

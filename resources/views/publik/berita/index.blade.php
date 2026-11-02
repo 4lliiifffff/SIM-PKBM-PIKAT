@@ -1,4 +1,4 @@
-@extends('layouts.publik')
+﻿@extends('layouts.publik')
 
 @section('judul', 'Berita & Pengumuman - ' . setting('nama_lembaga', 'PKBM Pintar Berbakat'))
 @section('deskripsi', 'Informasi terkini, berita, dan pengumuman dari ' . setting('nama_lembaga', 'PKBM Pintar Berbakat'))
@@ -6,7 +6,7 @@
 @section('konten')
 
 {{-- Header --}}
-<section class="py-12 md:py-16 border-b border-surface-border relative overflow-hidden" aria-label="Header Berita">
+<section class="py-8 sm:py-12 md:py-16 border-b border-surface-border relative overflow-hidden" aria-label="Header Berita">
     <div class="absolute inset-0 bg-[radial-gradient(circle_at_50%_-20%,rgba(30,58,138,0.02)_0%,transparent_60%)] z-1 pointer-events-none"></div>
     <div class="wadah relative z-2">
         <h1 class="h-hero aniamsi-masuk delay-100 text-ink-900 font-extrabold tracking-tight">
@@ -15,12 +15,12 @@
     </div>
 </section>
 
-<section class="py-16" aria-label="Daftar Berita">
+<section class="py-10 sm:py-16" aria-label="Daftar Berita">
     <div class="wadah">
 
         {{-- Filter Kategori & Pencarian --}}
-        <div class="flex flex-col md:flex-row md:items-center justify-between gap-6 mb-12 aniamsi-masuk">
-            <div class="flex gap-2 flex-wrap" role="group" aria-label="Filter kategori">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 sm:gap-6 mb-8 sm:mb-12 aniamsi-masuk">
+            <div class="flex gap-1.5 sm:gap-2 overflow-x-auto pb-1 md:pb-0 scrollbar-none flex-nowrap sm:flex-wrap" role="group" aria-label="Filter kategori">
                 <a href="{{ route('berita.index', array_filter(['cari' => $cari])) }}"
                    class="btn {{ !$kategori ? 'btn-primer' : 'btn-kaca' }} btn-sm text-decoration-none">
                     Semua
@@ -40,7 +40,7 @@
             </div>
 
             {{-- Form Pencarian --}}
-            <form action="{{ route('berita.index') }}" method="GET" class="relative max-w-xs w-full">
+            <form action="{{ route('berita.index') }}" method="GET" class="relative max-w-full md:max-w-xs w-full">
                 @if($kategori)
                     <input type="hidden" name="kategori" value="{{ $kategori }}">
                 @endif
@@ -70,13 +70,13 @@
                 @foreach($postingan as $index => $post)
                     <article class="kartu aniamsi-masuk delay-{{ ($index % 6 + 1) * 100 }} overflow-hidden flex flex-col justify-between">
                         <div>
-                            <div class="w-full h-[200px] overflow-hidden bg-surface-base border-b border-surface-border">
+                            <div class="w-full h-[180px] sm:h-[200px] overflow-hidden bg-surface-base border-b border-surface-border">
                                 <img src="{{ $post->gambar_url }}"
                                      alt="{{ $post->judul }}"
                                      loading="lazy"
                                      class="w-full h-full object-cover transition-transform duration-300 hover:scale-[1.03]">
                             </div>
-                            <div class="p-6">
+                            <div class="p-4.5 sm:p-6">
                                 <div class="flex items-center gap-3 mb-3.5">
                                     <span class="lencana lencana-biru text-[10px]">{{ $post->label_kategori }}</span>
                                     <time datetime="{{ $post->dipublikasikan_pada?->toDateString() }}"
@@ -95,7 +95,7 @@
                                 </p>
                             </div>
                         </div>
-                        <div class="px-6 pb-6 pt-0 flex items-center justify-between flex-wrap gap-2">
+                        <div class="px-4.5 pb-4.5 sm:px-6 sm:pb-6 pt-0 flex items-center justify-between flex-wrap gap-2">
                             <a href="{{ route('berita.tampil', $post->slug) }}"
                                class="text-sm font-semibold text-ink-900 hover:text-muted-600 transition-colors">
                                 Baca Selengkapnya →
@@ -128,7 +128,7 @@
                 <p class="text-muted-600 mb-8 max-w-[28rem] mx-auto text-sm leading-relaxed">
                     Berita dan pengumuman terbaru akan segera hadir. Pantau terus halaman ini!
                 </p>
-                <a href="{{ route('beranda') }}" class="btn btn-kaca btn-lg">← Kembali ke Beranda</a>
+                <a href="{{ route('beranda') }}" class="btn btn-kaca btn-lg w-full sm:w-auto justify-center">← Kembali ke Beranda</a>
             </div>
         @endif
     </div>

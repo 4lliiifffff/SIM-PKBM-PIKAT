@@ -54,6 +54,7 @@ class DokumenPesertaDidik extends Model
         'ktp_wali' => 'KTP Wali Murid',
         'ijazah_terakhir' => 'Ijazah Terakhir / SKL',
         'rapor_sebelumnya' => 'Rapor / Transkrip Nilai Terakhir',
+        'rapor_terakhir' => 'Rapor / Transkrip Nilai Terakhir',
         'surat_mutasi' => 'Surat Keterangan Pindah / Mutasi',
         'surat_psikolog' => 'Surat Keterangan / Asesmen Psikolog (ABK)',
         'keterangan_medis' => 'Surat Keterangan Riwayat Medis',
@@ -66,6 +67,31 @@ class DokumenPesertaDidik extends Model
     {
         return self::DAFTAR_JENIS_DOKUMEN[$this->jenis_dokumen]
             ?? ucwords(str_replace('_', ' ', (string) $this->jenis_dokumen));
+    }
+
+    /**
+     * Sanitasi path_berkas agar tidak memiliki awalan 'storage/' (mencegah duplikasi URL /storage/storage/).
+     */
+    public function getPathBerkasAttribute(?string $value): ?string
+    {
+        if (empty($value)) {
+            return null;
+        }
+
+        if (str_starts_with($value, 'storage/')) {
+            return substr($value, 8);
+        }
+
+        return $value;
+    }
+
+    public function setPathBerkasAttribute(?string $value): void
+    {
+        if (! empty($value) && str_starts_with($value, 'storage/')) {
+            $value = substr($value, 8);
+        }
+
+        $this->attributes['path_berkas'] = $value;
     }
 
     public function pesertaDidik(): BelongsTo

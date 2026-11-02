@@ -1,4 +1,4 @@
-{{-- =========================================================================
+﻿{{-- =========================================================================
      KOMPONEN REUSABLE: NOTIFIKASI POP-UP / FLOATING TOAST (STANDAR SIMPIKAT)
      Mendukung Flash Session Laravel + Custom JavaScript Event Dispatching ('notifikasi')
      Tampil melayang di sudut kanan atas dengan Progress Timer Bar dan Auto-Dismiss
@@ -66,7 +66,7 @@
             }
         });
     "
-    class="fixed top-5 right-4 sm:right-6 z-[99999] max-w-sm sm:max-w-md w-[calc(100vw-2rem)] flex flex-col gap-3 pointer-events-none"
+    class="fixed top-18 sm:top-6 right-3 sm:right-6 z-[99999] max-w-sm sm:max-w-md w-[calc(100vw-1.5rem)] sm:w-auto flex flex-col gap-2.5 sm:gap-3 pointer-events-none"
     role="region"
     aria-label="Pemberitahuan Sistem">
 

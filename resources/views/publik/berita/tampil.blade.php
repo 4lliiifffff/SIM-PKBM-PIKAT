@@ -1,11 +1,11 @@
-@extends('layouts.publik')
+﻿@extends('layouts.publik')
 
 @section('judul', $postingan->judul . ' - ' . setting('nama_lembaga', 'PKBM Pintar Berbakat'))
 @section('deskripsi', $postingan->ringkasan_otomatis)
 
 @section('konten')
 
-<section class="py-12 md:py-16 border-b border-surface-border relative overflow-hidden" aria-label="Artikel Berita">
+<section class="py-8 sm:py-12 md:py-16 border-b border-surface-border relative overflow-hidden" aria-label="Artikel Berita">
     <div class="absolute inset-0 bg-[radial-gradient(circle_at_50%_-20%,rgba(30,58,138,0.02)_0%,transparent_60%)] z-1 pointer-events-none"></div>
     <div class="wadah relative z-2">
         {{-- Breadcrumb --}}
@@ -52,15 +52,15 @@
     </div>
 </section>
 
-<section class="py-16" aria-label="Konten Berita">
+<section class="py-10 sm:py-16" aria-label="Konten Berita">
     <div class="wadah">
-        <div class="grid grid-cols-1 lg:grid-cols-[1.6fr_1fr] gap-12 items-start">
+        <div class="grid grid-cols-1 lg:grid-cols-[1.6fr_1fr] gap-8 lg:gap-12 items-start">
 
             {{-- Konten Artikel --}}
             <div>
                 {{-- Gambar Utama --}}
                 @if($postingan->gambar_utama)
-                    <div class="w-full rounded-lg overflow-hidden mb-10 border border-surface-border aniamsi-masuk">
+                    <div class="w-full rounded-xl sm:rounded-2xl overflow-hidden mb-6 sm:mb-10 border border-surface-border aniamsi-masuk">
                         <img src="{{ $postingan->gambar_url }}" alt="{{ $postingan->judul }}"
                              class="w-full max-h-[480px] object-cover">
                     </div>
@@ -72,14 +72,14 @@
                 </article>
 
                 {{-- Share --}}
-                <div class="mt-14 pt-8 border-t border-surface-border flex items-center gap-3 flex-wrap aniamsi-masuk">
+                <div class="mt-8 sm:mt-14 pt-6 sm:pt-8 border-t border-surface-border flex flex-col sm:flex-row sm:items-center gap-3 flex-wrap aniamsi-masuk">
                     <p class="text-[11px] font-bold text-muted-400 tracking-widest uppercase mr-2">Bagikan:</p>
                     <a href="https://api.whatsapp.com/send?text={{ urlencode($postingan->judul . ' - ' . request()->url()) }}"
-                       target="_blank" rel="noopener noreferrer" class="btn btn-kaca btn-sm text-decoration-none inline-flex items-center gap-1.5">
+                       target="_blank" rel="noopener noreferrer" class="btn btn-kaca btn-sm text-decoration-none inline-flex items-center justify-center gap-1.5 w-full sm:w-auto">
                         <x-komponen.ikon nama="whatsapp" kelas="w-4 h-4 text-emerald-600" />
                         WhatsApp
                     </a>
-                    <button data-salin="{{ request()->url() }}" class="btn btn-kaca btn-sm" type="button">
+                    <button data-salin="{{ request()->url() }}" class="btn btn-kaca btn-sm w-full sm:w-auto justify-center" type="button">
                         Salin Tautan
                     </button>
                 </div>
@@ -88,7 +88,7 @@
             {{-- Sidebar --}}
             <div class="lg:sticky lg:top-28 flex flex-col gap-5">
                 {{-- CTA WA --}}
-                <div class="kartu p-8 text-center bg-[rgba(52,101,56,0.01)] border-[rgba(52,101,56,0.1)]">
+                <div class="kartu p-5 sm:p-8 text-center bg-[rgba(52,101,56,0.01)] border-[rgba(52,101,56,0.1)]">
                     <div class="w-10 h-10 mx-auto mb-4 rounded-lg bg-surface-base border border-surface-border flex items-center justify-center text-ink-900">
                         <x-komponen.ikon nama="whatsapp" kelas="w-5 h-5 text-emerald-600" />
                     </div>
@@ -103,7 +103,7 @@
 
                 {{-- Berita Terkait --}}
                 @if($postinganTerkait->count() > 0)
-                    <div class="kartu p-6">
+                    <div class="kartu p-4.5 sm:p-6">
                         <h3 class="text-[10px] font-bold text-muted-400 tracking-widest uppercase mb-5">
                             {{ $postingan->label_kategori }} Terkait
                         </h3>

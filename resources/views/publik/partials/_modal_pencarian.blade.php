@@ -1,4 +1,4 @@
-@php
+﻿@php
     // Modal Pencarian Global (Berita & Program)
 @endphp
 <div x-data="{
@@ -94,7 +94,7 @@
      @buka-modal-pencarian.window="buka = true; cariQuery = ''; suggestions = [];"
      @keydown.escape.window="tutupModal()"
      x-show="buka" 
-     class="fixed inset-0 z-[99999] flex items-center justify-center p-4 sm:p-6"
+     class="fixed inset-0 z-[99999] flex items-center justify-center p-3 sm:p-6"
      style="display: none;" 
      x-cloak>
     
@@ -118,7 +118,7 @@
          x-transition:leave="transition ease-in duration-200 transform" 
          x-transition:leave-start="opacity-100 translate-y-0 scale-100"
          x-transition:leave-end="opacity-0 -translate-y-10 scale-95"
-         class="relative w-full max-w-2xl bg-white rounded-2xl shadow-[0_20px_60px_-15px_rgba(0,0,0,0.2)] overflow-hidden flex flex-col max-h-[80vh] border border-surface-border">
+         class="relative w-full max-w-2xl bg-white rounded-xl sm:rounded-2xl shadow-[0_20px_60px_-15px_rgba(0,0,0,0.2)] overflow-hidden flex flex-col max-h-[85vh] sm:max-h-[80vh] border border-surface-border">
         
         {{-- Search Input Area --}}
         <div class="relative flex-none border-b border-gray-100 p-2">
@@ -162,7 +162,7 @@
                            @mouseenter="selectedIndex = index"
                            @click.prevent="window.location.href = item.url">
                             
-                            <img :src="item.gambar" :alt="item.nama" class="w-12 h-12 object-cover rounded-lg flex-shrink-0 border border-gray-100 bg-gray-50">
+                            <img :src="item.gambar" :alt="item.nama" class="w-10 h-10 sm:w-12 sm:h-12 object-cover rounded-lg flex-shrink-0 border border-gray-100 bg-gray-50">
                             
                             <div class="flex-1 min-w-0">
                                 <h4 class="text-xs sm:text-sm font-semibold truncate transition-colors text-ink-900" :class="selectedIndex === index ? 'text-navy-800' : 'text-ink-900'" x-text="item.nama"></h4>

@@ -6,7 +6,7 @@
 @section('konten')
 
 {{-- Header --}}
-<section class="py-12 md:py-16 border-b border-surface-border relative overflow-hidden" aria-label="Program Pendidikan">
+<section class="py-8 sm:py-12 md:py-16 border-b border-surface-border relative overflow-hidden" aria-label="Program Pendidikan">
     <div class="absolute inset-0 bg-[radial-gradient(circle_at_50%_-20%,rgba(5,150,105,0.02)_0%,transparent_60%)] z-1 pointer-events-none"></div>
     <div class="wadah relative z-2">
         <h1 class="h-hero aniamsi-masuk delay-100 text-ink-900 font-extrabold tracking-tight">
@@ -15,11 +15,11 @@
     </div>
 </section>
 
-<section class="py-16" aria-label="Daftar Program">
+<section class="py-10 sm:py-16" aria-label="Daftar Program">
     <div class="wadah">
         {{-- Pencarian Program --}}
-        <div class="flex justify-end mb-12 aniamsi-masuk">
-            <form action="{{ route('program.index') }}" method="GET" class="relative max-w-xs w-full">
+        <div class="flex justify-end mb-8 sm:mb-12 aniamsi-masuk">
+            <form action="{{ route('program.index') }}" method="GET" class="relative max-w-full sm:max-w-xs w-full">
                 <input type="text" name="cari" value="{{ $cari ?? '' }}" placeholder="Cari program..." class="w-full px-3.5 py-2 pl-9 text-xs border border-surface-border rounded-lg bg-white text-ink-900 focus:outline-none focus:border-navy-800 focus:ring-1 focus:ring-navy-800">
                 <span class="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400">
                     <x-komponen.ikon nama="search" kelas="w-4 h-4" strokeWidth="2.5" />
@@ -49,7 +49,7 @@
             @endphp
             <div class="{{ $pGridClass }}">
                 @foreach($program as $index => $p)
-                    <article class="kartu aniamsi-masuk delay-{{ ($index+1)*150 }} p-9 flex flex-col gap-6 justify-between h-full">
+                    <article class="kartu aniamsi-masuk delay-{{ ($index+1)*150 }} p-5 sm:p-7 md:p-9 flex flex-col gap-5 sm:gap-6 justify-between h-full">
                         {{-- Icon --}}
                         <div class="w-10 h-10 rounded-lg bg-surface-base border border-surface-border flex items-center justify-center text-ink-900 shrink-0">
                             <x-komponen.ikon :nama="$programIconNames[$index % 4]" kelas="w-5 h-5" strokeWidth="1.75" />
@@ -84,7 +84,7 @@
 
                         {{-- CTA --}}
                         <a href="{{ route('program.tampil', $p->slug) }}"
-                           class="btn btn-kaca btn-sm self-start">
+                           class="btn btn-kaca btn-sm w-full sm:w-auto justify-center sm:self-start">
                             Pelajari Selengkapnya →
                         </a>
                     </article>
@@ -105,19 +105,20 @@
         @endif
 
         {{-- CTA Banner --}}
-        <div class="kartu aniamsi-masuk mt-16 p-12 bg-[radial-gradient(ellipse_at_top_right,rgba(16,185,129,0.01),rgba(59,130,246,0.01))]">
-            <div class="flex items-center justify-between gap-10 flex-wrap">
-                <div>
+        <div class="kartu animasi-masuk mt-12 sm:mt-16 p-6 sm:p-8 md:p-10 bg-[radial-gradient(ellipse_at_top_right,rgba(16,185,129,0.01),rgba(59,130,246,0.01))]">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-6">
+                <div class="max-w-xl">
                     <h2 class="h-card text-ink-900 mb-2">Bingung Memilih Program?</h2>
                     <p class="text-muted-600 text-sm leading-relaxed">Konsultasikan kebutuhan Anda dengan tim admin kami - gratis dan tanpa komitmen.</p>
                 </div>
-                <div class="flex gap-3.5 flex-wrap shrink-0">
+                <div class="flex flex-col sm:flex-row gap-3 sm:gap-3.5 w-full md:w-auto shrink-0">
                     <a href="https://api.whatsapp.com/send?phone={{ setting('wa_admin_phone', '6281234567890') }}&text={{ urlencode('Halo Admin PKBM, saya ingin berkonsultasi mengenai pemilihan program pendidikan.') }}"
                        target="_blank" rel="noopener noreferrer"
-                       class="btn btn-emerald btn-lg">
-                        Konsultasi via WA ↗
+                       class="btn btn-emerald btn-lg w-full sm:w-auto justify-center text-center">
+                        Konsultasi via WA
+                        <span class="btn-icon-trail" aria-hidden="true">&nearr;</span>
                     </a>
-                    <a href="{{ route('kontak') }}" class="btn btn-kaca btn-lg">
+                    <a href="{{ route('kontak') }}" class="btn btn-kaca btn-lg w-full sm:w-auto justify-center text-center">
                         Formulir Online
                     </a>
                 </div>

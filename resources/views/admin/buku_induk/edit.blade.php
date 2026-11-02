@@ -76,7 +76,7 @@
                         </div>
                         <div>
                             <label class="block text-xs font-semibold text-muted-600 mb-1">Nomor Induk Siswa (NIS Lokal PKBM)</label>
-                            <input type="text" name="nomor_induk" value="{{ old('nomor_induk', $siswa->nomor_induk) }}" placeholder="Contoh: 25070090" class="w-full px-3 py-2 text-xs font-mono border border-surface-border rounded-lg bg-surface-base focus:outline-none">
+                            <input type="text" name="nomor_induk" value="{{ old('nomor_induk', $siswa->nomor_induk) }}" placeholder="Contoh: 26100109" class="w-full px-3 py-2 text-xs font-mono border border-surface-border rounded-lg bg-surface-base focus:outline-none">
                         </div>
                         <div>
                             <label class="block text-xs font-semibold text-muted-600 mb-1">Nomor Induk Kependudukan (NIK 16 Digit)</label>

@@ -82,7 +82,7 @@ class TerimaPmbKeBukuIndukAction
             'pengguna_id' => $penggunaSiswa->id,
             'pendaftaran_pmb_id' => $pmb->id,
             'nomor_register' => $nomorRegister,
-            'nomor_induk' => 'IND-'.rand(10000, 99999),
+            'nomor_induk' => PesertaDidik::buatNomorInduk($pmb->created_at ?? now()),
             'nisn' => (string) rand(1000000000, 9999999999),
             'nama_lengkap' => $pmb->nama_lengkap,
             'jenis_kelamin' => 'L',
@@ -93,7 +93,7 @@ class TerimaPmbKeBukuIndukAction
             'email' => $penggunaSiswa->email,
             'alamat_lengkap' => $pmb->domisili_saat_ini ?? 'Alamat Belum Diisi',
             'daerah_asal' => $pmb->daerah_asal,
-            'apakah_luar_negeri' => $pmb->apakah_luar_negeri,
+            'apakah_luar_negeri' => (bool) ($pmb->apakah_luar_negeri ?? false),
             'program_pendidikan' => $pmb->tujuan_program,
             'tingkat_kelas' => str_contains(strtolower($pmb->tujuan_program ?? ''), 'paket c') ? '10' : (str_contains(strtolower($pmb->tujuan_program ?? ''), 'paket b') ? '7' : '1'),
             'status_siswa' => 'aktif',
@@ -111,7 +111,8 @@ class TerimaPmbKeBukuIndukAction
             ->first();
 
         if ($dokumenPasfoto) {
-            $siswa->update(['pasfoto_url' => 'storage/'.$dokumenPasfoto->path_berkas]);
+            $cleanPasfoto = ltrim(str_replace('storage/', '', (string) $dokumenPasfoto->path_berkas), '/');
+            $siswa->update(['pasfoto_url' => $cleanPasfoto]);
         }
 
         $pmb->update(['status' => 'diterima']);

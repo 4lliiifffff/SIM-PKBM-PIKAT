@@ -52,6 +52,7 @@
         'bahaya'     => 'danger',
         'sukses'     => 'emerald',
         'peringatan' => 'amber',
+        'warning'    => 'amber',
         'batal'      => 'secondary',
         'hapus'      => 'danger',
     ];
@@ -94,16 +95,16 @@
         'primary' => 'bg-slate-900 hover:bg-slate-800 text-white shadow-xs focus:ring-slate-900 border border-slate-900',
         'secondary' => 'bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 shadow-xs focus:ring-slate-400',
         'emerald' => 'bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs shadow-emerald-600/20 focus:ring-emerald-500 border border-emerald-600',
-        'amber' => 'bg-amber-500 hover:bg-amber-600 text-white shadow-xs shadow-amber-500/20 focus:ring-amber-400 border border-amber-500',
+        'amber' => 'bg-amber-600 hover:bg-amber-700 text-white shadow-xs shadow-amber-600/20 focus:ring-amber-500 border border-amber-600',
         'danger' => 'bg-rose-600 hover:bg-rose-700 text-white shadow-xs shadow-rose-600/20 focus:ring-rose-500 border border-rose-600',
         'ghost' => 'bg-transparent hover:bg-slate-100 text-slate-600 hover:text-slate-900 border border-transparent focus:ring-slate-300',
         
         // Varian Khusus Baris Tabel / Compact Row Actions
         'action-edit' => 'bg-white hover:bg-slate-50 text-slate-700 hover:text-blue-700 border border-slate-200 hover:border-blue-300 focus:ring-blue-400',
-        'action-delete' => 'bg-rose-50 hover:bg-rose-100 text-rose-600 hover:text-rose-700 border border-rose-100 hover:border-rose-200 focus:ring-rose-400',
+        'action-delete' => 'bg-rose-50 hover:bg-rose-100 text-rose-700 hover:text-rose-800 border border-rose-200 hover:border-rose-300 focus:ring-rose-400',
         'action-view' => 'bg-slate-100 hover:bg-slate-200 text-slate-700 hover:text-slate-900 border border-slate-200 focus:ring-slate-400',
-        'action-download' => 'bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 focus:ring-emerald-400',
-        'action-print' => 'bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 focus:ring-indigo-400',
+        'action-download' => 'bg-emerald-50 hover:bg-emerald-100 text-emerald-700 hover:text-emerald-800 border border-emerald-200 hover:border-emerald-300 focus:ring-emerald-400',
+        'action-print' => 'bg-indigo-50 hover:bg-indigo-100 text-indigo-700 hover:text-indigo-800 border border-indigo-200 hover:border-indigo-300 focus:ring-indigo-400',
     ];
 
     $varianClass = $varianMap[$varianKunci] ?? $varianMap['primary'];

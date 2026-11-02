@@ -40,6 +40,7 @@ class PmbPendaftaranController extends Controller
             'berkas_ktp_ibu' => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp,pdf', 'max:5120'],
             'berkas_ktp_wali' => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp,pdf', 'max:5120'],
             'berkas_ijazah' => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp,pdf', 'max:5120'],
+            'berkas_rapor' => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp,pdf', 'max:5120'],
             'berkas_surat_psikolog' => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp,pdf', 'max:5120'],
         ]);
 
@@ -70,6 +71,7 @@ class PmbPendaftaranController extends Controller
             'berkas_ktp_ibu' => 'ktp_ibu',
             'berkas_ktp_wali' => 'ktp_wali',
             'berkas_ijazah' => 'ijazah_terakhir',
+            'berkas_rapor' => 'rapor_sebelumnya',
             'berkas_surat_psikolog' => 'surat_psikolog',
         ];
 

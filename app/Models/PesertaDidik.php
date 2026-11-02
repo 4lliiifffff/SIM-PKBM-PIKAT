@@ -349,6 +349,43 @@ class PesertaDidik extends Model
     }
 
     /**
+     * Buat Nomor Induk Siswa (NIS) resmi PKBM Pikat.
+     * Format 8 digit:
+     * - 2 digit awal: Tahun pendaftaran (contoh: 26 untuk 2026)
+     * - Digit 3 & 4 : Bulan pendaftaran (contoh: 10 untuk Oktober)
+     * - 4 digit akhir: Nomor urut murid berkelanjutan (contoh: 0109, zero-padded 4 digit)
+     * Contoh: 26100109
+     */
+    public static function buatNomorInduk(?\DateTimeInterface $tanggalPendaftaran = null): string
+    {
+        $tanggal = $tanggalPendaftaran ?? now();
+        $prefix = $tanggal->format('ym');
+
+        // Cari nomor urut murid tertinggi dari seluruh NIS 8 digit di database
+        $daftarNis = self::whereNotNull('nomor_induk')->pluck('nomor_induk');
+        $maxUrutan = 0;
+        foreach ($daftarNis as $nis) {
+            if (preg_match('/^\d{8}$/', (string) $nis)) {
+                $urutan = (int) substr((string) $nis, 4, 4);
+                if ($urutan > $maxUrutan) {
+                    $maxUrutan = $urutan;
+                }
+            }
+        }
+
+        $nextUrutan = $maxUrutan > 0 ? ($maxUrutan + 1) : (self::count() + 1);
+        $nis = $prefix.str_pad((string) $nextUrutan, 4, '0', STR_PAD_LEFT);
+
+        // Pencegahan duplikasi jika nomor urut sudah terpakai
+        while (self::where('nomor_induk', $nis)->exists()) {
+            $nextUrutan++;
+            $nis = $prefix.str_pad((string) $nextUrutan, 4, '0', STR_PAD_LEFT);
+        }
+
+        return $nis;
+    }
+
+    /**
      * Mengambil kelas awal default berdasarkan program pendidikan.
      * Paket A: Kelas 1, Paket B: Kelas 7, Paket C: Kelas 10.
      */
@@ -465,5 +502,30 @@ class PesertaDidik extends Model
         }
 
         return 'Melanjutkan / Naik Tingkat di PKBM';
+    }
+
+    /**
+     * Sanitasi pasfoto_url agar tidak terjadi duplikasi awalan 'storage/' (mencegah URL 403 Forbidden).
+     */
+    public function getPasfotoUrlAttribute(?string $value): ?string
+    {
+        if (empty($value)) {
+            return null;
+        }
+
+        if (str_starts_with($value, 'storage/')) {
+            return substr($value, 8);
+        }
+
+        return $value;
+    }
+
+    public function setPasfotoUrlAttribute(?string $value): void
+    {
+        if (! empty($value) && str_starts_with($value, 'storage/')) {
+            $value = substr($value, 8);
+        }
+
+        $this->attributes['pasfoto_url'] = $value;
     }
 }

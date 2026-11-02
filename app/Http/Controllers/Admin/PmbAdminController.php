@@ -10,6 +10,7 @@ use App\Models\PendaftaranPmb;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
 
 class PmbAdminController extends Controller
@@ -50,11 +51,61 @@ class PmbAdminController extends Controller
         ]);
     }
 
+    public function tampil(PendaftaranPmb $pmb): View
+    {
+        $pmb->load(['pesanMasuk', 'pengguna', 'pesertaDidik', 'dokumen']);
+
+        return view('admin.pmb.tampil', [
+            'pmb' => $pmb,
+        ]);
+    }
+
+    public function updateStatus(Request $request, PendaftaranPmb $pmb): RedirectResponse
+    {
+        $request->validate([
+            'status' => ['required', 'in:baru,diproses,ditolak'],
+            'catatan_admin' => ['nullable', 'string', 'max:500'],
+        ]);
+
+        if ($pmb->status === 'diterima') {
+            return back()->with('error', 'Status pendaftar yang sudah diterima di Buku Induk tidak dapat diubah kembali secara langsung.');
+        }
+
+        $pmb->status = $request->status;
+        if ($request->filled('catatan_admin')) {
+            $catatanTambahan = "\n[Catatan Admin ".now()->format('d/m/Y H:i').']: '.$request->catatan_admin;
+            $pmb->catatan_pmb = ($pmb->catatan_pmb ? $pmb->catatan_pmb : '').$catatanTambahan;
+        }
+        $pmb->save();
+
+        return back()->with('sukses', "Status pendaftaran {$pmb->nomor_pendaftaran} berhasil diperbarui menjadi {$pmb->status}.");
+    }
+
     public function terima(PendaftaranPmb $pmb, TerimaPmbKeBukuIndukAction $action): RedirectResponse
     {
         $siswa = $action->eksekusi($pmb);
 
         return redirect()->route('admin.buku_induk.tampil', $siswa->id)
             ->with('sukses', "Calon siswa {$siswa->nama_lengkap} berhasil diterima dan didaftarkan ke Buku Induk Register dengan No. Register: {$siswa->nomor_register}.");
+    }
+
+    public function hapus(PendaftaranPmb $pmb): RedirectResponse
+    {
+        if ($pmb->status === 'diterima') {
+            return back()->with('error', 'Pendaftaran yang telah berstatus diterima tidak dapat dihapus karena sudah tercatat di Buku Induk.');
+        }
+
+        foreach ($pmb->dokumen as $dok) {
+            if ($dok->path_berkas && Storage::disk('public')->exists($dok->path_berkas)) {
+                Storage::disk('public')->delete($dok->path_berkas);
+            }
+            $dok->delete();
+        }
+
+        $nomor = $pmb->nomor_pendaftaran;
+        $pmb->delete();
+
+        return redirect()->route('admin.pmb.index')
+            ->with('sukses', "Data pendaftaran {$nomor} berhasil dihapus dari sistem.");
     }
 }

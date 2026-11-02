@@ -98,24 +98,24 @@
                 <span>Filter Kesiapan:</span>
             </span>
             <button type="button" @click="filterStatus = 'semua'"
-                    :class="filterStatus === 'semua' ? 'bg-slate-900 text-white font-bold' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'"
+                    :class="filterStatus === 'semua' ? 'bg-slate-900 text-white font-bold shadow-xs' : 'bg-slate-100 text-slate-700 hover:bg-slate-200 border border-slate-200'"
                     class="px-3 py-1.5 rounded-lg text-xs transition-colors flex items-center gap-1.5 min-h-[36px]">
                 <span>Semua Butir</span>
-                <span class="px-1.5 py-0.5 rounded-full text-[10px]" :class="filterStatus === 'semua' ? 'bg-white/20 text-white' : 'bg-slate-200 text-slate-800'">{{ $totalButir }}</span>
+                <span class="px-1.5 py-0.5 rounded-full text-[10px] font-bold" :class="filterStatus === 'semua' ? 'bg-white/20 text-white' : 'bg-slate-200 text-slate-800'">{{ $totalButir }}</span>
             </button>
             <button type="button" @click="filterStatus = 'belum'"
-                    :class="filterStatus === 'belum' ? 'bg-rose-700 text-white font-bold ring-2 ring-rose-200' : 'bg-rose-50 text-rose-800 hover:bg-rose-100 border border-rose-200'"
+                    :class="filterStatus === 'belum' ? 'bg-rose-700 text-white font-bold shadow-xs ring-2 ring-rose-300' : 'bg-rose-50 text-rose-700 hover:bg-rose-100 border border-rose-200'"
                     class="px-3 py-1.5 rounded-lg text-xs transition-colors flex items-center gap-1.5 min-h-[36px]">
                 <x-komponen.ikon nama="exclamation-circle" kelas="w-3.5 h-3.5" />
                 <span>Belum Lengkap Saja</span>
-                <span class="px-1.5 py-0.5 rounded-full text-[10px]" :class="filterStatus === 'belum' ? 'bg-white text-rose-800 font-bold' : 'bg-rose-200 text-rose-900'">{{ $totalBelumLengkap }}</span>
+                <span class="px-1.5 py-0.5 rounded-full text-[10px] font-bold" :class="filterStatus === 'belum' ? 'bg-white text-rose-800 shadow-2xs font-black' : 'bg-rose-100 text-rose-800'">{{ $totalBelumLengkap }}</span>
             </button>
             <button type="button" @click="filterStatus = 'lengkap'"
-                    :class="filterStatus === 'lengkap' ? 'bg-emerald-700 text-white font-bold ring-2 ring-emerald-200' : 'bg-emerald-50 text-emerald-800 hover:bg-emerald-100 border border-emerald-200'"
+                    :class="filterStatus === 'lengkap' ? 'bg-emerald-700 text-white font-bold shadow-xs ring-2 ring-emerald-300' : 'bg-emerald-50 text-emerald-700 hover:bg-emerald-100 border border-emerald-200'"
                     class="px-3 py-1.5 rounded-lg text-xs transition-colors flex items-center gap-1.5 min-h-[36px]">
                 <x-komponen.ikon nama="check-circle" kelas="w-3.5 h-3.5" />
                 <span>Sudah Lengkap</span>
-                <span class="px-1.5 py-0.5 rounded-full text-[10px]" :class="filterStatus === 'lengkap' ? 'bg-white text-emerald-800 font-bold' : 'bg-emerald-200 text-emerald-900'">{{ $totalTerpenuhi }}</span>
+                <span class="px-1.5 py-0.5 rounded-full text-[10px] font-bold" :class="filterStatus === 'lengkap' ? 'bg-white text-emerald-800 shadow-2xs font-black' : 'bg-emerald-100 text-emerald-800'">{{ $totalTerpenuhi }}</span>
             </button>
         </div>
 

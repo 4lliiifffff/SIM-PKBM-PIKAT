@@ -169,22 +169,31 @@
                         {{-- Kelompok 2: Akademik & Kebutuhan Khusus --}}
                         <div class="pt-2 border-t border-slate-200 space-y-2">
                             <p class="text-[9px] font-bold uppercase tracking-wider text-slate-600">Akademik & Kebutuhan Khusus</p>
-                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
                                 <div>
                                     @include('komponen.ui.drag-drop-upload', [
                                         'name' => 'berkas_ijazah',
                                         'label' => 'Ijazah Terakhir / SKL',
                                         'accept' => 'image/*,application/pdf',
-                                        'hint' => 'Ijazah SD/SMP jenjang sebelumnya',
+                                        'hint' => 'Ijazah SD/SMP jenjang sebelumnya (Maks. 5MB)',
+                                        'height' => 'h-28'
+                                    ])
+                                </div>
+                                <div>
+                                    @include('komponen.ui.drag-drop-upload', [
+                                        'name' => 'berkas_rapor',
+                                        'label' => 'Rapor Terakhir',
+                                        'accept' => 'image/*,application/pdf',
+                                        'hint' => 'Rapor semester/jenjang sebelumnya (Maks. 5MB)',
                                         'height' => 'h-28'
                                     ])
                                 </div>
                                 <div>
                                     @include('komponen.ui.drag-drop-upload', [
                                         'name' => 'berkas_surat_psikolog',
-                                        'label' => 'Surat Keterangan Psikolog (ABK)',
+                                        'label' => 'Surat Psikolog (ABK)',
                                         'accept' => 'image/*,application/pdf',
-                                        'hint' => 'Hasil asesmen psikolog anak berkebutuhan khusus',
+                                        'hint' => 'Asesmen anak berkebutuhan khusus (Opsional)',
                                         'height' => 'h-28'
                                     ])
                                 </div>

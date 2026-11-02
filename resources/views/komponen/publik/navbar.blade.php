@@ -1,4 +1,4 @@
-<nav class="nav-publik" role="navigation" aria-label="Navigasi Utama">
+﻿<nav class="nav-publik" role="navigation" aria-label="Navigasi Utama">
     {{-- Brand / Logo --}}
     <div class="flex-1 flex items-center justify-start min-w-0">
         <a href="{{ route('beranda') }}" class="nav-logo" aria-label="{{ setting('nama_lembaga', 'PKBM Pintar Berbakat') }}">
@@ -14,7 +14,7 @@
     </div>
 
     {{-- Desktop Navigation Links --}}
-    <ul class="nav-links shrink-0" role="list">
+    <ul class="hidden lg:flex nav-links shrink-0" role="list">
         <li><a href="{{ route('beranda') }}" class="nav-link {{ request()->routeIs('beranda') ? 'aktif' : '' }}">Beranda</a></li>
         <li><a href="{{ route('program.index') }}" class="nav-link {{ request()->routeIs('program.*') ? 'aktif' : '' }}">Program</a></li>
         <li><a href="{{ route('berita.index') }}" class="nav-link {{ request()->routeIs('berita.*') ? 'aktif' : '' }}">Berita</a></li>
@@ -24,7 +24,7 @@
     </ul>
 
     {{-- Desktop CTA / User Dropdown --}}
-    <div class="hidden md:flex flex-1 items-center justify-end gap-2.5 min-w-0">
+    <div class="hidden lg:flex flex-1 items-center justify-end gap-2.5 min-w-0">
         @guest
             <a href="{{ route('auth.masuk') }}" class="nav-btn-portal">
                 <x-komponen.ikon nama="logout" kelas="w-4 h-4 rotate-180" />
@@ -158,7 +158,7 @@
     </div>
 
     {{-- Mobile Controls (Avatar Quick Jump & Hamburger) --}}
-    <div class="flex items-center justify-end gap-2 md:hidden">
+    <div class="flex items-center justify-end gap-2 lg:hidden">
         @auth
             <a href="{{ $dashboardRoute }}" class="h-9 w-9 rounded-xl overflow-hidden border border-slate-200/90 shadow-xs flex items-center justify-center shrink-0 ring-2 ring-blue-500/20 active:scale-95 transition-all" aria-label="Ke Dashboard {{ $pengguna->label_peran }}">
                 <img src="{{ $pengguna->foto_url }}" alt="{{ $pengguna->nama }}" class="h-full w-full object-cover">

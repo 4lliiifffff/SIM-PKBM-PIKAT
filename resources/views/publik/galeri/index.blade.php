@@ -1,4 +1,4 @@
-@extends('layouts.publik')
+﻿@extends('layouts.publik')
 
 @section('judul', 'Galeri Foto & Dokumentasi Kegiatan - ' . setting('nama_lembaga', 'PKBM Pintar Berbakat'))
 @section('deskripsi', 'Dokumentasi foto kegiatan pembelajaran, event, kelulusan, dan aktivitas warga belajar di ' . setting('nama_lembaga', 'PKBM Pintar Berbakat'))
@@ -6,7 +6,7 @@
 @section('konten')
 
 {{-- Header Section --}}
-<section class="py-12 md:py-16 border-b border-surface-border relative overflow-hidden" aria-label="Galeri Foto Kegiatan">
+<section class="py-8 sm:py-12 md:py-16 border-b border-surface-border relative overflow-hidden" aria-label="Galeri Foto Kegiatan">
     <div class="absolute inset-0 bg-[radial-gradient(circle_at_50%_-20%,rgba(13,32,69,0.03)_0%,transparent_60%)] z-1 pointer-events-none"></div>
     <div class="wadah relative z-2">
         <div class="max-w-3xl">
@@ -21,11 +21,11 @@
 </section>
 
 {{-- Main Gallery Content --}}
-<section class="py-16" aria-label="Koleksi Galeri Foto" x-data="{ activeModal: false, activeFoto: {} }">
+<section class="py-10 sm:py-16" aria-label="Koleksi Galeri Foto" x-data="{ activeModal: false, activeFoto: {} }">
     <div class="wadah">
 
         {{-- Filter & Search Bar --}}
-        <div class="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-6 mb-12">
+        <div class="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-4 sm:gap-6 mb-8 sm:mb-12">
             
             {{-- Category Filter Pills --}}
             <div class="flex items-center gap-2 overflow-x-auto pb-2 md:pb-0 scrollbar-none">
@@ -42,7 +42,7 @@
             </div>
 
             {{-- Search Box --}}
-            <form action="{{ route('galeri.index') }}" method="GET" class="relative max-w-xs w-full shrink-0">
+            <form action="{{ route('galeri.index') }}" method="GET" class="relative max-w-full md:max-w-xs w-full shrink-0">
                 @if($kategori)
                     <input type="hidden" name="kategori" value="{{ $kategori }}">
                 @endif
@@ -146,7 +146,7 @@
     <div x-show="activeModal"
          x-cloak
          @keydown.escape.window="activeModal = false"
-         class="fixed inset-0 z-[9999] overflow-y-auto flex items-center justify-center p-4 bg-black/85 transition-opacity"
+         class="fixed inset-0 z-[9999] overflow-y-auto flex items-center justify-center p-2.5 sm:p-4 bg-black/85 transition-opacity"
          x-transition:enter="transition ease-out duration-200"
          x-transition:enter-start="opacity-0"
          x-transition:enter-end="opacity-100"
@@ -164,12 +164,12 @@
             </button>
 
             {{-- Image Preview --}}
-            <div class="relative bg-black flex items-center justify-center max-h-[70vh] overflow-hidden">
+            <div class="relative bg-black flex items-center justify-center max-h-[55vh] sm:max-h-[70vh] overflow-hidden">
                 <img :src="activeFoto.gambar" :alt="activeFoto.judul" class="max-h-[70vh] w-auto max-w-full object-contain">
             </div>
 
             {{-- Caption Info --}}
-            <div class="p-6 bg-slate-900 text-white border-t border-white/10">
+            <div class="p-4 sm:p-6 bg-slate-900 text-white border-t border-white/10">
                 <div class="flex items-center gap-3 mb-2">
                     <span class="lencana bg-gold-500/20 text-gold-400 border border-gold-500/30 text-[10px]" x-text="activeFoto.kategori"></span>
                 </div>

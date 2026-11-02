@@ -131,7 +131,7 @@ class BukuIndukAdminController extends Controller
             $siswa = PesertaDidik::create([
                 'pengguna_id' => $pengguna->id,
                 'nomor_register' => $nomorRegister,
-                'nomor_induk' => $request->filled('nomor_induk') ? $request->nomor_induk : ('PIKAT-'.date('Y').'-'.str_pad((string) (PesertaDidik::count() + 1), 3, '0', STR_PAD_LEFT)),
+                'nomor_induk' => $request->filled('nomor_induk') ? $request->nomor_induk : PesertaDidik::buatNomorInduk(),
                 'nisn' => $request->nisn,
                 'nik' => $request->nik,
                 'nama_lengkap' => $request->nama_lengkap,
