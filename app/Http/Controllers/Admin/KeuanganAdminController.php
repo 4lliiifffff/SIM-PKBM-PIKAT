@@ -199,7 +199,7 @@ class KeuanganAdminController extends Controller
         DB::beginTransaction();
         try {
             // 1. Simpan Transaksi Kas Sederhana
-            KeuanganTransaksiKas::create([
+            $transaksiKas = KeuanganTransaksiKas::create([
                 'nomor_transaksi' => $nomorTrx,
                 'tanggal' => $validated['tanggal'],
                 'jenis' => $validated['jenis'],
@@ -213,68 +213,7 @@ class KeuanganAdminController extends Controller
             ]);
 
             // 2. Pemetaan Otomatis ke Jurnal Umum Double-Entry di Balik Layar
-            $kasUtama = AkunKeuangan::where('kode_akun', '1101')->first();
-            $kodePemetaan = $kategori->kode_akun_pemetaan;
-            if (! $kodePemetaan) {
-                // Fallback otomatis ke akun pendapatan/beban penampung
-                $kodePemetaan = ($validated['jenis'] === 'masuk') ? '4199' : '5299';
-            }
-
-            if ($kasUtama && $kodePemetaan) {
-                $akunLawan = AkunKeuangan::where('kode_akun', $kodePemetaan)->first();
-                if (! $akunLawan) {
-                    $akunLawan = ($validated['jenis'] === 'masuk')
-                        ? AkunKeuangan::where('kategori', 'pendapatan')->first()
-                        : AkunKeuangan::where('kategori', 'beban')->first();
-                }
-
-                if ($akunLawan) {
-                    $jurnal = JurnalTransaksi::create([
-                        'nomor_transaksi' => JurnalTransaksi::buatNomorTransaksi(),
-                        'tanggal' => $validated['tanggal'],
-                        'nomor_referensi' => $nomorTrx,
-                        'sumber_transaksi' => 'kas_harian',
-                        'uraian' => $validated['keterangan'] ?? "Transaksi Kas: {$kategori->nama_label}",
-                        'total_nominal' => $nominal,
-                        'dokumen_bukti_url' => $filePath,
-                        'created_by' => auth()->id(),
-                    ]);
-
-                    if ($validated['jenis'] === 'masuk') {
-                        // Debit Kas, Kredit Pendapatan
-                        JurnalDetail::create([
-                            'jurnal_transaksi_id' => $jurnal->id,
-                            'akun_keuangan_id' => $kasUtama->id,
-                            'debit' => $nominal,
-                            'kredit' => 0,
-                            'keterangan' => "Kas Masuk ({$nomorTrx}) - {$kategori->nama_label}",
-                        ]);
-                        JurnalDetail::create([
-                            'jurnal_transaksi_id' => $jurnal->id,
-                            'akun_keuangan_id' => $akunLawan->id,
-                            'debit' => 0,
-                            'kredit' => $nominal,
-                            'keterangan' => $validated['keterangan'] ?? $kategori->nama_label,
-                        ]);
-                    } else {
-                        // Debit Beban, Kredit Kas
-                        JurnalDetail::create([
-                            'jurnal_transaksi_id' => $jurnal->id,
-                            'akun_keuangan_id' => $akunLawan->id,
-                            'debit' => $nominal,
-                            'kredit' => 0,
-                            'keterangan' => $validated['keterangan'] ?? $kategori->nama_label,
-                        ]);
-                        JurnalDetail::create([
-                            'jurnal_transaksi_id' => $jurnal->id,
-                            'akun_keuangan_id' => $kasUtama->id,
-                            'debit' => 0,
-                            'kredit' => $nominal,
-                            'keterangan' => "Kas Keluar ({$nomorTrx}) - {$kategori->nama_label}",
-                        ]);
-                    }
-                }
-            }
+            $transaksiKas->sinkronkanJurnal('kas_harian');
 
             LogAudit::catat(
                 'catat_kas',
@@ -310,10 +249,7 @@ class KeuanganAdminController extends Controller
             }
 
             // Hapus jurnal otomatis yang terkait jika ada
-            $jurnalTerkait = JurnalTransaksi::where('nomor_referensi', $nomorTrx)->get();
-            foreach ($jurnalTerkait as $jurnal) {
-                $jurnal->delete();
-            }
+            $transaksi->hapusJurnalTerkait();
 
             $transaksi->delete();
 

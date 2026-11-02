@@ -14,7 +14,7 @@ class KartuPelajarDigital extends Model
     protected static function booted(): void
     {
         static::saving(function ($model) {
-            $val = $model->attributes['murid_id'] ?? $model->attributes['peserta_didik_id'] ?? null;
+            $val = $model->attributes['murid_id'] ?? ($model->attributes['peserta_didik_id'] ?? null);
             if ($val !== null) {
                 $model->attributes['murid_id'] = $val;
                 $model->attributes['peserta_didik_id'] = $val;
@@ -53,7 +53,7 @@ class KartuPelajarDigital extends Model
 
     public function getPesertaDidikIdAttribute(): ?int
     {
-        return $this->attributes['peserta_didik_id'] ?? $this->attributes['murid_id'] ?? null;
+        return $this->attributes['peserta_didik_id'] ?? ($this->attributes['murid_id'] ?? null);
     }
 
     public function setPesertaDidikIdAttribute(?int $val): void

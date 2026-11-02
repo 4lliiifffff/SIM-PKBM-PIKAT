@@ -118,9 +118,7 @@ class PelunasanTagihanService
                     }
                 }
 
-                $bulanTahun = date('Ym');
-                $urutanTerakhir = KeuanganTransaksiKas::where('nomor_transaksi', 'like', "KAS-IN-{$bulanTahun}-%")->count() + 1;
-                $nomorTransaksiKas = sprintf('KAS-IN-%s-%04d', $bulanTahun, $urutanTerakhir);
+                $nomorTransaksiKas = KeuanganTransaksiKas::generateNomorTransaksi('masuk');
 
                 $tanggalKas = $riwayat->tanggal_bayar ? $riwayat->tanggal_bayar->toDateString() : now()->toDateString();
 
@@ -136,6 +134,9 @@ class PelunasanTagihanService
                     'file_bukti' => $riwayat->file_bukti_bayar,
                     'created_by' => $admin->id,
                 ]);
+
+                // Sinkronisasi otomatis ke Jurnal Umum Double-Entry akuntansi
+                $transaksiKas->sinkronkanJurnal('tagihan_spp');
 
                 $transaksiKasId = $transaksiKas->id;
             }
@@ -200,6 +201,7 @@ class PelunasanTagihanService
             if ($riwayat->transaksi_kas_id) {
                 $kas = KeuanganTransaksiKas::find($riwayat->transaksi_kas_id);
                 if ($kas) {
+                    $kas->hapusJurnalTerkait();
                     $kas->delete();
                 }
             }
@@ -312,6 +314,7 @@ class PelunasanTagihanService
                 if ($tagihan->transaksi_kas_id) {
                     $kas = KeuanganTransaksiKas::find($tagihan->transaksi_kas_id);
                     if ($kas) {
+                        $kas->hapusJurnalTerkait();
                         $kas->delete();
                     }
                 }

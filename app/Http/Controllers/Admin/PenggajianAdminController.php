@@ -290,7 +290,11 @@ class PenggajianAdminController extends Controller
     public function bukaKunci(PenggajianTutor $penggajian): RedirectResponse
     {
         if ($penggajian->nomor_transaksi_kas) {
-            KeuanganTransaksiKas::where('nomor_transaksi', $penggajian->nomor_transaksi_kas)->delete();
+            $kas = KeuanganTransaksiKas::where('nomor_transaksi', $penggajian->nomor_transaksi_kas)->first();
+            if ($kas) {
+                $kas->hapusJurnalTerkait();
+                $kas->delete();
+            }
         }
 
         $penggajian->update([

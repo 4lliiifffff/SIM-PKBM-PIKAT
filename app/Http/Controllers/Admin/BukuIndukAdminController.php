@@ -167,7 +167,6 @@ class BukuIndukAdminController extends Controller
                 'pindahan_alasan' => $request->pindahan_alasan,
                 'diterima_di_tingkat' => $request->diterima_di_tingkat,
                 'status_murid' => 'aktif',
-                'status_siswa' => 'aktif',
                 'is_dikunci' => false,
                 'pasfoto_url' => $pasfotoUrl,
             ]);

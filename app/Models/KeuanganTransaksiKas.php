@@ -87,6 +87,100 @@ class KeuanganTransaksiKas extends Model
     }
 
     /**
+     * Sinkronisasikan pencatatan transaksi kas ke Jurnal Umum Double-Entry akuntansi.
+     */
+    public function sinkronkanJurnal(string $sumber = 'kas_harian'): ?JurnalTransaksi
+    {
+        // Hindari pembuatan jurnal ganda jika sudah ada dengan nomor referensi yang sama
+        $jurnalAda = JurnalTransaksi::where('nomor_referensi', $this->nomor_transaksi)->first();
+        if ($jurnalAda) {
+            return $jurnalAda;
+        }
+
+        $kasUtama = AkunKeuangan::where('kode_akun', '1101')->first();
+        $kategori = $this->kategoriLabel;
+        $kodePemetaan = $kategori?->kode_akun_pemetaan;
+
+        if (! $kodePemetaan) {
+            $kodePemetaan = ($this->jenis === 'masuk') ? '4199' : '5299';
+        }
+
+        $akunLawan = AkunKeuangan::where('kode_akun', $kodePemetaan)->first();
+        if (! $akunLawan) {
+            $akunLawan = ($this->jenis === 'masuk')
+                ? AkunKeuangan::where('kategori', 'pendapatan')->first()
+                : AkunKeuangan::where('kategori', 'beban')->first();
+        }
+
+        if (! $kasUtama || ! $akunLawan) {
+            return null;
+        }
+
+        $label = $kategori?->nama_label ?? $this->label_kategori;
+        $uraian = $this->keterangan ?: "Transaksi Kas: {$label}";
+        $tanggalTrx = $this->tanggal ? $this->tanggal->toDateString() : now()->toDateString();
+        $nominal = (float) $this->nominal;
+
+        $jurnal = JurnalTransaksi::create([
+            'nomor_transaksi' => JurnalTransaksi::buatNomorTransaksi(),
+            'tanggal' => $tanggalTrx,
+            'nomor_referensi' => $this->nomor_transaksi,
+            'sumber_transaksi' => $sumber,
+            'uraian' => $uraian,
+            'total_nominal' => $nominal,
+            'dokumen_bukti_url' => $this->file_bukti,
+            'created_by' => $this->created_by,
+        ]);
+
+        if ($this->jenis === 'masuk') {
+            // Debit Kas, Kredit Pendapatan
+            JurnalDetail::create([
+                'jurnal_transaksi_id' => $jurnal->id,
+                'akun_keuangan_id' => $kasUtama->id,
+                'debit' => $nominal,
+                'kredit' => 0,
+                'keterangan' => "Kas Masuk ({$this->nomor_transaksi}) - {$label}",
+            ]);
+            JurnalDetail::create([
+                'jurnal_transaksi_id' => $jurnal->id,
+                'akun_keuangan_id' => $akunLawan->id,
+                'debit' => 0,
+                'kredit' => $nominal,
+                'keterangan' => $uraian,
+            ]);
+        } else {
+            // Debit Beban, Kredit Kas
+            JurnalDetail::create([
+                'jurnal_transaksi_id' => $jurnal->id,
+                'akun_keuangan_id' => $akunLawan->id,
+                'debit' => $nominal,
+                'kredit' => 0,
+                'keterangan' => $uraian,
+            ]);
+            JurnalDetail::create([
+                'jurnal_transaksi_id' => $jurnal->id,
+                'akun_keuangan_id' => $kasUtama->id,
+                'debit' => 0,
+                'kredit' => $nominal,
+                'keterangan' => "Kas Keluar ({$this->nomor_transaksi}) - {$label}",
+            ]);
+        }
+
+        return $jurnal;
+    }
+
+    /**
+     * Hapus jurnal transaksi otomatis yang terhubung ke transaksi kas ini.
+     */
+    public function hapusJurnalTerkait(): void
+    {
+        $jurnalTerkait = JurnalTransaksi::where('nomor_referensi', $this->nomor_transaksi)->get();
+        foreach ($jurnalTerkait as $jurnal) {
+            $jurnal->delete();
+        }
+    }
+
+    /**
      * Konversi data transaksi kas ke format dokumen pencarian Meilisearch.
      */
     public function keArrayPencarian(): array

@@ -262,6 +262,9 @@ class PenggajianTutorService
                 'created_by' => $approver->id,
             ]);
 
+            // Sinkronisasi otomatis ke Jurnal Umum Double-Entry akuntansi
+            $transaksiKas->sinkronkanJurnal('payroll_tutor');
+
             // 3. Update Status Payroll menjadi Disetujui/Dibayarkan
             $payroll->update([
                 'status' => 'disetujui',

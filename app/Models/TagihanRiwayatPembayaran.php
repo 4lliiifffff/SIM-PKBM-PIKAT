@@ -78,7 +78,11 @@ class TagihanRiwayatPembayaran extends Model
     public static function generateNomorTransaksi(): string
     {
         $bulanTahun = date('Ym');
-        $urutan = static::where('nomor_transaksi_bayar', 'like', "BYR-{$bulanTahun}-%")->count() + 1;
+        $terakhir = static::where('nomor_transaksi_bayar', 'like', "BYR-{$bulanTahun}-%")
+            ->orderByDesc('nomor_transaksi_bayar')
+            ->value('nomor_transaksi_bayar');
+
+        $urutan = $terakhir ? ((int) substr($terakhir, -4) + 1) : 1;
 
         return sprintf('BYR-%s-%04d', $bulanTahun, $urutan);
     }

@@ -44,7 +44,7 @@ class SlipGajiTutorController extends Controller
             abort(403, 'Anda tidak memiliki hak akses untuk lembar slip gaji ini.');
         }
 
-        $penggajian->load(['tutor', 'sk', 'details.item', 'approver']);
+        $penggajian->load(['tutor', 'sk.items', 'details.skItem', 'approver']);
 
         return view('tutor.slip_gaji.cetak', compact('penggajian'));
     }

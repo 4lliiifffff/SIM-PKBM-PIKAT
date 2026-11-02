@@ -13,7 +13,7 @@ class TagihanPembayaran extends Model
     protected static function booted(): void
     {
         static::saving(function ($model) {
-            $val = $model->attributes['murid_id'] ?? $model->attributes['peserta_didik_id'] ?? null;
+            $val = $model->attributes['murid_id'] ?? ($model->attributes['peserta_didik_id'] ?? null);
             if ($val !== null) {
                 $model->attributes['murid_id'] = $val;
                 $model->attributes['peserta_didik_id'] = $val;
@@ -252,7 +252,15 @@ class TagihanPembayaran extends Model
     public static function generateNomorTagihan(): string
     {
         $bulanTahun = date('Ym');
-        $urutan = static::where('nomor_tagihan', 'like', "TAG-{$bulanTahun}-%")->count() + 1;
+        $terakhir = static::where('nomor_tagihan', 'like', "TAG-{$bulanTahun}-%")
+            ->orderByDesc('nomor_tagihan')
+            ->value('nomor_tagihan');
+
+        if ($terakhir) {
+            $urutan = (int) substr($terakhir, -4) + 1;
+        } else {
+            $urutan = 1;
+        }
 
         return sprintf('TAG-%s-%04d', $bulanTahun, $urutan);
     }

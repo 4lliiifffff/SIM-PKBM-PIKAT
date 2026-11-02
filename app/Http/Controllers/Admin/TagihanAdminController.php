@@ -223,6 +223,7 @@ class TagihanAdminController extends Controller
                 $paket = TagihanPaketTahunan::create([
                     'nomor_surat' => $nomorSurat,
                     'tahun_ajaran_id' => $request->input('tahun_ajaran_id'),
+                    'murid_id' => $murid->id,
                     'peserta_didik_id' => $murid->id,
                     'wali_id' => $murid->wali_id ?? $request->input('wali_id'),
                     'tanggal_surat' => $request->input('tanggal_surat'),
@@ -254,11 +255,15 @@ class TagihanAdminController extends Controller
                 ];
 
                 $totalPaket = 0;
+                $bulanTahun = date('Ym');
+                $terakhirTagihan = TagihanPembayaran::where('nomor_tagihan', 'like', "TAG-{$bulanTahun}-%")
+                    ->orderByDesc('nomor_tagihan')
+                    ->value('nomor_tagihan');
+                $counterTagihan = $terakhirTagihan ? ((int) substr($terakhirTagihan, -4)) : 0;
 
                 foreach ($template14 as $item) {
-                    $bulanTahun = date('Ym');
-                    $urutan = TagihanPembayaran::where('nomor_tagihan', 'like', "TAG-{$bulanTahun}-%")->count() + 1;
-                    $nomorTagihan = sprintf('TAG-%s-%04d', $bulanTahun, $urutan);
+                    $counterTagihan++;
+                    $nomorTagihan = sprintf('TAG-%s-%04d', $bulanTahun, $counterTagihan);
 
                     $nominal = (float) $item['nominal'];
                     $status = $item['aktif'] ? 'belum_dibayar' : 'tidak_aktif';

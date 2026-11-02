@@ -104,9 +104,18 @@
                             <td class="py-2.5 px-3 text-center font-mono text-slate-500">{{ $index + 1 }}</td>
                             <td class="py-2.5 px-3">
                                 <div class="font-semibold text-slate-900">{{ $detail->nama_komponen }}</div>
-                                @if($detail->keterangan)
-                                    <div class="text-[11px] text-slate-500 leading-tight mt-0.5">{{ $detail->keterangan }}</div>
-                                @endif
+                                <div class="text-[10px] text-slate-500 leading-tight mt-0.5">
+                                    {{ strtoupper($detail->jenis_kegiatan ?? 'TUTORIAL') }}
+                                    @if($detail->tanggal_kegiatan)
+                                        | Tgl: {{ $detail->tanggal_kegiatan->format('d/m/Y') }}
+                                    @endif
+                                    @if($detail->durasi_menit)
+                                        | Durasi: {{ $detail->durasi_menit }} mnt
+                                    @endif
+                                    @if($detail->is_abk)
+                                        | <span class="text-amber-600 font-semibold">Kelas ABK</span>
+                                    @endif
+                                </div>
                             </td>
                             <td class="py-2.5 px-3 text-center font-mono">
                                 {{ $detail->volume }} {{ $detail->satuan }}

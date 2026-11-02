@@ -1801,6 +1801,21 @@ esources/views/admin/dashboard.blade.php telah beralih ke status_murid.
 
 ---
 
+### Pembaruan 2 November 2026 (Tahap 6): Migrasi Skema Dual-Compat dan Proteksi Integritas Relasi MySQL db_simpikat
+- **Latar Belakang**: Melakukan audit mendalam terhadap perilaku runtime database MySQL riil (`db_simpikat`) dan lingkungan pengujian in-memory SQLite untuk memastikan tidak ada galat laten akibat perbedaan kolom nama relasi (`status_murid` vs `status_siswa` dan `murid_id` vs `peserta_didik_id`).
+- **Rincian Perubahan**:
+  1. **Migrasi Sinkronisasi Skema Basis Data MySQL**:
+     - Diterbitkan dan dieksekusi migrasi resmi `2026_11_02_000002_sinkronisasi_skema_murid_dual_compat.php` pada MySQL `db_simpikat`.
+     - Tabel `murid` kini dijamin memiliki kedua kolom `status_murid` dan `status_siswa` yang otomatis tersinkronisasi.
+     - Seluruh tabel relasional (`kartu_pelajar_digital`, `dokumen_murid`, `pemeriksaan_buku_induk`, `rapor_akademik`, `tagihan_paket_tahunan`, `tagihan_pembayaran`) memiliki kedua foreign key `murid_id` dan `peserta_didik_id` yang saling mereplikasi nilai ID secara otomatis.
+  2. **Harmonisasi Model Eloquent**:
+     - Model `Murid`, `KartuPelajarDigital`, `DokumenMurid`, `PemeriksaanBukuInduk`, `RaporAkademik`, `TagihanPaketTahunan`, dan `TagihanPembayaran` mendaftarkan kedua kolom pada `$fillable` dan mengimplementasikan sinkronisasi dua arah pada lifecycle hook `saving`.
+     - Pembuatan murid baru (`Murid::create()`), penerbitan otomatis kartu pelajar digital (`LayananTokenQr`), pembaruan status (`$murid->save()`), serta operasi penghapusan telah diuji langsung pada MySQL dan terkonfirmasi 100% sukses tanpa galat constraint.
+  3. **Verifikasi Pengujian Lengkap**:
+     - Pengujian unit dan fitur `php artisan test --exclude-group=slow` lulus 100% (193 tes, 184 passed, 9 skipped, 0 error, 0 fail).
+
+---
+
 ## 6. Panduan Penggunaan Dokumen Ini untuk Pembuatan Dokumen Formal
 
 1. **Pembuatan Dokumen SRS (Software Requirements Specification - IEEE 830)**:

@@ -105,4 +105,44 @@ class PenggajianTutorDetail extends Model
     {
         return $this->belongsTo(SkPenggajianItem::class, 'sk_penggajian_item_id');
     }
+
+    /**
+     * Relasi ke item SK (alias kompatibilitas).
+     */
+    public function item(): BelongsTo
+    {
+        return $this->skItem();
+    }
+
+    /**
+     * Accessor nama komponen uraian tugas.
+     */
+    public function getNamaKomponenAttribute(): string
+    {
+        return $this->deskripsi ?? $this->skItem?->nama_layanan ?? ucfirst((string) $this->jenis_kegiatan);
+    }
+
+    /**
+     * Accessor tarif satuan numerik.
+     */
+    public function getNominalSatuanAttribute(): float
+    {
+        return (float) ($this->tarif_satuan ?? 0);
+    }
+
+    /**
+     * Accessor label satuan (Sesi / Murid / Jam / dsb).
+     */
+    public function getSatuanAttribute(): string
+    {
+        return $this->skItem?->satuan ?? ($this->jenis_kegiatan === 'tutorial' ? 'Sesi' : 'Kegiatan');
+    }
+
+    /**
+     * Accessor jenis kategori (tambahan vs potongan).
+     */
+    public function getJenisAttribute(): string
+    {
+        return $this->tipe_nilai === 'pengurang' ? 'potongan' : 'tambahan';
+    }
 }

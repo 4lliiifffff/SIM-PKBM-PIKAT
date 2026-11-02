@@ -14,7 +14,7 @@ class TagihanPaketTahunan extends Model
     protected static function booted(): void
     {
         static::saving(function ($model) {
-            $val = $model->attributes['murid_id'] ?? $model->attributes['peserta_didik_id'] ?? null;
+            $val = $model->attributes['murid_id'] ?? ($model->attributes['peserta_didik_id'] ?? null);
             if ($val !== null) {
                 $model->attributes['murid_id'] = $val;
                 $model->attributes['peserta_didik_id'] = $val;
@@ -64,7 +64,7 @@ class TagihanPaketTahunan extends Model
 
     public function getPesertaDidikIdAttribute(): ?int
     {
-        return $this->attributes['peserta_didik_id'] ?? $this->attributes['murid_id'] ?? null;
+        return $this->attributes['peserta_didik_id'] ?? ($this->attributes['murid_id'] ?? null);
     }
 
     public function setPesertaDidikIdAttribute(?int $val): void
@@ -140,8 +140,16 @@ class TagihanPaketTahunan extends Model
     public static function generateNomorSurat(int $tahun): string
     {
         $bulanRomawi = 'VII'; // Sesuai bulan Juli tahun ajaran baru
-        $jumlahAda = static::whereYear('tanggal_surat', $tahun)->count() + 1;
+        $terakhir = static::whereYear('tanggal_surat', $tahun)
+            ->where('nomor_surat', 'like', "04.%/PKBMPIKAT/%/{$tahun}")
+            ->orderByDesc('id')
+            ->value('nomor_surat');
 
-        return sprintf('04.%03d/PKBMPIKAT/%s/%d', $jumlahAda, $bulanRomawi, $tahun);
+        $urutan = 1;
+        if ($terakhir && preg_match('/04\.(\d+)\/PKBMPIKAT/i', $terakhir, $m)) {
+            $urutan = ((int) $m[1]) + 1;
+        }
+
+        return sprintf('04.%03d/PKBMPIKAT/%s/%d', $urutan, $bulanRomawi, $tahun);
     }
 }

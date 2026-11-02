@@ -77,8 +77,8 @@ class Murid extends Model
             'daerah_asal' => $this->daerah_asal,
             'program_pendidikan' => $this->program_pendidikan,
             'tingkat_kelas' => $this->tingkat_kelas,
-            'status_murid' => $this->status_murid ?: ($this->status_siswa ?: $this->status),
-            'status_siswa' => $this->status_murid ?: ($this->status_siswa ?: $this->status),
+            'status_murid' => $this->status_murid ?: ($this->status ?? 'aktif'),
+            'status_siswa' => $this->status_murid ?: ($this->status ?? 'aktif'),
             // Data Orang Tua & Wali
             'nama_ayah' => $this->nama_ayah,
             'pekerjaan_ayah' => $this->pekerjaan_ayah,
@@ -253,7 +253,7 @@ class Murid extends Model
     protected static function booted(): void
     {
         static::saving(function (self $murid) {
-            $status = $murid->attributes['status_murid'] ?? $murid->attributes['status_siswa'] ?? 'aktif';
+            $status = $murid->attributes['status_murid'] ?? ($murid->attributes['status_siswa'] ?? 'aktif');
             $murid->attributes['status_murid'] = $status;
             $murid->attributes['status_siswa'] = $status;
         });
@@ -544,7 +544,7 @@ class Murid extends Model
     // ============================================================
     public function getStatusMuridAttribute(): ?string
     {
-        return $this->attributes['status_murid'] ?? $this->attributes['status_siswa'] ?? $this->attributes['status'] ?? 'aktif';
+        return $this->attributes['status_murid'] ?? ($this->attributes['status_siswa'] ?? ($this->attributes['status'] ?? 'aktif'));
     }
 
     public function setStatusMuridAttribute(?string $value): void
@@ -555,12 +555,13 @@ class Murid extends Model
 
     public function getStatusSiswaAttribute(): ?string
     {
-        return $this->status_murid;
+        return $this->attributes['status_murid'] ?? ($this->attributes['status_siswa'] ?? ($this->attributes['status'] ?? 'aktif'));
     }
 
     public function setStatusSiswaAttribute(?string $value): void
     {
-        $this->status_murid = $value;
+        $this->attributes['status_murid'] = $value;
+        $this->attributes['status_siswa'] = $value;
     }
 
     public function getPesertaDidikIdAttribute(): ?int
