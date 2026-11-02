@@ -18,7 +18,15 @@
         </div>
     </div>
 
-    <div x-data="{ tab: 'rencana' }" class="space-y-6">
+    <div x-data="{ 
+        tab: (new URLSearchParams(window.location.search)).get('tab') || '{{ request('tab', 'rencana') }}',
+        pilihTab(namaTab) {
+            this.tab = namaTab;
+            const url = new URL(window.location);
+            url.searchParams.set('tab', namaTab);
+            window.history.replaceState({}, '', url);
+        }
+    }" class="space-y-6">
         {{-- Status Kepatuhan & Checklist Standar 6 (Pengelolaan) --}}
         @php
             $cekPengelolaan = [
@@ -52,7 +60,7 @@
 
             <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
                 @foreach($cekPengelolaan as $item)
-                    <div @click="tab = '{{ $item['tab'] }}'" class="cursor-pointer p-2.5 rounded-xl border {{ $item['status'] ? 'border-emerald-100 bg-emerald-50/40 hover:bg-emerald-50' : 'border-amber-200 bg-amber-50/80 hover:bg-amber-100' }} transition-all flex items-start gap-2">
+                    <div @click="pilihTab('{{ $item['tab'] }}')" class="cursor-pointer p-2.5 rounded-xl border {{ $item['status'] ? 'border-emerald-100 bg-emerald-50/40 hover:bg-emerald-50' : 'border-amber-200 bg-amber-50/80 hover:bg-amber-100' }} transition-all flex items-start gap-2">
                         <div class="mt-0.5">
                             @if($item['status'])
                                 <x-komponen.ikon nama="check" kelas="w-4 h-4 text-emerald-600 flex-shrink-0" />
@@ -74,19 +82,19 @@
         </div>
         {{-- Tabs --}}
         <div class="flex border-b border-surface-border gap-2 overflow-x-auto pb-px">
-            <button @click="tab = 'rencana'" :class="tab === 'rencana' ? 'border-ink-900 text-ink-900 font-bold' : 'border-transparent text-muted-600 hover:text-ink-900'"
+            <button @click="pilihTab('rencana')" :class="tab === 'rencana' ? 'border-ink-900 text-ink-900 font-bold' : 'border-transparent text-muted-600 hover:text-ink-900'"
                 class="px-4 py-2.5 text-xs border-b-2 transition-colors whitespace-nowrap">
                 Rencana Kerja Tahunan & 5-Tahunan (Butir 38, 39)
             </button>
-            <button @click="tab = 'ikbm'" :class="tab === 'ikbm' ? 'border-ink-900 text-ink-900 font-bold' : 'border-transparent text-muted-600 hover:text-ink-900'"
+            <button @click="pilihTab('ikbm')" :class="tab === 'ikbm' ? 'border-ink-900 text-ink-900 font-bold' : 'border-transparent text-muted-600 hover:text-ink-900'"
                 class="px-4 py-2.5 text-xs border-b-2 transition-colors whitespace-nowrap">
                 Identifikasi Kebutuhan Belajar / IKBM (Butir 40, 41)
             </button>
-            <button @click="tab = 'jadwal'" :class="tab === 'jadwal' ? 'border-ink-900 text-ink-900 font-bold' : 'border-transparent text-muted-600 hover:text-ink-900'"
+            <button @click="pilihTab('jadwal')" :class="tab === 'jadwal' ? 'border-ink-900 text-ink-900 font-bold' : 'border-transparent text-muted-600 hover:text-ink-900'"
                 class="px-4 py-2.5 text-xs border-b-2 transition-colors whitespace-nowrap">
                 Jadwal & Pelaksanaan Kegiatan (Butir 49)
             </button>
-            <button @click="tab = 'monev'" :class="tab === 'monev' ? 'border-ink-900 text-ink-900 font-bold' : 'border-transparent text-muted-600 hover:text-ink-900'"
+            <button @click="pilihTab('monev')" :class="tab === 'monev' ? 'border-ink-900 text-ink-900 font-bold' : 'border-transparent text-muted-600 hover:text-ink-900'"
                 class="px-4 py-2.5 text-xs border-b-2 transition-colors whitespace-nowrap">
                 Monitoring & Evaluasi Internal (Butir 51-54)
             </button>

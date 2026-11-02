@@ -39,6 +39,10 @@ class BukuIndukAdminController extends Controller
                 $query->where('program_pendidikan', $request->program);
             }
 
+            if ($request->filled('status')) {
+                $query->where('status_siswa', $request->status);
+            }
+
             if ($request->has('q') && $request->q !== '') {
                 $q = $request->q;
                 $service = app(LayananMeilisearch::class);

@@ -70,7 +70,7 @@
 
         <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5">
             @foreach($cekSarpras as $item)
-                <div @click="tab = '{{ $item['tab'] }}'" class="cursor-pointer p-2.5 rounded-xl border {{ $item['status'] ? 'border-emerald-100 bg-emerald-50/40 hover:bg-emerald-50' : 'border-amber-200 bg-amber-50/80 hover:bg-amber-100' }} transition-all flex items-start gap-2">
+                <div @click="pilihTab('{{ $item['tab'] }}')" class="cursor-pointer p-2.5 rounded-xl border {{ $item['status'] ? 'border-emerald-100 bg-emerald-50/40 hover:bg-emerald-50' : 'border-amber-200 bg-amber-50/80 hover:bg-amber-100' }} transition-all flex items-start gap-2">
                     <div class="mt-0.5">
                         @if($item['status'])
                             <x-komponen.ikon nama="check" kelas="w-4 h-4 text-emerald-600 flex-shrink-0" />
@@ -91,22 +91,30 @@
         </div>
     </div>
 
-    <div x-data="{ tab: 'inventaris' }" class="space-y-6">
+    <div x-data="{ 
+        tab: (new URLSearchParams(window.location.search)).get('tab') || '{{ request('tab', 'inventaris') }}',
+        pilihTab(namaTab) {
+            this.tab = namaTab;
+            const url = new URL(window.location);
+            url.searchParams.set('tab', namaTab);
+            window.history.replaceState({}, '', url);
+        }
+    }" class="space-y-6">
         {{-- Tabs --}}
         <div class="flex border-b border-surface-border gap-2 overflow-x-auto pb-px">
-            <button @click="tab = 'inventaris'" :class="tab === 'inventaris' ? 'border-ink-900 text-ink-900 font-bold' : 'border-transparent text-muted-600 hover:text-ink-900'"
+            <button @click="pilihTab('inventaris')" :class="tab === 'inventaris' ? 'border-ink-900 text-ink-900 font-bold' : 'border-transparent text-muted-600 hover:text-ink-900'"
                 class="px-4 py-2.5 text-xs border-b-2 transition-colors whitespace-nowrap">
                 Inventaris Peralatan (Butir 24, 27)
             </button>
-            <button @click="tab = 'bahan'" :class="tab === 'bahan' ? 'border-ink-900 text-ink-900 font-bold' : 'border-transparent text-muted-600 hover:text-ink-900'"
+            <button @click="pilihTab('bahan')" :class="tab === 'bahan' ? 'border-ink-900 text-ink-900 font-bold' : 'border-transparent text-muted-600 hover:text-ink-900'"
                 class="px-4 py-2.5 text-xs border-b-2 transition-colors whitespace-nowrap">
                 Bahan Ajar & Modul (Butir 25, 26)
             </button>
-            <button @click="tab = 'ruangan'" :class="tab === 'ruangan' ? 'border-ink-900 text-ink-900 font-bold' : 'border-transparent text-muted-600 hover:text-ink-900'"
+            <button @click="pilihTab('ruangan')" :class="tab === 'ruangan' ? 'border-ink-900 text-ink-900 font-bold' : 'border-transparent text-muted-600 hover:text-ink-900'"
                 class="px-4 py-2.5 text-xs border-b-2 transition-colors whitespace-nowrap">
                 Ruangan Lembaga (Butir 28)
             </button>
-            <button @click="tab = 'gedung'" :class="tab === 'gedung' ? 'border-ink-900 text-ink-900 font-bold' : 'border-transparent text-muted-600 hover:text-ink-900'"
+            <button @click="pilihTab('gedung')" :class="tab === 'gedung' ? 'border-ink-900 text-ink-900 font-bold' : 'border-transparent text-muted-600 hover:text-ink-900'"
                 class="px-4 py-2.5 text-xs border-b-2 transition-colors whitespace-nowrap">
                 Kepemilikan Gedung (Butir 29)
             </button>

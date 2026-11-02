@@ -147,9 +147,17 @@
     </div>
 
     {{-- Navigasi Tab Sederhana: Buku Kas Utama vs Laporan Akuntansi --}}
-    <div x-data="{ tabAktif: '{{ $tab === 'laporan' ? 'laporan' : 'kas_harian' }}' }" class="space-y-6">
+    <div x-data="{ 
+        tabAktif: (new URLSearchParams(window.location.search)).get('tab') || '{{ $tab === 'laporan' ? 'laporan' : 'kas_harian' }}',
+        pilihTab(namaTab) {
+            this.tabAktif = namaTab;
+            const url = new URL(window.location);
+            url.searchParams.set('tab', namaTab);
+            window.history.replaceState({}, '', url);
+        }
+    }" class="space-y-6">
         <div class="flex border-b border-slate-200 gap-2 overflow-x-auto pb-px">
-            <button @click="tabAktif = 'kas_harian'"
+            <button @click="pilihTab('kas_harian')"
                     :class="tabAktif === 'kas_harian' ? 'border-navy-800 text-navy-900 font-bold bg-navy-50/50' : 'border-transparent text-slate-500 hover:text-slate-800'"
                     class="px-4 py-3 text-xs sm:text-sm border-b-2 rounded-t-lg transition-colors whitespace-nowrap flex items-center gap-2 min-h-[44px]">
                 <x-komponen.ikon nama="cash" kelas="w-4 h-4 text-navy-800" />
@@ -157,7 +165,7 @@
                 <span class="px-2 py-0.5 text-xs rounded-full bg-navy-100 text-navy-800 font-bold">{{ $daftarKasHarian->total() }}</span>
             </button>
 
-            <button @click="tabAktif = 'laporan'"
+            <button @click="pilihTab('laporan')"
                     :class="tabAktif === 'laporan' ? 'border-navy-800 text-navy-900 font-bold bg-navy-50/50' : 'border-transparent text-slate-500 hover:text-slate-800'"
                     class="px-4 py-3 text-xs sm:text-sm border-b-2 rounded-t-lg transition-colors whitespace-nowrap flex items-center gap-2 min-h-[44px]">
                 <x-komponen.ikon nama="book" kelas="w-4 h-4 text-slate-600" />

@@ -1537,6 +1537,57 @@ erDiagram
      - Menambahkan blok visual resmi pada [resources/views/publik/program/tampil.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/publik/program/tampil.blade.php) yang menampilkan nama kurikulum resmi, acuan regulasi, komposisi teori vs praktik, pembagian jam tatap muka/tutorial/mandiri, dan rumusan SKL Standar 1 BAN-PDM.
 - **Kepatuhan Aturan**: 100% Bahasa Indonesia baku, bebas karakter em-dash, tanpa efek blur, anti-redundansi simbol/ikon, transformasi kartu di mobile, dan target sentuh minimal 44x44px.
 
+### [2026-11-02] Integrasi Deep-Linking Presisi 72 Butir Akreditasi dan Sinkronisasi Rombel Riil Lintas Modul
+- **Latar Belakang & Masalah Teridentifikasi**:
+  - Tautan butir pada dashboard akreditasi (`admin/akreditasi`) saat diklik hanya mengarahkan admin ke halaman modul umum tanpa membuka tab atau sub-bagian yang sesuai dengan butir terkait (contoh: Butir 12 RPP mengarah ke halaman kurikulum tetapi tetap berada di tab default kurikulum, bukan tab Modul Ajar/RPP).
+  - Terdapat perbedaan nilai penamaan program antara tabel `rombel` (`"Paket A"`, `"Paket B"`, `"Paket C"`) dengan tabel `program_pendidikan` (`"Paket A (Setara SD)"`, dsb.) yang menyebabkan hitungan rombel aktif bernilai 0 pada CMS Program dan filter rombel di Akademik.
+  - Berbagai modul admin dengan navigasi tab multi-panel (Akreditasi Kurikulum, Sarpras, Pengelolaan, Akademik, Keuangan Kas, BOSP, CMS Pengaturan) belum membaca query parameter `?tab=...` dari URL secara dinamis sehingga menyulitkan tautan langsung (*deep-linking*).
+- **Implementasi Solusi & Penyesuaian Kode**:
+  1. **Pemetaan URL Presisi 72 Butir Akreditasi (`AkreditasiAdminController`)**:
+     - Memutakhirkan array `$subModulMap` untuk seluruh Butir 1 s.d. 72 dengan parameter query URL yang spesifik:
+       - Butir 1 s.d. 3: `admin.akreditasi.kurikulum` (`tab=skl`).
+       - Butir 4 & 37: `admin.akreditasi.kurikulum` (`tab=desa`).
+       - Butir 5 s.d. 9: `admin.akreditasi.kurikulum` (`tab=kurikulum`).
+       - Butir 10: `admin.akreditasi.kurikulum` (`tab=kalender`).
+       - Butir 11 & 63: `admin.akreditasi.kurikulum` (`tab=silabus`).
+       - Butir 12 s.d. 15: `admin.akreditasi.kurikulum` (`tab=rpp`).
+       - Butir 16 s.d. 23: `admin.akreditasi.pendidik` (`peran=tutor`).
+       - Butir 24, 27, 69 s.d. 72: `admin.akreditasi.sarpras` (`tab=inventaris`).
+       - Butir 25 & 26: `admin.akreditasi.sarpras` (`tab=bahan`).
+       - Butir 28 & 44: `admin.akreditasi.sarpras` (`tab=ruangan`).
+       - Butir 29: `admin.akreditasi.sarpras` (`tab=gedung`).
+       - Butir 38 & 39: `admin.akreditasi.pengelolaan` (`tab=rencana`).
+       - Butir 41 s.d. 43: `admin.akreditasi.pengelolaan` (`tab=ikbm`).
+       - Butir 48: `admin.akreditasi.pengelolaan` (`tab=jadwal`).
+       - Butir 49: `admin.akademik.index` (`tab=kelas`).
+       - Butir 50 s.d. 54: `admin.akreditasi.pengelolaan` (`tab=monev`).
+       - Butir 55, 62: `admin.keuangan.index` (`tab=laporan`).
+       - Butir 56 & 57: `admin.bosp.index` (`tab=urutan`).
+       - Butir 58 & 59: `admin.keuangan.index` (`tab=kas_harian`).
+       - Butir 60: `admin.bosp.index` (`tab=kategori`).
+       - Butir 61: `admin.pengguna.index` (`peran=admin`).
+       - Butir 64, 65, 67: `admin.buku_induk.index` (`status=aktif`).
+       - Butir 66, 68: `admin.buku_induk.index` (`status=lulus`).
+  2. **State Navigasi Tab Universal Lintas Modul (Alpine.js & History API)**:
+     - Menerapkan inisialisasi state tab reaktif berbasis URL: `(new URLSearchParams(window.location.search)).get('tab') || 'default'`.
+     - Menyediakan fungsi `pilihTab(namaTab)` terintegrasi yang memperbarui state dan menyinkronkan URL browser via `window.history.replaceState` tanpa me-reload halaman di:
+       - [resources/views/admin/akreditasi/kurikulum.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/admin/akreditasi/kurikulum.blade.php)
+       - [resources/views/admin/akreditasi/sarpras.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/admin/akreditasi/sarpras.blade.php)
+       - [resources/views/admin/akreditasi/pengelolaan.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/admin/akreditasi/pengelolaan.blade.php)
+       - [resources/views/admin/akademik/index.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/admin/akademik/index.blade.php)
+       - [resources/views/admin/keuangan/index.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/admin/keuangan/index.blade.php)
+       - [resources/views/admin/bosp/index.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/admin/bosp/index.blade.php)
+       - [resources/views/admin/cms/pengaturan.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/admin/cms/pengaturan.blade.php)
+  3. **Penyelarasan Disparitas Nama Program & Hitungan Rombel**:
+     - Menambahkan accessor `nama_singkat` pada `ProgramPendidikan` (contoh: `"Paket A (Setara SD)"` diekstrak menjadi `"Paket A"`).
+     - Memperbarui relasi dan kueri pencocokan rombel cerdas di `ProgramAdminController`: mencocokkan `$r->program === $p->judul`, `$r->program === $p->nama_singkat`, maupun awalan judul string.
+     - Memperbaiki filter rombel pada `admin/akademik/index.blade.php` sehingga tombol filter program Paket A, Paket B, dan Paket C dapat menyaring rombel secara akurat.
+     - Hasil integrasi: Rombel aktif di CMS Program kini menampilkan jumlah riil (Paket A: 6 rombel, Paket B: 3 rombel, Paket C: 4 rombel; Total 13 rombel) yang sinkron 100% dengan modul Akademik.
+  4. **Penyempurnaan Filter Buku Induk & Pengguna**:
+     - Memperbarui `BukuIndukAdminController` untuk menangani parameter `status` (`aktif`, `lulus`, `mutasi_keluar`, `dropout`) agar deep-linking dari Butir 64 s.d. 68 langsung menampilkan subset siswa terkait.
+     - Memastikan `PenggunaAdminController` menyaring peran tutor dan admin sesuai tautan Butir 16 s.d. 23 dan Butir 61.
+- **Kepatuhan Aturan**: 100% Bahasa Indonesia baku, bebas karakter em-dash, tanpa efek blur, anti-redundansi simbol/ikon, transformasi kartu di mobile, dan target sentuh minimal 44x44px.
+
 ---
 
 ## 6. Panduan Penggunaan Dokumen Ini untuk Pembuatan Dokumen Formal

@@ -164,16 +164,24 @@
     </div>
 
     {{-- Pengalih Tab Tampilan: Urutan Kompilasi vs Grid Kategori --}}
-    <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-xs" x-data="{ tabAktif: 'urutan' }">
+    <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-xs" x-data="{ 
+        tabAktif: (new URLSearchParams(window.location.search)).get('tab') || '{{ request('tab', 'urutan') }}',
+        pilihTab(namaTab) {
+            this.tabAktif = namaTab;
+            const url = new URL(window.location);
+            url.searchParams.set('tab', namaTab);
+            window.history.replaceState({}, '', url);
+        }
+    }">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 border-b border-slate-100 pb-3">
             <div class="flex items-center gap-1.5 w-full sm:w-auto">
-                <button type="button" @click="tabAktif = 'urutan'"
+                <button type="button" @click="pilihTab('urutan')"
                         :class="tabAktif === 'urutan' ? 'bg-slate-900 text-white shadow-xs' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'"
                         class="px-3 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 flex-1 sm:flex-none justify-center">
                     <x-komponen.ikon nama="clipboard-check" kelas="w-3.5 h-3.5" />
                     <span>Urutan Kompilasi ({{ $daftarLampiran->count() }})</span>
                 </button>
-                <button type="button" @click="tabAktif = 'kategori'"
+                <button type="button" @click="pilihTab('kategori')"
                         :class="tabAktif === 'kategori' ? 'bg-slate-900 text-white shadow-xs' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'"
                         class="px-3 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 flex-1 sm:flex-none justify-center">
                     <x-komponen.ikon nama="grid" kelas="w-3.5 h-3.5" />

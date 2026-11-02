@@ -11,7 +11,18 @@
 @endsection
 
 @section('konten')
-    <div x-data="{ tabAktif: 'pengaturan', modalTambahHero: false, modalEditHero: false, editHeroItem: {} }">
+    <div x-data="{ 
+        tabAktif: (new URLSearchParams(window.location.search)).get('tab') || '{{ request('tab', 'pengaturan') }}',
+        modalTambahHero: false, 
+        modalEditHero: false, 
+        editHeroItem: {},
+        pilihTab(namaTab) {
+            this.tabAktif = namaTab;
+            const url = new URL(window.location);
+            url.searchParams.set('tab', namaTab);
+            window.history.replaceState({}, '', url);
+        }
+    }">
 
         {{-- Header Halaman Terpadu CMS --}}
         <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-8">
@@ -103,21 +114,21 @@
 
         {{-- Navigasi Tab Terpadu --}}
         <div class="flex items-center gap-2 mb-8 border-b border-surface-border pb-4 overflow-x-auto">
-            <button @click="tabAktif = 'pengaturan'"
+            <button @click="pilihTab('pengaturan')"
                     :class="tabAktif === 'pengaturan' ? 'bg-navy-950 text-white font-bold shadow-xs' : 'bg-surface-subtle border border-surface-border text-muted-600 hover:text-ink-900 font-semibold'"
                     class="px-4 py-2.5 rounded-xl text-xs transition-all shrink-0 flex items-center gap-2">
                 <x-komponen.ikon nama="cog" kelas="w-4 h-4" />
                 <span>Pengaturan Identitas & Branding</span>
             </button>
 
-            <button @click="tabAktif = 'banner'"
+            <button @click="pilihTab('banner')"
                     :class="tabAktif === 'banner' ? 'bg-navy-950 text-white font-bold shadow-xs' : 'bg-surface-subtle border border-surface-border text-muted-600 hover:text-ink-900 font-semibold'"
                     class="px-4 py-2.5 rounded-xl text-xs transition-all shrink-0 flex items-center gap-2">
                 <x-komponen.ikon nama="photo" kelas="w-4 h-4" />
                 <span>Banner Hero Dinamis (WebP)</span>
             </button>
 
-            <button @click="tabAktif = 'hub'"
+            <button @click="pilihTab('hub')"
                     :class="tabAktif === 'hub' ? 'bg-navy-950 text-white font-bold shadow-xs' : 'bg-surface-subtle border border-surface-border text-muted-600 hover:text-ink-900 font-semibold'"
                     class="px-4 py-2.5 rounded-xl text-xs transition-all shrink-0 flex items-center gap-2">
                 <x-komponen.ikon nama="menu" kelas="w-4 h-4" />

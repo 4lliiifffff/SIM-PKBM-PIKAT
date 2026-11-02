@@ -131,14 +131,14 @@
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
         @php
             $standarLinks = [
-                1 => ['url' => route('admin.akreditasi.kurikulum.index'), 'label' => 'Modul Kurikulum (SKL)'],
-                2 => ['url' => route('admin.akreditasi.kurikulum.index'), 'label' => 'Modul Kurikulum (Isi)'],
-                3 => ['url' => route('admin.akreditasi.kurikulum.index'), 'label' => 'Modul Kurikulum (RPP)'],
-                4 => ['url' => route('admin.pengguna.index'),             'label' => 'Modul SDM & Pendidik'],
-                5 => ['url' => route('admin.akreditasi.sarpras.index'),   'label' => 'Modul Sarpras & SHM'],
-                6 => ['url' => route('admin.akreditasi.pengelolaan.index'), 'label' => 'Modul Pengelolaan'],
-                7 => ['url' => route('admin.keuangan.index'),            'label' => 'Modul Keuangan & Buku Besar'],
-                8 => ['url' => route('admin.buku_induk.index'),           'label' => 'Modul Penilaian & Rapor'],
+                1 => ['url' => route('admin.akreditasi.kurikulum.index', ['tab' => 'skl']), 'label' => 'Modul Kurikulum (SKL)'],
+                2 => ['url' => route('admin.akreditasi.kurikulum.index', ['tab' => 'kurikulum']), 'label' => 'Modul Kurikulum (Isi)'],
+                3 => ['url' => route('admin.akreditasi.kurikulum.index', ['tab' => 'rpp']), 'label' => 'Modul Kurikulum (RPP)'],
+                4 => ['url' => route('admin.pengguna.index', ['peran' => 'tutor']),             'label' => 'Modul SDM & Pendidik'],
+                5 => ['url' => route('admin.akreditasi.sarpras.index', ['tab' => 'inventaris']),   'label' => 'Modul Sarpras & SHM'],
+                6 => ['url' => route('admin.akreditasi.pengelolaan.index', ['tab' => 'rencana']), 'label' => 'Modul Pengelolaan'],
+                7 => ['url' => route('admin.keuangan.index', ['tab' => 'kas_harian']),            'label' => 'Modul Keuangan & Kas'],
+                8 => ['url' => route('admin.buku_induk.index', ['status' => 'aktif']),           'label' => 'Modul Penilaian & Rapor'],
             ];
         @endphp
 
@@ -422,28 +422,28 @@
                         'judul' => 'Kurikulum & RPP',
                         'standar' => 'Standar 1, 2, 3',
                         'butir' => 'Butir 1-15',
-                        'url' => route('admin.akreditasi.kurikulum.index'),
+                        'url' => route('admin.akreditasi.kurikulum.index', ['tab' => 'kurikulum']),
                         'desc' => 'SKL, Kurikulum Merdeka, Revisi, Kalender, Silabus, RPP, Metode Interaktif & Desa Binaan'
                     ],
                     [
                         'judul' => 'Sarana & Prasarana',
                         'standar' => 'Standar 5',
                         'butir' => 'Butir 24-29, 44',
-                        'url' => route('admin.akreditasi.sarpras.index'),
+                        'url' => route('admin.akreditasi.sarpras.index', ['tab' => 'inventaris']),
                         'desc' => 'Peralatan belajar, bahan ajar, modul teks Kurikulum Merdeka, lab komputer & legalitas SHM'
                     ],
                     [
                         'judul' => 'Pengelolaan Lembaga',
                         'standar' => 'Standar 6',
                         'butir' => 'Butir 38-43, 48-54',
-                        'url' => route('admin.akreditasi.pengelolaan.index'),
+                        'url' => route('admin.akreditasi.pengelolaan.index', ['tab' => 'rencana']),
                         'desc' => 'Renstra 5 tahun, RKT, survei IKBM, monev TPMI, dan laporan rekomendasi tindak lanjut'
                     ],
                     [
                         'judul' => 'Buku Besar & Keuangan',
                         'standar' => 'Standar 7',
                         'butir' => 'Butir 55-62',
-                        'url' => route('admin.keuangan.index'),
+                        'url' => route('admin.keuangan.index', ['tab' => 'kas_harian']),
                         'desc' => 'Bagan akun COA, pencatatan jurnal umum, buku besar akuntansi, dan laporan keuangan lembaga'
                     ],
                     [

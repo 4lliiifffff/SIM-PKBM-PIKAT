@@ -29,7 +29,15 @@
         </div>
     </div>
 
-    <div x-data="{ tab: 'kurikulum' }" class="space-y-6">
+    <div x-data="{ 
+        tab: (new URLSearchParams(window.location.search)).get('tab') || '{{ request('tab', 'kurikulum') }}',
+        pilihTab(namaTab) {
+            this.tab = namaTab;
+            const url = new URL(window.location);
+            url.searchParams.set('tab', namaTab);
+            window.history.replaceState({}, '', url);
+        }
+    }" class="space-y-6">
         {{-- Status Kepatuhan & Checklist Standar 1, 2, & 3 --}}
         @php
             $cekKurikulum = [
@@ -67,7 +75,7 @@
 
             <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5">
                 @foreach($cekKurikulum as $item)
-                    <div @click="tab = '{{ $item['tab'] }}'" class="cursor-pointer p-2.5 rounded-xl border {{ $item['status'] ? 'border-emerald-100 bg-emerald-50/40 hover:bg-emerald-50' : 'border-amber-200 bg-amber-50/80 hover:bg-amber-100' }} transition-all flex items-start gap-2">
+                    <div @click="pilihTab('{{ $item['tab'] }}')" class="cursor-pointer p-2.5 rounded-xl border {{ $item['status'] ? 'border-emerald-100 bg-emerald-50/40 hover:bg-emerald-50' : 'border-amber-200 bg-amber-50/80 hover:bg-amber-100' }} transition-all flex items-start gap-2">
                         <div class="mt-0.5">
                             @if($item['status'])
                                 <x-komponen.ikon nama="check" kelas="w-4 h-4 text-emerald-600 flex-shrink-0" />
@@ -89,27 +97,27 @@
         </div>
         {{-- Navigation Tabs --}}
         <div class="flex border-b border-surface-border gap-2 overflow-x-auto pb-px">
-            <button @click="tab = 'kurikulum'" :class="tab === 'kurikulum' ? 'border-ink-900 text-ink-900 font-bold' : 'border-transparent text-muted-600 hover:text-ink-900'"
+            <button @click="pilihTab('kurikulum')" :class="tab === 'kurikulum' ? 'border-ink-900 text-ink-900 font-bold' : 'border-transparent text-muted-600 hover:text-ink-900'"
                 class="px-4 py-2.5 text-xs border-b-2 transition-colors whitespace-nowrap">
                 Kurikulum Program (Butir 5-9)
             </button>
-            <button @click="tab = 'skl'" :class="tab === 'skl' ? 'border-ink-900 text-ink-900 font-bold' : 'border-transparent text-muted-600 hover:text-ink-900'"
+            <button @click="pilihTab('skl')" :class="tab === 'skl' ? 'border-ink-900 text-ink-900 font-bold' : 'border-transparent text-muted-600 hover:text-ink-900'"
                 class="px-4 py-2.5 text-xs border-b-2 transition-colors whitespace-nowrap">
                 SKL & Capaian (Butir 1-3)
             </button>
-            <button @click="tab = 'silabus'" :class="tab === 'silabus' ? 'border-ink-900 text-ink-900 font-bold' : 'border-transparent text-muted-600 hover:text-ink-900'"
+            <button @click="pilihTab('silabus')" :class="tab === 'silabus' ? 'border-ink-900 text-ink-900 font-bold' : 'border-transparent text-muted-600 hover:text-ink-900'"
                 class="px-4 py-2.5 text-xs border-b-2 transition-colors whitespace-nowrap">
                 Silabus (Butir 11)
             </button>
-            <button @click="tab = 'rpp'" :class="tab === 'rpp' ? 'border-ink-900 text-ink-900 font-bold' : 'border-transparent text-muted-600 hover:text-ink-900'"
+            <button @click="pilihTab('rpp')" :class="tab === 'rpp' ? 'border-ink-900 text-ink-900 font-bold' : 'border-transparent text-muted-600 hover:text-ink-900'"
                 class="px-4 py-2.5 text-xs border-b-2 transition-colors whitespace-nowrap">
                 RPP (Butir 12-15)
             </button>
-            <button @click="tab = 'kalender'" :class="tab === 'kalender' ? 'border-ink-900 text-ink-900 font-bold' : 'border-transparent text-muted-600 hover:text-ink-900'"
+            <button @click="pilihTab('kalender')" :class="tab === 'kalender' ? 'border-ink-900 text-ink-900 font-bold' : 'border-transparent text-muted-600 hover:text-ink-900'"
                 class="px-4 py-2.5 text-xs border-b-2 transition-colors whitespace-nowrap">
                 Kalender Pendidikan (Butir 10)
             </button>
-            <button @click="tab = 'desa'" :class="tab === 'desa' ? 'border-ink-900 text-ink-900 font-bold' : 'border-transparent text-muted-600 hover:text-ink-900'"
+            <button @click="pilihTab('desa')" :class="tab === 'desa' ? 'border-ink-900 text-ink-900 font-bold' : 'border-transparent text-muted-600 hover:text-ink-900'"
                 class="px-4 py-2.5 text-xs border-b-2 transition-colors whitespace-nowrap">
                 Desa Binaan (Butir 4)
             </button>

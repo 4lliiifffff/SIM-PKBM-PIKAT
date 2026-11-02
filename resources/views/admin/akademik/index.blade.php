@@ -33,7 +33,13 @@
 
     {{-- Main Container with AlpineJS state --}}
     <div x-data="{
-        activeTab: 'paket', // 'paket', 'kelas', 'mapel', 'tahun_ajaran'
+        activeTab: (new URLSearchParams(window.location.search)).get('tab') || '{{ request('tab', 'paket') }}',
+        pilihTab(namaTab) {
+            this.activeTab = namaTab;
+            const url = new URL(window.location);
+            url.searchParams.set('tab', namaTab);
+            window.history.replaceState({}, '', url);
+        },
 
         // Filter States
         activeRombelFilter: 'semua',
@@ -170,22 +176,22 @@
 
         {{-- MAIN NAVIGATION TABS --}}
         <div class="flex items-center gap-1 border-b border-surface-border mb-8 overflow-x-auto pb-px">
-            <button @click="activeTab = 'paket'" 
+            <button @click="pilihTab('paket')" 
                     :class="activeTab === 'paket' ? 'border-navy-800 text-navy-800 font-bold' : 'border-transparent text-muted-600 hover:text-ink-900'"
                     class="px-5 py-3 text-xs uppercase tracking-wider border-b-2 font-bold transition-all duration-200 whitespace-nowrap">
                 <span class="inline-flex items-center gap-1.5"><x-komponen.ikon nama="book" kelas="w-3.5 h-3.5" /> 1. Paket & Program</span>
             </button>
-            <button @click="activeTab = 'kelas'" 
+            <button @click="pilihTab('kelas')" 
                     :class="activeTab === 'kelas' ? 'border-navy-800 text-navy-800 font-bold' : 'border-transparent text-muted-600 hover:text-ink-900'"
                     class="px-5 py-3 text-xs uppercase tracking-wider border-b-2 font-bold transition-all duration-200 whitespace-nowrap">
                 <span class="inline-flex items-center gap-1.5"><x-komponen.ikon nama="users" kelas="w-3.5 h-3.5" /> 2. Kelas & Rombel</span>
             </button>
-            <button @click="activeTab = 'mapel'" 
+            <button @click="pilihTab('mapel')" 
                     :class="activeTab === 'mapel' ? 'border-navy-800 text-navy-800 font-bold' : 'border-transparent text-muted-600 hover:text-ink-900'"
                     class="px-5 py-3 text-xs uppercase tracking-wider border-b-2 font-bold transition-all duration-200 whitespace-nowrap">
                 <span class="inline-flex items-center gap-1.5"><x-komponen.ikon nama="academic" kelas="w-3.5 h-3.5" /> 3. Mata Pelajaran</span>
             </button>
-            <button @click="activeTab = 'tahun_ajaran'" 
+            <button @click="pilihTab('tahun_ajaran')" 
                     :class="activeTab === 'tahun_ajaran' ? 'border-navy-800 text-navy-800 font-bold' : 'border-transparent text-muted-600 hover:text-ink-900'"
                     class="px-5 py-3 text-xs uppercase tracking-wider border-b-2 font-bold transition-all duration-200 whitespace-nowrap">
                 <span class="inline-flex items-center gap-1.5"><x-komponen.ikon nama="calendar" kelas="w-3.5 h-3.5" /> 4. Tahun Ajaran</span>
@@ -272,7 +278,7 @@
                             <span class="text-[11px] text-muted-500 font-bold">
                                 {{ $jumlahRombelPaket }} Rombel Aktif
                             </span>
-                            <button @click="activeRombelFilter = '{{ $p->nama_singkat }}'; activeTab = 'kelas'"
+                            <button @click="activeRombelFilter = '{{ $p->nama_singkat }}'; pilihTab('kelas')"
                                     class="text-xs font-bold text-navy-800 hover:text-navy-700 uppercase tracking-wider flex items-center gap-1">
                                 <span>Lihat Rombel &rarr;</span>
                             </button>
