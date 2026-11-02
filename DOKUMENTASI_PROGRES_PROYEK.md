@@ -31,8 +31,8 @@ graph TD
     SIMPIKAT --> M6[6. Kesiapan 8 Standar Akreditasi BAN-PDM]
     SIMPIKAT --> M7[7. Keuangan & Buku Besar Akuntansi]
     SIMPIKAT --> M8[8. Pusat Kearsipan & PDF Compiler BOSP]
-    SIMPIKAT --> M9[9. Portal Asesor Terisolasi]
-    SIMPIKAT --> M10[10. Manajemen SDM, RBAC & Audit Log]
+    SIMPIKAT --> M9[9. Penggajian Tutor SK Terpadu]
+    SIMPIKAT --> M10[10. Manajemen SDM, RBAC 5 Peran & Audit Log]
 ```
 
 ---
@@ -105,16 +105,14 @@ graph TD
 - **Rute**: `admin.bosp.index`, `admin.bosp.lampiran.simpan`, `admin.bosp.lampiran.scan`, `admin.bosp.lampiran.hapus`, `admin.bosp.gabungkan_pdf`, `admin.bosp.unduh_bundel`, `admin.bosp.download_zip`.
 - **Status**: **Selesai (100%)**
 
-#### Modul 9: Portal Asesor Terisolasi (`/asesor`)
-- **Fungsi Utama**: Portal khusus asesor akreditasi dalam mode *Read-Only* ketat untuk menguji 72 butir instrumen, penilaian skor instrumen (0 - 100), input catatan rekomendasi visitasi, dan penerbitan Berita Acara Visitasi resmi.
-- **Model Eloquent**: `PenilaianAkreditasiAsesor`, `DokumenAkreditasi`.
-- **Migrasi**: `2026_08_20_000001_buat_tabel_penilaian_akreditasi_asesor`.
-- **Controller**: `Asesor\AsesorDashboardController`.
-- **Rute**: `asesor.dashboard`, `asesor.penilaian.simpan`, `asesor.berita_acara.cetak`.
-- **Status**: **Selesai (100%)**
+#### Modul 9: Penggajian Tutor Berbasis SK Versioning & Presensi Riil
+- **Fungsi Utama**: Manajemen penentuan tarif dan pembukuan honorarium tutor berbasis Surat Keputusan (SK) berversi resmi lembaga, otomatisasi perhitungan honor tutorial tatap muka dan daring dari integrasi presensi riil, pencatatan honor tugas tambahan, pemotongan, penerbitan lembar slip gaji format A4, dan otomatisasi pembukuan kas pengeluaran dengan label "Honorarium Tutor".
+- **Model Eloquent**: `PenggajianSkPeriode`, `PenggajianSkDetail`, `KeuanganTransaksiKas`.
+- **Controller**: `Admin\PenggajianAdminController`, `Tutor\TutorDashboardController`.
+- **Status**: **Aktif (100%)**
 
-#### Modul 10: Manajemen SDM, Multi-Peran (RBAC 6 Peran Resmi) & Audit Log
-- **Fungsi Utama**: Pengelolaan tepat 6 peran pengguna resmi (Admin, Kepala Sekolah, Asesor, Tutor, Murid, Orang Tua), pencatatan jejak audit aktivitas (*LogAudit*), integrasi Single Sign-On (SSO) ekosistem PKBM, serta panel status & cache pemeliharaan sistem.
+#### Modul 10: Manajemen SDM, Multi-Peran (RBAC 5 Peran Resmi) & Audit Log
+- **Fungsi Utama**: Pengelolaan tepat 5 peran pengguna resmi (Super Admin, Admin TU, Tutor, Murid, Orang Tua - peran Asesor disembunyikan/dinonaktifkan), pencatatan jejak audit aktivitas (*LogAudit*), integrasi Single Sign-On (SSO) ekosistem PKBM, serta panel status & cache pemeliharaan sistem.
 - **Model Eloquent**: `Pengguna`, `User`, `LogAudit`.
 - **Migrasi**: `2026_08_10_000000_buat_tabel_izin_spatie`, `2026_08_10_000001_buat_tabel_pengguna`, `2026_09_28_234000_standarisasi_enam_role_resmi`.
 - **Controller**: `Admin\PenggunaAdminController`, `Admin\LogAuditAdminController`, `Admin\StatusSistemAdminController`, `Admin\ProfilController`.
@@ -221,6 +219,26 @@ erDiagram
 ---
 
 ## 5. Log Riwayat Pembaruan & Penyesuaian Arsitektur Kode (*Changelog*)
+
+### [2026-11-02] Penonaktifan & Penyembunyian Fitur/Peran Asesor Serta Pembersihan Seluruh Dokumen
+- **Tujuan**: Menangguhkan dan menyembunyikan seluruh fitur, rute, tombol navigasi, dan pilihan peran `asesor` dari sistem aplikasi, serta membersihkan seluruh dokumen formal di folder `docs/` dari topik "asesor":
+  1. **Penonaktifan Rute**: Menutup/mengomentari rute `/asesor` pada `routes/web.php`.
+  2. **Penyembunyian UI**: Menghapus opsi peran "Asesor" pada form pembuatan pengguna (`form.blade.php`), kartu statistik dan filter di `index.blade.php`, serta tautan pada navbar publik.
+  3. **Pengalihan Auth**: Akun asesor tidak diarahkan ke dashboard asesor pada `MasukController.php`.
+  4. **Pembersihan Dokumen 100%**: Menyesuaikan seluruh dokumen spesifikasi di folder `docs/` (`SRS_SIMPIKAT.md`, `SRS_SIMPIKAT.docx`, `PRD_SIMPIKAT.md`, `api_spec.md`, `architecture.md`, `LAPORAN_PROYEK_AKHIR_IMPLEMENTASI_SISTEM.md`, `PANDUAN_STANDARISASI_USECASE_DAN_UML.md`, `README.md`) sehingga hanya berfokus pada 5 peran pengguna resmi dan kearsipan internal 8 Standar BAN-PDM tanpa portal eksternal asesor.
+
+### [2026-11-02] Restrukturisasi & Standardisasi Folder Dokumentasi (docs/) Sesuai Standar Rekayasa Perangkat Lunak & IEEE
+- **Tujuan**: Menata ulang seluruh dokumen teknis, spesifikasi, diagram pemodelan, dan panduan sistem ke dalam 8 subdirektori fungsional terstruktur di `docs/`:
+  1. `docs/SRS/`: Dokumen SRS master IEEE 830 (`SRS_SIMPIKAT.md`) dan PRD (`PRD_SIMPIKAT.md`).
+  2. `docs/BPMN/`: Dokumen dan diagram alur proses bisnis BPMN 2.0 (`bpmn-diagramming`).
+  3. `docs/UML/`: Panduan dan diagram pemodelan UML 2.5 (`PANDUAN_STANDARISASI_USECASE_DAN_UML.md`).
+  4. `docs/ERD/`: Kanvas visual Draw.io (`ERD Kelompok Stuck.drawio`) dan ekspor grafis basis data.
+  5. `docs/arsitektur/`: Arsitektur sistem (`architecture.md`), API (`api_spec.md`), Meilisearch, dan standarisasi UI Blade (`STANDARISASI_STYLE_DAN_EKOSISTEM_KOMPONEN.md`).
+  6. `docs/perencanaan/`: Roadmap rilis (`implementation_roadmap.md`), rencana keuangan tutor, angsuran cicilan tagihan, dan dual-mode akuntansi.
+  7. `docs/panduan/`: Panduan pengembang (`development_guidelines.md`) dan deployment produksi (`deployment_guide.md`).
+  8. `docs/laporan/`: Naskah laporan proyek akhir komprehensif Bab I s.d. V (`LAPORAN_PROYEK_AKHIR_IMPLEMENTASI_SISTEM.md`).
+  9. `docs/README.md`: Indeks master katalog dokumentasi lengkap dengan deskripsi dan tautan file langsung.
+- **Sinkronisasi Tautan Master**: Seluruh tautan dokumen pada `AGENTS.md`, `GEMINI.md`, dan `DOKUMENTASI_PROGRES_PROYEK.md` telah disinkronkan ke struktur folder baru.
 
 ### [2026-10-23] Penyempurnaan Tagihan Siswa: Kategori Entitas Rekening Terpisah (Sekolah vs Yayasan), Paket Tahunan 14 Baris Resmi, Family Billing, Pencicilan Bertahap, dan Notifikasi WhatsApp
 - **Tujuan**: Memfasilitasi kebutuhan operasional nyata PKBM Pintar Berbakat berbasis surat fisik resmi No: `04.282/PKBMPIKAT/VII/2026` tentang Rincian Kewajiban Administrasi 1 Tahun Ajaran:
@@ -860,7 +878,7 @@ erDiagram
   - Penetapan arsitektur SK berversi (*SK Versioning Engine*) agar riwayat penggajian lama terkunci dan tarif baru dapat diatur fleksibel.
   - Otomasi pembukuan realisasi total honor ke Buku Kas Keuangan SIMPIKAT dengan label **"Honorarium Tutor"** dan penerbitan slip gaji resmi format cetak A4.
 - **Rujukan Dokumen**:
-  - [docs/RENCANA_IMPLEMENTASI_KEUANGAN_DAN_PENGGAJIAN_TUTOR.md](file:///c:/laragon/www/SIMPIKAT/docs/RENCANA_IMPLEMENTASI_KEUANGAN_DAN_PENGGAJIAN_TUTOR.md)
+  - [docs/perencanaan/RENCANA_IMPLEMENTASI_KEUANGAN_DAN_PENGGAJIAN_TUTOR.md](file:///c:/laragon/www/SIMPIKAT/docs/perencanaan/RENCANA_IMPLEMENTASI_KEUANGAN_DAN_PENGGAJIAN_TUTOR.md)
   - [.agents/rules/08-payroll-and-simplified-finance-plan.md](file:///c:/laragon/www/SIMPIKAT/.agents/rules/08-payroll-and-simplified-finance-plan.md)
 
 ### [2026-10-15] Distribusi Akun Terpadu & Relasi Pengampuan Langsung Tutor dari Ekosistem Presensi
@@ -894,7 +912,7 @@ erDiagram
   - [resources/views/admin/bosp/index.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/admin/bosp/index.blade.php): Modal Unggah Lampiran dan Modal Edit Lampiran BOSP.
 - **Registrasi Provider & Dokumentasi**:
   - Didaftarkan resmi di [AppServiceProvider.php](file:///c:/laragon/www/SIMPIKAT/app/Providers/AppServiceProvider.php) sebagai `<x-komponen.ui.modal-operasional>` dan `<x-modal-operasional>`.
-  - Dicatat dalam katalog master [docs/STANDARISASI_STYLE_DAN_EKOSISTEM_KOMPONEN.md](file:///c:/laragon/www/SIMPIKAT/docs/STANDARISASI_STYLE_DAN_EKOSISTEM_KOMPONEN.md).
+  - Dicatat dalam katalog master [docs/arsitektur/STANDARISASI_STYLE_DAN_EKOSISTEM_KOMPONEN.md](file:///c:/laragon/www/SIMPIKAT/docs/arsitektur/STANDARISASI_STYLE_DAN_EKOSISTEM_KOMPONEN.md).
 
 ### [2026-10-15] Refactoring Halaman Keuangan & Otomatisasi Pencatatan Kas Sederhana Non-Akuntan
 - **Latar Belakang & Masalah**:
@@ -1229,7 +1247,7 @@ erDiagram
   - [resources/views/asesor/buku_induk/index.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/asesor/buku_induk/index.blade.php):
     - Penghapusan opsi filter 'Kursus Vokasi' pada portal asesmen buku induk.
 - **Penyelarasan Dokumen Arsitektur**:
-  - [docs/architecture.md](file:///c:/laragon/www/SIMPIKAT/docs/architecture.md): Pembaruan bab 6.2 agar mencerminkan 8 Standar Nasional Pendidikan Kesetaraan (Paket A, Paket B, dan Paket C) dengan pemetaan butir 1 s.d. 72 yang 100% presisi dengan kode sumber.
+  - [docs/arsitektur/architecture.md](file:///c:/laragon/www/SIMPIKAT/docs/arsitektur/architecture.md): Pembaruan bab 6.2 agar mencerminkan 8 Standar Nasional Pendidikan Kesetaraan (Paket A, Paket B, dan Paket C) dengan pemetaan butir 1 s.d. 72 yang 100% presisi dengan kode sumber.
 - **Verifikasi Pengujian Otomatis**:
   - `tests/Feature/AkreditasiTest.php` lulus 100% (14 tests, 48 assertions).
   - `tests/Feature/AsesorPortalTest.php` lulus 100% (7 tests, 22 assertions).
@@ -1537,6 +1555,35 @@ erDiagram
      - Menambahkan blok visual resmi pada [resources/views/publik/program/tampil.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/publik/program/tampil.blade.php) yang menampilkan nama kurikulum resmi, acuan regulasi, komposisi teori vs praktik, pembagian jam tatap muka/tutorial/mandiri, dan rumusan SKL Standar 1 BAN-PDM.
 - **Kepatuhan Aturan**: 100% Bahasa Indonesia baku, bebas karakter em-dash, tanpa efek blur, anti-redundansi simbol/ikon, transformasi kartu di mobile, dan target sentuh minimal 44x44px.
 
+### Pembaruan 2 November 2026: Standarisasi BPMN 2.0 Swimlane Vertikal Penuh (PB-00 s.d. PB-12) & Sinkronisasi DOCX
+- **Latar Belakang**: Menyelaraskan seluruh diagram alur Proses Bisnis yang Diusulkan (To-Be Process) sistem SIMPIKAT dengan standar resmi file referensi Proses Bisnis yang Diusulkan.drawio, menggunakan orientasi jalur renang vertikal (vertical swimlane), aktor konsisten, bangun datar baku BPMN 2.0, dan muara akhir tunggal (Single End Event).
+- **Rincian Implementasi**:
+  1. **Pembuatan 13 Diagram Alur Vertikal Terstruktur**:
+     - PB-00: Master Alur Proses Bisnis Terpadu SIMPIKAT (End-to-End Overview mencakup PMB hingga e-Rapor dan Akreditasi).
+     - PB-01: Autentikasi Pengguna & Kontrol Akses Multi-Role (5 Peran RBAC).
+     - PB-02: Portal Publik CMS, Profil PKBM & Konsultasi Calon Murid.
+     - PB-03: Penerimaan Murid Baru (PMB) Online & Verifikasi Berkas (Wajib Rapor Terakhir).
+     - PB-04: Penerbitan Buku Induk Register Abadi Warga Belajar & Penomoran Otomatis (REG-YYYY-XXXX).
+     - PB-05: Pengelolaan Tahun Ajaran, Kurikulum Merdeka (Fase A-F Tanpa IPA/IPS) & Rombel.
+     - PB-06: Pelaksanaan KBM, Penilaian Hasil Belajar & Penerbitan e-Rapor Format A4.
+     - PB-07: Penerbitan Kartu Pelajar Digital Standar ID-1 (CR80) dengan Barcode Code128 / QR.
+     - PB-08: Pengelolaan Keuangan Harian (Kas Masuk & Keluar) & Pemetaan BKU BOSP.
+     - PB-09: Manajemen Tagihan Tahunan 14 Baris, Kartu Keluarga & Pencicilan Parsial.
+     - PB-10: Presensi Terintegrasi & Penggajian Tutor Berbasis SK (Formula 9 Poin Payroll).
+     - PB-11: Kesiapan 8 Standar Akreditasi BAN-PDM (Instrumen Digital 72 Butir & Evaluasi Sarpras).
+     - PB-12: Manajemen Hak Akses Pengguna & Audit Trail SIMPIKAT.
+  2. **Kepatuhan Standar Bangun Datar BPMN 2.0**:
+     - Start Event: Lingkaran hijau (50x50px) dengan panah langsung lurus vertikal ke proses inisiator awal.
+     - Task / Activity: Persegi panjang sudut tegas putih (130x48px) dengan kata kerja aktif.
+     - Data Input / Output: Jajar genjang ungu (140x48px).
+     - Gateway: Belah ketupat kuning (100x80px) dengan label pertanyaan dan cabang kondisi [Ya] / [Tidak].
+     - Data Store: Silinder biru (115x50px) untuk tabel basis data MySQL.
+     - End Event: Tepat satu lingkaran merah (50x50px) Selesai per alur diagram.
+  3. **Penyelarasan Berkas Grafis & Sinkronisasi Dokumen Cetak**:
+     - Berkas grafis Draw.io: docs/BPMN/BPMN_PROSES_BISNIS_SIMPIKAT.drawio dan docs/BPMN/Proses Bisnis yang Diusulkan.drawio.
+     - Berkas narasi dan visual Mermaid: docs/BPMN/BPMN_PROSES_BISNIS_SIMPIKAT.md.
+     - Berkas dokumen siap cetak Word terstandarisasi: docs/BPMN/BPMN_PROSES_BISNIS_SIMPIKAT.docx.
+
 ### [2026-11-02] Integrasi Deep-Linking Presisi 72 Butir Akreditasi dan Sinkronisasi Rombel Riil Lintas Modul
 - **Latar Belakang & Masalah Teridentifikasi**:
   - Tautan butir pada dashboard akreditasi (`admin/akreditasi`) saat diklik hanya mengarahkan admin ke halaman modul umum tanpa membuka tab atau sub-bagian yang sesuai dengan butir terkait (contoh: Butir 12 RPP mengarah ke halaman kurikulum tetapi tetap berada di tab default kurikulum, bukan tab Modul Ajar/RPP).
@@ -1587,6 +1634,35 @@ erDiagram
      - Memperbarui `BukuIndukAdminController` untuk menangani parameter `status` (`aktif`, `lulus`, `mutasi_keluar`, `dropout`) agar deep-linking dari Butir 64 s.d. 68 langsung menampilkan subset siswa terkait.
      - Memastikan `PenggunaAdminController` menyaring peran tutor dan admin sesuai tautan Butir 16 s.d. 23 dan Butir 61.
 - **Kepatuhan Aturan**: 100% Bahasa Indonesia baku, bebas karakter em-dash, tanpa efek blur, anti-redundansi simbol/ikon, transformasi kartu di mobile, dan target sentuh minimal 44x44px.
+
+### Pembaruan 2 November 2026: Standarisasi BPMN 2.0 Swimlane Vertikal Penuh (PB-00 s.d. PB-12) & Sinkronisasi DOCX
+- **Latar Belakang**: Menyelaraskan seluruh diagram alur Proses Bisnis yang Diusulkan (To-Be Process) sistem SIMPIKAT dengan standar resmi file referensi Proses Bisnis yang Diusulkan.drawio, menggunakan orientasi jalur renang vertikal (vertical swimlane), aktor konsisten, bangun datar baku BPMN 2.0, dan muara akhir tunggal (Single End Event).
+- **Rincian Implementasi**:
+  1. **Pembuatan 13 Diagram Alur Vertikal Terstruktur**:
+     - PB-00: Master Alur Proses Bisnis Terpadu SIMPIKAT (End-to-End Overview mencakup PMB hingga e-Rapor dan Akreditasi).
+     - PB-01: Autentikasi Pengguna & Kontrol Akses Multi-Role (5 Peran RBAC).
+     - PB-02: Portal Publik CMS, Profil PKBM & Konsultasi Calon Murid.
+     - PB-03: Penerimaan Murid Baru (PMB) Online & Verifikasi Berkas (Wajib Rapor Terakhir).
+     - PB-04: Penerbitan Buku Induk Register Abadi Warga Belajar & Penomoran Otomatis (REG-YYYY-XXXX).
+     - PB-05: Pengelolaan Tahun Ajaran, Kurikulum Merdeka (Fase A-F Tanpa IPA/IPS) & Rombel.
+     - PB-06: Pelaksanaan KBM, Penilaian Hasil Belajar & Penerbitan e-Rapor Format A4.
+     - PB-07: Penerbitan Kartu Pelajar Digital Standar ID-1 (CR80) dengan Barcode Code128 / QR.
+     - PB-08: Pengelolaan Keuangan Harian (Kas Masuk & Keluar) & Pemetaan BKU BOSP.
+     - PB-09: Manajemen Tagihan Tahunan 14 Baris, Kartu Keluarga & Pencicilan Parsial.
+     - PB-10: Presensi Terintegrasi & Penggajian Tutor Berbasis SK (Formula 9 Poin Payroll).
+     - PB-11: Kesiapan 8 Standar Akreditasi BAN-PDM (Instrumen Digital 72 Butir & Evaluasi Sarpras).
+     - PB-12: Manajemen Hak Akses Pengguna & Audit Trail SIMPIKAT.
+  2. **Kepatuhan Standar Bangun Datar BPMN 2.0**:
+     - Start Event: Lingkaran hijau (50x50px) dengan panah langsung lurus vertikal ke proses inisiator awal.
+     - Task / Activity: Persegi panjang sudut tegas putih (130x48px) dengan kata kerja aktif.
+     - Data Input / Output: Jajar genjang ungu (140x48px).
+     - Gateway: Belah ketupat kuning (100x80px) dengan label pertanyaan dan cabang kondisi [Ya] / [Tidak].
+     - Data Store: Silinder biru (115x50px) untuk tabel basis data MySQL.
+     - End Event: Tepat satu lingkaran merah (50x50px) Selesai per alur diagram.
+  3. **Penyelarasan Berkas Grafis & Sinkronisasi Dokumen Cetak**:
+     - Berkas grafis Draw.io: docs/BPMN/BPMN_PROSES_BISNIS_SIMPIKAT.drawio dan docs/BPMN/Proses Bisnis yang Diusulkan.drawio.
+     - Berkas narasi dan visual Mermaid: docs/BPMN/BPMN_PROSES_BISNIS_SIMPIKAT.md.
+     - Berkas dokumen siap cetak Word terstandarisasi: docs/BPMN/BPMN_PROSES_BISNIS_SIMPIKAT.docx.
 
 ---
 

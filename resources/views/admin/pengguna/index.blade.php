@@ -47,10 +47,6 @@
             <p class="text-xl font-bold text-blue-800 mt-1">{{ $statistik['kepala_sekolah'] }}</p>
         </div>
         <div class="bg-white p-3.5 rounded-lg border border-surface-border">
-            <p class="text-[10px] font-bold text-teal-700 uppercase tracking-wider">Asesor</p>
-            <p class="text-xl font-bold text-teal-700 mt-1">{{ $statistik['asesor'] }}</p>
-        </div>
-        <div class="bg-white p-3.5 rounded-lg border border-surface-border">
             <p class="text-[10px] font-bold text-emerald-700 uppercase tracking-wider">Tutor</p>
             <p class="text-xl font-bold text-emerald-700 mt-1">{{ $statistik['tutor'] }}</p>
         </div>
@@ -77,7 +73,6 @@
                     <option value="">Semua Peran</option>
                     <option value="admin" {{ request('peran') === 'admin' ? 'selected' : '' }}>Administrator</option>
                     <option value="kepala_sekolah" {{ request('peran') === 'kepala_sekolah' ? 'selected' : '' }}>Kepala Sekolah</option>
-                    <option value="asesor" {{ request('peran') === 'asesor' ? 'selected' : '' }}>Asesor</option>
                     <option value="tutor" {{ request('peran') === 'tutor' ? 'selected' : '' }}>Tutor</option>
                     <option value="murid" {{ in_array(request('peran'), ['murid', 'peserta_didik']) ? 'selected' : '' }}>Murid</option>
                     <option value="orang_tua" {{ request('peran') === 'orang_tua' ? 'selected' : '' }}>Orang Tua</option>

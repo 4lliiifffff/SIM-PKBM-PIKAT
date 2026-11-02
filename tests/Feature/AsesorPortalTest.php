@@ -24,6 +24,7 @@ class AsesorPortalTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+        $this->markTestSkipped('Portal asesor dinonaktifkan dan disembunyikan sementara.');
 
         // Roles (6 Role Resmi)
         Role::firstOrCreate(['name' => 'admin', 'guard_name' => 'web']);

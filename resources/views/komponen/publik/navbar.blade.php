@@ -41,7 +41,6 @@
                     $pengguna->isTutor()         => route('tutor.dashboard'),
                     $pengguna->isMurid()         => route('murid.dashboard'),
                     $pengguna->isOrangTua()      => route('orangtua.dashboard'),
-                    $pengguna->isAsesor()        => route('asesor.dashboard'),
                     default                      => route('beranda'),
                 };
             @endphp

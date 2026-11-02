@@ -53,8 +53,7 @@ Setiap AI-Agent **DILARANG KERAS** langsung menulis kode sebelum memahami strukt
   4. **Akademik, Kurikulum & Rombel**: Tahun ajaran, struktur Kurikulum Merdeka (Fase A s.d. F), rombongan belajar, penugasan tutor, dan e-Rapor format cetak A4.
   5. **Kartu Pelajar Digital**: Standar kartu ID-1 dengan pasfoto dan barcode/QR.
   6. **Kesiapan 8 Standar Akreditasi BAN-PDM / BAN-PNF**: 72 butir instrumen digital (Profil Pimpinan, Legalitas, Sarpras, Keuangan/BOSP/RAPB/Buku Kas, Kurikulum, RPP, Monev IKBM, Prestasi).
-  7. **Portal Asesor Terisolasi (`/asesor`)**: Mode *Read-Only* ketat, penilaian instrumen 72 butir (0-100), dan penerbitan Berita Acara Visitasi.
-  8. **Manajemen 6 Peran Pengguna (RBAC)**: Super Admin, Admin TU, Tutor/Pendidik, Peserta Didik (Warga Belajar), Orang Tua/Wali, dan Asesor Akreditasi.
+  7. **Manajemen 5 Peran Pengguna (RBAC)**: Super Admin, Admin TU, Tutor/Pendidik, Peserta Didik (Warga Belajar), dan Orang Tua/Wali.
 
 
 ---
@@ -92,7 +91,7 @@ Setiap pembuatan atau pembaruan dokumen SRS **WAJIB** mengikuti struktur resmi s
 Diagram UML wajib disajikan dengan sintaks yang valid (Mermaid atau teks deskriptif standar UML 2.5) dengan notasi yang presisi:
 - **Use Case Diagram**:
   - **Batas Sistem (*System Boundary / Subject*)**: Kotak persegi panjang berlabel sistem (*SIMPIKAT*). Seluruh elips use case berada di dalam batas, sedangkan aktor di luar batas.
-  - **Aktor (*Actor*)**: Entitas pengguna/sistem luar (6 peran resmi: Super Admin, Admin TU, Tutor, Warga Belajar, Orang Tua, Asesor). Aktor utama di kiri, aktor sekunder di kanan.
+  - **Aktor (*Actor*)**: Entitas pengguna/sistem luar (5 peran resmi: Super Admin, Admin TU, Tutor, Warga Belajar, Orang Tua). Aktor utama di kiri, aktor sekunder di kanan.
   - **Use Case**: Elips dengan penamaan **Kata Kerja Aktif + Objek** (contoh: *Mengelola Buku Induk Siswa*, *Menerbitkan e-Rapor*, *Mencatat Kas Masuk*).
   - **Relasi**:
     - **Asosiasi**: Garis solid antara aktor dan use case.
@@ -245,7 +244,7 @@ Setiap AI-Agent **DILARANG KERAS** menggunakan efek kaca kabur (*backdrop-blur*,
 
 Setiap perancangan antarmuka, pembaruan layout, dan pembuatan halaman Blade **WAJIB**:
 1. **Inspeksi Standardisasi & Katalog Komponen Terlebih Dahulu (Pre-Implementation Component Check)**:
-   - Sebelum membuat berkas Blade baru atau memodifikasi halaman yang sudah ada, AI-Agent **WAJIB membaca dan mematuhi** panduan master [docs/STANDARISASI_STYLE_DAN_EKOSISTEM_KOMPONEN.md](file:///c:/laragon/www/SIMPIKAT/docs/STANDARISASI_STYLE_DAN_EKOSISTEM_KOMPONEN.md) serta memeriksa komponen yang sudah tersedia di `resources/views/komponen/ui/*`.
+   - Sebelum membuat berkas Blade baru atau memodifikasi halaman yang sudah ada, AI-Agent **WAJIB membaca dan mematuhi** panduan master [docs/arsitektur/STANDARISASI_STYLE_DAN_EKOSISTEM_KOMPONEN.md](file:///c:/laragon/www/SIMPIKAT/docs/arsitektur/STANDARISASI_STYLE_DAN_EKOSISTEM_KOMPONEN.md) serta memeriksa komponen yang sudah tersedia di `resources/views/komponen/ui/*`.
    - Wajib menggunakan komponen yang sudah terstandardisasi:
      - **Unggah Berkas / Dokumen / Gambar**: Wajib gunakan komponen `<x-komponen.ui.drag-drop-upload ... />` (jangan membuat `<input type="file">` manual tanpa wrapper standar).
      - **Pilihan / Dropdown Pilihan**: Wajib gunakan komponen `<x-komponen.ui.dropdown-searchable ... />` (jangan membuat elemen `<select>` polos biasa agar seluruh dropdown memiliki fitur pencarian cepat / *searchable*).
@@ -270,7 +269,7 @@ Setiap perancangan antarmuka, pembaruan layout, dan pembuatan halaman Blade **WA
 
 Setiap kali AI-Agent membuat atau memodifikasi fitur penting, modul baru, skema database (tabel/migrasi baru), rute utama, atau perombakan sistem, AI-Agent **WAJIB**:
 1. **Mencatat Perubahan Signifikan**:
-   - Mencatat penambahan fitur penting, skema tabel, dan rute baru ke dalam file dokumen [docs/LAPORAN_PROYEK_AKHIR_IMPLEMENTASI_SISTEM.md](file:///c:/laragon/www/SIMPIKAT/docs/LAPORAN_PROYEK_AKHIR_IMPLEMENTASI_SISTEM.md) serta [DOKUMENTASI_PROGRES_PROYEK.md](file:///c:/laragon/www/SIMPIKAT/DOKUMENTASI_PROGRES_PROYEK.md).
+   - Mencatat penambahan fitur penting, skema tabel, dan rute baru ke dalam file dokumen [docs/laporan/LAPORAN_PROYEK_AKHIR_IMPLEMENTASI_SISTEM.md](file:///c:/laragon/www/SIMPIKAT/docs/laporan/LAPORAN_PROYEK_AKHIR_IMPLEMENTASI_SISTEM.md) serta [DOKUMENTASI_PROGRES_PROYEK.md](file:///c:/laragon/www/SIMPIKAT/DOKUMENTASI_PROGRES_PROYEK.md).
 2. **Kualitas Penulisan Paragraf Mendalam (Multi-Paragraph Standard)**:
    - Setiap pembahasan sub-bab dalam laporan proyek akhir wajib diuraikan sejelas-jelasnya dan mendalam dengan susunan **multi-paragraf** (tidak dibatasi hanya dalam satu paragraf ringkas).
 3. **Standar Daftar Pustaka dengan DOI Valid (Zero Fake/Hallucinated DOIs)**:
@@ -299,7 +298,14 @@ Setiap perancangan dan implementasi fitur keuangan dan penggajian tutor **WAJIB*
    - Seluruh poin upah lainnya dikelola di SIMPIKAT: Poin 3 (Matrikulasi), Poin 4 (Kasus Khusus), Poin 5 (Asesmen STS/SAS/SAT), Poin 6 (Penyusunan Rapor), Poin 7 (Rapat), Poin 8 (Outing), Poin 9 (Tugas Tambahan/Akreditasi), serta baris dinamis `+ Tambah Upah` / `- Potongan`.
    - **SK Berversi (*SK Versioning*)**: Tarif disimpan dalam tabel `sk_penggajian_tutor` dan `sk_penggajian_item` (dilarang hardcode) agar riwayat penggajian lama tidak berubah saat ada SK baru.
    - **Otomasi Jurnal Kas**: Penggajian yang disetujui otomatis tercatat sebagai pengeluaran kas di SIMPIKAT dengan label **"Honorarium Tutor"**.
-   - Dokumen acuan lengkap: [docs/RENCANA_IMPLEMENTASI_KEUANGAN_DAN_PENGGAJIAN_TUTOR.md](file:///c:/laragon/www/SIMPIKAT/docs/RENCANA_IMPLEMENTASI_KEUANGAN_DAN_PENGGAJIAN_TUTOR.md).
+   - Dokumen acuan lengkap: [docs/perencanaan/RENCANA_IMPLEMENTASI_KEUANGAN_DAN_PENGGAJIAN_TUTOR.md](file:///c:/laragon/www/SIMPIKAT/docs/perencanaan/RENCANA_IMPLEMENTASI_KEUANGAN_DAN_PENGGAJIAN_TUTOR.md).
+
+---
+
+## 14. Aturan Wajib: Penyediaan Berkas Versi DOCX Bersamaan dengan Markdown (Mandatory Synchronized DOCX Versioning)
+
+Setiap kali membuat, merevisi, atau memperbarui dokumen formal sistem di folder `docs/` (terutama SRS di `docs/SRS/`, skenario/panduan di `docs/UML/`, dan laporan di `docs/laporan/`), AI-Agent **WAJIB 100% selalu menyediakan dan memperbarui berkas versi `.docx` padanannya** menggunakan pustaka `python-docx`. Dilarang keras hanya meninggalkan dokumen dalam format `.md` saja tanpa menyertakan versi `.docx` resmi siap cetak yang setara, rapi, dan terformat presisi.
+
 
 
 

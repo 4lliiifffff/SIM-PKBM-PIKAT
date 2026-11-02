@@ -47,18 +47,22 @@ Dokumen ini mereferensikan dan menegakkan seluruh aturan resmi yang didefinisika
     - Dilarang keras menggunakan `backdrop-blur`, `backdrop-filter: blur(...)`, atau sejenisnya pada modal, drawer, maupun popup.
     - Gunakan drop overlay hitam polos dengan opacity yang tegas dan bersih (`bg-black/60` atau `rgba(0, 0, 0, 0.65)`).
 11. **Wajib Standardisasi Styling app.css & Ekosistem Komponen Reusable**:
-    - **Inspeksi Komponen Terlebih Dahulu**: Sebelum membuat atau memodifikasi tampilan Blade, AI-Agent WAJIB membaca [docs/STANDARISASI_STYLE_DAN_EKOSISTEM_KOMPONEN.md](file:///c:/laragon/www/SIMPIKAT/docs/STANDARISASI_STYLE_DAN_EKOSISTEM_KOMPONEN.md) dan memanfaatkan komponen terpusat di `resources/views/komponen/ui/*` (seperti `<x-komponen.ui.drag-drop-upload ... />`, `<x-komponen.ui.dropdown-searchable ... />`, `<x-komponen.ui.tombol ... />`, `<x-komponen.ui.modal-operasional ... />` (mobile bottom-sheet), `<x-komponen.ui.modal-konfirmasi ... />`, `<x-komponen.ui.badge-status ... />`, `<x-komponen.ui.kartu-statistik ... />`).
+    - **Inspeksi Komponen Terlebih Dahulu**: Sebelum membuat atau memodifikasi tampilan Blade, AI-Agent WAJIB membaca [docs/arsitektur/STANDARISASI_STYLE_DAN_EKOSISTEM_KOMPONEN.md](file:///c:/laragon/www/SIMPIKAT/docs/arsitektur/STANDARISASI_STYLE_DAN_EKOSISTEM_KOMPONEN.md) dan memanfaatkan komponen terpusat di `resources/views/komponen/ui/*` (seperti `<x-komponen.ui.drag-drop-upload ... />`, `<x-komponen.ui.dropdown-searchable ... />`, `<x-komponen.ui.tombol ... />`, `<x-komponen.ui.modal-operasional ... />` (mobile bottom-sheet), `<x-komponen.ui.modal-konfirmasi ... />`, `<x-komponen.ui.badge-status ... />`, `<x-komponen.ui.kartu-statistik ... />`).
     - Seluruh antarmuka wajib mengikuti token warna resmi Tricolor PKBM Pintar Berbakat (Navy `#1B3A78`, Red `#E31E24`, Gold `#F5A017`, Emerald, Slate), tipografi Satoshi/Geist/JetBrains Mono, Button Architecture, Double-Bezel Card, dan Bento Grids dari `app.css`.
     - Wajib memusatkan komponen yang dapat digunakan kembali ke dalam `resources/views/komponen/*` dan dilarang menduplikasi kode UI antar-view.
 12. **Wajib Pencatatan Perubahan Signifikan & Penulisan Laporan Proyek Akhir di Folder docs/**:
-    - Setiap penambahan fitur penting, modul baru, skema database/tabel baru, dan rute utama wajib dicatat ke dalam [docs/LAPORAN_PROYEK_AKHIR_IMPLEMENTASI_SISTEM.md](file:///c:/laragon/www/SIMPIKAT/docs/LAPORAN_PROYEK_AKHIR_IMPLEMENTASI_SISTEM.md) dan [DOKUMENTASI_PROGRES_PROYEK.md](file:///c:/laragon/www/SIMPIKAT/DOKUMENTASI_PROGRES_PROYEK.md).
+    - Setiap penambahan fitur penting, modul baru, skema database/tabel baru, dan rute utama wajib dicatat ke dalam [docs/laporan/LAPORAN_PROYEK_AKHIR_IMPLEMENTASI_SISTEM.md](file:///c:/laragon/www/SIMPIKAT/docs/laporan/LAPORAN_PROYEK_AKHIR_IMPLEMENTASI_SISTEM.md) dan [DOKUMENTASI_PROGRES_PROYEK.md](file:///c:/laragon/www/SIMPIKAT/DOKUMENTASI_PROGRES_PROYEK.md).
     - **Standar Multi-Paragraf Mendalam**: Setiap bab/sub-bab wajib diuraikan sejelas-jelasnya dengan susunan multi-paragraf komprehensif (dilarang hanya merangkum dalam satu paragraf pendek).
     - **Standar DOI Valid Mutlak**: Seluruh referensi jurnal/paper ilmiah dalam Daftar Pustaka wajib memiliki DOI yang valid dan dapat diakses (`https://doi.org/...`) tanpa adanya DOI halusinasi/palsu (*zero fake DOIs*).
     - Struktur dokumen laporan akhir wajib terstruktur rapi mengikuti skema 5 Bab (BAB I Pendahuluan, BAB II Tinjauan Pustaka, BAB III Metodologi, BAB IV Hasil dan Pembahasan [Use Case, ERD, Implementasi Database, Tampilan Sistem, Hosting], BAB V Kesimpulan & Saran, Daftar Pustaka, Lampiran).
 13. **Wajib Arsitektur Keuangan Sederhana & Penggajian Tutor Terpadu**:
     - Keuangan harian menggunakan pendekatan ramah non-akuntan: **Jenis (Pemasukan/Pengeluaran) + Label Kategori + Nilai (Rp) + Bukti**. Pemetaan ke BKU BOSP berjalan otomatis di belakang layar.
     - Penggajian tutor memadukan durasi mengajar riil dari `presensi-pikat-v2` (Poin 1 & 2) dengan poin-poin SK lainnya (Poin 3 s.d. 9) di SIMPIKAT berbasis SK berversi (*SK Versioning Engine*). Grand total otomatis dibukukan ke kas keuangan SIMPIKAT dengan label "Honorarium Tutor".
-    - Panduan rencana implementasi: [docs/RENCANA_IMPLEMENTASI_KEUANGAN_DAN_PENGGAJIAN_TUTOR.md](file:///c:/laragon/www/SIMPIKAT/docs/RENCANA_IMPLEMENTASI_KEUANGAN_DAN_PENGGAJIAN_TUTOR.md).
+    - Panduan rencana implementasi: [docs/perencanaan/RENCANA_IMPLEMENTASI_KEUANGAN_DAN_PENGGAJIAN_TUTOR.md](file:///c:/laragon/www/SIMPIKAT/docs/perencanaan/RENCANA_IMPLEMENTASI_KEUANGAN_DAN_PENGGAJIAN_TUTOR.md).
+14. **Wajib Penyediaan Berkas Versi DOCX Bersamaan dengan Markdown (Mandatory Synchronized DOCX Versioning)**:
+    - Setiap kali membuat, merevisi, atau memperbarui dokumen formal di folder `docs/` (khususnya SRS di `docs/SRS/`, panduan/skenario di `docs/UML/`, dan laporan di `docs/laporan/`), AI-Agent **WAJIB 100% selalu menyediakan dan memperbarui berkas versi `.docx` padanannya** menggunakan generator `python-docx`.
+    - Dilarang hanya meninggalkan dokumen dalam format `.md` saja tanpa menyertakan versi `.docx` siap cetak yang setara dan rapi.
+
 
 
 

@@ -308,6 +308,7 @@ class SsoIntegrationTest extends TestCase
 
     public function test_outbound_sso_asesor_is_rejected_from_presensi_and_lapor(): void
     {
+        $this->markTestSkipped('Portal asesor dinonaktifkan.');
         $this->actingAs($this->asesor);
 
         // Akses ke Presensi ditolak

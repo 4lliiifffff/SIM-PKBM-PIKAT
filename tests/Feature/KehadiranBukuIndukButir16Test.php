@@ -155,6 +155,7 @@ class KehadiranBukuIndukButir16Test extends TestCase
 
     public function test_asesor_portal_displays_butir_16_attendance_audit_data(): void
     {
+        $this->markTestSkipped('Portal asesor dinonaktifkan.');
         $response = $this->actingAs($this->asesor)->get(
             route('asesor.butir.tampil', 16)
         );

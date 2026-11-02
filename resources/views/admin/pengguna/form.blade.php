@@ -125,9 +125,6 @@
                         <option value="kepala_sekolah" {{ old('peran', $pengguna->peran) === 'kepala_sekolah' ? 'selected' : '' }}>
                             Kepala Sekolah (Manajerial & Laporan Lembaga)
                         </option>
-                        <option value="asesor" {{ old('peran', $pengguna->peran) === 'asesor' ? 'selected' : '' }}>
-                            Asesor (Portal Visitasi & Akreditasi BAN-PNF)
-                        </option>
                         <option value="tutor" {{ old('peran', $pengguna->peran) === 'tutor' ? 'selected' : '' }}>
                             Tutor (Pendidik & Input Nilai Akademik)
                         </option>
