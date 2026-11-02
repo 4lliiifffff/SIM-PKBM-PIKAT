@@ -1,4 +1,4 @@
-@extends('layouts.publik')
+﻿@extends('layouts.publik')
 
 @section('judul', setting('nama_lembaga', 'PKBM Pintar Berbakat') . ' - Pendidikan Kesetaraan Paket A, B, C & Vokasi')
 @section('deskripsi', setting('deskripsi_singkat', 'Pusat Kegiatan Belajar Masyarakat yang berkomitmen menghadirkan pendidikan berkualitas, inklusif, dan terjangkau.'))

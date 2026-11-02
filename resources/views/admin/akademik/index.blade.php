@@ -197,43 +197,89 @@
              TAB 1: PAKET & PROGRAM
              ============================================================ --}}
         <div x-show="activeTab === 'paket'" x-transition class="space-y-6">
+            {{-- Banner Sinkronisasi Terpadu --}}
+            <div class="bg-gradient-to-r from-navy-800/5 via-sky-500/5 to-emerald-500/5 border border-navy-800/15 rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div class="flex items-start gap-3">
+                    <div class="w-8 h-8 rounded-xl bg-navy-800 text-white flex items-center justify-center shrink-0 mt-0.5">
+                        <x-komponen.ikon nama="check" kelas="w-4 h-4" />
+                    </div>
+                    <div>
+                        <h4 class="text-sm font-bold text-ink-900">Paket Pendidikan Terintegrasi</h4>
+                        <p class="text-xs text-muted-600 mt-0.5 leading-relaxed">
+                            Master Paket Pendidikan ini tersinkronisasi langsung dengan modul CMS Program Publik dan Akreditasi Kurikulum (Standar 1, 2, & 3 BAN-PDM).
+                        </p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2">
+                    <a href="{{ route('admin.cms.program.index') }}" class="px-3 py-1.5 rounded-xl border border-surface-border bg-white text-xs font-bold text-slate-700 hover:bg-slate-50 shadow-2xs">
+                        Pusat CMS Program
+                    </a>
+                    <a href="{{ route('admin.akreditasi.kurikulum.index') }}" class="px-3 py-1.5 rounded-xl border border-navy-800/20 bg-navy-800 text-white text-xs font-bold hover:bg-navy-700 shadow-2xs">
+                        Akreditasi Kurikulum
+                    </a>
+                </div>
+            </div>
+
             <div class="flex items-center justify-between">
-                <h3 class="text-lg font-bold text-ink-900">Kelola Paket Pendidikan</h3>
+                <div>
+                    <h3 class="text-lg font-bold text-ink-900">Master Paket Layanan Pendidikan</h3>
+                    <p class="text-xs text-muted-500 mt-0.5">Daftar program kesetaraan aktif yang menaungi rombel dan mata pelajaran.</p>
+                </div>
                 <button @click="bukaTambahPaket()"
                         class="inline-flex items-center gap-1.5 px-4 py-2.5 bg-navy-800 hover:bg-navy-700 text-white rounded-xl text-xs font-bold uppercase tracking-wider transition-colors shadow-2xs">
-                    + Tambah Paket
+                    <x-komponen.ikon nama="plus" kelas="w-3.5 h-3.5" />
+                    <span>Tambah Paket</span>
                 </button>
             </div>
 
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
                 @forelse($paketList as $p)
-                    <div class="bg-white rounded-2xl border border-surface-border p-6 shadow-xs flex flex-col justify-between hover:border-navy-800/30 transition-colors">
+                    <div class="bg-white rounded-2xl border border-surface-border p-5 shadow-xs flex flex-col justify-between hover:border-navy-800/30 transition-colors">
                         <div>
-                            <div class="flex items-start justify-between gap-4 mb-4">
+                            <div class="flex items-start justify-between gap-3 mb-3">
                                 <span class="px-2.5 py-1 rounded-full text-[10px] font-mono font-bold uppercase tracking-wider bg-slate-100 text-slate-800 border border-slate-200">
                                     {{ $p->kode_program }}
                                 </span>
-                                <div class="flex gap-1.5">
+                                <div class="flex items-center gap-1.5">
                                     <button @click="bukaEditPaket({{ $p }})" class="text-xs text-sky-600 hover:underline font-bold uppercase tracking-wider">Edit</button>
                                     <span class="text-surface-border">|</span>
                                     <button @click="konfirmasiHapus('/admin/akademik/paket/{{ $p->id }}', 'Apakah Anda yakin ingin menghapus paket {{ $p->judul }}?')" class="text-xs text-rose-600 hover:underline font-bold uppercase tracking-wider">Hapus</button>
                                 </div>
                             </div>
-                            <h4 class="font-bold text-ink-900 text-lg mb-2">{{ $p->judul }}</h4>
-                            <p class="text-xs text-muted-600 leading-relaxed mb-6">{{ $p->deskripsi_singkat }}</p>
+                            <h4 class="font-bold text-ink-900 text-base mb-1.5">{{ $p->judul }}</h4>
+                            <p class="text-xs text-muted-600 leading-relaxed mb-4 line-clamp-2">{{ $p->deskripsi_singkat }}</p>
+
+                            {{-- Tautan Integrasi Cepat --}}
+                            <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200/70 space-y-1 mb-4 text-[11px]">
+                                <div class="flex items-center justify-between text-slate-600">
+                                    <span>Kurikulum:</span>
+                                    <span class="font-semibold text-navy-800">Kurikulum Merdeka</span>
+                                </div>
+                                <div class="flex items-center justify-between">
+                                    <span class="text-slate-500">Tampilan Web:</span>
+                                    <a href="{{ route('program.tampil', $p->slug) }}" target="_blank" class="text-sky-700 font-bold hover:underline inline-flex items-center gap-0.5">
+                                        <span>Buka Halaman</span>
+                                        <x-komponen.ikon nama="external-link" kelas="w-3 h-3" />
+                                    </a>
+                                </div>
+                            </div>
                         </div>
-                        <div class="border-t border-surface-border pt-4 mt-auto flex items-center justify-between">
-                            <span class="text-[11px] text-muted-400 font-semibold">
-                                {{ $rombel->where('program', $p->judul)->count() }} Kelas Aktif
+
+                        <div class="border-t border-surface-border pt-3 mt-auto flex items-center justify-between">
+                            @php
+                                $jumlahRombelPaket = $rombel->filter(fn($r) => $r->program === $p->judul || $r->program === $p->nama_singkat || str_starts_with($p->judul, (string)$r->program))->count();
+                            @endphp
+                            <span class="text-[11px] text-muted-500 font-bold">
+                                {{ $jumlahRombelPaket }} Rombel Aktif
                             </span>
-                            <button @click="activeRombelFilter = '{{ $p->judul }}'; activeTab = 'kelas'"
+                            <button @click="activeRombelFilter = '{{ $p->nama_singkat }}'; activeTab = 'kelas'"
                                     class="text-xs font-bold text-navy-800 hover:text-navy-700 uppercase tracking-wider flex items-center gap-1">
-                                Lihat Kelas →
+                                <span>Lihat Rombel &rarr;</span>
                             </button>
                         </div>
                     </div>
                 @empty
-                    <div class="col-span-2 bg-white rounded-2xl border border-surface-border p-12 text-center text-muted-400 font-medium">
+                    <div class="col-span-3 bg-white rounded-2xl border border-surface-border p-12 text-center text-muted-400 font-medium">
                         Belum ada paket program pendidikan terdaftar.
                     </div>
                 @endforelse
@@ -253,8 +299,8 @@
                         Semua Paket
                     </button>
                     @foreach($paketList as $p)
-                        <button @click="activeRombelFilter = '{{ $p->judul }}'" 
-                                :class="activeRombelFilter === '{{ $p->judul }}' ? 'border-navy-800 text-navy-800 font-bold' : 'border-transparent text-muted-600 hover:text-ink-900'"
+                        <button @click="activeRombelFilter = '{{ $p->nama_singkat }}'" 
+                                :class="activeRombelFilter === '{{ $p->nama_singkat }}' ? 'border-navy-800 text-navy-800 font-bold' : 'border-transparent text-muted-600 hover:text-ink-900'"
                                 class="px-3.5 py-2 text-[10px] uppercase tracking-wider border-b-2 font-bold transition-all duration-200 whitespace-nowrap">
                             {{ $p->judul }}
                         </button>
@@ -291,7 +337,7 @@
                         </thead>
                         <tbody class="divide-y divide-surface-border">
                             @forelse($rombel as $r)
-                                <tr x-show="(activeRombelFilter === 'semua' || activeRombelFilter === '{{ $r->program }}') && ('{{ strtolower($r->nama_rombel) }} {{ strtolower($r->waliTutor->nama ?? '') }}'.includes(rombelSearch.toLowerCase()))"
+                                <tr x-show="(activeRombelFilter === 'semua' || activeRombelFilter === '{{ $r->program }}' || '{{ $r->program }}'.includes(activeRombelFilter) || activeRombelFilter.includes('{{ $r->program }}')) && ('{{ strtolower($r->nama_rombel) }} {{ strtolower($r->waliTutor->nama ?? '') }}'.includes(rombelSearch.toLowerCase()))"
                                     class="hover:bg-surface-subtle transition-colors">
                                     <td class="px-6 py-4">
                                         <div class="font-semibold text-ink-900">{{ $r->nama_rombel }}</div>
@@ -335,7 +381,7 @@
                 {{-- TAMPILAN MOBILE (CARD VIEW) --}}
                 <div class="block md:hidden divide-y divide-surface-border">
                     @forelse($rombel as $r)
-                        <div x-show="(activeRombelFilter === 'semua' || activeRombelFilter === '{{ $r->program }}') && ('{{ strtolower($r->nama_rombel) }} {{ strtolower($r->waliTutor->nama ?? '') }}'.includes(rombelSearch.toLowerCase()))"
+                        <div x-show="(activeRombelFilter === 'semua' || activeRombelFilter === '{{ $r->program }}' || '{{ $r->program }}'.includes(activeRombelFilter) || activeRombelFilter.includes('{{ $r->program }}')) && ('{{ strtolower($r->nama_rombel) }} {{ strtolower($r->waliTutor->nama ?? '') }}'.includes(rombelSearch.toLowerCase()))"
                              class="p-4 space-y-3 bg-white hover:bg-slate-50/60 transition-colors">
                             <div class="flex items-start justify-between gap-2">
                                 <div>
@@ -716,7 +762,7 @@
                                     class="w-full px-4 py-3 border border-surface-border rounded-2xl text-sm text-ink-900 bg-white focus:border-navy-800 focus:ring-4 focus:ring-navy-800/5 outline-none transition-all duration-300 font-medium">
                                 <option value="">-- Pilih Paket --</option>
                                 @foreach($paketList as $paketItem)
-                                    <option value="{{ $paketItem->judul }}">{{ $paketItem->judul }}</option>
+                                    <option value="{{ $paketItem->nama_singkat }}">{{ $paketItem->judul }}</option>
                                 @endforeach
                             </select>
                         </div>
@@ -798,7 +844,7 @@
                                 class="w-full px-4 py-3 border border-surface-border rounded-2xl text-sm text-ink-900 bg-white focus:border-navy-800 focus:ring-4 focus:ring-navy-800/5 outline-none transition-all duration-300 font-medium">
                             <option value="">-- Pilih Paket --</option>
                             @foreach($paketList as $paketItem)
-                                <option value="{{ $paketItem->judul }}">{{ $paketItem->judul }}</option>
+                                <option value="{{ $paketItem->nama_singkat }}">{{ $paketItem->judul }}</option>
                             @endforeach
                         </select>
                     </div>

@@ -36,7 +36,10 @@ class ProgramPublikController extends Controller
      */
     public function tampil(string $slug): View
     {
-        $program = ProgramPendidikan::where('slug', $slug)
+        $program = ProgramPendidikan::with([
+            'kurikulumProgram' => fn ($q) => $q->where('is_aktif', true),
+        ])
+            ->where('slug', $slug)
             ->where('is_aktif', true)
             ->firstOrFail();
 
@@ -44,6 +47,8 @@ class ProgramPublikController extends Controller
             ->where('id', '!=', $program->id)
             ->get();
 
-        return view('publik.program.tampil', compact('program', 'programLain'));
+        $kurikulumUtama = $program->kurikulumProgram->first();
+
+        return view('publik.program.tampil', compact('program', 'programLain', 'kurikulumUtama'));
     }
 }

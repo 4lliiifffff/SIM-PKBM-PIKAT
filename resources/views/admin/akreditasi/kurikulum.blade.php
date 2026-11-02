@@ -16,6 +16,17 @@
             <h1 class="text-2xl font-serif italic text-ink-900">Kurikulum & Pembelajaran</h1>
             <p class="text-xs text-muted-600 mt-1">Standar 1, 2, & 3 BAN-PNF (Butir 1-15: SKL, Kurikulum, Kalender, Silabus, RPP, Desa Binaan)</p>
         </div>
+        <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 w-full md:w-auto">
+            <x-komponen.ui.tombol tautan="{{ route('admin.cms.program.index') }}" varian="secondary" ukuran="sm" ikon="book" kelas="w-full sm:w-auto justify-center">
+                Pusat Program & CMS
+            </x-komponen.ui.tombol>
+            <x-komponen.ui.tombol tautan="{{ route('admin.akademik.index') }}" varian="secondary" ukuran="sm" ikon="academic" kelas="w-full sm:w-auto justify-center">
+                Akademik & Rombel
+            </x-komponen.ui.tombol>
+            <x-komponen.ui.tombol tautan="{{ route('program.index') }}" target="_blank" varian="primary" ukuran="sm" ikon="external-link" posisiIkon="kanan" kelas="w-full sm:w-auto justify-center">
+                Lihat di Web
+            </x-komponen.ui.tombol>
+        </div>
     </div>
 
     <div x-data="{ tab: 'kurikulum' }" class="space-y-6">
@@ -206,7 +217,19 @@
                 @foreach($program as $p)
                     <div class="bg-white border border-surface-border rounded-lg p-5">
                         <div class="flex items-center justify-between mb-3">
-                            <h3 class="font-bold text-sm text-ink-900">{{ $p->nama }}</h3>
+                            <div>
+                                <h3 class="font-bold text-sm text-ink-900">{{ $p->nama }}</h3>
+                                <div class="flex items-center gap-2 mt-0.5">
+                                    <a href="{{ route('program.tampil', $p->slug) }}" target="_blank" class="text-[10px] text-navy-800 hover:underline font-semibold inline-flex items-center gap-1">
+                                        <x-komponen.ikon nama="external-link" kelas="w-3 h-3" />
+                                        <span>Lihat Web</span>
+                                    </a>
+                                    <span class="text-slate-300">•</span>
+                                    <a href="{{ route('admin.cms.program.index') }}" class="text-[10px] text-slate-500 hover:text-ink-900 font-semibold">
+                                        Kelola di CMS
+                                    </a>
+                                </div>
+                            </div>
                             <span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase bg-surface-alt text-muted-600">{{ $p->jenis_program ?? 'kesetaraan' }}</span>
                         </div>
                         <form action="{{ route('admin.akreditasi.kurikulum.skl.update', $p) }}" method="POST" class="space-y-3">

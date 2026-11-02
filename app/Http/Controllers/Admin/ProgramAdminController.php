@@ -18,7 +18,10 @@ class ProgramAdminController extends Controller
         try {
             $cari = $request->input('cari');
 
-            $query = ProgramPendidikan::orderBy('urutan');
+            $query = ProgramPendidikan::with([
+                'kurikulumProgram' => fn ($q) => $q->orderByDesc('is_aktif'),
+                'rombel',
+            ])->orderBy('urutan');
 
             if ($cari) {
                 $query->where(function ($q) use ($cari) {
@@ -28,12 +31,26 @@ class ProgramAdminController extends Controller
             }
 
             $program = $query->get();
+            $semuaRombel = \App\Models\Rombel::all();
+
+            foreach ($program as $p) {
+                $rombelTerkait = $semuaRombel->filter(function ($r) use ($p) {
+                    return $r->program === $p->judul
+                        || $r->program === $p->nama_singkat
+                        || str_starts_with($p->judul, (string) $r->program);
+                });
+                $p->setRelation('rombel', $rombelTerkait);
+            }
         } catch (\Throwable $e) {
             $program = collect();
             $cari = null;
         }
 
-        return view('admin.cms.program.index', compact('program', 'cari'));
+        $totalProgram = $program->count();
+        $totalKurikulum = $program->filter(fn ($p) => $p->kurikulumProgram->isNotEmpty())->count();
+        $totalSkl = $program->filter(fn ($p) => !empty($p->skl) && !empty($p->capaian_pembelajaran))->count();
+
+        return view('admin.cms.program.index', compact('program', 'cari', 'totalProgram', 'totalKurikulum', 'totalSkl'));
     }
 
     public function simpan(Request $request): RedirectResponse

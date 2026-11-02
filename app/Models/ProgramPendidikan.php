@@ -7,6 +7,8 @@ namespace App\Models;
 use App\Traits\DapatDicariMeili;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Str;
 
 class ProgramPendidikan extends Model
@@ -69,6 +71,15 @@ class ProgramPendidikan extends Model
         return $this->judul ?? '';
     }
 
+    public function getNamaSingkatAttribute(): string
+    {
+        if (str_contains($this->judul, '(')) {
+            return trim(explode('(', $this->judul)[0]);
+        }
+
+        return $this->judul;
+    }
+
     protected static function booted(): void
     {
         static::creating(function (ProgramPendidikan $program) {
@@ -98,5 +109,31 @@ class ProgramPendidikan extends Model
         }
 
         return asset('images/placeholder-program.webp');
+    }
+
+    // =========================================================
+    // RELASI INTEGRASI SISTEM (AKREDITASI & AKADEMIK)
+    // =========================================================
+
+    public function kurikulumProgram(): HasMany
+    {
+        return $this->hasMany(KurikulumProgram::class, 'program_pendidikan_id');
+    }
+
+    public function kurikulumAktif(): HasOne
+    {
+        return $this->hasOne(KurikulumProgram::class, 'program_pendidikan_id')
+            ->where('is_aktif', true)
+            ->latestOfMany();
+    }
+
+    public function rombel(): HasMany
+    {
+        return $this->hasMany(Rombel::class, 'program', 'judul');
+    }
+
+    public function getHasSklAttribute(): bool
+    {
+        return !empty($this->skl) && !empty($this->capaian_pembelajaran);
     }
 }

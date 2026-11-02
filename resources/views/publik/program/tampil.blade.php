@@ -1,4 +1,4 @@
-﻿@extends('layouts.publik')
+@extends('layouts.publik')
 
 @section('judul', $program->judul . ' - ' . setting('nama_lembaga', 'PKBM Pintar Berbakat'))
 @section('deskripsi', $program->deskripsi_singkat)
@@ -47,6 +47,78 @@
                         {!! $program->deskripsi_lengkap !!}
                     </div>
                 </div>
+
+                {{-- Kurikulum Resmi & Regulasi (Integrasi Data Akreditasi BAN-PDM) --}}
+                @if($kurikulumUtama)
+                    <div class="kartu aniamsi-masuk delay-100 p-5 sm:p-8 md:p-10 border-navy-800/15 bg-gradient-to-br from-white via-surface-subtle/50 to-navy-800/5">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6 pb-4 border-b border-surface-border">
+                            <div>
+                                <span class="px-2.5 py-1 rounded-full text-[10px] font-mono font-bold uppercase tracking-wider bg-navy-800/10 text-navy-800 border border-navy-800/20">
+                                    Kurikulum Resmi Terakreditasi
+                                </span>
+                                <h2 class="h-card text-ink-900 mt-2">{{ $kurikulumUtama->nama_kurikulum }}</h2>
+                            </div>
+                            @if($kurikulumUtama->dokumen_url)
+                                <a href="{{ asset('storage/'.$kurikulumUtama->dokumen_url) }}" target="_blank"
+                                   class="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl text-xs font-bold text-navy-800 bg-white border border-navy-800/20 hover:bg-navy-800 hover:text-white transition-all shadow-2xs">
+                                    <x-komponen.ikon nama="download" kelas="w-3.5 h-3.5" />
+                                    <span>Unduh Dokumen Kurikulum</span>
+                                </a>
+                            @endif
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
+                            <div class="p-4 rounded-xl bg-white border border-surface-border">
+                                <span class="text-[10px] font-bold uppercase tracking-wider text-muted-400 block mb-1">Acuan Regulasi</span>
+                                <p class="text-xs font-semibold text-ink-900 leading-relaxed">
+                                    {{ $kurikulumUtama->acuan_regulasi ?? 'Permendikbudristek No. 12 Tahun 2024' }}
+                                </p>
+                            </div>
+                            <div class="p-4 rounded-xl bg-white border border-surface-border">
+                                <span class="text-[10px] font-bold uppercase tracking-wider text-muted-400 block mb-1">Komposisi Pembelajaran</span>
+                                <p class="text-xs font-semibold text-ink-900">
+                                    Teori: <span class="text-navy-800 font-bold">{{ $kurikulumUtama->persen_teori ?? 60 }}%</span> |
+                                    Praktik & Mandiri: <span class="text-emerald-700 font-bold">{{ $kurikulumUtama->persen_praktik ?? 40 }}%</span>
+                                </p>
+                            </div>
+                        </div>
+
+                        {{-- Proporsi Jam Belajar Kesetaraan --}}
+                        <div class="bg-white rounded-xl p-4 border border-surface-border">
+                            <h3 class="text-xs font-bold text-ink-900 uppercase tracking-wider mb-3">
+                                Alokasi Waktu Pembelajaran Kesetaraan (Jam Pelajaran)
+                            </h3>
+                            <div class="grid grid-cols-3 gap-2.5 text-center">
+                                <div class="p-2.5 rounded-lg bg-surface-subtle">
+                                    <span class="block text-lg font-mono font-bold text-navy-800">{{ $kurikulumUtama->jam_tatap_muka ?? 0 }}</span>
+                                    <span class="text-[10px] text-muted-600 font-medium">Tatap Muka</span>
+                                </div>
+                                <div class="p-2.5 rounded-lg bg-surface-subtle">
+                                    <span class="block text-lg font-mono font-bold text-sky-700">{{ $kurikulumUtama->jam_tutorial ?? 0 }}</span>
+                                    <span class="text-[10px] text-muted-600 font-medium">Tutorial</span>
+                                </div>
+                                <div class="p-2.5 rounded-lg bg-surface-subtle">
+                                    <span class="block text-lg font-mono font-bold text-emerald-700">{{ $kurikulumUtama->jam_mandiri ?? 0 }}</span>
+                                    <span class="text-[10px] text-muted-600 font-medium">Belajar Mandiri</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                @endif
+
+                {{-- Standar Kompetensi Lulusan (SKL) --}}
+                @if(!empty($program->skl))
+                    <div class="kartu aniamsi-masuk delay-150 p-5 sm:p-8 md:p-10 border-surface-border">
+                        <div class="flex items-center gap-2 mb-3">
+                            <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                            <span class="text-[11px] font-mono font-bold uppercase tracking-wider text-muted-400">Standar 1 BAN-PDM</span>
+                        </div>
+                        <h2 class="h-card mb-4 text-ink-900">Standar Kompetensi Lulusan (SKL)</h2>
+                        <div class="p-4.5 rounded-xl bg-slate-50 border border-slate-200/80 text-xs sm:text-sm text-slate-700 leading-relaxed font-normal">
+                            {{ $program->skl }}
+                        </div>
+                    </div>
+                @endif
 
                 {{-- Persyaratan --}}
                 @if($program->syarat_json)

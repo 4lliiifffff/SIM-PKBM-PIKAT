@@ -1509,6 +1509,34 @@ erDiagram
      - Memastikan seluruh pengujian otomatis (193 tests, 816 assertions, 100% passed) berjalan mulus tanpa kegagalan.
 - **Kepatuhan Aturan**: 100% Bahasa Indonesia baku, bebas karakter em-dash, tanpa efek blur, anti-redundansi ikon, layout responsif mobile-first, dan touch target minimal 44x44px.
 
+### [2026-11-02] Integrasi Menyeluruh Master Program Pendidikan, CMS Publik, Akreditasi Kurikulum, dan Rombel Akademik
+- **Latar Belakang & Masalah Teridentifikasi**:
+  - Ditemukan redundansi dan pemisahan data (*data silo*) antara modul CMS Program (`admin/cms/program`), Akreditasi Kurikulum (`admin/akreditasi/kurikulum`), dan Master Akademik Paket (`admin/akademik`).
+  - Pengguna mengelola entitas yang sama (`ProgramPendidikan`) di tempat terpisah tanpa integrasi timbal balik. Pada CMS Program tidak tampak status kurikulum akreditasi, acuan regulasi, alokasi jam belajar, maupun jumlah rombel aktif.
+  - Data kurikulum operasional terakreditasi dan SKL di modul akreditasi belum dialirkan ke halaman publik program (`/program/{slug}`).
+  - Pada CMS Program masih terdapat sisa teks deskripsi "Kursus Vokasi" yang tidak relevan dengan fokus murni pendidikan kesetaraan PKBM Pintar Berbakat.
+- **Implementasi Solusi & Penyesuaian Kode**:
+  1. **Penyempurnaan Model `ProgramPendidikan`**:
+     - Menambahkan relasi `kurikulumProgram(): HasMany` ke model `KurikulumProgram`.
+     - Menambahkan relasi `kurikulumAktif(): HasOne` dengan kueri `latestOfMany()` untuk kurikulum berstatus aktif.
+     - Menambahkan relasi `rombel(): HasMany` berbasis nama program.
+     - Menambahkan accessor `has_skl` untuk validasi otomatis kelengkapan SKL dan capaian pembelajaran.
+  2. **Pusat Integrasi CMS Program (`ProgramAdminController` & `admin.cms.program.index`)**:
+     - Memperbarui `ProgramAdminController` dengan eager loading relasi kurikulum dan rombel serta menghitung metrik statistik integrasi sistem.
+     - Mendesain ulang antarmuka `admin/cms/program/index.blade.php` dengan Bento Grid Statistik Integrasi (Total Program, Kurikulum Aktif, Dokumen SKL, Regulasi Permendikbudristek No. 12/2024).
+     - Menampilkan tabel desktop terintegrasi dan kartu mobile (*Mandatory Table-to-Card*) dengan metadata kurikulum, alokasi jam belajar (TM/Tutorial/Mandiri), status SKL, dan kelas rombel aktif.
+     - Menambahkan aksi terintegrasi: Modal Edit CMS Adaptif, Tautan Pintas Langsung ke Akreditasi Kurikulum, dan Tautan Pratinjau Halaman Publik.
+  3. **Penyelarasan Akreditasi Kurikulum (`admin.akreditasi.kurikulum`)**:
+     - Menambahkan tombol navigasi silang (*cross-navigation*) pada header halaman menuju CMS Program, Master Akademik Rombel, dan Web Publik.
+     - Menambahkan tautan balik pada Tab SKL (Butir 1-3) untuk membuka halaman web publik dan mengelola profil CMS secara langsung.
+  4. **Penyelarasan Master Akademik (`admin.akademik.index`)**:
+     - Menghubungkan Tab 1 Paket & Program dengan banner sinkronisasi master terpadu dan tautan langsung ke modul Kurikulum Akreditasi dan CMS Program.
+     - Membersihkan redundansi simbol pada tombol penambahan data.
+  5. **Integrasi Data Kurikulum ke Halaman Publik (`/program/{slug}`)**:
+     - Memperbarui `ProgramPublikController` untuk memuat relasi `kurikulumProgram` aktif.
+     - Menambahkan blok visual resmi pada [resources/views/publik/program/tampil.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/publik/program/tampil.blade.php) yang menampilkan nama kurikulum resmi, acuan regulasi, komposisi teori vs praktik, pembagian jam tatap muka/tutorial/mandiri, dan rumusan SKL Standar 1 BAN-PDM.
+- **Kepatuhan Aturan**: 100% Bahasa Indonesia baku, bebas karakter em-dash, tanpa efek blur, anti-redundansi simbol/ikon, transformasi kartu di mobile, dan target sentuh minimal 44x44px.
+
 ---
 
 ## 6. Panduan Penggunaan Dokumen Ini untuk Pembuatan Dokumen Formal
