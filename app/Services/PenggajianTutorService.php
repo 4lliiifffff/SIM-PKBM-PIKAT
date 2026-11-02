@@ -63,7 +63,7 @@ class PenggajianTutorService
     }
 
     /**
-     * Hitung otomatis Poin 6: Penyusunan e-Rapor berdasarkan jumlah warga belajar rombel binaan.
+     * Hitung otomatis Poin 6: Penyusunan e-Rapor berdasarkan jumlah murid rombel binaan.
      */
     public function autoGeneratePoinRapor(PenggajianTutor $payroll): void
     {
@@ -72,11 +72,11 @@ class PenggajianTutorService
             ->where('kode_item', 'PENYUSUNAN_RAPOR')
             ->first();
 
-        $tarifPerSiswa = $skItem ? (float) $skItem->nominal_tarif : 50000.0;
+        $tarifPerMurid = $skItem ? (float) $skItem->nominal_tarif : 50000.0;
 
         // Cari rombel yang diwalikan atau diajar oleh tutor
         $rombelIds = Rombel::where('tutor_id', $tutor->id)->pluck('id');
-        $jumlahSiswa = RaporAkademik::whereIn('rombel_id', $rombelIds)
+        $jumlahMurid = RaporAkademik::whereIn('rombel_id', $rombelIds)
             ->where('is_terbit', true)
             ->distinct('peserta_didik_id')
             ->count('peserta_didik_id');
@@ -84,17 +84,17 @@ class PenggajianTutorService
         // Hapus rincian poin rapor lama jika ada dari sumber sistem_rapor
         $payroll->details()->where('jenis_kegiatan', 'rapor')->where('sumber_data', 'sistem_rapor')->delete();
 
-        if ($jumlahSiswa > 0) {
-            $subtotal = $jumlahSiswa * $tarifPerSiswa;
+        if ($jumlahMurid > 0) {
+            $subtotal = $jumlahMurid * $tarifPerMurid;
 
             PenggajianTutorDetail::create([
                 'penggajian_tutor_id' => $payroll->id,
                 'sk_penggajian_item_id' => $skItem?->id,
                 'tanggal_kegiatan' => now()->toDateString(),
                 'jenis_kegiatan' => 'rapor',
-                'deskripsi' => "Penyusunan e-Rapor ({$jumlahSiswa} Siswa)",
-                'volume' => $jumlahSiswa,
-                'tarif_satuan' => $tarifPerSiswa,
+                'deskripsi' => "Penyusunan e-Rapor ({$jumlahMurid} Murid)",
+                'volume' => $jumlahMurid,
+                'tarif_satuan' => $tarifPerMurid,
                 'subtotal' => $subtotal,
                 'tipe_nilai' => 'penambah',
                 'sumber_data' => 'sistem_rapor',

@@ -82,7 +82,7 @@
             <div class="px-6 py-5 border-b border-surface-border flex items-center justify-between">
                 <div>
                     <h3 class="font-bold text-ink-900 text-base">Riwayat Presensi per Semester</h3>
-                    <p class="text-xs text-muted-600 mt-0.5">Siswa: {{ $selectedAnak->nama_lengkap }} ({{ $selectedAnak->program_pendidikan }})</p>
+                    <p class="text-xs text-muted-600 mt-0.5">Murid: {{ $selectedAnak->nama_lengkap }} ({{ $selectedAnak->program_pendidikan }})</p>
                 </div>
             </div>
             
@@ -134,7 +134,7 @@
                         @empty
                             <tr>
                                 <td colspan="7" class="px-6 py-12 text-center text-muted-400 font-medium">
-                                    Belum ada catatan presensi semester untuk siswa ini.
+                                    Belum ada catatan presensi semester untuk murid ini.
                                 </td>
                             </tr>
                         @endforelse
@@ -187,7 +187,7 @@
                     </div>
                 @empty
                     <div class="p-8 text-center text-muted-400 font-medium text-xs">
-                        Belum ada catatan presensi semester untuk siswa ini.
+                        Belum ada catatan presensi semester untuk murid ini.
                     </div>
                 @endforelse
             </div>

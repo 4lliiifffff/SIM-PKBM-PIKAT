@@ -46,7 +46,7 @@
                 $slides[] = [
                     'gambar' => $defaultImages[$i],
                     'judul' => $i === 1 ? setting('hero_judul', 'Raih Ijazah Kesetaraan, Buka Pintu Masa Depan') : ($i === 2 ? 'Waktu Belajar Fleksibel, Bisa Sambil Kerja' : 'Pendidikan Berkualitas, Terjangkau & Resmi'),
-                    'deskripsi' => $i === 1 ? setting('hero_subjudul', 'Program Paket A, Paket B, dan Paket C tersedia untuk semua usia.') : ($i === 2 ? 'Sistem belajar mandiri dan tutorial terpadu untuk warga belajar produktif.' : 'Membantu Anda mendapatkan ijazah negara resmi yang diakui secara nasional.'),
+                    'deskripsi' => $i === 1 ? setting('hero_subjudul', 'Program Paket A, Paket B, dan Paket C tersedia untuk semua usia.') : ($i === 2 ? 'Sistem belajar mandiri dan tutorial terpadu untuk murid produktif.' : 'Membantu Anda mendapatkan ijazah negara resmi yang diakui secara nasional.'),
                     'link' => null,
                 ];
             }
@@ -273,7 +273,7 @@
                         @php
                             $fitur = [
                                 ['ikon' => 'check', 'judul' => 'Kurikulum Terstandar', 'uraian' => 'Mengikuti standar Kemendikbudristek dengan adaptasi kebutuhan lokal.'],
-                                ['ikon' => 'card', 'judul' => 'Portal Digital Siswa',  'uraian' => 'Akses e-Raport, Kartu Pelajar Digital, dan riwayat akademik dari mana saja.'],
+                                ['ikon' => 'card', 'judul' => 'Portal Digital Murid',  'uraian' => 'Akses e-Raport, Kartu Pelajar Digital, dan riwayat akademik dari mana saja.'],
                                 ['ikon' => 'location', 'judul' => 'Layanan WNI Luar Negeri', 'uraian' => 'Kelas online khusus untuk TKI/TKW dan diaspora di seluruh dunia.'],
                                 ['ikon' => 'academic', 'judul' => 'Ijazah Diakui Nasional', 'uraian' => 'Ijazah Paket C dapat digunakan masuk PTN melalui SNBP dan SNBT.'],
                             ];
@@ -328,7 +328,7 @@
                         <div class="p-4 bg-surface-base border border-surface-border rounded-xl">
                             <span class="text-[10px] font-bold uppercase tracking-wider text-navy-800 block mb-1">Moda Belajar</span>
                             <div class="text-xs font-bold text-ink-900">Fleksibel & Adaptif</div>
-                            <p class="text-[11px] text-muted-600 mt-0.5 leading-relaxed">Tutorial tatap muka dan daring bagi siswa lokal maupun luar negeri.</p>
+                            <p class="text-[11px] text-muted-600 mt-0.5 leading-relaxed">Tutorial tatap muka dan daring bagi murid lokal maupun luar negeri.</p>
                         </div>
                     </div>
 
@@ -399,7 +399,7 @@
                     <span class="text-[10px] font-bold text-muted-400 uppercase tracking-widest block mb-1">Capaian Lembaga</span>
                     <h3 class="h-card text-ink-900 mb-4">Tujuan Pendidikan</h3>
                     <p class="text-muted-600 text-sm leading-relaxed font-medium">
-                        {{ setting('tujuan_lembaga', 'Mewujudkan layanan pendidikan nonformal yang berkualitas, inklusif, dan berorientasi pada kemandirian wirausaha serta keberlanjutan masa depan warga belajar.') }}
+                        {{ setting('tujuan_lembaga', 'Mewujudkan layanan pendidikan nonformal yang berkualitas, inklusif, dan berorientasi pada kemandirian wirausaha serta keberlanjutan masa depan murid.') }}
                     </p>
                 </div>
             </div>

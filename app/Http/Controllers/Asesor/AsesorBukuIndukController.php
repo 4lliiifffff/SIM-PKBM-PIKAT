@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Asesor;
 
 use App\Http\Controllers\Controller;
-use App\Models\PesertaDidik;
+use App\Models\Murid;
 use App\Models\RaporAkademik;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -13,7 +13,7 @@ use Illuminate\View\View;
 class AsesorBukuIndukController extends Controller
 {
     /**
-     * Tampilkan daftar seluruh siswa pada Buku Induk (Read-Only).
+     * Tampilkan daftar seluruh murid pada Buku Induk (Read-Only).
      */
     public function index(Request $request): View
     {
@@ -21,14 +21,14 @@ class AsesorBukuIndukController extends Controller
         $status = $request->get('status');
         $cari = $request->get('cari');
 
-        $query = PesertaDidik::with(['pengguna', 'rombel']);
+        $query = Murid::with(['pengguna', 'rombel']);
 
         if ($program) {
             $query->where('program_pendidikan', $program);
         }
 
         if ($status) {
-            $query->where('status_siswa', $status);
+            $query->where(fn ($q) => $q->where('status_murid', $status)->orWhere('status_siswa', $status));
         }
 
         if ($cari) {
@@ -40,15 +40,17 @@ class AsesorBukuIndukController extends Controller
             });
         }
 
-        $siswa = $query->orderBy('nomor_register', 'asc')->paginate(15)->withQueryString();
+        $murid = $query->orderBy('nomor_register', 'asc')->paginate(15)->withQueryString();
 
-        $totalSiswa = PesertaDidik::count();
-        $totalAktif = PesertaDidik::where('status_siswa', 'aktif')->count();
-        $totalLulus = PesertaDidik::where('status_siswa', 'lulus')->count();
-        $totalTerkunci = PesertaDidik::where('is_dikunci', true)->count();
+        $totalMurid = Murid::count();
+        $totalSiswa = $totalMurid;
+        $totalAktif = Murid::where('status_murid', 'aktif')->count();
+        $totalLulus = Murid::where('status_murid', 'lulus')->count();
+        $totalTerkunci = Murid::where('is_dikunci', true)->count();
 
         return view('asesor.buku_induk.index', compact(
-            'siswa',
+            'totalMurid',
+            'murid',
             'totalSiswa',
             'totalAktif',
             'totalLulus',
@@ -60,22 +62,24 @@ class AsesorBukuIndukController extends Controller
     }
 
     /**
-     * Tampilkan detail lembar buku induk lengkap (Lembar A - L) seorang siswa (Read-Only).
+     * Tampilkan detail lembar buku induk lengkap (Lembar A - L) seorang murid (Read-Only).
      */
-    public function tampil(PesertaDidik $siswa): View
+    public function tampil(Murid $murid): View
     {
-        $siswa->load(['pengguna', 'wali', 'raporAkademik.tahunAjaran', 'raporAkademik.nilaiAkademik.mataPelajaran']);
+        $murid = $murid;
+        $murid->load(['pengguna', 'wali', 'raporAkademik.tahunAjaran', 'raporAkademik.nilaiAkademik.mataPelajaran']);
 
-        return view('asesor.buku_induk.tampil', compact('siswa'));
+        return view('asesor.buku_induk.tampil', ['murid' => $murid, 'murid' => $murid]);
     }
 
     /**
-     * Tampilkan lembar e-Rapor resmi siswa (Read-Only).
+     * Tampilkan lembar e-Rapor resmi murid (Read-Only).
      */
-    public function tampilRapor(PesertaDidik $siswa, RaporAkademik $rapor): View
+    public function tampilRapor(Murid $murid, RaporAkademik $rapor): View
     {
-        $rapor->load(['tahunAjaran', 'rombel.tutor', 'nilaiAkademik.mataPelajaran', 'pesertaDidik']);
+        $murid = $murid;
+        $rapor->load(['tahunAjaran', 'rombel.tutor', 'nilaiAkademik.mataPelajaran', 'murid']);
 
-        return view('asesor.buku_induk.rapor', compact('siswa', 'rapor'));
+        return view('asesor.buku_induk.rapor', compact('murid', 'rapor'));
     }
 }

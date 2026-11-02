@@ -45,11 +45,11 @@
                                 <div class="card-body-section">
                                     {{-- Photo --}}
                                     <div class="w-[95px] h-[125px] rounded border border-navy-800 overflow-hidden bg-slate-200 shrink-0 flex items-center justify-center">
-                                        @if($siswa->pasfoto_url)
-                                            <img src="{{ asset('storage/' . $siswa->pasfoto_url) }}" alt="Foto Siswa" class="w-full h-full object-cover">
+                                        @if($murid->pasfoto_url)
+                                            <img src="{{ asset('storage/' . $murid->pasfoto_url) }}" alt="Foto Murid" class="w-full h-full object-cover">
                                         @else
                                             <div class="w-full h-full bg-navy-800 text-white flex flex-col items-center justify-center font-extrabold tracking-wider select-none">
-                                                <span class="text-3xl font-mono uppercase">{{ mb_substr($siswa->nama_lengkap, 0, 2, 'UTF-8') }}</span>
+                                                <span class="text-3xl font-mono uppercase">{{ mb_substr($murid->nama_lengkap, 0, 2, 'UTF-8') }}</span>
                                                 <span class="text-[8px] opacity-75 font-sans mt-1 uppercase">SIMPIKAT</span>
                                             </div>
                                         @endif
@@ -57,35 +57,35 @@
                                     
                                     {{-- Info fields --}}
                                     <div class="flex-1 min-w-0">
-                                        <h3 class="card-front-title">KARTU PELAJAR SISWA</h3>
+                                        <h3 class="card-front-title">KARTU PELAJAR MURID</h3>
                                         
                                         <table class="card-info-table">
                                             <tr>
                                                 <td class="card-info-label">Nama Lengkap</td>
                                                 <td class="card-info-sep">:</td>
-                                                <td class="card-info-value uppercase">{{ $siswa->nama_lengkap }}</td>
+                                                <td class="card-info-value uppercase">{{ $murid->nama_lengkap }}</td>
                                             </tr>
                                             <tr>
                                                 <td class="card-info-label">NISN</td>
                                                 <td class="card-info-sep">:</td>
-                                                <td class="card-info-value font-mono">{{ $siswa->nisn ?? '0012345678' }}</td>
+                                                <td class="card-info-value font-mono">{{ $murid->nisn ?? '0012345678' }}</td>
                                             </tr>
                                             <tr>
                                                 <td class="card-info-label">T.T.L</td>
                                                 <td class="card-info-sep">:</td>
                                                 <td class="card-info-value font-semibold">
-                                                    {{ $siswa->tempat_lahir ?? 'Jakarta' }}, {{ $siswa->tanggal_lahir?->translatedFormat('d F Y') ?? '12 Mei 2008' }}
+                                                    {{ $murid->tempat_lahir ?? 'Jakarta' }}, {{ $murid->tanggal_lahir?->translatedFormat('d F Y') ?? '12 Mei 2008' }}
                                                 </td>
                                             </tr>
                                             <tr>
                                                 <td class="card-info-label">Kelas</td>
                                                 <td class="card-info-sep">:</td>
-                                                <td class="card-info-value font-semibold">{{ $siswa->program_pendidikan }}</td>
+                                                <td class="card-info-value font-semibold">{{ $murid->program_pendidikan }}</td>
                                             </tr>
                                             <tr>
                                                 <td class="card-info-label">Alamat</td>
                                                 <td class="card-info-sep">:</td>
-                                                <td class="card-info-value font-medium text-slate-600 leading-tight">{{ $siswa->alamat_lengkap }}</td>
+                                                <td class="card-info-value font-medium text-slate-600 leading-tight">{{ $murid->alamat_lengkap }}</td>
                                             </tr>
                                         </table>
                                     </div>
@@ -118,7 +118,7 @@
                                     <div class="flex-1 min-w-0">
                                         <h3 class="card-terms-title">SYARAT DAN KETENTUAN</h3>
                                         <ul class="card-terms-list">
-                                            <li>Kartu ini merupakan identitas resmi pemegang kartu selama menjadi siswa aktif dan tidak dapat dipindahtangankan kepada pihak lain.</li>
+                                            <li>Kartu ini merupakan identitas resmi pemegang kartu selama menjadi murid aktif dan tidak dapat dipindahtangankan kepada pihak lain.</li>
                                             <li>Pemegang kartu wajib membawa dan menunjukkan kartu ini saat menggunakan fasilitas sekolah atau mengikuti kegiatan resmi kependidikan.</li>
                                             <li>Apabila kartu ini hilang atau rusak, pemegang kartu segera melapor ke bagian tata usaha, dan bagi yang menemukan harap mengembalikan ke alamat sekolah yang tertera.</li>
                                         </ul>
@@ -161,43 +161,43 @@
                             
                             <div class="print-body" style="align-items: center;">
                                 <div style="width: 20mm; height: 26mm; border-radius: 1.2mm; border: 0.25mm solid #1B3A78; overflow: hidden; background-color: #F1F5F9; flex-shrink: 0; display: flex; align-items: center; justify-content: center; box-sizing: border-box;">
-                                    @if($siswa->pasfoto_url)
-                                        <img src="{{ asset('storage/' . $siswa->pasfoto_url) }}" style="width: 100%; height: 100%; object-fit: cover;">
+                                    @if($murid->pasfoto_url)
+                                        <img src="{{ asset('storage/' . $murid->pasfoto_url) }}" style="width: 100%; height: 100%; object-fit: cover;">
                                     @else
                                         <div style="width: 100%; height: 100%; background-color: #1B3A78; color: #FFFFFF; display: flex; flex-direction: column; align-items: center; justify-content: center; font-weight: 900; text-transform: uppercase;">
-                                            <span style="font-size: 6.5mm; line-height: 1;">{{ mb_substr($siswa->nama_lengkap, 0, 2, 'UTF-8') }}</span>
+                                            <span style="font-size: 6.5mm; line-height: 1;">{{ mb_substr($murid->nama_lengkap, 0, 2, 'UTF-8') }}</span>
                                             <span style="font-size: 1.6mm; opacity: 0.75; margin-top: 1mm; letter-spacing: 0.1mm;">SIMPIKAT</span>
                                         </div>
                                     @endif
                                 </div>
                                 <div style="flex: 1; display: flex; flex-direction: column; justify-content: space-between; height: 26mm;">
-                                    <h3 style="font-size: 2.7mm; font-weight: 900; color: #1B3A78; margin: 0 0 1.2mm 0; letter-spacing: 0.15mm; text-transform: uppercase;">KARTU PELAJAR SISWA</h3>
+                                    <h3 style="font-size: 2.7mm; font-weight: 900; color: #1B3A78; margin: 0 0 1.2mm 0; letter-spacing: 0.15mm; text-transform: uppercase;">KARTU PELAJAR MURID</h3>
                                     
                                     <table style="width: 100%; text-align: left; font-size: 1.8mm; line-height: 1.35; border-collapse: collapse; margin-bottom: 0.5mm;">
                                         <tr style="vertical-align: top;">
                                             <td style="width: 14mm; font-weight: bold; color: #1B3A78;">Nama Lengkap</td>
                                             <td style="width: 2mm; font-weight: bold; color: #1B3A78;">:</td>
-                                            <td style="font-weight: 800; color: #1E293B; text-transform: uppercase;">{{ $siswa->nama_lengkap }}</td>
+                                            <td style="font-weight: 800; color: #1E293B; text-transform: uppercase;">{{ $murid->nama_lengkap }}</td>
                                         </tr>
                                         <tr style="vertical-align: top;">
                                             <td style="font-weight: bold; color: #1B3A78;">NISN</td>
                                             <td style="font-weight: bold; color: #1B3A78;">:</td>
-                                            <td style="font-weight: 800; color: #1E293B;">{{ $siswa->nisn ?? '0012345678' }}</td>
+                                            <td style="font-weight: 800; color: #1E293B;">{{ $murid->nisn ?? '0012345678' }}</td>
                                         </tr>
                                         <tr style="vertical-align: top;">
                                             <td style="font-weight: bold; color: #1B3A78;">T.T.L</td>
                                             <td style="font-weight: bold; color: #1B3A78;">:</td>
-                                            <td style="font-weight: 800; color: #1E293B;">{{ $siswa->tempat_lahir ?? 'Jakarta' }}, {{ $siswa->tanggal_lahir?->translatedFormat('d F Y') ?? '12 Mei 2008' }}</td>
+                                            <td style="font-weight: 800; color: #1E293B;">{{ $murid->tempat_lahir ?? 'Jakarta' }}, {{ $murid->tanggal_lahir?->translatedFormat('d F Y') ?? '12 Mei 2008' }}</td>
                                         </tr>
                                         <tr style="vertical-align: top;">
                                             <td style="font-weight: bold; color: #1B3A78;">Kelas</td>
                                             <td style="font-weight: bold; color: #1B3A78;">:</td>
-                                            <td style="font-weight: 800; color: #1E293B;">{{ $siswa->program_pendidikan }}</td>
+                                            <td style="font-weight: 800; color: #1E293B;">{{ $murid->program_pendidikan }}</td>
                                         </tr>
                                         <tr style="vertical-align: top;">
                                             <td style="font-weight: bold; color: #1B3A78;">Alamat</td>
                                             <td style="font-weight: bold; color: #1B3A78;">:</td>
-                                            <td style="color: #475569; font-weight: 500; font-size: 1.5mm; line-height: 1.15;">{{ $siswa->alamat_lengkap }}</td>
+                                            <td style="color: #475569; font-weight: 500; font-size: 1.5mm; line-height: 1.15;">{{ $murid->alamat_lengkap }}</td>
                                         </tr>
                                     </table>
                                 </div>
@@ -226,7 +226,7 @@
                                      <div>
                                          <h3 style="font-size: 2.2mm; font-weight: 900; color: #1B3A78; margin: 0 0 1.5mm 0; letter-spacing: 0.05mm; text-transform: uppercase;">SYARAT DAN KETENTUAN</h3>
                                          <ul style="font-size: 1.55mm; color: #475569; padding-left: 3mm; margin: 0; line-height: 1.35; list-style-type: disc;">
-                                             <li style="margin-bottom: 0.8mm;">Kartu ini merupakan identitas resmi pemegang kartu selama menjadi siswa aktif dan tidak dapat dipindahtangankan kepada pihak lain.</li>
+                                             <li style="margin-bottom: 0.8mm;">Kartu ini merupakan identitas resmi pemegang kartu selama menjadi murid aktif dan tidak dapat dipindahtangankan kepada pihak lain.</li>
                                              <li style="margin-bottom: 0.8mm;">Pemegang kartu wajib membawa dan menunjukkan kartu ini saat menggunakan fasilitas sekolah atau mengikuti kegiatan resmi kependidikan.</li>
                                              <li style="margin-bottom: 0;">Apabila kartu ini hilang atau rusak, pemegang kartu segera melapor ke bagian tata usaha, dan bagi yang menemukan harap mengembalikan ke alamat sekolah yang tertera.</li>
                                          </ul>
@@ -285,7 +285,7 @@
                                 e.stopPropagation();
                                 const opt = {
                                     margin:       0,
-                                    filename:     "kartu_pelajar_{{ Str::slug($siswa->nama_lengkap, '_') }}.pdf",
+                                    filename:     "kartu_pelajar_{{ Str::slug($murid->nama_lengkap, '_') }}.pdf",
                                     image:        { type: 'jpeg', quality: 0.98 },
                                     html2canvas:  { 
                                         scale: 3, 

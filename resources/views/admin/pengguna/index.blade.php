@@ -74,7 +74,7 @@
                     <option value="admin" {{ request('peran') === 'admin' ? 'selected' : '' }}>Administrator</option>
                     <option value="kepala_sekolah" {{ request('peran') === 'kepala_sekolah' ? 'selected' : '' }}>Kepala Sekolah</option>
                     <option value="tutor" {{ request('peran') === 'tutor' ? 'selected' : '' }}>Tutor</option>
-                    <option value="murid" {{ in_array(request('peran'), ['murid', 'peserta_didik']) ? 'selected' : '' }}>Murid</option>
+                    <option value="murid" {{ in_array(request('peran'), ['murid', 'murid']) ? 'selected' : '' }}>Murid</option>
                     <option value="orang_tua" {{ request('peran') === 'orang_tua' ? 'selected' : '' }}>Orang Tua</option>
                 </select>
             </div>
@@ -155,7 +155,7 @@
                                     <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-50 text-emerald-800 border border-status-success-border">
                                         Tutor
                                     </span>
-                                @elseif($user->peran === 'murid' || $user->peran === 'peserta_didik')
+                                @elseif($user->peran === 'murid' || $user->peran === 'murid')
                                     <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold bg-amber-100 text-amber-800 border border-status-warning-border">
                                         Murid
                                     </span>
@@ -288,7 +288,7 @@
                                 <span class="font-bold text-teal-700 text-xs mt-0.5">Asesor</span>
                             @elseif($user->peran === 'tutor')
                                 <span class="font-bold text-emerald-700 text-xs mt-0.5">Tutor</span>
-                            @elseif($user->peran === 'murid' || $user->peran === 'peserta_didik')
+                            @elseif($user->peran === 'murid' || $user->peran === 'murid')
                                 <span class="font-bold text-amber-700 text-xs mt-0.5">Murid</span>
                             @else
                                 <span class="font-bold text-gray-700 text-xs mt-0.5">Orang Tua</span>

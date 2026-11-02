@@ -220,6 +220,32 @@ erDiagram
 
 ## 5. Log Riwayat Pembaruan & Penyesuaian Arsitektur Kode (*Changelog*)
 
+### [2026-11-02] Audit & Standardisasi Menyeluruh Terminologi Kesiswaan Menjadi "Murid" (Zero Remnants)
+- **Tujuan**: Menstandardisasikan secara total dan konsisten seluruh penyebutan kesiswaan dari istilah heterogen (*"warga belajar"*, *"peserta didik"*, dan *"siswa"*) menjadi satu terminologi baku resmi: **"Murid" / "murid"** di seluruh lapisan arsitektur SIMPIKAT (antarmuka Blade, routing, kontroler, service, model Eloquent, seeder database, dokumentasi formal, dan berkas padanan DOCX).
+- **Cakupan Standardisasi & Pembersihan**:
+  1. **Antarmuka Pengguna Blade (100% Bersih - 0 Matches)**:
+     - Seluruh 61 berkas template Blade pada direktori `resources/views/` (Admin, Murid, Tutor, Orang Tua, Asesor, Publik, Layouts, Komponen UI, dan cetak PDF) telah diaudit dan dibersihkan dari seluruh kata *"warga belajar"*, *"peserta didik"*, dan *"siswa"*.
+     - Seluruh judul, sub-judul, kartu statistik, header tabel, tombol aksi, modal konfirmasi/operasional, badge status, dan flash alert menggunakan terminologi murni **Murid**.
+  2. **Routing & Binding Parameter**:
+     - Seluruh parameter rute web diselaraskan dari `/{siswa}` menjadi `/{murid}` pada [routes/admin.php](file:///c:/laragon/www/SIMPIKAT/routes/admin.php), [routes/asesor.php](file:///c:/laragon/www/SIMPIKAT/routes/asesor.php), [routes/orangtua.php](file:///c:/laragon/www/SIMPIKAT/routes/orangtua.php), dan [routes/murid.php](file:///c:/laragon/www/SIMPIKAT/routes/murid.php).
+     - Rute fallback pengalihan kompatibilitas `/siswa` dan `/siswa/{any}` mengarah langsung ke `route('murid.dashboard')`.
+  3. **Lapisan Model Eloquent & Database**:
+     - Model master kesiswaan menggunakan `App\Models\Murid` dan berkas lampiran `App\Models\DokumenMurid`.
+     - Migrasi `2026_11_02_000001_standardisasi_tabel_murid.php` memastikan tabel utama bernama `murid`, relasi foreign key mencakup kolom `murid_id` dan `peserta_didik_id` secara sinkron, serta ketersediaan database view kompatibilitas `peserta_didik` dan `dokumen_peserta_didik`.
+     - Standardisasi seluruh model pendukung: `PengajuanDapodik`, `PesanMasuk`, `Pengguna`, `RaporAkademik`, `TagihanPaketTahunan`, `TagihanPembayaran`, dan `KeuanganTransaksiKas`.
+  4. **Seeder Database**:
+     - Standardisasi 8 berkas seeder: `AkreditasiSeeder.php`, `BospSeeder.php`, `BukuIndukSeeder.php`, `DatabaseSeeder.php`, `DistribusiAkunPresensiSeeder.php`, `KeuanganAkuntansiSeeder.php`, `KeuanganKategoriLabelSeeder.php`, dan `SkPenggajianTutorSeeder.php`. Seluruh label akun kas, rincian RKAS, uraian tugas, buku bacaan, dan kualifikasi disesuaikan menjadi "Murid".
+  5. **Kontroler & Layanan Bisnis (Services)**:
+     - Penyelarasan signature controller ke `Murid $murid`, kueri foreign key adaptif (`murid_id` dan `peserta_didik_id`), serta pembaruan pesan sukses/gagal di seluruh controller.
+     - Penyesuaian `PenggajianTutorService`, `WhatsAppTagihanService`, `PelunasanTagihanService`, dan `LayananTokenQr`.
+  6. **Dokumentasi Formal & Sinkronisasi DOCX (Rule 14)**:
+     - Seluruh 17 berkas markdown pada `docs/` (`docs/SRS/`, `docs/UML/`, `docs/BPMN/`, `docs/ERD/`, `docs/arsitektur/`, `docs/perencanaan/`, `docs/laporan/`) telah diselaraskan hingga 0 kecocokan kata usang.
+     - 5 berkas padanan resmi DOCX disinkronkan ulang secara otomatis menggunakan generator `python-docx`: `SRS_SIMPIKAT.docx`, `USE_CASE_SIMPIKAT.docx`, `BPMN_PROSES_BISNIS_SIMPIKAT.docx`, `ERD_SIMPIKAT.docx`, dan `LAPORAN_PROYEK_AKHIR_IMPLEMENTASI_SISTEM.docx`.
+- **Hasil Verifikasi Akhir**:
+  - `php artisan test --exclude-group=slow`: **193 Tests (184 Passed, 9 Skipped, 0 Failed, 0 Error)**.
+  - Audit regex teks views (`resources/views`): **0 Matches**.
+  - Audit regex teks dokumentasi (`docs/`): **0 Matches**.
+
 ### [2026-11-02] Penonaktifan & Penyembunyian Fitur/Peran Asesor Serta Pembersihan Seluruh Dokumen
 - **Tujuan**: Menangguhkan dan menyembunyikan seluruh fitur, rute, tombol navigasi, dan pilihan peran `asesor` dari sistem aplikasi, serta membersihkan seluruh dokumen formal di folder `docs/` dari topik "asesor":
   1. **Penonaktifan Rute**: Menutup/mengomentari rute `/asesor` pada `routes/web.php`.
@@ -1663,6 +1689,115 @@ erDiagram
      - Berkas grafis Draw.io: docs/BPMN/BPMN_PROSES_BISNIS_SIMPIKAT.drawio dan docs/BPMN/Proses Bisnis yang Diusulkan.drawio.
      - Berkas narasi dan visual Mermaid: docs/BPMN/BPMN_PROSES_BISNIS_SIMPIKAT.md.
      - Berkas dokumen siap cetak Word terstandarisasi: docs/BPMN/BPMN_PROSES_BISNIS_SIMPIKAT.docx.
+
+---
+
+### Pembaruan 2 November 2026: Refaktorisasi & Standardisasi Nomenklatur "Murid" Terpadu di Seluruh Sistem dan Basis Data
+- **Latar Belakang**: Menyelaraskan seluruh penyebutan data kesiswaan (sebelumnya terdistribusi antara peserta didik, siswa, dan warga belajar) menjadi istilah resmi terstandarisasi "Murid" di seluruh skema basis data, model Eloquent, controller, routing, antarmuka Blade, dan pengujian otomatis tanpa mengorbankan kompatibilitas sistem berjalan.
+- **Rincian Implementasi**:
+  1. **Standardisasi Skema Basis Data Relasional**:
+     - Tabel utama `peserta_didik` diubah menjadi `murid`.
+     - Tabel lampiran berkas `dokumen_peserta_didik` diubah menjadi `dokumen_murid`.
+     - Penambahan kolom `status_murid` yang disinkronkan otomatis secara dua arah dengan `status_siswa` pada tabel `murid`.
+     - Penambahan kolom Foreign Key `murid_id` pada 6 tabel relasional: `dokumen_murid`, `kartu_pelajar_digital`, `pemeriksaan_buku_induk`, `rapor_akademik`, `tagihan_paket_tahunan`, dan `tagihan_pembayaran`.
+     - Sinkronisasi nilai atomik antara `murid_id` dan `peserta_didik_id` sehingga kueri baru maupun legacy berjalan tanpa celah constraint violation.
+     - Pembuatan Database Compatibility Views (`peserta_didik` dan `dokumen_peserta_didik`) dengan dukungan SQLite INSTEAD OF Triggers untuk pengujian in-memory.
+  2. **Model Eloquent & Kompatibilitas Mundur Penuh**:
+     - Model utama `app/Models/Murid.php` dan `app/Models/DokumenMurid.php` menangani seluruh relasi, pencarian Meilisearch, dan mutator tersinkronisasi.
+     - Model pembungkus `app/Models/PesertaDidik extends Murid` dan `app/Models/DokumenPesertaDidik extends DokumenMurid` mempertahankan backward-compatibility 100% untuk seluruh modul yang masih mereferensikan kelas lama.
+     - Pengaitan mutator `setMuridIdAttribute` dan `setPesertaDidikIdAttribute` pada seluruh model relasional untuk menjamin integritas NOT NULL constraints di SQLite dan MySQL.
+  3. **Standardisasi Rute, Controller, & Antarmuka**:
+     - Penyediaan `app/Http/Controllers/Tutor/MuridTutorController.php` dengan rute `murid.*` dan view `resources/views/tutor/murid/`.
+     - Pengalihan alias rute legacy `warga_belajar.*` menuju controller baru dengan penamaan menu sidebar "Murid Binaan" dan "Buku Induk Murid".
+  4. **Hasil Verifikasi & Pengujian Otomatis**:
+     - Menjalankan seluruh rangkaian uji `php artisan test --exclude-group=slow`.
+     - Total 193 tes: **184 lulus (passed)**, **9 dilewati (skipped)**, **0 gagal (failed)**, **0 error**. Sistem beroperasi sempurna 100%.
+
+---
+
+
+### Pembaruan 2 November 2026 (Tahap 2): Pembersihan Menyeluruh Tanpa Sisa Nomenklatur Legacy dan Penegakan 100% Murid
+- **Latar Belakang**: Menindaklanjuti instruksi pembersihan total tanpa kompromi, seluruh pemanggilan, import kelas, typehint, rute, view Blade, konfigurasi, dan file pengujian yang masih memuat PesertaDidik, DokumenPesertaDidik, warga_belajar, maupun warga-belajar dibersihkan 100% dan distandarisasikan secara murni menjadi Murid / murid.
+- **Rincian Tindakan**:
+  1. **Pembersihan Bersih di Seluruh Controller, Service, dan Seeder**:
+     - Memperbarui seluruh 28 file di app/Http/Controllers/, app/Services/, app/Actions/, dan database/seeders/ dari PesertaDidik ke Murid serta DokumenPesertaDidik ke DokumenMurid.
+     - Parameter rute distandarisasikan menjadi {murid} dengan Route Model Binding presisi.
+  2. **Pembersihan Antarmuka Blade (100% Zero Legacy)**:
+     - Seluruh file Blade di resources/views/ (Buku Induk, PMB, Kartu Pelajar, Tagihan/Keuangan, Portal Tutor, Portal Orang Tua, Kepala Sekolah, dan Ikon) telah dibersihkan dari seluruh string dan variabel pesertaDidik, beralih ke murid atau daftarMurid.
+     - Penghapusan menyeluruh folder resources/views/tutor/warga_belajar/ dan rute prefix warga-belajar.
+  3. **Pembersihan Konfigurasi & Pengujian Otomatis (tests/)**:
+     - config/meilisearch.php disinkronkan ke Murid::class => 'murid' dan DokumenMurid::class => 'dokumen_murid'.
+     - Seluruh 16 file pengujian pada tests/Feature/ yang sebelumnya mengimpor atau mereferensikan kelas lama telah dimigrasikan penuh ke Murid dan DokumenMurid.
+  4. **Penghapusan File Wrapper**:
+     - Menghapus berkas wrapper app/Models/PesertaDidik.php dan app/Models/DokumenPesertaDidik.php karena seluruh ekosistem sistem telah 100% merujuk ke Murid dan DokumenMurid.
+  5. **Verifikasi Test Suite**:
+     - Menjalankan pengujian php artisan test --exclude-group=slow.
+     - Hasil: 193 tes (184 passed, 9 skipped, 0 failed, 0 error) dengan total 784 assertion berhasil 100%.
+
+---
+
+
+### Pembaruan 2 November 2026 (Tahap 3): Standardisasi Teks Antarmuka UI, Flash Message, dan Parameter Rute 100% Menjadi Murid
+- **Latar Belakang**: Melakukan penyisiran dan penegakan terminologi resmi "Murid" secara total hingga lapisan antarmuka pengguna (UI), teks label formulir, judul halaman, tabel, kartu informasi, notifikasi sistem (flash message), serta parameter rute.
+- **Rincian Perubahan**:
+  1. **Pembersihan Menyeluruh Seluruh Antarmuka Blade (Zero Legacy UI)**:
+     - 61 berkas antarmuka Blade di `resources/views/` telah dibersihkan secara komprehensif. Seluruh teks statis UI seperti *"Data Siswa"*, *"Warga Belajar"*, *"Peserta Didik"*, *"Calon Siswa"*, *"Status Siswa"*, *"Profil Siswa"*, *"Tagihan Siswa"*, dan *"Biodata Siswa"* telah resmi distandarisasikan menjadi **"Data Murid"**, **"Calon Murid"**, **"Status Murid"**, **"Profil Murid"**, **"Tagihan Murid"**, dan **"Biodata Murid"**.
+     - Variabel pada seluruh view Buku Induk, Kartu Pelajar, Tagihan, dan Rapor distandarisasikan menggunakan ``.
+  2. **Standardisasi Parameter Rute & Controller Signature**:
+     - Parameter URL pada `routes/admin.php`, `routes/asesor.php`, dan `routes/orangtua.php` diubah dari `/{siswa}` menjadi `/{murid}` dengan Route Model Binding presisi.
+     - Signature method controller pada `BukuIndukAdminController`, `PengajuanDapodikAdminController`, `KartuPelajarAdminController`, `AsesorBukuIndukController`, dan `OrangTuaPendaftaranController` diselaraskan ke `Murid `.
+     - Seluruh teks flash notification dan pesan WhatsApp tagihan distandarisasikan ke istilah "Murid".
+  3. **Verifikasi Pengujian Penuh**:
+     - Menjalankan perintah `php artisan test --exclude-group=slow`.
+     - Hasil: **193 tes total** (184 passed, 9 skipped, 0 failed, 0 error) dengan 784 assertion berhasil 100%.
+
+---
+
+### Pembaruan 2 November 2026 (Tahap 4): Standardisasi Menyeluruh Kolom Atribut dan Query status_murid Serta Pembersihan Residu Siswa di Seluruh Lapisan Sistem
+- **Latar Belakang**: Menyempurnakan pembersihan residu penamaan teknis yang masih tersisa pada kolom status, berkas persyaratan, variabel dashboard, serta query filter dari status_siswa menjadi status_murid.
+- **Rincian Perubahan**:
+  1. **Standardisasi Model Murid & DokumenMurid**:
+     - Kolom status_murid ditambahkan ke $fillable pada Model Murid.
+     - Ditambahkan event lifecycle saving Eloquent yang menyinkronkan nilai status_murid dan status_siswa secara otomatis sehingga kedua kolom pada database MySQL selalu terisi identik.
+     - Disediakan accessor dan mutator ganda (getStatusMuridAttribute, setStatusMuridAttribute, getStatusSiswaAttribute, setStatusSiswaAttribute) untuk interoperabilitas penuh.
+     - Penambahan jenis berkas resmi ktp_murid pada DokumenMurid::DAFTAR_JENIS_DOKUMEN.
+  2. **Refactoring Controller & Query Filter**:
+     - Seluruh controller (BukuIndukAdminController, DashboardAdminController, PengajuanDapodikAdminController, TagihanAdminController, KartuPelajarAdminController, AsesorBukuIndukController, AsesorAkreditasiController, AsesorDashboardController, KepalaSekolahDashboardController, DashboardTutorController, MuridTutorController) dimutakhirkan untuk memprioritaskan filter dan penulisan status_murid.
+     - Validasi form upload pendaftaran PMB (PmbPendaftaranController dan OrangTuaPendaftaranController) dimutakhirkan ke erkas_ktp_murid.
+  3. **Penyelarasan Tampilan Antarmuka Blade**:
+     - Seluruh badge status pada 
+esources/views/murid/dashboard.blade.php, 
+esources/views/orangtua/dashboard.blade.php, 
+esources/views/asesor/buku_induk/index.blade.php, dan 
+esources/views/admin/dashboard.blade.php telah beralih ke status_murid.
+     - Pembersihan variabel tabel dan loop pada modul pengajuan Dapodik dan penilaian tutor ($daftarMurid, $raporMurid).
+  4. **Verifikasi Test Suite**:
+     - Pengujian penuh php artisan test --exclude-group=slow dieksekusi dengan hasil 193 tes (184 passed, 9 skipped, 0 failed, 0 error) dan 784 assertion sukses 100%.
+
+---
+
+### Pembaruan 2 November 2026 (Tahap 5): Standardisasi Variabel Internal, Nama Koleksi, dan Input Formulir Menjadi Murid
+- **Latar Belakang**: Menyelesaikan pembersihan residu teknis pada variabel internal controller, nama koleksi Eloquent, parameter input formulir, dan variabel antarmuka Blade yang sebelumnya masih menggunakan kata `$siswa`, `$daftarSiswa`, `$dataSiswa`, `$siswaList`, `$muridSiswa`, `$raporSiswa`, dan `$wargaBelajarBimbingan`.
+- **Rincian Perubahan**:
+  1. **Standardisasi Variabel Controller**:
+     - `Auth/MasukController.php`: `$muridSiswa` dan `$akunSiswa` resmi diganti menjadi `$murid` dan `$akunMurid`.
+     - `Admin/DashboardAdminController.php`: Penghapusan variabel `$totalSiswa` internal menjadi murni `$totalMurid`.
+     - `Admin/KartuPelajarAdminController.php`: Penghapusan penugasan `$siswaTanpaKartu = $muridTanpaKartu;` yang tidak terpakai.
+     - `Admin/TagihanAdminController.php`: `$siswaList` resmi direfaktor menjadi `$muridList`.
+     - `Tutor/PenilaianTutorController.php`: Kompilasi nilai evaluasi kini mengacu langsung pada `$raporMurid`.
+     - `Tutor/DashboardTutorController.php`: Daftar bimbingan tutor menggunakan `$muridBimbingan`.
+     - `Services/LayananEksporDapodik.php`: Iterasi ekspor menggunakan `$muridList`.
+  2. **Pembersihan Variabel Antarmuka Blade (Zero $siswa Variables in Views)**:
+     - `resources/views/admin/keuangan/tagihan/index.blade.php`: Seluruh dropdown searchable murid beralih ke `$daftarMurid`.
+     - `resources/views/admin/pengajuan_dapodik/index.blade.php`: Tabel relasional, kartu mobile, dan pagination beralih murni ke `$daftarMurid`.
+     - `resources/views/admin/bosp/cetak_lpj.blade.php`: Statistik dan tabel rekapitulasi penerima BOP beralih ke `$dataMurid`.
+     - `resources/views/tutor/nilai_input.blade.php`: Matriks asesmen form beralih murni ke `$raporMurid`.
+     - `resources/views/tutor/dashboard.blade.php`: Loop kartu bimbingan beralih ke `$muridBimbingan`.
+     - `resources/views/asesor/buku_induk/index.blade.php`: Tampilan statistik dan badge status beralih murni ke `$totalMurid` dan `$s->status_murid`.
+     - `resources/views/orangtua/dashboard.blade.php`: Indikator status anak beralih murni ke `$anak->status_murid`.
+  3. **Verifikasi Kompilasi & Pengujian Otomatis**:
+     - `php artisan view:clear` dan `php artisan view:cache` berhasil 100% tanpa galat sintaks.
+     - `php artisan test --exclude-group=slow` lulus 100% (193 tes, 184 passed, 9 skipped, 0 error, 0 fail).
 
 ---
 

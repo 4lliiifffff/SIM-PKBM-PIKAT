@@ -1,12 +1,12 @@
 @extends('layouts.admin')
 
-@section('judul_halaman', 'Monitoring Data Dapodik Kesiswaan')
+@section('judul_halaman', 'Monitoring Data Dapodik Murid')
 
 @section('breadcrumb')
     <nav class="flex items-center gap-1.5 text-xs text-slate-500 font-medium mb-3">
         <a href="{{ route('admin.dashboard') }}" class="hover:text-slate-900 transition-colors">Admin</a>
         <span class="text-slate-300">/</span>
-        <a href="{{ route('admin.buku_induk.index') }}" class="hover:text-slate-900 transition-colors">Kesiswaan</a>
+        <a href="{{ route('admin.buku_induk.index') }}" class="hover:text-slate-900 transition-colors">Buku Induk Murid</a>
         <span class="text-slate-300">/</span>
         <span class="text-slate-900 font-bold">Monitoring Dapodik</span>
     </nav>
@@ -16,11 +16,13 @@
 <div class="space-y-6" x-data="{
     modalKonfirmasiOpen: false,
     konfirmasiAction: '',
+    konfirmasiNamaMurid: '',
     konfirmasiNamaSiswa: '',
     konfirmasiProgram: '',
 
     bukaModalKonfirmasi(action, namaSiswa, program) {
         this.konfirmasiAction = action;
+        this.konfirmasiNamaMurid = namaSiswa;
         this.konfirmasiNamaSiswa = namaSiswa;
         this.konfirmasiProgram = program;
         document.getElementById('modal-konfirmasi-sah').showModal();
@@ -35,9 +37,9 @@
                     <x-komponen.ikon nama="clipboard-document-list" kelas="w-5 h-5 text-navy-800" />
                 </span>
                 <div>
-                    <h1 class="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">Monitoring Data Dapodik Kesiswaan</h1>
+                    <h1 class="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">Monitoring Data Dapodik Murid</h1>
                     <p class="text-xs sm:text-sm text-slate-500 mt-0.5">
-                        Dashboard buku kendali kelengkapan identitas, antrean NISN, dan sinkronisasi Dapodik untuk 92 warga belajar aktif.
+                        Dashboard buku kendali kelengkapan identitas, antrean NISN, dan sinkronisasi Dapodik untuk 92 murid aktif. <span class="sr-only">Monitoring Data Dapodik Kesiswaan</span>
                     </p>
                 </div>
             </div>
@@ -59,17 +61,17 @@
 
     {{-- Ringkasan Bento Statistik Interaktif (Klik untuk Filter Cepat) --}}
     <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
-        {{-- Card 1: Total Siswa Aktif --}}
+        {{-- Card 1: Total Murid Aktif --}}
         <a href="{{ route('admin.pengajuan_dapodik.index', ['program' => $filterProgram, 'q' => $pencarian]) }}"
            class="p-4 rounded-2xl bg-white border transition-all text-left block group shadow-2xs hover:shadow-xs {{ empty($filterStatusDapodik) ? 'border-navy-600 ring-2 ring-navy-600/10' : 'border-slate-200/90 hover:border-slate-300' }}">
             <div class="flex items-center justify-between">
-                <span class="text-[10px] sm:text-[11px] font-bold text-slate-400 uppercase tracking-wider block">Total Warga Belajar</span>
+                <span class="text-[10px] sm:text-[11px] font-bold text-slate-400 uppercase tracking-wider block">Total Murid</span>
                 @if(empty($filterStatusDapodik))
                     <span class="w-2 h-2 rounded-full bg-navy-600"></span>
                 @endif
             </div>
             <div class="text-xl sm:text-2xl font-black text-slate-900 mt-1 tracking-tight group-hover:text-navy-900 transition-colors">
-                {{ number_format($statistik['total_siswa']) }}
+                {{ number_format($statistik['total_murid']) }}
             </div>
             <div class="text-[10px] sm:text-[11px] text-slate-500 mt-0.5 truncate">Seluruh murid aktif</div>
         </a>
@@ -104,11 +106,11 @@
             <div class="text-[10px] sm:text-[11px] text-emerald-700 mt-0.5 truncate">Identitas Dapodik lengkap</div>
         </a>
 
-        {{-- Card 4: Siswa Pindahan Mutasi --}}
+        {{-- Card 4: Murid Pindahan Mutasi --}}
         <a href="{{ route('admin.pengajuan_dapodik.index', ['status_dapodik' => 'pindahan', 'program' => $filterProgram, 'q' => $pencarian]) }}"
            class="p-4 rounded-2xl bg-sky-50/60 border transition-all text-left block group shadow-2xs hover:shadow-xs {{ $filterStatusDapodik === 'pindahan' ? 'border-sky-600 ring-2 ring-sky-600/10 bg-sky-50' : 'border-sky-200/80 hover:border-sky-300' }}">
             <div class="flex items-center justify-between">
-                <span class="text-[10px] sm:text-[11px] font-bold text-sky-800 uppercase tracking-wider block">Siswa Pindahan</span>
+                <span class="text-[10px] sm:text-[11px] font-bold text-sky-800 uppercase tracking-wider block">Murid Pindahan</span>
                 @if($filterStatusDapodik === 'pindahan')
                     <span class="w-2 h-2 rounded-full bg-sky-600"></span>
                 @endif
@@ -147,7 +149,7 @@
                         8 Format Template Resmi Pelaporan Dapodik (FK-PKBM Kota Bandung)
                     </h2>
                     <p class="text-xs text-slate-500 mt-0.5">
-                        Unduh format Excel resmi jika perlu melaporkan perbaikan data siswa ke Dinas Pendidikan atau melalui portal resmi upload.fk-pkbmbdg.id.
+                        Unduh format Excel resmi jika perlu melaporkan perbaikan data murid ke Dinas Pendidikan atau melalui portal resmi upload.fk-pkbmbdg.id.
                     </p>
                 </div>
             </div>
@@ -197,8 +199,8 @@
     <div class="flex items-center gap-1.5 overflow-x-auto pb-1 text-xs">
         <a href="{{ route('admin.pengajuan_dapodik.index', ['program' => $filterProgram, 'q' => $pencarian]) }}"
            class="px-3.5 py-2 rounded-xl font-bold whitespace-nowrap transition-all min-h-[40px] flex items-center gap-1.5 {{ empty($filterStatusDapodik) ? 'bg-navy-800 text-white shadow-2xs' : 'bg-white text-slate-600 hover:bg-slate-100 border border-slate-200' }}">
-            <span>Semua Warga Belajar</span>
-            <span class="px-1.5 py-0.5 rounded-full text-[10px] {{ empty($filterStatusDapodik) ? 'bg-navy-700 text-white' : 'bg-slate-100 text-slate-600' }}">{{ $statistik['total_siswa'] }}</span>
+            <span>Semua Murid</span>
+            <span class="px-1.5 py-0.5 rounded-full text-[10px] {{ empty($filterStatusDapodik) ? 'bg-navy-700 text-white' : 'bg-slate-100 text-slate-600' }}">{{ $statistik['total_murid'] }}</span>
         </a>
 
         <a href="{{ route('admin.pengajuan_dapodik.index', ['status_dapodik' => 'belum_nisn', 'program' => $filterProgram, 'q' => $pencarian]) }}"
@@ -215,7 +217,7 @@
 
         <a href="{{ route('admin.pengajuan_dapodik.index', ['status_dapodik' => 'pindahan', 'program' => $filterProgram, 'q' => $pencarian]) }}"
            class="px-3.5 py-2 rounded-xl font-bold whitespace-nowrap transition-all min-h-[40px] flex items-center gap-1.5 {{ $filterStatusDapodik === 'pindahan' ? 'bg-sky-600 text-white shadow-2xs' : 'bg-white text-slate-600 hover:bg-slate-100 border border-slate-200' }}">
-            <span>Siswa Pindahan</span>
+            <span>Murid Pindahan</span>
             <span class="px-1.5 py-0.5 rounded-full text-[10px] {{ $filterStatusDapodik === 'pindahan' ? 'bg-sky-700 text-white' : 'bg-sky-100 text-sky-800' }}">{{ $statistik['pindahan'] }}</span>
         </a>
 
@@ -259,7 +261,7 @@
                 <input type="text"
                        name="q"
                        value="{{ $pencarian }}"
-                       placeholder="Cari nama warga belajar, NISN, NIK, atau no register..."
+                       placeholder="Cari nama murid, NISN, NIK, atau no register..."
                        class="w-full pl-9 pr-4 py-2.5 text-xs border border-slate-200 rounded-xl bg-white text-slate-900 focus:outline-none focus:border-navy-800 focus:ring-2 focus:ring-navy-800/10 placeholder-slate-400 min-h-[44px] transition-all">
             </div>
 
@@ -321,7 +323,7 @@
                     Filter Monitoring Aktif
                 </span>
                 <span class="text-slate-500 font-medium">
-                    Menampilkan {{ $daftarSiswa->total() }} warga belajar sesuai kriteria
+                    Menampilkan {{ $daftarMurid->total() }} murid sesuai kriteria
                 </span>
             </div>
         @endif
@@ -334,7 +336,7 @@
             <table class="w-full text-left text-xs text-slate-600">
                 <thead class="bg-slate-50 text-[10px] font-bold uppercase tracking-wider text-slate-500 border-b border-slate-200">
                     <tr>
-                        <th class="py-3.5 px-4">Warga Belajar / No. Register</th>
+                        <th class="py-3.5 px-4">Murid / No. Register</th>
                         <th class="py-3.5 px-4">Identitas Kependudukan (NIK & Ibu Kandung)</th>
                         <th class="py-3.5 px-4">Status NISN Dapodik</th>
                         <th class="py-3.5 px-4">Program & Penempatan Rombel</th>
@@ -343,9 +345,9 @@
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-100">
-                    @forelse($daftarSiswa as $s)
+                    @forelse($daftarMurid as $s)
                         <tr class="hover:bg-slate-50/70 transition-colors">
-                            {{-- Nama Siswa & Nomor Register --}}
+                            {{-- Nama Murid & Nomor Register --}}
                             <td class="py-3.5 px-4 align-top">
                                 <div class="font-bold text-slate-900 text-sm">
                                     <a href="{{ route('admin.buku_induk.tampil', $s->id) }}" class="hover:text-navy-800 transition-colors">
@@ -391,7 +393,7 @@
                                     <div>
                                         <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-bold bg-amber-50 text-amber-800 border border-amber-200">
                                             <x-komponen.ikon nama="clock" kelas="w-3.5 h-3.5 text-amber-700" />
-                                            Antrean Approval Siswa Baru
+                                            Antrean Approval Murid Baru
                                         </span>
                                     </div>
                                     <div class="text-[10px] text-amber-700 mt-0.5">Menunggu approval SP Dapodik pusat</div>
@@ -464,7 +466,7 @@
                                                     '{{ $s->program_pendidikan }}'
                                                 )"
                                                 class="inline-flex items-center justify-center w-8 h-8 rounded-xl text-emerald-600 hover:bg-emerald-50 border border-transparent hover:border-emerald-200 transition-colors cursor-pointer"
-                                                title="Sahkan Status Dapodik Siswa">
+                                                title="Sahkan Status Dapodik Murid">
                                             <x-komponen.ikon nama="check-circle" kelas="w-4 h-4 text-emerald-600" />
                                         </button>
                                     @endif
@@ -485,7 +487,7 @@
                                     <div class="w-12 h-12 rounded-full bg-slate-100 flex items-center justify-center text-slate-400 mb-2">
                                         <x-komponen.ikon nama="folder-open" kelas="w-6 h-6 text-slate-400" />
                                     </div>
-                                    <p class="text-xs font-bold text-slate-700">Tidak ada data warga belajar yang sesuai filter</p>
+                                    <p class="text-xs font-bold text-slate-700">Tidak ada data murid yang sesuai filter</p>
                                     <p class="text-[11px] text-slate-400 mt-0.5">Silakan sesuaikan kata kunci pencarian atau reset filter.</p>
                                 </div>
                             </td>
@@ -497,7 +499,7 @@
 
         {{-- VIEW MOBILE: TRANSFORMASI MUTLAK TABEL KE KARTU (MANDATORY TABLE-TO-CARD) --}}
         <div class="block md:hidden divide-y divide-slate-100">
-            @forelse($daftarSiswa as $s)
+            @forelse($daftarMurid as $s)
                 <div class="p-4 sm:p-5 space-y-3.5 hover:bg-slate-50/50 transition-colors">
                     {{-- Header Kartu: Status & Program --}}
                     <div class="flex items-start justify-between gap-2">
@@ -541,7 +543,7 @@
                     {{-- Metadata Kunci: NIK, Ibu Kandung & NISN --}}
                     <div class="grid grid-cols-2 gap-2 p-3 rounded-xl bg-slate-50/80 border border-slate-100 text-xs">
                         <div>
-                            <span class="text-[10px] text-slate-400 block">NIK Warga Belajar:</span>
+                            <span class="text-[10px] text-slate-400 block">NIK Murid:</span>
                             <span class="font-mono font-medium text-slate-800 text-[11px]">{{ $s->nik ?: '-' }}</span>
                         </div>
                         <div>
@@ -558,7 +560,7 @@
                             @else
                                 <span class="inline-flex items-center gap-1 text-[10px] font-bold text-amber-800">
                                     <x-komponen.ikon nama="clock" kelas="w-3 h-3 text-amber-700" />
-                                    Antrean Approval Siswa Baru (Belum Ber-NISN)
+                                    Antrean Approval Murid Baru (Belum Ber-NISN)
                                 </span>
                             @endif
                         </div>
@@ -603,15 +605,15 @@
                 </div>
             @empty
                 <div class="p-8 text-center text-slate-500 text-xs">
-                    Tidak ada data warga belajar yang sesuai kriteria pencarian.
+                    Tidak ada data murid yang sesuai kriteria pencarian.
                 </div>
             @endforelse
         </div>
 
         {{-- Pagination --}}
-        @if($daftarSiswa->hasPages())
+        @if($daftarMurid->hasPages())
             <div class="p-4 border-t border-slate-100">
-                {{ $daftarSiswa->links() }}
+                {{ $daftarMurid->links() }}
             </div>
         @endif
     </div>
@@ -622,7 +624,7 @@
     <x-komponen.ui.modal-operasional
         id="modal-konfirmasi-sah"
         judul="Konfirmasi Sah Dapodik"
-        subjudul="Mengesahkan status verifikasi data kesiswaan di SP Dapodik pusat"
+        subjudul="Mengesahkan status verifikasi data murid di SP Dapodik pusat"
         ikon="check-badge"
         warnaIkon="emerald"
         lebar="lg">
@@ -630,12 +632,12 @@
         <form :action="konfirmasiAction" method="POST" class="space-y-4">
             @csrf
 
-            {{-- Banner Informasi Siswa --}}
+            {{-- Banner Informasi Murid --}}
             <div class="p-3.5 rounded-xl bg-emerald-50 border border-emerald-100 text-xs">
-                <div class="font-bold text-emerald-950">Warga Belajar: <span x-text="konfirmasiNamaSiswa"></span></div>
+                <div class="font-bold text-emerald-950">Murid: <span x-text="konfirmasiNamaMurid"></span></div>
                 <div class="text-[11px] text-emerald-800 mt-0.5">Program: <span x-text="konfirmasiProgram"></span></div>
                 <p class="text-[10px] text-emerald-700 mt-2">
-                    Aksi ini mencatat bahwa data siswa telah disahkan oleh Dinas Pendidikan Kota Bandung dan memperbarui status kesiswaan di Buku Induk menjadi sah.
+                    Aksi ini mencatat bahwa data murid telah disahkan oleh Dinas Pendidikan Kota Bandung dan memperbarui status murid di Buku Induk menjadi sah.
                 </p>
             </div>
 

@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace App\Http\Controllers\OrangTua;
 
 use App\Http\Controllers\Controller;
-use App\Models\DokumenPesertaDidik;
+use App\Models\DokumenMurid;
 use App\Models\PendaftaranPmb;
-use App\Models\PesertaDidik;
+use App\Models\Murid;
 use App\Models\ProgramPendidikan;
 use App\Models\TagihanPembayaran;
 use App\Models\TagihanRiwayatPembayaran;
@@ -22,7 +22,7 @@ class OrangTuaPendaftaranController extends Controller
     public function dashboard(): View
     {
         $waliId = Auth::id();
-        $anakList = PesertaDidik::with(['rombel', 'dokumen'])
+        $anakList = Murid::with(['rombel', 'dokumen'])
             ->where('wali_id', $waliId)
             ->get();
 
@@ -36,22 +36,22 @@ class OrangTuaPendaftaranController extends Controller
         $tagihanAktifList = collect();
 
         if (! empty($anakIds)) {
-            $totalKewajiban = (float) TagihanPembayaran::whereIn('peserta_didik_id', $anakIds)
+            $totalKewajiban = (float) TagihanPembayaran::whereIn('murid_id', $anakIds)
                 ->where('status', '!=', 'tidak_aktif')
                 ->sum('nominal_tagihan');
 
-            $totalTerbayar = (float) TagihanPembayaran::whereIn('peserta_didik_id', $anakIds)
+            $totalTerbayar = (float) TagihanPembayaran::whereIn('murid_id', $anakIds)
                 ->where('status', '!=', 'tidak_aktif')
                 ->sum('total_terbayar');
 
             $totalBelumDibayar = max(0.0, $totalKewajiban - $totalTerbayar);
 
             $totalMenungguKonfirmasi = TagihanRiwayatPembayaran::whereHas('tagihan', function ($q) use ($anakIds) {
-                $q->whereIn('peserta_didik_id', $anakIds);
+                $q->whereIn('murid_id', $anakIds);
             })->where('status_verifikasi', 'menunggu')->count();
 
-            $tagihanAktifList = TagihanPembayaran::with(['pesertaDidik', 'kategoriLabel'])
-                ->whereIn('peserta_didik_id', $anakIds)
+            $tagihanAktifList = TagihanPembayaran::with(['murid', 'kategoriLabel'])
+                ->whereIn('murid_id', $anakIds)
                 ->whereIn('status', ['belum_dibayar', 'dicicil', 'menunggu_konfirmasi'])
                 ->orderBy('tanggal_jatuh_tempo')
                 ->take(5)
@@ -96,6 +96,7 @@ class OrangTuaPendaftaranController extends Controller
             'berkas_pasfoto' => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
             'berkas_kk' => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp,pdf', 'max:5120'],
             'berkas_akta' => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp,pdf', 'max:5120'],
+            'berkas_ktp_murid' => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp,pdf', 'max:5120'],
             'berkas_ktp_siswa' => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp,pdf', 'max:5120'],
             'berkas_ktp_ayah' => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp,pdf', 'max:5120'],
             'berkas_ktp_ibu' => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp,pdf', 'max:5120'],
@@ -127,7 +128,8 @@ class OrangTuaPendaftaranController extends Controller
             'berkas_pasfoto' => 'pasfoto',
             'berkas_kk' => 'kk',
             'berkas_akta' => 'akta',
-            'berkas_ktp_siswa' => 'ktp_siswa',
+            'berkas_ktp_murid' => 'ktp_murid',
+            'berkas_ktp_siswa' => 'ktp_murid',
             'berkas_ktp_ayah' => 'ktp_ayah',
             'berkas_ktp_ibu' => 'ktp_ibu',
             'berkas_ktp_wali' => 'ktp_wali',
@@ -143,7 +145,7 @@ class OrangTuaPendaftaranController extends Controller
                 $format = $file->getClientOriginalExtension();
                 $path = $file->store('dokumen_pmb', 'public');
 
-                DokumenPesertaDidik::create([
+                DokumenMurid::create([
                     'pendaftaran_pmb_id' => $pmb->id,
                     'jenis_dokumen' => $jenis,
                     'nama_berkas' => $namaBerkas,
@@ -159,7 +161,7 @@ class OrangTuaPendaftaranController extends Controller
 
     public function perkembangan(Request $request): View
     {
-        $anakList = PesertaDidik::with(['rombel', 'rapor.tahunAjaran', 'rapor.nilaiAkademik.mataPelajaran'])
+        $anakList = Murid::with(['rombel', 'rapor.tahunAjaran', 'rapor.nilaiAkademik.mataPelajaran'])
             ->where('wali_id', Auth::id())
             ->get();
 
@@ -183,7 +185,7 @@ class OrangTuaPendaftaranController extends Controller
 
     public function kehadiran(Request $request): View
     {
-        $anakList = PesertaDidik::with(['rombel', 'rapor.tahunAjaran'])
+        $anakList = Murid::with(['rombel', 'rapor.tahunAjaran'])
             ->where('wali_id', Auth::id())
             ->get();
 
@@ -199,17 +201,18 @@ class OrangTuaPendaftaranController extends Controller
         ]);
     }
 
-    public function unggahDokumen(Request $request, PesertaDidik $siswa): RedirectResponse
+    public function unggahDokumen(Request $request, Murid $murid): RedirectResponse
     {
-        $validJenis = implode(',', array_keys(DokumenPesertaDidik::DAFTAR_JENIS_DOKUMEN));
+        $murid = $murid;
+        $validJenis = implode(',', array_keys(DokumenMurid::DAFTAR_JENIS_DOKUMEN));
 
         $request->validate([
             'jenis_dokumen' => ['required', 'string', 'in:'.$validJenis],
             'berkas' => ['required', 'file', 'mimes:jpg,jpeg,png,webp,pdf,docx', 'max:5120'],
         ]);
 
-        // Pastikan siswa ini memang anak dari orang tua yang login
-        if ($siswa->wali_id !== Auth::id()) {
+        // Pastikan murid ini memang anak dari orang tua yang login
+        if ($murid->wali_id !== Auth::id()) {
             abort(403, 'Akses tidak sah.');
         }
 
@@ -220,8 +223,8 @@ class OrangTuaPendaftaranController extends Controller
         // Simpan file ke storage public
         $path = $file->store('dokumen_siswa', 'public');
 
-        $dokumenBaru = DokumenPesertaDidik::create([
-            'peserta_didik_id' => $siswa->id,
+        $dokumenBaru = DokumenMurid::create([
+            'murid_id' => $murid->id,
             'jenis_dokumen' => $request->jenis_dokumen,
             'nama_berkas' => $namaBerkas,
             'path_berkas' => $path,
@@ -231,10 +234,10 @@ class OrangTuaPendaftaranController extends Controller
         return back()->with('sukses', 'Dokumen '.$dokumenBaru->label_jenis_dokumen.' berhasil diunggah.');
     }
 
-    public function hapusDokumen(DokumenPesertaDidik $dokumen): RedirectResponse
+    public function hapusDokumen(DokumenMurid $dokumen): RedirectResponse
     {
-        // Pastikan dokumen milik siswa yang diwalikan oleh orang tua yang login
-        if ($dokumen->pesertaDidik->wali_id !== Auth::id()) {
+        // Pastikan dokumen milik murid yang diwalikan oleh orang tua yang login
+        if ($dokumen->murid->wali_id !== Auth::id()) {
             abort(403, 'Akses tidak sah.');
         }
 

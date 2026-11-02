@@ -69,8 +69,8 @@
             }
         }
 
-        $siswa = $tagihan->pesertaDidik;
-        $wali = ($siswa && $siswa->wali) ? $siswa->wali->nama : 'Orang Tua / Wali';
+        $murid = $tagihan->murid;
+        $wali = ($murid && $murid->wali) ? $murid->wali->nama : 'Orang Tua / Wali';
         $nominal = $tagihan->nominal_dibayar ?: $tagihan->nominal_tagihan;
         $kas = $tagihan->transaksiKas;
     @endphp
@@ -142,12 +142,12 @@
             </div>
 
             <div class="grid grid-cols-12 gap-2 py-1.5 border-b border-slate-100">
-                <div class="col-span-4 font-semibold text-slate-600">Nama Warga Belajar (Siswa)</div>
+                <div class="col-span-4 font-semibold text-slate-600">Nama Murid (Murid)</div>
                 <div class="col-span-1 text-center font-bold text-slate-400">:</div>
                 <div class="col-span-7 font-bold text-ink-900">
-                    {{ $siswa ? $siswa->nama_lengkap : 'Warga Belajar' }}
+                    {{ $murid ? $murid->nama_lengkap : 'Murid' }}
                     <span class="text-xs font-normal text-slate-500 block">
-                        NISN: {{ $siswa->nisn ?? '-' }} &bull; Program: {{ $siswa->program_pendidikan ?? '-' }} (Kelas {{ $siswa->tingkat_kelas ?? '-' }})
+                        NISN: {{ $murid->nisn ?? '-' }} &bull; Program: {{ $murid->program_pendidikan ?? '-' }} (Kelas {{ $murid->tingkat_kelas ?? '-' }})
                     </span>
                 </div>
             </div>

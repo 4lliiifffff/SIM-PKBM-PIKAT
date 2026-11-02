@@ -11,11 +11,23 @@ use Illuminate\Support\Str;
 
 class KartuPelajarDigital extends Model
 {
+    protected static function booted(): void
+    {
+        static::saving(function ($model) {
+            $val = $model->attributes['murid_id'] ?? $model->attributes['peserta_didik_id'] ?? null;
+            if ($val !== null) {
+                $model->attributes['murid_id'] = $val;
+                $model->attributes['peserta_didik_id'] = $val;
+            }
+        });
+    }
+
     use HasFactory;
 
     protected $table = 'kartu_pelajar_digital';
 
     protected $fillable = [
+        'murid_id',
         'peserta_didik_id',
         'nomor_kartu',
         'token_qr',
@@ -29,9 +41,31 @@ class KartuPelajarDigital extends Model
         'tanggal_kadaluarsa' => 'date',
     ];
 
+    public function murid(): BelongsTo
+    {
+        return $this->belongsTo(Murid::class, 'murid_id');
+    }
+
     public function pesertaDidik(): BelongsTo
     {
-        return $this->belongsTo(PesertaDidik::class, 'peserta_didik_id');
+        return $this->murid();
+    }
+
+    public function getPesertaDidikIdAttribute(): ?int
+    {
+        return $this->attributes['peserta_didik_id'] ?? $this->attributes['murid_id'] ?? null;
+    }
+
+    public function setPesertaDidikIdAttribute(?int $val): void
+    {
+        $this->attributes['murid_id'] = $val;
+        $this->attributes['peserta_didik_id'] = $val;
+    }
+
+    public function setMuridIdAttribute(?int $val): void
+    {
+        $this->attributes['murid_id'] = $val;
+        $this->attributes['peserta_didik_id'] = $val;
     }
 
     public static function buatTokenQrUnik(): string

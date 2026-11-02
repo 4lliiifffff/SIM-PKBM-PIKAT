@@ -119,12 +119,12 @@ class InboxPesanAdminController extends Controller
 
     /**
      * Konversi pesan masuk menjadi data Pendaftaran PMB.
-     * Hanya berlaku untuk kategori 'calon_siswa' dan 'orang_tua'.
+     * Hanya berlaku untuk kategori 'calon_murid' dan 'orang_tua'.
      */
     public function konversiKePmb(PesanMasuk $pesan, KonversiPesanKePmbAction $action): RedirectResponse
     {
-        if (! in_array($pesan->kategori, ['calon_siswa', 'orang_tua'], true)) {
-            return back()->with('error', 'Konversi ke PMB hanya tersedia untuk pesan dari Calon Warga Belajar atau Orang Tua / Wali.');
+        if (! in_array($pesan->kategori, ['calon_murid', 'calon_siswa', 'orang_tua'], true)) {
+            return back()->with('error', 'Konversi ke PMB hanya tersedia untuk pesan dari Calon Murid atau Orang Tua / Wali.');
         }
 
         if ($pesan->status === 'dikonversi_pmb') {

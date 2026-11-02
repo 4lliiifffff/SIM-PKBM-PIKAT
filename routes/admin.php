@@ -96,35 +96,35 @@ Route::prefix('buku-induk')->name('buku_induk.')->group(function () {
     Route::get('/', [BukuIndukAdminController::class, 'index'])->name('index');
     Route::get('/buat', [BukuIndukAdminController::class, 'buat'])->name('buat');
     Route::post('/', [BukuIndukAdminController::class, 'simpan'])->name('simpan');
-    Route::get('/{siswa}', [BukuIndukAdminController::class, 'tampil'])->name('tampil');
-    Route::get('/{siswa}/cetak', [BukuIndukAdminController::class, 'cetak'])->name('cetak');
-    Route::get('/{siswa}/edit', [BukuIndukAdminController::class, 'edit'])->name('edit');
-    Route::put('/{siswa}', [BukuIndukAdminController::class, 'update'])->name('update');
-    Route::delete('/{siswa}', [BukuIndukAdminController::class, 'hapus'])->name('hapus');
-    Route::post('/{siswa}/inspek', [BukuIndukAdminController::class, 'inspek'])->name('inspek');
-    Route::post('/{siswa}/kunci', [BukuIndukAdminController::class, 'toggleKunci'])->name('kunci');
-    Route::post('/{siswa}/dokumen', [BukuIndukAdminController::class, 'unggahDokumen'])->name('unggah_dokumen');
-    Route::delete('/{siswa}/dokumen/{dokumen}', [BukuIndukAdminController::class, 'hapusDokumen'])->name('hapus_dokumen');
-    Route::post('/{siswa}/konfirmasi-dapodik', [BukuIndukAdminController::class, 'konfirmasiDapodik'])->name('konfirmasi_dapodik');
-    Route::post('/{siswa}/batalkan-konfirmasi-dapodik', [BukuIndukAdminController::class, 'batalkanKonfirmasiDapodik'])->name('batalkan_konfirmasi_dapodik');
+    Route::get('/{murid}', [BukuIndukAdminController::class, 'tampil'])->name('tampil');
+    Route::get('/{murid}/cetak', [BukuIndukAdminController::class, 'cetak'])->name('cetak');
+    Route::get('/{murid}/edit', [BukuIndukAdminController::class, 'edit'])->name('edit');
+    Route::put('/{murid}', [BukuIndukAdminController::class, 'update'])->name('update');
+    Route::delete('/{murid}', [BukuIndukAdminController::class, 'hapus'])->name('hapus');
+    Route::post('/{murid}/inspek', [BukuIndukAdminController::class, 'inspek'])->name('inspek');
+    Route::post('/{murid}/kunci', [BukuIndukAdminController::class, 'toggleKunci'])->name('kunci');
+    Route::post('/{murid}/dokumen', [BukuIndukAdminController::class, 'unggahDokumen'])->name('unggah_dokumen');
+    Route::delete('/{murid}/dokumen/{dokumen}', [BukuIndukAdminController::class, 'hapusDokumen'])->name('hapus_dokumen');
+    Route::post('/{murid}/konfirmasi-dapodik', [BukuIndukAdminController::class, 'konfirmasiDapodik'])->name('konfirmasi_dapodik');
+    Route::post('/{murid}/batalkan-konfirmasi-dapodik', [BukuIndukAdminController::class, 'batalkanKonfirmasiDapodik'])->name('batalkan_konfirmasi_dapodik');
 
-    // Rapor Akademik / Data Nilai Siswa
-    Route::get('/{siswa}/rapor', [BukuIndukAdminController::class, 'indexRapor'])->name('rapor.index');
-    Route::get('/{siswa}/rapor/buat', [BukuIndukAdminController::class, 'buatRapor'])->name('rapor.buat');
-    Route::post('/{siswa}/rapor', [BukuIndukAdminController::class, 'simpanRapor'])->name('rapor.simpan');
-    Route::get('/{siswa}/rapor/{rapor}', [BukuIndukAdminController::class, 'tampilRapor'])->name('rapor.tampil');
-    Route::get('/{siswa}/rapor/{rapor}/edit', [BukuIndukAdminController::class, 'editRapor'])->name('rapor.edit');
-    Route::put('/{siswa}/rapor/{rapor}', [BukuIndukAdminController::class, 'updateRapor'])->name('rapor.update');
-    Route::delete('/{siswa}/rapor/{rapor}', [BukuIndukAdminController::class, 'hapusRapor'])->name('rapor.hapus');
+    // Rapor Akademik / Data Nilai Murid
+    Route::get('/{murid}/rapor', [BukuIndukAdminController::class, 'indexRapor'])->name('rapor.index');
+    Route::get('/{murid}/rapor/buat', [BukuIndukAdminController::class, 'buatRapor'])->name('rapor.buat');
+    Route::post('/{murid}/rapor', [BukuIndukAdminController::class, 'simpanRapor'])->name('rapor.simpan');
+    Route::get('/{murid}/rapor/{rapor}', [BukuIndukAdminController::class, 'tampilRapor'])->name('rapor.tampil');
+    Route::get('/{murid}/rapor/{rapor}/edit', [BukuIndukAdminController::class, 'editRapor'])->name('rapor.edit');
+    Route::put('/{murid}/rapor/{rapor}', [BukuIndukAdminController::class, 'updateRapor'])->name('rapor.update');
+    Route::delete('/{murid}/rapor/{rapor}', [BukuIndukAdminController::class, 'hapusRapor'])->name('rapor.hapus');
 });
 
-// Modul Monitoring & Pelacakan Data Dapodik Kesiswaan (FK-PKBM & Disdik Kota Bandung)
+// Modul Monitoring & Pelacakan Data Dapodik Murid (FK-PKBM & Disdik Kota Bandung)
 use App\Http\Controllers\Admin\PengajuanDapodikAdminController;
 
 Route::prefix('pengajuan-dapodik')->name('pengajuan_dapodik.')->group(function () {
     Route::get('/', [PengajuanDapodikAdminController::class, 'index'])->name('index');
-    Route::post('/{siswa}/konfirmasi', [PengajuanDapodikAdminController::class, 'konfirmasiSah'])->name('konfirmasi');
-    Route::get('/{siswa}/cetak-pengantar', [PengajuanDapodikAdminController::class, 'cetakSuratPengantar'])->name('cetak_pengantar');
+    Route::post('/{murid}/konfirmasi', [PengajuanDapodikAdminController::class, 'konfirmasiSah'])->name('konfirmasi');
+    Route::get('/{murid}/cetak-pengantar', [PengajuanDapodikAdminController::class, 'cetakSuratPengantar'])->name('cetak_pengantar');
 });
 
 // Akademik & Rombel
@@ -152,7 +152,7 @@ Route::post('/akademik/tahun-ajaran/{tahunAjaran}/aktif', [AkademikAdminControll
 
 // Kartu Pelajar Digital
 Route::get('/kartu-pelajar', [KartuPelajarAdminController::class, 'index'])->name('kartu_pelajar.index');
-Route::post('/kartu-pelajar/{siswa}/terbitkan', [KartuPelajarAdminController::class, 'terbitkan'])->name('kartu_pelajar.terbitkan');
+Route::post('/kartu-pelajar/{murid}/terbitkan', [KartuPelajarAdminController::class, 'terbitkan'])->name('kartu_pelajar.terbitkan');
 Route::get('/kartu-pelajar/cetak-massal', [KartuPelajarAdminController::class, 'cetakMassal'])->name('kartu_pelajar.cetak_massal');
 Route::post('/kartu-pelajar/terbitkan-massal', [KartuPelajarAdminController::class, 'terbitkanMassal'])->name('kartu_pelajar.terbitkan_massal');
 
@@ -317,7 +317,7 @@ Route::prefix('keuangan')->name('keuangan.')->group(function () {
     Route::put('/kategori/{kategori}', [KeuanganAdminController::class, 'updateKategori'])->name('kategori.update');
     Route::delete('/kategori/{kategori}', [KeuanganAdminController::class, 'hapusKategori'])->name('kategori.hapus');
 
-    // Modul Tagihan Siswa & Verifikasi Pembayaran
+    // Modul Tagihan Murid & Verifikasi Pembayaran
     Route::prefix('tagihan')->name('tagihan.')->group(function () {
         Route::get('/', [TagihanAdminController::class, 'index'])->name('index');
         Route::post('/', [TagihanAdminController::class, 'store'])->name('store');

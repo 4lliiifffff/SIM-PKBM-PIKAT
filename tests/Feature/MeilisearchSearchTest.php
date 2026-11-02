@@ -8,7 +8,7 @@ use App\Models\DokumenAkreditasi;
 use App\Models\KeuanganTransaksiKas;
 use App\Models\Pengguna;
 use App\Models\PesanMasuk;
-use App\Models\PesertaDidik;
+use App\Models\Murid;
 use App\Models\Postingan;
 use App\Models\ProgramPendidikan;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -76,7 +76,7 @@ class MeilisearchSearchTest extends TestCase
 
     public function test_pencarian_peserta_didik_menggunakan_trait_dapat_dicari_meili_fallback(): void
     {
-        $siswa = PesertaDidik::create([
+        $siswa = Murid::create([
             'nomor_register' => 'REG-2026-0001',
             'nama_lengkap' => 'Siti Nurhaliza',
             'jenis_kelamin' => 'P',
@@ -91,7 +91,7 @@ class MeilisearchSearchTest extends TestCase
             'tingkat_kelas' => 'Kelas 12',
         ]);
 
-        $hasil = PesertaDidik::cariMeili('Nurhaliza');
+        $hasil = Murid::cariMeili('Nurhaliza');
 
         $this->assertNotEmpty($hasil);
         $this->assertTrue($hasil->contains('id', $siswa->id));

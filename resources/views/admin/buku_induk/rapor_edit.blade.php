@@ -1,6 +1,6 @@
 @extends('layouts.admin')
 
-@section('judul_halaman', 'Input Nilai Rapor - ' . $siswa->nama_lengkap)
+@section('judul_halaman', 'Input Nilai Rapor - ' . $murid->nama_lengkap)
 
 @section('breadcrumb')
     <nav class="flex items-center gap-1.5 text-sm text-muted-600">
@@ -8,7 +8,7 @@
         <span>/</span>
         <a href="{{ route('admin.buku_induk.index') }}" class="hover:text-ink-900 transition-colors">Buku Induk</a>
         <span>/</span>
-        <a href="{{ route('admin.buku_induk.tampil', $siswa->id) }}?tab=rapor" class="hover:text-ink-900 transition-colors">{{ $siswa->nama_lengkap }}</a>
+        <a href="{{ route('admin.buku_induk.tampil', $murid->id) }}?tab=rapor" class="hover:text-ink-900 transition-colors">{{ $murid->nama_lengkap }}</a>
         <span>/</span>
         <span class="font-semibold text-ink-900">Input Rapor</span>
     </nav>
@@ -23,20 +23,20 @@
                     Input & Edit Nilai Rapor
                 </h1>
                 <p class="text-xs sm:text-sm text-muted-600 font-medium mt-1">
-                    Isi nilai akademis, ekstrakurikuler, kehadiran, dan keputusan kenaikan kelas untuk <span class="font-semibold text-ink-900">{{ $siswa->nama_lengkap }}</span>.
+                    Isi nilai akademis, ekstrakurikuler, kehadiran, dan keputusan kenaikan kelas untuk <span class="font-semibold text-ink-900">{{ $murid->nama_lengkap }}</span>.
                 </p>
                 <div class="mt-2 text-xs text-muted-600">
                     T.A: <span class="font-semibold text-ink-900">{{ $rapor->tahunAjaran->nama }} ({{ ucfirst($rapor->tahunAjaran->semester) }})</span> | Kelas: <span class="font-semibold text-ink-900">{{ $rapor->rombel->nama_rombel }}</span>
                 </div>
             </div>
-            <a href="{{ route('admin.buku_induk.tampil', $siswa->id) }}?tab=rapor"
+            <a href="{{ route('admin.buku_induk.tampil', $murid->id) }}?tab=rapor"
                class="inline-flex items-center justify-center gap-2 px-3.5 py-2 bg-white hover:bg-surface-muted border border-surface-border rounded-lg text-xs font-semibold uppercase tracking-wider text-muted-600 hover:text-ink-900 transition-all duration-200">
-                ← Detail Siswa
+                ← Detail Murid
             </a>
         </div>
 
         {{-- Form --}}
-        <form method="POST" action="{{ route('admin.buku_induk.rapor.update', [$siswa->id, $rapor->id]) }}" class="space-y-6">
+        <form method="POST" action="{{ route('admin.buku_induk.rapor.update', [$murid->id, $rapor->id]) }}" class="space-y-6">
             @csrf
             @method('PUT')
 
@@ -324,7 +324,7 @@
                                 </span>
                             </h3>
                             <p class="text-[11px] text-muted-500 mt-0.5">
-                                Rekapitulasi kehadiran warga belajar semester ini sebagai bukti instrumen akreditasi.
+                                Rekapitulasi kehadiran murid semester ini sebagai bukti instrumen akreditasi.
                             </p>
                         </div>
                         <div class="flex items-center gap-2">
@@ -400,7 +400,7 @@
 
                     <div class="pt-4 border-t border-surface-border">
                         <label class="block text-xs font-semibold text-muted-600 mb-1">Catatan Wali Kelas</label>
-                        <textarea name="catatan_wali" rows="4" placeholder="Tulis pesan penyemangat belajar untuk siswa..."
+                        <textarea name="catatan_wali" rows="4" placeholder="Tulis pesan penyemangat belajar untuk murid..."
                                   class="w-full px-3 py-2 text-xs border border-surface-border rounded-lg bg-surface-base focus:outline-none resize-none">{{ $rapor->catatan_wali ?? 'Pertahankan prestasi belajar Anda. Terus giat belajar dan berkarya.' }}</textarea>
                     </div>
                 </div>
@@ -438,14 +438,14 @@
 
                 <div class="pt-6 border-t border-surface-border space-y-4">
                     <h3 class="text-xs font-bold text-ink-900 uppercase tracking-wider">
-                        Penerbitan Digital (Portal Siswa)
+                        Penerbitan Digital (Portal Murid)
                     </h3>
                     <div class="flex items-start gap-3">
                         <input type="checkbox" name="is_terbit" id="is_terbit" {{ $rapor->is_terbit ? 'checked' : '' }}
                                class="mt-1 w-4 h-4 text-ink-900 border-surface-border rounded focus:ring-ink-900">
                         <div>
                             <label for="is_terbit" class="block text-xs font-bold text-ink-900">Terbitkan Rapor Secara Online</label>
-                            <p class="text-[10px] text-muted-600">Jika dicentang, siswa dan orang tua dapat langsung melihat dan mengunduh e-Raport dari akun portal mereka.</p>
+                            <p class="text-[10px] text-muted-600">Jika dicentang, murid dan orang tua dapat langsung melihat dan mengunduh e-Raport dari akun portal mereka.</p>
                         </div>
                     </div>
 
@@ -459,7 +459,7 @@
 
             {{-- Submit --}}
             <div class="flex justify-end gap-3 border-t border-surface-border pt-6">
-                <a href="{{ route('admin.buku_induk.rapor.tampil', [$siswa->id, $rapor->id]) }}" class="px-4 py-2 border border-surface-border rounded-lg text-xs font-bold uppercase tracking-wider text-muted-600 hover:bg-surface-muted transition-colors">
+                <a href="{{ route('admin.buku_induk.rapor.tampil', [$murid->id, $rapor->id]) }}" class="px-4 py-2 border border-surface-border rounded-lg text-xs font-bold uppercase tracking-wider text-muted-600 hover:bg-surface-muted transition-colors">
                     Batalkan
                 </a>
                 <button type="submit" class="px-6 py-2 bg-ink-900 hover:bg-ink-800 text-white rounded-lg text-xs font-semibold uppercase tracking-wider transition-colors shadow-2xs">

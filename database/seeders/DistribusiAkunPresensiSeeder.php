@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Database\Seeders;
 
-use App\Models\DokumenPesertaDidik;
+use App\Models\DokumenMurid;
 use App\Models\KartuPelajarDigital;
 use App\Models\MataPelajaran;
 use App\Models\PemeriksaanBukuInduk;
 use App\Models\Pengguna;
-use App\Models\PesertaDidik;
+use App\Models\Murid;
 use App\Models\PresensiPendidik;
 use App\Models\ProfilPimpinan;
 use App\Models\RaporAkademik;
@@ -28,12 +28,12 @@ use Spatie\Permission\Models\Role;
  * Mendistribusikan:
  * 1. 10 Akun Pendidik & Tenaga Kependidikan riil (Kepala Sekolah, Admin TU, dan 8 Tutor Pengajar).
  * 2. 12 Rombongan Belajar (Rombel Tingkat 1 s.d. 12) dengan Tutor Wali Rombel.
- * 3. Tepat 70 Peserta Didik Riil Resmi:
- *    - 25 Peserta Didik Reguler TA 2026/2027 (Paket A: 10 siswa, Paket B: 2 siswa, Paket C: 13 siswa)
- *    - 45 Peserta Didik Program Pembelajaran Masyarakat Kecamatan Regol (Paket A: 2 siswa, Paket B: 8 siswa, Paket C: 35 siswa)
- * 4. Akun Login Peserta Didik (Role: murid) dan Akun Orang Tua/Wali (Role: orang_tua).
+ * 3. Tepat 70 Murid Riil Resmi:
+ *    - 25 Murid Reguler TA 2026/2027 (Paket A: 10 murid, Paket B: 2 murid, Paket C: 13 murid)
+ *    - 45 Murid Program Pembelajaran Masyarakat Kecamatan Regol (Paket A: 2 murid, Paket B: 8 murid, Paket C: 35 murid)
+ * 4. Akun Login Murid (Role: murid) dan Akun Orang Tua/Wali (Role: orang_tua).
  * 5. Penugasan ke Rapor Akademik dan Penerbitan Kartu Pelajar Digital ber-QR Token.
- * 6. Pembersihan otomatis cascade terhadap akun atau data murid usang di luar 70 siswa resmi.
+ * 6. Pembersihan otomatis cascade terhadap akun atau data murid usang di luar 70 murid resmi.
  */
 class DistribusiAkunPresensiSeeder extends Seeder
 {
@@ -231,7 +231,7 @@ class DistribusiAkunPresensiSeeder extends Seeder
             $rombelMap[$t] = $rombel->id;
         }
 
-        // 5. Daftar Tepat 70 Peserta Didik Resmi (25 Reguler + 45 Kecamatan Regol)
+        // 5. Daftar Tepat 70 Murid Resmi (25 Reguler + 45 Kecamatan Regol)
         $muridList = [
             0 => [
                 'no_absen' => 1,
@@ -1150,7 +1150,7 @@ class DistribusiAkunPresensiSeeder extends Seeder
 
         DB::beginTransaction();
         try {
-            PesertaDidik::withoutEvents(function () use (
+            Murid::withoutEvents(function () use (
                 $muridList,
                 $tutorMap,
                 $rombelMap,
@@ -1192,8 +1192,8 @@ class DistribusiAkunPresensiSeeder extends Seeder
                         Pengguna::whereIn('nama_pengguna', [$cleanSlug, $cleanSlug.'.'.$item['no_absen']])->delete();
                     }
 
-                    // Buat Akun Pengguna Siswa Standar Presensi
-                    $siswaUser = Pengguna::updateOrCreate(
+                    // Buat Akun Pengguna Murid Standar Presensi
+                    $muridUser = Pengguna::updateOrCreate(
                         ['nama_pengguna' => $usernameSiswa],
                         [
                             'nama' => $item['nama_murid'],
@@ -1203,7 +1203,7 @@ class DistribusiAkunPresensiSeeder extends Seeder
                             'status' => 'aktif',
                         ]
                     );
-                    $siswaUser->syncRoles(['murid']);
+                    $muridUser->syncRoles(['murid']);
 
                     // Buat Akun Pengguna Orang Tua
                     $usernameOrtu = 'ortu.'.$usernameSiswa;
@@ -1225,45 +1225,46 @@ class DistribusiAkunPresensiSeeder extends Seeder
                     $nomorInduk = ! empty($item['nis']) ? (string) $item['nis'] : $mrdNik;
                     $nikSimulasi = $mrdNik;
 
-                    // Cari atau buat data Peserta Didik di Buku Induk Abadi
-                    $pesertaDidik = PesertaDidik::where('nama_lengkap', $item['nama_murid'])->first();
+                    // Cari atau buat data Murid di Buku Induk Abadi
+                    $murid = Murid::where('nama_lengkap', $item['nama_murid'])->first();
 
-                    if (! $pesertaDidik) {
-                        $nomorRegister = PesertaDidik::buatNomorRegisterAbadi();
-                        $pesertaDidik = new PesertaDidik;
-                        $pesertaDidik->nomor_register = $nomorRegister;
+                    if (! $murid) {
+                        $nomorRegister = Murid::buatNomorRegisterAbadi();
+                        $murid = new Murid;
+                        $murid->nomor_register = $nomorRegister;
                     }
 
-                    $pesertaDidik->pengguna_id = $siswaUser->id;
-                    $pesertaDidik->wali_id = $ortuUser->id;
-                    $pesertaDidik->tutor_id = $tutorId; // Relasi Pengampuan Langsung Tutor
-                    $pesertaDidik->nama_lengkap = $item['nama_murid'];
-                    $pesertaDidik->nama_panggilan = explode(' ', $item['nama_murid'])[0];
-                    $pesertaDidik->jenis_kelamin = $item['jenis_kelamin'] ?? (($index % 2 === 0) ? 'L' : 'P');
-                    $pesertaDidik->tempat_lahir = $item['tempat_lahir'] ?? 'Bandung';
-                    $pesertaDidik->tanggal_lahir = $item['tanggal_lahir'] ?? '2008-05-12';
-                    $pesertaDidik->agama = $item['agama'] ?? 'Islam';
-                    $pesertaDidik->kewarganegaraan = 'WNI';
+                    $murid->pengguna_id = $muridUser->id;
+                    $murid->wali_id = $ortuUser->id;
+                    $murid->tutor_id = $tutorId; // Relasi Pengampuan Langsung Tutor
+                    $murid->nama_lengkap = $item['nama_murid'];
+                    $murid->nama_panggilan = explode(' ', $item['nama_murid'])[0];
+                    $murid->jenis_kelamin = $item['jenis_kelamin'] ?? (($index % 2 === 0) ? 'L' : 'P');
+                    $murid->tempat_lahir = $item['tempat_lahir'] ?? 'Bandung';
+                    $murid->tanggal_lahir = $item['tanggal_lahir'] ?? '2008-05-12';
+                    $murid->agama = $item['agama'] ?? 'Islam';
+                    $murid->kewarganegaraan = 'WNI';
 
-                    $pesertaDidik->daerah_asal = $isRegol ? 'Kecamatan Regol, Kota Bandung' : 'Kota Bandung (Reguler)';
-                    $pesertaDidik->alamat_lengkap = $isRegol
+                    $murid->daerah_asal = $isRegol ? 'Kecamatan Regol, Kota Bandung' : 'Kota Bandung (Reguler)';
+                    $murid->alamat_lengkap = $isRegol
                         ? 'Kecamatan Regol, Kota Bandung (Program Pembelajaran Masyarakat)'
                         : 'Jl. Terusan Buah Batu No. '.($item['no_absen'] + 10).', Bandung';
 
-                    $pesertaDidik->program_pendidikan = $program;
-                    $pesertaDidik->tingkat_kelas = (string) $item['tingkat'];
-                    $pesertaDidik->nomor_induk = $nomorInduk;
+                    $murid->program_pendidikan = $program;
+                    $murid->tingkat_kelas = (string) $item['tingkat'];
+                    $murid->nomor_induk = $nomorInduk;
                     if (! empty($item['nisn'])) {
-                        $pesertaDidik->nisn = (string) $item['nisn'];
+                        $murid->nisn = (string) $item['nisn'];
                     }
-                    $pesertaDidik->nik = $nikSimulasi;
-                    $pesertaDidik->status_siswa = 'aktif';
-                    $pesertaDidik->nama_ayah = 'Ayah dari '.$item['nama_murid'];
-                    $pesertaDidik->nama_ibu = 'Ibu dari '.$item['nama_murid'];
-                    $pesertaDidik->nama_wali = $item['nama_wali'] ?? ('Wali '.$item['nama_murid']);
-                    $pesertaDidik->nomor_wa = $item['no_hp'] ?? ('081234567'.str_pad((string) $item['no_absen'], 3, '0', STR_PAD_LEFT));
-                    $pesertaDidik->nomor_wa_orangtua = '081298765'.str_pad((string) $item['no_absen'], 3, '0', STR_PAD_LEFT);
-                    $pesertaDidik->save();
+                    $murid->nik = $nikSimulasi;
+                    $murid->status_murid = 'aktif';
+                    $murid->status_siswa = 'aktif';
+                    $murid->nama_ayah = 'Ayah dari '.$item['nama_murid'];
+                    $murid->nama_ibu = 'Ibu dari '.$item['nama_murid'];
+                    $murid->nama_wali = $item['nama_wali'] ?? ('Wali '.$item['nama_murid']);
+                    $murid->nomor_wa = $item['no_hp'] ?? ('081234567'.str_pad((string) $item['no_absen'], 3, '0', STR_PAD_LEFT));
+                    $murid->nomor_wa_orangtua = '081298765'.str_pad((string) $item['no_absen'], 3, '0', STR_PAD_LEFT);
+                    $murid->save();
 
                     // Hubungkan ke Rapor Akademik di Rombel Tingkat Terkait
                     $rombelId = $rombelMap[$tingkatInt] ?? null;
@@ -1274,7 +1275,7 @@ class DistribusiAkunPresensiSeeder extends Seeder
 
                         RaporAkademik::updateOrCreate(
                             [
-                                'peserta_didik_id' => $pesertaDidik->id,
+                                'peserta_didik_id' => $murid->id,
                                 'tahun_ajaran_id' => $tahunAjaranAktif->id,
                             ],
                             [
@@ -1289,8 +1290,8 @@ class DistribusiAkunPresensiSeeder extends Seeder
                     }
 
                     // Terbitkan Kartu Pelajar Digital jika belum ada
-                    if (! KartuPelajarDigital::where('peserta_didik_id', $pesertaDidik->id)->exists()) {
-                        $layananQr->terbitkanKartu($pesertaDidik);
+                    if (! KartuPelajarDigital::where('peserta_didik_id', $murid->id)->exists()) {
+                        $layananQr->terbitkanKartu($murid);
                     }
                 }
 
@@ -1315,11 +1316,11 @@ class DistribusiAkunPresensiSeeder extends Seeder
                     }
                 }
 
-                // 7. Bersihkan Peserta Didik & Akun Login di Luar 70 Murid Resmi (Cascade Protection)
+                // 7. Bersihkan Murid & Akun Login di Luar 70 Murid Resmi (Cascade Protection)
                 $validNames = array_column($muridList, 'nama_murid');
-                $obsoletePeserta = PesertaDidik::whereNotIn('nama_lengkap', $validNames)->get();
+                $obsoletePeserta = Murid::whereNotIn('nama_lengkap', $validNames)->get();
                 foreach ($obsoletePeserta as $op) {
-                    DokumenPesertaDidik::where('peserta_didik_id', $op->id)->delete();
+                    DokumenMurid::where('peserta_didik_id', $op->id)->delete();
                     PemeriksaanBukuInduk::where('peserta_didik_id', $op->id)->delete();
 
                     $raporIds = RaporAkademik::where('peserta_didik_id', $op->id)->pluck('id');

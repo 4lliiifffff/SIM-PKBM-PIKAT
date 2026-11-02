@@ -161,7 +161,7 @@
                     x-model="kueri"
                     @input="ketikKueri()"
                     type="text"
-                    placeholder="Cari siswa, NIK, kuitansi BOSP, berkas SPJ, MoU, kas..."
+                    placeholder="Cari murid, NIK, kuitansi BOSP, berkas SPJ, MoU, kas..."
                     class="w-full bg-transparent border-0 focus:outline-none focus:ring-0 text-slate-800 placeholder-slate-400 text-base sm:text-sm font-medium leading-normal pr-2"
                 />
 
@@ -379,7 +379,7 @@
                     </div>
                     <h3 class="text-base font-semibold text-slate-800">Pencarian Terpadu SIMPIKAT</h3>
                     <p class="text-xs text-slate-500 mt-1 max-w-md mx-auto leading-relaxed">
-                        Cari cepat data siswa di Buku Induk, berkas PDF BOSP, naskah SPJ, kuitansi kas, nomor MoU mitra, rombel, atau modul kurikulum.
+                        Cari cepat data murid di Buku Induk, berkas PDF BOSP, naskah SPJ, kuitansi kas, nomor MoU mitra, rombel, atau modul kurikulum.
                     </p>
 
                     {{-- Chip Saran Pencarian Cepat --}}
@@ -438,12 +438,12 @@
                     </p>
                 </div>
 
-                {{-- 1. Kategori: Buku Induk Warga Belajar --}}
+                {{-- 1. Kategori: Buku Induk Murid --}}
                 <div x-show="(kategoriAktif === 'semua' || kategoriAktif === 'buku_induk') && hasil.buku_induk.length > 0">
                     <div class="flex items-center justify-between text-xs font-bold text-slate-500 uppercase tracking-wider mb-2.5 px-1">
                         <div class="flex items-center gap-2">
                             <span class="w-2 h-2 rounded-full bg-blue-600"></span>
-                            <span>Buku Induk Warga Belajar</span>
+                            <span>Buku Induk Murid</span>
                         </div>
                         <span class="text-[11px] font-mono text-slate-400" x-text="hasil.buku_induk.length + ' data'"></span>
                     </div>

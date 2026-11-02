@@ -27,7 +27,7 @@ use App\Models\MonevInternal;
 use App\Models\NilaiAkademik;
 use App\Models\Pengguna;
 use App\Models\Penghargaan;
-use App\Models\PesertaDidik;
+use App\Models\Murid;
 use App\Models\Postingan;
 use App\Models\PresensiPendidik;
 use App\Models\ProfilPimpinan;
@@ -70,7 +70,7 @@ class AkreditasiAdminController extends Controller
         13 => 'Penyusunan RPP oleh Tutor',
         14 => 'Pola Pengelolaan Kelas & Rombel',
         15 => 'Metode Pembelajaran Interaktif',
-        16 => 'Kehadiran Rata-rata Peserta Didik',
+        16 => 'Kehadiran Rata-rata Murid',
         17 => 'Kehadiran Rata-rata Pendidik',
         18 => 'Kualifikasi Akademik Pendidik',
         19 => 'Sertifikasi & Diklat Pendidik',
@@ -120,11 +120,11 @@ class AkreditasiAdminController extends Controller
         63 => 'Pedoman Penilaian & Standar KKM',
         64 => 'Penilaian Formatif, Tugas, UTS & UAS',
         65 => 'Keikutsertaan Ujian Nasional / UPK / ANBK',
-        66 => 'Evaluasi Akhir Kelulusan Peserta Didik',
-        67 => 'Rapor Hasil Belajar Warga Belajar',
+        66 => 'Evaluasi Akhir Kelulusan Murid',
+        67 => 'Rapor Hasil Belajar Murid',
         68 => 'Data Dokumentasi & Tracer Alumni/Lulusan',
         69 => 'Penghargaan / Prestasi Pendidik',
-        70 => 'Penghargaan / Prestasi Peserta Didik',
+        70 => 'Penghargaan / Prestasi Murid',
         71 => 'Penghargaan / Prestasi Tendik',
         72 => 'Penghargaan / Prestasi Lembaga PKBM',
     ];
@@ -145,7 +145,7 @@ class AkreditasiAdminController extends Controller
         13 => 'Kesesuaian RPP dengan standar kompetensi lulusan belum diverifikasi.',
         14 => 'Belum ada pengaturan pola kelas pada rombongan belajar.',
         15 => 'Belum ada pengisian metode pembelajaran interaktif pada rencana pembelajaran.',
-        16 => 'Belum ada rekapitulasi data kehadiran warga belajar pada rapor akademik.',
+        16 => 'Belum ada rekapitulasi data kehadiran murid pada rapor akademik.',
         17 => 'Belum ada data presensi kehadiran pendidik atau tutor.',
         18 => 'Belum ada pendidik dengan kualifikasi pendidikan minimal S1/D4.',
         19 => 'Belum ada pendidik dengan catatan riwayat sertifikasi pendidik/profesi.',
@@ -193,13 +193,13 @@ class AkreditasiAdminController extends Controller
         61 => 'Belum ada penetapan staf administrasi keuangan atau bendahara.',
         62 => 'Buku Kas Umum belum mencatat transaksi kas masuk atau kas keluar.',
         63 => 'Belum ada pedoman kriteria KKM atau KKTP mata pelajaran.',
-        64 => 'Belum ada rekapitulasi nilai akademik formatif dan sumatif warga belajar.',
-        65 => 'Belum ada data keikutsertaan warga belajar dalam Asesmen Nasional (ANBK) atau UPK.',
+        64 => 'Belum ada rekapitulasi nilai akademik formatif dan sumatif murid.',
+        65 => 'Belum ada data keikutsertaan murid dalam Asesmen Nasional (ANBK) atau UPK.',
         66 => 'Belum ada keputusan rapat evaluasi kelulusan pada buku rapor.',
-        67 => 'Belum ada penerbitan e-rapor warga belajar.',
+        67 => 'Belum ada penerbitan e-rapor murid.',
         68 => 'Belum ada rekam jejak lulusan atau alumni berstatus lulus.',
         69 => 'Belum ada pencatatan piagam atau prestasi pendidik/tutor.',
-        70 => 'Belum ada pencatatan piagam atau prestasi warga belajar.',
+        70 => 'Belum ada pencatatan piagam atau prestasi murid.',
         71 => 'Belum ada rekam penghargaan dedikasi tenaga kependidikan/tendik.',
         72 => 'Belum ada piagam penghargaan atau sertifikat akreditasi lembaga PKBM.',
     ];
@@ -286,9 +286,9 @@ class AkreditasiAdminController extends Controller
             65 => KeikutsertaanUjianNasional::exists(),
             66 => RaporAkademik::whereNotNull('keputusan_akhir')->exists() || KeikutsertaanUjianNasional::exists(),
             67 => RaporAkademik::exists() || KeikutsertaanUjianNasional::exists(),
-            68 => PesertaDidik::where('status_siswa', 'lulus')->exists() || KeikutsertaanUjianNasional::where('jumlah_lulus', '>', 0)->exists(),
+            68 => Murid::where('status_murid', 'lulus')->exists() || KeikutsertaanUjianNasional::where('jumlah_lulus', '>', 0)->exists(),
             69 => Penghargaan::whereIn('penerima_tipe', ['pendidik', 'lembaga'])->exists(),
-            70 => Penghargaan::where('penerima_tipe', 'peserta_didik')->exists() || Penghargaan::exists(),
+            70 => Penghargaan::whereIn('penerima_tipe', ['peserta_didik', 'murid'])->exists() || Penghargaan::exists(),
             71 => Penghargaan::where('penerima_tipe', 'tendik')->exists() || Penghargaan::exists(),
             72 => Penghargaan::where('penerima_tipe', 'lembaga')->exists() || Penghargaan::exists(),
         ];
@@ -357,7 +357,7 @@ class AkreditasiAdminController extends Controller
             13 => ['nama' => 'Modul Ajar / RPP', 'url' => route('admin.akreditasi.kurikulum.index', ['tab' => 'rpp']), 'modul' => 'Kurikulum (RPP)'],
             14 => ['nama' => 'Buku Induk & Rombel', 'url' => route('admin.akademik.index', ['tab' => 'kelas']), 'modul' => 'Rombel Akademik'],
             15 => ['nama' => 'Metode Pembelajaran Interaktif', 'url' => route('admin.akreditasi.kurikulum.index', ['tab' => 'rpp']), 'modul' => 'Kurikulum (RPP)'],
-            16 => ['nama' => 'Buku Induk & Presensi Siswa', 'url' => route('admin.buku_induk.index', ['status' => 'aktif']), 'modul' => 'Buku Induk'],
+            16 => ['nama' => 'Buku Induk & Presensi Murid', 'url' => route('admin.buku_induk.index', ['status' => 'aktif']), 'modul' => 'Buku Induk'],
             17 => ['nama' => 'Manajemen SDM & Tutor', 'url' => route('admin.pengguna.index', ['peran' => 'tutor']), 'modul' => 'SDM Pendidik'],
             18 => ['nama' => 'Kualifikasi Pendidik/Tutor', 'url' => route('admin.pengguna.index', ['peran' => 'tutor']), 'modul' => 'SDM Pendidik'],
             19 => ['nama' => 'Sertifikasi Pendidik', 'url' => route('admin.pengguna.index', ['peran' => 'tutor']), 'modul' => 'SDM Pendidik'],
@@ -405,13 +405,13 @@ class AkreditasiAdminController extends Controller
             61 => ['nama' => 'Pengadministrasian Keuangan & Bendahara', 'url' => route('admin.pengguna.index', ['peran' => 'admin']), 'modul' => 'SDM & Bendahara'],
             62 => ['nama' => 'Buku Kas Umum & Buku Besar', 'url' => route('admin.keuangan.index', ['tab' => 'laporan']), 'modul' => 'Buku Besar Akuntansi'],
             63 => ['nama' => 'Pedoman Penilaian & KKM', 'url' => route('admin.akreditasi.kurikulum.index', ['tab' => 'silabus']), 'modul' => 'Kurikulum (Silabus)'],
-            64 => ['nama' => 'Nilai Akademik Warga Belajar', 'url' => route('admin.buku_induk.index', ['status' => 'aktif']), 'modul' => 'Buku Induk'],
+            64 => ['nama' => 'Nilai Akademik Murid', 'url' => route('admin.buku_induk.index', ['status' => 'aktif']), 'modul' => 'Buku Induk'],
             65 => ['nama' => 'Keikutsertaan Asesmen / UPK', 'url' => route('admin.buku_induk.index', ['status' => 'aktif']), 'modul' => 'Asesmen & Ujian'],
-            66 => ['nama' => 'Evaluasi Akhir & Kelulusan', 'url' => route('admin.buku_induk.index', ['status' => 'lulus']), 'modul' => 'Kelulusan Siswa'],
+            66 => ['nama' => 'Evaluasi Akhir & Kelulusan', 'url' => route('admin.buku_induk.index', ['status' => 'lulus']), 'modul' => 'Kelulusan Murid'],
             67 => ['nama' => 'Rapor Hasil Belajar', 'url' => route('admin.buku_induk.index', ['status' => 'aktif']), 'modul' => 'Buku Induk'],
             68 => ['nama' => 'Data Lulusan / Alumni', 'url' => route('admin.buku_induk.index', ['status' => 'lulus']), 'modul' => 'Buku Induk (Alumni)'],
             69 => ['nama' => 'Penghargaan Pendidik', 'url' => route('admin.akreditasi.sarpras.index', ['tab' => 'inventaris']), 'modul' => 'Prestasi Pendidik'],
-            70 => ['nama' => 'Penghargaan Peserta Didik', 'url' => route('admin.akreditasi.sarpras.index', ['tab' => 'inventaris']), 'modul' => 'Prestasi Murid'],
+            70 => ['nama' => 'Penghargaan Murid', 'url' => route('admin.akreditasi.sarpras.index', ['tab' => 'inventaris']), 'modul' => 'Prestasi Murid'],
             71 => ['nama' => 'Penghargaan Tendik', 'url' => route('admin.akreditasi.sarpras.index', ['tab' => 'inventaris']), 'modul' => 'Prestasi Tendik'],
             72 => ['nama' => 'Penghargaan Lembaga PKBM', 'url' => route('admin.akreditasi.sarpras.index', ['tab' => 'inventaris']), 'modul' => 'Prestasi Lembaga'],
         ];

@@ -8,6 +8,7 @@ use App\Traits\DapatDicariMeili;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use App\Models\Murid;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Spatie\Permission\Traits\HasRoles;
@@ -21,7 +22,7 @@ use Spatie\Permission\Traits\HasRoles;
  * @property string $nama_pengguna
  * @property string|null $email
  * @property string $kata_sandi
- * @property string $peran admin|tutor|peserta_didik|orang_tua
+ * @property string $peran admin|tutor|murid|orang_tua
  * @property string $status aktif|nonaktif|diblokir
  * @property string|null $foto
  */
@@ -141,11 +142,16 @@ class Pengguna extends Authenticatable
     }
 
     /**
-     * Profil Peserta Didik (jika pengguna adalah Murid/Peserta Didik).
+     * Profil Murid (jika pengguna adalah Murid).
      */
+    public function murid(): HasOne
+    {
+        return $this->hasOne(Murid::class, 'pengguna_id');
+    }
+
     public function pesertaDidik(): HasOne
     {
-        return $this->hasOne(PesertaDidik::class, 'pengguna_id');
+        return $this->murid();
     }
 
     /**
@@ -194,7 +200,7 @@ class Pengguna extends Authenticatable
     }
 
     /**
-     * Cek apakah pengguna adalah Murid / Warga Belajar.
+     * Cek apakah pengguna adalah Murid.
      */
     public function isMurid(): bool
     {
@@ -218,11 +224,11 @@ class Pengguna extends Authenticatable
     }
 
     /**
-     * Warga belajar / peserta didik yang dibina langsung oleh pengguna ini sebagai Tutor Pembimbing.
+     * Murid yang dibina langsung oleh pengguna ini sebagai Tutor Pembimbing.
      */
     public function muridBinaan(): HasMany
     {
-        return $this->hasMany(PesertaDidik::class, 'tutor_id');
+        return $this->hasMany(Murid::class, 'tutor_id');
     }
 
     /**
@@ -234,11 +240,11 @@ class Pengguna extends Authenticatable
     }
 
     /**
-     * Relasi ke seluruh peserta didik yang berada di bawah perwalian akun ini.
+     * Relasi ke seluruh murid yang berada di bawah perwalian akun ini.
      */
     public function anakWali(): HasMany
     {
-        return $this->hasMany(PesertaDidik::class, 'wali_id');
+        return $this->hasMany(Murid::class, 'wali_id');
     }
 
     /**

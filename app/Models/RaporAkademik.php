@@ -11,11 +11,23 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class RaporAkademik extends Model
 {
+    protected static function booted(): void
+    {
+        static::saving(function ($model) {
+            $val = $model->attributes['murid_id'] ?? $model->attributes['peserta_didik_id'] ?? null;
+            if ($val !== null) {
+                $model->attributes['murid_id'] = $val;
+                $model->attributes['peserta_didik_id'] = $val;
+            }
+        });
+    }
+
     use HasFactory;
 
     protected $table = 'rapor_akademik';
 
     protected $fillable = [
+        'murid_id',
         'peserta_didik_id',
         'tahun_ajaran_id',
         'rombel_id',
@@ -46,9 +58,31 @@ class RaporAkademik extends Model
         'prestasi' => 'array',
     ];
 
+    public function murid(): BelongsTo
+    {
+        return $this->belongsTo(Murid::class, 'murid_id');
+    }
+
     public function pesertaDidik(): BelongsTo
     {
-        return $this->belongsTo(PesertaDidik::class, 'peserta_didik_id');
+        return $this->murid();
+    }
+
+    public function getPesertaDidikIdAttribute(): ?int
+    {
+        return $this->attributes['peserta_didik_id'] ?? $this->attributes['murid_id'] ?? null;
+    }
+
+    public function setPesertaDidikIdAttribute(?int $val): void
+    {
+        $this->attributes['murid_id'] = $val;
+        $this->attributes['peserta_didik_id'] = $val;
+    }
+
+    public function setMuridIdAttribute(?int $val): void
+    {
+        $this->attributes['murid_id'] = $val;
+        $this->attributes['peserta_didik_id'] = $val;
     }
 
     public function tahunAjaran(): BelongsTo
@@ -80,7 +114,7 @@ class RaporAkademik extends Model
     }
 
     /**
-     * Hitung persentase kehadiran peserta didik untuk pemenuhan Standar Butir 16 BAN-PDM.
+     * Hitung persentase kehadiran murid untuk pemenuhan Standar Butir 16 BAN-PDM.
      */
     public function getPersentaseKehadiranAttribute(): float
     {

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Feature;
 
 use App\Models\Pengguna;
-use App\Models\PesertaDidik;
+use App\Models\Murid;
 use App\Models\RaporAkademik;
 use App\Models\Rombel;
 use App\Models\TahunAjaran;
@@ -22,7 +22,7 @@ class KehadiranBukuIndukButir16Test extends TestCase
 
     private Pengguna $asesor;
 
-    private PesertaDidik $siswa;
+    private Murid $siswa;
 
     private TahunAjaran $ta;
 
@@ -73,7 +73,7 @@ class KehadiranBukuIndukButir16Test extends TestCase
             'tahun_ajaran_id' => $this->ta->id,
         ]);
 
-        $this->siswa = PesertaDidik::create([
+        $this->siswa = Murid::create([
             'nomor_register' => 'REG-2026-0099',
             'nama_lengkap' => 'Budi Santoso',
             'jenis_kelamin' => 'L',
@@ -125,7 +125,7 @@ class KehadiranBukuIndukButir16Test extends TestCase
             ]
         );
 
-        $response->assertRedirect(route('admin.buku_induk.rapor.tampil', [$this->siswa->id, $this->rapor->id]));
+                $response->assertRedirect(route('admin.buku_induk.rapor.tampil', [$this->siswa->id, $this->rapor->id]));
         $this->rapor->refresh();
 
         $this->assertEquals(95, $this->rapor->hadir);
@@ -150,7 +150,7 @@ class KehadiranBukuIndukButir16Test extends TestCase
         );
         $responseTampil->assertOk();
         $responseTampil->assertSee('E. REKAPITULASI KEHADIRAN');
-        $responseTampil->assertSee('Tingkat Kehadiran Siswa');
+        $responseTampil->assertSee('Tingkat Kehadiran Murid');
     }
 
     public function test_asesor_portal_displays_butir_16_attendance_audit_data(): void

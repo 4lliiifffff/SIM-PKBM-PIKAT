@@ -30,7 +30,7 @@ use App\Models\PendaftaranPmb;
 use App\Models\Pengguna;
 use App\Models\Penghargaan;
 use App\Models\PesanMasuk;
-use App\Models\PesertaDidik;
+use App\Models\Murid;
 use App\Models\Postingan;
 use App\Models\PresensiPendidik;
 use App\Models\ProfilPimpinan;
@@ -56,7 +56,7 @@ class DashboardAdminController extends Controller
             $tahunIni = (int) date('Y');
 
             // ── 1. STATISTIK KUNCI ───────────────────────────────────────────
-            $totalSiswa = PesertaDidik::count();
+            $totalMurid = Murid::count();
             $totalTutor = Pengguna::where('peran', 'tutor')->count();
             $totalProgram = ProgramPendidikan::where('is_aktif', true)->count();
             $pesanBelumDibaca = PesanMasuk::where('status', 'belum_dibalas')->count();
@@ -154,9 +154,9 @@ class DashboardAdminController extends Controller
                 65 => KeikutsertaanUjianNasional::exists(),
                 66 => RaporAkademik::whereNotNull('keputusan_akhir')->exists() || KeikutsertaanUjianNasional::exists(),
                 67 => RaporAkademik::exists() || KeikutsertaanUjianNasional::exists(),
-                68 => PesertaDidik::where('status_siswa', 'lulus')->exists() || KeikutsertaanUjianNasional::where('jumlah_lulus', '>', 0)->exists(),
+                68 => Murid::where('status_murid', 'lulus')->orWhere('status_siswa', 'lulus')->exists() || KeikutsertaanUjianNasional::where('jumlah_lulus', '>', 0)->exists(),
                 69 => Penghargaan::whereIn('penerima_tipe', ['pendidik', 'lembaga'])->exists(),
-                70 => Penghargaan::where('penerima_tipe', 'peserta_didik')->exists() || Penghargaan::exists(),
+                70 => Penghargaan::where('penerima_tipe', 'murid')->exists() || Penghargaan::exists(),
                 71 => Penghargaan::where('penerima_tipe', 'tendik')->exists() || Penghargaan::exists(),
                 72 => Penghargaan::where('penerima_tipe', 'lembaga')->exists() || Penghargaan::exists(),
             ];
@@ -206,7 +206,7 @@ class DashboardAdminController extends Controller
                 ],
                 'Penilaian' => [
                     'nama' => '8. Penilaian & Penjaminan Mutu',
-                    'deskripsi' => 'Penilaian formatif/sumatif, prestasi lembaga/siswa, & kelulusan UPK/ANBK',
+                    'deskripsi' => 'Penilaian formatif/sumatif, prestasi lembaga/murid, & kelulusan UPK/ANBK',
                     'range' => [63, 72],
                     'url' => route('admin.buku_induk.index'),
                 ],
@@ -247,13 +247,13 @@ class DashboardAdminController extends Controller
 
             $persentaseAkreditasiTotal = round(($totalTerpenuhi / 72) * 100, 1);
 
-            // ── 3. DATA CHART DISTRIBUSI SISWA PER PROGRAM ───────────────────
+            // ── 3. DATA CHART DISTRIBUSI MURID PER PROGRAM ───────────────────
             $programList = ProgramPendidikan::where('is_aktif', true)->orderBy('urutan')->get();
             $chartProgramLabels = [];
             $chartProgramData = [];
             foreach ($programList as $prog) {
                 $chartProgramLabels[] = $prog->nama;
-                $count = PesertaDidik::where('program_pendidikan', 'like', '%'.$prog->nama.'%')
+                $count = Murid::where('program_pendidikan', 'like', '%'.$prog->nama.'%')
                     ->orWhere('program_pendidikan', 'like', '%'.$prog->kode_program.'%')
                     ->count();
                 $chartProgramData[] = (int) $count;
@@ -287,11 +287,11 @@ class DashboardAdminController extends Controller
 
             if ($pmbBaru > 0) {
                 $rekomendasiKeputusan[] = [
-                    'kategori' => 'Penerimaan Siswa (PMB)',
+                    'kategori' => 'Penerimaan Murid (PMB)',
                     'prioritas' => 'Tinggi',
                     'badge' => 'bg-rose-50 text-rose-700 border-rose-200',
-                    'judul' => "{$pmbBaru} Berkas Pendaftaran Siswa Baru Menunggu Verifikasi",
-                    'rekomendasi' => 'Segera lakukan validasi berkas identitas (KK/KTP) dan penempatan rombel belajar agar calon peserta didik dapat langsung diproses ke Dapodikmas.',
+                    'judul' => "{$pmbBaru} Berkas Pendaftaran Murid Baru Menunggu Verifikasi",
+                    'rekomendasi' => 'Segera lakukan validasi berkas identitas (KK/KTP) dan penempatan rombel belajar agar calon murid dapat langsung diproses ke Dapodikmas.',
                     'url' => route('admin.pmb.index'),
                     'cta' => 'Verifikasi Sekarang →',
                 ];
@@ -351,7 +351,8 @@ class DashboardAdminController extends Controller
                 ->get();
 
             $statistik = [
-                'total_siswa' => $totalSiswa,
+                'total_murid' => $totalMurid,
+                'total_siswa' => $totalMurid,
                 'total_tutor' => $totalTutor,
                 'total_program' => $totalProgram,
                 'pesan_belum_dibaca' => $pesanBelumDibaca,
@@ -387,6 +388,7 @@ class DashboardAdminController extends Controller
             ]);
 
             $statistik = [
+                'total_murid' => 0,
                 'total_siswa' => 0,
                 'total_tutor' => 0,
                 'total_program' => 0,

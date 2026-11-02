@@ -31,11 +31,11 @@ class KeuanganKategoriLabelSeeder extends Seeder
                 'urutan' => 1,
             ],
             [
-                'nama_label' => 'Iuran & SPP Warga Belajar',
+                'nama_label' => 'Iuran & SPP Murid',
                 'jenis' => 'masuk',
                 'kode_akun_pemetaan' => '4102',
-                'kategori_bosp' => 'Swadaya Warga Belajar',
-                'deskripsi' => 'Penerimaan iuran bulanan atau infak operasional pembelajaran warga belajar Paket A, B, dan C.',
+                'kategori_bosp' => 'Swadaya Murid',
+                'deskripsi' => 'Penerimaan iuran bulanan atau infak operasional pembelajaran murid Paket A, B, dan C.',
                 'urutan' => 2,
             ],
             [
@@ -133,7 +133,7 @@ class KeuanganKategoriLabelSeeder extends Seeder
                 'jenis' => 'keluar',
                 'kode_akun_pemetaan' => '5105',
                 'kategori_bosp' => 'Kegiatan Pembelajaran Luar Kelas',
-                'deskripsi' => 'Biaya sewa transportasi edukasi, tiket masuk tempat belajar, dan konsumsi outing warga belajar.',
+                'deskripsi' => 'Biaya sewa transportasi edukasi, tiket masuk tempat belajar, dan konsumsi outing murid.',
                 'urutan' => 18,
             ],
             [
@@ -172,18 +172,18 @@ class KeuanganKategoriLabelSeeder extends Seeder
                 ],
                 [
                     'jenis' => 'masuk',
-                    'label_nama' => 'Iuran & SPP Warga Belajar',
+                    'label_nama' => 'Iuran & SPP Murid',
                     'nominal' => 3500000,
                     'tanggal' => date('Y-09-05'),
-                    'nama_pihak' => 'Perwakilan Orang Tua Warga Belajar Paket C',
-                    'keterangan' => 'Penerimaan iuran swadana pembelajaran mandiri warga belajar Paket C bulan September.',
+                    'nama_pihak' => 'Perwakilan Orang Tua Murid Paket C',
+                    'keterangan' => 'Penerimaan iuran swadana pembelajaran mandiri murid Paket C bulan September.',
                 ],
                 [
                     'jenis' => 'masuk',
                     'label_nama' => 'Biaya Formulir Pendaftaran PMB',
                     'nominal' => 750000,
                     'tanggal' => date('Y-09-12'),
-                    'nama_pihak' => 'Calon Warga Belajar Baru',
+                    'nama_pihak' => 'Calon Murid Baru',
                     'keterangan' => 'Biaya formulir dan administrasi verifikasi berkas PMB calon murid baru kesetaraan.',
                 ],
                 [

@@ -4,12 +4,12 @@ declare(strict_types=1);
 use App\Models\BahanAjar;
 use App\Models\BospLampiranPdf;
 use App\Models\DokumenAkreditasi;
-use App\Models\DokumenPesertaDidik;
+use App\Models\DokumenMurid;
 use App\Models\InventarisPeralatan;
 use App\Models\KeuanganTransaksiKas;
 use App\Models\MitraKerjasama;
 use App\Models\PesanMasuk;
-use App\Models\PesertaDidik;
+use App\Models\Murid;
 use App\Models\Postingan;
 use App\Models\ProgramPendidikan;
 use App\Models\SkPenggajianTutor;
@@ -64,8 +64,8 @@ return [
     | Daftar model yang terdaftar dalam pencarian Meilisearch.
     */
     'model_terindeks' => [
-        PesertaDidik::class => 'peserta_didik',
-        DokumenPesertaDidik::class => 'dokumen_peserta_didik',
+        Murid::class => 'murid',
+        DokumenMurid::class => 'dokumen_murid',
         ProgramPendidikan::class => 'program_pendidikan',
         Postingan::class => 'postingan',
         DokumenAkreditasi::class => 'dokumen_akreditasi',

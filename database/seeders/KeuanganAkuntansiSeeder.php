@@ -48,11 +48,11 @@ class KeuanganAkuntansiSeeder extends Seeder
             ],
             [
                 'kode_akun' => '1104',
-                'nama_akun' => 'Piutang Iuran / SPP Warga Belajar',
+                'nama_akun' => 'Piutang Iuran / SPP Murid',
                 'kategori' => 'aset',
                 'saldo_normal' => 'debit',
                 'saldo_awal' => 2500000,
-                'deskripsi' => 'Kewajiban pembayaran iuran warga belajar yang belum terealisasi',
+                'deskripsi' => 'Kewajiban pembayaran iuran murid yang belum terealisasi',
                 'urutan' => 4,
             ],
             [
@@ -126,11 +126,11 @@ class KeuanganAkuntansiSeeder extends Seeder
             ],
             [
                 'kode_akun' => '4102',
-                'nama_akun' => 'Pendapatan Iuran Sukarela / SPP Warga Belajar',
+                'nama_akun' => 'Pendapatan Iuran Sukarela / SPP Murid',
                 'kategori' => 'pendapatan',
                 'saldo_normal' => 'kredit',
                 'saldo_awal' => 0,
-                'deskripsi' => 'Penerimaan kontribusi swadana pendidikan warga belajar',
+                'deskripsi' => 'Penerimaan kontribusi swadana pendidikan murid',
                 'urutan' => 31,
             ],
             [
@@ -139,7 +139,7 @@ class KeuanganAkuntansiSeeder extends Seeder
                 'kategori' => 'pendapatan',
                 'saldo_normal' => 'kredit',
                 'saldo_awal' => 0,
-                'deskripsi' => 'Penerimaan sumbangan sukarela dan kontribusi pendidikan warga belajar',
+                'deskripsi' => 'Penerimaan sumbangan sukarela dan kontribusi pendidikan murid',
                 'urutan' => 32,
             ],
             [
@@ -237,7 +237,7 @@ class KeuanganAkuntansiSeeder extends Seeder
                     'nomor_transaksi' => JurnalTransaksi::buatNomorTransaksi(),
                     'tanggal' => now()->toDateString(),
                     'nomor_referensi' => 'KW-2026/001',
-                    'uraian' => 'Penerimaan iuran swadana pembelajaran warga belajar Paket C',
+                    'uraian' => 'Penerimaan iuran swadana pembelajaran murid Paket C',
                     'total_nominal' => 1500000,
                     'created_by' => $admin?->id,
                 ]);

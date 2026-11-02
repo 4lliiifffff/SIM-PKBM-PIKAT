@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Publik;
 
 use App\Http\Controllers\Controller;
-use App\Models\DokumenPesertaDidik;
+use App\Models\DokumenMurid;
 use App\Models\PendaftaranPmb;
 use App\Models\ProgramPendidikan;
 use Illuminate\Http\Request;
@@ -25,7 +25,7 @@ class PmbPendaftaranController extends Controller
         $request->validate([
             'nama_lengkap' => ['required', 'string', 'max:255'],
             'nomor_wa' => ['required', 'string', 'max:50'],
-            'kategori_pendaftar' => ['required', 'in:calon_siswa,orang_tua'],
+            'kategori_pendaftar' => ['required', 'in:calon_murid,calon_siswa,orang_tua'],
             'tujuan_program' => ['required', 'string', 'max:255'],
             'daerah_asal' => ['required', 'string', 'max:255'],
             'domisili_saat_ini' => ['required', 'string', 'max:255'],
@@ -35,6 +35,7 @@ class PmbPendaftaranController extends Controller
             'berkas_pasfoto' => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
             'berkas_kk' => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp,pdf', 'max:5120'],
             'berkas_akta' => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp,pdf', 'max:5120'],
+            'berkas_ktp_murid' => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp,pdf', 'max:5120'],
             'berkas_ktp_siswa' => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp,pdf', 'max:5120'],
             'berkas_ktp_ayah' => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp,pdf', 'max:5120'],
             'berkas_ktp_ibu' => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp,pdf', 'max:5120'],
@@ -66,7 +67,8 @@ class PmbPendaftaranController extends Controller
             'berkas_pasfoto' => 'pasfoto',
             'berkas_kk' => 'kk',
             'berkas_akta' => 'akta',
-            'berkas_ktp_siswa' => 'ktp_siswa',
+            'berkas_ktp_murid' => 'ktp_murid',
+            'berkas_ktp_siswa' => 'ktp_murid',
             'berkas_ktp_ayah' => 'ktp_ayah',
             'berkas_ktp_ibu' => 'ktp_ibu',
             'berkas_ktp_wali' => 'ktp_wali',
@@ -82,7 +84,7 @@ class PmbPendaftaranController extends Controller
                 $format = $file->getClientOriginalExtension();
                 $path = $file->store('dokumen_pmb', 'public');
 
-                DokumenPesertaDidik::create([
+                DokumenMurid::create([
                     'pendaftaran_pmb_id' => $pmb->id,
                     'jenis_dokumen' => $jenis,
                     'nama_berkas' => $namaBerkas,

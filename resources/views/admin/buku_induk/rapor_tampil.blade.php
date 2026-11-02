@@ -1,6 +1,6 @@
 @extends('layouts.admin')
 
-@section('judul_halaman', 'e-Raport Hasil Belajar - ' . $siswa->nama_lengkap)
+@section('judul_halaman', 'e-Raport Hasil Belajar - ' . $murid->nama_lengkap)
 
 @section('breadcrumb')
     <nav class="flex items-center gap-1.5 text-sm text-muted-600">
@@ -8,7 +8,7 @@
         <span>/</span>
         <a href="{{ route('admin.buku_induk.index') }}" class="hover:text-ink-900 transition-colors">Buku Induk</a>
         <span>/</span>
-        <a href="{{ route('admin.buku_induk.tampil', $siswa->id) }}?tab=rapor" class="hover:text-ink-900 transition-colors">{{ $siswa->nama_lengkap }}</a>
+        <a href="{{ route('admin.buku_induk.tampil', $murid->id) }}?tab=rapor" class="hover:text-ink-900 transition-colors">{{ $murid->nama_lengkap }}</a>
         <span>/</span>
         <span class="font-semibold text-ink-900">Lihat Rapor</span>
     </nav>
@@ -29,11 +29,11 @@
             <button onclick="window.print()" class="px-4 py-2 bg-ink-900 hover:bg-ink-800 text-white rounded-lg text-xs font-semibold uppercase tracking-wider transition-colors shadow-2xs inline-flex items-center gap-2">
                 <x-komponen.ikon nama="printer" kelas="w-4 h-4" /> Cetak Rapor (PDF)
             </button>
-            <a href="{{ route('admin.buku_induk.rapor.edit', [$siswa->id, $rapor->id]) }}"
+            <a href="{{ route('admin.buku_induk.rapor.edit', [$murid->id, $rapor->id]) }}"
                class="px-4 py-2 bg-white hover:bg-surface-muted border border-surface-border rounded-lg text-xs font-semibold uppercase tracking-wider text-muted-600 hover:text-ink-900 transition-all">
                 Edit Nilai Rapor
             </a>
-            <a href="{{ route('admin.buku_induk.tampil', $siswa->id) }}?tab=rapor"
+            <a href="{{ route('admin.buku_induk.tampil', $murid->id) }}?tab=rapor"
                class="px-3 py-2 bg-white hover:bg-surface-muted border border-surface-border rounded-lg text-xs font-semibold uppercase tracking-wider text-muted-600 hover:text-ink-900 transition-all">
                 ← Kembali
             </a>
@@ -51,7 +51,7 @@
 
         {{-- Judul e-Raport --}}
         <div class="text-center mb-8">
-            <h3 class="text-sm font-bold uppercase tracking-widest text-ink-900">LAPORAN CAPAIAN KOMPETENSI PESERTA DIDIK</h3>
+            <h3 class="text-sm font-bold uppercase tracking-widest text-ink-900">LAPORAN CAPAIAN KOMPETENSI MURID</h3>
             <p class="text-xs text-muted-600 font-semibold mt-1">Tahun Pelajaran: {{ $rapor->tahunAjaran->nama }} - Semester {{ ucfirst($rapor->tahunAjaran->semester) }}</p>
         </div>
 
@@ -59,19 +59,19 @@
         <div class="flex justify-between items-start gap-8 mb-8 pb-6 border-b border-surface-border">
             <div class="grid grid-cols-2 gap-x-8 gap-y-2.5 text-xs text-ink-900 flex-1">
                 <div class="space-y-1.5">
-                    <div class="flex"><span class="w-32 font-bold">Nama Lengkap</span><span class="mr-2">:</span><span class="font-semibold">{{ $siswa->nama_lengkap }}</span></div>
-                    <div class="flex"><span class="w-32 font-bold">Nomor Register</span><span class="mr-2">:</span><span class="font-mono">{{ $siswa->nomor_register }}</span></div>
-                    <div class="flex"><span class="w-32 font-bold">NISN / NIK</span><span class="mr-2">:</span><span class="font-mono">{{ $siswa->nisn ?? '-' }} / {{ $siswa->nik ?? '-' }}</span></div>
+                    <div class="flex"><span class="w-32 font-bold">Nama Lengkap</span><span class="mr-2">:</span><span class="font-semibold">{{ $murid->nama_lengkap }}</span></div>
+                    <div class="flex"><span class="w-32 font-bold">Nomor Register</span><span class="mr-2">:</span><span class="font-mono">{{ $murid->nomor_register }}</span></div>
+                    <div class="flex"><span class="w-32 font-bold">NISN / NIK</span><span class="mr-2">:</span><span class="font-mono">{{ $murid->nisn ?? '-' }} / {{ $murid->nik ?? '-' }}</span></div>
                 </div>
                 <div class="space-y-1.5">
                     <div class="flex"><span class="w-32 font-bold">Rombongan Belajar</span><span class="mr-2">:</span><span>{{ $rapor->rombel->nama_rombel }}</span></div>
                     <div class="flex"><span class="w-32 font-bold">Program Pendidikan</span><span class="mr-2">:</span><span>{{ $rapor->rombel->program }}</span></div>
-                    <div class="flex"><span class="w-32 font-bold">Tingkat Kelas</span><span class="mr-2">:</span><span>Kelas {{ $siswa->tingkat_kelas }}</span></div>
+                    <div class="flex"><span class="w-32 font-bold">Tingkat Kelas</span><span class="mr-2">:</span><span>Kelas {{ $murid->tingkat_kelas }}</span></div>
                 </div>
             </div>
-            @if($siswa->pasfoto_url)
+            @if($murid->pasfoto_url)
                 <div class="w-18 h-24 border border-slate-300 p-0.5 rounded-sm bg-white flex-shrink-0 no-print-photo">
-                    <img src="{{ asset('storage/' . $siswa->pasfoto_url) }}" alt="Pasfoto" class="w-full h-full object-cover">
+                    <img src="{{ asset('storage/' . $murid->pasfoto_url) }}" alt="Pasfoto" class="w-full h-full object-cover">
                 </div>
             @endif
         </div>
@@ -292,7 +292,7 @@
                             <td class="px-4 py-2 font-bold font-mono text-rose-700">{{ $rapor->alpa ?? 0 }} Hari</td>
                         </tr>
                         <tr class="divide-x divide-slate-300 bg-slate-50 font-bold">
-                            <td class="px-4 py-2 w-48 text-ink-900">Tingkat Kehadiran Siswa</td>
+                            <td class="px-4 py-2 w-48 text-ink-900">Tingkat Kehadiran Murid</td>
                             <td class="px-4 py-2 font-mono text-indigo-900">
                                 @if($rapor->total_hari_efektif > 0)
                                     {{ $rapor->persentase_kehadiran }}% 

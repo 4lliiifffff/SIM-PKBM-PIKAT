@@ -30,8 +30,8 @@ Route::prefix('butir')->name('butir.')->group(function () {
 // Peninjauan Data Buku Induk (Read-Only)
 Route::prefix('buku-induk')->name('buku_induk.')->group(function () {
     Route::get('/', [AsesorBukuIndukController::class, 'index'])->name('index');
-    Route::get('/{siswa}', [AsesorBukuIndukController::class, 'tampil'])->name('tampil');
-    Route::get('/{siswa}/rapor/{rapor}', [AsesorBukuIndukController::class, 'tampilRapor'])->name('rapor');
+    Route::get('/{murid}', [AsesorBukuIndukController::class, 'tampil'])->name('tampil');
+    Route::get('/{murid}/rapor/{rapor}', [AsesorBukuIndukController::class, 'tampilRapor'])->name('rapor');
 });
 
 // Berita Acara & Laporan Hasil Asesmen

@@ -11,6 +11,17 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class TagihanPaketTahunan extends Model
 {
+    protected static function booted(): void
+    {
+        static::saving(function ($model) {
+            $val = $model->attributes['murid_id'] ?? $model->attributes['peserta_didik_id'] ?? null;
+            if ($val !== null) {
+                $model->attributes['murid_id'] = $val;
+                $model->attributes['peserta_didik_id'] = $val;
+            }
+        });
+    }
+
     use HasFactory;
 
     protected $table = 'tagihan_paket_tahunan';
@@ -18,6 +29,7 @@ class TagihanPaketTahunan extends Model
     protected $fillable = [
         'nomor_surat',
         'tahun_ajaran_id',
+        'murid_id',
         'peserta_didik_id',
         'wali_id',
         'tanggal_surat',
@@ -38,13 +50,34 @@ class TagihanPaketTahunan extends Model
     ];
 
     /**
-     * Relasi ke data Peserta Didik (Buku Induk Warga Belajar).
+     * Relasi ke data Murid (Buku Induk Register Abadi Murid).
      */
-    public function pesertaDidik(): BelongsTo
+    public function murid(): BelongsTo
     {
-        return $this->belongsTo(PesertaDidik::class, 'peserta_didik_id');
+        return $this->belongsTo(Murid::class, 'murid_id');
     }
 
+    public function pesertaDidik(): BelongsTo
+    {
+        return $this->murid();
+    }
+
+    public function getPesertaDidikIdAttribute(): ?int
+    {
+        return $this->attributes['peserta_didik_id'] ?? $this->attributes['murid_id'] ?? null;
+    }
+
+    public function setPesertaDidikIdAttribute(?int $val): void
+    {
+        $this->attributes['murid_id'] = $val;
+        $this->attributes['peserta_didik_id'] = $val;
+    }
+
+    public function setMuridIdAttribute(?int $val): void
+    {
+        $this->attributes['murid_id'] = $val;
+        $this->attributes['peserta_didik_id'] = $val;
+    }
     /**
      * Relasi ke data Orang Tua / Wali.
      */

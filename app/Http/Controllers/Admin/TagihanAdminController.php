@@ -7,7 +7,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\SimpanTagihanRequest;
 use App\Models\Pengguna;
-use App\Models\PesertaDidik;
+use App\Models\Murid;
 use App\Models\TagihanEntitasTujuan;
 use App\Models\TagihanPaketTahunan;
 use App\Models\TagihanPembayaran;
@@ -25,7 +25,7 @@ use Illuminate\View\View;
 class TagihanAdminController extends Controller
 {
     /**
-     * Halaman Utama: Daftar Tagihan Siswa, Paket Tahunan, & Antrean Verifikasi Pembayaran.
+     * Halaman Utama: Daftar Tagihan Murid, Paket Tahunan, & Antrean Verifikasi Pembayaran.
      */
     public function index(Request $request): View
     {
@@ -35,7 +35,7 @@ class TagihanAdminController extends Controller
         $bulan = $request->query('bulan') ? (int) $request->query('bulan') : null;
         $entitasFilter = $request->query('entitas');
 
-        $query = TagihanPembayaran::with(['pesertaDidik.wali', 'entitasTujuan', 'kategoriLabel', 'verifikator', 'transaksiKas', 'paketTahunan'])
+        $query = TagihanPembayaran::with(['murid.wali', 'entitasTujuan', 'kategoriLabel', 'verifikator', 'transaksiKas', 'paketTahunan'])
             ->whereYear('tanggal_tagihan', $tahun);
 
         if ($bulan) {
@@ -54,7 +54,7 @@ class TagihanAdminController extends Controller
             $query->where(function ($q) use ($cari) {
                 $q->where('nomor_tagihan', 'like', "%{$cari}%")
                     ->orWhere('judul_tagihan', 'like', "%{$cari}%")
-                    ->orWhereHas('pesertaDidik', function ($sq) use ($cari) {
+                    ->orWhereHas('murid', function ($sq) use ($cari) {
                         $sq->where('nama_lengkap', 'like', "%{$cari}%")
                             ->orWhere('nisn', 'like', "%{$cari}%")
                             ->orWhere('nomor_induk', 'like', "%{$cari}%");
@@ -77,17 +77,18 @@ class TagihanAdminController extends Controller
             ->sum('total_terbayar');
 
         // Referensi untuk Modal Form Pembuatan Tagihan
-        $daftarSiswa = PesertaDidik::with('wali')
-            ->where('status_siswa', 'aktif')
+        $daftarMurid = Murid::with('wali')
+            ->where('status_murid', 'aktif')
             ->orderBy('nama_lengkap')
             ->get(['id', 'nama_lengkap', 'nisn', 'program_pendidikan', 'tingkat_kelas', 'wali_id']);
+        $daftarSiswa = $daftarMurid;
 
         // Daftar Orang Tua yang memiliki anak aktif
         $daftarWali = Pengguna::whereHas('anakWali', function ($q) {
-            $q->where('status_siswa', 'aktif');
+            $q->where('status_murid', 'aktif');
         })
             ->with(['anakWali' => function ($q) {
-                $q->where('status_siswa', 'aktif');
+                $q->where('status_murid', 'aktif');
             }])
             ->orderBy('nama')
             ->get();
@@ -97,13 +98,13 @@ class TagihanAdminController extends Controller
         $tahunAjaranAktif = TahunAjaran::where('is_aktif', true)->first() ?? TahunAjaran::latest()->first();
 
         // Daftar Paket Tahunan Terakhir
-        $daftarPaket = TagihanPaketTahunan::with(['pesertaDidik', 'wali', 'tahunAjaran'])
+        $daftarPaket = TagihanPaketTahunan::with(['murid', 'wali', 'tahunAjaran'])
             ->orderByDesc('id')
             ->limit(10)
             ->get();
 
         // Antrean Riwayat Cicilan yang Menunggu Verifikasi
-        $antreanCicilan = TagihanRiwayatPembayaran::with(['tagihan.pesertaDidik', 'tagihan.entitasTujuan', 'pembayar'])
+        $antreanCicilan = TagihanRiwayatPembayaran::with(['tagihan.murid', 'tagihan.entitasTujuan', 'pembayar'])
             ->where('status', 'menunggu_konfirmasi')
             ->orderBy('tanggal_bayar')
             ->get();
@@ -120,6 +121,7 @@ class TagihanAdminController extends Controller
             'totalLunas',
             'nominalTertunggak',
             'nominalTerbayar',
+            'daftarMurid',
             'daftarSiswa',
             'daftarWali',
             'daftarEntitas',
@@ -174,13 +176,13 @@ class TagihanAdminController extends Controller
 
     /**
      * Terbitkan Paket Tagihan Tahunan (Format 14 Baris Resmi PKBM Pintar Berbakat).
-     * Mendukung Single Siswa atau Terpadu Berbasis Wali Murid (Multi-Anak).
+     * Mendukung Single Murid atau Terpadu Berbasis Wali Murid (Multi-Anak).
      */
     public function storePaketTahunan(Request $request): RedirectResponse
     {
         $request->validate([
-            'mode_paket' => ['required', 'in:siswa,keluarga'],
-            'peserta_didik_id' => ['required_if:mode_paket,siswa', 'nullable', 'exists:peserta_didik,id'],
+            'mode_paket' => ['required', 'in:murid,siswa,keluarga'],
+            'peserta_didik_id' => ['required_if:mode_paket,murid', 'required_if:mode_paket,siswa', 'nullable', 'exists:peserta_didik,id'],
             'wali_id' => ['required_if:mode_paket,keluarga', 'nullable', 'exists:pengguna,id'],
             'tahun_ajaran_id' => ['nullable', 'exists:tahun_ajaran,id'],
             'tanggal_surat' => ['required', 'date'],
@@ -193,36 +195,36 @@ class TagihanAdminController extends Controller
         $sekolahEntitas = TagihanEntitasTujuan::where('kode', 'sekolah')->first();
         $yayasanEntitas = TagihanEntitasTujuan::where('kode', 'yayasan')->first();
 
-        $siswaList = [];
+        $muridList = [];
 
-        if ($mode === 'siswa') {
-            $siswa = PesertaDidik::findOrFail((int) $request->input('peserta_didik_id'));
-            $siswaList[] = $siswa;
+        if ($mode === 'murid' || $mode === 'siswa') {
+            $murid = Murid::findOrFail((int) $request->input('peserta_didik_id'));
+            $muridList[] = $murid;
         } else {
             $wali = Pengguna::findOrFail((int) $request->input('wali_id'));
-            $siswaList = PesertaDidik::where('wali_id', $wali->id)
-                ->where('status_siswa', 'aktif')
+            $muridList = Murid::where('wali_id', $wali->id)
+                ->where(fn ($q) => $q->where('status_murid', 'aktif')->orWhere('status_siswa', 'aktif'))
                 ->get();
 
-            if ($siswaList->isEmpty()) {
+            if ($muridList->isEmpty()) {
                 return redirect()->back()->with('error', 'Orang tua / wali ini belum memiliki data anak aktif di sistem.');
             }
         }
 
         $paketDibuat = [];
 
-        DB::transaction(function () use ($siswaList, $request, $tahun, $sekolahEntitas, $yayasanEntitas, &$paketDibuat) {
-            foreach ($siswaList as $siswa) {
+        DB::transaction(function () use ($muridList, $request, $tahun, $sekolahEntitas, $yayasanEntitas, &$paketDibuat) {
+            foreach ($muridList as $murid) {
                 $nomorSurat = TagihanPaketTahunan::generateNomorSurat($tahun);
 
-                $program = $request->input('program_layanan') ?: ($siswa->program_pendidikan ?? 'Intensif - Distance Learning');
-                $isKelasAkhir = in_array($siswa->tingkat_kelas, ['XII', '12', 'IX', '9', 'VI', '6'], true);
+                $program = $request->input('program_layanan') ?: ($murid->program_pendidikan ?? 'Intensif - Distance Learning');
+                $isKelasAkhir = in_array($murid->tingkat_kelas, ['XII', '12', 'IX', '9', 'VI', '6'], true);
 
                 $paket = TagihanPaketTahunan::create([
                     'nomor_surat' => $nomorSurat,
                     'tahun_ajaran_id' => $request->input('tahun_ajaran_id'),
-                    'peserta_didik_id' => $siswa->id,
-                    'wali_id' => $siswa->wali_id ?? $request->input('wali_id'),
+                    'peserta_didik_id' => $murid->id,
+                    'wali_id' => $murid->wali_id ?? $request->input('wali_id'),
                     'tanggal_surat' => $request->input('tanggal_surat'),
                     'program_layanan' => $program,
                     'total_kewajiban' => 0,
@@ -264,7 +266,7 @@ class TagihanAdminController extends Controller
                     TagihanPembayaran::create([
                         'nomor_tagihan' => $nomorTagihan,
                         'paket_tahunan_id' => $paket->id,
-                        'peserta_didik_id' => $siswa->id,
+                        'peserta_didik_id' => $murid->id,
                         'entitas_tujuan_id' => $item['entitas'],
                         'nomor_urut' => $item['no'],
                         'judul_tagihan' => $item['judul'],
@@ -309,7 +311,7 @@ class TagihanAdminController extends Controller
      */
     public function cetakSuratTahunan(TagihanPaketTahunan $paket): View
     {
-        $paket->load(['pesertaDidik', 'tahunAjaran', 'posTagihan.entitasTujuan']);
+        $paket->load(['murid', 'tahunAjaran', 'posTagihan.entitasTujuan']);
 
         return view('admin.keuangan.tagihan.cetak_surat_tahunan', compact('paket'));
     }
@@ -319,13 +321,13 @@ class TagihanAdminController extends Controller
      */
     public function cetakRekapKeluarga(Pengguna $wali): View
     {
-        $daftarAnak = PesertaDidik::where('wali_id', $wali->id)
-            ->where('status_siswa', 'aktif')
+        $daftarAnak = Murid::where('wali_id', $wali->id)
+            ->where(fn ($q) => $q->where('status_murid', 'aktif')->orWhere('status_siswa', 'aktif'))
             ->get();
 
         $anakIds = $daftarAnak->pluck('id')->toArray();
 
-        $tagihanSemua = TagihanPembayaran::with(['entitasTujuan', 'pesertaDidik'])
+        $tagihanSemua = TagihanPembayaran::with(['entitasTujuan', 'murid'])
             ->whereIn('peserta_didik_id', $anakIds)
             ->orderBy('tanggal_jatuh_tempo')
             ->get();
@@ -385,7 +387,7 @@ class TagihanAdminController extends Controller
         $url = $waService->generateLinkPengingatPos($tagihan);
 
         if (! $url) {
-            return redirect()->back()->with('error', 'Nomor WhatsApp orang tua / siswa tidak ditemukan atau tidak valid.');
+            return redirect()->back()->with('error', 'Nomor WhatsApp orang tua / murid tidak ditemukan atau tidak valid.');
         }
 
         return redirect()->away($url);

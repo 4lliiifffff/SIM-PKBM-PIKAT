@@ -478,7 +478,7 @@
                         </div>
                         <h3 class="text-base font-bold text-ink-900 mb-1">Pertanyaan FAQ Publik</h3>
                         <p class="text-xs text-muted-600 leading-relaxed mb-4">
-                            Kelola daftar pertanyaan umum calon siswa/masyarakat beserta jawabannya untuk ditampilkan pada accordion FAQ landing page.
+                            Kelola daftar pertanyaan umum calon murid/masyarakat beserta jawabannya untuk ditampilkan pada accordion FAQ landing page.
                         </p>
                     </div>
                     <a href="{{ route('admin.cms.faq.index') }}" class="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-600 hover:underline">

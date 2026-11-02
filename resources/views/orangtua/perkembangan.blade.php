@@ -74,7 +74,7 @@
         <div class="bg-white rounded-2xl border border-surface-border p-6 sm:p-8 shadow-xs mb-8">
             <div class="flex flex-wrap items-center justify-between gap-4 border-b border-surface-border pb-6 mb-6">
                 <div>
-                    <span class="text-[10px] font-bold text-muted-400 uppercase tracking-wider block">Warga Belajar / Siswa</span>
+                    <span class="text-[10px] font-bold text-muted-400 uppercase tracking-wider block">Murid / Murid</span>
                     <h2 class="text-xl font-bold text-ink-900 mt-0.5">{{ $selectedAnak->nama_lengkap }}</h2>
                     <span class="text-xs text-muted-600 block mt-0.5 font-mono">NISN: {{ $selectedAnak->nisn ?? '-' }} · Reg: {{ $selectedAnak->nomor_register }}</span>
                 </div>

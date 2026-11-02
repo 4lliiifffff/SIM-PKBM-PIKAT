@@ -123,7 +123,7 @@
             </div>
 
             {{-- Konversi ke PMB --}}
-            @if(in_array($pesan->kategori, ['calon_siswa', 'orang_tua']))
+            @if(in_array($pesan->kategori, ['calon_murid', 'calon_siswa', 'orang_tua']))
             <div class="bg-white rounded-lg border border-surface-border overflow-hidden">
                 <div class="px-6 py-5 border-b border-surface-border bg-emerald-50">
                     <h3 class="font-bold text-status-success text-base">Konversi ke PMB</h3>

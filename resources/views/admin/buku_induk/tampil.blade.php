@@ -1,6 +1,6 @@
 @extends('layouts.admin')
 
-@section('judul_halaman', 'Buku Induk - ' . $siswa->nama_lengkap)
+@section('judul_halaman', 'Buku Induk - ' . $murid->nama_lengkap)
 
 @section('breadcrumb')
     <nav class="flex items-center gap-1.5 text-sm text-muted-600">
@@ -8,7 +8,7 @@
         <span>/</span>
         <a href="{{ route('admin.buku_induk.index') }}" class="hover:text-ink-900 transition-colors">Buku Induk</a>
         <span>/</span>
-        <span class="font-semibold text-ink-900">Profil Siswa</span>
+        <span class="font-semibold text-ink-900">Profil Murid</span>
     </nav>
 @endsection
 
@@ -27,9 +27,9 @@
                     </div>
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
                         <div class="p-3 rounded-xl bg-surface-base border border-surface-border">
-                            <p class="font-bold text-ink-900 mb-1 flex items-center gap-1.5"><x-komponen.ikon nama="academic" kelas="w-4 h-4 text-navy-800" /> Akun Peserta Didik</p>
-                            <p class="text-muted-600">Username: <span class="font-mono font-bold text-ink-900">{{ $kred['siswa']['username'] }}</span></p>
-                            <p class="text-muted-600">Password: <span class="font-mono font-bold text-ink-900">{{ $kred['siswa']['password'] }}</span></p>
+                            <p class="font-bold text-ink-900 mb-1 flex items-center gap-1.5"><x-komponen.ikon nama="academic" kelas="w-4 h-4 text-navy-800" /> Akun Murid</p>
+                            <p class="text-muted-600">Username: <span class="font-mono font-bold text-ink-900">{{ $kred['murid']['username'] }}</span></p>
+                            <p class="text-muted-600">Password: <span class="font-mono font-bold text-ink-900">{{ $kred['murid']['password'] }}</span></p>
                         </div>
                         @if(!empty($kred['wali']))
                             <div class="p-3 rounded-xl bg-surface-base border border-surface-border">
@@ -46,13 +46,13 @@
                 <div>
                     @php
                         $pesanWa = "Halo! Berikut informasi akun login resmi SIMPIKAT PKBM Pintar Berbakat:\n\n"
-                            . "🎓 *AKUN SISWA*\nNama: {$kred['siswa']['nama']}\nUsername: {$kred['siswa']['username']}\nPassword: {$kred['siswa']['password']}\nPortal: " . url('/portal/masuk');
+                            . "🎓 *AKUN MURID*\nNama: {$kred['murid']['nama']}\nUsername: {$kred['murid']['username']}\nPassword: {$kred['murid']['password']}\nPortal: " . url('/portal/masuk');
                         if (!empty($kred['wali']) && isset($kred['wali']['password'])) {
                             $pesanWa .= "\n\n👨‍👩‍👧 *AKUN ORANG TUA / WALI*\nUsername: {$kred['wali']['username']}\nPassword: {$kred['wali']['password']}\nPortal: " . url('/portal/masuk');
                         }
                     @endphp
                     <button type="button"
-                            onclick="navigator.clipboard.writeText(`{{ addslashes($pesanWa) }}`).then(() => window.notifikasi.sukses('Teks informasi akun berhasil disalin ke clipboard! Siap dikirim ke WhatsApp orang tua/siswa.', 'Berhasil Disalin'))"
+                            onclick="navigator.clipboard.writeText(`{{ addslashes($pesanWa) }}`).then(() => window.notifikasi.sukses('Teks informasi akun berhasil disalin ke clipboard! Siap dikirim ke WhatsApp orang tua/murid.', 'Berhasil Disalin'))"
                             class="inline-flex items-center gap-2 px-4 py-2.5 bg-emerald-700 hover:bg-emerald-800 text-white rounded-xl text-xs font-bold uppercase tracking-wider transition-colors shadow-2xs">
                         <x-komponen.ikon nama="whatsapp" kelas="w-4 h-4" /> Salin Info Akun ke WA
                     </button>
@@ -61,8 +61,8 @@
         @endif
 
         {{-- Banner Notifikasi Khusus Murid Pindahan & Konfirmasi Dapodik --}}
-        @if($siswa->is_pindahan)
-            @if($siswa->is_pindahan_belum_dikonfirmasi)
+        @if($murid->is_pindahan)
+            @if($murid->is_pindahan_belum_dikonfirmasi)
                 <div class="mb-6 p-5 sm:p-6 rounded-2xl bg-amber-50/90 border border-amber-200 shadow-xs flex flex-col md:flex-row md:items-center md:justify-between gap-4">
                     <div class="flex items-start gap-3.5">
                         <div class="w-10 h-10 rounded-xl bg-amber-100 text-amber-800 flex items-center justify-center shrink-0 border border-amber-200 mt-0.5">
@@ -74,11 +74,11 @@
                                     Murid Pindahan Belum Dikonfirmasi ke Dapodik
                                 </h3>
                                 <span class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase bg-amber-200 text-amber-800">
-                                    Kelas {{ $siswa->tingkat_kelas }} (Sesuai Rombel)
+                                    Kelas {{ $murid->tingkat_kelas }} (Sesuai Rombel)
                                 </span>
                             </div>
                             <p class="text-xs text-amber-800 leading-relaxed">
-                                Siswa ini pindahan dari <span class="font-bold text-amber-950">{{ $siswa->pindahan_dari_sekolah }}</span> dan ditempatkan aktif di <span class="font-bold text-amber-950">Kelas {{ $siswa->tingkat_kelas }}</span> sesuai rombelnya. Status verifikasi mutasi Dapodik berstatus belum dikonfirmasi sambil menunggu verifikasi berkas mutasi dan rapor dari dinas.
+                                Murid ini pindahan dari <span class="font-bold text-amber-950">{{ $murid->pindahan_dari_sekolah }}</span> dan ditempatkan aktif di <span class="font-bold text-amber-950">Kelas {{ $murid->tingkat_kelas }}</span> sesuai rombelnya. Status verifikasi mutasi Dapodik berstatus belum dikonfirmasi sambil menunggu verifikasi berkas mutasi dan rapor dari dinas.
                             </p>
                         </div>
                     </div>
@@ -102,11 +102,11 @@
                                     Status Mutasi Dapodik: Terkonfirmasi Sah
                                 </h3>
                                 <span class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase bg-emerald-200 text-emerald-900">
-                                    Resmi Kelas {{ $siswa->tingkat_kelas }}
+                                    Resmi Kelas {{ $murid->tingkat_kelas }}
                                 </span>
                             </div>
                             <p class="text-xs text-emerald-800 leading-relaxed">
-                                Mutasi dari <span class="font-bold text-emerald-950">{{ $siswa->pindahan_dari_sekolah }}</span> telah diverifikasi dan disahkan ke Dapodik dengan Nomor Surat: <span class="font-mono font-bold text-emerald-950">{{ $siswa->nomor_surat_konfirmasi_dapodik ?? '-' }}</span> pada tanggal {{ $siswa->tanggal_konfirmasi_dapodik ? $siswa->tanggal_konfirmasi_dapodik->translatedFormat('d F Y') : '-' }}.
+                                Mutasi dari <span class="font-bold text-emerald-950">{{ $murid->pindahan_dari_sekolah }}</span> telah diverifikasi dan disahkan ke Dapodik dengan Nomor Surat: <span class="font-mono font-bold text-emerald-950">{{ $murid->nomor_surat_konfirmasi_dapodik ?? '-' }}</span> pada tanggal {{ $murid->tanggal_konfirmasi_dapodik ? $murid->tanggal_konfirmasi_dapodik->translatedFormat('d F Y') : '-' }}.
                             </p>
                         </div>
                     </div>
@@ -124,8 +124,8 @@
         {{-- Header Halaman --}}
         <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-8">
             <div class="flex items-center gap-4">
-                @if($siswa->pasfoto_url)
-                    <img src="{{ asset('storage/' . $siswa->pasfoto_url) }}" alt="Pasfoto" class="w-16 h-16 object-cover rounded-xl border border-surface-border shadow-sm flex-shrink-0">
+                @if($murid->pasfoto_url)
+                    <img src="{{ asset('storage/' . $murid->pasfoto_url) }}" alt="Pasfoto" class="w-16 h-16 object-cover rounded-xl border border-surface-border shadow-sm flex-shrink-0">
                 @else
                     <div class="w-16 h-16 rounded-xl border border-surface-border bg-surface-muted flex items-center justify-center text-2xl flex-shrink-0">
                         <x-komponen.ikon nama="user" kelas="w-8 h-8 text-muted-400" />
@@ -133,8 +133,8 @@
                 @endif
                 <div>
                     <div class="flex items-center gap-2">
-                        <span class="font-mono text-xs text-muted-600 font-semibold">{{ $siswa->nomor_register }}</span>
-                        @if($siswa->is_dikunci)
+                        <span class="font-mono text-xs text-muted-600 font-semibold">{{ $murid->nomor_register }}</span>
+                        @if($murid->is_dikunci)
                             <span class="px-2 py-0.5 rounded-full text-[9px] font-bold uppercase bg-status-success-bg text-status-success border border-status-success-border">
                                 <span class="inline-flex items-center gap-1"><x-komponen.ikon nama="lock" kelas="w-3.5 h-3.5" /> Sah & Dikunci</span>
                             </span>
@@ -143,8 +143,8 @@
                                 <span class="inline-flex items-center gap-1"><x-komponen.ikon nama="edit" kelas="w-3 h-3" /> Draft / Terbuka</span>
                             </span>
                         @endif
-                        @if($siswa->is_pindahan)
-                            @if($siswa->is_pindahan_belum_dikonfirmasi)
+                        @if($murid->is_pindahan)
+                            @if($murid->is_pindahan_belum_dikonfirmasi)
                                 <span class="px-2 py-0.5 rounded-full text-[9px] font-bold uppercase bg-amber-100 text-amber-800 border border-amber-300">
                                     Pindahan (Menunggu Konfirmasi Dapodik)
                                 </span>
@@ -156,24 +156,24 @@
                         @endif
                     </div>
                     <h1 class="text-3xl sm:text-4xl font-serif italic text-ink-900 tracking-tight mt-1">
-                        {{ $siswa->nama_lengkap }}
+                        {{ $murid->nama_lengkap }}
                     </h1>
                     <p class="text-xs sm:text-sm text-muted-600 font-medium mt-0.5">
-                        Terdaftar pada program <span class="font-semibold text-ink-900">{{ $siswa->program_pendidikan }}</span> (Kelas {{ $siswa->tingkat_kelas }}).
+                        Terdaftar pada program <span class="font-semibold text-ink-900">{{ $murid->program_pendidikan }}</span> (Kelas {{ $murid->tingkat_kelas }}).
                     </p>
                     <div class="flex flex-wrap items-center gap-2 mt-2.5 text-xs">
-                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-surface-muted border border-surface-border font-mono text-ink-900 font-semibold" title="Nomor Induk Siswa (NIS Lokal)">
-                            <span class="text-muted-500 font-sans text-[10px] uppercase font-bold">NIS:</span> {{ $siswa->nomor_induk ?: '-' }}
+                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-surface-muted border border-surface-border font-mono text-ink-900 font-semibold" title="Nomor Induk Murid (NIS Lokal)">
+                            <span class="text-muted-500 font-sans text-[10px] uppercase font-bold">NIS:</span> {{ $murid->nomor_induk ?: '-' }}
                         </span>
                         <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-surface-muted border border-surface-border font-mono text-ink-900 font-semibold" title="Nomor Induk Kependudukan (NIK)">
-                            <span class="text-muted-500 font-sans text-[10px] uppercase font-bold">NIK:</span> {{ $siswa->nik ?: '-' }}
+                            <span class="text-muted-500 font-sans text-[10px] uppercase font-bold">NIK:</span> {{ $murid->nik ?: '-' }}
                         </span>
-                        @if($siswa->nisn)
-                            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-50 border border-emerald-200 font-mono text-emerald-800 font-semibold" title="Nomor Induk Siswa Nasional (NISN)">
-                                <span class="text-emerald-700 font-sans text-[10px] uppercase font-bold">NISN:</span> {{ $siswa->nisn }}
+                        @if($murid->nisn)
+                            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-50 border border-emerald-200 font-mono text-emerald-800 font-semibold" title="Nomor Induk Murid Nasional (NISN)">
+                                <span class="text-emerald-700 font-sans text-[10px] uppercase font-bold">NISN:</span> {{ $murid->nisn }}
                             </span>
                         @else
-                            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-amber-50 border border-amber-200 text-amber-800 font-semibold text-[11px]" title="Antrean Approval Siswa Baru">
+                            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-amber-50 border border-amber-200 text-amber-800 font-semibold text-[11px]" title="Antrean Approval Murid Baru">
                                 <span class="text-amber-700 font-sans text-[10px] uppercase font-bold">NISN:</span> Belum Terbit (Antrean Approval)
                             </span>
                         @endif
@@ -181,16 +181,16 @@
                 </div>
             </div>
             <div class="flex flex-wrap items-center gap-2">
-                <x-komponen.ui.tombol tautan="{{ route('admin.buku_induk.cetak', $siswa->id) }}" target="_blank" varian="primary" ukuran="sm" ikon="printer">
+                <x-komponen.ui.tombol tautan="{{ route('admin.buku_induk.cetak', $murid->id) }}" target="_blank" varian="primary" ukuran="sm" ikon="printer">
                     Cetak Buku Induk
                 </x-komponen.ui.tombol>
-                <x-komponen.ui.tombol tautan="{{ route('admin.buku_induk.edit', $siswa->id) }}" varian="secondary" ukuran="sm" ikon="edit">
+                <x-komponen.ui.tombol tautan="{{ route('admin.buku_induk.edit', $murid->id) }}" varian="secondary" ukuran="sm" ikon="edit">
                     Edit Data
                 </x-komponen.ui.tombol>
-                <form method="POST" action="{{ route('admin.buku_induk.kunci', $siswa->id) }}" class="inline">
+                <form method="POST" action="{{ route('admin.buku_induk.kunci', $murid->id) }}" class="inline">
                     @csrf
-                    <x-komponen.ui.tombol tipe="submit" varian="{{ $siswa->is_dikunci ? 'amber' : 'emerald' }}" ukuran="sm" ikon="{{ $siswa->is_dikunci ? 'unlock' : 'lock' }}">
-                        {{ $siswa->is_dikunci ? 'Buka Kunci Berkas' : 'Kunci Berkas & Sahkan' }}
+                    <x-komponen.ui.tombol tipe="submit" varian="{{ $murid->is_dikunci ? 'amber' : 'emerald' }}" ukuran="sm" ikon="{{ $murid->is_dikunci ? 'unlock' : 'lock' }}">
+                        {{ $murid->is_dikunci ? 'Buka Kunci Berkas' : 'Kunci Berkas & Sahkan' }}
                     </x-komponen.ui.tombol>
                 </form>
                 <x-komponen.ui.tombol tautan="{{ route('admin.buku_induk.index') }}" varian="ghost" ukuran="sm" ikon="arrow-left">
@@ -208,8 +208,8 @@
             <button type="button" @click="tab = 'dapodik'" :class="tab === 'dapodik' ? 'border-ink-900 text-ink-900' : 'border-transparent text-muted-600 hover:text-ink-900'"
                     class="px-4 py-2.5 text-xs font-bold uppercase tracking-wider border-b-2 transition-all whitespace-nowrap cursor-pointer flex items-center gap-1.5">
                 <span>Konfirmasi Dapodik & Mutasi</span>
-                @if($siswa->is_pindahan)
-                    @if($siswa->is_pindahan_belum_dikonfirmasi)
+                @if($murid->is_pindahan)
+                    @if($murid->is_pindahan_belum_dikonfirmasi)
                         <span class="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span>
                     @else
                         <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
@@ -230,73 +230,73 @@
         <div x-show="tab === 'buku_induk'" class="space-y-6" x-cloak>
             {{-- Bagian A, B, C, D --}}
             <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                {{-- A. Diri Siswa --}}
+                {{-- A. Diri Murid --}}
                 <div class="bg-white rounded-xl border border-surface-border p-6 shadow-2xs">
                     <h3 class="text-xs font-bold text-ink-900 uppercase tracking-wider border-b border-surface-border pb-3.5 mb-4">
-                        A. Keterangan Tentang Diri Siswa
+                        A. Keterangan Tentang Diri Murid
                     </h3>
                     <table class="w-full text-xs text-muted-600 divide-y divide-surface-muted">
                         <tr class="py-2.5 flex justify-between gap-4">
                             <td class="font-semibold text-ink-900">1. Nama Lengkap (Panggilan)</td>
-                            <td class="text-right font-medium">{{ $siswa->nama_lengkap }} ({{ $siswa->nama_panggilan ?? '-' }})</td>
+                            <td class="text-right font-medium">{{ $murid->nama_lengkap }} ({{ $murid->nama_panggilan ?? '-' }})</td>
                         </tr>
                         <tr class="py-2.5 flex justify-between gap-4">
-                            <td class="font-semibold text-ink-900">2. Nomor Induk Siswa (NIS)</td>
-                            <td class="text-right font-mono font-bold text-ink-900">{{ $siswa->nomor_induk ?: '-' }}</td>
+                            <td class="font-semibold text-ink-900">2. Nomor Induk Murid (NIS)</td>
+                            <td class="text-right font-mono font-bold text-ink-900">{{ $murid->nomor_induk ?: '-' }}</td>
                         </tr>
                         <tr class="py-2.5 flex justify-between gap-4">
                             <td class="font-semibold text-ink-900">3. Nomor Induk Kependudukan (NIK)</td>
-                            <td class="text-right font-mono font-bold text-ink-900">{{ $siswa->nik ?: '-' }}</td>
+                            <td class="text-right font-mono font-bold text-ink-900">{{ $murid->nik ?: '-' }}</td>
                         </tr>
                         <tr class="py-2.5 flex justify-between gap-4">
-                            <td class="font-semibold text-ink-900">4. Nomor Induk Siswa Nasional (NISN)</td>
-                            <td class="text-right font-mono font-bold {{ $siswa->nisn ? 'text-emerald-700' : 'text-amber-700' }}">
-                                {{ $siswa->nisn ?: 'Belum Terbit (Antrean Approval)' }}
+                            <td class="font-semibold text-ink-900">4. Nomor Induk Murid Nasional (NISN)</td>
+                            <td class="text-right font-mono font-bold {{ $murid->nisn ? 'text-emerald-700' : 'text-amber-700' }}">
+                                {{ $murid->nisn ?: 'Belum Terbit (Antrean Approval)' }}
                             </td>
                         </tr>
                         <tr class="py-2.5 flex justify-between gap-4">
                             <td class="font-semibold text-ink-900">5. Nomor Register Abadi</td>
-                            <td class="text-right font-mono font-bold text-ink-900">{{ $siswa->nomor_register }}</td>
+                            <td class="text-right font-mono font-bold text-ink-900">{{ $murid->nomor_register }}</td>
                         </tr>
                         <tr class="py-2.5 flex justify-between gap-4">
                             <td class="font-semibold text-ink-900">6. Jenis Kelamin</td>
-                            <td class="text-right font-medium">{{ $siswa->jenis_kelamin == 'L' ? 'Laki-laki' : 'Perempuan' }}</td>
+                            <td class="text-right font-medium">{{ $murid->jenis_kelamin == 'L' ? 'Laki-laki' : 'Perempuan' }}</td>
                         </tr>
                         <tr class="py-2.5 flex justify-between gap-4">
                             <td class="font-semibold text-ink-900">7. Tempat & Tanggal Lahir</td>
-                            <td class="text-right font-medium">{{ $siswa->tempat_lahir }}, {{ $siswa->tanggal_lahir ? $siswa->tanggal_lahir->translatedFormat('d F Y') : '-' }}</td>
+                            <td class="text-right font-medium">{{ $murid->tempat_lahir }}, {{ $murid->tanggal_lahir ? $murid->tanggal_lahir->translatedFormat('d F Y') : '-' }}</td>
                         </tr>
                         <tr class="py-2.5 flex justify-between gap-4">
                             <td class="font-semibold text-ink-900">8. Agama</td>
-                            <td class="text-right font-medium">{{ $siswa->agama }}</td>
+                            <td class="text-right font-medium">{{ $murid->agama }}</td>
                         </tr>
                         <tr class="py-2.5 flex justify-between gap-4">
                             <td class="font-semibold text-ink-900">9. Kewarganegaraan</td>
-                            <td class="text-right font-medium">{{ $siswa->kewarganegaraan }}</td>
+                            <td class="text-right font-medium">{{ $murid->kewarganegaraan }}</td>
                         </tr>
                         <tr class="py-2.5 flex justify-between gap-4">
                             <td class="font-semibold text-ink-900">6. Anak Keberapa</td>
-                            <td class="text-right font-medium">{{ $siswa->anak_keberapa ?? '-' }}</td>
+                            <td class="text-right font-medium">{{ $murid->anak_keberapa ?? '-' }}</td>
                         </tr>
                         <tr class="py-2.5 flex justify-between gap-4">
                             <td class="font-semibold text-ink-900">7. Jumlah Saudara Kandung</td>
-                            <td class="text-right font-medium">{{ $siswa->jumlah_saudara_kandung }} orang</td>
+                            <td class="text-right font-medium">{{ $murid->jumlah_saudara_kandung }} orang</td>
                         </tr>
                         <tr class="py-2.5 flex justify-between gap-4">
                             <td class="font-semibold text-ink-900">8. Jumlah Saudara Tiri</td>
-                            <td class="text-right font-medium">{{ $siswa->jumlah_saudara_tiri }} orang</td>
+                            <td class="text-right font-medium">{{ $murid->jumlah_saudara_tiri }} orang</td>
                         </tr>
                         <tr class="py-2.5 flex justify-between gap-4">
                             <td class="font-semibold text-ink-900">9. Jumlah Saudara Angkat</td>
-                            <td class="text-right font-medium">{{ $siswa->jumlah_saudara_angkat }} orang</td>
+                            <td class="text-right font-medium">{{ $murid->jumlah_saudara_angkat }} orang</td>
                         </tr>
                         <tr class="py-2.5 flex justify-between gap-4">
                             <td class="font-semibold text-ink-900">10. Anak Yatim / Yatim Piatu</td>
-                            <td class="text-right font-medium">{{ $siswa->status_yatim ?? 'Tidak' }}</td>
+                            <td class="text-right font-medium">{{ $murid->status_yatim ?? 'Tidak' }}</td>
                         </tr>
                         <tr class="py-2.5 flex justify-between gap-4">
                             <td class="font-semibold text-ink-900">11. Bahasa Sehari-hari</td>
-                            <td class="text-right font-medium">{{ $siswa->bahasa_harian ?? '-' }}</td>
+                            <td class="text-right font-medium">{{ $murid->bahasa_harian ?? '-' }}</td>
                         </tr>
                     </table>
                 </div>
@@ -310,19 +310,19 @@
                         <table class="w-full text-xs text-muted-600 divide-y divide-surface-muted">
                             <tr class="py-2.5 flex justify-between gap-4">
                                 <td class="font-semibold text-ink-900">12. Alamat Rumah</td>
-                                <td class="text-right font-medium w-2/3">{{ $siswa->alamat_lengkap }}</td>
+                                <td class="text-right font-medium w-2/3">{{ $murid->alamat_lengkap }}</td>
                             </tr>
                             <tr class="py-2.5 flex justify-between gap-4">
                                 <td class="font-semibold text-ink-900">13. Nomor Telepon / WA</td>
-                                <td class="text-right font-medium font-mono">{{ $siswa->nomor_wa }}</td>
+                                <td class="text-right font-medium font-mono">{{ $murid->nomor_wa }}</td>
                             </tr>
                             <tr class="py-2.5 flex justify-between gap-4">
                                 <td class="font-semibold text-ink-900">14. Tinggal / Kost</td>
-                                <td class="text-right font-medium">{{ $siswa->tinggal_dengan ?? '-' }}</td>
+                                <td class="text-right font-medium">{{ $murid->tinggal_dengan ?? '-' }}</td>
                             </tr>
                             <tr class="py-2.5 flex justify-between gap-4">
                                 <td class="font-semibold text-ink-900">15. Jarak ke Sekolah</td>
-                                <td class="text-right font-medium">{{ $siswa->jarak_sekolah ?? '-' }}</td>
+                                <td class="text-right font-medium">{{ $murid->jarak_sekolah ?? '-' }}</td>
                             </tr>
                         </table>
                     </div>
@@ -334,21 +334,21 @@
                         <table class="w-full text-xs text-muted-600 divide-y divide-surface-muted">
                             <tr class="py-2.5 flex justify-between gap-4">
                                 <td class="font-semibold text-ink-900">16. Golongan Darah</td>
-                                <td class="text-right font-medium font-bold text-rose-600">{{ $siswa->golongan_darah ?? '-' }}</td>
+                                <td class="text-right font-medium font-bold text-rose-600">{{ $murid->golongan_darah ?? '-' }}</td>
                             </tr>
                             <tr class="py-2.5 flex justify-between gap-4">
                                 <td class="font-semibold text-ink-900">17. Penyakit Pernah Diderita</td>
-                                <td class="text-right font-medium">{{ $siswa->penyakit_diderita ?? '-' }}</td>
+                                <td class="text-right font-medium">{{ $murid->penyakit_diderita ?? '-' }}</td>
                             </tr>
                             <tr class="py-2.5 flex justify-between gap-4">
                                 <td class="font-semibold text-ink-900">18. Kelainan Jasmani</td>
-                                <td class="text-right font-medium">{{ $siswa->kelainan_jasmani ?? '-' }}</td>
+                                <td class="text-right font-medium">{{ $murid->kelainan_jasmani ?? '-' }}</td>
                             </tr>
                             <tr class="py-2.5 flex justify-between gap-4">
                                 <td class="font-semibold text-ink-900">19. Tinggi & Berat Badan</td>
                                 <td class="text-right font-medium">
-                                    @if($siswa->tinggi_badan) {{ $siswa->tinggi_badan }} cm @else - @endif /
-                                    @if($siswa->berat_badan) {{ $siswa->berat_badan }} kg @else - @endif
+                                    @if($murid->tinggi_badan) {{ $murid->tinggi_badan }} cm @else - @endif /
+                                    @if($murid->berat_badan) {{ $murid->berat_badan }} kg @else - @endif
                                 </td>
                             </tr>
                         </table>
@@ -364,22 +364,22 @@
                 <div class="grid grid-cols-1 md:grid-cols-3 gap-6 text-xs text-muted-600">
                     <div>
                         <h4 class="font-bold text-ink-900 uppercase mb-2">20. Pendidikan Sebelumnya</h4>
-                        <p class="py-1"><span class="font-medium text-ink-900">Lulusan Dari:</span> {{ $siswa->pendidikan_sebelumnya_lulusan ?? '-' }}</p>
-                        <p class="py-1"><span class="font-medium text-ink-900">Tanggal STTB:</span> {{ $siswa->pendidikan_sebelumnya_tanggal_sttb ? $siswa->pendidikan_sebelumnya_tanggal_sttb->translatedFormat('d F Y') : '-' }}</p>
-                        <p class="py-1"><span class="font-medium text-ink-900">Nomor STTB:</span> {{ $siswa->pendidikan_sebelumnya_nomor_sttb ?? '-' }}</p>
-                        <p class="py-1"><span class="font-medium text-ink-900">Lama Belajar:</span> {{ $siswa->pendidikan_sebelumnya_lama_belajar ?? '-' }}</p>
+                        <p class="py-1"><span class="font-medium text-ink-900">Lulusan Dari:</span> {{ $murid->pendidikan_sebelumnya_lulusan ?? '-' }}</p>
+                        <p class="py-1"><span class="font-medium text-ink-900">Tanggal STTB:</span> {{ $murid->pendidikan_sebelumnya_tanggal_sttb ? $murid->pendidikan_sebelumnya_tanggal_sttb->translatedFormat('d F Y') : '-' }}</p>
+                        <p class="py-1"><span class="font-medium text-ink-900">Nomor STTB:</span> {{ $murid->pendidikan_sebelumnya_nomor_sttb ?? '-' }}</p>
+                        <p class="py-1"><span class="font-medium text-ink-900">Lama Belajar:</span> {{ $murid->pendidikan_sebelumnya_lama_belajar ?? '-' }}</p>
                     </div>
                     <div>
                         <h4 class="font-bold text-ink-900 uppercase mb-2">21. Pindahan</h4>
-                        <p class="py-1"><span class="font-medium text-ink-900">Dari Sekolah:</span> {{ $siswa->pindahan_dari_sekolah ?? '-' }}</p>
-                        <p class="py-1"><span class="font-medium text-ink-900">Alasan Pindah:</span> {{ $siswa->pindahan_alasan ?? '-' }}</p>
+                        <p class="py-1"><span class="font-medium text-ink-900">Dari Sekolah:</span> {{ $murid->pindahan_dari_sekolah ?? '-' }}</p>
+                        <p class="py-1"><span class="font-medium text-ink-900">Alasan Pindah:</span> {{ $murid->pindahan_alasan ?? '-' }}</p>
                     </div>
                     <div>
                         <h4 class="font-bold text-ink-900 uppercase mb-2">22. Diterima Di Sekolah Ini</h4>
-                        <p class="py-1"><span class="font-medium text-ink-900">Tingkat/Rombel:</span> Kelas {{ $siswa->tingkat_kelas }} ({{ $siswa->diterima_di_kelompok ?? '-' }})</p>
-                        <p class="py-1"><span class="font-medium text-ink-900">Program:</span> {{ $siswa->program_pendidikan }}</p>
-                        <p class="py-1"><span class="font-medium text-ink-900">Jurusan:</span> {{ $siswa->diterima_di_jurusan ?? 'Umum' }}</p>
-                        <p class="py-1"><span class="font-medium text-ink-900">Tanggal Diterima:</span> {{ $siswa->diterima_di_tanggal ? $siswa->diterima_di_tanggal->translatedFormat('d F Y') : '-' }}</p>
+                        <p class="py-1"><span class="font-medium text-ink-900">Tingkat/Rombel:</span> Kelas {{ $murid->tingkat_kelas }} ({{ $murid->diterima_di_kelompok ?? '-' }})</p>
+                        <p class="py-1"><span class="font-medium text-ink-900">Program:</span> {{ $murid->program_pendidikan }}</p>
+                        <p class="py-1"><span class="font-medium text-ink-900">Jurusan:</span> {{ $murid->diterima_di_jurusan ?? 'Umum' }}</p>
+                        <p class="py-1"><span class="font-medium text-ink-900">Tanggal Diterima:</span> {{ $murid->diterima_di_tanggal ? $murid->diterima_di_tanggal->translatedFormat('d F Y') : '-' }}</p>
                     </div>
                 </div>
             </div>
@@ -393,39 +393,39 @@
                     {{-- Ayah --}}
                     <div class="space-y-2">
                         <h4 class="font-bold text-ink-900 uppercase border-b pb-1 mb-2">E. Ayah Kandung</h4>
-                        <p><span class="font-semibold text-ink-900">Nama:</span> {{ $siswa->nama_ayah ?? '-' }}</p>
-                        <p><span class="font-semibold text-ink-900">Lahir:</span> {{ $siswa->tempat_lahir_ayah ?? '-' }}, {{ $siswa->tanggal_lahir_ayah ? $siswa->tanggal_lahir_ayah->translatedFormat('d F Y') : '-' }}</p>
-                        <p><span class="font-semibold text-ink-900">Agama/WNI:</span> {{ $siswa->agama_ayah ?? '-' }} / {{ $siswa->kewarganegaraan_ayah ?? '-' }}</p>
-                        <p><span class="font-semibold text-ink-900">Didik/Kerja:</span> {{ $siswa->pendidikan_ayah ?? '-' }} / {{ $siswa->pekerjaan_ayah ?? '-' }}</p>
-                        <p><span class="font-semibold text-ink-900">Penghasilan:</span> {{ $siswa->penghasilan_ayah ?? '-' }}</p>
-                        <p><span class="font-semibold text-ink-900">Telepon:</span> {{ $siswa->telepon_ayah ?? '-' }}</p>
-                        <p><span class="font-semibold text-ink-900">Alamat:</span> {{ $siswa->alamat_ayah ?? '-' }}</p>
-                        <p><span class="font-semibold text-ink-900">Status:</span> {{ $siswa->status_hidup_ayah ?? 'Masih Hidup' }}</p>
+                        <p><span class="font-semibold text-ink-900">Nama:</span> {{ $murid->nama_ayah ?? '-' }}</p>
+                        <p><span class="font-semibold text-ink-900">Lahir:</span> {{ $murid->tempat_lahir_ayah ?? '-' }}, {{ $murid->tanggal_lahir_ayah ? $murid->tanggal_lahir_ayah->translatedFormat('d F Y') : '-' }}</p>
+                        <p><span class="font-semibold text-ink-900">Agama/WNI:</span> {{ $murid->agama_ayah ?? '-' }} / {{ $murid->kewarganegaraan_ayah ?? '-' }}</p>
+                        <p><span class="font-semibold text-ink-900">Didik/Kerja:</span> {{ $murid->pendidikan_ayah ?? '-' }} / {{ $murid->pekerjaan_ayah ?? '-' }}</p>
+                        <p><span class="font-semibold text-ink-900">Penghasilan:</span> {{ $murid->penghasilan_ayah ?? '-' }}</p>
+                        <p><span class="font-semibold text-ink-900">Telepon:</span> {{ $murid->telepon_ayah ?? '-' }}</p>
+                        <p><span class="font-semibold text-ink-900">Alamat:</span> {{ $murid->alamat_ayah ?? '-' }}</p>
+                        <p><span class="font-semibold text-ink-900">Status:</span> {{ $murid->status_hidup_ayah ?? 'Masih Hidup' }}</p>
                     </div>
 
                     {{-- Ibu --}}
                     <div class="space-y-2">
                         <h4 class="font-bold text-ink-900 uppercase border-b pb-1 mb-2">F. Ibu Kandung</h4>
-                        <p><span class="font-semibold text-ink-900">Nama:</span> {{ $siswa->nama_ibu ?? '-' }}</p>
-                        <p><span class="font-semibold text-ink-900">Lahir:</span> {{ $siswa->tempat_lahir_ibu ?? '-' }}, {{ $siswa->tanggal_lahir_ibu ? $siswa->tanggal_lahir_ibu->translatedFormat('d F Y') : '-' }}</p>
-                        <p><span class="font-semibold text-ink-900">Agama/WNI:</span> {{ $siswa->agama_ibu ?? '-' }} / {{ $siswa->kewarganegaraan_ibu ?? '-' }}</p>
-                        <p><span class="font-semibold text-ink-900">Didik/Kerja:</span> {{ $siswa->pendidikan_ibu ?? '-' }} / {{ $siswa->pekerjaan_ibu ?? '-' }}</p>
-                        <p><span class="font-semibold text-ink-900">Penghasilan:</span> {{ $siswa->penghasilan_ibu ?? '-' }}</p>
-                        <p><span class="font-semibold text-ink-900">Telepon:</span> {{ $siswa->telepon_ibu ?? '-' }}</p>
-                        <p><span class="font-semibold text-ink-900">Alamat:</span> {{ $siswa->alamat_ibu ?? '-' }}</p>
-                        <p><span class="font-semibold text-ink-900">Status:</span> {{ $siswa->status_hidup_ibu ?? 'Masih Hidup' }}</p>
+                        <p><span class="font-semibold text-ink-900">Nama:</span> {{ $murid->nama_ibu ?? '-' }}</p>
+                        <p><span class="font-semibold text-ink-900">Lahir:</span> {{ $murid->tempat_lahir_ibu ?? '-' }}, {{ $murid->tanggal_lahir_ibu ? $murid->tanggal_lahir_ibu->translatedFormat('d F Y') : '-' }}</p>
+                        <p><span class="font-semibold text-ink-900">Agama/WNI:</span> {{ $murid->agama_ibu ?? '-' }} / {{ $murid->kewarganegaraan_ibu ?? '-' }}</p>
+                        <p><span class="font-semibold text-ink-900">Didik/Kerja:</span> {{ $murid->pendidikan_ibu ?? '-' }} / {{ $murid->pekerjaan_ibu ?? '-' }}</p>
+                        <p><span class="font-semibold text-ink-900">Penghasilan:</span> {{ $murid->penghasilan_ibu ?? '-' }}</p>
+                        <p><span class="font-semibold text-ink-900">Telepon:</span> {{ $murid->telepon_ibu ?? '-' }}</p>
+                        <p><span class="font-semibold text-ink-900">Alamat:</span> {{ $murid->alamat_ibu ?? '-' }}</p>
+                        <p><span class="font-semibold text-ink-900">Status:</span> {{ $murid->status_hidup_ibu ?? 'Masih Hidup' }}</p>
                     </div>
 
                     {{-- Wali --}}
                     <div class="space-y-2">
                         <h4 class="font-bold text-ink-900 uppercase border-b pb-1 mb-2">G. Wali</h4>
-                        <p><span class="font-semibold text-ink-900">Nama:</span> {{ $siswa->nama_wali ?? '-' }}</p>
-                        <p><span class="font-semibold text-ink-900">Lahir:</span> {{ $siswa->tempat_lahir_wali ?? '-' }}, {{ $siswa->tanggal_lahir_wali ? $siswa->tanggal_lahir_wali->translatedFormat('d F Y') : '-' }}</p>
-                        <p><span class="font-semibold text-ink-900">Agama/WNI:</span> {{ $siswa->agama_wali ?? '-' }} / {{ $siswa->kewarganegaraan_wali ?? '-' }}</p>
-                        <p><span class="font-semibold text-ink-900">Didik/Kerja:</span> {{ $siswa->pendidikan_wali ?? '-' }} / {{ $siswa->pekerjaan_wali ?? '-' }}</p>
-                        <p><span class="font-semibold text-ink-900">Penghasilan:</span> {{ $siswa->penghasilan_wali ?? '-' }}</p>
-                        <p><span class="font-semibold text-ink-900">Telepon:</span> {{ $siswa->telepon_wali ?? '-' }}</p>
-                        <p><span class="font-semibold text-ink-900">Alamat:</span> {{ $siswa->alamat_wali ?? '-' }}</p>
+                        <p><span class="font-semibold text-ink-900">Nama:</span> {{ $murid->nama_wali ?? '-' }}</p>
+                        <p><span class="font-semibold text-ink-900">Lahir:</span> {{ $murid->tempat_lahir_wali ?? '-' }}, {{ $murid->tanggal_lahir_wali ? $murid->tanggal_lahir_wali->translatedFormat('d F Y') : '-' }}</p>
+                        <p><span class="font-semibold text-ink-900">Agama/WNI:</span> {{ $murid->agama_wali ?? '-' }} / {{ $murid->kewarganegaraan_wali ?? '-' }}</p>
+                        <p><span class="font-semibold text-ink-900">Didik/Kerja:</span> {{ $murid->pendidikan_wali ?? '-' }} / {{ $murid->pekerjaan_wali ?? '-' }}</p>
+                        <p><span class="font-semibold text-ink-900">Penghasilan:</span> {{ $murid->penghasilan_wali ?? '-' }}</p>
+                        <p><span class="font-semibold text-ink-900">Telepon:</span> {{ $murid->telepon_wali ?? '-' }}</p>
+                        <p><span class="font-semibold text-ink-900">Alamat:</span> {{ $murid->alamat_wali ?? '-' }}</p>
                     </div>
                 </div>
             </div>
@@ -437,24 +437,24 @@
                     {{-- Hobi --}}
                     <div class="bg-white rounded-xl border border-surface-border p-6 shadow-2xs">
                         <h3 class="text-xs font-bold text-ink-900 uppercase tracking-wider border-b border-surface-border pb-3 mb-4">
-                            H. Kegemaran Siswa
+                            H. Kegemaran Murid
                         </h3>
                         <table class="w-full text-xs text-muted-600 divide-y divide-surface-muted">
                             <tr class="py-2 flex justify-between gap-4">
                                 <td class="font-semibold text-ink-900">49. Kesenian</td>
-                                <td class="text-right font-medium">{{ $siswa->hobi_kesenian ?? '-' }}</td>
+                                <td class="text-right font-medium">{{ $murid->hobi_kesenian ?? '-' }}</td>
                             </tr>
                             <tr class="py-2 flex justify-between gap-4">
                                 <td class="font-semibold text-ink-900">50. Olah Raga</td>
-                                <td class="text-right font-medium">{{ $siswa->hobi_olahraga ?? '-' }}</td>
+                                <td class="text-right font-medium">{{ $murid->hobi_olahraga ?? '-' }}</td>
                             </tr>
                             <tr class="py-2 flex justify-between gap-4">
                                 <td class="font-semibold text-ink-900">51. Organisasi / Sosial</td>
-                                <td class="text-right font-medium">{{ $siswa->hobi_organisasi ?? '-' }}</td>
+                                <td class="text-right font-medium">{{ $murid->hobi_organisasi ?? '-' }}</td>
                             </tr>
                             <tr class="py-2 flex justify-between gap-4">
                                 <td class="font-semibold text-ink-900">52. Lain-lain</td>
-                                <td class="text-right font-medium">{{ $siswa->hobi_lainnya ?? '-' }}</td>
+                                <td class="text-right font-medium">{{ $murid->hobi_lainnya ?? '-' }}</td>
                             </tr>
                         </table>
                     </div>
@@ -462,26 +462,26 @@
                     {{-- Perkembangan & Keluar --}}
                     <div class="bg-white rounded-xl border border-surface-border p-6 shadow-2xs">
                         <h3 class="text-xs font-bold text-ink-900 uppercase tracking-wider border-b border-surface-border pb-3 mb-4">
-                            I. Perkembangan Siswa
+                            I. Perkembangan Murid
                         </h3>
                         <table class="w-full text-xs text-muted-600 divide-y divide-surface-muted">
                             <tr class="py-2 flex justify-between gap-4">
                                 <td class="font-semibold text-ink-900">53. Beasiswa</td>
-                                <td class="text-right font-medium">{{ $siswa->perkembangan_beasiswa ?? '-' }}</td>
+                                <td class="text-right font-medium">{{ $murid->perkembangan_beasiswa ?? '-' }}</td>
                             </tr>
                             <tr class="py-2 flex justify-between gap-4">
                                 <td class="font-semibold text-ink-900">54. Meninggalkan Sekolah</td>
                                 <td class="text-right font-medium">
-                                    @if($siswa->meninggalkan_sekolah_tanggal)
-                                        Tgl {{ $siswa->meninggalkan_sekolah_tanggal->translatedFormat('d/m/Y') }} ({{ $siswa->meninggalkan_sekolah_alasan }})
+                                    @if($murid->meninggalkan_sekolah_tanggal)
+                                        Tgl {{ $murid->meninggalkan_sekolah_tanggal->translatedFormat('d/m/Y') }} ({{ $murid->meninggalkan_sekolah_alasan }})
                                     @else - @endif
                                 </td>
                             </tr>
                             <tr class="py-2 flex justify-between gap-4">
                                 <td class="font-semibold text-ink-900">55. Tamat Belajar / STTB</td>
                                 <td class="text-right font-medium">
-                                    @if($siswa->akhir_pendidikan_tamat)
-                                        {{ $siswa->akhir_pendidikan_tamat }} (No. STTB: {{ $siswa->akhir_pendidikan_nomor_sttb ?? '-' }})
+                                    @if($murid->akhir_pendidikan_tamat)
+                                        {{ $murid->akhir_pendidikan_tamat }} (No. STTB: {{ $murid->akhir_pendidikan_nomor_sttb ?? '-' }})
                                     @else - @endif
                                 </td>
                             </tr>
@@ -496,19 +496,19 @@
                         <table class="w-full text-xs text-muted-600 divide-y divide-surface-muted">
                             <tr class="py-2 flex justify-between gap-4">
                                 <td class="font-semibold text-ink-900">56. Melanjutkan Di</td>
-                                <td class="text-right font-medium">{{ $siswa->selesai_melanjutkan_di ?? '-' }}</td>
+                                <td class="text-right font-medium">{{ $murid->selesai_melanjutkan_di ?? '-' }}</td>
                             </tr>
                             <tr class="py-2 flex justify-between gap-4">
                                 <td class="font-semibold text-ink-900">57. Bekerja</td>
                                 <td class="text-right font-medium">
-                                    @if($siswa->selesai_bekerja_perusahaan)
-                                        Di {{ $siswa->selesai_bekerja_perusahaan }} @if($siswa->selesai_bekerja_tanggal) (Mulai {{ $siswa->selesai_bekerja_tanggal->translatedFormat('d/m/Y') }}) @endif
+                                    @if($murid->selesai_bekerja_perusahaan)
+                                        Di {{ $murid->selesai_bekerja_perusahaan }} @if($murid->selesai_bekerja_tanggal) (Mulai {{ $murid->selesai_bekerja_tanggal->translatedFormat('d/m/Y') }}) @endif
                                     @else - @endif
                                 </td>
                             </tr>
                             <tr class="py-2 flex justify-between gap-4">
                                 <td class="font-semibold text-ink-900">58. Penghasilan</td>
-                                <td class="text-right font-medium">{{ $siswa->selesai_bekerja_penghasilan ?? '-' }}</td>
+                                <td class="text-right font-medium">{{ $murid->selesai_bekerja_penghasilan ?? '-' }}</td>
                             </tr>
                         </table>
                     </div>
@@ -518,11 +518,11 @@
                 <div class="space-y-6">
                     <div class="bg-white rounded-xl border border-surface-border p-6 shadow-2xs">
                         <h3 class="text-xs font-bold text-ink-900 uppercase tracking-wider border-b border-surface-border pb-3 mb-4">
-                            K. Catatan Prestasi Siswa
+                            K. Catatan Prestasi Murid
                         </h3>
-                        @if($siswa->catatan_prestasi && is_array($siswa->catatan_prestasi) && count($siswa->catatan_prestasi) > 0)
+                        @if($murid->catatan_prestasi && is_array($murid->catatan_prestasi) && count($murid->catatan_prestasi) > 0)
                             <div class="divide-y divide-surface-muted">
-                                @foreach($siswa->catatan_prestasi as $idx => $pres)
+                                @foreach($murid->catatan_prestasi as $idx => $pres)
                                     <div class="py-3 text-xs text-muted-600">
                                         <div class="flex items-center justify-between font-semibold text-ink-900">
                                             <span>{{ $idx + 1 }}. {{ $pres['nama'] }}</span>
@@ -544,7 +544,7 @@
                             L. Lain-lain
                         </h3>
                         <p class="text-xs text-muted-600 leading-relaxed font-medium">
-                            {{ $siswa->lain_lain ?? 'Tidak ada catatan tambahan.' }}
+                            {{ $murid->lain_lain ?? 'Tidak ada catatan tambahan.' }}
                         </p>
                     </div>
                 </div>
@@ -553,17 +553,17 @@
 
         {{-- TAB: KONFIRMASI DAPODIK & MUTASI KELAS --}}
         <div x-show="tab === 'dapodik'" class="space-y-6" x-cloak>
-            @if(!$siswa->is_pindahan)
+            @if(!$murid->is_pindahan)
                 <div class="bg-white rounded-xl border border-surface-border p-6 shadow-2xs text-center py-12">
                     <div class="w-12 h-12 rounded-2xl bg-surface-base border border-surface-border flex items-center justify-center mx-auto mb-3 text-muted-400">
                         <x-komponen.ikon nama="academic" kelas="w-6 h-6" />
                     </div>
                     <h3 class="text-sm font-bold text-ink-900 uppercase tracking-wider">Bukan Murid Pindahan</h3>
                     <p class="text-xs text-muted-600 max-w-md mx-auto mt-1 leading-relaxed">
-                        Peserta didik ini terdaftar sebagai murid baru reguler yang memulai pendidikan dari tingkat awal program ({{ $siswa->program_pendidikan }} - Kelas {{ $siswa->tingkat_kelas }}). Jika siswa ini merupakan pindahan dari sekolah lain, silakan perbarui pada menu Edit Data.
+                        Murid ini terdaftar sebagai murid baru reguler yang memulai pendidikan dari tingkat awal program ({{ $murid->program_pendidikan }} - Kelas {{ $murid->tingkat_kelas }}). Jika murid ini merupakan pindahan dari sekolah lain, silakan perbarui pada menu Edit Data.
                     </p>
                     <div class="mt-4">
-                        <x-komponen.ui.tombol tautan="{{ route('admin.buku_induk.edit', $siswa->id) }}" varian="secondary" ukuran="sm" ikon="edit" label="Ubah Menjadi Siswa Pindahan" />
+                        <x-komponen.ui.tombol tautan="{{ route('admin.buku_induk.edit', $murid->id) }}" varian="secondary" ukuran="sm" ikon="edit" label="Ubah Menjadi Murid Pindahan" />
                     </div>
                 </div>
             @else
@@ -572,8 +572,8 @@
                     <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6 border-b border-surface-border pb-6">
                         <div>
                             <div class="flex items-center gap-2">
-                                <span class="text-xs font-bold uppercase tracking-wider text-muted-600">Alur Mutasi Siswa & Dapodik</span>
-                                @if($siswa->is_pindahan_terkonfirmasi)
+                                <span class="text-xs font-bold uppercase tracking-wider text-muted-600">Alur Mutasi Murid & Dapodik</span>
+                                @if($murid->is_pindahan_terkonfirmasi)
                                     <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase bg-emerald-100 text-emerald-800 border border-emerald-300">
                                         Terkonfirmasi Sah ke Dapodik
                                     </span>
@@ -587,11 +587,11 @@
                                 Verifikasi Penyetaraan Kelas & Rapor Pindahan
                             </h2>
                             <p class="text-xs text-muted-600 mt-1 max-w-2xl leading-relaxed">
-                                Sesuai ketentuan: Siswa pindahan ditempatkan langsung di kelas rombel yang sesuai (Kelas {{ $siswa->tingkat_kelas }}). Menu ini mencatat verifikasi surat pernyataan mutasi dan pengesahan Dapodik dari dinas pendidikan.
+                                Sesuai ketentuan: Murid pindahan ditempatkan langsung di kelas rombel yang sesuai (Kelas {{ $murid->tingkat_kelas }}). Menu ini mencatat verifikasi surat pernyataan mutasi dan pengesahan Dapodik dari dinas pendidikan.
                             </p>
                         </div>
                         <div class="flex flex-wrap items-center gap-2 shrink-0">
-                            @if($siswa->is_pindahan_belum_dikonfirmasi)
+                            @if($murid->is_pindahan_belum_dikonfirmasi)
                                 <button type="button"
                                         onclick="document.getElementById('modal-konfirmasi-dapodik').showModal()"
                                         class="px-4 py-2.5 bg-emerald-700 hover:bg-emerald-800 text-white rounded-xl text-xs font-bold tracking-wider transition-colors shadow-2xs flex items-center gap-2 cursor-pointer">
@@ -603,7 +603,7 @@
                                         class="px-3.5 py-2 bg-surface-muted hover:bg-surface-border text-ink-900 border border-surface-border rounded-xl text-xs font-bold tracking-wider transition-colors cursor-pointer flex items-center gap-1.5">
                                     <x-komponen.ikon nama="edit" kelas="w-4 h-4" /> Perbarui Data Konfirmasi
                                 </button>
-                                <form method="POST" action="{{ route('admin.buku_induk.batalkan_konfirmasi_dapodik', $siswa->id) }}" onsubmit="return confirm('Apakah Anda yakin ingin membatalkan konfirmasi Dapodik? Status verifikasi siswa akan dikembalikan ke Belum Terverifikasi.')">
+                                <form method="POST" action="{{ route('admin.buku_induk.batalkan_konfirmasi_dapodik', $murid->id) }}" onsubmit="return confirm('Apakah Anda yakin ingin membatalkan konfirmasi Dapodik? Status verifikasi murid akan dikembalikan ke Belum Terverifikasi.')">
                                     @csrf
                                     <button type="submit"
                                             class="px-3.5 py-2 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 rounded-xl text-xs font-bold tracking-wider transition-colors cursor-pointer flex items-center gap-1.5">
@@ -612,7 +612,7 @@
                                 </form>
                             @endif
 
-                            <a href="{{ route('admin.pengajuan_dapodik.index', ['q' => $siswa->nama_lengkap]) }}"
+                            <a href="{{ route('admin.pengajuan_dapodik.index', ['q' => $murid->nama_lengkap]) }}"
                                class="px-3.5 py-2 bg-navy-50 hover:bg-navy-100 text-navy-800 border border-navy-200 rounded-xl text-xs font-bold tracking-wider transition-colors inline-flex items-center gap-1.5 shadow-2xs min-h-[44px] sm:min-h-0">
                                 <x-komponen.ikon nama="arrow-path" kelas="w-4 h-4 text-navy-800" />
                                 <span>Pelacakan Dapodik Disdik</span>
@@ -623,19 +623,19 @@
                     {{-- Komparasi Tingkat Kelas: Kelas Rombel vs Kelas Pengajuan --}}
                     <div class="grid grid-cols-1 md:grid-cols-3 gap-4 pt-6">
                         {{-- Kartu 1: Kelas Efektif Saat Ini --}}
-                        <div class="p-4 rounded-xl border {{ $siswa->is_pindahan_terkonfirmasi ? 'bg-emerald-50/50 border-emerald-200' : 'bg-amber-50/60 border-amber-200' }}">
-                            <span class="text-[10px] font-bold uppercase tracking-wider {{ $siswa->is_pindahan_terkonfirmasi ? 'text-emerald-800' : 'text-amber-800' }}">
+                        <div class="p-4 rounded-xl border {{ $murid->is_pindahan_terkonfirmasi ? 'bg-emerald-50/50 border-emerald-200' : 'bg-amber-50/60 border-amber-200' }}">
+                            <span class="text-[10px] font-bold uppercase tracking-wider {{ $murid->is_pindahan_terkonfirmasi ? 'text-emerald-800' : 'text-amber-800' }}">
                                 Kelas Tercatat Saat Ini (Sesuai Rombel)
                             </span>
                             <div class="flex items-baseline gap-2 mt-1">
-                                <span class="text-2xl font-bold font-mono text-ink-900">Kelas {{ $siswa->tingkat_kelas }}</span>
-                                <span class="text-xs text-muted-600">({{ $siswa->program_pendidikan }})</span>
+                                <span class="text-2xl font-bold font-mono text-ink-900">Kelas {{ $murid->tingkat_kelas }}</span>
+                                <span class="text-xs text-muted-600">({{ $murid->program_pendidikan }})</span>
                             </div>
                             <p class="text-[11px] text-muted-600 mt-1 leading-relaxed">
-                                @if($siswa->is_pindahan_terkonfirmasi)
+                                @if($murid->is_pindahan_terkonfirmasi)
                                     Kelas telah disahkan dan diakui secara definitif di Dapodik.
                                 @else
-                                    Tercatat aktif di rombel kelas {{ $siswa->tingkat_kelas }} dengan status belum terverifikasi Dapodik.
+                                    Tercatat aktif di rombel kelas {{ $murid->tingkat_kelas }} dengan status belum terverifikasi Dapodik.
                                 @endif
                             </p>
                         </div>
@@ -647,9 +647,9 @@
                             </span>
                             <div class="flex items-baseline gap-2 mt-1">
                                 <span class="text-2xl font-bold font-mono text-navy-800">
-                                    Kelas {{ $siswa->tingkat_kelas_pengajuan ?? $siswa->tingkat_kelas }}
+                                    Kelas {{ $murid->tingkat_kelas_pengajuan ?? $murid->tingkat_kelas }}
                                 </span>
-                                <span class="text-xs text-muted-600">({{ $siswa->pindahan_dari_sekolah }})</span>
+                                <span class="text-xs text-muted-600">({{ $murid->pindahan_dari_sekolah }})</span>
                             </div>
                             <p class="text-[11px] text-muted-600 mt-1 leading-relaxed">
                                 Tingkat kelas riil berdasarkan transkrip rapor terakhir dari sekolah asal.
@@ -663,7 +663,7 @@
                             </span>
                             <div class="flex items-baseline gap-2 mt-1">
                                 <span class="text-2xl font-bold font-mono text-slate-700">
-                                    Kelas {{ \App\Models\PesertaDidik::getKelasAwalProgram($siswa->program_pendidikan) }}
+                                    Kelas {{ \App\Models\Murid::getKelasAwalProgram($murid->program_pendidikan) }}
                                 </span>
                             </div>
                             <p class="text-[11px] text-muted-600 mt-1 leading-relaxed">
@@ -678,27 +678,27 @@
                     {{-- Informasi Sekolah Asal & Surat Pernyataan --}}
                     <div class="bg-white rounded-xl border border-surface-border p-6 shadow-2xs space-y-4">
                         <h3 class="text-xs font-bold text-ink-900 uppercase tracking-wider border-b border-surface-border pb-3 flex items-center justify-between">
-                            <span>1. Data Sekolah Asal & Pernyataan Siswa</span>
+                            <span>1. Data Sekolah Asal & Pernyataan Murid</span>
                             <x-komponen.ikon nama="document-text" kelas="w-4 h-4 text-muted-400" />
                         </h3>
                         <table class="w-full text-xs text-muted-600 divide-y divide-surface-muted">
                             <tr class="py-2.5 flex justify-between gap-4">
                                 <td class="font-semibold text-ink-900">Sekolah Asal</td>
-                                <td class="text-right font-medium">{{ $siswa->pindahan_dari_sekolah ?? '-' }}</td>
+                                <td class="text-right font-medium">{{ $murid->pindahan_dari_sekolah ?? '-' }}</td>
                             </tr>
                             <tr class="py-2.5 flex justify-between gap-4">
                                 <td class="font-semibold text-ink-900">Alasan Pindah</td>
-                                <td class="text-right font-medium">{{ $siswa->pindahan_alasan ?? '-' }}</td>
+                                <td class="text-right font-medium">{{ $murid->pindahan_alasan ?? '-' }}</td>
                             </tr>
                             <tr class="py-2.5 flex justify-between gap-4">
                                 <td class="font-semibold text-ink-900">Nomor Surat Pernyataan</td>
-                                <td class="text-right font-mono font-medium text-ink-900">{{ $siswa->nomor_surat_pernyataan ?? 'Belum dicatat' }}</td>
+                                <td class="text-right font-mono font-medium text-ink-900">{{ $murid->nomor_surat_pernyataan ?? 'Belum dicatat' }}</td>
                             </tr>
                             <tr class="py-2.5 flex justify-between gap-4">
                                 <td class="font-semibold text-ink-900">Berkas Surat & Rapor</td>
                                 <td class="text-right font-medium">
-                                    @if($siswa->berkas_surat_pernyataan_url)
-                                        <a href="{{ $siswa->berkas_surat_pernyataan_url }}" target="_blank"
+                                    @if($murid->berkas_surat_pernyataan_url)
+                                        <a href="{{ $murid->berkas_surat_pernyataan_url }}" target="_blank"
                                            class="inline-flex items-center gap-1 text-navy-800 hover:text-navy-900 font-semibold underline">
                                             <x-komponen.ikon nama="arrow-down-tray" kelas="w-3.5 h-3.5" /> Lihat / Unduh Berkas
                                         </a>
@@ -720,7 +720,7 @@
                             <tr class="py-2.5 flex justify-between gap-4">
                                 <td class="font-semibold text-ink-900">Status Konfirmasi</td>
                                 <td class="text-right font-medium">
-                                    @if($siswa->is_pindahan_terkonfirmasi)
+                                    @if($murid->is_pindahan_terkonfirmasi)
                                         <span class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase bg-emerald-100 text-emerald-800">Terkonfirmasi</span>
                                     @else
                                         <span class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase bg-amber-100 text-amber-800">Belum Dikonfirmasi</span>
@@ -729,23 +729,23 @@
                             </tr>
                             <tr class="py-2.5 flex justify-between gap-4">
                                 <td class="font-semibold text-ink-900">Nomor Surat Konfirmasi</td>
-                                <td class="text-right font-mono font-medium text-ink-900">{{ $siswa->nomor_surat_konfirmasi_dapodik ?? 'Menunggu konfirmasi TU' }}</td>
+                                <td class="text-right font-mono font-medium text-ink-900">{{ $murid->nomor_surat_konfirmasi_dapodik ?? 'Menunggu konfirmasi TU' }}</td>
                             </tr>
                             <tr class="py-2.5 flex justify-between gap-4">
                                 <td class="font-semibold text-ink-900">Tanggal Pengesahan</td>
                                 <td class="text-right font-medium">
-                                    {{ $siswa->tanggal_konfirmasi_dapodik ? $siswa->tanggal_konfirmasi_dapodik->translatedFormat('d F Y') : '-' }}
+                                    {{ $murid->tanggal_konfirmasi_dapodik ? $murid->tanggal_konfirmasi_dapodik->translatedFormat('d F Y') : '-' }}
                                 </td>
                             </tr>
                             <tr class="py-2.5 flex justify-between gap-4">
                                 <td class="font-semibold text-ink-900">Catatan Verifikator</td>
-                                <td class="text-right font-medium text-slate-700 italic max-w-xs">{{ $siswa->catatan_konfirmasi_dapodik ?? 'Tidak ada catatan khusus.' }}</td>
+                                <td class="text-right font-medium text-slate-700 italic max-w-xs">{{ $murid->catatan_konfirmasi_dapodik ?? 'Tidak ada catatan khusus.' }}</td>
                             </tr>
                         </table>
                     </div>
                 </div>
 
-                {{-- Dokumen Terkait di Arsip Siswa (Table-to-Card Pattern) --}}
+                {{-- Dokumen Terkait di Arsip Murid (Table-to-Card Pattern) --}}
                 <div class="bg-white rounded-xl border border-surface-border p-6 shadow-2xs">
                     <h3 class="text-xs font-bold text-ink-900 uppercase tracking-wider border-b border-surface-border pb-3 mb-4 flex items-center justify-between">
                         <span>Berkas Pendukung Mutasi & Persyaratan di SIMPIKAT</span>
@@ -753,7 +753,7 @@
                     </h3>
 
                     @php
-                        $dokumenTerkait = $siswa->dokumen->filter(function($d) {
+                        $dokumenTerkait = $murid->dokumen->filter(function($d) {
                             return in_array($d->jenis_dokumen, ['surat_mutasi', 'rapor_sebelumnya', 'ijazah_terakhir', 'lainnya']);
                         });
                     @endphp
@@ -813,7 +813,7 @@
                         </div>
                     @else
                         <div class="text-center py-6">
-                            <p class="text-xs text-muted-400">Belum ada berkas surat mutasi atau rapor yang diarsipkan ke dokumen siswa.</p>
+                            <p class="text-xs text-muted-400">Belum ada berkas surat mutasi atau rapor yang diarsipkan ke dokumen murid.</p>
                         </div>
                     @endif
                 </div>
@@ -828,7 +828,7 @@
             ikon="clipboard-document-check"
             warnaIkon="emerald"
             lebar="lg"
-            formAction="{{ route('admin.buku_induk.konfirmasi_dapodik', $siswa->id) }}"
+            formAction="{{ route('admin.buku_induk.konfirmasi_dapodik', $murid->id) }}"
             formMethod="POST"
             enctype="multipart/form-data"
             teksSubmit="Konfirmasi & Sahkan Kelas"
@@ -841,7 +841,7 @@
                         SOP Mutasi Dapodik
                     </p>
                     <p class="text-[11px] leading-relaxed">
-                        Pengesahan ini memvalidasi dan mengesahkan status kesiswaan pada rombel (Kelas {{ $siswa->tingkat_kelas }}) secara resmi di Dapodik berdasarkan hasil verifikasi berkas mutasi dan rapor sekolah asal ({{ $siswa->pindahan_dari_sekolah }}).
+                        Pengesahan ini memvalidasi dan mengesahkan status kesiswaan pada rombel (Kelas {{ $murid->tingkat_kelas }}) secara resmi di Dapodik berdasarkan hasil verifikasi berkas mutasi dan rapor sekolah asal ({{ $murid->pindahan_dari_sekolah }}).
                     </p>
                 </div>
 
@@ -851,7 +851,7 @@
                     </label>
                     <input type="text"
                            name="nomor_surat_konfirmasi_dapodik"
-                           value="{{ old('nomor_surat_konfirmasi_dapodik', $siswa->nomor_surat_konfirmasi_dapodik ?? 'DPD/MUTASI/' . date('Y') . '/' . str_pad((string)$siswa->id, 4, '0', STR_PAD_LEFT)) }}"
+                           value="{{ old('nomor_surat_konfirmasi_dapodik', $murid->nomor_surat_konfirmasi_dapodik ?? 'DPD/MUTASI/' . date('Y') . '/' . str_pad((string)$murid->id, 4, '0', STR_PAD_LEFT)) }}"
                            placeholder="Contoh: 421.9/120/DISDIK/2026 atau DPD/MUTASI/2026/001"
                            required
                            class="w-full px-3.5 py-2.5 text-xs font-medium border border-slate-200 rounded-xl bg-white text-slate-900 focus:outline-none focus:border-navy-800">
@@ -864,7 +864,7 @@
                         </label>
                         <input type="date"
                                name="tanggal_konfirmasi_dapodik"
-                               value="{{ old('tanggal_konfirmasi_dapodik', $siswa->tanggal_konfirmasi_dapodik ? $siswa->tanggal_konfirmasi_dapodik->toDateString() : date('Y-m-d')) }}"
+                               value="{{ old('tanggal_konfirmasi_dapodik', $murid->tanggal_konfirmasi_dapodik ? $murid->tanggal_konfirmasi_dapodik->toDateString() : date('Y-m-d')) }}"
                                required
                                class="w-full px-3.5 py-2.5 text-xs font-medium border border-slate-200 rounded-xl bg-white text-slate-900 focus:outline-none focus:border-navy-800">
                     </div>
@@ -874,7 +874,7 @@
                         </label>
                         <input type="text"
                                name="tingkat_kelas_tujuan"
-                               value="{{ old('tingkat_kelas_tujuan', $siswa->tingkat_kelas_pengajuan ?? $siswa->tingkat_kelas) }}"
+                               value="{{ old('tingkat_kelas_tujuan', $murid->tingkat_kelas_pengajuan ?? $murid->tingkat_kelas) }}"
                                placeholder="Contoh: 12"
                                required
                                class="w-full px-3.5 py-2.5 text-xs font-medium border border-slate-200 rounded-xl bg-white text-slate-900 focus:outline-none focus:border-navy-800">
@@ -883,11 +883,11 @@
 
                 <div>
                     <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
-                        Nomor Surat Pernyataan Siswa / Orang Tua
+                        Nomor Surat Pernyataan Murid / Orang Tua
                     </label>
                     <input type="text"
                            name="nomor_surat_pernyataan"
-                           value="{{ old('nomor_surat_pernyataan', $siswa->nomor_surat_pernyataan) }}"
+                           value="{{ old('nomor_surat_pernyataan', $murid->nomor_surat_pernyataan) }}"
                            placeholder="Contoh: SP-MUTASI/ORTU/2026/04"
                            class="w-full px-3.5 py-2.5 text-xs font-medium border border-slate-200 rounded-xl bg-white text-slate-900 focus:outline-none focus:border-navy-800">
                 </div>
@@ -909,7 +909,7 @@
                     <textarea name="catatan_konfirmasi_dapodik"
                               rows="3"
                               placeholder="Contoh: Berkas surat mutasi dan transkrip rapor semester 1-4 telah diverifikasi cocok dengan data NISN di Dapodik..."
-                              class="w-full px-3.5 py-2.5 text-xs font-medium border border-slate-200 rounded-xl bg-white text-slate-900 focus:outline-none focus:border-navy-800 resize-none">{{ old('catatan_konfirmasi_dapodik', $siswa->catatan_konfirmasi_dapodik) }}</textarea>
+                              class="w-full px-3.5 py-2.5 text-xs font-medium border border-slate-200 rounded-xl bg-white text-slate-900 focus:outline-none focus:border-navy-800 resize-none">{{ old('catatan_konfirmasi_dapodik', $murid->catatan_konfirmasi_dapodik) }}</textarea>
                 </div>
             </div>
         </x-komponen.ui.modal-operasional>
@@ -920,9 +920,9 @@
                 <div class="flex items-center justify-between border-b border-surface-border pb-4 mb-6">
                     <div>
                         <h3 class="text-base font-bold text-ink-900">Riwayat e-Raport / Lembar Hasil Belajar</h3>
-                        <p class="text-xs text-muted-600 mt-0.5">Daftar lembar nilai yang telah diterbitkan atau draf untuk peserta didik ini.</p>
+                        <p class="text-xs text-muted-600 mt-0.5">Daftar lembar nilai yang telah diterbitkan atau draf untuk murid ini.</p>
                     </div>
-                    <x-komponen.ui.tombol tautan="{{ route('admin.buku_induk.rapor.buat', $siswa->id) }}" varian="primary" ukuran="sm" ikon="plus" label="Buat Rapor Baru" />
+                    <x-komponen.ui.tombol tautan="{{ route('admin.buku_induk.rapor.buat', $murid->id) }}" varian="primary" ukuran="sm" ikon="plus" label="Buat Rapor Baru" />
                 </div>
 
                 {{-- Desktop Table View --}}
@@ -938,7 +938,7 @@
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-surface-border">
-                            @forelse($siswa->rapor as $r)
+                            @forelse($murid->rapor as $r)
                                 <tr class="hover:bg-surface-subtle transition-colors">
                                     <td class="px-5 py-4 font-semibold text-ink-900">
                                         T.A. {{ $r->tahunAjaran->kode ?? '-' }}
@@ -955,15 +955,15 @@
                                         @endif
                                     </td>
                                     <td class="px-5 py-4 text-right flex justify-end gap-2">
-                                        <a href="{{ route('admin.buku_induk.rapor.tampil', [$siswa->id, $r->id]) }}"
+                                        <a href="{{ route('admin.buku_induk.rapor.tampil', [$murid->id, $r->id]) }}"
                                            class="px-2.5 py-1.5 bg-surface-muted hover:bg-surface-border text-ink-900 border border-surface-border rounded-md font-semibold transition-colors">
                                             Buka Rapor
                                         </a>
-                                        <a href="{{ route('admin.buku_induk.rapor.edit', [$siswa->id, $r->id]) }}"
+                                        <a href="{{ route('admin.buku_induk.rapor.edit', [$murid->id, $r->id]) }}"
                                            class="px-2.5 py-1.5 bg-white hover:bg-surface-muted text-muted-600 border border-surface-border rounded-md font-semibold transition-colors">
                                             Edit Nilai
                                         </a>
-                                        <form method="POST" action="{{ route('admin.buku_induk.rapor.hapus', [$siswa->id, $r->id]) }}"
+                                        <form method="POST" action="{{ route('admin.buku_induk.rapor.hapus', [$murid->id, $r->id]) }}"
                                               onsubmit="return confirm('Apakah Anda yakin ingin menghapus lembar rapor beserta seluruh nilainya secara permanen?')">
                                             @csrf
                                             @method('DELETE')
@@ -975,7 +975,7 @@
                                 </tr>
                             @empty
                                 <tr>
-                                    <td colspan="5" class="px-5 py-8 text-center text-muted-400 font-medium">Belum ada lembar rapor yang dibuat untuk siswa ini.</td>
+                                    <td colspan="5" class="px-5 py-8 text-center text-muted-400 font-medium">Belum ada lembar rapor yang dibuat untuk murid ini.</td>
                                 </tr>
                             @endforelse
                         </tbody>
@@ -984,7 +984,7 @@
 
                 {{-- Mobile Card View --}}
                 <div class="block md:hidden divide-y divide-surface-border">
-                    @forelse($siswa->rapor as $r)
+                    @forelse($murid->rapor as $r)
                         <div class="py-4 space-y-3">
                             <div class="flex items-start justify-between gap-2">
                                 <div>
@@ -1004,15 +1004,15 @@
                             </div>
 
                             <div class="flex items-center gap-2 pt-1">
-                                <a href="{{ route('admin.buku_induk.rapor.tampil', [$siswa->id, $r->id]) }}"
+                                <a href="{{ route('admin.buku_induk.rapor.tampil', [$murid->id, $r->id]) }}"
                                    class="flex-1 inline-flex items-center justify-center px-3 py-2 bg-surface-muted hover:bg-surface-border text-ink-900 border border-surface-border rounded-lg text-xs font-semibold transition-colors min-h-[44px]">
                                     Buka Rapor
                                 </a>
-                                <a href="{{ route('admin.buku_induk.rapor.edit', [$siswa->id, $r->id]) }}"
+                                <a href="{{ route('admin.buku_induk.rapor.edit', [$murid->id, $r->id]) }}"
                                    class="flex-1 inline-flex items-center justify-center px-3 py-2 bg-white hover:bg-surface-muted text-muted-600 border border-surface-border rounded-lg text-xs font-semibold transition-colors min-h-[44px]">
                                     Edit Nilai
                                 </a>
-                                <form method="POST" action="{{ route('admin.buku_induk.rapor.hapus', [$siswa->id, $r->id]) }}"
+                                <form method="POST" action="{{ route('admin.buku_induk.rapor.hapus', [$murid->id, $r->id]) }}"
                                       onsubmit="return confirm('Apakah Anda yakin ingin menghapus lembar rapor beserta seluruh nilainya secara permanen?')" class="flex-1">
                                     @csrf
                                     @method('DELETE')
@@ -1024,7 +1024,7 @@
                         </div>
                     @empty
                         <div class="py-8 text-center text-muted-400 text-xs font-medium">
-                            Belum ada lembar rapor yang dibuat untuk siswa ini.
+                            Belum ada lembar rapor yang dibuat untuk murid ini.
                         </div>
                     @endforelse
                 </div>
@@ -1039,13 +1039,13 @@
                     <div class="flex items-center justify-between border-b border-surface-border pb-3 mb-4">
                         <h3 class="text-xs font-bold text-ink-900 uppercase tracking-wider flex items-center gap-2">
                             <x-komponen.ikon nama="document" kelas="w-4 h-4 text-navy-800" />
-                            Berkas / Dokumen Pendukung Terunggah ({{ $siswa->dokumen ? count($siswa->dokumen) : 0 }})
+                            Berkas / Dokumen Pendukung Terunggah ({{ $murid->dokumen ? count($murid->dokumen) : 0 }})
                         </h3>
                     </div>
 
-                    @if($siswa->dokumen && count($siswa->dokumen) > 0)
+                    @if($murid->dokumen && count($murid->dokumen) > 0)
                         <div class="space-y-3">
-                            @foreach($siswa->dokumen as $dok)
+                            @foreach($murid->dokumen as $dok)
                                 <div class="flex items-center justify-between border border-surface-border p-3.5 rounded-xl bg-surface-base hover:bg-slate-50 transition-colors">
                                     <div class="min-w-0 pr-3">
                                         <div class="flex items-center gap-2">
@@ -1061,7 +1061,7 @@
                                            class="px-3 py-1.5 bg-white border border-surface-border hover:border-navy-800 text-ink-900 hover:text-navy-800 rounded-lg text-[10px] font-bold uppercase transition-colors inline-flex items-center gap-1 shadow-2xs">
                                             <x-komponen.ikon nama="arrow-down-tray" kelas="w-3.5 h-3.5" /> Lihat / Unduh
                                         </a>
-                                        <form action="{{ route('admin.buku_induk.hapus_dokumen', [$siswa->id, $dok->id]) }}" method="POST"
+                                        <form action="{{ route('admin.buku_induk.hapus_dokumen', [$murid->id, $dok->id]) }}" method="POST"
                                               onsubmit="return confirm('Apakah Anda yakin ingin menghapus berkas dokumen ini?')">
                                             @csrf
                                             @method('DELETE')
@@ -1073,7 +1073,7 @@
                         </div>
                     @else
                         <div class="p-6 text-center border-2 border-dashed border-slate-200 rounded-xl bg-slate-50/50">
-                            <p class="text-xs text-muted-500 font-medium">Belum ada berkas KK, KTP, Akta, atau Surat Psikolog yang diunggah untuk siswa ini.</p>
+                            <p class="text-xs text-muted-500 font-medium">Belum ada berkas KK, KTP, Akta, atau Surat Psikolog yang diunggah untuk murid ini.</p>
                         </div>
                     @endif
                 </div>
@@ -1084,7 +1084,7 @@
                         <x-komponen.ikon nama="plus" kelas="w-4 h-4 text-emerald-600" />
                         Unggah Berkas Dokumen Susulan
                     </h3>
-                    <form method="POST" action="{{ route('admin.buku_induk.unggah_dokumen', $siswa->id) }}" enctype="multipart/form-data" class="space-y-4">
+                    <form method="POST" action="{{ route('admin.buku_induk.unggah_dokumen', $murid->id) }}" enctype="multipart/form-data" class="space-y-4">
                         @csrf
                         <div>
                             <label class="block text-[10px] font-bold text-muted-600 uppercase tracking-wider mb-1.5">Jenis Dokumen Persyaratan</label>
@@ -1092,7 +1092,7 @@
                                 <optgroup label="Identitas & Kependudukan">
                                     <option value="kk">Kartu Keluarga (KK)</option>
                                     <option value="akta">Akta Kelahiran</option>
-                                    <option value="ktp_siswa">KTP / KIA Murid (Opsional jika belum punya)</option>
+                                    <option value="ktp_murid">KTP / KIA Murid (Opsional jika belum punya)</option>
                                     <option value="ktp_ayah">KTP Ayah Kandung</option>
                                     <option value="ktp_ibu">KTP Ibu Kandung</option>
                                     <option value="ktp_wali">KTP Wali Murid</option>
@@ -1131,7 +1131,7 @@
                     <h3 class="font-bold text-ink-900 text-xs uppercase tracking-wider border-b border-surface-border pb-3 mb-4">
                         Catat Log Inspeksi / Pemeriksaan Berkas
                     </h3>
-                    <form method="POST" action="{{ route('admin.buku_induk.inspek', $siswa->id) }}">
+                    <form method="POST" action="{{ route('admin.buku_induk.inspek', $murid->id) }}">
                         @csrf
                         <div class="mb-4">
                             <label class="block text-[10px] font-bold text-muted-600 uppercase tracking-wider mb-1.5">Jabatan Pemeriksa</label>
@@ -1156,9 +1156,9 @@
                     <h3 class="text-xs font-bold text-ink-900 uppercase tracking-wider border-b border-surface-border pb-3 mb-4">
                         Riwayat Pemeriksaan Buku Induk
                     </h3>
-                    @if($siswa->pemeriksaanBukuInduk && count($siswa->pemeriksaanBukuInduk) > 0)
+                    @if($murid->pemeriksaanBukuInduk && count($murid->pemeriksaanBukuInduk) > 0)
                         <div class="space-y-4">
-                            @foreach($siswa->pemeriksaanBukuInduk as $insp)
+                            @foreach($murid->pemeriksaanBukuInduk as $insp)
                                 <div class="text-xs border-l-2 border-ink-900 pl-3.5 py-1">
                                     <div class="flex items-center justify-between text-muted-600 font-medium">
                                         <span class="font-bold text-ink-900">{{ $insp->pemeriksa->nama ?? 'Pemeriksa' }}</span>

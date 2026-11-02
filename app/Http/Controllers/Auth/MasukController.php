@@ -6,7 +6,7 @@ namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
 use App\Models\Pengguna;
-use App\Models\PesertaDidik;
+use App\Models\Murid;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -62,18 +62,18 @@ class MasukController extends Controller
                 'password' => $request->kata_sandi,
             ], $request->boolean('remember'));
 
-            // 3. Jika belum berhasil, periksa apakah input adalah NISN, NIS (Nomor Induk), atau Nomor Register Peserta Didik
+            // 3. Jika belum berhasil, periksa apakah input adalah NISN, NIS (Nomor Induk), atau Nomor Register Murid
             if (! $berhasil) {
-                $pesertaDidik = PesertaDidik::where('nisn', $loginInput)
+                $muridTerdaftar = Murid::where('nisn', $loginInput)
                     ->orWhere('nomor_induk', $loginInput)
                     ->orWhere('nomor_register', $loginInput)
                     ->first();
 
-                if ($pesertaDidik && $pesertaDidik->pengguna_id) {
-                    $akunSiswa = Pengguna::find($pesertaDidik->pengguna_id);
-                    if ($akunSiswa) {
+                if ($muridTerdaftar && $muridTerdaftar->pengguna_id) {
+                    $akunMurid = Pengguna::find($muridTerdaftar->pengguna_id);
+                    if ($akunMurid) {
                         $berhasil = Auth::attempt([
-                            'nama_pengguna' => $akunSiswa->nama_pengguna,
+                            'nama_pengguna' => $akunMurid->nama_pengguna,
                             'password' => $request->kata_sandi,
                         ], $request->boolean('remember'));
                     }
@@ -158,8 +158,8 @@ class MasukController extends Controller
             return $dashboardUrl;
         }
 
-        // Jika intended URL adalah area murid / siswa, hanya izinkan Murid
-        if ((str_starts_with($path, '/murid') || str_starts_with($path, '/siswa')) && ! $pengguna->isMurid()) {
+        // Jika intended URL adalah area murid / murid, hanya izinkan Murid
+        if ((str_starts_with($path, '/murid') || str_starts_with($path, '/murid')) && ! $pengguna->isMurid()) {
             return $dashboardUrl;
         }
 

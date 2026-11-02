@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace Tests\Feature;
 
 use App\Models\BahanAjar;
-use App\Models\DokumenPesertaDidik;
+use App\Models\DokumenMurid;
 use App\Models\MataPelajaran;
 use App\Models\Pengguna;
-use App\Models\PesertaDidik;
+use App\Models\Murid;
 use App\Models\RaporAkademik;
 use App\Models\Rombel;
 use App\Models\TahunAjaran;
@@ -25,7 +25,7 @@ class PortalMuridTerpaduTest extends TestCase
 
     private Pengguna $muridUser;
 
-    private PesertaDidik $siswa;
+    private Murid $siswa;
 
     private Rombel $rombel;
 
@@ -62,7 +62,7 @@ class PortalMuridTerpaduTest extends TestCase
             'tingkat' => '12',
         ]);
 
-        $this->siswa = PesertaDidik::create([
+        $this->siswa = Murid::create([
             'pengguna_id' => $this->muridUser->id,
             'nomor_register' => 'REG-2026-99001',
             'nomor_induk' => '26079901',
@@ -189,7 +189,7 @@ class PortalMuridTerpaduTest extends TestCase
             'jenis_dokumen' => 'kk',
         ]);
 
-        $dokumen = DokumenPesertaDidik::where('peserta_didik_id', $this->siswa->id)->first();
+        $dokumen = DokumenMurid::where('peserta_didik_id', $this->siswa->id)->first();
         $this->assertNotNull($dokumen);
 
         // Hapus dokumen

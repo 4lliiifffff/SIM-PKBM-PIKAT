@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Feature;
 
 use App\Models\Pengguna;
-use App\Models\PesertaDidik;
+use App\Models\Murid;
 use App\Models\Rombel;
 use App\Models\TahunAjaran;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -23,9 +23,9 @@ class PengajuanDapodikDisdikTest extends TestCase
 
     private Rombel $rombel;
 
-    private PesertaDidik $siswaBelumNisn;
+    private Murid $siswaBelumNisn;
 
-    private PesertaDidik $siswaSudahNisn;
+    private Murid $siswaSudahNisn;
 
     protected function setUp(): void
     {
@@ -59,7 +59,7 @@ class PengajuanDapodikDisdikTest extends TestCase
             'tingkat' => 10,
         ]);
 
-        $this->siswaBelumNisn = PesertaDidik::create([
+        $this->siswaBelumNisn = Murid::create([
             'nomor_register' => 'REG-2026-0001',
             'nama_lengkap' => 'Budi Santoso',
             'nama_panggilan' => 'Budi',
@@ -81,7 +81,7 @@ class PengajuanDapodikDisdikTest extends TestCase
             'status_konfirmasi_dapodik' => 'belum_dikonfirmasi',
         ]);
 
-        $this->siswaSudahNisn = PesertaDidik::create([
+        $this->siswaSudahNisn = Murid::create([
             'nomor_register' => 'REG-2026-0002',
             'nama_lengkap' => 'Siti Aisyah',
             'nama_panggilan' => 'Siti',
@@ -111,7 +111,7 @@ class PengajuanDapodikDisdikTest extends TestCase
 
         $response->assertOk();
         $response->assertSee('Monitoring Data Dapodik Kesiswaan');
-        $response->assertSee('Total Warga Belajar');
+        $response->assertSee('Total Murid');
         $response->assertSee('Belum Ber-NISN');
         $response->assertSee('NISN Terdata');
         $response->assertSee('Portal FK-PKBM Kota Bandung');
@@ -172,7 +172,7 @@ class PengajuanDapodikDisdikTest extends TestCase
     public function test_cetak_surat_pengantar_resmi_per_siswa(): void
     {
         $response = $this->actingAs($this->adminUser)->get(route('admin.pengajuan_dapodik.cetak_pengantar', [
-            'siswa' => $this->siswaBelumNisn->id,
+            'murid' => $this->siswaBelumNisn->id,
             'kategori' => 1,
         ]));
 
@@ -181,7 +181,7 @@ class PengajuanDapodikDisdikTest extends TestCase
         $response->assertSee('Budi Santoso');
         $response->assertSee('REG-2026-0001');
         $response->assertSee('Paket C');
-        $response->assertSee('Pengajuan Approval Siswa Baru');
+        $response->assertSee('Pengajuan Approval Murid Baru');
         $response->assertSee('Kepala Dinas Pendidikan Kota Bandung');
         $response->assertSee('Penilik PAUD');
     }

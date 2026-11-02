@@ -184,10 +184,10 @@ class SkPenggajianTutorSeeder extends Seeder
             [
                 'kode_item' => 'PENYUSUNAN_RAPOR',
                 'kategori' => 'rapor',
-                'nama_layanan' => 'Penyusunan e-Rapor Warga Belajar',
+                'nama_layanan' => 'Penyusunan e-Rapor Murid',
                 'durasi_menit' => null,
                 'is_abk' => false,
-                'satuan' => 'siswa',
+                'satuan' => 'murid',
                 'nominal_tarif' => 50000,
                 'is_custom_nominal' => false,
                 'urutan' => 14,

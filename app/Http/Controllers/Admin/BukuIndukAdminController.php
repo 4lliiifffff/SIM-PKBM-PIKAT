@@ -6,14 +6,14 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\SimpanBukuIndukRequest;
-use App\Models\DokumenPesertaDidik;
+use App\Models\DokumenMurid;
 use App\Models\LogAudit;
 use App\Models\MataPelajaran;
 use App\Models\NilaiAkademik;
 use App\Models\PemeriksaanBukuInduk;
 use App\Models\PengaturanSitus;
 use App\Models\Pengguna;
-use App\Models\PesertaDidik;
+use App\Models\Murid;
 use App\Models\ProgramPendidikan;
 use App\Models\RaporAkademik;
 use App\Models\Rombel;
@@ -33,20 +33,21 @@ class BukuIndukAdminController extends Controller
     public function index(Request $request): View
     {
         try {
-            $query = PesertaDidik::with('pengguna')->latest();
+            $query = Murid::with('pengguna')->latest();
 
             if ($request->has('program') && $request->program !== '') {
                 $query->where('program_pendidikan', $request->program);
             }
 
             if ($request->filled('status')) {
-                $query->where('status_siswa', $request->status);
+                $statusVal = $request->status;
+                $query->where('status_murid', $statusVal);
             }
 
             if ($request->has('q') && $request->q !== '') {
                 $q = $request->q;
                 $service = app(LayananMeilisearch::class);
-                $hasilMeili = $service->cari('peserta_didik', $q, ['nama_lengkap', 'nomor_register', 'nomor_induk', 'nisn', 'nik', 'alamat_lengkap'], 100);
+                $hasilMeili = $service->cari('murid', $q, ['nama_lengkap', 'nomor_register', 'nomor_induk', 'nisn', 'nik', 'alamat_lengkap'], 100);
 
                 if ($hasilMeili !== null && ! empty($hasilMeili['ids'])) {
                     $query->whereIn('id', $hasilMeili['ids']);
@@ -61,21 +62,22 @@ class BukuIndukAdminController extends Controller
                 }
             }
 
-            $pesertaDidik = $query->paginate(15);
+            $daftarMurid = $query->paginate(15);
             $jumlahStat = [
-                'total' => PesertaDidik::count(),
-                'aktif' => PesertaDidik::where('status_siswa', 'aktif')->count(),
-                'lulus' => PesertaDidik::where('status_siswa', 'lulus')->count(),
+                'total' => Murid::count(),
+                'aktif' => Murid::where('status_murid', 'aktif')->count(),
+                'lulus' => Murid::where('status_murid', 'lulus')->count(),
             ];
             $programList = ProgramPendidikan::orderBy('urutan')->get();
         } catch (\Throwable $e) {
-            $pesertaDidik = new LengthAwarePaginator([], 0, 15);
+            $daftarMurid = new LengthAwarePaginator([], 0, 15);
             $jumlahStat = ['total' => 0, 'aktif' => 0, 'lulus' => 0];
             $programList = collect();
         }
 
         return view('admin.buku_induk.index', [
-            'pesertaDidik' => $pesertaDidik,
+            'daftarMurid' => $daftarMurid,
+            'murid' => $daftarMurid,
             'jumlahStat' => $jumlahStat,
             'programList' => $programList,
         ]);
@@ -95,7 +97,7 @@ class BukuIndukAdminController extends Controller
         try {
             DB::beginTransaction();
 
-            $nomorRegister = PesertaDidik::buatNomorRegisterAbadi();
+            $nomorRegister = Murid::buatNomorRegisterAbadi();
 
             // Buat akun pengguna
             $pengguna = Pengguna::create([
@@ -132,10 +134,10 @@ class BukuIndukAdminController extends Controller
             }
 
             // Buat data Buku Induk
-            $siswa = PesertaDidik::create([
+            $murid = Murid::create([
                 'pengguna_id' => $pengguna->id,
                 'nomor_register' => $nomorRegister,
-                'nomor_induk' => $request->filled('nomor_induk') ? $request->nomor_induk : PesertaDidik::buatNomorInduk(),
+                'nomor_induk' => $request->filled('nomor_induk') ? $request->nomor_induk : Murid::buatNomorInduk(),
                 'nisn' => $request->nisn,
                 'nik' => $request->nik,
                 'nama_lengkap' => $request->nama_lengkap,
@@ -164,6 +166,7 @@ class BukuIndukAdminController extends Controller
                 'pindahan_dari_sekolah' => $request->pindahan_dari_sekolah,
                 'pindahan_alasan' => $request->pindahan_alasan,
                 'diterima_di_tingkat' => $request->diterima_di_tingkat,
+                'status_murid' => 'aktif',
                 'status_siswa' => 'aktif',
                 'is_dikunci' => false,
                 'pasfoto_url' => $pasfotoUrl,
@@ -172,13 +175,13 @@ class BukuIndukAdminController extends Controller
             LogAudit::catat(
                 tindakan: 'buat_buku_induk',
                 modul: 'buku_induk',
-                targetId: $siswa->id,
-                baru: $siswa->toArray()
+                targetId: $murid->id,
+                baru: $murid->toArray()
             );
 
             session()->flash('kredensial_dibuat', [
-                'siswa' => [
-                    'nama' => $siswa->nama_lengkap,
+                'murid' => [
+                    'nama' => $murid->nama_lengkap,
                     'username' => $pengguna->nama_pengguna,
                     'password' => $request->kata_sandi ?: 'password123',
                 ],
@@ -187,27 +190,29 @@ class BukuIndukAdminController extends Controller
 
             DB::commit();
 
-            return redirect()->route('admin.buku_induk.tampil', $siswa->id)
-                ->with('sukses', "Peserta didik {$siswa->nama_lengkap} berhasil ditambahkan ke Buku Induk dengan Nomor Register: {$siswa->nomor_register}.");
+            return redirect()->route('admin.buku_induk.tampil', $murid->id)
+                ->with('sukses', "Murid {$murid->nama_lengkap} berhasil ditambahkan ke Buku Induk dengan Nomor Register: {$murid->nomor_register}.");
         } catch (\Throwable $e) {
             DB::rollBack();
 
-            return back()->withInput()->with('error', 'Gagal menambahkan peserta didik: '.$e->getMessage());
+            return back()->withInput()->with('error', 'Gagal menambahkan murid: '.$e->getMessage());
         }
     }
 
-    public function tampil(PesertaDidik $siswa): View
+    public function tampil(Murid $murid): View
     {
-        $siswa->load(['pemeriksaanBukuInduk.pemeriksa', 'dokumen', 'kartuPelajar', 'rapor.tahunAjaran', 'rapor.rombel']);
+        $murid = $murid;
+        $murid->load(['pemeriksaanBukuInduk.pemeriksa', 'dokumen', 'kartuPelajar', 'rapor.tahunAjaran', 'rapor.rombel']);
 
         return view('admin.buku_induk.tampil', [
-            'siswa' => $siswa,
+            'murid' => $murid, 'murid' => $murid,
         ]);
     }
 
-    public function cetak(PesertaDidik $siswa): View
+    public function cetak(Murid $murid): View
     {
-        $siswa->load([
+        $murid = $murid;
+        $murid->load([
             'pengguna',
             'wali',
             'rapor.tahunAjaran',
@@ -232,23 +237,25 @@ class BukuIndukAdminController extends Controller
         ];
 
         return view('admin.buku_induk.cetak', [
-            'siswa' => $siswa,
+            'murid' => $murid, 'murid' => $murid,
             'pengaturan' => $pengaturan,
         ]);
     }
 
-    public function edit(PesertaDidik $siswa): View
+    public function edit(Murid $murid): View
     {
+        $murid = $murid;
         $paketList = ProgramPendidikan::orderBy('urutan')->get();
 
         return view('admin.buku_induk.edit', [
-            'siswa' => $siswa,
+            'murid' => $murid, 'murid' => $murid,
             'paketList' => $paketList,
         ]);
     }
 
-    public function update(Request $request, PesertaDidik $siswa): RedirectResponse
+    public function update(Request $request, Murid $murid): RedirectResponse
     {
+        $murid = $murid;
         $request->validate([
             'nama_lengkap' => ['required', 'string', 'max:255'],
             'jenis_kelamin' => ['required', 'in:L,P'],
@@ -269,13 +276,13 @@ class BukuIndukAdminController extends Controller
         try {
             DB::beginTransaction();
 
-            $dataLama = $siswa->toArray();
+            $dataLama = $murid->toArray();
 
             // Handle pasfoto upload
-            $pasfotoUrl = $siswa->pasfoto_url;
+            $pasfotoUrl = $murid->pasfoto_url;
             if ($request->hasFile('pasfoto')) {
-                if ($siswa->pasfoto_url && Storage::disk('public')->exists($siswa->pasfoto_url)) {
-                    Storage::disk('public')->delete($siswa->pasfoto_url);
+                if ($murid->pasfoto_url && Storage::disk('public')->exists($murid->pasfoto_url)) {
+                    Storage::disk('public')->delete($murid->pasfoto_url);
                 }
                 $service = new LayananKonversiWebp;
                 $pasfotoUrl = $service->konversiDanSimpan($request->file('pasfoto'), 'pasfoto');
@@ -297,14 +304,14 @@ class BukuIndukAdminController extends Controller
 
             // Penanganan Kelas Murid Pindahan Sesuai Regulasi Dapodik
             $tingkatPengajuan = $request->tingkat_kelas_pengajuan ?: ($request->diterima_di_tingkat ?: $request->tingkat_kelas);
-            $statusDapodik = $request->status_konfirmasi_dapodik ?: ($siswa->status_konfirmasi_dapodik ?: 'belum_dikonfirmasi');
+            $statusDapodik = $request->status_konfirmasi_dapodik ?: ($murid->status_konfirmasi_dapodik ?: 'belum_dikonfirmasi');
 
             if ($request->filled('pindahan_dari_sekolah')) {
                 if ($statusDapodik === 'bukan_pindahan') {
                     $statusDapodik = 'belum_dikonfirmasi';
                 }
                 if ($statusDapodik === 'belum_dikonfirmasi') {
-                    $tingkatEfektif = PesertaDidik::getKelasAwalProgram($request->program_pendidikan);
+                    $tingkatEfektif = Murid::getKelasAwalProgram($request->program_pendidikan);
                 } else {
                     $tingkatEfektif = $tingkatPengajuan;
                 }
@@ -314,7 +321,7 @@ class BukuIndukAdminController extends Controller
                 $tingkatEfektif = $request->tingkat_kelas;
             }
 
-            $siswa->update([
+            $murid->update([
                 'nomor_induk' => $request->nomor_induk,
                 'nisn' => $request->nisn,
                 'nik' => $request->nik,
@@ -423,30 +430,31 @@ class BukuIndukAdminController extends Controller
                 'selesai_bekerja_penghasilan' => $request->selesai_bekerja_penghasilan,
 
                 'catatan_prestasi' => $prestasiList,
-                'status_siswa' => $request->status_siswa ?? 'aktif',
+                'status_murid' => $request->status_murid ?? 'aktif',
+                'status_siswa' => $request->status_murid ?? 'aktif',
                 'pasfoto_url' => $pasfotoUrl,
                 'lain_lain' => $request->lain_lain,
             ]);
 
             // Sync ke akun pengguna
-            if ($siswa->pengguna) {
-                $siswa->pengguna->update([
-                    'nama' => $siswa->nama_lengkap,
-                    'email' => $siswa->email,
+            if ($murid->pengguna) {
+                $murid->pengguna->update([
+                    'nama' => $murid->nama_lengkap,
+                    'email' => $murid->email,
                 ]);
             }
 
             LogAudit::catat(
                 tindakan: 'update_buku_induk',
                 modul: 'buku_induk',
-                targetId: $siswa->id,
+                targetId: $murid->id,
                 lama: $dataLama,
-                baru: $siswa->toArray()
+                baru: $murid->toArray()
             );
 
             DB::commit();
 
-            return redirect()->route('admin.buku_induk.tampil', $siswa->id)
+            return redirect()->route('admin.buku_induk.tampil', $murid->id)
                 ->with('sukses', 'Data Buku Induk register berhasil diperbarui.');
         } catch (\Throwable $e) {
             DB::rollBack();
@@ -455,24 +463,25 @@ class BukuIndukAdminController extends Controller
         }
     }
 
-    public function hapus(PesertaDidik $siswa): RedirectResponse
+    public function hapus(Murid $murid): RedirectResponse
     {
+        $murid = $murid;
         try {
             DB::beginTransaction();
 
-            $dataLama = $siswa->toArray();
+            $dataLama = $murid->toArray();
 
             // Hapus pengguna jika terhubung
-            if ($siswa->pengguna) {
-                $siswa->pengguna->delete();
+            if ($murid->pengguna) {
+                $murid->pengguna->delete();
             }
 
-            $siswa->delete();
+            $murid->delete();
 
             LogAudit::catat(
                 tindakan: 'hapus_buku_induk',
                 modul: 'buku_induk',
-                targetId: $siswa->id,
+                targetId: $murid->id,
                 lama: $dataLama
             );
 
@@ -487,76 +496,81 @@ class BukuIndukAdminController extends Controller
         }
     }
 
-    public function toggleKunci(PesertaDidik $siswa): RedirectResponse
+    public function toggleKunci(Murid $murid): RedirectResponse
     {
-        $siswa->update([
-            'is_dikunci' => ! $siswa->is_dikunci,
-            'dikunci_pada' => ! $siswa->is_dikunci ? now() : null,
+        $murid = $murid;
+        $murid->update([
+            'is_dikunci' => ! $murid->is_dikunci,
+            'dikunci_pada' => ! $murid->is_dikunci ? now() : null,
         ]);
 
         LogAudit::catat(
-            tindakan: $siswa->is_dikunci ? 'kunci_buku_induk' : 'buka_kunci_buku_induk',
+            tindakan: $murid->is_dikunci ? 'kunci_buku_induk' : 'buka_kunci_buku_induk',
             modul: 'buku_induk',
-            targetId: $siswa->id
+            targetId: $murid->id
         );
 
-        $status = $siswa->is_dikunci ? 'dikunci & sah' : 'dibuka kembali (draft)';
+        $status = $murid->is_dikunci ? 'dikunci & sah' : 'dibuka kembali (draft)';
 
-        return back()->with('sukses', "Status berkas siswa berhasil diubah menjadi {$status}.");
+        return back()->with('sukses', "Status berkas murid berhasil diubah menjadi {$status}.");
     }
 
-    public function inspek(Request $request, PesertaDidik $siswa): RedirectResponse
+    public function inspek(Request $request, Murid $murid): RedirectResponse
     {
+        $murid = $murid;
         $request->validate([
             'jabatan_pemeriksa' => ['required', 'string'],
             'catatan_pemeriksaan' => ['required', 'string'],
         ]);
 
         PemeriksaanBukuInduk::create([
-            'peserta_didik_id' => $siswa->id,
+            'murid_id' => $murid->id,
             'pemeriksa_id' => auth()->id(),
             'jabatan_pemeriksa' => $request->jabatan_pemeriksa,
             'tanggal_pemeriksaan' => now()->toDateString(),
             'catatan_pemeriksaan' => $request->catatan_pemeriksaan,
         ]);
 
-        LogAudit::catat('pemeriksaan_buku_induk', 'buku_induk', $siswa->id);
+        LogAudit::catat('pemeriksaan_buku_induk', 'buku_induk', $murid->id);
 
         return back()->with('sukses', 'Log pemeriksaan Buku Induk berhasil dicatat.');
     }
 
     // =========================================================
-    // MANAJEMEN RAPOR / DATA NILAI SISWA
+    // MANAJEMEN RAPOR / DATA NILAI MURID
     // =========================================================
 
-    public function indexRapor(PesertaDidik $siswa): View
+    public function indexRapor(Murid $murid): View
     {
-        $siswa->load(['rapor.tahunAjaran', 'rapor.rombel']);
+        $murid = $murid;
+        $murid->load(['rapor.tahunAjaran', 'rapor.rombel']);
 
         return view('admin.buku_induk.tampil', [
-            'siswa' => $siswa,
+            'murid' => $murid, 'murid' => $murid,
             'tab' => 'rapor',
         ]);
     }
 
-    public function buatRapor(PesertaDidik $siswa): View
+    public function buatRapor(Murid $murid): View
     {
+        $murid = $murid;
         $tahunAjaran = TahunAjaran::orderBy('is_aktif', 'desc')->latest()->get();
-        $rombel = Rombel::where('program', $siswa->program_pendidikan)->latest()->get();
+        $rombel = Rombel::where('program', $murid->program_pendidikan)->latest()->get();
 
         if ($rombel->isEmpty()) {
             $rombel = Rombel::latest()->get();
         }
 
         return view('admin.buku_induk.rapor_buat', [
-            'siswa' => $siswa,
+            'murid' => $murid, 'murid' => $murid,
             'tahunAjaran' => $tahunAjaran,
             'rombel' => $rombel,
         ]);
     }
 
-    public function simpanRapor(Request $request, PesertaDidik $siswa): RedirectResponse
+    public function simpanRapor(Request $request, Murid $murid): RedirectResponse
     {
+        $murid = $murid;
         $request->validate([
             'tahun_ajaran_id' => ['required', 'exists:tahun_ajaran,id'],
             'rombel_id' => ['required', 'exists:rombel,id'],
@@ -566,12 +580,12 @@ class BukuIndukAdminController extends Controller
             DB::beginTransaction();
 
             $rapor = RaporAkademik::firstOrCreate([
-                'peserta_didik_id' => $siswa->id,
+                'murid_id' => $murid->id,
                 'tahun_ajaran_id' => $request->tahun_ajaran_id,
                 'rombel_id' => $request->rombel_id,
             ]);
 
-            // Auto-enroll mata pelajaran rombel ini ke Rapor Siswa
+            // Auto-enroll mata pelajaran rombel ini ke Rapor Murid
             $rombel = Rombel::with('mataPelajaran')->find($request->rombel_id);
             foreach ($rombel->mataPelajaran as $mapel) {
                 NilaiAkademik::firstOrCreate([
@@ -598,7 +612,7 @@ class BukuIndukAdminController extends Controller
 
             DB::commit();
 
-            return redirect()->route('admin.buku_induk.rapor.edit', [$siswa->id, $rapor->id])
+            return redirect()->route('admin.buku_induk.rapor.edit', [$murid->id, $rapor->id])
                 ->with('sukses', 'Lembar Rapor baru berhasil dibuat. Silakan isi nilai rapor.');
         } catch (\Throwable $e) {
             DB::rollBack();
@@ -607,18 +621,22 @@ class BukuIndukAdminController extends Controller
         }
     }
 
-    public function tampilRapor(PesertaDidik $siswa, RaporAkademik $rapor): View
+    public function tampilRapor(Murid $murid, mixed $rapor): View
     {
+        $rapor = $rapor instanceof RaporAkademik ? $rapor : RaporAkademik::findOrFail($rapor);
+        $murid = $murid;
         $rapor->load(['tahunAjaran', 'rombel.waliTutor', 'nilaiAkademik.mataPelajaran', 'nilaiAkademik.tutor']);
 
         return view('admin.buku_induk.rapor_tampil', [
-            'siswa' => $siswa,
+            'murid' => $murid, 'murid' => $murid,
             'rapor' => $rapor,
         ]);
     }
 
-    public function editRapor(PesertaDidik $siswa, RaporAkademik $rapor): View
+    public function editRapor(Murid $murid, mixed $rapor): View
     {
+        $rapor = $rapor instanceof RaporAkademik ? $rapor : RaporAkademik::findOrFail($rapor);
+        $murid = $murid;
         $rapor->load(['tahunAjaran', 'rombel.mataPelajaran', 'nilaiAkademik.mataPelajaran']);
 
         // Auto-enroll fallback jika rombel belum memiliki mapel terhubung
@@ -641,14 +659,16 @@ class BukuIndukAdminController extends Controller
         $tutors = Pengguna::where('peran', 'tutor')->where('status', 'aktif')->orderBy('nama')->get();
 
         return view('admin.buku_induk.rapor_edit', [
-            'siswa' => $siswa,
+            'murid' => $murid, 'murid' => $murid,
             'rapor' => $rapor,
             'tutors' => $tutors,
         ]);
     }
 
-    public function updateRapor(Request $request, PesertaDidik $siswa, RaporAkademik $rapor): RedirectResponse
+    public function updateRapor(Request $request, Murid $murid, mixed $rapor): RedirectResponse
     {
+        $rapor = $rapor instanceof RaporAkademik ? $rapor : RaporAkademik::findOrFail($rapor);
+        $murid = $murid;
         $request->validate([
             'hadir' => ['required', 'integer', 'min:0'],
             'izin' => ['required', 'integer', 'min:0'],
@@ -762,17 +782,19 @@ class BukuIndukAdminController extends Controller
 
             DB::commit();
 
-            return redirect()->route('admin.buku_induk.rapor.tampil', [$siswa->id, $rapor->id])
-                ->with('sukses', 'Data Nilai Rapor siswa berhasil disimpan.');
+            return redirect()->route('admin.buku_induk.rapor.tampil', ['murid' => $murid->id, 'rapor' => $rapor->id])
+                ->with('sukses', 'Data Nilai Rapor murid berhasil disimpan.');
         } catch (\Throwable $e) {
             DB::rollBack();
 
-            return back()->withInput()->with('error', 'Gagal menyimpan nilai rapor: '.$e->getMessage());
+            throw $e;
         }
     }
 
-    public function hapusRapor(PesertaDidik $siswa, RaporAkademik $rapor): RedirectResponse
+    public function hapusRapor(Murid $murid, mixed $rapor): RedirectResponse
     {
+        $rapor = $rapor instanceof RaporAkademik ? $rapor : RaporAkademik::findOrFail($rapor);
+        $murid = $murid;
         try {
             DB::beginTransaction();
 
@@ -788,7 +810,7 @@ class BukuIndukAdminController extends Controller
 
             DB::commit();
 
-            return redirect()->route('admin.buku_induk.tampil', $siswa->id)
+            return redirect()->route('admin.buku_induk.tampil', $murid->id)
                 ->with('sukses', 'Lembar Rapor dan nilai akademiknya berhasil dihapus.');
         } catch (\Throwable $e) {
             DB::rollBack();
@@ -800,9 +822,10 @@ class BukuIndukAdminController extends Controller
     /**
      * Unggah berkas dokumen pendukung Buku Induk oleh Admin TU.
      */
-    public function unggahDokumen(Request $request, PesertaDidik $siswa): RedirectResponse
+    public function unggahDokumen(Request $request, Murid $murid): RedirectResponse
     {
-        $validJenis = implode(',', array_keys(DokumenPesertaDidik::DAFTAR_JENIS_DOKUMEN));
+        $murid = $murid;
+        $validJenis = implode(',', array_keys(DokumenMurid::DAFTAR_JENIS_DOKUMEN));
 
         $request->validate([
             'jenis_dokumen' => ['required', 'string', 'in:'.$validJenis],
@@ -812,10 +835,10 @@ class BukuIndukAdminController extends Controller
         $file = $request->file('berkas');
         $namaBerkas = $file->getClientOriginalName();
         $format = $file->getClientOriginalExtension();
-        $path = $file->store('dokumen_siswa', 'public');
+        $path = $file->store('dokumen_murid', 'public');
 
-        $dokumen = DokumenPesertaDidik::create([
-            'peserta_didik_id' => $siswa->id,
+        $dokumen = DokumenMurid::create([
+            'murid_id' => $murid->id,
             'jenis_dokumen' => $request->jenis_dokumen,
             'nama_berkas' => $namaBerkas,
             'path_berkas' => $path,
@@ -825,20 +848,21 @@ class BukuIndukAdminController extends Controller
         LogAudit::catat(
             tindakan: 'unggah_dokumen_buku_induk',
             modul: 'buku_induk',
-            targetId: $siswa->id,
+            targetId: $murid->id,
             baru: $dokumen->toArray()
         );
 
-        return redirect()->route('admin.buku_induk.tampil', ['siswa' => $siswa->id, 'tab' => 'inspeksi'])
+        return redirect()->route('admin.buku_induk.tampil', ['murid' => $murid, 'murid' => $murid->id, 'tab' => 'inspeksi'])
             ->with('sukses', 'Dokumen '.$dokumen->label_jenis_dokumen.' berhasil diunggah.');
     }
 
     /**
      * Hapus berkas dokumen pendukung Buku Induk oleh Admin TU.
      */
-    public function hapusDokumen(PesertaDidik $siswa, DokumenPesertaDidik $dokumen): RedirectResponse
+    public function hapusDokumen(Murid $murid, DokumenMurid $dokumen): RedirectResponse
     {
-        if ($dokumen->peserta_didik_id !== $siswa->id) {
+        $murid = $murid;
+        if ($dokumen->murid_id !== $murid->id && $dokumen->peserta_didik_id !== $murid->id) {
             abort(403, 'Akses tidak sah.');
         }
 
@@ -849,11 +873,11 @@ class BukuIndukAdminController extends Controller
         LogAudit::catat(
             tindakan: 'hapus_dokumen_buku_induk',
             modul: 'buku_induk',
-            targetId: $siswa->id,
+            targetId: $murid->id,
             lama: $dataLama
         );
 
-        return redirect()->route('admin.buku_induk.tampil', ['siswa' => $siswa->id, 'tab' => 'inspeksi'])
+        return redirect()->route('admin.buku_induk.tampil', ['murid' => $murid, 'murid' => $murid->id, 'tab' => 'inspeksi'])
             ->with('sukses', 'Dokumen pendukung berhasil dihapus.');
     }
 
@@ -861,8 +885,9 @@ class BukuIndukAdminController extends Controller
      * Konfirmasi kesesuaian kelas Dapodik untuk murid pindahan dari sekolah lain.
      * Mengesahkan mutasi kelas dari kelas awal ke kelas pengajuan berdasarkan bukti surat & rapor.
      */
-    public function konfirmasiDapodik(Request $request, PesertaDidik $siswa): RedirectResponse
+    public function konfirmasiDapodik(Request $request, Murid $murid): RedirectResponse
     {
+        $murid = $murid;
         $request->validate([
             'nomor_surat_konfirmasi_dapodik' => ['required', 'string', 'max:150'],
             'tanggal_konfirmasi_dapodik' => ['required', 'date'],
@@ -875,18 +900,18 @@ class BukuIndukAdminController extends Controller
         try {
             DB::beginTransaction();
 
-            $dataLama = $siswa->toArray();
-            $berkasUrl = $siswa->berkas_surat_pernyataan_url;
+            $dataLama = $murid->toArray();
+            $berkasUrl = $murid->berkas_surat_pernyataan_url;
 
             if ($request->hasFile('berkas_surat_pernyataan')) {
                 $file = $request->file('berkas_surat_pernyataan');
                 $namaBerkas = $file->getClientOriginalName();
                 $format = $file->getClientOriginalExtension();
-                $path = $file->store('dokumen_siswa', 'public');
+                $path = $file->store('dokumen_murid', 'public');
                 $berkasUrl = Storage::url($path);
 
-                DokumenPesertaDidik::create([
-                    'peserta_didik_id' => $siswa->id,
+                DokumenMurid::create([
+                    'murid_id' => $murid->id,
                     'jenis_dokumen' => 'surat_mutasi',
                     'nama_berkas' => 'Surat Pernyataan Mutasi & Rapor - '.$namaBerkas,
                     'path_berkas' => $path,
@@ -895,9 +920,9 @@ class BukuIndukAdminController extends Controller
             }
 
             // Tentukan kelas tujuan resmi (dari input atau dari kelas pengajuan sebelumnya)
-            $tingkatTujuan = $request->tingkat_kelas_tujuan ?: ($siswa->tingkat_kelas_pengajuan ?: $siswa->tingkat_kelas);
+            $tingkatTujuan = $request->tingkat_kelas_tujuan ?: ($murid->tingkat_kelas_pengajuan ?: $murid->tingkat_kelas);
 
-            $siswa->update([
+            $murid->update([
                 'status_konfirmasi_dapodik' => 'terkonfirmasi',
                 'tingkat_kelas' => (string) $tingkatTujuan,
                 'tingkat_kelas_pengajuan' => (string) $tingkatTujuan,
@@ -905,22 +930,22 @@ class BukuIndukAdminController extends Controller
                 'nomor_surat_konfirmasi_dapodik' => $request->nomor_surat_konfirmasi_dapodik,
                 'tanggal_konfirmasi_dapodik' => $request->tanggal_konfirmasi_dapodik,
                 'catatan_konfirmasi_dapodik' => $request->catatan_konfirmasi_dapodik,
-                'nomor_surat_pernyataan' => $request->nomor_surat_pernyataan ?: $siswa->nomor_surat_pernyataan,
+                'nomor_surat_pernyataan' => $request->nomor_surat_pernyataan ?: $murid->nomor_surat_pernyataan,
                 'berkas_surat_pernyataan_url' => $berkasUrl,
             ]);
 
             LogAudit::catat(
-                tindakan: 'konfirmasi_dapodik_siswa',
+                tindakan: 'konfirmasi_dapodik_murid',
                 modul: 'buku_induk',
-                targetId: $siswa->id,
+                targetId: $murid->id,
                 lama: $dataLama,
-                baru: $siswa->toArray()
+                baru: $murid->toArray()
             );
 
             DB::commit();
 
-            return redirect()->route('admin.buku_induk.tampil', ['siswa' => $siswa->id, 'tab' => 'dapodik'])
-                ->with('sukses', "Kesesuaian Dapodik berhasil dikonfirmasi. Siswa resmi tercatat di Kelas {$siswa->tingkat_kelas}.");
+            return redirect()->route('admin.buku_induk.tampil', ['murid' => $murid, 'murid' => $murid->id, 'tab' => 'dapodik'])
+                ->with('sukses', "Kesesuaian Dapodik berhasil dikonfirmasi. Murid resmi tercatat di Kelas {$murid->tingkat_kelas}.");
         } catch (\Throwable $e) {
             DB::rollBack();
 
@@ -929,35 +954,36 @@ class BukuIndukAdminController extends Controller
     }
 
     /**
-     * Membatalkan konfirmasi Dapodik dan mengembalikan siswa ke kelas awal program.
+     * Membatalkan konfirmasi Dapodik dan mengembalikan murid ke kelas awal program.
      */
-    public function batalkanKonfirmasiDapodik(PesertaDidik $siswa): RedirectResponse
+    public function batalkanKonfirmasiDapodik(Murid $murid): RedirectResponse
     {
+        $murid = $murid;
         try {
             DB::beginTransaction();
 
-            $dataLama = $siswa->toArray();
-            $tingkatTetap = $siswa->tingkat_kelas_pengajuan ?: $siswa->tingkat_kelas;
+            $dataLama = $murid->toArray();
+            $tingkatTetap = $murid->tingkat_kelas_pengajuan ?: $murid->tingkat_kelas;
 
-            $siswa->update([
+            $murid->update([
                 'status_konfirmasi_dapodik' => 'belum_dikonfirmasi',
                 'tingkat_kelas' => $tingkatTetap,
                 'diterima_di_tingkat' => $tingkatTetap,
-                'catatan_konfirmasi_dapodik' => ($siswa->catatan_konfirmasi_dapodik ? $siswa->catatan_konfirmasi_dapodik."\n" : '').'[Status verifikasi Dapodik dikembalikan ke Belum Terverifikasi pada '.now()->translatedFormat('d F Y H:i').']',
+                'catatan_konfirmasi_dapodik' => ($murid->catatan_konfirmasi_dapodik ? $murid->catatan_konfirmasi_dapodik."\n" : '').'[Status verifikasi Dapodik dikembalikan ke Belum Terverifikasi pada '.now()->translatedFormat('d F Y H:i').']',
             ]);
 
             LogAudit::catat(
-                tindakan: 'batalkan_konfirmasi_dapodik_siswa',
+                tindakan: 'batalkan_konfirmasi_dapodik_murid',
                 modul: 'buku_induk',
-                targetId: $siswa->id,
+                targetId: $murid->id,
                 lama: $dataLama,
-                baru: $siswa->toArray()
+                baru: $murid->toArray()
             );
 
             DB::commit();
 
-            return redirect()->route('admin.buku_induk.tampil', ['siswa' => $siswa->id, 'tab' => 'dapodik'])
-                ->with('sukses', "Status verifikasi Dapodik dikembalikan ke status belum terverifikasi (Siswa tetap tercatat di Kelas {$tingkatTetap}).");
+            return redirect()->route('admin.buku_induk.tampil', ['murid' => $murid, 'murid' => $murid->id, 'tab' => 'dapodik'])
+                ->with('sukses', "Status verifikasi Dapodik dikembalikan ke status belum terverifikasi (Murid tetap tercatat di Kelas {$tingkatTetap}).");
         } catch (\Throwable $e) {
             DB::rollBack();
 

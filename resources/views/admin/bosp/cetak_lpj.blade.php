@@ -1,3 +1,4 @@
+@php $dataMurid = $dataMurid ?? ($dataMurid ?? \App\Models\Murid::where('status_murid', 'aktif')->get()); @endphp
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -304,7 +305,7 @@
             Puji dan syukur senantiasa kami panjatkan ke hadirat Tuhan Yang Maha Esa atas limpahan rahmat dan karunia-Nya, sehingga Laporan Pertanggungjawaban (LPJ) Penggunaan Dana Bantuan Operasional Satuan Pendidikan (BOSP) Kesetaraan {{ strtoupper(str_replace('_', ' ', $lpj->tahap)) }} Tahun Anggaran {{ $lpj->tahun_anggaran }} dapat diselesaikan dengan baik.
         </p>
         <p>
-            Laporan ini disusun sebagai bentuk pertanggungjawaban administratif, teknis, dan finansial atas penerimaan dan pendayagunaan dana BOSP Kesetaraan pada PKBM Pintar Berbakat. Alokasi dana tersebut telah dimanfaatkan secara optimal untuk pembiayaan kegiatan pembelajaran warga belajar Paket A, Paket B, dan Paket C, pengadaan modul ajar Kurikulum Merdeka, penyediaan bahan praktik vokasi, langganan daya dan jasa, serta pemeliharaan sarana dan prasarana belajar.
+            Laporan ini disusun sebagai bentuk pertanggungjawaban administratif, teknis, dan finansial atas penerimaan dan pendayagunaan dana BOSP Kesetaraan pada PKBM Pintar Berbakat. Alokasi dana tersebut telah dimanfaatkan secara optimal untuk pembiayaan kegiatan pembelajaran murid Paket A, Paket B, dan Paket C, pengadaan modul ajar Kurikulum Merdeka, penyediaan bahan praktik vokasi, langganan daya dan jasa, serta pemeliharaan sarana dan prasarana belajar.
         </p>
         <p>
             Kami menyampaikan ucapan terima kasih dan apresiasi yang setinggi-tingginya kepada Kementerian Pendidikan, Kebudayaan, Riset, dan Teknologi, Dinas Pendidikan Provinsi DKI Jakarta, para Tutor/Pendidik, Tenaga Kependidikan, serta seluruh pihak yang telah mendukung kelancaran penyelenggaraan pendidikan kesetaraan ini.
@@ -351,7 +352,7 @@
                 <tr><td style="padding-left: 20px;">6. Salinan Akta Pendirian Lembaga</td><td class="text-right font-mono">12</td></tr>
                 <tr><td style="padding-left: 20px;">7. Salinan Ijin Operasional Satuan</td><td class="text-right font-mono">13</td></tr>
                 <tr><td style="padding-left: 20px;">8. Salinan Surat Keterangan Domisili Lembaga</td><td class="text-right font-mono">14</td></tr>
-                <tr><td style="padding-left: 20px;">9. Data Siswa Penerima BOP Kesetaraan</td><td class="text-right font-mono">15</td></tr>
+                <tr><td style="padding-left: 20px;">9. Data Murid Penerima BOP Kesetaraan</td><td class="text-right font-mono">15</td></tr>
                 <tr><td style="padding-left: 20px;">10. Data Guru / Tenaga Pendidik (PTK)</td><td class="text-right font-mono">17</td></tr>
                 <tr><td style="padding-left: 20px;">11. Rencana Kegiatan dan Anggaran Satuan (RKAS 2026)</td><td class="text-right font-mono">18</td></tr>
             </table>
@@ -460,12 +461,12 @@
                 <td class="font-mono font-bold" style="font-size: 11pt;">Rp {{ number_format($lpj->pagu_anggaran, 0, ',', '.') }}</td>
             </tr>
             <tr>
-                <td style="background: #f9f9f9;" class="font-bold">11. Jumlah Warga Belajar Terdaftar</td>
+                <td style="background: #f9f9f9;" class="font-bold">11. Jumlah Murid Terdaftar</td>
                 <td>
-                    Paket A: <strong>{{ $dataSiswa->where('program_pendidikan', 'Paket A')->count() }}</strong> Siswa |
-                    Paket B: <strong>{{ $dataSiswa->where('program_pendidikan', 'Paket B')->count() }}</strong> Siswa |
-                    Paket C: <strong>{{ $dataSiswa->where('program_pendidikan', 'Paket C')->count() }}</strong> Siswa |
-                    <strong>Total: {{ $dataSiswa->count() }} Warga Belajar</strong>
+                    Paket A: <strong>{{ ($dataMurid ?? $dataMurid)->where('program_pendidikan', 'Paket A')->count() }}</strong> Murid |
+                    Paket B: <strong>{{ ($dataMurid ?? $dataMurid)->where('program_pendidikan', 'Paket B')->count() }}</strong> Murid |
+                    Paket C: <strong>{{ ($dataMurid ?? $dataMurid)->where('program_pendidikan', 'Paket C')->count() }}</strong> Murid |
+                    <strong>Total: {{ ($dataMurid ?? $dataMurid)->count() }} Murid</strong>
                 </td>
             </tr>
         </table>
@@ -809,11 +810,11 @@
     </div>
 
     {{-- =========================================================================
-         LAMPIRAN 9: DATA SISWA PENERIMA BOP KESETARAAN
+         LAMPIRAN 9: DATA MURID PENERIMA BOP KESETARAAN
          ========================================================================= --}}
     <div class="page-break">
-        <h3 class="sub-title">Lampiran 9: Data Siswa Penerima BOP Kesetaraan</h3>
-        <p>Daftar nominatif warga belajar terdaftar di sistem SIMPIKAT (Buku Induk Abadi):</p>
+        <h3 class="sub-title">Lampiran 9: Data Murid Penerima BOP Kesetaraan</h3>
+        <p>Daftar nominatif murid terdaftar di sistem SIMPIKAT (Buku Induk Abadi):</p>
 
         <table class="tbl-data" style="font-size: 8.5pt;">
             <thead>
@@ -821,25 +822,25 @@
                     <th style="width: 25px;">No</th>
                     <th style="width: 80px;">No Register</th>
                     <th style="width: 75px;">NISN</th>
-                    <th>Nama Lengkap Siswa</th>
+                    <th>Nama Lengkap Murid</th>
                     <th style="width: 30px;">JK</th>
                     <th style="width: 65px;">Program</th>
                     <th style="width: 45px;">Kelas</th>
                 </tr>
             </thead>
             <tbody>
-                @forelse($dataSiswa as $iS => $siswa)
+                @forelse(($dataMurid ?? $dataMurid) as $iS => $murid)
                     <tr>
                         <td class="text-center">{{ $iS + 1 }}</td>
-                        <td class="font-mono text-center">{{ $siswa->nomor_register }}</td>
-                        <td class="font-mono text-center">{{ $siswa->nisn ?? '-' }}</td>
-                        <td class="font-bold">{{ $siswa->nama_lengkap }}</td>
-                        <td class="text-center">{{ $siswa->jenis_kelamin }}</td>
-                        <td class="text-center font-semibold">{{ $siswa->program_pendidikan }}</td>
-                        <td class="text-center">{{ $siswa->tingkat_kelas ?? '-' }}</td>
+                        <td class="font-mono text-center">{{ $murid->nomor_register }}</td>
+                        <td class="font-mono text-center">{{ $murid->nisn ?? '-' }}</td>
+                        <td class="font-bold">{{ $murid->nama_lengkap }}</td>
+                        <td class="text-center">{{ $murid->jenis_kelamin }}</td>
+                        <td class="text-center font-semibold">{{ $murid->program_pendidikan }}</td>
+                        <td class="text-center">{{ $murid->tingkat_kelas ?? '-' }}</td>
                     </tr>
                 @empty
-                    <tr><td colspan="7" class="text-center py-4">Belum ada data siswa aktif.</td></tr>
+                    <tr><td colspan="7" class="text-center py-4">Belum ada data murid aktif.</td></tr>
                 @endforelse
             </tbody>
         </table>

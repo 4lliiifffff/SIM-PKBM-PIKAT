@@ -10,7 +10,7 @@ use Illuminate\Support\Facades\Route;
 
 /*
 |--------------------------------------------------------------------------
-| Rute Murid / Warga Belajar Kesetaraan - SIMPIKAT
+| Rute Murid Kesetaraan - SIMPIKAT
 | Middleware: auth, role:murid|peserta_didik
 | Prefix: /murid | Nama: murid.
 |--------------------------------------------------------------------------
@@ -34,7 +34,7 @@ Route::prefix('bahan-ajar')->name('bahan_ajar.')->group(function () {
     Route::get('/{bahanAjar}/unduh', [MuridBahanAjarController::class, 'unduh'])->name('unduh');
 });
 
-// 6. Manajemen Berkas & Dokumen Persyaratan Kesiswaan
+// 6. Manajemen Berkas & Dokumen Persyaratan Murid
 Route::prefix('dokumen')->name('dokumen.')->group(function () {
     Route::get('/', [MuridDokumenController::class, 'index'])->name('index');
     Route::post('/unggah', [MuridDokumenController::class, 'unggah'])->name('unggah');

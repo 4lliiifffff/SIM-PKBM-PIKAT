@@ -6,7 +6,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\KartuPelajarDigital;
-use App\Models\PesertaDidik;
+use App\Models\Murid;
 use App\Services\LayananTokenQr;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -20,12 +20,12 @@ class KartuPelajarAdminController extends Controller
         try {
             $cari = $request->input('cari');
 
-            $query = KartuPelajarDigital::with('pesertaDidik')->latest();
+            $query = KartuPelajarDigital::with('murid')->latest();
 
             if ($cari) {
                 $query->where(function ($q) use ($cari) {
                     $q->where('nomor_kartu', 'like', "%{$cari}%")
-                        ->orWhereHas('pesertaDidik', function ($sq) use ($cari) {
+                        ->orWhereHas('murid', function ($sq) use ($cari) {
                             $sq->where('nama_lengkap', 'like', "%{$cari}%")
                                 ->orWhere('nomor_register', 'like', "%{$cari}%");
                         });
@@ -33,25 +33,26 @@ class KartuPelajarAdminController extends Controller
             }
 
             $kartu = $query->paginate(15)->withQueryString();
-            $siswaTanpaKartu = PesertaDidik::doesntHave('kartuPelajar')->get();
+            $muridTanpaKartu = Murid::doesntHave('kartuPelajar')->get();
         } catch (\Throwable $e) {
             $kartu = new LengthAwarePaginator([], 0, 15);
-            $siswaTanpaKartu = collect();
+            $muridTanpaKartu = collect();
             $cari = null;
         }
 
         return view('admin.kartu_pelajar.index', [
             'kartu' => $kartu,
-            'siswaTanpaKartu' => $siswaTanpaKartu,
+            'muridTanpaKartu' => $muridTanpaKartu,
+            'siswaTanpaKartu' => $muridTanpaKartu,
             'cari' => $cari,
         ]);
     }
 
-    public function terbitkan(PesertaDidik $siswa, LayananTokenQr $service): RedirectResponse
+    public function terbitkan(Murid $murid, LayananTokenQr $service): RedirectResponse
     {
-        $kartu = $service->terbitkanKartu($siswa);
+        $kartu = $service->terbitkanKartu($murid);
 
-        return back()->with('sukses', "Kartu Pelajar Digital berhasil diterbitkan untuk {$siswa->nama_lengkap} (Nomor: {$kartu->nomor_kartu}).");
+        return back()->with('sukses', "Kartu Pelajar Digital berhasil diterbitkan untuk {$murid->nama_lengkap} (Nomor: {$kartu->nomor_kartu}).");
     }
 
     /**
@@ -59,8 +60,8 @@ class KartuPelajarAdminController extends Controller
      */
     public function cetakMassal(): View
     {
-        $kartu = KartuPelajarDigital::with('pesertaDidik')
-            ->whereHas('pesertaDidik')
+        $kartu = KartuPelajarDigital::with('murid')
+            ->whereHas('murid')
             ->orderBy('nomor_kartu')
             ->get();
 
@@ -68,15 +69,15 @@ class KartuPelajarAdminController extends Controller
     }
 
     /**
-     * Terbitkan kartu untuk semua siswa yang belum memiliki kartu sekaligus.
+     * Terbitkan kartu untuk semua murid yang belum memiliki kartu sekaligus.
      */
     public function terbitkanMassal(LayananTokenQr $service): RedirectResponse
     {
-        $siswaTanpaKartu = PesertaDidik::doesntHave('kartuPelajar')->get();
+        $muridTanpaKartu = Murid::doesntHave('kartuPelajar')->get();
         $jumlah = 0;
 
-        foreach ($siswaTanpaKartu as $siswa) {
-            $service->terbitkanKartu($siswa);
+        foreach ($muridTanpaKartu as $murid) {
+            $service->terbitkanKartu($murid);
             $jumlah++;
         }
 

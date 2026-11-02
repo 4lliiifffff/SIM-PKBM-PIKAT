@@ -1,6 +1,6 @@
 @extends('layouts.admin')
 
-@section('judul_halaman', 'Tagihan Siswa & Verifikasi Pembayaran')
+@section('judul_halaman', 'Tagihan Murid & Verifikasi Pembayaran')
 
 @section('breadcrumb')
     <nav class="flex items-center gap-1.5 text-xs text-muted-600">
@@ -8,7 +8,7 @@
         <span>/</span>
         <a href="{{ route('admin.keuangan.index') }}" class="hover:text-ink-900 transition-colors">Keuangan</a>
         <span>/</span>
-        <span class="font-medium text-ink-900">Tagihan Siswa</span>
+        <span class="font-medium text-ink-900">Tagihan Murid</span>
     </nav>
 @endsection
 
@@ -16,7 +16,7 @@
 <div x-data="{
     tagihanDipilih: null,
     cicilanDipilih: null,
-    modePaket: 'siswa',
+    modePaket: 'murid',
     entitasEdit: null,
     bukaModalBuat() {
         document.getElementById('modal-buat-tagihan').showModal();
@@ -59,7 +59,7 @@
                 <span class="p-2 rounded-xl bg-navy-50 text-navy-800 border border-navy-100">
                     <x-komponen.ikon nama="receipt" kelas="w-6 h-6" />
                 </span>
-                Tagihan Siswa & Administrasi
+                Tagihan Murid & Administrasi
             </h1>
             <p class="text-sm text-muted-600 mt-1">
                 Kelola paket kewajiban tahunan resmi, pemisahan rekening Sekolah & Yayasan, cicilan SPP, serta pengingat WhatsApp.
@@ -150,7 +150,7 @@
                 @foreach($antreanCicilan as $c)
                     @php
                         $t = $c->tagihan;
-                        $s = $t?->pesertaDidik;
+                        $s = $t?->murid;
                     @endphp
                     <div class="bg-white p-3.5 rounded-xl border border-amber-200 shadow-2xs space-y-2">
                         <div class="flex items-center justify-between text-[11px]">
@@ -219,7 +219,7 @@
                     type="text"
                     name="q"
                     value="{{ $cari }}"
-                    placeholder="Cari nomor tagihan, judul, nama siswa..."
+                    placeholder="Cari nomor tagihan, judul, nama murid..."
                     class="w-full pl-9 pr-3 py-2 text-xs rounded-xl border border-surface-border focus:ring-2 focus:ring-navy-600 focus:outline-none"
                 >
                 <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-muted-400">
@@ -272,7 +272,7 @@
                 <thead>
                     <tr class="bg-surface-muted border-b border-surface-border text-muted-600 font-bold uppercase tracking-wider text-[11px]">
                         <th class="py-3.5 px-4">Nomor & Tanggal</th>
-                        <th class="py-3.5 px-4">Warga Belajar (Siswa)</th>
+                        <th class="py-3.5 px-4">Murid (Murid)</th>
                         <th class="py-3.5 px-4">Pos Tagihan</th>
                         <th class="py-3.5 px-4">Rekening Tujuan</th>
                         <th class="py-3.5 px-4 text-right">Rincian Nominal</th>
@@ -283,8 +283,8 @@
                 <tbody class="divide-y divide-surface-border text-ink-900">
                     @forelse($daftarTagihan as $item)
                         @php
-                            $siswa = $item->pesertaDidik;
-                            $wali = $siswa ? $siswa->wali : null;
+                            $murid = $item->murid;
+                            $wali = $murid ? $murid->wali : null;
                             $entitas = $item->entitasTujuan;
                             $isSekolah = $entitas ? $entitas->masuk_kas_sekolah : true;
                             $isLewat = in_array($item->status, ['belum_dibayar', 'dicicil']) && $item->tanggal_jatuh_tempo && $item->tanggal_jatuh_tempo->isPast();
@@ -303,9 +303,9 @@
                                 @endif
                             </td>
                             <td class="py-3 px-4">
-                                <div class="font-bold text-ink-900">{{ $siswa ? $siswa->nama_lengkap : 'Siswa Tidak Ditemukan' }}</div>
+                                <div class="font-bold text-ink-900">{{ $murid ? $murid->nama_lengkap : 'Murid Tidak Ditemukan' }}</div>
                                 <div class="text-[11px] text-muted-500 mt-0.5">
-                                    NISN: {{ $siswa->nisn ?? '-' }} &bull; Kelas {{ $siswa->tingkat_kelas ?? '-' }}
+                                    NISN: {{ $murid->nisn ?? '-' }} &bull; Kelas {{ $murid->tingkat_kelas ?? '-' }}
                                 </div>
                                 @if($wali)
                                     <div class="text-[11px] text-slate-700 mt-0.5 flex items-center gap-1">
@@ -424,7 +424,7 @@
                                 <div class="max-w-xs mx-auto text-center space-y-2">
                                     <x-komponen.ikon nama="receipt" kelas="w-8 h-8 mx-auto text-muted-400" />
                                     <p class="font-bold text-ink-900 text-sm">Belum Ada Data Tagihan</p>
-                                    <p class="text-xs text-muted-500">Gunakan tombol "Terbitkan Paket Tahunan & Rekap Keluarga" di atas untuk membuat rincian resmi bagi warga belajar.</p>
+                                    <p class="text-xs text-muted-500">Gunakan tombol "Terbitkan Paket Tahunan & Rekap Keluarga" di atas untuk membuat rincian resmi bagi murid.</p>
                                 </div>
                             </td>
                         </tr>
@@ -437,7 +437,7 @@
         <div class="block md:hidden p-4 space-y-3.5">
             @forelse($daftarTagihan as $item)
                 @php
-                    $siswa = $item->pesertaDidik;
+                    $murid = $item->murid;
                     $entitas = $item->entitasTujuan;
                     $isSekolah = $entitas ? $entitas->masuk_kas_sekolah : true;
                     $isLewat = in_array($item->status, ['belum_dibayar', 'dicicil']) && $item->tanggal_jatuh_tempo && $item->tanggal_jatuh_tempo->isPast();
@@ -457,7 +457,7 @@
                     </div>
 
                     <div class="space-y-1">
-                        <div class="font-bold text-sm text-ink-900">{{ $siswa ? $siswa->nama_lengkap : 'Siswa' }}</div>
+                        <div class="font-bold text-sm text-ink-900">{{ $murid ? $murid->nama_lengkap : 'Murid' }}</div>
                         <div class="text-xs font-semibold text-muted-700">{{ $item->judul_tagihan }}</div>
                         @if($item->uraian)
                             <div class="text-[11px] text-muted-500 italic">{{ $item->uraian }}</div>
@@ -559,13 +559,13 @@
         <form method="POST" action="{{ route('admin.keuangan.tagihan.paket_tahunan.store') }}" class="space-y-4">
             @csrf
 
-            {{-- Pilihan Mode: Siswa Tunggal atau Berbasis Keluarga Wali Murid --}}
+            {{-- Pilihan Mode: Murid Tunggal atau Berbasis Keluarga Wali Murid --}}
             <div>
                 <label class="block text-xs font-bold text-ink-900 mb-1.5">Pilih Sasaran Penerbitan</label>
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                    <label class="flex items-center gap-2 p-3 rounded-xl border border-surface-border cursor-pointer hover:bg-slate-50 transition-colors" :class="modePaket === 'siswa' ? 'bg-navy-50 border-navy-300 text-navy-950 font-bold' : 'text-muted-600'">
-                        <input type="radio" name="mode_paket" value="siswa" x-model="modePaket" class="text-navy-950 focus:ring-navy-600">
-                        <span class="text-xs">Satu Siswa (Perorangan)</span>
+                    <label class="flex items-center gap-2 p-3 rounded-xl border border-surface-border cursor-pointer hover:bg-slate-50 transition-colors" :class="modePaket === 'murid' ? 'bg-navy-50 border-navy-300 text-navy-950 font-bold' : 'text-muted-600'">
+                        <input type="radio" name="mode_paket" value="murid" x-model="modePaket" class="text-navy-950 focus:ring-navy-600">
+                        <span class="text-xs">Satu Murid (Perorangan)</span>
                     </label>
 
                     <label class="flex items-center gap-2 p-3 rounded-xl border border-surface-border cursor-pointer hover:bg-slate-50 transition-colors" :class="modePaket === 'keluarga' ? 'bg-navy-50 border-navy-300 text-navy-950 font-bold' : 'text-muted-600'">
@@ -575,13 +575,13 @@
                 </div>
             </div>
 
-            {{-- Jika Mode Siswa Tunggal --}}
-            <div x-show="modePaket === 'siswa'" class="space-y-1">
-                <label class="block text-xs font-bold text-ink-900 mb-1">Pilih Peserta Didik <span class="text-rose-500">*</span></label>
+            {{-- Jika Mode Murid Tunggal --}}
+            <div x-show="modePaket === 'murid'" class="space-y-1">
+                <label class="block text-xs font-bold text-ink-900 mb-1">Pilih Murid <span class="text-rose-500">*</span></label>
                 <x-komponen.ui.dropdown-searchable
-                    name="peserta_didik_id"
-                    placeholder="Pilih nama peserta didik..."
-                    :opsi="$daftarSiswa->map(fn($s) => [
+                    name="murid_id"
+                    placeholder="Pilih nama murid..."
+                    :opsi="$daftarMurid->map(fn($s) => [
                         'value' => $s->id,
                         'label' => $s->nama_lengkap . ' (' . ($s->program_pendidikan ?? 'Kesetaraan') . ' - Kelas ' . ($s->tingkat_kelas ?? '-') . ')',
                         'subtext' => 'NISN: ' . ($s->nisn ?? '-') . ' • Wali: ' . ($s->wali ? $s->wali->nama : 'Belum Ada'),
@@ -642,7 +642,7 @@
                 <p class="font-bold text-ink-900">Format 14 Baris Resmi yang Dibuat Otomatis:</p>
                 <p class="text-muted-600">• Pos Semester Ganjil & Genap (Total Rp6.000.000) dialokasikan ke <strong>Bank Mandiri Yayasan (Mitra Sauyunan)</strong>.</p>
                 <p class="text-muted-600">• Pos SPP Bulanan Juli s.d. April dialokasikan ke <strong>Bank BNI Sekolah (PKBM Pintar Berbakat)</strong>.</p>
-                <p class="text-muted-600">• Siswa tingkat akhir (Kelas XII/IX/VI) otomatis menonaktifkan SPP bulan Mei & Juni.</p>
+                <p class="text-muted-600">• Murid tingkat akhir (Kelas XII/IX/VI) otomatis menonaktifkan SPP bulan Mei & Juni.</p>
             </div>
 
             <div class="pt-3 border-t border-surface-border flex flex-col-reverse sm:flex-row sm:items-center sm:justify-end gap-2.5 sticky bottom-0 bg-white/95 py-2">
@@ -673,11 +673,11 @@
             <input type="hidden" name="tipe_target" value="single">
 
             <div>
-                <label class="block text-xs font-bold text-ink-900 mb-1">Pilih Peserta Didik <span class="text-rose-500">*</span></label>
+                <label class="block text-xs font-bold text-ink-900 mb-1">Pilih Murid <span class="text-rose-500">*</span></label>
                 <x-komponen.ui.dropdown-searchable
-                    name="peserta_didik_id"
-                    placeholder="Pilih nama peserta didik..."
-                    :opsi="$daftarSiswa->map(fn($s) => [
+                    name="murid_id"
+                    placeholder="Pilih nama murid..."
+                    :opsi="$daftarMurid->map(fn($s) => [
                         'value' => $s->id,
                         'label' => $s->nama_lengkap . ' (' . ($s->program_pendidikan ?? '-') . ' - Kelas ' . ($s->tingkat_kelas ?? '-') . ')',
                         'subtext' => 'NISN: ' . ($s->nisn ?? '-'),
@@ -845,8 +845,8 @@
                         <span class="font-mono font-bold text-navy-950" x-text="'#' + tagihanDipilih.nomor_tagihan"></span>
                     </div>
                     <div class="flex justify-between">
-                        <span class="text-muted-500">Warga Belajar (Siswa):</span>
-                        <span class="font-bold text-ink-900" x-text="tagihanDipilih.peserta_didik ? tagihanDipilih.peserta_didik.nama_lengkap : '-'"></span>
+                        <span class="text-muted-500">Murid (Murid):</span>
+                        <span class="font-bold text-ink-900" x-text="tagihanDipilih.murid ? tagihanDipilih.murid.nama_lengkap : '-'"></span>
                     </div>
                     <div class="flex justify-between">
                         <span class="text-muted-500">Pos Tagihan:</span>
@@ -917,7 +917,7 @@
                 @csrf
                 @method('PUT')
                 <input type="hidden" name="tipe_target" value="single">
-                <input type="hidden" name="peserta_didik_id" :value="tagihanDipilih.peserta_didik_id">
+                <input type="hidden" name="murid_id" :value="tagihanDipilih.murid_id">
                 <input type="hidden" name="tanggal_tagihan" :value="tagihanDipilih.tanggal_tagihan ? tagihanDipilih.tanggal_tagihan.substring(0, 10) : '{{ date('Y-m-d') }}'">
 
                 <div class="p-3 bg-slate-50 rounded-xl border border-slate-200 text-xs flex items-center justify-between">
@@ -926,8 +926,8 @@
                         <span class="font-mono font-bold text-navy-950" x-text="'#' + tagihanDipilih.nomor_tagihan"></span>
                     </div>
                     <div class="text-right">
-                        <span class="text-muted-500 block">Warga Belajar:</span>
-                        <span class="font-bold text-ink-900" x-text="tagihanDipilih.peserta_didik ? tagihanDipilih.peserta_didik.nama_lengkap : '-'"></span>
+                        <span class="text-muted-500 block">Murid:</span>
+                        <span class="font-bold text-ink-900" x-text="tagihanDipilih.murid ? tagihanDipilih.murid.nama_lengkap : '-'"></span>
                     </div>
                 </div>
 

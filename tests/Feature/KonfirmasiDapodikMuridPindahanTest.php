@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Feature;
 
-use App\Models\DokumenPesertaDidik;
+use App\Models\DokumenMurid;
 use App\Models\Pengguna;
-use App\Models\PesertaDidik;
+use App\Models\Murid;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Hash;
@@ -71,7 +71,7 @@ class KonfirmasiDapodikMuridPindahanTest extends TestCase
 
         $response->assertRedirect();
 
-        $siswa = PesertaDidik::where('nama_lengkap', 'Budi Santoso')->first();
+        $siswa = Murid::where('nama_lengkap', 'Budi Santoso')->first();
         $this->assertNotNull($siswa);
 
         // Siswa adalah pindahan
@@ -90,7 +90,7 @@ class KonfirmasiDapodikMuridPindahanTest extends TestCase
     {
         Storage::fake('public');
 
-        $siswa = PesertaDidik::create([
+        $siswa = Murid::create([
             'pengguna_id' => $this->muridUser->id,
             'nomor_register' => 'REG-2026-0001',
             'nomor_induk' => 'IND-10001',
@@ -135,7 +135,7 @@ class KonfirmasiDapodikMuridPindahanTest extends TestCase
         $this->assertNotNull($siswa->berkas_surat_pernyataan_url);
 
         // Berkas terunggah juga masuk ke relasi dokumen_peserta_didik
-        $dokumen = DokumenPesertaDidik::where('peserta_didik_id', $siswa->id)
+        $dokumen = DokumenMurid::where('peserta_didik_id', $siswa->id)
             ->where('jenis_dokumen', 'surat_mutasi')
             ->first();
         $this->assertNotNull($dokumen);
@@ -148,7 +148,7 @@ class KonfirmasiDapodikMuridPindahanTest extends TestCase
 
     public function test_admin_tu_dapat_membatalkan_konfirmasi_dapodik_dan_mereset_ke_kelas_awal(): void
     {
-        $siswa = PesertaDidik::create([
+        $siswa = Murid::create([
             'nomor_register' => 'REG-2026-0002',
             'nomor_induk' => 'IND-10002',
             'nama_lengkap' => 'Rian Pindahan',
@@ -183,7 +183,7 @@ class KonfirmasiDapodikMuridPindahanTest extends TestCase
 
     public function test_dashboard_murid_menampilkan_banner_informasi_penyetaraan_dapodik(): void
     {
-        $siswa = PesertaDidik::create([
+        $siswa = Murid::create([
             'pengguna_id' => $this->muridUser->id,
             'nomor_register' => 'REG-2026-0003',
             'nomor_induk' => 'IND-10003',

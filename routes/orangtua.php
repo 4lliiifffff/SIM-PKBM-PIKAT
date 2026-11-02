@@ -27,10 +27,10 @@ Route::get('/perkembangan', [OrangTuaPendaftaranController::class, 'perkembangan
 Route::get('/kehadiran', [OrangTuaPendaftaranController::class, 'kehadiran'])->name('kehadiran');
 
 // Rute Kelola Dokumen Anak
-Route::post('/dokumen/unggah/{siswa}', [OrangTuaPendaftaranController::class, 'unggahDokumen'])->name('dokumen.unggah');
+Route::post('/dokumen/unggah/{murid}', [OrangTuaPendaftaranController::class, 'unggahDokumen'])->name('dokumen.unggah');
 Route::delete('/dokumen/hapus/{dokumen}', [OrangTuaPendaftaranController::class, 'hapusDokumen'])->name('dokumen.hapus');
 
-// Rute Tagihan & Pembayaran Administrasi Siswa
+// Rute Tagihan & Pembayaran Administrasi Murid
 Route::prefix('tagihan')->name('tagihan.')->group(function () {
     Route::get('/', [TagihanOrangTuaController::class, 'index'])->name('index');
     Route::post('/{tagihan}/bayar', [TagihanOrangTuaController::class, 'kirimBukti'])->name('bayar');

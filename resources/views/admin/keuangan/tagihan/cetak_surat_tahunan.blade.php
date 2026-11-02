@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Surat Rincian Kewajiban Administrasi Pendidikan - {{ $paket->pesertaDidik?->nama_lengkap }}</title>
+    <title>Surat Rincian Kewajiban Administrasi Pendidikan - {{ $paket->murid?->nama_lengkap }}</title>
     @vite(['resources/css/app.css'])
     <style>
         @media print {
@@ -86,7 +86,7 @@
         <div class="text-[10pt] mb-4">
             <p class="font-medium">Kepada Yth.</p>
             <p class="font-bold">Bapak/Ibu Orang Tua/Wali</p>
-            <p class="font-bold">Ananda {{ $paket->pesertaDidik?->nama_lengkap }}</p>
+            <p class="font-bold">Ananda {{ $paket->murid?->nama_lengkap }}</p>
             <p>Di Tempat</p>
         </div>
 
@@ -94,23 +94,23 @@
         <div class="text-[9.5pt] text-justify space-y-2 mb-4">
             <p>Dengan hormat,</p>
             <p>
-                Sehubungan dengan dimulainya Tahun Ajaran {{ $paket->tahunAjaran?->nama ?? '2026/2027' }}, bersama ini kami sampaikan <strong>Rincian Kewajiban Administrasi Pendidikan</strong> atas nama peserta didik sebagai pedoman pembayaran biaya pendidikan selama satu tahun ajaran.
+                Sehubungan dengan dimulainya Tahun Ajaran {{ $paket->tahunAjaran?->nama ?? '2026/2027' }}, bersama ini kami sampaikan <strong>Rincian Kewajiban Administrasi Pendidikan</strong> atas nama murid sebagai pedoman pembayaran biaya pendidikan selama satu tahun ajaran.
             </p>
             <p>
                 Pembayaran biaya pendidikan dilakukan sesuai dengan batas waktu yang tercantum pada tabel di bawah ini. Setelah melakukan pembayaran, mohon mengirimkan bukti transfer sebagai konfirmasi agar pembayaran dapat diverifikasi dan dicatat dalam administrasi sekolah.
             </p>
         </div>
 
-        {{-- Data Peserta Didik --}}
+        {{-- Data Murid --}}
         <div class="text-[9.5pt] mb-3 bg-slate-50/50 p-2.5 rounded-lg border border-slate-200">
-            <p class="font-bold text-[10pt] mb-1">Data Peserta Didik</p>
+            <p class="font-bold text-[10pt] mb-1">Data Murid</p>
             <div class="grid grid-cols-12 gap-1">
                 <div class="col-span-2">Nama</div>
-                <div class="col-span-10 font-bold">: {{ $paket->pesertaDidik?->nama_lengkap }}</div>
+                <div class="col-span-10 font-bold">: {{ $paket->murid?->nama_lengkap }}</div>
                 <div class="col-span-2">Kelas</div>
-                <div class="col-span-10">: {{ $paket->pesertaDidik?->tingkat_kelas ?? 'XII' }} ({{ $paket->pesertaDidik?->tingkat_kelas === 'XII' ? 'Dua Belas' : ($paket->pesertaDidik?->tingkat_kelas === 'XI' ? 'Sebelas' : 'Sepuluh') }})</div>
+                <div class="col-span-10">: {{ $paket->murid?->tingkat_kelas ?? 'XII' }} ({{ $paket->murid?->tingkat_kelas === 'XII' ? 'Dua Belas' : ($paket->murid?->tingkat_kelas === 'XI' ? 'Sebelas' : 'Sepuluh') }})</div>
                 <div class="col-span-2">Program</div>
-                <div class="col-span-10">: {{ $paket->program_layanan ?? ($paket->pesertaDidik?->program_pendidikan ?? 'Intensif - Distance Learning') }}</div>
+                <div class="col-span-10">: {{ $paket->program_layanan ?? ($paket->murid?->program_pendidikan ?? 'Intensif - Distance Learning') }}</div>
             </div>
         </div>
 
@@ -188,7 +188,7 @@
         {{-- Paragraf Informasi Kartu SPP --}}
         <div class="text-[9pt] text-justify space-y-2 mb-6">
             <p>
-                <em>Sebagai informasi, surat ini diterbitkan sebagai acuan pembayaran biaya pendidikan selama Tahun Ajaran {{ $paket->tahunAjaran?->nama ?? '2026/2027' }}. Oleh karena itu, mulai periode pembayaran berikutnya PKBM Pintar Berbakat tidak lagi menerbitkan surat tagihan secara berkala seperti sebelumnya. Setiap pembayaran yang telah diverifikasi akan dicatat pada <strong>Kartu SPP</strong> sebagai bukti administrasi pembayaran peserta didik.</em>
+                <em>Sebagai informasi, surat ini diterbitkan sebagai acuan pembayaran biaya pendidikan selama Tahun Ajaran {{ $paket->tahunAjaran?->nama ?? '2026/2027' }}. Oleh karena itu, mulai periode pembayaran berikutnya PKBM Pintar Berbakat tidak lagi menerbitkan surat tagihan secara berkala seperti sebelumnya. Setiap pembayaran yang telah diverifikasi akan dicatat pada <strong>Kartu SPP</strong> sebagai bukti administrasi pembayaran murid.</em>
             </p>
             <p>Demikian pemberitahuan ini kami sampaikan. Atas perhatian dan kerja sama Bapak/Ibu, kami ucapkan terima kasih.</p>
         </div>

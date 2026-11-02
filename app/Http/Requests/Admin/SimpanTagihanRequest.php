@@ -48,7 +48,7 @@ class SimpanTagihanRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'peserta_didik_id.required_if' => 'Pilih warga belajar yang akan diberikan tagihan.',
+            'peserta_didik_id.required_if' => 'Pilih murid yang akan diberikan tagihan.',
             'rombel_id.required_if' => 'Pilih rombel untuk penerbitan tagihan massal.',
             'judul_tagihan.required' => 'Judul tagihan wajib diisi.',
             'nominal_tagihan.required' => 'Nominal tagihan wajib diisi.',

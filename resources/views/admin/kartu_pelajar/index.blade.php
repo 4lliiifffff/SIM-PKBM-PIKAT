@@ -18,19 +18,19 @@
                 Kartu Pelajar Digital
             </h1>
             <p class="text-xs sm:text-sm text-muted-600 font-medium mt-1">
-                Penerbitan kartu identitas resmi peserta didik PKBM Pintar Berbakat.
+                Penerbitan kartu identitas resmi murid PKBM Pintar Berbakat.
             </p>
         </div>
         <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 sm:gap-3 w-full sm:w-auto">
             <x-komponen.ui.tombol tautan="{{ route('admin.kartu_pelajar.cetak_massal') }}" target="_blank" varian="primary" ukuran="sm" ikon="printer" kelas="w-full sm:w-auto">
                 Cetak Massal
             </x-komponen.ui.tombol>
-            @if($siswaTanpaKartu->count() > 0)
+            @if($muridTanpaKartu->count() > 0)
             <form method="POST" action="{{ route('admin.kartu_pelajar.terbitkan_massal') }}" class="w-full sm:w-auto"
-                  onsubmit="return confirm('Terbitkan kartu untuk semua {{ $siswaTanpaKartu->count() }} siswa yang belum memiliki kartu?')">
+                  onsubmit="return confirm('Terbitkan kartu untuk semua {{ $muridTanpaKartu->count() }} murid yang belum memiliki kartu?')">
                 @csrf
                 <x-komponen.ui.tombol tipe="submit" varian="emerald" ukuran="sm" ikon="plus" kelas="w-full sm:w-auto">
-                    Terbitkan Semua ({{ $siswaTanpaKartu->count() }})
+                    Terbitkan Semua ({{ $muridTanpaKartu->count() }})
                 </x-komponen.ui.tombol>
             </form>
             @endif
@@ -41,11 +41,11 @@
     </div>
 
     {{-- Form Penerbitan --}}
-    @if($siswaTanpaKartu->count() > 0)
+    @if($muridTanpaKartu->count() > 0)
         <div class="bg-white rounded-lg border border-surface-border p-5 sm:p-6 mb-8">
             <h3 class="font-bold text-ink-900 text-sm sm:text-base mb-3">Terbitkan Kartu Pelajar Baru</h3>
             <div class="flex flex-wrap gap-2">
-                @foreach($siswaTanpaKartu as $s)
+                @foreach($muridTanpaKartu as $s)
                     <form method="POST" action="{{ route('admin.kartu_pelajar.terbitkan', $s->id) }}" class="inline">
                         @csrf
                         <x-komponen.ui.tombol tipe="submit" varian="emerald" ukuran="xs" ikon="plus">
@@ -74,7 +74,7 @@
                 <thead class="bg-surface-base text-[10px] font-bold uppercase tracking-wider text-muted-600 border-b border-surface-border">
                     <tr>
                         <th class="px-6 py-3.5">Nomor Kartu</th>
-                        <th class="px-6 py-3.5">Nama Peserta Didik</th>
+                        <th class="px-6 py-3.5">Nama Murid</th>
                         <th class="px-6 py-3.5">Program Pendidikan</th>
                         <th class="px-6 py-3.5">Tanggal Terbit</th>
                         <th class="px-6 py-3.5 text-right">Status</th>
@@ -86,22 +86,22 @@
                             <td class="px-6 py-4 font-mono font-semibold text-ink-900 text-xs">{{ $k->nomor_kartu }}</td>
                             <td class="px-6 py-4">
                                 <div class="flex items-center gap-2.5">
-                                    @if($k->pesertaDidik && $k->pesertaDidik->pasfoto_url)
-                                        <img src="{{ asset('storage/' . $k->pesertaDidik->pasfoto_url) }}" alt="Pasfoto" class="w-8 h-8 object-cover rounded-full border border-surface-border flex-shrink-0 shadow-3xs">
+                                    @if($k->murid && $k->murid->pasfoto_url)
+                                        <img src="{{ asset('storage/' . $k->murid->pasfoto_url) }}" alt="Pasfoto" class="w-8 h-8 object-cover rounded-full border border-surface-border flex-shrink-0 shadow-3xs">
                                     @else
                                         <div class="w-8 h-8 rounded-full border border-surface-border bg-surface-muted flex items-center justify-center text-xs flex-shrink-0 text-slate-400">
                                             <x-komponen.ikon nama="user" kelas="w-4 h-4" />
                                         </div>
                                     @endif
                                     <div>
-                                        <span class="font-semibold text-ink-900 block">{{ $k->pesertaDidik->nama_lengkap ?? '-' }}</span>
-                                        <span class="text-[11px] text-muted-400 font-mono">{{ $k->pesertaDidik->nomor_register ?? '' }}</span>
+                                        <span class="font-semibold text-ink-900 block">{{ $k->murid->nama_lengkap ?? '-' }}</span>
+                                        <span class="text-[11px] text-muted-400 font-mono">{{ $k->murid->nomor_register ?? '' }}</span>
                                     </div>
                                 </div>
                             </td>
                             <td class="px-6 py-4 text-xs font-medium text-ink-900">
                                 <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-status-info-bg text-status-info border border-sky-200">
-                                    {{ $k->pesertaDidik->program_pendidikan ?? '-' }}
+                                    {{ $k->murid->program_pendidikan ?? '-' }}
                                 </span>
                             </td>
                             <td class="px-6 py-4 text-xs font-medium text-muted-600">{{ $k->tanggal_terbit->format('d/m/Y') }}</td>
@@ -128,8 +128,8 @@
                     {{-- Header Kartu --}}
                     <div class="flex items-start justify-between gap-3">
                         <div class="flex items-center gap-3">
-                            @if($k->pesertaDidik && $k->pesertaDidik->pasfoto_url)
-                                <img src="{{ asset('storage/' . $k->pesertaDidik->pasfoto_url) }}" alt="Pasfoto" class="w-10 h-10 object-cover rounded-full border border-surface-border flex-shrink-0 shadow-3xs">
+                            @if($k->murid && $k->murid->pasfoto_url)
+                                <img src="{{ asset('storage/' . $k->murid->pasfoto_url) }}" alt="Pasfoto" class="w-10 h-10 object-cover rounded-full border border-surface-border flex-shrink-0 shadow-3xs">
                             @else
                                 <div class="w-10 h-10 rounded-full border border-surface-border bg-surface-muted flex items-center justify-center text-xs flex-shrink-0 text-slate-400">
                                     <x-komponen.ikon nama="user" kelas="w-5 h-5" />
@@ -137,7 +137,7 @@
                             @endif
                             <div>
                                 <h3 class="text-sm font-semibold text-ink-900 leading-tight">
-                                    {{ $k->pesertaDidik->nama_lengkap ?? '-' }}
+                                    {{ $k->murid->nama_lengkap ?? '-' }}
                                 </h3>
                                 <p class="text-[11px] font-mono font-medium text-muted-600 mt-0.5">
                                     {{ $k->nomor_kartu }}
@@ -156,7 +156,7 @@
                     <div class="grid grid-cols-2 gap-2 text-xs bg-surface-base p-2.5 rounded-lg border border-surface-border">
                         <div>
                             <span class="text-[10px] uppercase font-bold text-muted-500 tracking-wider block">Program</span>
-                            <span class="text-ink-900 font-medium">{{ $k->pesertaDidik->program_pendidikan ?? '-' }}</span>
+                            <span class="text-ink-900 font-medium">{{ $k->murid->program_pendidikan ?? '-' }}</span>
                         </div>
                         <div>
                             <span class="text-[10px] uppercase font-bold text-muted-500 tracking-wider block">Tanggal Terbit</span>

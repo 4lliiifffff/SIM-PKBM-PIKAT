@@ -272,7 +272,7 @@
         @foreach($halamanKartu as $kelompok)
         <div class="a4-page">
             @foreach($kelompok as $k)
-            @php $s = $k->pesertaDidik; @endphp
+            @php $s = $k->murid; @endphp
             <div class="kartu">
 
                 {{-- HEADER --}}

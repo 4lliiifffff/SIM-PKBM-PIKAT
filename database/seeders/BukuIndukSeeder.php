@@ -6,7 +6,7 @@ namespace Database\Seeders;
 
 use App\Models\MataPelajaran;
 use App\Models\Pengguna;
-use App\Models\PesertaDidik;
+use App\Models\Murid;
 use App\Models\Rombel;
 use App\Models\TahunAjaran;
 use Illuminate\Database\Seeder;
@@ -16,8 +16,8 @@ use Spatie\Permission\Models\Role;
 class BukuIndukSeeder extends Seeder
 {
     /**
-     * Jalankan Seeder Buku Induk Register Abadi Warga Belajar Standar Kemendikbudristek RI.
-     * Mengelola kelengkapan Buku Induk 92 Peserta Didik Riil PKBM Pintar Berbakat tanpa akun dummy.
+     * Jalankan Seeder Buku Induk Register Abadi Murid Standar Kemendikbudristek RI.
+     * Mengelola kelengkapan Buku Induk 92 Murid Riil PKBM Pintar Berbakat tanpa akun dummy.
      */
     public function run(): void
     {
@@ -111,35 +111,36 @@ class BukuIndukSeeder extends Seeder
             }
         }
 
-        // 6. Lengkapi Data Buku Induk Standar Kemendikbudristek untuk 92 Peserta Didik Riil
+        // 6. Lengkapi Data Buku Induk Standar Kemendikbudristek untuk 92 Murid Riil
         DB::beginTransaction();
         try {
             // Optimasi batch update kependudukan default Bagian A s.d. L
-            PesertaDidik::whereNull('agama')->orWhere('agama', '')->update(['agama' => 'Islam']);
-            PesertaDidik::whereNull('kewarganegaraan')->orWhere('kewarganegaraan', '')->update(['kewarganegaraan' => 'WNI']);
-            PesertaDidik::whereNull('bahasa_harian')->orWhere('bahasa_harian', '')->update(['bahasa_harian' => 'Bahasa Indonesia, Sunda']);
-            PesertaDidik::whereNull('status_yatim')->orWhere('status_yatim', '')->update(['status_yatim' => 'tidak']);
-            PesertaDidik::whereNull('tinggal_dengan')->orWhere('tinggal_dengan', '')->update(['tinggal_dengan' => 'Orang Tua']);
-            PesertaDidik::whereNull('golongan_darah')->orWhere('golongan_darah', '')->update(['golongan_darah' => 'O']);
-            PesertaDidik::whereNull('tinggi_badan')->orWhere('tinggi_badan', 0)->update(['tinggi_badan' => 160]);
-            PesertaDidik::whereNull('berat_badan')->orWhere('berat_badan', 0)->update(['berat_badan' => 52]);
+            Murid::whereNull('agama')->orWhere('agama', '')->update(['agama' => 'Islam']);
+            Murid::whereNull('kewarganegaraan')->orWhere('kewarganegaraan', '')->update(['kewarganegaraan' => 'WNI']);
+            Murid::whereNull('bahasa_harian')->orWhere('bahasa_harian', '')->update(['bahasa_harian' => 'Bahasa Indonesia, Sunda']);
+            Murid::whereNull('status_yatim')->orWhere('status_yatim', '')->update(['status_yatim' => 'tidak']);
+            Murid::whereNull('tinggal_dengan')->orWhere('tinggal_dengan', '')->update(['tinggal_dengan' => 'Orang Tua']);
+            Murid::whereNull('golongan_darah')->orWhere('golongan_darah', '')->update(['golongan_darah' => 'O']);
+            Murid::whereNull('tinggi_badan')->orWhere('tinggi_badan', 0)->update(['tinggi_badan' => 160]);
+            Murid::whereNull('berat_badan')->orWhere('berat_badan', 0)->update(['berat_badan' => 52]);
 
-            $siswaList = PesertaDidik::all(['id', 'nomor_induk']);
+            $muridList = Murid::all(['id', 'nomor_induk']);
             $now = now();
 
             // 7. Catat Dokumen Persyaratan PMB Terverifikasi (Kartu Keluarga & Akta Kelahiran)
-            $existingDocs = DB::table('dokumen_peserta_didik')
+            $existingDocs = DB::table('dokumen_murid')
                 ->select('peserta_didik_id', 'jenis_dokumen')
                 ->get()
                 ->groupBy('peserta_didik_id')
                 ->map(fn ($group) => $group->pluck('jenis_dokumen')->toArray());
 
             $docInserts = [];
-            foreach ($siswaList as $s) {
+            foreach ($muridList as $s) {
                 $hasDocs = $existingDocs->get($s->id, []);
 
                 if (! in_array('Kartu Keluarga (KK)', $hasDocs, true)) {
                     $docInserts[] = [
+                        'murid_id' => $s->id,
                         'peserta_didik_id' => $s->id,
                         'jenis_dokumen' => 'Kartu Keluarga (KK)',
                         'nama_berkas' => 'KK_'.$s->nomor_induk.'.pdf',
@@ -152,6 +153,7 @@ class BukuIndukSeeder extends Seeder
 
                 if (! in_array('Akta Kelahiran', $hasDocs, true)) {
                     $docInserts[] = [
+                        'murid_id' => $s->id,
                         'peserta_didik_id' => $s->id,
                         'jenis_dokumen' => 'Akta Kelahiran',
                         'nama_berkas' => 'Akta_'.$s->nomor_induk.'.pdf',
@@ -164,7 +166,7 @@ class BukuIndukSeeder extends Seeder
             }
 
             if (! empty($docInserts)) {
-                DB::table('dokumen_peserta_didik')->insert($docInserts);
+                DB::table('dokumen_murid')->insert($docInserts);
             }
 
             // 8. Catat Riwayat Audit & Pemeriksaan Buku Induk oleh Kepala PKBM Resmi
@@ -174,10 +176,11 @@ class BukuIndukSeeder extends Seeder
                     ->toArray();
 
                 $pemeriksaanInserts = [];
-                foreach ($siswaList as $s) {
+                foreach ($muridList as $s) {
                     if (! in_array($s->id, $existingPemeriksaan, true)) {
                         $pemeriksaanInserts[] = [
-                            'peserta_didik_id' => $s->id,
+                            'murid_id' => $s->id,
+                        'peserta_didik_id' => $s->id,
                             'pemeriksa_id' => $kepalaSekolah->id,
                             'jabatan_pemeriksa' => 'Kepala PKBM Pintar Berbakat',
                             'tanggal_pemeriksaan' => '2025-08-01',

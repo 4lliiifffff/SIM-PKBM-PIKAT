@@ -98,7 +98,7 @@
                         $profilRoute = match ($peranPengguna) {
                             'kepala_sekolah'         => 'kepala_sekolah.profil.index',
                             'tutor'                  => 'tutor.profil.index',
-                            'murid', 'peserta_didik' => 'murid.profil.index',
+                            'murid', 'murid' => 'murid.profil.index',
                             'orang_tua'              => 'orangtua.profil.index',
                             'asesor'                 => 'asesor.profil.index',
                             default                  => 'admin.profil.index',

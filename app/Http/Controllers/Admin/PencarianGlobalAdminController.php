@@ -13,7 +13,7 @@ use App\Models\KeuanganTransaksiKas;
 use App\Models\MitraKerjasama;
 use App\Models\PendaftaranPmb;
 use App\Models\Pengguna;
-use App\Models\PesertaDidik;
+use App\Models\Murid;
 use App\Models\Rombel;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -51,8 +51,8 @@ class PencarianGlobalAdminController extends Controller
             'sarpras' => [],
         ];
 
-        // 1. Pencarian Super Lengkap Buku Induk Warga Belajar (Nama, Panggilan, NIK, NISN, Register, Orang Tua, Sekolah Asal, Ijazah, Beasiswa, Kontak, Agama)
-        $siswa = PesertaDidik::cariMeili($q, [
+        // 1. Pencarian Super Lengkap Buku Induk Murid (Nama, Panggilan, NIK, NISN, Register, Orang Tua, Sekolah Asal, Ijazah, Beasiswa, Kontak, Agama)
+        $murid = Murid::cariMeili($q, [
             'nama_lengkap', 'nama_panggilan', 'nik', 'nisn', 'nomor_register', 'nomor_induk',
             'tempat_lahir', 'tanggal_lahir', 'jenis_kelamin', 'agama', 'nomor_wa', 'email', 'alamat_lengkap', 'daerah_asal',
             'nama_ayah', 'pekerjaan_ayah', 'telepon_ayah',
@@ -63,7 +63,7 @@ class PencarianGlobalAdminController extends Controller
             'kelainan_jasmani', 'penyakit_diderita',
         ], 8);
 
-        foreach ($siswa as $item) {
+        foreach ($murid as $item) {
             $subtextParts = [];
             $alasanCocok = null;
 
@@ -108,12 +108,12 @@ class PencarianGlobalAdminController extends Controller
                 'kode' => $item->nomor_register ?: ($item->nisn ?: 'NISN: -'),
                 'subtext' => implode(' • ', $subtextParts),
                 'url' => route('admin.buku_induk.tampil', $item->id, false),
-                'kategori' => 'Buku Induk Warga Belajar',
+                'kategori' => 'Buku Induk Murid',
                 'ikon' => 'user',
             ];
         }
 
-        // 2. Pencarian Pendaftar Calon Siswa Baru (PMB Online)
+        // 2. Pencarian Pendaftar Calon Murid Baru (PMB Online)
         $pmb = PendaftaranPmb::cariMeili($q, [
             'nomor_pendaftaran', 'nama_lengkap', 'nomor_wa', 'tujuan_program', 'daerah_asal', 'domisili_saat_ini', 'catatan_pmb',
         ], 5);

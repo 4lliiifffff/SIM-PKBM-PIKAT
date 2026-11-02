@@ -1,6 +1,6 @@
 @extends('layouts.admin')
 
-@section('judul_halaman', 'Buat Rapor Baru - ' . $siswa->nama_lengkap)
+@section('judul_halaman', 'Buat Rapor Baru - ' . $murid->nama_lengkap)
 
 @section('breadcrumb')
     <nav class="flex items-center gap-1.5 text-sm text-muted-600">
@@ -8,7 +8,7 @@
         <span>/</span>
         <a href="{{ route('admin.buku_induk.index') }}" class="hover:text-ink-900 transition-colors">Buku Induk</a>
         <span>/</span>
-        <a href="{{ route('admin.buku_induk.tampil', $siswa->id) }}#rapor" class="hover:text-ink-900 transition-colors">{{ $siswa->nama_lengkap }}</a>
+        <a href="{{ route('admin.buku_induk.tampil', $murid->id) }}#rapor" class="hover:text-ink-900 transition-colors">{{ $murid->nama_lengkap }}</a>
         <span>/</span>
         <span class="font-semibold text-ink-900">Buat Rapor</span>
     </nav>
@@ -23,17 +23,17 @@
                     Buat Lembar Rapor Baru
                 </h1>
                 <p class="text-xs text-muted-600 font-medium mt-1">
-                    Buat lembar rapor baru untuk siswa {{ $siswa->nama_lengkap }}.
+                    Buat lembar rapor baru untuk murid {{ $murid->nama_lengkap }}.
                 </p>
             </div>
-            <a href="{{ route('admin.buku_induk.tampil', $siswa->id) }}?tab=rapor"
+            <a href="{{ route('admin.buku_induk.tampil', $murid->id) }}?tab=rapor"
                class="inline-flex items-center justify-center gap-2 px-3 py-2 bg-white hover:bg-surface-muted border border-surface-border rounded-lg text-xs font-semibold uppercase tracking-wider text-muted-600 hover:text-ink-900 transition-all duration-200">
                 ← Kembali
             </a>
         </div>
 
         {{-- Form --}}
-        <form method="POST" action="{{ route('admin.buku_induk.rapor.simpan', $siswa->id) }}" class="bg-white rounded-xl border border-surface-border p-6 space-y-6 shadow-2xs">
+        <form method="POST" action="{{ route('admin.buku_induk.rapor.simpan', $murid->id) }}" class="bg-white rounded-xl border border-surface-border p-6 space-y-6 shadow-2xs">
             @csrf
 
             <div>
@@ -56,7 +56,7 @@
                         </option>
                     @endforeach
                 </select>
-                <p class="text-[10px] text-muted-400 mt-1.5">Daftar kelas difilter berdasarkan program pendidikan siswa ({{ $siswa->program_pendidikan }}).</p>
+                <p class="text-[10px] text-muted-400 mt-1.5">Daftar kelas difilter berdasarkan program pendidikan murid ({{ $murid->program_pendidikan }}).</p>
             </div>
 
             <div class="flex justify-end gap-3 pt-4 border-t border-surface-border">

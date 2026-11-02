@@ -18,7 +18,7 @@
                 Rombongan Belajar & Tutor Pengampu
             </h1>
             <p class="text-xs sm:text-sm text-muted-600 font-medium mt-1">
-                Informasi kelas pembelajaran, wali rombel pendamping, jadwal mata pelajaran, dan rekan warga belajar sekelas.
+                Informasi kelas pembelajaran, wali rombel pendamping, jadwal mata pelajaran, dan rekan murid sekelas.
             </p>
         </div>
         <div class="flex flex-wrap gap-2.5">
@@ -230,13 +230,13 @@
             @endif
         </div>
 
-        {{-- Bagian 2: Rekan Warga Belajar Sekelas --}}
+        {{-- Bagian 2: Rekan Murid Sekelas --}}
         @if($temanSekelas->isNotEmpty())
             <div>
                 <div class="flex items-center justify-between mb-4">
                     <div>
                         <h3 class="text-lg font-bold text-ink-900">
-                            Rekan Warga Belajar Sekelas
+                            Rekan Murid Sekelas
                         </h3>
                         <p class="text-xs text-muted-600 mt-0.5">
                             Teman belajar dalam satu kelompok rombel kesetaraan {{ $rombel->nama_rombel }}.
@@ -257,7 +257,7 @@
                                 <div>
                                     <span class="text-xs font-bold text-ink-900 block leading-tight">
                                         {{ $teman->nama_lengkap }}
-                                        @if($teman->id === $siswa->id)
+                                        @if($teman->id === $murid->id)
                                             <span class="text-[10px] text-indigo-700 font-bold ml-1">(Saya)</span>
                                         @endif
                                     </span>

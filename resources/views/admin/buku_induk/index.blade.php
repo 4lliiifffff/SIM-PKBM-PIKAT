@@ -18,12 +18,12 @@
                 Buku Induk Register Abadi
             </h1>
             <p class="text-xs sm:text-sm text-muted-600 font-medium mt-1">
-                Arsip data abadi peserta didik, penguncian berkas sah, dan nilai hasil belajar (e-Raport).
+                Arsip data abadi murid, penguncian berkas sah, dan nilai hasil belajar (e-Raport).
             </p>
         </div>
         <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 sm:gap-3 w-full sm:w-auto">
             <x-komponen.ui.tombol tautan="{{ route('admin.buku_induk.buat') }}" varian="primary" ukuran="sm" ikon="plus" kelas="w-full sm:w-auto">
-                Tambah Siswa Baru
+                Tambah Murid Baru
             </x-komponen.ui.tombol>
             <x-komponen.ui.tombol tautan="{{ route('beranda') }}" target="_blank" varian="secondary" ukuran="sm" ikon="external-link" posisiIkon="kanan" kelas="w-full sm:w-auto">
                 Lihat Website
@@ -48,7 +48,7 @@
         'labelCari' => 'Cari Nama, No. Register, atau NISN...',
         'opsiKategori' => $opsiProgram,
         'labelKategori' => 'Semua Program',
-        'totalHasil' => $pesertaDidik->total(),
+        'totalHasil' => $daftarMurid->total(),
         'filterAktif' => (request('q') !== null && request('q') !== '') || (request('program') !== null && request('program') !== ''),
     ])
 
@@ -68,7 +68,7 @@
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-surface-border">
-                    @forelse($pesertaDidik as $s)
+                    @forelse($daftarMurid as $s)
                         <tr class="hover:bg-surface-subtle transition-colors">
                             <td class="px-6 py-4 font-mono font-semibold text-ink-900 text-xs">
                                 <a href="{{ route('admin.buku_induk.tampil', $s->id) }}" class="hover:underline">
@@ -127,10 +127,10 @@
                             <td class="px-6 py-4 text-right">
                                 <div class="flex items-center justify-end gap-1.5">
                                     <x-komponen.ui.tombol tautan="{{ route('admin.buku_induk.cetak', $s->id) }}" target="_blank" varian="action-print" ukuran="xs" hanyaIkon title="Cetak Lembar Buku Induk" />
-                                    <x-komponen.ui.tombol tautan="{{ route('admin.buku_induk.tampil', $s->id) }}" varian="action-view" ukuran="xs" hanyaIkon title="Detail Siswa" />
+                                    <x-komponen.ui.tombol tautan="{{ route('admin.buku_induk.tampil', $s->id) }}" varian="action-view" ukuran="xs" hanyaIkon title="Detail Murid" />
                                     <x-komponen.ui.tombol tautan="{{ route('admin.buku_induk.edit', $s->id) }}" varian="action-edit" ukuran="xs" hanyaIkon title="Edit Data" />
                                     <form method="POST" action="{{ route('admin.buku_induk.hapus', $s->id) }}"
-                                          onsubmit="return confirm('Apakah Anda yakin ingin menghapus data siswa ini secara permanen dari Buku Induk?')"
+                                          onsubmit="return confirm('Apakah Anda yakin ingin menghapus data murid ini secara permanen dari Buku Induk?')"
                                           class="inline-block">
                                         @csrf
                                         @method('DELETE')
@@ -141,7 +141,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="6" class="px-6 py-8 text-center text-muted-400 font-medium">Belum ada peserta didik terdaftar di Buku Induk.</td>
+                            <td colspan="6" class="px-6 py-8 text-center text-muted-400 font-medium">Belum ada murid terdaftar di Buku Induk.</td>
                         </tr>
                     @endforelse
                 </tbody>
@@ -150,7 +150,7 @@
 
         {{-- Tampilan Mobile (Kartu Stacked) --}}
         <div class="block md:hidden divide-y divide-surface-border">
-            @forelse($pesertaDidik as $s)
+            @forelse($daftarMurid as $s)
                 <div class="p-4 flex flex-col gap-3 hover:bg-surface-subtle transition-colors">
                     {{-- Header Kartu: Pasfoto, Nama, No. Register --}}
                     <div class="flex items-start justify-between gap-3">
@@ -222,7 +222,7 @@
                             Edit
                         </x-komponen.ui.tombol>
                         <form method="POST" action="{{ route('admin.buku_induk.hapus', $s->id) }}"
-                              onsubmit="return confirm('Apakah Anda yakin ingin menghapus data siswa ini secara permanen dari Buku Induk?')"
+                              onsubmit="return confirm('Apakah Anda yakin ingin menghapus data murid ini secara permanen dari Buku Induk?')"
                               class="inline-block">
                             @csrf
                             @method('DELETE')
@@ -232,14 +232,14 @@
                 </div>
             @empty
                 <div class="p-8 text-center text-muted-400 font-medium text-xs">
-                    Belum ada peserta didik terdaftar di Buku Induk.
+                    Belum ada murid terdaftar di Buku Induk.
                 </div>
             @endforelse
         </div>
 
-        @if($pesertaDidik->hasPages())
+        @if($daftarMurid->hasPages())
             <div class="px-6 py-4 border-t border-surface-border bg-surface-base">
-                {{ $pesertaDidik->links() }}
+                {{ $daftarMurid->links() }}
             </div>
         @endif
     </div>

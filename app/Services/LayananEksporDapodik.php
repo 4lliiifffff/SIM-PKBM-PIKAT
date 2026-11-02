@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Services;
 
-use App\Models\PesertaDidik;
+use App\Models\Murid;
 
 class LayananEksporDapodik
 {
@@ -13,10 +13,10 @@ class LayananEksporDapodik
      */
     public function hasilkanDataDapodik(): array
     {
-        $siswaList = PesertaDidik::with('pengguna')->get();
+        $muridList = Murid::with('pengguna')->get();
 
         $rows = [];
-        foreach ($siswaList as $s) {
+        foreach ($muridList as $s) {
             $rows[] = [
                 'nomor_register' => $s->nomor_register,
                 'nomor_induk' => $s->nomor_induk ?? '-',
@@ -30,7 +30,8 @@ class LayananEksporDapodik
                 'nama_ibu_kandung' => $s->nama_ibu ?? '-',
                 'program_pendidikan' => $s->program_pendidikan,
                 'tingkat_kelas' => $s->tingkat_kelas,
-                'status_siswa' => $s->status_siswa,
+                'status_murid' => $s->status_murid ?? $s->status_siswa,
+                'status_siswa' => $s->status_murid ?? $s->status_siswa,
             ];
         }
 

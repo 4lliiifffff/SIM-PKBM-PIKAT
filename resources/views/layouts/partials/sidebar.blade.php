@@ -103,7 +103,7 @@
                 </a>
 
                 <h3 x-show="!sidebarMinimized" class="px-3 text-[10px] font-bold text-muted-400 uppercase tracking-[0.2em] mb-2 mt-5 flex items-center gap-1.5">
-                    Kesiswaan & PMB
+                    Kemuridan & PMB
                 </h3>
                 <a href="{{ route('admin.buku_induk.index') }}" :class="sidebarMinimized ? 'justify-center !px-0' : ''" @class([
                     'flex items-center px-3.5 py-2.5 text-xs font-semibold rounded-xl transition-all duration-200 group relative',
@@ -113,7 +113,7 @@
                     <div class="flex-shrink-0 w-5 h-5 flex items-center justify-center">
                         <x-komponen.ikon nama="book" kelas="w-5 h-5 transition-transform duration-300 group-hover:scale-105" />
                     </div>
-                    <span x-show="!sidebarMinimized" class="ml-3 whitespace-nowrap">Buku Induk Siswa</span>
+                    <span x-show="!sidebarMinimized" class="ml-3 whitespace-nowrap">Buku Induk Murid</span>
                 </a>
 
                 @php
@@ -199,7 +199,7 @@
                         <x-komponen.ikon nama="receipt" kelas="w-5 h-5 transition-transform duration-300 group-hover:scale-105" />
                     </div>
                     <span x-show="!sidebarMinimized" class="ml-3 whitespace-nowrap flex-1 flex items-center justify-between">
-                        Tagihan Siswa
+                        Tagihan Murid
                         @if($tagihanMenunggu > 0)
                             <span class="ml-2 text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-500 text-white animate-pulse">
                                 {{ $tagihanMenunggu }}
@@ -647,15 +647,15 @@
                 <h3 x-show="!sidebarMinimized" class="px-3 text-[10px] font-bold text-muted-400 uppercase tracking-[0.2em] mb-2 mt-5 flex items-center gap-1.5">
                     Akademik & Pengajaran
                 </h3>
-                <a href="{{ route('tutor.warga_belajar.index') }}" :class="sidebarMinimized ? 'justify-center !px-0' : ''" @class([
+                <a href="{{ route('tutor.murid.index') }}" :class="sidebarMinimized ? 'justify-center !px-0' : ''" @class([
                     'flex items-center px-3.5 py-2.5 text-xs font-semibold rounded-xl transition-all duration-200 group relative',
-                    'bg-navy-950 text-white font-bold shadow-xs' => request()->routeIs('tutor.warga_belajar.*'),
-                    'text-muted-600 hover:bg-surface-muted hover:text-ink-900' => !request()->routeIs('tutor.warga_belajar.*'),
+                    'bg-navy-950 text-white font-bold shadow-xs' => request()->routeIs('tutor.murid.*'),
+                    'text-muted-600 hover:bg-surface-muted hover:text-ink-900' => !request()->routeIs('tutor.murid.*'),
                 ])>
                     <div class="flex-shrink-0 w-5 h-5 flex items-center justify-center">
                         <x-komponen.ikon nama="users" kelas="w-5 h-5 transition-transform duration-300 group-hover:scale-105" />
                     </div>
-                    <span x-show="!sidebarMinimized" class="ml-3 whitespace-nowrap">Warga Belajar</span>
+                    <span x-show="!sidebarMinimized" class="ml-3 whitespace-nowrap">Murid Binaan</span>
                 </a>
 
                 <a href="{{ route('tutor.bahan_ajar.index') }}" :class="sidebarMinimized ? 'justify-center !px-0' : ''" @class([
@@ -709,7 +709,7 @@
                 </a>
 
             {{-- ============================================================
-                 ROLE: MURID / WARGA BELAJAR
+                 ROLE: MURID / MURID
                  ============================================================ --}}
             @elseif(auth()->user()->isMurid())
                 <h3 x-show="!sidebarMinimized" class="px-3 text-[10px] font-bold text-muted-400 uppercase tracking-[0.2em] mb-2 mt-1 flex items-center gap-1.5">
@@ -939,7 +939,7 @@
                     <div class="flex-shrink-0 w-5 h-5 flex items-center justify-center">
                         <x-komponen.ikon nama="book" kelas="w-5 h-5 transition-transform duration-300 group-hover:scale-105" />
                     </div>
-                    <span x-show="!sidebarMinimized" class="ml-3 whitespace-nowrap">Buku Induk Warga Belajar</span>
+                    <span x-show="!sidebarMinimized" class="ml-3 whitespace-nowrap">Buku Induk Murid</span>
                 </a>
 
                 <a href="{{ route('asesor.laporan.index') }}" :class="sidebarMinimized ? 'justify-center !px-0' : ''" @class([

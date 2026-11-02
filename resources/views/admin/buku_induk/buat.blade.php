@@ -1,6 +1,6 @@
 @extends('layouts.admin')
 
-@section('judul_halaman', 'Tambah Siswa Baru - Buku Induk')
+@section('judul_halaman', 'Tambah Murid Baru - Buku Induk')
 
 @section('breadcrumb')
     <nav class="flex items-center gap-1.5 text-sm text-muted-600">
@@ -18,10 +18,10 @@
         <div class="flex items-center justify-between gap-4 mb-8">
             <div>
                 <h1 class="text-3xl font-serif italic text-ink-900 tracking-tight">
-                    Tambah Siswa Baru
+                    Tambah Murid Baru
                 </h1>
                 <p class="text-xs sm:text-sm text-muted-600 font-medium mt-1">
-                    Masukkan data awal untuk mendaftarkan siswa baru ke Buku Induk Register Abadi.
+                    Masukkan data awal untuk mendaftarkan murid baru ke Buku Induk Register Abadi.
                 </p>
             </div>
             <a href="{{ route('admin.buku_induk.index') }}"
@@ -34,7 +34,7 @@
         <form method="POST" action="{{ route('admin.buku_induk.simpan') }}" enctype="multipart/form-data" class="space-y-6">
             @csrf
 
-            {{-- Card Akun Siswa --}}
+            {{-- Card Akun Murid --}}
             <div class="bg-white rounded-xl border border-surface-border p-6">
                 <h3 class="text-sm font-bold text-ink-900 uppercase tracking-wider border-b border-surface-border pb-3 mb-4">
                     1. Pengaturan Akun Portal & Pasfoto
@@ -50,7 +50,7 @@
                     </div>
                     <div>
                         <label class="block text-xs font-semibold text-muted-600 mb-1.5">Alamat Email*</label>
-                        <input type="email" name="email" value="{{ old('email') }}" required placeholder="Contoh: siswa@simpikat.test"
+                        <input type="email" name="email" value="{{ old('email') }}" required placeholder="Contoh: murid@simpikat.test"
                                class="w-full px-3 py-2 text-xs border border-surface-border rounded-lg bg-surface-base focus:outline-none focus:border-ink-900 @error('email') border-rose-500 @enderror">
                         @error('email')
                             <p class="text-rose-500 text-[10px] mt-1">{{ $message }}</p>
@@ -74,10 +74,10 @@
                 </div>
             </div>
 
-            {{-- Card Biodata Siswa --}}
+            {{-- Card Biodata Murid --}}
             <div class="bg-white rounded-xl border border-surface-border p-6">
                 <h3 class="text-sm font-bold text-ink-900 uppercase tracking-wider border-b border-surface-border pb-3 mb-4">
-                    2. Identitas Diri Siswa
+                    2. Identitas Diri Murid
                 </h3>
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div class="sm:col-span-2">
@@ -108,13 +108,13 @@
                                class="w-full px-3 py-2 text-xs border border-surface-border rounded-lg bg-surface-base focus:outline-none focus:border-ink-900">
                     </div>
                     <div>
-                        <label class="block text-xs font-semibold text-muted-600 mb-1.5">Nomor Induk Siswa (NIS Lokal PKBM - Opsional)</label>
+                        <label class="block text-xs font-semibold text-muted-600 mb-1.5">Nomor Induk Murid (NIS Lokal PKBM - Opsional)</label>
                         <input type="text" name="nomor_induk" value="{{ old('nomor_induk') }}" placeholder="Contoh: 26100109"
                                class="w-full px-3 py-2 text-xs font-mono border border-surface-border rounded-lg bg-surface-base focus:outline-none focus:border-ink-900">
                     </div>
                     <div>
                         <label class="block text-xs font-semibold text-muted-600 mb-1.5">NISN (opsional)</label>
-                        <input type="text" name="nisn" value="{{ old('nisn') }}" placeholder="Nomor Induk Siswa Nasional"
+                        <input type="text" name="nisn" value="{{ old('nisn') }}" placeholder="Nomor Induk Murid Nasional"
                                class="w-full px-3 py-2 text-xs font-mono border border-surface-border rounded-lg bg-surface-base focus:outline-none focus:border-ink-900">
                     </div>
                     <div>
@@ -182,11 +182,11 @@
                 </div>
             </div>
 
-            {{-- Card Siswa Pindahan & Dapodik (Opsional) --}}
+            {{-- Card Murid Pindahan & Dapodik (Opsional) --}}
             <div class="bg-white rounded-xl border border-surface-border p-6">
                 <div class="flex items-center justify-between border-b border-surface-border pb-3 mb-4">
                     <h3 class="text-sm font-bold text-ink-900 uppercase tracking-wider">
-                        4. Riwayat Mutasi / Pindahan (Bila Siswa Pindahan)
+                        4. Riwayat Mutasi / Pindahan (Bila Murid Pindahan)
                     </h3>
                     <span class="text-[10px] font-semibold text-muted-400 uppercase">Opsional</span>
                 </div>
@@ -197,7 +197,7 @@
                         Ketentuan Regulasi Mutasi Dapodik
                     </p>
                     <p class="text-[11px] leading-relaxed">
-                        Siswa pindahan ditempatkan langsung pada tingkat kelas rombel yang sesuai (misal: Kelas 9). Status Dapodik siswa akan berstatus belum terverifikasi sampai Admin TU mengonfirmasi surat mutasi dan transkrip rapor asli dari sekolah asal.
+                        Murid pindahan ditempatkan langsung pada tingkat kelas rombel yang sesuai (misal: Kelas 9). Status Dapodik murid akan berstatus belum terverifikasi sampai Admin TU mengonfirmasi surat mutasi dan transkrip rapor asli dari sekolah asal.
                     </p>
                 </div>
 
@@ -213,7 +213,7 @@
                                class="w-full px-3 py-2 text-xs border border-surface-border rounded-lg bg-surface-base focus:outline-none focus:border-ink-900">
                     </div>
                     <div>
-                        <label class="block text-xs font-semibold text-muted-600 mb-1.5">Nomor Surat Pernyataan Siswa / Orang Tua</label>
+                        <label class="block text-xs font-semibold text-muted-600 mb-1.5">Nomor Surat Pernyataan Murid / Orang Tua</label>
                         <input type="text" name="nomor_surat_pernyataan" value="{{ old('nomor_surat_pernyataan') }}" placeholder="Contoh: SP/MUTASI/2026/01"
                                class="w-full px-3 py-2 text-xs border border-surface-border rounded-lg bg-surface-base focus:outline-none focus:border-ink-900">
                     </div>
@@ -231,7 +231,7 @@
                     Reset Form
                 </x-komponen.ui.tombol>
                 <x-komponen.ui.tombol tipe="submit" varian="primary" ukuran="sm" ikon="check" kelas="w-full sm:w-auto">
-                    Simpan Siswa Baru
+                    Simpan Murid Baru
                 </x-komponen.ui.tombol>
             </div>
         </form>

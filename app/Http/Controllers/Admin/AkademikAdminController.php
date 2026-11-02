@@ -7,7 +7,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\MataPelajaran;
 use App\Models\Pengguna;
-use App\Models\PesertaDidik;
+use App\Models\Murid;
 use App\Models\ProgramPendidikan;
 use App\Models\RaporAkademik;
 use App\Models\Rombel;
@@ -82,14 +82,15 @@ class AkademikAdminController extends Controller
         // Simpan pemetaan mata pelajaran ke database
         $rombel->mataPelajaran()->sync($syncData);
 
-        // Auto-Enroll Siswa yang sesuai dengan program & tingkat rombel ini
-        // Kita mencocokkan program_pendidikan siswa dengan program Rombel.
-        $students = PesertaDidik::where('program_pendidikan', $rombel->program)
-            ->where('status_siswa', 'aktif')
+        // Auto-Enroll Murid yang sesuai dengan program & tingkat rombel ini
+        // Kita mencocokkan program_pendidikan murid dengan program Rombel.
+        $students = Murid::where('program_pendidikan', $rombel->program)
+            ->where('status_murid', 'aktif')
             ->get();
 
         foreach ($students as $student) {
             RaporAkademik::firstOrCreate([
+                'murid_id' => $student->id,
                 'peserta_didik_id' => $student->id,
                 'tahun_ajaran_id' => $rombel->tahun_ajaran_id,
                 'rombel_id' => $rombel->id,
@@ -97,7 +98,7 @@ class AkademikAdminController extends Controller
         }
 
         return redirect()->route('admin.akademik.index')
-            ->with('sukses', 'Mata pelajaran untuk rombel '.$rombel->nama_rombel.' berhasil diperbarui dan siswa berhasil di-enroll.');
+            ->with('sukses', 'Mata pelajaran untuk rombel '.$rombel->nama_rombel.' berhasil diperbarui dan murid berhasil di-enroll.');
     }
 
     public function tambahRombel(Request $request): RedirectResponse

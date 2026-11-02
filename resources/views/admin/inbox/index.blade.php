@@ -18,7 +18,7 @@
                 Inbox Pesan Masuk
             </h1>
             <p class="text-xs sm:text-sm text-muted-600 font-medium mt-1">
-                Kelola pesan, konsultasi, dan pertanyaan warga belajar.
+                Kelola pesan, konsultasi, dan pertanyaan murid.
             </p>
         </div>
         <div>

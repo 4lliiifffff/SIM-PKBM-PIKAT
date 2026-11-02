@@ -48,7 +48,7 @@ class BospSeeder extends Seeder
 
         // 2. RKAS 2026 Tahap I
         $rkasData = [
-            ['kode_kegiatan' => '02.01', 'nama_kegiatan' => 'Pengadaan Modul Pembelajaran Kurikulum Merdeka Paket C', 'komponen_bosp' => 'Pengadaan Modul & Bahan Ajar', 'uraian_belanja' => 'Cetak & Penggandaan Modul Tematik 50 Siswa', 'volume' => 50, 'satuan' => 'Paket', 'tarif_harga' => 250000, 'total_anggaran' => 12500000],
+            ['kode_kegiatan' => '02.01', 'nama_kegiatan' => 'Pengadaan Modul Pembelajaran Kurikulum Merdeka Paket C', 'komponen_bosp' => 'Pengadaan Modul & Bahan Ajar', 'uraian_belanja' => 'Cetak & Penggandaan Modul Tematik 50 Murid', 'volume' => 50, 'satuan' => 'Paket', 'tarif_harga' => 250000, 'total_anggaran' => 12500000],
             ['kode_kegiatan' => '02.02', 'nama_kegiatan' => 'Honorarium Tutor Pembelajaran Kesetaraan', 'komponen_bosp' => 'Honorarium Pendidik', 'uraian_belanja' => 'Honor Tutor Semester Ganjil (6 Bulan x 5 Tutor)', 'volume' => 6, 'satuan' => 'Bulan', 'tarif_harga' => 4500000, 'total_anggaran' => 27000000],
             ['kode_kegiatan' => '03.01', 'nama_kegiatan' => 'Pelaksanaan Evaluasi Formatif & Asesmen UPK', 'komponen_bosp' => 'Evaluasi Pembelajaran / UPK', 'uraian_belanja' => 'Penggandaan Naskah & Konsumsi Panitia Evaluasi', 'volume' => 1, 'satuan' => 'Kegiatan', 'tarif_harga' => 6500000, 'total_anggaran' => 6500000],
             ['kode_kegiatan' => '04.01', 'nama_kegiatan' => 'Langganan Daya Listrik & Internet Lab Komputer', 'komponen_bosp' => 'Langganan Daya & Jasa', 'uraian_belanja' => 'Pembayaran Internet Dedicated 100 Mbps & Listrik', 'volume' => 6, 'satuan' => 'Bulan', 'tarif_harga' => 1200000, 'total_anggaran' => 7200000],

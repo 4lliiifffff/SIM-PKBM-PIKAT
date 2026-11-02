@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Murid;
 
 use App\Http\Controllers\Controller;
-use App\Models\DokumenPesertaDidik;
-use App\Models\PesertaDidik;
+use App\Models\DokumenMurid;
+use App\Models\Murid;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -25,7 +25,7 @@ class MuridDokumenController extends Controller
      */
     public function index(): View
     {
-        $murid = PesertaDidik::where('pengguna_id', Auth::id())->first();
+        $murid = Murid::where('pengguna_id', Auth::id())->first();
         $daftarDokumen = $murid ? $murid->dokumen()->latest('id')->get() : collect();
 
         // Dokumen esensial yang wajib dilengkapi
@@ -38,10 +38,10 @@ class MuridDokumenController extends Controller
 
         return view('murid.dokumen.index', [
             'murid' => $murid,
-            'siswa' => $murid,
+            'murid' => $murid,
             'daftarDokumen' => $daftarDokumen,
             'dokumenWajib' => $dokumenWajib,
-            'jenisDokumen' => DokumenPesertaDidik::DAFTAR_JENIS_DOKUMEN,
+            'jenisDokumen' => DokumenMurid::DAFTAR_JENIS_DOKUMEN,
         ]);
     }
 
@@ -50,7 +50,7 @@ class MuridDokumenController extends Controller
      */
     public function unggah(Request $request): RedirectResponse
     {
-        $murid = PesertaDidik::where('pengguna_id', Auth::id())->first();
+        $murid = Murid::where('pengguna_id', Auth::id())->first();
 
         if (! $murid) {
             abort(404, 'Data kesiswaan tidak ditemukan.');
@@ -61,7 +61,7 @@ class MuridDokumenController extends Controller
             return back()->with('error', 'Berkas kesiswaan Anda telah dikunci dan disahkan oleh Bagian Tata Usaha. Silakan hubungi admin sekolah jika ada dokumen yang perlu diperbarui.');
         }
 
-        $validJenis = implode(',', array_keys(DokumenPesertaDidik::DAFTAR_JENIS_DOKUMEN));
+        $validJenis = implode(',', array_keys(DokumenMurid::DAFTAR_JENIS_DOKUMEN));
 
         $validated = $request->validate([
             'jenis_dokumen' => ['required', 'string', 'in:'.$validJenis],
@@ -80,8 +80,8 @@ class MuridDokumenController extends Controller
 
         $path = $file->store('dokumen_siswa', 'public');
 
-        $dokumen = DokumenPesertaDidik::create([
-            'peserta_didik_id' => $murid->id,
+        $dokumen = DokumenMurid::create([
+            'murid_id' => $murid->id,
             'jenis_dokumen' => $validated['jenis_dokumen'],
             'nama_berkas' => $namaAsli,
             'path_berkas' => $path,
@@ -94,11 +94,11 @@ class MuridDokumenController extends Controller
     /**
      * Unduh Berkas Dokumen Persyaratan Murid.
      */
-    public function unduh(DokumenPesertaDidik $dokumen): BinaryFileResponse|RedirectResponse
+    public function unduh(DokumenMurid $dokumen): BinaryFileResponse|RedirectResponse
     {
-        $murid = PesertaDidik::where('pengguna_id', Auth::id())->first();
+        $murid = Murid::where('pengguna_id', Auth::id())->first();
 
-        if (! $murid || $dokumen->peserta_didik_id !== $murid->id) {
+        if (! $murid || $dokumen->murid_id !== $murid->id) {
             abort(403, 'Akses tidak sah ke berkas ini.');
         }
 
@@ -114,11 +114,11 @@ class MuridDokumenController extends Controller
     /**
      * Hapus Dokumen Persyaratan Murid.
      */
-    public function hapus(DokumenPesertaDidik $dokumen): RedirectResponse
+    public function hapus(DokumenMurid $dokumen): RedirectResponse
     {
-        $murid = PesertaDidik::where('pengguna_id', Auth::id())->first();
+        $murid = Murid::where('pengguna_id', Auth::id())->first();
 
-        if (! $murid || $dokumen->peserta_didik_id !== $murid->id) {
+        if (! $murid || $dokumen->murid_id !== $murid->id) {
             abort(403, 'Akses tidak sah.');
         }
 

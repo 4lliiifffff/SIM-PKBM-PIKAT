@@ -1,21 +1,21 @@
 @extends('layouts.admin')
 
-@section('judul_halaman', 'Dashboard Siswa')
+@section('judul_halaman', 'Dashboard Murid')
 
 @section('breadcrumb')
     <nav class="flex items-center gap-1.5 text-sm text-muted-600">
-        <span class="font-medium text-ink-900">Dashboard Siswa</span>
+        <span class="font-medium text-ink-900">Dashboard Murid</span>
     </nav>
 @endsection
 
 @section('konten')
-    {{-- Kartu Sambutan Siswa --}}
+    {{-- Kartu Sambutan Murid --}}
     <div class="kartu-shell mb-8">
         <div class="kartu bg-white border border-surface-border p-6 sm:p-8 rounded-3xl shadow-xs flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
             <div class="max-w-2xl">
                 <div class="inline-flex items-center gap-2 px-3 py-1 bg-indigo-50 text-indigo-800 text-[11px] font-bold rounded-full mb-3 border border-indigo-200">
                     <span class="w-2 h-2 rounded-full bg-indigo-500 animate-pulse"></span>
-                    Portal Informasi Akademik dan Kesiswaan SIMPIKAT
+                    Portal Informasi Akademik dan Murid SIMPIKAT
                 </div>
                 <h2 class="text-2xl sm:text-3xl font-bold text-ink-900 mb-2">
                     Selamat Datang, {{ Auth::user()->nama }}!
@@ -39,10 +39,10 @@
     </div>
 
     {{-- Detail Identitas Kesiswaan --}}
-    @if($siswa)
+    @if($murid)
         {{-- Banner Notifikasi Penyetaraan Kelas Dapodik Murid Pindahan --}}
-        @if($siswa->is_pindahan)
-            @if($siswa->is_pindahan_belum_dikonfirmasi)
+        @if($murid->is_pindahan)
+            @if($murid->is_pindahan_belum_dikonfirmasi)
                 <div class="mb-6 p-5 sm:p-6 rounded-2xl bg-amber-50 border border-amber-200 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
                     <div class="flex items-start gap-3.5">
                         <div class="w-10 h-10 rounded-xl bg-amber-100 text-amber-800 flex items-center justify-center shrink-0 border border-amber-200 mt-0.5">
@@ -54,11 +54,11 @@
                                     Informasi Penyetaraan Tingkat Kelas Dapodik
                                 </h3>
                                 <span class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase bg-amber-200 text-amber-800">
-                                    Kelas {{ $siswa->tingkat_kelas }} (Belum Terverifikasi Dapodik)
+                                    Kelas {{ $murid->tingkat_kelas }} (Belum Terverifikasi Dapodik)
                                 </span>
                             </div>
                             <p class="text-xs text-amber-800 leading-relaxed">
-                                Anda terdaftar aktif di <span class="font-bold text-amber-950">Kelas {{ $siswa->tingkat_kelas }}</span> (sesuai rombel) sebagai murid pindahan dari <span class="font-bold text-amber-950">{{ $siswa->pindahan_dari_sekolah }}</span>. Status mutasi Dapodik Anda sedang dalam proses verifikasi berkas surat mutasi dan transkrip rapor asal oleh staf Tata Usaha.
+                                Anda terdaftar aktif di <span class="font-bold text-amber-950">Kelas {{ $murid->tingkat_kelas }}</span> (sesuai rombel) sebagai murid pindahan dari <span class="font-bold text-amber-950">{{ $murid->pindahan_dari_sekolah }}</span>. Status mutasi Dapodik Anda sedang dalam proses verifikasi berkas surat mutasi dan transkrip rapor asal oleh staf Tata Usaha.
                             </p>
                         </div>
                     </div>
@@ -70,33 +70,33 @@
                     </div>
                     <div class="text-xs text-emerald-800 leading-relaxed">
                         <span class="font-bold text-emerald-950 uppercase tracking-wider block sm:inline">Mutasi Dapodik Sah:</span>
-                        Penyetaraan mutasi dari {{ $siswa->pindahan_dari_sekolah }} telah disahkan resmi ke <span class="font-bold text-emerald-950">Kelas {{ $siswa->tingkat_kelas }}</span> (No. Surat: {{ $siswa->nomor_surat_konfirmasi_dapodik }}).
+                        Penyetaraan mutasi dari {{ $murid->pindahan_dari_sekolah }} telah disahkan resmi ke <span class="font-bold text-emerald-950">Kelas {{ $murid->tingkat_kelas }}</span> (No. Surat: {{ $murid->nomor_surat_konfirmasi_dapodik }}).
                     </div>
                 </div>
             @endif
         @endif
 
-        {{-- Grid Statistik Bento 4 Kolom Identitas Siswa --}}
+        {{-- Grid Statistik Bento 4 Kolom Identitas Murid --}}
         <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 mb-8">
             <div class="bg-white rounded-2xl border border-surface-border p-5 shadow-xs">
                 <span class="text-[10px] font-bold text-muted-400 uppercase tracking-wider block">Nomor Register Abadi</span>
-                <span class="text-base font-bold text-ink-900 font-mono block mt-1">{{ $siswa->nomor_register ?: '-' }}</span>
+                <span class="text-base font-bold text-ink-900 font-mono block mt-1">{{ $murid->nomor_register ?: '-' }}</span>
                 <span class="text-[10px] text-muted-600 block mt-0.5">Buku Induk Sah Kemendikbudristek</span>
             </div>
             <div class="bg-white rounded-2xl border border-surface-border p-5 shadow-xs">
                 <span class="text-[10px] font-bold text-muted-400 uppercase tracking-wider block">NISN / NIK</span>
-                <span class="text-base font-bold text-ink-900 font-mono block mt-1">{{ $siswa->nisn ?: '-' }}</span>
-                <span class="text-[10px] text-muted-600 block mt-0.5">NIK: {{ $siswa->nik }}</span>
+                <span class="text-base font-bold text-ink-900 font-mono block mt-1">{{ $murid->nisn ?: '-' }}</span>
+                <span class="text-[10px] text-muted-600 block mt-0.5">NIK: {{ $murid->nik }}</span>
             </div>
             <div class="bg-white rounded-2xl border border-surface-border p-5 shadow-xs">
                 <span class="text-[10px] font-bold text-muted-400 uppercase tracking-wider block">Program dan Tingkat</span>
-                <span class="text-base font-bold text-ink-900 block mt-1">{{ $siswa->program_pendidikan }}</span>
-                <span class="text-[10px] text-muted-600 block mt-0.5">Kelas {{ $siswa->tingkat_kelas }} ({{ $siswa->label_kategori_masuk }})</span>
+                <span class="text-base font-bold text-ink-900 block mt-1">{{ $murid->program_pendidikan }}</span>
+                <span class="text-[10px] text-muted-600 block mt-0.5">Kelas {{ $murid->tingkat_kelas }} ({{ $murid->label_kategori_masuk }})</span>
             </div>
             <div class="bg-white rounded-2xl border border-surface-border p-5 shadow-xs">
-                <span class="text-[10px] font-bold text-muted-400 uppercase tracking-wider block">Status Berkas Kesiswaan</span>
+                <span class="text-[10px] font-bold text-muted-400 uppercase tracking-wider block">Status Berkas Murid</span>
                 <div class="mt-1">
-                    @if($siswa->is_dikunci)
+                    @if($murid->is_dikunci)
                         <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
                             <x-komponen.ikon nama="lock" kelas="w-3 h-3" />
                             Terkunci dan Sah
@@ -108,11 +108,11 @@
                         </span>
                     @endif
                 </div>
-                <span class="text-[10px] text-muted-600 block mt-1">Status Murid: {{ ucfirst($siswa->status_siswa ?: 'Aktif') }}</span>
+                <span class="text-[10px] text-muted-600 block mt-1">Status Murid: {{ ucfirst($murid->status_murid ?? 'Aktif') }}</span>
             </div>
         </div>
 
-        {{-- Bento Grid Fitur Siswa (4 Kolom) --}}
+        {{-- Bento Grid Fitur Murid (4 Kolom) --}}
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
             {{-- Kartu 1: Rombel Aktif --}}
             <div class="bg-white rounded-3xl border border-surface-border p-6 shadow-xs flex flex-col justify-between hover:border-slate-300 transition-all">
@@ -215,7 +215,7 @@
                         Kartu Pelajar Digital
                     </h3>
                     <p class="text-xs text-muted-600 mb-4 leading-relaxed">
-                        Kartu identitas resmi format standar ID-1 dilengkapi barcode dan QR autentikasi kesiswaan.
+                        Kartu identitas resmi format standar ID-1 dilengkapi barcode dan QR autentikasi murid.
                     </p>
                 </div>
                 <div class="pt-4 border-t border-surface-border">

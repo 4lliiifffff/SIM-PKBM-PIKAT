@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Feature;
 
 use App\Models\Pengguna;
-use App\Models\PesertaDidik;
+use App\Models\Murid;
 use App\Models\Rombel;
 use App\Models\TahunAjaran;
 use App\Services\SsoService;
@@ -332,7 +332,7 @@ class SsoIntegrationTest extends TestCase
     public function test_outbound_sso_murid_token_includes_academic_package_and_class_payload(): void
     {
         // Hubungkan akun murid dengan Peserta Didik
-        $pesertaDidik = PesertaDidik::create([
+        $murid = Murid::create([
             'pengguna_id' => $this->murid->id,
             'nomor_register' => 'REG-2026-00001',
             'nomor_induk' => 'IND-2026-001',

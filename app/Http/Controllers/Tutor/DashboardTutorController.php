@@ -6,7 +6,7 @@ namespace App\Http\Controllers\Tutor;
 
 use App\Http\Controllers\Controller;
 use App\Models\PenggajianTutor;
-use App\Models\PesertaDidik;
+use App\Models\Murid;
 use App\Models\RaporAkademik;
 use App\Models\Rombel;
 use App\Models\TahunAjaran;
@@ -49,20 +49,22 @@ class DashboardTutorController extends Controller
         $totalRombelMengajar = $tugasMengajar->pluck('rombel_id')->unique()->count();
         $totalMapelMengajar = $tugasMengajar->pluck('mapel_id')->unique()->count();
 
-        // 2. Ambil Warga Belajar yang dibimbing langsung
-        $wargaBelajarBimbingan = PesertaDidik::with(['rombel', 'wali'])
+        // 2. Ambil Murid yang dibimbing langsung
+        $muridBimbingan = Murid::with(['rombel', 'wali'])
             ->where(function ($q) use ($user) {
                 $q->where('tutor_id', $user->id)
                     ->orWhereHas('rombel', function ($r) use ($user) {
                         $r->where('tutor_id', $user->id);
                     });
             })
-            ->where(fn ($q) => $q->where('status_siswa', 'aktif')->orWhereNull('status_siswa'))
+            ->where(fn ($q) => $q->where('status_murid', 'aktif')->orWhere('status_siswa', 'aktif')->orWhereNull('status_murid'))
             ->orderBy('nama_lengkap', 'asc')
             ->get();
 
-        $totalMuridBimbingan = $wargaBelajarBimbingan->count();
-        $totalMuridAbk = $wargaBelajarBimbingan->where('is_abk', true)->count();
+        $wargaBelajarBimbingan = $muridBimbingan;
+        $totalMuridBimbingan = $muridBimbingan->count();
+        $totalMuridAbk = $muridBimbingan->where('is_abk', true)->count();
+
 
         // 3. Status Evaluasi Penilaian Semester Aktif
         $rombelIds = $tugasMengajar->pluck('rombel_id')->unique();
@@ -79,12 +81,15 @@ class DashboardTutorController extends Controller
             ->latest('periode_bulan')
             ->first();
 
+        $wargaBelajarBimbingan = $muridBimbingan;
+
         return view('tutor.dashboard', compact(
             'user',
             'tahunAktif',
             'tugasMengajar',
             'totalRombelMengajar',
             'totalMapelMengajar',
+            'muridBimbingan',
             'wargaBelajarBimbingan',
             'totalMuridBimbingan',
             'totalMuridAbk',

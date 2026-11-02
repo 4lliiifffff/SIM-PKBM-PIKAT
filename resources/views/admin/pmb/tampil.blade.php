@@ -53,30 +53,30 @@
                     <x-komponen.ui.tombol tipe="submit" varian="danger" ukuran="sm" ikon="trash" label="Hapus" kelas="w-full justify-center min-h-[44px]" />
                 </form>
             @else
-                @if($pmb->pesertaDidik)
-                    <x-komponen.ui.tombol tautan="{{ route('admin.buku_induk.tampil', $pmb->pesertaDidik->id) }}" varian="primary" ukuran="sm" ikon="external-link" label="Buka Buku Induk" kelas="w-full sm:w-auto justify-center min-h-[44px]" />
+                @if($pmb->murid)
+                    <x-komponen.ui.tombol tautan="{{ route('admin.buku_induk.tampil', $pmb->murid->id) }}" varian="primary" ukuran="sm" ikon="external-link" label="Buka Buku Induk" kelas="w-full sm:w-auto justify-center min-h-[44px]" />
                 @endif
             @endif
         </div>
     </div>
 
     {{-- Banner Notifikasi Status Khusus --}}
-    @if($pmb->status === 'diterima' && $pmb->pesertaDidik)
+    @if($pmb->status === 'diterima' && $pmb->murid)
         <div class="mb-6 p-4 bg-emerald-50 border border-emerald-200 rounded-xl flex items-center justify-between gap-4">
             <div class="flex items-center gap-3">
                 <div class="w-10 h-10 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center flex-shrink-0">
                     <x-komponen.ikon nama="check" kelas="w-5 h-5 text-emerald-600" />
                 </div>
                 <div>
-                    <h2 class="text-sm font-bold text-emerald-950">Warga Belajar Resmi Terdaftar</h2>
+                    <h2 class="text-sm font-bold text-emerald-950">Murid Resmi Terdaftar</h2>
                     <p class="text-xs text-emerald-700 mt-0.5">
-                        Calon siswa ini telah resmi diterima dan memiliki Nomor Register Abadi: 
-                        <strong class="font-mono text-emerald-900">{{ $pmb->pesertaDidik->nomor_register }}</strong> 
-                        (Nomor Induk: {{ $pmb->pesertaDidik->nomor_induk }}).
+                        Calon murid ini telah resmi diterima dan memiliki Nomor Register Abadi: 
+                        <strong class="font-mono text-emerald-900">{{ $pmb->murid->nomor_register }}</strong> 
+                        (Nomor Induk: {{ $pmb->murid->nomor_induk }}).
                     </p>
                 </div>
             </div>
-            <x-komponen.ui.tombol tautan="{{ route('admin.buku_induk.tampil', $pmb->pesertaDidik->id) }}" varian="primary" ukuran="xs" ikon="arrow-right" label="Lihat Profil Siswa" posisiIkon="kanan" kelas="hidden sm:inline-flex" />
+            <x-komponen.ui.tombol tautan="{{ route('admin.buku_induk.tampil', $pmb->murid->id) }}" varian="primary" ukuran="xs" ikon="arrow-right" label="Lihat Profil Murid" posisiIkon="kanan" kelas="hidden sm:inline-flex" />
         </div>
     @endif
 
@@ -84,7 +84,7 @@
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
         {{-- Kolom Kiri: Profil & Biodata Lengkap (2 Kolom di Desktop) --}}
         <div class="lg:col-span-2 space-y-6">
-            {{-- Kartu 1: Identitas & Biodata Lengkap Calon Warga Belajar --}}
+            {{-- Kartu 1: Identitas & Biodata Lengkap Calon Murid --}}
             <div class="bg-white rounded-xl border border-surface-border p-5 sm:p-6 shadow-xs">
                 <div class="flex items-center justify-between border-b border-surface-border pb-3 mb-5">
                     <h2 class="text-xs font-bold uppercase tracking-wider text-navy-800 flex items-center gap-2">
@@ -163,10 +163,10 @@
                         <span class="text-ink-900 font-medium mt-0.5 block">
                             @if($pmb->apakah_luar_negeri)
                                 <span class="inline-flex items-center gap-1 text-status-info font-bold">
-                                    <x-komponen.ikon nama="check" kelas="w-3.5 h-3.5" /> Warga Belajar Luar Negeri
+                                    <x-komponen.ikon nama="check" kelas="w-3.5 h-3.5" /> Murid Luar Negeri
                                 </span>
                             @else
-                                <span class="text-slate-700">Warga Belajar Domisili Dalam Negeri</span>
+                                <span class="text-slate-700">Murid Domisili Dalam Negeri</span>
                             @endif
                         </span>
                     </div>
@@ -321,7 +321,7 @@
                             <div>
                                 <div class="text-xs font-bold text-ink-900">Terdaftar di Buku Induk Abadi</div>
                                 <p class="text-[11px] text-muted-500 mt-0.5">
-                                    Resmi menjadi siswa aktif PKBM Pintar Berbakat.
+                                    Resmi menjadi murid aktif PKBM Pintar Berbakat.
                                 </p>
                             </div>
                         @else
@@ -331,7 +331,7 @@
                             <div>
                                 <div class="text-xs font-bold text-slate-400">Registrasi Buku Induk Abadi</div>
                                 <p class="text-[11px] text-slate-400 mt-0.5">
-                                    Menunggu persetujuan panitia penerimaan siswa baru.
+                                    Menunggu persetujuan panitia penerimaan murid baru.
                                 </p>
                             </div>
                         @endif
@@ -356,15 +356,15 @@
                         <x-komponen.ui.tombol tipe="button" onclick="bukaModalStatus()" varian="secondary" ukuran="md" ikon="edit" label="Ubah Status Verifikasi" kelas="w-full justify-center min-h-[44px]" />
 
                         <div class="p-3 bg-amber-50 border border-amber-200 rounded-lg text-xs text-amber-900">
-                            <strong>Petunjuk:</strong> Menekan tombol <em>Terima</em> akan membuat akun siswa, menghubungkan dokumen ke Buku Induk, dan menghasilkan nomor register abadi.
+                            <strong>Petunjuk:</strong> Menekan tombol <em>Terima</em> akan membuat akun murid, menghubungkan dokumen ke Buku Induk, dan menghasilkan nomor register abadi.
                         </div>
                     @else
                         <div class="p-3 bg-emerald-50 border border-emerald-200 rounded-lg text-xs text-emerald-900">
-                            <strong>Siswa Sudah Diterima.</strong> Data profil, akun login, dan dokumen telah terkoneksi ke Buku Induk Register Abadi Kemendikbudristek.
+                            <strong>Murid Sudah Diterima.</strong> Data profil, akun login, dan dokumen telah terkoneksi ke Buku Induk Register Abadi Kemendikbudristek.
                         </div>
 
-                        @if($pmb->pesertaDidik)
-                            <x-komponen.ui.tombol tautan="{{ route('admin.buku_induk.tampil', $pmb->pesertaDidik->id) }}" varian="primary" ukuran="md" ikon="external-link" label="Buka Buku Induk Siswa" kelas="w-full justify-center min-h-[44px]" />
+                        @if($pmb->murid)
+                            <x-komponen.ui.tombol tautan="{{ route('admin.buku_induk.tampil', $pmb->murid->id) }}" varian="primary" ukuran="md" ikon="external-link" label="Buka Buku Induk Murid" kelas="w-full justify-center min-h-[44px]" />
                         @endif
                     @endif
                 </div>

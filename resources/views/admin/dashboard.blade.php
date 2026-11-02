@@ -20,7 +20,7 @@
                 Selamat Datang, {{ Auth::user()->nama }}
             </h1>
             <p class="text-xs sm:text-sm text-slate-500 font-medium mt-1">
-                {{ now()->isoFormat('dddd, D MMMM Y') }} - Ringkasan analitik kepatuhan 8 Standar Nasional Pendidikan, pertumbuhan peserta didik, dan tata kelola keuangan.
+                {{ now()->isoFormat('dddd, D MMMM Y') }} - Ringkasan analitik kepatuhan 8 Standar Nasional Pendidikan, pertumbuhan murid, dan tata kelola keuangan.
             </p>
         </div>
 
@@ -100,7 +100,7 @@
             </div>
         </div>
 
-        {{-- KPI 2: Populasi Warga Belajar --}}
+        {{-- KPI 2: Populasi Murid --}}
         <div class="bg-white rounded-2xl border border-slate-200/80 p-5 hover:border-indigo-300 hover:shadow-sm transition-all">
             <div class="flex items-center justify-between mb-3">
                 <div class="w-10 h-10 rounded-xl flex items-center justify-center bg-indigo-50 text-indigo-600 border border-indigo-100">
@@ -108,8 +108,8 @@
                 </div>
                 <a href="{{ route('admin.buku_induk.index') }}" class="text-[11px] font-bold text-slate-400 hover:text-indigo-600">Buku Induk →</a>
             </div>
-            <div class="text-3xl font-black font-mono text-slate-900 tracking-tight">{{ $statistik['total_siswa'] }}</div>
-            <div class="text-xs font-semibold text-slate-500 mt-1">Warga Belajar Terdaftar</div>
+            <div class="text-3xl font-black font-mono text-slate-900 tracking-tight">{{ $statistik['total_murid'] ?? $statistik['total_siswa'] }}</div>
+            <div class="text-xs font-semibold text-slate-500 mt-1">Murid Terdaftar</div>
             <div class="text-[10px] text-slate-400 mt-2 pt-2 border-t border-slate-100 flex items-center justify-between">
                 <span>{{ $statistik['total_program'] }} Program Layanan</span>
                 <span class="text-emerald-600 font-bold">+{{ $statistik['pmb_baru'] }} Pendaftar PMB</span>
@@ -246,7 +246,7 @@
             </div>
         </div>
 
-        {{-- Grafik Distribusi & Kapasitas Siswa --}}
+        {{-- Grafik Distribusi & Kapasitas Murid --}}
         <div class="lg:col-span-4 bg-white rounded-2xl border border-slate-200 p-6 shadow-xs flex flex-col justify-between">
             <div>
                 <div class="mb-4 pb-4 border-b border-slate-100">
@@ -254,7 +254,7 @@
                         <x-komponen.ikon nama="academic" kelas="w-5 h-5 text-indigo-600" />
                         Kapasitas & Alokasi Program
                     </h3>
-                    <p class="text-xs text-slate-500 mt-0.5">Proporsi warga belajar per program layanan</p>
+                    <p class="text-xs text-slate-500 mt-0.5">Proporsi murid per program layanan</p>
                 </div>
 
                 <div class="h-48 w-full relative flex items-center justify-center">
@@ -264,7 +264,7 @@
 
             <div class="mt-4 pt-3 border-t border-slate-100 text-center">
                 <a href="{{ route('admin.buku_induk.index') }}" class="text-xs font-bold text-blue-600 hover:text-blue-800 transition-colors">
-                    Kelola Rombel & Data Siswa di Buku Induk →
+                    Kelola Rombel & Data Murid di Buku Induk →
                 </a>
             </div>
         </div>
@@ -277,7 +277,7 @@
             <div class="px-6 py-4.5 border-b border-slate-100 flex items-center justify-between">
                 <div>
                     <h3 class="font-bold text-slate-900 text-base">Konsultasi & PMB Masuk</h3>
-                    <p class="text-xs text-slate-500 font-medium mt-0.5">Permintaan info pendaftaran dari calon warga belajar</p>
+                    <p class="text-xs text-slate-500 font-medium mt-0.5">Permintaan info pendaftaran dari calon murid</p>
                 </div>
                 <a href="{{ route('admin.inbox.index') }}" class="text-xs font-bold text-blue-600 hover:text-blue-800 transition-colors">Semua Pesan →</a>
             </div>
@@ -471,7 +471,7 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     }
 
-    // ── CHART 2: DISTRIBUSI SISWA PER PROGRAM (DOUGHNUT) ────────────────────
+    // ── CHART 2: DISTRIBUSI MURID PER PROGRAM (DOUGHNUT) ────────────────────
     const ctxProgram = document.getElementById('chartProgramSiswa');
     if (ctxProgram) {
         new Chart(ctxProgram, {

@@ -17,7 +17,7 @@
             Pendaftaran Anak Baru
         </h1>
         <p class="text-xs sm:text-sm text-muted-600 font-medium mt-1">
-            Daftarkan putra/putri Anda dan pantau status penerimaan siswa baru secara berkala.
+            Daftarkan putra/putri Anda dan pantau status penerimaan murid baru secara berkala.
         </p>
     </div>
 
@@ -129,7 +129,7 @@
                                 </div>
                                 <div>
                                     @include('komponen.ui.drag-drop-upload', [
-                                        'name' => 'berkas_ktp_siswa',
+                                        'name' => 'berkas_ktp_murid',
                                         'label' => 'KTP / KIA Murid',
                                         'accept' => 'image/*,application/pdf',
                                         'hint' => 'Opsional: Kosongkan jika anak belum memiliki KTP/KIA',

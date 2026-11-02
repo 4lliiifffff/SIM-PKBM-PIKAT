@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Feature;
 
 use App\Models\Pengguna;
-use App\Models\PesertaDidik;
+use App\Models\Murid;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
 use Spatie\Permission\Models\Role;
@@ -123,7 +123,7 @@ class AsesorPortalTest extends TestCase
     public function test_asesor_bisa_melihat_buku_induk_dan_laporan(): void
     {
         // Buat data siswa
-        $peserta = PesertaDidik::create([
+        $peserta = Murid::create([
             'pengguna_id' => $this->siswaUser->id,
             'nomor_register' => 'REG-AUDIT-001',
             'nama_lengkap' => 'Siswa Pintar',

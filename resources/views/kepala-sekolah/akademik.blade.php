@@ -20,7 +20,7 @@
         </div>
         <div class="flex items-center gap-2">
             <span class="text-xs font-bold px-3 py-1.5 rounded-xl bg-indigo-50 text-indigo-800 border border-indigo-200">
-                Total {{ $totalMurid }} Warga Belajar
+                Total {{ $totalMurid }} Murid
             </span>
         </div>
     </div>
@@ -48,7 +48,7 @@
                             <td class="py-3.5 px-4 text-muted-600">{{ $rombel->waliKelas->nama ?? '-' }}</td>
                             <td class="py-3.5 px-4 text-center">
                                 <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-bold bg-slate-100 text-ink-900 font-mono">
-                                    {{ $rombel->pesertaDidik->count() }} Murid
+                                    {{ $rombel->murid->count() }} Murid
                                 </span>
                             </td>
                         </tr>
@@ -68,7 +68,7 @@
                     <div class="flex items-center justify-between">
                         <span class="font-bold text-ink-900 text-sm">{{ $rombel->nama_rombel }}</span>
                         <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-ink-900 font-mono">
-                            {{ $rombel->pesertaDidik->count() }} Murid
+                            {{ $rombel->murid->count() }} Murid
                         </span>
                     </div>
                     <div class="text-xs text-muted-600 space-y-1">

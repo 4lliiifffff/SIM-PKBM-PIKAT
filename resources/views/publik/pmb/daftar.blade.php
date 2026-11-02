@@ -14,7 +14,7 @@
                 Formulir Pendaftaran
             </h1>
             <p class="text-sm sm:text-base text-muted-600 mt-3 font-medium max-w-md mx-auto leading-relaxed">
-                Silakan lengkapi data diri Anda secara jujur untuk mendaftar sebagai peserta didik baru.
+                Silakan lengkapi data diri Anda secara jujur untuk mendaftar sebagai murid baru.
             </p>
         </div>
 
@@ -36,7 +36,7 @@
                     <label class="block text-xs font-bold uppercase tracking-wider text-muted-600 mb-2.5">Kategori Pendaftar</label>
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
                         <label class="flex items-center gap-3 p-3.5 sm:p-4 border border-surface-border rounded-xl sm:rounded-2xl cursor-pointer hover:bg-surface-base transition-colors">
-                            <input type="radio" name="kategori_pendaftar" value="calon_siswa" checked required class="text-navy-800 focus:ring-navy-800">
+                            <input type="radio" name="kategori_pendaftar" value="calon_murid" checked required class="text-navy-800 focus:ring-navy-800">
                             <div>
                                 <span class="text-sm font-bold text-ink-900 block">Calon Murid</span>
                                 <span class="text-[10px] text-muted-600 font-medium">Mendaftar sendiri</span>
@@ -144,7 +144,7 @@
                             </div>
                             <div>
                                 @include('komponen.ui.drag-drop-upload', [
-                                    'name' => 'berkas_ktp_siswa',
+                                    'name' => 'berkas_ktp_murid',
                                     'label' => 'KTP / KIA Murid',
                                     'accept' => 'image/jpeg,image/png,image/webp,application/pdf',
                                     'hint' => 'Opsional: Kosongkan jika murid belum memiliki KTP/KIA',

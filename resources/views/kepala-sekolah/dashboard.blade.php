@@ -21,7 +21,7 @@
                     Selamat Datang, {{ Auth::user()->nama }}
                 </h2>
                 <p class="text-muted-600 text-sm leading-relaxed max-w-2xl font-medium">
-                    Pantau kinerja menyeluruh operasional PKBM Pintar Berbakat, meliputi progress kesiapan 8 standar akreditasi, rekapitulasi data akademik warga belajar, kearsipan dana BOSP, dan pembukuan keuangan lembaga.
+                    Pantau kinerja menyeluruh operasional PKBM Pintar Berbakat, meliputi progress kesiapan 8 standar akreditasi, rekapitulasi data akademik murid, kearsipan dana BOSP, dan pembukuan keuangan lembaga.
                 </p>
             </div>
             <div class="flex flex-col sm:flex-row flex-wrap gap-2.5 w-full md:w-auto">
@@ -43,7 +43,7 @@
     {{-- Grid Statistik Utama (Mobile-First 2 Col -> 4 Col) --}}
     <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 mb-8">
         @include('komponen.ui.kartu-statistik', [
-            'judul'   => 'Warga Belajar Aktif',
+            'judul'   => 'Murid Aktif',
             'nilai'   => $muridAktif,
             'subteks' => "Dari total {$totalMurid} terdaftar",
             'warna'   => 'sky',

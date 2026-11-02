@@ -70,7 +70,7 @@
 
         <div class="text-center mb-6">
             <h2 class="text-base font-black uppercase underline tracking-wide">LEMBAR REKAPITULASI KEWAJIBAN BIAYA PENDIDIKAN KELUARGA</h2>
-            <p class="text-[9.5pt] text-muted-600">Pedoman Pembayaran Administrasi Seluruh Peserta Didik</p>
+            <p class="text-[9.5pt] text-muted-600">Pedoman Pembayaran Administrasi Seluruh Murid</p>
         </div>
 
         {{-- Identitas Orang Tua / Kepala Keluarga --}}
@@ -80,7 +80,7 @@
             <div class="col-span-3 font-semibold">Nomor WhatsApp / Telp</div>
             <div class="col-span-9">: {{ $wali->nomor_wa ?? '-' }}</div>
             <div class="col-span-3 font-semibold">Jumlah Anak Terdaftar</div>
-            <div class="col-span-9 font-bold">: {{ $daftarAnak->count() }} Peserta Didik</div>
+            <div class="col-span-9 font-bold">: {{ $daftarAnak->count() }} Murid</div>
         </div>
 
         @php
@@ -92,7 +92,7 @@
         {{-- Perulangan Setiap Anak --}}
         @foreach($daftarAnak as $idx => $anak)
             @php
-                $posAnak = $tagihanSemua->where('peserta_didik_id', $anak->id);
+                $posAnak = $tagihanSemua->where('murid_id', $anak->id);
                 $totalKewajibanAnak = $posAnak->sum('nominal_tagihan');
                 $terbayarAnak = $posAnak->sum('total_terbayar');
                 $sisaAnak = max(0, $totalKewajibanAnak - $terbayarAnak);

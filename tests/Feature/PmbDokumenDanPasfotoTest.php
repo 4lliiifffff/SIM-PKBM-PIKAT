@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace Tests\Feature;
 
 use App\Actions\PMB\TerimaPmbKeBukuIndukAction;
-use App\Models\DokumenPesertaDidik;
+use App\Models\DokumenMurid;
 use App\Models\PendaftaranPmb;
 use App\Models\Pengguna;
-use App\Models\PesertaDidik;
+use App\Models\Murid;
 use App\Models\ProgramPendidikan;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
@@ -78,7 +78,7 @@ class PmbDokumenDanPasfotoTest extends TestCase
         $this->assertNotNull($pmb);
 
         // Pastikan dokumen rapor tersimpan dengan jenis dokumen yang tepat
-        $dokumenRapor = DokumenPesertaDidik::where('pendaftaran_pmb_id', $pmb->id)
+        $dokumenRapor = DokumenMurid::where('pendaftaran_pmb_id', $pmb->id)
             ->where('jenis_dokumen', 'rapor_sebelumnya')
             ->first();
         $this->assertNotNull($dokumenRapor);
@@ -86,7 +86,7 @@ class PmbDokumenDanPasfotoTest extends TestCase
         Storage::disk('public')->assertExists($dokumenRapor->path_berkas);
 
         // Pastikan dokumen pasfoto tersimpan
-        $dokumenPasfoto = DokumenPesertaDidik::where('pendaftaran_pmb_id', $pmb->id)
+        $dokumenPasfoto = DokumenMurid::where('pendaftaran_pmb_id', $pmb->id)
             ->where('jenis_dokumen', 'pasfoto')
             ->first();
         $this->assertNotNull($dokumenPasfoto);
@@ -113,7 +113,7 @@ class PmbDokumenDanPasfotoTest extends TestCase
         $pasfotoPath = 'dokumen_pmb/dummy_pasfoto.jpg';
         Storage::disk('public')->put($pasfotoPath, 'fake-image-content');
 
-        DokumenPesertaDidik::create([
+        DokumenMurid::create([
             'pendaftaran_pmb_id' => $pmb->id,
             'jenis_dokumen' => 'pasfoto',
             'nama_berkas' => 'pasfoto.jpg',
@@ -136,11 +136,11 @@ class PmbDokumenDanPasfotoTest extends TestCase
 
     public function test_accessor_dan_mutator_membersihkan_awalan_storage(): void
     {
-        $siswa = new PesertaDidik;
+        $siswa = new Murid;
         $siswa->pasfoto_url = 'storage/dokumen_pmb/foto_murid.jpg';
         $this->assertEquals('dokumen_pmb/foto_murid.jpg', $siswa->pasfoto_url);
 
-        $dokumen = new DokumenPesertaDidik;
+        $dokumen = new DokumenMurid;
         $dokumen->path_berkas = 'storage/dokumen_pmb/rapor.pdf';
         $this->assertEquals('dokumen_pmb/rapor.pdf', $dokumen->path_berkas);
     }
@@ -171,7 +171,7 @@ class PmbDokumenDanPasfotoTest extends TestCase
             'status' => 'baru',
         ]);
 
-        DokumenPesertaDidik::create([
+        DokumenMurid::create([
             'pendaftaran_pmb_id' => $pmb->id,
             'jenis_dokumen' => 'rapor_sebelumnya',
             'nama_berkas' => 'rapor_kelas10.pdf',

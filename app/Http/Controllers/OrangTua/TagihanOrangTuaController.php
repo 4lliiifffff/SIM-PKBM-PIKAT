@@ -6,7 +6,7 @@ namespace App\Http\Controllers\OrangTua;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\OrangTua\KirimBuktiPembayaranRequest;
-use App\Models\PesertaDidik;
+use App\Models\Murid;
 use App\Models\TagihanEntitasTujuan;
 use App\Models\TagihanPaketTahunan;
 use App\Models\TagihanPembayaran;
@@ -26,18 +26,18 @@ class TagihanOrangTuaController extends Controller
     public function index(Request $request): View
     {
         $waliId = auth()->id();
-        $daftarAnak = PesertaDidik::where('wali_id', $waliId)->get();
+        $daftarAnak = Murid::where('wali_id', $waliId)->get();
         $anakIds = $daftarAnak->pluck('id')->toArray();
 
         $anakDipilihId = $request->query('anak_id') ? (int) $request->query('anak_id') : null;
         $status = (string) $request->query('status', 'semua');
 
-        $query = TagihanPembayaran::with(['pesertaDidik', 'entitasTujuan', 'kategoriLabel', 'verifikator', 'paketTahunan', 'riwayatPembayaran'])
-            ->whereIn('peserta_didik_id', $anakIds)
+        $query = TagihanPembayaran::with(['murid', 'entitasTujuan', 'kategoriLabel', 'verifikator', 'paketTahunan', 'riwayatPembayaran'])
+            ->whereIn('murid_id', $anakIds)
             ->where('status', '!=', 'tidak_aktif');
 
         if ($anakDipilihId && in_array($anakDipilihId, $anakIds, true)) {
-            $query->where('peserta_didik_id', $anakDipilihId);
+            $query->where('murid_id', $anakDipilihId);
         }
 
         if (in_array($status, ['belum_dibayar', 'dicicil', 'menunggu_konfirmasi', 'lunas', 'ditolak'], true)) {
@@ -47,23 +47,23 @@ class TagihanOrangTuaController extends Controller
         $daftarTagihan = $query->orderBy('tanggal_jatuh_tempo')->paginate(20)->withQueryString();
 
         // Statistik Finansial Keluarga (Semua Anak)
-        $totalKewajibanKeluarga = (float) TagihanPembayaran::whereIn('peserta_didik_id', $anakIds)
+        $totalKewajibanKeluarga = (float) TagihanPembayaran::whereIn('murid_id', $anakIds)
             ->where('status', '!=', 'tidak_aktif')
             ->sum('nominal_tagihan');
 
-        $totalTerbayarKeluarga = (float) TagihanPembayaran::whereIn('peserta_didik_id', $anakIds)
+        $totalTerbayarKeluarga = (float) TagihanPembayaran::whereIn('murid_id', $anakIds)
             ->where('status', '!=', 'tidak_aktif')
             ->sum('total_terbayar');
 
         $totalBelumDibayar = max(0.0, $totalKewajibanKeluarga - $totalTerbayarKeluarga);
 
         $totalMenungguVerifikasi = TagihanRiwayatPembayaran::whereHas('tagihan', function ($q) use ($anakIds) {
-            $q->whereIn('peserta_didik_id', $anakIds);
+            $q->whereIn('murid_id', $anakIds);
         })
             ->where('status', 'menunggu_konfirmasi')
             ->count();
 
-        $totalLunas = TagihanPembayaran::whereIn('peserta_didik_id', $anakIds)
+        $totalLunas = TagihanPembayaran::whereIn('murid_id', $anakIds)
             ->where('status', 'lunas')
             ->count();
 
@@ -71,8 +71,8 @@ class TagihanOrangTuaController extends Controller
         $rekeningResmi = TagihanEntitasTujuan::aktif()->get();
 
         // Paket Tahunan Seluruh Anak
-        $paketTahunanAnak = TagihanPaketTahunan::with(['pesertaDidik', 'tahunAjaran', 'posTagihan.entitasTujuan'])
-            ->whereIn('peserta_didik_id', $anakIds)
+        $paketTahunanAnak = TagihanPaketTahunan::with(['murid', 'tahunAjaran', 'posTagihan.entitasTujuan'])
+            ->whereIn('murid_id', $anakIds)
             ->get();
 
         return view('orangtua.tagihan', compact(
@@ -98,8 +98,8 @@ class TagihanOrangTuaController extends Controller
         $waliId = auth()->id();
 
         // Validasi Otorisasi: Pastikan tagihan ini milik anak dari orang tua yang sedang login
-        $siswa = $tagihan->pesertaDidik;
-        if (! $siswa || (int) $siswa->wali_id !== (int) $waliId) {
+        $murid = $tagihan->murid;
+        if (! $murid || (int) $murid->wali_id !== (int) $waliId) {
             abort(403, 'Anda tidak memiliki hak akses terhadap tagihan ini.');
         }
 
@@ -145,9 +145,9 @@ class TagihanOrangTuaController extends Controller
     public function kuitansi(TagihanPembayaran $tagihan): View
     {
         $waliId = auth()->id();
-        $siswa = $tagihan->pesertaDidik;
+        $murid = $tagihan->murid;
 
-        if (! $siswa || (int) $siswa->wali_id !== (int) $waliId) {
+        if (! $murid || (int) $murid->wali_id !== (int) $waliId) {
             abort(403, 'Anda tidak memiliki hak akses terhadap kuitansi ini.');
         }
 
@@ -155,7 +155,7 @@ class TagihanOrangTuaController extends Controller
             abort(404, 'Kuitansi pelunasan hanya dapat diterbitkan untuk tagihan yang sudah berstatus lunas.');
         }
 
-        return view('orangtua.kuitansi', compact('tagihan', 'siswa'));
+        return view('orangtua.kuitansi', compact('tagihan', 'murid'));
     }
 
     /**
@@ -165,9 +165,9 @@ class TagihanOrangTuaController extends Controller
     {
         $waliId = auth()->id();
         $tagihan = $riwayat->tagihan;
-        $siswa = $tagihan?->pesertaDidik;
+        $murid = $tagihan?->murid;
 
-        if (! $siswa || (int) $siswa->wali_id !== (int) $waliId) {
+        if (! $murid || (int) $murid->wali_id !== (int) $waliId) {
             abort(403, 'Anda tidak memiliki hak akses terhadap kuitansi angsuran ini.');
         }
 
@@ -184,13 +184,13 @@ class TagihanOrangTuaController extends Controller
     public function cetakKartuSpp(TagihanPaketTahunan $paket): View
     {
         $waliId = auth()->id();
-        $siswa = $paket->pesertaDidik;
+        $murid = $paket->murid;
 
-        if (! $siswa || (int) $siswa->wali_id !== (int) $waliId) {
+        if (! $murid || (int) $murid->wali_id !== (int) $waliId) {
             abort(403, 'Anda tidak memiliki hak akses terhadap Kartu SPP ini.');
         }
 
-        $paket->load(['pesertaDidik', 'tahunAjaran', 'posTagihan.entitasTujuan']);
+        $paket->load(['murid', 'tahunAjaran', 'posTagihan.entitasTujuan']);
 
         return view('admin.keuangan.tagihan.cetak_surat_tahunan', compact('paket'));
     }

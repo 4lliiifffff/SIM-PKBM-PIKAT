@@ -18,7 +18,7 @@
                 Penerimaan Murid Baru (PMB)
             </h1>
             <p class="text-xs sm:text-sm text-muted-600 font-medium mt-1">
-                Kelola pendaftaran calon warga belajar dan registrasi ke Buku Induk Abadi.
+                Kelola pendaftaran calon murid dan registrasi ke Buku Induk Abadi.
             </p>
         </div>
         <div class="w-full sm:w-auto">
@@ -123,7 +123,7 @@
                                             <x-komponen.ui.tombol tipe="submit" varian="primary" ukuran="xs" ikon="check" label="Terima" />
                                         </form>
                                     @else
-                                        <x-komponen.ui.tombol tautan="{{ route('admin.buku_induk.tampil', $p->pesertaDidik?->id ?? 1) }}" varian="secondary" ukuran="xs" ikon="external-link" label="Buku Induk" />
+                                        <x-komponen.ui.tombol tautan="{{ route('admin.buku_induk.tampil', $p->murid?->id ?? 1) }}" varian="secondary" ukuran="xs" ikon="external-link" label="Buku Induk" />
                                     @endif
                                 </div>
                             </td>
@@ -198,10 +198,10 @@
                         @if($p->status !== 'diterima')
                             <form method="POST" action="{{ route('admin.pmb.terima', $p->id) }}" class="w-full sm:flex-1">
                                 @csrf
-                                <x-komponen.ui.tombol tipe="submit" varian="primary" ukuran="md" ikon="check" label="Terima Siswa" kelas="w-full justify-center min-h-[44px]" />
+                                <x-komponen.ui.tombol tipe="submit" varian="primary" ukuran="md" ikon="check" label="Terima Murid" kelas="w-full justify-center min-h-[44px]" />
                             </form>
                         @else
-                            <x-komponen.ui.tombol tautan="{{ route('admin.buku_induk.tampil', $p->pesertaDidik?->id ?? 1) }}" varian="secondary" ukuran="md" ikon="external-link" label="Buku Induk" kelas="w-full sm:flex-1 justify-center min-h-[44px]" />
+                            <x-komponen.ui.tombol tautan="{{ route('admin.buku_induk.tampil', $p->murid?->id ?? 1) }}" varian="secondary" ukuran="md" ikon="external-link" label="Buku Induk" kelas="w-full sm:flex-1 justify-center min-h-[44px]" />
                         @endif
                     </div>
                 </div>

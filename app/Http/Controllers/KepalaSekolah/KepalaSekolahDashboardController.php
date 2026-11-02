@@ -11,7 +11,7 @@ use App\Models\BospBundelTahunan;
 use App\Models\DokumenAkreditasi;
 use App\Models\JurnalTransaksi;
 use App\Models\Pengguna;
-use App\Models\PesertaDidik;
+use App\Models\Murid;
 use App\Models\Rombel;
 use App\Models\TahunAjaran;
 use Illuminate\Contracts\View\View;
@@ -29,10 +29,10 @@ class KepalaSekolahDashboardController extends Controller
     {
         $tahunAjaranAktif = TahunAjaran::where('is_aktif', true)->first();
 
-        // Statistik Warga Belajar
-        $totalMurid = PesertaDidik::count();
-        $muridAktif = PesertaDidik::where('status_siswa', 'aktif')->count();
-        $muridLulus = PesertaDidik::where('status_siswa', 'lulus')->count();
+        // Statistik Murid
+        $totalMurid = Murid::count();
+        $muridAktif = Murid::where('status_murid', 'aktif')->count();
+        $muridLulus = Murid::where('status_murid', 'lulus')->count();
 
         // Statistik PTK & Rombel
         $totalTutor = Pengguna::where('peran', 'tutor')->count();
@@ -83,8 +83,8 @@ class KepalaSekolahDashboardController extends Controller
     public function akademik(): View
     {
         $tahunAjaranAktif = TahunAjaran::where('is_aktif', true)->first();
-        $rombelList = Rombel::with(['programPendidikan', 'waliKelas', 'pesertaDidik'])->get();
-        $totalMurid = PesertaDidik::count();
+        $rombelList = Rombel::with(['programPendidikan', 'waliKelas', 'murid'])->get();
+        $totalMurid = Murid::count();
 
         return view('kepala-sekolah.akademik', compact('tahunAjaranAktif', 'rombelList', 'totalMurid'));
     }

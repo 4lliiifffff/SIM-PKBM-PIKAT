@@ -18,7 +18,7 @@ class SimpanBukuIndukRequest extends FormRequest
     }
 
     /**
-     * Aturan validasi untuk penyimpanan data warga belajar baru ke Buku Induk.
+     * Aturan validasi untuk penyimpanan data murid baru ke Buku Induk.
      *
      * @return array<string, ValidationRule|array<mixed>|string>
      */
@@ -49,7 +49,7 @@ class SimpanBukuIndukRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'nama_lengkap.required' => 'Nama lengkap warga belajar wajib diisi.',
+            'nama_lengkap.required' => 'Nama lengkap murid wajib diisi.',
             'nama_pengguna.required' => 'Nama pengguna wajib diisi.',
             'nama_pengguna.unique' => 'Nama pengguna sudah digunakan oleh akun lain.',
             'email.required' => 'Alamat email wajib diisi.',

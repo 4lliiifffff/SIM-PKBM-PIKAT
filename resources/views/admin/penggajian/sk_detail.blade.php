@@ -251,7 +251,7 @@
         </div>
         <div>
             <label class="block text-xs font-bold text-slate-700 mb-1.5">Satuan *</label>
-            <input type="text" name="satuan" required value="pertemuan" placeholder="pertemuan / mapel / siswa / kegiatan" class="w-full text-xs font-semibold text-slate-800 bg-white border border-slate-300 rounded-xl px-3 py-2.5 focus:ring-1 focus:ring-navy-600 focus:border-navy-600">
+            <input type="text" name="satuan" required value="pertemuan" placeholder="pertemuan / mapel / murid / kegiatan" class="w-full text-xs font-semibold text-slate-800 bg-white border border-slate-300 rounded-xl px-3 py-2.5 focus:ring-1 focus:ring-navy-600 focus:border-navy-600">
         </div>
     </div>
 

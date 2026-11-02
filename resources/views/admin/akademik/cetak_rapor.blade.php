@@ -33,12 +33,12 @@
 
     <div class="grid-info">
         <div class="col-info">
-            <p><strong>Nama Peserta Didik:</strong> {{ $siswa->nama_lengkap ?? 'Budi Santoso' }}</p>
-            <p><strong>No. Register Abadi:</strong> {{ $siswa->nomor_induk ?? 'REG-2026-00001' }}</p>
-            <p><strong>NISN:</strong> {{ $siswa->nisn ?? '1234567890' }}</p>
+            <p><strong>Nama Murid:</strong> {{ $murid->nama_lengkap ?? 'Budi Santoso' }}</p>
+            <p><strong>No. Register Abadi:</strong> {{ $murid->nomor_induk ?? 'REG-2026-00001' }}</p>
+            <p><strong>NISN:</strong> {{ $murid->nisn ?? '1234567890' }}</p>
         </div>
         <div class="col-info">
-            <p><strong>Program Pendidikan:</strong> {{ $siswa->program_pendidikan ?? 'Paket C (Setara SMA)' }}</p>
+            <p><strong>Program Pendidikan:</strong> {{ $murid->program_pendidikan ?? 'Paket C (Setara SMA)' }}</p>
             <p><strong>Tahun Ajaran:</strong> {{ $tahunAjaran->nama ?? '2025/2026 Ganjil' }}</p>
             <p><strong>Status Kelulusan:</strong> {{ $statusKelulusan ?? 'NAIK KELAS' }}</p>
         </div>

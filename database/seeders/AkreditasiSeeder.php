@@ -23,7 +23,7 @@ use App\Models\NilaiAkademik;
 use App\Models\PengaturanSitus;
 use App\Models\Pengguna;
 use App\Models\Penghargaan;
-use App\Models\PesertaDidik;
+use App\Models\Murid;
 use App\Models\PresensiPendidik;
 use App\Models\ProfilPimpinan;
 use App\Models\ProgramPendidikan;
@@ -208,7 +208,7 @@ class AkreditasiSeeder extends Seeder
                         'tutor_id' => $tutorUser->id,
                         'rombel_id' => $rombelC?->id,
                         'judul_rpp' => 'Modul Ajar / RPP '.$mp->nama.' Pertemuan 1-16',
-                        'tujuan_pembelajaran' => 'Warga belajar mampu menguasai capaian pembelajaran dengan metode saintifik dan project-based learning.',
+                        'tujuan_pembelajaran' => 'Murid mampu menguasai capaian pembelajaran dengan metode saintifik dan project-based learning.',
                         'metode_pembelajaran' => ['Ceramah Interaktif', 'Diskusi Terbimbing', 'Praktik Terapan', 'Project-Based Learning'],
                         'alokasi_waktu' => 2,
                     ]
@@ -231,14 +231,16 @@ class AkreditasiSeeder extends Seeder
             );
         }
 
-        $sampleSiswa = PesertaDidik::first();
-        if ($sampleSiswa && $ta && $rombelC) {
-            $sampleSiswa->update(['status_siswa' => 'lulus']);
+        $sampleMurid = Murid::first();
+        $sampleSiswa = $sampleMurid;
+        if ($sampleMurid && $ta && $rombelC) {
+            $sampleMurid->update(['status_murid' => 'lulus', 'status_siswa' => 'lulus']);
 
             $rapor = RaporAkademik::firstOrCreate(
-                ['peserta_didik_id' => $sampleSiswa->id, 'tahun_ajaran_id' => $ta->id],
+                ['murid_id' => $sampleMurid->id, 'peserta_didik_id' => $sampleMurid->id, 'tahun_ajaran_id' => $ta->id],
                 [
-                    'peserta_didik_id' => $sampleSiswa->id,
+                    'murid_id' => $sampleMurid->id,
+                    'peserta_didik_id' => $sampleMurid->id,
                     'tahun_ajaran_id' => $ta->id,
                     'rombel_id' => $rombelC->id,
                     'hadir' => 96,
@@ -370,7 +372,7 @@ class AkreditasiSeeder extends Seeder
             [
                 'nama' => 'Natasya Dwi Putri',
                 'jabatan' => 'Tenaga Administrasi',
-                'uraian_tugas' => 'Mengelola ketatausahaan, arsip dokumen akreditasi, data induk peserta didik, sinkronisasi Dapodikmas, dan korespondensi resmi lembaga.',
+                'uraian_tugas' => 'Mengelola ketatausahaan, arsip dokumen akreditasi, data induk murid, sinkronisasi Dapodikmas, dan korespondensi resmi lembaga.',
                 'urutan' => 3,
             ],
             [
@@ -388,7 +390,7 @@ class AkreditasiSeeder extends Seeder
             [
                 'nama' => 'Lestary Jungjunan Effendy, S.Li.',
                 'jabatan' => 'Koordinator Paket A (Setara SD)',
-                'uraian_tugas' => 'Mengkoordinasikan perencanaan kurikulum, modul ajar, pemantauan kehadiran, dan evaluasi pembelajaran warga belajar program Paket A.',
+                'uraian_tugas' => 'Mengkoordinasikan perencanaan kurikulum, modul ajar, pemantauan kehadiran, dan evaluasi pembelajaran murid program Paket A.',
                 'urutan' => 6,
             ],
             [
@@ -431,7 +433,7 @@ class AkreditasiSeeder extends Seeder
         $alatList = [
             ['nama_alat' => 'Proyektor LCD Epson EB-E500', 'kode_alat' => 'ALT-001', 'jenis' => 'pembelajaran', 'jumlah' => 4,  'kondisi' => 'baik', 'sumber_pengadaan' => 'BOP Kesetaraan', 'tahun_pengadaan' => 2023],
             ['nama_alat' => 'Papan Tulis Whiteboard Magnetik', 'kode_alat' => 'ALT-002', 'jenis' => 'pembelajaran', 'jumlah' => 6,  'kondisi' => 'baik', 'sumber_pengadaan' => 'Swadana', 'tahun_pengadaan' => 2022],
-            ['nama_alat' => 'Meja & Kursi Belajar Warga Belajar', 'kode_alat' => 'ALT-003', 'jenis' => 'pembelajaran', 'jumlah' => 60, 'kondisi' => 'baik', 'sumber_pengadaan' => 'APBD Hibah', 'tahun_pengadaan' => 2023],
+            ['nama_alat' => 'Meja & Kursi Belajar Murid', 'kode_alat' => 'ALT-003', 'jenis' => 'pembelajaran', 'jumlah' => 60, 'kondisi' => 'baik', 'sumber_pengadaan' => 'APBD Hibah', 'tahun_pengadaan' => 2023],
             ['nama_alat' => 'PC Lab Komputer Intel Core i5', 'kode_alat' => 'ALT-004', 'jenis' => 'praktik',       'jumlah' => 20, 'kondisi' => 'baik', 'sumber_pengadaan' => 'CSR Bank Mandiri', 'tahun_pengadaan' => 2024],
             ['nama_alat' => 'Mesin Jahit High Speed Juki', 'kode_alat' => 'ALT-005', 'jenis' => 'praktik',       'jumlah' => 8,  'kondisi' => 'baik', 'sumber_pengadaan' => 'BOP Kinerja', 'tahun_pengadaan' => 2023],
             ['nama_alat' => 'Set Sablon Manual & Digital Heatpress', 'kode_alat' => 'ALT-006', 'jenis' => 'praktik', 'jumlah' => 2, 'kondisi' => 'baik', 'sumber_pengadaan' => 'Swadana', 'tahun_pengadaan' => 2024],
@@ -444,8 +446,8 @@ class AkreditasiSeeder extends Seeder
 
         // Bahan Ajar (Butir 25, 26)
         $bahanList = [
-            ['judul' => 'Buku Siswa Bahasa Indonesia Paket C Kelas 10', 'jenis' => 'buku',   'jumlah_eksemplar' => 35, 'pengarang' => 'Kemdikbudristek', 'penerbit' => 'Pusat Perbukuan', 'tahun_terbit' => 2023, 'isbn' => '978-602-244-550-0'],
-            ['judul' => 'Buku Siswa Matematika Terapan Paket C Kelas 10', 'jenis' => 'buku',   'jumlah_eksemplar' => 35, 'pengarang' => 'Kemdikbudristek', 'penerbit' => 'Pusat Perbukuan', 'tahun_terbit' => 2023, 'isbn' => '978-602-244-551-7'],
+            ['judul' => 'Buku Murid Bahasa Indonesia Paket C Kelas 10', 'jenis' => 'buku',   'jumlah_eksemplar' => 35, 'pengarang' => 'Kemdikbudristek', 'penerbit' => 'Pusat Perbukuan', 'tahun_terbit' => 2023, 'isbn' => '978-602-244-550-0'],
+            ['judul' => 'Buku Murid Matematika Terapan Paket C Kelas 10', 'jenis' => 'buku',   'jumlah_eksemplar' => 35, 'pengarang' => 'Kemdikbudristek', 'penerbit' => 'Pusat Perbukuan', 'tahun_terbit' => 2023, 'isbn' => '978-602-244-551-7'],
             ['judul' => 'Modul Literasi Digital & Pemrograman Dasar',    'jenis' => 'modul',  'jumlah_eksemplar' => 25, 'pengarang' => 'Tim Tutor PKBM',  'penerbit' => 'PKBM Press',       'tahun_terbit' => 2024],
             ['judul' => 'Modul Literasi Kewirausahaan Mandiri',         'jenis' => 'modul',  'jumlah_eksemplar' => 20, 'pengarang' => 'Tim Tutor PKBM',   'penerbit' => 'PKBM Press',       'tahun_terbit' => 2024],
             ['judul' => 'E-Book Interaktif Sejarah Indonesia Paket B/C', 'jenis' => 'digital', 'jumlah_eksemplar' => 50, 'pengarang' => 'Kemdikbudristek', 'penerbit' => 'Platform Merdeka', 'tahun_terbit' => 2024],
@@ -490,11 +492,11 @@ class AkreditasiSeeder extends Seeder
         // =========================================================================
         // Forum Masyarakat (Butir 32, 33)
         ForumMasyarakat::firstOrCreate(
-            ['nama_forum' => 'Forum Komunikasi Warga Belajar & Tokoh Masyarakat PKBM'],
+            ['nama_forum' => 'Forum Komunikasi Murid & Tokoh Masyarakat PKBM'],
             [
-                'nama_forum' => 'Forum Komunikasi Warga Belajar & Tokoh Masyarakat PKBM',
+                'nama_forum' => 'Forum Komunikasi Murid & Tokoh Masyarakat PKBM',
                 'tanggal_pembentukan' => '2021-03-10',
-                'anggota' => ['Drs. H. Mulyadi (Ketua RW)', 'Ibu Hj. Ratna (Tokoh Wanita)', 'Bpk. Hendra (Perwakilan Orang Tua)', 'Ahmad Riyadi (Perwakilan Warga Belajar)'],
+                'anggota' => ['Drs. H. Mulyadi (Ketua RW)', 'Ibu Hj. Ratna (Tokoh Wanita)', 'Bpk. Hendra (Perwakilan Orang Tua)', 'Ahmad Riyadi (Perwakilan Murid)'],
                 'keterangan' => 'Forum konsultasi masyarakat untuk mendukung keberlanjutan program dan usulan pelatihan masyarakat.',
             ]
         );
@@ -507,7 +509,7 @@ class AkreditasiSeeder extends Seeder
                 'tanggal_mou' => '2024-01-15',
                 'tanggal_berakhir' => '2027-01-15',
                 'status' => 'aktif',
-                'keterangan' => 'Penyediaan tempat magang kerja dan literasi digital untuk warga belajar Paket C.',
+                'keterangan' => 'Penyediaan tempat magang kerja dan literasi digital untuk murid Paket C.',
             ],
             [
                 'nama_mitra' => 'Balai Pelatihan & Pengembangan Tenaga Kerja',
@@ -515,7 +517,7 @@ class AkreditasiSeeder extends Seeder
                 'tanggal_mou' => '2023-08-01',
                 'tanggal_berakhir' => '2026-08-01',
                 'status' => 'aktif',
-                'keterangan' => 'Pelaksanaan penguatan keterampilan mandiri bagi warga belajar PKBM.',
+                'keterangan' => 'Pelaksanaan penguatan keterampilan mandiri bagi murid PKBM.',
             ],
             [
                 'nama_mitra' => 'Puskesmas Kecamatan Gambir',
@@ -523,7 +525,7 @@ class AkreditasiSeeder extends Seeder
                 'tanggal_mou' => '2024-02-10',
                 'tanggal_berakhir' => '2026-02-10',
                 'status' => 'aktif',
-                'keterangan' => 'Pemeriksaan kesehatan gratis dan screening gizi bagi warga belajar usia remaja dan dewasa.',
+                'keterangan' => 'Pemeriksaan kesehatan gratis dan screening gizi bagi murid usia remaja dan dewasa.',
             ],
         ];
 
@@ -541,7 +543,7 @@ class AkreditasiSeeder extends Seeder
                 'isi_rencana' => [
                     'Peningkatan mutu pembelajaran berbasis digital',
                     'Pelaksanaan Asesmen Nasional (ANBK) 100% mandiri',
-                    'Penyelenggaraan pelatihan kewirausahaan mandiri warga belajar',
+                    'Penyelenggaraan pelatihan kewirausahaan mandiri murid',
                     'Akreditasi A BAN-PNF',
                 ],
                 'anggaran_total' => 175000000,
@@ -570,7 +572,7 @@ class AkreditasiSeeder extends Seeder
                 'tanggal_pelaksanaan' => '2025-05-20',
                 'wilayah' => 'Kelurahan Gambir & Petojo Selatan',
                 'metode' => 'survei',
-                'hasil_identifikasi' => 'Ditemukan 45 warga usia 18-35 tahun membutuhkan ijazah Paket C untuk melamar kerja dan peningkatan karir serta 30 warga belajar meminati penguatan literasi digital.',
+                'hasil_identifikasi' => 'Ditemukan 45 warga usia 18-35 tahun membutuhkan ijazah Paket C untuk melamar kerja dan peningkatan karir serta 30 murid meminati penguatan literasi digital.',
                 'program_ditetapkan' => ['Paket C Kelas Sore/Malam', 'Paket B Kelas Siang'],
                 'jumlah_peserta_masyarakat' => 75,
                 'keterangan' => 'Survei bekerjasama dengan pengurus RT/RW setempat.',
@@ -616,7 +618,7 @@ class AkreditasiSeeder extends Seeder
 
         // Sumber Dana (Butir 55-58)
         $sumberDanaList = [
-            ['tahun' => $tahunIni, 'jenis' => 'pemerintah_pusat', 'nama_sumber' => 'BOP Kesetaraan Tahap I Kemendikbudristek', 'jumlah' => 65000000, 'keterangan' => 'Alokasi BOP Kesetaraan 50 warga belajar Paket C.'],
+            ['tahun' => $tahunIni, 'jenis' => 'pemerintah_pusat', 'nama_sumber' => 'BOP Kesetaraan Tahap I Kemendikbudristek', 'jumlah' => 65000000, 'keterangan' => 'Alokasi BOP Kesetaraan 50 murid Paket C.'],
             ['tahun' => $tahunIni, 'jenis' => 'pemerintah_pusat', 'nama_sumber' => 'BOP Kesetaraan Tahap II Kemendikbudristek', 'jumlah' => 65000000, 'keterangan' => 'Alokasi BOP Kesetaraan tahap lanjutan.'],
             ['tahun' => $tahunIni, 'jenis' => 'pemerintah_daerah', 'nama_sumber' => 'Dana Hibah APBD Jawa Barat',              'jumlah' => 30000000, 'keterangan' => 'Bantuan operasional penguatan sarana TBM dan laboratorium komputer.'],
             ['tahun' => $tahunIni, 'jenis' => 'swadana',          'nama_sumber' => 'Sumbangan Swadana Sarana Pembelajaran',     'jumlah' => 25000000, 'keterangan' => 'Sumbangan sukarela masyarakat untuk fasilitas pembelajaran.'],
@@ -694,12 +696,12 @@ class AkreditasiSeeder extends Seeder
             [
                 'penerima_tipe' => 'peserta_didik',
                 'nama_penerima' => 'Budi Santoso',
-                'nama_penghargaan' => 'Juara 2 Lomba Kompetensi Siswa (LKS) Kesetaraan Bidang Desain Grafis',
+                'nama_penghargaan' => 'Juara 2 Lomba Kompetensi Murid (LKM) Kesetaraan Bidang Desain Grafis',
                 'pemberi' => 'Suku Dinas Pendidikan Jakarta Pusat',
                 'tingkat' => 'lokal',
                 'tahun' => 2024,
                 'tanggal' => '2024-08-14',
-                'keterangan' => 'Prestasi warga belajar Paket C kelas 12.',
+                'keterangan' => 'Prestasi murid Paket C kelas 12.',
             ],
         ];
 
@@ -773,7 +775,7 @@ class AkreditasiSeeder extends Seeder
         PengaturanSitus::updateOrCreate(
             ['kunci' => 'misi'],
             [
-                'nilai' => "1. Menyelenggarakan pendidikan kesetaraan Paket A, B, dan C yang bermutu dan fleksibel.\n2. Mengembangkan kecakapan hidup dan kemandirian warga belajar yang relevan dengan kebutuhan masyarakat.\n3. Menerapkan digitalisasi manajemen dan pembelajaran inklusif bagi seluruh lapisan masyarakat.",
+                'nilai' => "1. Menyelenggarakan pendidikan kesetaraan Paket A, B, dan C yang bermutu dan fleksibel.\n2. Mengembangkan kecakapan hidup dan kemandirian murid yang relevan dengan kebutuhan masyarakat.\n3. Menerapkan digitalisasi manajemen dan pembelajaran inklusif bagi seluruh lapisan masyarakat.",
                 'grup' => 'akreditasi',
                 'label' => 'Misi Lembaga',
                 'tipe' => 'textarea',
@@ -783,7 +785,7 @@ class AkreditasiSeeder extends Seeder
         PengaturanSitus::updateOrCreate(
             ['kunci' => 'tujuan_lembaga'],
             [
-                'nilai' => 'Mewujudkan layanan pendidikan nonformal yang berkualitas, inklusif, dan berorientasi pada kemandirian wirausaha serta keberlanjutan masa depan warga belajar.',
+                'nilai' => 'Mewujudkan layanan pendidikan nonformal yang berkualitas, inklusif, dan berorientasi pada kemandirian wirausaha serta keberlanjutan masa depan murid.',
                 'grup' => 'akreditasi',
                 'label' => 'Tujuan Lembaga (Butir 37)',
                 'tipe' => 'textarea',

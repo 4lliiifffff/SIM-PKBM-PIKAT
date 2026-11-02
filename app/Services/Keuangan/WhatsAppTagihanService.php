@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Services\Keuangan;
 
 use App\Models\Pengguna;
-use App\Models\PesertaDidik;
+use App\Models\Murid;
 use App\Models\TagihanPembayaran;
 
 class WhatsAppTagihanService
@@ -31,22 +31,22 @@ class WhatsAppTagihanService
     }
 
     /**
-     * Buat URL WhatsApp pengingat untuk pos tagihan spesifik peserta didik.
+     * Buat URL WhatsApp pengingat untuk pos tagihan spesifik murid.
      */
     public function generateLinkPengingatPos(TagihanPembayaran $tagihan): ?string
     {
-        $siswa = $tagihan->pesertaDidik;
-        $wali = $siswa?->wali;
-        $nomorWa = self::formatNomorWa($siswa?->nomor_wa_orangtua ?? $siswa?->nomor_wa ?? $wali?->nomor_wa);
+        $murid = $tagihan->murid;
+        $wali = $murid?->wali;
+        $nomorWa = self::formatNomorWa($murid?->nomor_wa_orangtua ?? $murid?->nomor_wa ?? $wali?->nomor_wa);
 
         if (! $nomorWa) {
             return null;
         }
 
         $namaWali = $wali ? $wali->nama : 'Bapak/Ibu Orang Tua/Wali';
-        $namaSiswa = $siswa ? $siswa->nama_lengkap : 'Warga Belajar';
-        $kelas = $siswa ? ($siswa->tingkat_kelas ?? 'XII') : '';
-        $program = $siswa ? ($siswa->program_pendidikan ?? '') : '';
+        $namaMurid = $murid ? $murid->nama_lengkap : 'Murid';
+        $kelas = $murid ? ($murid->tingkat_kelas ?? 'XII') : '';
+        $program = $murid ? ($murid->program_pendidikan ?? '') : '';
 
         $nominalWajib = $tagihan->sisa_tagihan > 0 ? (float) $tagihan->sisa_tagihan : (float) $tagihan->nominal_tagihan;
         $nominalRp = 'Rp '.number_format($nominalWajib, 0, ',', '.');
@@ -60,11 +60,11 @@ class WhatsAppTagihanService
         $uraianTeks = ! empty($tagihan->uraian) ? " ({$tagihan->uraian})" : '';
         $urlPortal = route('orangtua.tagihan.index');
 
-        $pesan = "Yth. {$namaWali} (Wali dari Ananda {$namaSiswa}),\n\n"
+        $pesan = "Yth. {$namaWali} (Wali dari Ananda {$namaMurid}),\n\n"
             ."Semoga Bapak/Ibu senantiasa dalam keadaan sehat walafiat.\n\n"
             ."Kami dari Bagian Administrasi & Keuangan PKBM Pintar Berbakat menyampaikan pengingat kewajiban administrasi pendidikan ananda:\n\n"
             ."📌 *Pos Tagihan:* {$tagihan->judul_tagihan}{$uraianTeks}\n"
-            ."👤 *Nama Siswa:* {$namaSiswa} ({$program} {$kelas})\n"
+            ."👤 *Nama Murid:* {$namaMurid} ({$program} {$kelas})\n"
             ."💰 *Nominal:* {$nominalRp}\n"
             ."📅 *Tenggat Pembayaran:* {$jatuhTempo}\n"
             ."🏦 *Rekening Tujuan:*\n{$infoRekening}\n\n"
@@ -80,7 +80,7 @@ class WhatsAppTagihanService
      */
     public function generateLinkPengingatKeluarga(Pengguna $wali): ?string
     {
-        $daftarAnak = PesertaDidik::where('wali_id', $wali->id)->get();
+        $daftarAnak = Murid::where('wali_id', $wali->id)->get();
         if ($daftarAnak->isEmpty()) {
             return null;
         }
@@ -91,8 +91,8 @@ class WhatsAppTagihanService
         }
 
         $anakIds = $daftarAnak->pluck('id')->toArray();
-        $tagihanTertunggak = TagihanPembayaran::with(['entitasTujuan', 'pesertaDidik'])
-            ->whereIn('peserta_didik_id', $anakIds)
+        $tagihanTertunggak = TagihanPembayaran::with(['entitasTujuan', 'murid'])
+            ->where(function ($q) use ($anakIds) { $q->whereIn('murid_id', $anakIds)->orWhereIn('peserta_didik_id', $anakIds); })
             ->whereIn('status', ['belum_dibayar', 'dicicil', 'menunggu_konfirmasi', 'ditolak'])
             ->orderBy('tanggal_jatuh_tempo')
             ->get();
@@ -107,7 +107,7 @@ class WhatsAppTagihanService
         $totalYayasan = 0;
 
         foreach ($daftarAnak as $anak) {
-            $tagihanAnak = $tagihanTertunggak->where('peserta_didik_id', $anak->id);
+            $tagihanAnak = $tagihanTertunggak->filter(fn ($t) => $t->murid_id === $anak->id || $t->peserta_didik_id === $anak->id);
             if ($tagihanAnak->isEmpty()) {
                 continue;
             }

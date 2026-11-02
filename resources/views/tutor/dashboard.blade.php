@@ -21,15 +21,15 @@
                     Selamat Datang, {{ $user->nama }}!
                 </h2>
                 <p class="text-muted-600 text-xs sm:text-sm leading-relaxed max-w-2xl font-medium">
-                    Pusat layanan akademik pendidik untuk pemantauan warga belajar bimbingan, akses perangkat modul ajar, penginputan asesmen Kurikulum Merdeka, serta transparansi rekap honorarium mengajar.
+                    Pusat layanan akademik pendidik untuk pemantauan murid bimbingan, akses perangkat modul ajar, penginputan asesmen Kurikulum Merdeka, serta transparansi rekap honorarium mengajar.
                 </p>
             </div>
             <div class="flex flex-col sm:flex-row gap-3 w-full md:w-auto shrink-0">
-                <x-komponen.ui.tombol tautan="{{ route('tutor.warga_belajar.index') }}" varian="secondary" ukuran="md" ikon="users" kelas="w-full sm:w-auto justify-center">
-                    Data Warga Belajar
+                <x-komponen.ui.tombol tautan="{{ route('tutor.murid.index') }}" varian="secondary" ukuran="md" ikon="users" kelas="w-full sm:w-auto justify-center">
+                    Data Murid
                 </x-komponen.ui.tombol>
                 <x-komponen.ui.tombol tautan="{{ route('tutor.nilai') }}" varian="primary" ukuran="md" ikon="edit" kelas="w-full sm:w-auto justify-center">
-                    Input Asesmen Siswa
+                    Input Asesmen Murid
                 </x-komponen.ui.tombol>
             </div>
         </div>
@@ -49,16 +49,16 @@
             </div>
         </div>
 
-        {{-- Total Warga Belajar Bimbingan --}}
+        {{-- Total Murid Bimbingan --}}
         <div class="bg-white border border-surface-border p-5 rounded-2xl shadow-xs flex items-center justify-between">
             <div>
-                <p class="text-xs font-semibold text-muted-500 uppercase tracking-wider">Warga Belajar</p>
+                <p class="text-xs font-semibold text-muted-500 uppercase tracking-wider">Murid</p>
                 <h3 class="text-2xl sm:text-3xl font-bold text-ink-900 mt-1">{{ $totalMuridBimbingan }}</h3>
                 <p class="text-[11px] text-muted-400 mt-1 font-medium">
                     @if($totalMuridAbk > 0)
                         Termasuk {{ $totalMuridAbk }} murid inklusi
                     @else
-                        Siswa aktif bimbingan
+                        Murid aktif bimbingan
                     @endif
                 </p>
             </div>
@@ -101,7 +101,7 @@
         </div>
     </div>
 
-    {{-- Konten Utama 2 Kolom: Tugas Mengajar & Daftar Warga Belajar Bimbingan --}}
+    {{-- Konten Utama 2 Kolom: Tugas Mengajar & Daftar Murid Bimbingan --}}
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
         {{-- Kolom Kiri: Rombel & Mata Pelajaran yang Diampu --}}
         <div class="bg-white border border-surface-border rounded-2xl shadow-xs overflow-hidden flex flex-col">
@@ -139,20 +139,20 @@
             </div>
         </div>
 
-        {{-- Kolom Kanan: Warga Belajar Bimbingan Terkini --}}
+        {{-- Kolom Kanan: Murid Bimbingan Terkini --}}
         <div class="bg-white border border-surface-border rounded-2xl shadow-xs overflow-hidden flex flex-col">
             <div class="p-5 border-b border-surface-border flex items-center justify-between">
                 <div>
-                    <h3 class="font-bold text-ink-900 text-sm sm:text-base">Warga Belajar Bimbingan</h3>
+                    <h3 class="font-bold text-ink-900 text-sm sm:text-base">Murid Bimbingan</h3>
                     <p class="text-xs text-muted-500 mt-0.5">Murid di bawah pengampuan dan perwalian Anda</p>
                 </div>
-                <x-komponen.ui.tombol tautan="{{ route('tutor.warga_belajar.index') }}" varian="secondary" ukuran="xs" ikon="users">
+                <x-komponen.ui.tombol tautan="{{ route('tutor.murid.index') }}" varian="secondary" ukuran="xs" ikon="users">
                     Lihat Semua
                 </x-komponen.ui.tombol>
             </div>
 
             <div class="divide-y divide-surface-border overflow-y-auto max-h-[360px]">
-                @forelse($wargaBelajarBimbingan->take(6) as $m)
+                @forelse(($muridBimbingan ?? $wargaBelajarBimbingan)->take(6) as $m)
                     <div class="p-4 hover:bg-surface-subtle transition-colors flex items-center justify-between gap-3">
                         <div class="min-w-0 flex items-center gap-3">
                             <div class="w-9 h-9 rounded-full bg-slate-100 text-slate-700 font-bold text-xs flex items-center justify-center shrink-0 border border-slate-200">

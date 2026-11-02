@@ -7,7 +7,7 @@ namespace Tests\Feature;
 use App\Models\MataPelajaran;
 use App\Models\PenggajianTutor;
 use App\Models\Pengguna;
-use App\Models\PesertaDidik;
+use App\Models\Murid;
 use App\Models\RaporAkademik;
 use App\Models\Rombel;
 use App\Models\SkPenggajianTutor;
@@ -33,7 +33,7 @@ class PortalTutorTerpaduTest extends TestCase
 
     protected MataPelajaran $mapel;
 
-    protected PesertaDidik $siswaBimbingan;
+    protected Murid $siswaBimbingan;
 
     protected function setUp(): void
     {
@@ -87,10 +87,10 @@ class PortalTutorTerpaduTest extends TestCase
             'updated_at' => now(),
         ]);
 
-        $this->siswaBimbingan = PesertaDidik::create([
+        $this->siswaBimbingan = Murid::create([
             'nomor_register' => 'REG-2026-9999',
             'nomor_induk' => 'REG-2026-9999',
-            'nama_lengkap' => 'Warga Belajar Uji Tutor',
+            'nama_lengkap' => 'Murid Uji Tutor',
             'jenis_kelamin' => 'L',
             'nik' => '3204010101019999',
             'nisn' => '0098765499',
@@ -129,27 +129,27 @@ class PortalTutorTerpaduTest extends TestCase
     /**
      * 2. Direktori Warga Belajar menampilkan siswa yang dibimbing langsung.
      */
-    public function test_tutor_dapat_melihat_direktori_warga_belajar(): void
+    public function test_tutor_dapat_melihat_direktori_murid(): void
     {
-        $response = $this->actingAs($this->tutor)->get(route('tutor.warga_belajar.index'));
+        $response = $this->actingAs($this->tutor)->get(route('tutor.murid.index'));
 
         $response->assertStatus(200);
-        $response->assertSee('Warga Belajar Bimbingan');
+        $response->assertSee('Murid Bimbingan');
         $response->assertSee($this->siswaBimbingan->nama_lengkap);
     }
 
     /**
      * 3. Tutor dapat melihat detail profil bimbingan, namun ditolak jika bukan bimbingannya.
      */
-    public function test_otorisasi_detail_warga_belajar(): void
+    public function test_otorisasi_detail_murid(): void
     {
         // Tutor berhak
-        $responseOk = $this->actingAs($this->tutor)->get(route('tutor.warga_belajar.detail', $this->siswaBimbingan->id));
+        $responseOk = $this->actingAs($this->tutor)->get(route('tutor.murid.detail', $this->siswaBimbingan->id));
         $responseOk->assertStatus(200);
         $responseOk->assertSee($this->siswaBimbingan->nama_lengkap);
 
         // Tutor lain tidak berhak
-        $responseDitolak = $this->actingAs($this->tutorLain)->get(route('tutor.warga_belajar.detail', $this->siswaBimbingan->id));
+        $responseDitolak = $this->actingAs($this->tutorLain)->get(route('tutor.murid.detail', $this->siswaBimbingan->id));
         $responseDitolak->assertStatus(403);
     }
 
@@ -252,15 +252,15 @@ class PortalTutorTerpaduTest extends TestCase
     }
 
     /**
-     * 7. Tutor dapat memfilter warga belajar berdasarkan tahun ajaran, semester, dan tipe masuk.
+     * 7. Tutor dapat memfilter murid berdasarkan tahun ajaran, semester, dan tipe masuk.
      */
-    public function test_tutor_dapat_memfilter_warga_belajar_berdasarkan_periode_dan_tipe_masuk(): void
+    public function test_tutor_dapat_memfilter_murid_berdasarkan_periode_dan_tipe_masuk(): void
     {
         // Buat siswa pindahan
-        $siswaPindahan = PesertaDidik::create([
+        $siswaPindahan = Murid::create([
             'nomor_register' => 'REG-2026-8888',
             'nomor_induk' => 'REG-2026-8888',
-            'nama_lengkap' => 'Warga Belajar Pindahan',
+            'nama_lengkap' => 'Murid Pindahan Uji',
             'jenis_kelamin' => 'P',
             'tempat_lahir' => 'Bandung',
             'tanggal_lahir' => '2007-06-20',
@@ -282,29 +282,29 @@ class PortalTutorTerpaduTest extends TestCase
         ]);
 
         // Filter Tahun Ajaran
-        $responseTahun = $this->actingAs($this->tutor)->get(route('tutor.warga_belajar.index', [
+        $responseTahun = $this->actingAs($this->tutor)->get(route('tutor.murid.index', [
             'tahun_ajaran_id' => $this->tahunAjaran->id,
             'semester' => 'ganjil',
         ]));
         $responseTahun->assertStatus(200);
         $responseTahun->assertSee($this->siswaBimbingan->nama_lengkap);
-        $responseTahun->assertSee($siswaPindahan->nama_lengkap);
+        $responseTahun->assertSee('Murid Pindahan Uji');
 
         // Filter Khusus Pindahan
-        $responsePindahan = $this->actingAs($this->tutor)->get(route('tutor.warga_belajar.index', [
+        $responsePindahan = $this->actingAs($this->tutor)->get(route('tutor.murid.index', [
             'tipe_masuk' => 'pindahan',
         ]));
         $responsePindahan->assertStatus(200);
-        $responsePindahan->assertSee('Warga Belajar Pindahan');
+        $responsePindahan->assertSee('Murid Pindahan Uji');
         $responsePindahan->assertDontSee($this->siswaBimbingan->nama_lengkap);
 
         // Filter Khusus Murid Baru
-        $responseBaru = $this->actingAs($this->tutor)->get(route('tutor.warga_belajar.index', [
+        $responseBaru = $this->actingAs($this->tutor)->get(route('tutor.murid.index', [
             'tipe_masuk' => 'baru',
         ]));
         $responseBaru->assertStatus(200);
         $responseBaru->assertSee($this->siswaBimbingan->nama_lengkap);
-        $responseBaru->assertDontSee('Warga Belajar Pindahan');
+        $responseBaru->assertDontSee('Murid Pindahan Uji');
     }
 
     /**
@@ -314,7 +314,7 @@ class PortalTutorTerpaduTest extends TestCase
     {
         $rapor = $this->siswaBimbingan->rapor()->first();
 
-        $responseSimpan = $this->actingAs($this->tutor)->post(route('tutor.warga_belajar.nilai.simpan', $this->siswaBimbingan->id), [
+        $responseSimpan = $this->actingAs($this->tutor)->post(route('tutor.murid.nilai.simpan', $this->siswaBimbingan->id), [
             'rapor_akademik_id' => $rapor->id,
             'mata_pelajaran_id' => $this->mapel->id,
             'nilai_pengetahuan' => 92,
@@ -323,7 +323,7 @@ class PortalTutorTerpaduTest extends TestCase
             'deskripsi_capaian' => 'Menunjukkan pemahaman sangat komprehensif pada penulisan esai argumentasi.',
         ]);
 
-        $responseSimpan->assertRedirect(route('tutor.warga_belajar.detail', $this->siswaBimbingan->id));
+        $responseSimpan->assertRedirect(route('tutor.murid.detail', $this->siswaBimbingan->id));
         $this->assertDatabaseHas('nilai_akademik', [
             'rapor_akademik_id' => $rapor->id,
             'mata_pelajaran_id' => $this->mapel->id,
@@ -334,7 +334,7 @@ class PortalTutorTerpaduTest extends TestCase
         ]);
 
         // Verifikasi tampil di halaman detail
-        $responseDetail = $this->actingAs($this->tutor)->get(route('tutor.warga_belajar.detail', $this->siswaBimbingan->id));
+        $responseDetail = $this->actingAs($this->tutor)->get(route('tutor.murid.detail', $this->siswaBimbingan->id));
         $responseDetail->assertStatus(200);
         $responseDetail->assertSee('92');
         $responseDetail->assertSee('95');

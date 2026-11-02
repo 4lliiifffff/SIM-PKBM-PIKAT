@@ -1,6 +1,6 @@
 @extends('layouts.admin')
 
-@section('judul_halaman', 'Buku Induk Warga Belajar (Audit Mode)')
+@section('judul_halaman', 'Buku Induk Murid (Audit Mode)')
 
 @section('breadcrumb')
     <nav class="flex items-center gap-1.5 text-sm text-muted-600">
@@ -14,10 +14,10 @@
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
         <div>
             <div class="text-[10px] font-bold uppercase tracking-wider text-muted-400 mb-1">
-                Audit Kearsipan Peserta Didik
+                Audit Kearsipan Murid
             </div>
             <h1 class="text-2xl font-serif italic text-ink-900">
-                Buku Induk Warga Belajar (Read-Only)
+                Buku Induk Murid (Read-Only)
             </h1>
         </div>
         <div class="flex items-center gap-2">
@@ -27,14 +27,14 @@
         </div>
     </div>
 
-    {{-- Ringkasan Statistik Siswa --}}
+    {{-- Ringkasan Statistik Murid --}}
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
         <div class="bg-white border border-surface-border p-4 rounded-2xl shadow-xs">
             <span class="text-[11px] font-bold text-muted-600 uppercase tracking-wider block mb-1">Total Register</span>
-            <div class="text-2xl font-extrabold text-ink-900">{{ $totalSiswa }} <span class="text-xs font-medium text-muted-600">Jiwa</span></div>
+            <div class="text-2xl font-extrabold text-ink-900">{{ $totalMurid }} <span class="text-xs font-medium text-muted-600">Jiwa</span></div>
         </div>
         <div class="bg-white border border-surface-border p-4 rounded-2xl shadow-xs">
-            <span class="text-[11px] font-bold text-muted-600 uppercase tracking-wider block mb-1">Siswa Aktif</span>
+            <span class="text-[11px] font-bold text-muted-600 uppercase tracking-wider block mb-1">Murid Aktif</span>
             <div class="text-2xl font-extrabold text-emerald-700">{{ $totalAktif }} <span class="text-xs font-medium text-muted-600">Aktif</span></div>
         </div>
         <div class="bg-white border border-surface-border p-4 rounded-2xl shadow-xs">
@@ -72,7 +72,7 @@
             </div>
 
             <div>
-                <label class="block text-[11px] font-bold uppercase tracking-wider text-muted-600 mb-1.5">Cari Siswa</label>
+                <label class="block text-[11px] font-bold uppercase tracking-wider text-muted-600 mb-1.5">Cari Murid</label>
                 <input type="text" name="cari" value="{{ $cari }}" placeholder="Nama / NISN / NIK..." class="w-full px-3 py-2 text-xs border border-surface-border rounded-xl bg-white text-ink-900 focus:outline-none">
             </div>
 
@@ -83,7 +83,7 @@
         </form>
     </div>
 
-    {{-- Tabel & Kartu Mobile Register Siswa --}}
+    {{-- Tabel & Kartu Mobile Register Murid --}}
     <div class="bg-white border border-surface-border rounded-3xl shadow-xs overflow-hidden">
         {{-- Tampilan Desktop (Tabel Standar) --}}
         <div class="hidden md:block overflow-x-auto">
@@ -98,7 +98,7 @@
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-surface-border">
-                    @forelse($siswa as $s)
+                    @forelse($murid as $s)
                         <tr class="hover:bg-surface-base/50 transition-colors">
                             <td class="py-3.5 px-4 font-mono font-bold text-ink-900">
                                 {{ $s->nomor_register }}
@@ -121,8 +121,8 @@
                                         Draf
                                     </span>
                                 @endif
-                                <span class="text-[10px] font-bold uppercase ml-1 {{ $s->status_siswa === 'aktif' ? 'text-emerald-700' : 'text-slate-600' }}">
-                                    ({{ $s->status_siswa }})
+                                <span class="text-[10px] font-bold uppercase ml-1 {{ ($s->status_murid === 'aktif' ) ? 'text-emerald-700' : 'text-slate-600' }}">
+                                    ({{ $s->status_murid }})
                                 </span>
                             </td>
                             <td class="py-3.5 px-4 text-center">
@@ -132,7 +132,7 @@
                     @empty
                         <tr>
                             <td colspan="5" class="py-8 text-center text-muted-600 font-medium">
-                                Tidak ada data peserta didik yang cocok.
+                                Tidak ada data murid yang cocok.
                             </td>
                         </tr>
                     @endforelse
@@ -142,7 +142,7 @@
 
         {{-- Tampilan Mobile (Kartu Stacked) --}}
         <div class="block md:hidden divide-y divide-surface-border">
-            @forelse($siswa as $s)
+            @forelse($murid as $s)
                 <div class="p-4 flex flex-col gap-3 hover:bg-surface-base/50 transition-colors">
                     {{-- Header Kartu --}}
                     <div class="flex items-start justify-between gap-3">
@@ -175,9 +175,9 @@
                             <span class="text-[10px] text-muted-500">Kelas {{ $s->tingkat_kelas }}</span>
                         </div>
                         <div>
-                            <span class="text-[10px] uppercase font-bold text-muted-500 tracking-wider block">Status Siswa</span>
-                            <span class="font-bold uppercase text-xs {{ $s->status_siswa === 'aktif' ? 'text-emerald-700' : 'text-slate-600' }}">
-                                {{ $s->status_siswa }}
+                            <span class="text-[10px] uppercase font-bold text-muted-500 tracking-wider block">Status Murid</span>
+                            <span class="font-bold uppercase text-xs {{ ($s->status_murid === 'aktif' ) ? 'text-emerald-700' : 'text-slate-600' }}">
+                                {{ $s->status_murid }}
                             </span>
                             <span class="text-[10px] text-muted-500 block font-mono">NISN: {{ $s->nisn ?? '-' }}</span>
                         </div>
@@ -194,14 +194,14 @@
                 </div>
             @empty
                 <div class="p-8 text-center text-muted-600 font-medium text-xs">
-                    Tidak ada data peserta didik yang cocok.
+                    Tidak ada data murid yang cocok.
                 </div>
             @endforelse
         </div>
 
-        @if($siswa->hasPages())
+        @if($murid->hasPages())
             <div class="p-4 border-t border-surface-border bg-surface-base">
-                {{ $siswa->links() }}
+                {{ $murid->links() }}
             </div>
         @endif
     </div>

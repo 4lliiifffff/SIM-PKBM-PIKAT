@@ -12,11 +12,12 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 
-class PesertaDidik extends Model
+class Murid extends Model
 {
+
     use DapatDicariMeili, HasFactory;
 
-    protected $table = 'peserta_didik';
+    protected $table = 'murid';
 
     public array $kolomPencarianFallback = [
         'nomor_register',
@@ -35,6 +36,7 @@ class PesertaDidik extends Model
         'daerah_asal',
         'program_pendidikan',
         'tingkat_kelas',
+        'status_murid',
         'status_siswa',
         'nama_ayah',
         'pekerjaan_ayah',
@@ -75,7 +77,8 @@ class PesertaDidik extends Model
             'daerah_asal' => $this->daerah_asal,
             'program_pendidikan' => $this->program_pendidikan,
             'tingkat_kelas' => $this->tingkat_kelas,
-            'status_siswa' => $this->status_siswa ?: $this->status,
+            'status_murid' => $this->status_murid ?: ($this->status_siswa ?: $this->status),
+            'status_siswa' => $this->status_murid ?: ($this->status_siswa ?: $this->status),
             // Data Orang Tua & Wali
             'nama_ayah' => $this->nama_ayah,
             'pekerjaan_ayah' => $this->pekerjaan_ayah,
@@ -212,6 +215,7 @@ class PesertaDidik extends Model
 
         // Prestasi & Lain-lain
         'catatan_prestasi',
+        'status_murid',
         'status_siswa',
         'is_abk',
         'is_dikunci',
@@ -248,9 +252,15 @@ class PesertaDidik extends Model
 
     protected static function booted(): void
     {
-        static::created(function (self $siswa) {
+        static::saving(function (self $murid) {
+            $status = $murid->attributes['status_murid'] ?? $murid->attributes['status_siswa'] ?? 'aktif';
+            $murid->attributes['status_murid'] = $status;
+            $murid->attributes['status_siswa'] = $status;
+        });
+
+        static::created(function (self $murid) {
             $service = new LayananTokenQr;
-            $service->terbitkanKartu($siswa);
+            $service->terbitkanKartu($murid);
         });
     }
 
@@ -274,9 +284,9 @@ class PesertaDidik extends Model
         return $this->hasOneThrough(
             Rombel::class,
             RaporAkademik::class,
-            'peserta_didik_id', // Foreign key on rapor_akademik table...
+            'murid_id', // Foreign key on rapor_akademik table...
             'id',               // Foreign key on rombel table...
-            'id',               // Local key on peserta_didik table...
+            'id',               // Local key on murid table...
             'rombel_id'         // Local key on rapor_akademik table...
         );
     }
@@ -288,30 +298,30 @@ class PesertaDidik extends Model
 
     public function pemeriksaanBukuInduk(): HasMany
     {
-        return $this->hasMany(PemeriksaanBukuInduk::class, 'peserta_didik_id');
+        return $this->hasMany(PemeriksaanBukuInduk::class, 'murid_id');
     }
 
     public function dokumen(): HasMany
     {
-        return $this->hasMany(DokumenPesertaDidik::class, 'peserta_didik_id');
+        return $this->hasMany(DokumenMurid::class, 'murid_id');
     }
 
     public function kartuPelajar(): HasOne
     {
-        return $this->hasOne(KartuPelajarDigital::class, 'peserta_didik_id');
+        return $this->hasOne(KartuPelajarDigital::class, 'murid_id');
     }
 
     public function rapor(): HasMany
     {
-        return $this->hasMany(RaporAkademik::class, 'peserta_didik_id');
+        return $this->hasMany(RaporAkademik::class, 'murid_id');
     }
 
     /**
-     * Relasi ke seluruh tagihan pembayaran peserta didik.
+     * Relasi ke seluruh tagihan pembayaran murid.
      */
     public function tagihan(): HasMany
     {
-        return $this->hasMany(TagihanPembayaran::class, 'peserta_didik_id');
+        return $this->hasMany(TagihanPembayaran::class, 'murid_id');
     }
 
     public function raporAkademik(): HasMany
@@ -320,7 +330,7 @@ class PesertaDidik extends Model
     }
 
     /**
-     * Mengambil Rombongan Belajar aktif peserta didik saat ini.
+     * Mengambil Rombongan Belajar aktif murid saat ini.
      */
     public function rombelAktif(): ?Rombel
     {
@@ -349,7 +359,7 @@ class PesertaDidik extends Model
     }
 
     /**
-     * Buat Nomor Induk Siswa (NIS) resmi PKBM Pikat.
+     * Buat Nomor Induk Murid (NIM/NIS) resmi PKBM Pikat.
      * Format 8 digit:
      * - 2 digit awal: Tahun pendaftaran (contoh: 26 untuk 2026)
      * - Digit 3 & 4 : Bulan pendaftaran (contoh: 10 untuk Oktober)
@@ -406,7 +416,7 @@ class PesertaDidik extends Model
     }
 
     /**
-     * Memeriksa apakah peserta didik adalah siswa pindahan dari sekolah lain.
+     * Memeriksa apakah murid adalah murid pindahan dari sekolah lain.
      */
     public function getIsPindahanAttribute(): bool
     {
@@ -414,7 +424,7 @@ class PesertaDidik extends Model
     }
 
     /**
-     * Memeriksa apakah siswa pindahan belum dikonfirmasi kelasnya ke Dapodik.
+     * Memeriksa apakah murid pindahan belum dikonfirmasi kelasnya ke Dapodik.
      */
     public function getIsPindahanBelumDikonfirmasiAttribute(): bool
     {
@@ -422,7 +432,7 @@ class PesertaDidik extends Model
     }
 
     /**
-     * Memeriksa apakah siswa pindahan sudah terkonfirmasi kelasnya di Dapodik.
+     * Memeriksa apakah murid pindahan sudah terkonfirmasi kelasnya di Dapodik.
      */
     public function getIsPindahanTerkonfirmasiAttribute(): bool
     {
@@ -430,7 +440,7 @@ class PesertaDidik extends Model
     }
 
     /**
-     * Memeriksa apakah peserta didik berada di tingkat awal program pendidikannya.
+     * Memeriksa apakah murid berada di tingkat awal program pendidikannya.
      * Paket A: Kelas 1, Paket B: Kelas 7, Paket C: Kelas 10.
      */
     public function getIsTingkatAwalAttribute(): bool
@@ -473,11 +483,11 @@ class PesertaDidik extends Model
             return 'Murid Baru (Tingkat Awal)';
         }
 
-        return 'Siswa Berjalan (Kelas '.($this->tingkat_kelas ?? '-').')';
+        return 'Murid Berjalan (Kelas '.($this->tingkat_kelas ?? '-').')';
     }
 
     /**
-     * Menghasilkan deskripsi ringkas status masuk peserta didik dan regulasi kelas Dapodik.
+     * Menghasilkan deskripsi ringkas status masuk murid dan regulasi kelas Dapodik.
      */
     public function getDeskripsiKategoriMasukAttribute(): string
     {
@@ -528,4 +538,34 @@ class PesertaDidik extends Model
 
         $this->attributes['pasfoto_url'] = $value;
     }
+
+    // ============================================================
+    // KOMPATIBILITAS RETROAKTIF (status_murid, status_siswa & peserta_didik_id)
+    // ============================================================
+    public function getStatusMuridAttribute(): ?string
+    {
+        return $this->attributes['status_murid'] ?? $this->attributes['status_siswa'] ?? $this->attributes['status'] ?? 'aktif';
+    }
+
+    public function setStatusMuridAttribute(?string $value): void
+    {
+        $this->attributes['status_murid'] = $value;
+        $this->attributes['status_siswa'] = $value;
+    }
+
+    public function getStatusSiswaAttribute(): ?string
+    {
+        return $this->status_murid;
+    }
+
+    public function setStatusSiswaAttribute(?string $value): void
+    {
+        $this->status_murid = $value;
+    }
+
+    public function getPesertaDidikIdAttribute(): ?int
+    {
+        return $this->id;
+    }
+
 }

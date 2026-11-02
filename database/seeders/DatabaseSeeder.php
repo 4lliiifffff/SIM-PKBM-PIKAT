@@ -191,8 +191,8 @@ class ProgramPendidikanSeeder extends Seeder
                 'kode_program' => 'paket_a',
                 'judul' => 'Paket A (Setara SD)',
                 'slug' => 'paket-a',
-                'deskripsi_singkat' => 'Program kesetaraan Sekolah Dasar untuk warga belajar usia produktif yang belum menyelesaikan pendidikan dasar 6 tahun.',
-                'deskripsi_lengkap' => '<p>Program Paket A memberikan kesempatan bagi warga belajar untuk mendapatkan ijazah setara Sekolah Dasar (SD). Program ini dirancang khusus untuk masyarakat yang tidak sempat menyelesaikan pendidikan formal tingkat dasar.</p><p>Kurikulum mengikuti standar Kemendikbudristek dengan sistem pembelajaran fleksibel yang memungkinkan warga belajar tetap bekerja sembari belajar.</p>',
+                'deskripsi_singkat' => 'Program kesetaraan Sekolah Dasar untuk murid usia produktif yang belum menyelesaikan pendidikan dasar 6 tahun.',
+                'deskripsi_lengkap' => '<p>Program Paket A memberikan kesempatan bagi murid untuk mendapatkan ijazah setara Sekolah Dasar (SD). Program ini dirancang khusus untuk masyarakat yang tidak sempat menyelesaikan pendidikan formal tingkat dasar.</p><p>Kurikulum mengikuti standar Kemendikbudristek dengan sistem pembelajaran fleksibel yang memungkinkan murid tetap bekerja sembari belajar.</p>',
                 'syarat_json' => ['Usia minimal 15 tahun atau tidak terdaftar di sekolah formal', 'Memiliki Kartu Keluarga (KK)', 'Bersedia mengikuti ujian akhir (UASBN Kesetaraan)', 'Berdomisili di wilayah layanan PKBM'],
                 'urutan' => 1,
                 'is_aktif' => true,
@@ -202,7 +202,7 @@ class ProgramPendidikanSeeder extends Seeder
                 'judul' => 'Paket B (Setara SMP)',
                 'slug' => 'paket-b',
                 'deskripsi_singkat' => 'Program kesetaraan Sekolah Menengah Pertama untuk membantu masyarakat memperoleh ijazah setara SMP/MTs.',
-                'deskripsi_lengkap' => '<p>Program Paket B ditujukan bagi warga belajar yang telah menyelesaikan Paket A atau SD/MI sederajat namun belum dapat melanjutkan ke jenjang SMP formal. Dengan mengikuti Paket B, peserta didik akan mendapatkan ijazah setara SMP yang diakui secara nasional.</p>',
+                'deskripsi_lengkap' => '<p>Program Paket B ditujukan bagi murid yang telah menyelesaikan Paket A atau SD/MI sederajat namun belum dapat melanjutkan ke jenjang SMP formal. Dengan mengikuti Paket B, murid akan mendapatkan ijazah setara SMP yang diakui secara nasional.</p>',
                 'syarat_json' => ['Memiliki ijazah Paket A atau SD/MI sederajat', 'Usia minimal 15 tahun', 'Tidak sedang terdaftar di sekolah formal', 'Melampirkan fotokopi ijazah terakhir'],
                 'urutan' => 2,
                 'is_aktif' => true,
@@ -212,7 +212,7 @@ class ProgramPendidikanSeeder extends Seeder
                 'judul' => 'Paket C (Setara SMA)',
                 'slug' => 'paket-c',
                 'deskripsi_singkat' => 'Program kesetaraan Sekolah Menengah Atas, ijazah diakui untuk masuk perguruan tinggi negeri dan swasta.',
-                'deskripsi_lengkap' => '<p>Paket C adalah program unggulan PKBM Pintar Berbakat. Ijazah Paket C diakui setara SMA/MA dan dapat digunakan untuk melanjutkan ke perguruan tinggi (S1/D3/D4) melalui jalur SNBP, SNBT, maupun mandiri.</p><p>Struktur pembelajaran menggunakan Kurikulum Merdeka (Fase E dan Fase F) dengan mata pelajaran pilihan sesuai minat dan bakat warga belajar.</p>',
+                'deskripsi_lengkap' => '<p>Paket C adalah program unggulan PKBM Pintar Berbakat. Ijazah Paket C diakui setara SMA/MA dan dapat digunakan untuk melanjutkan ke perguruan tinggi (S1/D3/D4) melalui jalur SNBP, SNBT, maupun mandiri.</p><p>Struktur pembelajaran menggunakan Kurikulum Merdeka (Fase E dan Fase F) dengan mata pelajaran pilihan sesuai minat dan bakat murid.</p>',
                 'syarat_json' => ['Memiliki ijazah Paket B atau SMP/MTs sederajat', 'Tidak sedang terdaftar di sekolah formal', 'Melampirkan fotokopi ijazah dan KTP/KK', 'Tersedia untuk WNI yang berada di luar negeri'],
                 'urutan' => 3,
                 'is_aktif' => true,
@@ -234,10 +234,10 @@ class FaqSeeder extends Seeder
     {
         $faqs = [
             ['pertanyaan' => 'Apakah ijazah Paket C diakui untuk masuk perguruan tinggi?',         'jawaban' => 'Ya, ijazah Paket C setara SMA dan diakui secara nasional. Anda dapat mendaftar ke perguruan tinggi negeri (PTN) melalui jalur SNBP, SNBT, dan mandiri menggunakan ijazah Paket C.',          'kategori' => 'umum', 'urutan' => 1],
-            ['pertanyaan' => 'Berapa lama waktu tempuh program Paket C?',                           'jawaban' => 'Program Paket C umumnya ditempuh dalam 3 tahun (6 semester). Namun, terdapat program akselerasi yang memungkinkan penyelesaian lebih cepat tergantung kemampuan dan kehadiran warga belajar.', 'kategori' => 'umum', 'urutan' => 2],
-            ['pertanyaan' => 'Apakah bisa belajar sambil bekerja?',                                 'jawaban' => 'Tentu saja. Jadwal pembelajaran kami dirancang fleksibel (tersedia kelas pagi, siang, dan malam). Banyak warga belajar kami yang berhasil menyelesaikan program sambil tetap bekerja penuh waktu.', 'kategori' => 'umum', 'urutan' => 3],
+            ['pertanyaan' => 'Berapa lama waktu tempuh program Paket C?',                           'jawaban' => 'Program Paket C umumnya ditempuh dalam 3 tahun (6 semester). Namun, terdapat program akselerasi yang memungkinkan penyelesaian lebih cepat tergantung kemampuan dan kehadiran murid.', 'kategori' => 'umum', 'urutan' => 2],
+            ['pertanyaan' => 'Apakah bisa belajar sambil bekerja?',                                 'jawaban' => 'Tentu saja. Jadwal pembelajaran kami dirancang fleksibel (tersedia kelas pagi, siang, dan malam). Banyak murid kami yang berhasil menyelesaikan program sambil tetap bekerja penuh waktu.', 'kategori' => 'umum', 'urutan' => 3],
             ['pertanyaan' => 'Bagaimana cara mendaftar program pendidikan?',                        'jawaban' => 'Pendaftaran dapat dilakukan melalui: (1) WhatsApp langsung ke nomor admin, (2) Mengisi formulir kontak di website ini, atau (3) Datang langsung ke kantor PKBM. Tim kami akan menghubungi Anda dalam 1x24 jam.',      'kategori' => 'pmb',  'urutan' => 4],
-            ['pertanyaan' => 'Apakah ada biaya pendidikan?',                                       'jawaban' => 'PKBM Pintar Berbakat memiliki kebijakan biaya yang transparan dan terjangkau. Terdapat juga program beasiswa untuk warga belajar yang memenuhi kriteria. Hubungi admin untuk informasi biaya terkini.',               'kategori' => 'pmb',  'urutan' => 5],
+            ['pertanyaan' => 'Apakah ada biaya pendidikan?',                                       'jawaban' => 'PKBM Pintar Berbakat memiliki kebijakan biaya yang transparan dan terjangkau. Terdapat juga program beasiswa untuk murid yang memenuhi kriteria. Hubungi admin untuk informasi biaya terkini.',               'kategori' => 'pmb',  'urutan' => 5],
             ['pertanyaan' => 'Apakah program tersedia untuk WNI yang tinggal di luar negeri?',     'jawaban' => 'Ya! Kami melayani WNI yang bekerja atau menetap di luar negeri (pekerja migran dan diaspora). Tersedia kelas daring dengan jadwal yang menyesuaikan zona waktu. Hubungi kami untuk informasi lebih lanjut.', 'kategori' => 'umum', 'urutan' => 6],
         ];
 

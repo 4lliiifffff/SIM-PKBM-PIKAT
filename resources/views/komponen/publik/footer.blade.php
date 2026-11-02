@@ -102,7 +102,7 @@
                     <a href="{{ route('galeri.index') }}" class="footer-link"><span class="footer-link-arrow">›</span> Galeri Foto Kegiatan</a>
                     <a href="{{ route('kontak') }}" class="footer-link"><span class="footer-link-arrow">›</span> Hubungi Kami</a>
                     <a href="{{ route('pmb.daftar') }}" class="footer-link"><span class="footer-link-arrow">›</span> Pendaftaran PMB</a>
-                    <a href="{{ route('auth.masuk') }}" class="footer-link"><span class="footer-link-arrow">›</span> Portal Siswa / Tutor</a>
+                    <a href="{{ route('auth.masuk') }}" class="footer-link"><span class="footer-link-arrow">›</span> Portal Murid / Tutor</a>
                 </div>
             </div>
 

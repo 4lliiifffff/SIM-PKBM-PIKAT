@@ -28,14 +28,14 @@ class FormKontakRequest extends FormRequest
         $kategori = $this->input('kategori');
 
         $aturan = [
-            'kategori' => ['required', 'in:calon_siswa,orang_tua,lembaga,umum'],
+            'kategori' => ['required', 'in:calon_murid,calon_siswa,orang_tua,lembaga,umum'],
             'nama_pengirim' => ['required', 'string', 'max:100'],
             'nomor_wa' => ['required', 'string', 'max:20', 'regex:/^[0-9\s\+\-\(\)]+$/'],
             'isi_pesan' => ['nullable', 'string', 'max:2000'],
         ];
 
-        // Field khusus untuk kategori calon siswa / orang tua
-        if (in_array($kategori, ['calon_siswa', 'orang_tua'], true)) {
+        // Field khusus untuk kategori calon murid / orang tua
+        if (in_array($kategori, ['calon_murid', 'calon_siswa', 'orang_tua'], true)) {
             $aturan = array_merge($aturan, [
                 'daerah_asal' => ['nullable', 'string', 'max:100'],
                 'domisili_saat_ini' => ['nullable', 'string', 'max:100'],

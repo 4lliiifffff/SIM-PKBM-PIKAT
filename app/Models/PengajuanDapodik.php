@@ -11,18 +11,34 @@ namespace App\Models;
 class PengajuanDapodik
 {
     public const DAFTAR_JENIS_PENGAJUAN = [
-        'approval_siswa_baru' => [
+        'approval_murid_baru' => [
             'id_kategori' => 1,
-            'label' => 'Pengajuan Approval Siswa Baru',
-            'deskripsi' => 'Pengajuan approval peserta didik baru dalam antrian SP Dapodik.',
+            'label' => 'Pengajuan Approval Murid Baru',
+            'deskripsi' => 'Pengajuan approval murid baru dalam antrian SP Dapodik.',
             'template_url' => 'https://upload.fk-pkbmbdg.id/template_download.php?category_id=1',
             'butuh_rombel' => true,
             'warna' => 'emerald',
         ],
+        'approval_siswa_baru' => [
+            'id_kategori' => 1,
+            'label' => 'Pengajuan Approval Murid Baru',
+            'deskripsi' => 'Pengajuan approval murid baru dalam antrian SP Dapodik.',
+            'template_url' => 'https://upload.fk-pkbmbdg.id/template_download.php?category_id=1',
+            'butuh_rombel' => true,
+            'warna' => 'emerald',
+        ],
+        'murid_arsip' => [
+            'id_kategori' => 2,
+            'label' => 'Murid Arsip / Tidak Aktif',
+            'deskripsi' => 'Murid yang saat diinput muncul notifikasi datanya sudah ada di arsip Dapodik.',
+            'template_url' => 'https://upload.fk-pkbmbdg.id/template_download.php?category_id=2',
+            'butuh_rombel' => false,
+            'warna' => 'slate',
+        ],
         'siswa_arsip' => [
             'id_kategori' => 2,
-            'label' => 'Siswa Arsip / Tidak Aktif',
-            'deskripsi' => 'Siswa yang saat diinput muncul notifikasi datanya sudah ada di arsip Dapodik.',
+            'label' => 'Murid Arsip / Tidak Aktif',
+            'deskripsi' => 'Murid yang saat diinput muncul notifikasi datanya sudah ada di arsip Dapodik.',
             'template_url' => 'https://upload.fk-pkbmbdg.id/template_download.php?category_id=2',
             'butuh_rombel' => false,
             'warna' => 'slate',
@@ -30,7 +46,7 @@ class PengajuanDapodik
         'salah_rombel' => [
             'id_kategori' => 3,
             'label' => 'Perbaikan Salah Rombel',
-            'deskripsi' => 'Perbaikan data siswa yang salah penempatan rombongan belajar (rombel).',
+            'deskripsi' => 'Perbaikan data murid yang salah penempatan rombongan belajar (rombel).',
             'template_url' => 'https://upload.fk-pkbmbdg.id/template_download.php?category_id=3',
             'butuh_rombel' => true,
             'warna' => 'amber',
@@ -38,7 +54,7 @@ class PengajuanDapodik
         'batal_mutasi' => [
             'id_kategori' => 4,
             'label' => 'Batal Mutasi (Pengaktifan Kembali)',
-            'deskripsi' => 'Pengaktifan kembali siswa yang proses mutasi/pindah sekolahnya batal.',
+            'deskripsi' => 'Pengaktifan kembali murid yang proses mutasi/pindah sekolahnya batal.',
             'template_url' => 'https://upload.fk-pkbmbdg.id/template_download.php?category_id=4',
             'butuh_rombel' => true,
             'warna' => 'sky',
@@ -46,7 +62,7 @@ class PengajuanDapodik
         'kendala_mutasi' => [
             'id_kategori' => 5,
             'label' => 'Kendala Mutasi',
-            'deskripsi' => 'Siswa yang mengalami kendala/hambatan dalam proses mutasi ke sekolah lain.',
+            'deskripsi' => 'Murid yang mengalami kendala/hambatan dalam proses mutasi ke sekolah lain.',
             'template_url' => 'https://upload.fk-pkbmbdg.id/template_download.php?category_id=5',
             'butuh_rombel' => false,
             'warna' => 'rose',
@@ -54,15 +70,15 @@ class PengajuanDapodik
         'tarik_paksa' => [
             'id_kategori' => 6,
             'label' => 'Tarik Paksa',
-            'deskripsi' => 'Penarikan paksa data siswa dari sekolah asal yang tidak kooperatif dalam proses mutasi.',
+            'deskripsi' => 'Penarikan paksa data murid dari sekolah asal yang tidak kooperatif dalam proses mutasi.',
             'template_url' => 'https://upload.fk-pkbmbdg.id/template_download.php?category_id=6',
             'butuh_rombel' => true,
             'warna' => 'purple',
         ],
         'sudah_lulus_lain' => [
             'id_kategori' => 7,
-            'label' => 'Siswa Baru Daftar Tapi Sudah Lulus Di Tempat Lain',
-            'deskripsi' => 'Siswa yang didaftarkan sebagai peserta didik baru namun ternyata sudah tercatat lulus di satuan pendidikan lain.',
+            'label' => 'Murid Baru Daftar Tapi Sudah Lulus Di Tempat Lain',
+            'deskripsi' => 'Murid yang didaftarkan sebagai murid baru namun ternyata sudah tercatat lulus di satuan pendidikan lain.',
             'template_url' => 'https://upload.fk-pkbmbdg.id/template_download.php?category_id=7',
             'butuh_rombel' => false,
             'warna' => 'orange',
@@ -70,7 +86,7 @@ class PengajuanDapodik
         'batal_lulus' => [
             'id_kategori' => 8,
             'label' => 'Batal Lulus',
-            'deskripsi' => 'Pembatalan status lulus siswa yang sudah tercatat lulus namun ternyata masih aktif atau belum semestinya dinyatakan lulus.',
+            'deskripsi' => 'Pembatalan status lulus murid yang sudah tercatat lulus namun ternyata masih aktif atau belum semestinya dinyatakan lulus.',
             'template_url' => 'https://upload.fk-pkbmbdg.id/template_download.php?category_id=8',
             'butuh_rombel' => true,
             'warna' => 'indigo',

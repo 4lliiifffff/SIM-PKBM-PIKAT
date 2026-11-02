@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Surat Pengantar Pelaporan Dapodik - {{ $siswa->nama_lengkap }}</title>
+    <title>Surat Pengantar Pelaporan Dapodik - {{ $murid->nama_lengkap }}</title>
     <style>
         @page {
             size: A4;
@@ -151,7 +151,7 @@
         <tr>
             <td style="width: 15%;">Nomor</td>
             <td style="width: 2%;">:</td>
-            <td style="width: 48%;">421.9/{{ $siswa->nomor_register }}/PKBM-PB/{{ date('m/Y') }}</td>
+            <td style="width: 48%;">421.9/{{ $murid->nomor_register }}/PKBM-PB/{{ date('m/Y') }}</td>
             <td style="width: 35%; text-align: right;">Bandung, {{ date('d F Y') }}</td>
         </tr>
         <tr>
@@ -179,52 +179,52 @@
 
     {{-- ISI SURAT PENGANTAR --}}
     <div class="isi-surat">
-        Dengan hormat, sehubungan dengan adanya pembaruan dan verifikasi data peserta didik pada Satuan Pendidikan Non-Formal PKBM Pintar Berbakat, bersama surat ini kami mengajukan permohonan <strong>{{ $kategoriLabel }}</strong> pada sistem Aplikasi Dapodikdasmen / Manajemen SP Dapodik Kota Bandung, untuk warga belajar:
+        Dengan hormat, sehubungan dengan adanya pembaruan dan verifikasi data murid pada Satuan Pendidikan Non-Formal PKBM Pintar Berbakat, bersama surat ini kami mengajukan permohonan <strong>{{ $kategoriLabel }}</strong> pada sistem Aplikasi Dapodikdasmen / Manajemen SP Dapodik Kota Bandung, untuk murid:
     </div>
 
-    {{-- TABEL IDENTITAS SISWA --}}
+    {{-- TABEL IDENTITAS MURID --}}
     <table class="tabel-identitas">
         <tr>
             <td class="label">Nama Lengkap Murid</td>
             <td class="separator">:</td>
-            <td class="value">{{ $siswa->nama_lengkap }}</td>
+            <td class="value">{{ $murid->nama_lengkap }}</td>
         </tr>
         <tr>
             <td class="label">Nomor Register Induk</td>
             <td class="separator">:</td>
-            <td class="value">{{ $siswa->nomor_register }}</td>
+            <td class="value">{{ $murid->nomor_register }}</td>
         </tr>
         <tr>
             <td class="label">NISN / NIK</td>
             <td class="separator">:</td>
             <td class="value">
-                {{ ($siswa->nisn ?: 'Belum Terbit (Dalam Antrian)') }} / {{ ($siswa->nik ?: '-') }}
+                {{ ($murid->nisn ?: 'Belum Terbit (Dalam Antrian)') }} / {{ ($murid->nik ?: '-') }}
             </td>
         </tr>
         <tr>
             <td class="label">Tempat, Tanggal Lahir</td>
             <td class="separator">:</td>
             <td class="value">
-                {{ ($siswa->tempat_lahir ? $siswa->tempat_lahir . ', ' : '') . ($siswa->tanggal_lahir ? $siswa->tanggal_lahir->translatedFormat('d F Y') : '-') }}
+                {{ ($murid->tempat_lahir ? $murid->tempat_lahir . ', ' : '') . ($murid->tanggal_lahir ? $murid->tanggal_lahir->translatedFormat('d F Y') : '-') }}
             </td>
         </tr>
         <tr>
             <td class="label">Program Pendidikan</td>
             <td class="separator">:</td>
-            <td class="value">{{ $siswa->program_pendidikan }} (Tingkat Kelas {{ $siswa->tingkat_kelas }})</td>
+            <td class="value">{{ $murid->program_pendidikan }} (Tingkat Kelas {{ $murid->tingkat_kelas }})</td>
         </tr>
         <tr>
             <td class="label">Rombel Penempatan</td>
             <td class="separator">:</td>
             <td class="value">
-                {{ $siswa->rombel ? $siswa->rombel->nama_rombel : ($siswa->diterima_di_kelompok ?: 'Kelas ' . $siswa->tingkat_kelas) }}
+                {{ $murid->rombel ? $murid->rombel->nama_rombel : ($murid->diterima_di_kelompok ?: 'Kelas ' . $murid->tingkat_kelas) }}
             </td>
         </tr>
-        @if($siswa->pindahan_dari_sekolah)
+        @if($murid->pindahan_dari_sekolah)
             <tr>
                 <td class="label">Sekolah Asal</td>
                 <td class="separator">:</td>
-                <td class="value">{{ $siswa->pindahan_dari_sekolah }}</td>
+                <td class="value">{{ $murid->pindahan_dari_sekolah }}</td>
             </tr>
         @endif
         <tr>
@@ -235,11 +235,11 @@
     </table>
 
     <div class="isi-surat">
-        Sebagai bahan verifikasi dan kelengkapan administrasi, kami lampirkan berkas format Excel resmi FK-PKBM Kota Bandung, surat pernyataan orang tua/siswa, salinan buku rapor/ijazah jenjang sebelumnya, serta berkas identitas kependudukan (KK & Akta Kelahiran) yang sah.
+        Sebagai bahan verifikasi dan kelengkapan administrasi, kami lampirkan berkas format Excel resmi FK-PKBM Kota Bandung, surat pernyataan orang tua/murid, salinan buku rapor/ijazah jenjang sebelumnya, serta berkas identitas kependudukan (KK & Akta Kelahiran) yang sah.
     </div>
 
     <div class="isi-surat">
-        Demikian surat pengantar ini kami sampaikan. Atas perhatian, bantuan, dan kerja sama Bapak/Ibu demi kelancaran administrasi peserta didik di Kota Bandung, kami mengucapkan terima kasih.
+        Demikian surat pengantar ini kami sampaikan. Atas perhatian, bantuan, dan kerja sama Bapak/Ibu demi kelancaran administrasi murid di Kota Bandung, kami mengucapkan terima kasih.
     </div>
 
     {{-- TANDA TANGAN 3 KOLOM RESMI --}}

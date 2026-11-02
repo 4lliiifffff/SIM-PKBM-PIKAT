@@ -128,8 +128,8 @@
                         <option value="tutor" {{ old('peran', $pengguna->peran) === 'tutor' ? 'selected' : '' }}>
                             Tutor (Pendidik & Input Nilai Akademik)
                         </option>
-                        <option value="murid" {{ in_array(old('peran', $pengguna->peran), ['murid', 'peserta_didik']) ? 'selected' : '' }}>
-                            Murid (Warga Belajar Kesetaraan)
+                        <option value="murid" {{ in_array(old('peran', $pengguna->peran), ['murid', 'murid']) ? 'selected' : '' }}>
+                            Murid (Murid Kesetaraan)
                         </option>
                         <option value="orang_tua" {{ old('peran', $pengguna->peran) === 'orang_tua' ? 'selected' : '' }}>
                             Orang Tua (Wali Murid)

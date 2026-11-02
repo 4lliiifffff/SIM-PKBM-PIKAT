@@ -59,7 +59,7 @@
             >
         </div>
         <p class="text-[11px] text-muted-500 mt-1">
-            Murid dapat masuk menggunakan NISN, Nomor Induk Siswa, atau Username.
+            Murid dapat masuk menggunakan NISN, Nomor Induk Murid, atau Username.
         </p>
         @error('nama_pengguna')
             <p class="teks-error">{{ $message }}</p>

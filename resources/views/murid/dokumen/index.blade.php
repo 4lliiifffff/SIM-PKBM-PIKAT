@@ -22,7 +22,7 @@
             </p>
         </div>
         <div>
-            @if($siswa && $siswa->is_dikunci)
+            @if($murid && $murid->is_dikunci)
                 <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-2xl text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
                     <x-komponen.ikon nama="lock" kelas="w-3.5 h-3.5" />
                     Berkas Terkunci & Sah (Tata Usaha)
@@ -37,7 +37,7 @@
     </div>
 
     {{-- Notifikasi Status Kunci Berkas --}}
-    @if($siswa && $siswa->is_dikunci)
+    @if($murid && $murid->is_dikunci)
         <div class="bg-emerald-50 border border-emerald-200 rounded-3xl p-5 sm:p-6 mb-8 flex items-start gap-4 text-emerald-950">
             <div class="w-10 h-10 rounded-2xl bg-emerald-100 flex items-center justify-center flex-shrink-0 text-emerald-700">
                 <x-komponen.ikon nama="lock" kelas="w-5 h-5" />
@@ -93,7 +93,7 @@
     </div>
 
     {{-- Form Unggah Berkas Baru (Hanya tampil jika belum dikunci) --}}
-    @if($siswa && !$siswa->is_dikunci)
+    @if($murid && !$murid->is_dikunci)
         <div class="bg-white rounded-3xl border border-surface-border p-6 sm:p-8 shadow-xs mb-8">
             <div class="mb-6">
                 <h3 class="text-lg font-bold text-ink-900">
@@ -158,10 +158,10 @@
         <div class="p-6 border-b border-surface-border flex items-center justify-between">
             <div>
                 <h3 class="text-base font-bold text-ink-900">
-                    Daftar Dokumen Kesiswaan Terdaftar
+                    Daftar Dokumen Murid Terdaftar
                 </h3>
                 <p class="text-xs text-muted-600 mt-0.5">
-                    Seluruh arsip berkas persyaratan yang tersimpan dalam sistem kesiswaan Anda.
+                    Seluruh arsip berkas persyaratan yang tersimpan dalam sistem data murid Anda.
                 </p>
             </div>
             <span class="text-xs font-bold font-mono px-3 py-1 bg-surface-muted text-muted-600 rounded-full border border-surface-border">
@@ -209,7 +209,7 @@
                                             Unduh
                                         </x-komponen.ui.tombol>
 
-                                        @if($siswa && !$siswa->is_dikunci)
+                                        @if($murid && !$murid->is_dikunci)
                                             <form action="{{ route('murid.dokumen.hapus', $dok->id) }}" method="POST" onsubmit="return confirm('Apakah Anda yakin ingin menghapus berkas {{ $dok->label_jenis_dokumen }}?')">
                                                 @csrf
                                                 @method('DELETE')
@@ -251,7 +251,7 @@
                                 Unduh Berkas
                             </x-komponen.ui.tombol>
 
-                            @if($siswa && !$siswa->is_dikunci)
+                            @if($murid && !$murid->is_dikunci)
                                 <form action="{{ route('murid.dokumen.hapus', $dok->id) }}" method="POST" class="flex-shrink-0" onsubmit="return confirm('Hapus berkas ini?')">
                                     @csrf
                                     @method('DELETE')

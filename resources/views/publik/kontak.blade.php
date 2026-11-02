@@ -65,7 +65,7 @@
                                 class="input-form {{ $errors->has('kategori') ? 'error' : '' }}"
                                 required>
                             <option value="">- Pilih kategori -</option>
-                            <option value="calon_siswa" {{ old('kategori') === 'calon_siswa' ? 'selected' : '' }}>Calon Warga Belajar</option>
+                            <option value="calon_murid" {{ (old('kategori') === 'calon_murid' || old('kategori') === 'calon_siswa') ? 'selected' : '' }}>Calon Murid</option>
                             <option value="orang_tua"   {{ old('kategori') === 'orang_tua'   ? 'selected' : '' }}>Orang Tua / Wali</option>
                             <option value="lembaga"     {{ old('kategori') === 'lembaga'     ? 'selected' : '' }}>Lembaga / Mitra</option>
                             <option value="umum"        {{ old('kategori') === 'umum'        ? 'selected' : '' }}>Informasi Umum</option>
@@ -101,7 +101,7 @@
                         @error('nomor_wa') <p class="teks-error">{{ $message }}</p> @enderror
                     </div>
 
-                    {{-- Field Calon Siswa / Orang Tua --}}
+                    {{-- Field Calon Murid / Orang Tua --}}
                     <div id="grup-daerah-asal" class="mb-4">
                         <label for="daerah_asal" class="label-form">Asal Daerah</label>
                         <input type="text" id="daerah_asal" name="daerah_asal"

@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Lembar Buku Induk Siswa - {{ $siswa->nomor_induk ?? $siswa->nomor_register }} - {{ $siswa->nama_lengkap }}</title>
+    <title>Lembar Buku Induk Murid - {{ $murid->nomor_induk ?? $murid->nomor_register }} - {{ $murid->nama_lengkap }}</title>
     
     {{-- Google Fonts: Inter & Times New Roman Fallback --}}
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -137,7 +137,7 @@
                 Biodata Saja (Bagian A - L)
             </button>
             <button type="button" @click="modeCetak = 'nilai'" :class="modeCetak === 'nilai' ? 'bg-emerald-600 text-white font-bold' : 'text-slate-300 hover:text-white'" class="px-2.5 py-1.5 rounded-lg transition-all cursor-pointer">
-                Data Nilai Siswa
+                Data Nilai Murid
             </button>
         </div>
 
@@ -146,7 +146,7 @@
                 <x-komponen.ikon nama="printer" kelas="w-4 h-4" />
                 <span>Cetak Dokumen</span>
             </button>
-            <a href="{{ route('admin.buku_induk.tampil', $siswa->id) }}" class="inline-flex items-center gap-1.5 px-3.5 py-2 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-xl text-xs font-semibold transition-all">
+            <a href="{{ route('admin.buku_induk.tampil', $murid->id) }}" class="inline-flex items-center gap-1.5 px-3.5 py-2 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-xl text-xs font-semibold transition-all">
                 <x-komponen.ikon nama="arrow-left" kelas="w-4 h-4" />
                 <span>Kembali</span>
             </a>
@@ -154,7 +154,7 @@
     </aside>
 
     {{-- =========================================================================
-         HALAMAN 1: II. LEMBAR BUKU INDUK SISWA (BAGIAN A S.D. F & 4 PASFOTO 3X4)
+         HALAMAN 1: II. LEMBAR BUKU INDUK MURID (BAGIAN A S.D. F & 4 PASFOTO 3X4)
          ========================================================================= --}}
     <div x-show="modeCetak === 'semua' || modeCetak === 'biodata'" class="page-sheet">
         
@@ -164,19 +164,19 @@
                 Lembar ke : <span class="dot-fill w-16 text-center font-bold">1</span>
             </div>
             <h1 class="text-[13pt] font-bold tracking-tight uppercase">
-                II. LEMBAR BUKU INDUK SISWA
+                II. LEMBAR BUKU INDUK MURID
             </h1>
             
             <div class="mt-2 text-[10pt] max-w-lg mx-auto space-y-1">
                 <div class="flex items-baseline justify-center">
-                    <span class="w-56 text-left font-normal">Nomor Induk Siswa</span>
+                    <span class="w-56 text-left font-normal">Nomor Induk Murid</span>
                     <span class="mx-1">:</span>
-                    <span class="dot-fill flex-1 text-left px-2 font-bold">{{ $siswa->nomor_induk ?? $siswa->nomor_register }}</span>
+                    <span class="dot-fill flex-1 text-left px-2 font-bold">{{ $murid->nomor_induk ?? $murid->nomor_register }}</span>
                 </div>
                 <div class="flex items-baseline justify-center">
-                    <span class="w-56 text-left font-normal">Nomor Induk Siswa Nasional</span>
+                    <span class="w-56 text-left font-normal">Nomor Induk Murid Nasional</span>
                     <span class="mx-1">:</span>
-                    <span class="dot-fill flex-1 text-left px-2 font-bold">{{ $siswa->nisn ?? '-' }}</span>
+                    <span class="dot-fill flex-1 text-left px-2 font-bold">{{ $murid->nisn ?? '-' }}</span>
                 </div>
             </div>
         </div>
@@ -187,33 +187,33 @@
             {{-- KOLOM KIRI (BAGIAN A S.D. F) --}}
             <div class="flex-1 text-[9pt] leading-tight space-y-2">
                 
-                {{-- A. KETERANGAN TENTANG DIRI SISWA --}}
+                {{-- A. KETERANGAN TENTANG DIRI MURID --}}
                 <div>
-                    <div class="font-bold uppercase text-[9.5pt] mb-1">A. KETERANGAN TENTANG DIRI SISWA</div>
+                    <div class="font-bold uppercase text-[9.5pt] mb-1">A. KETERANGAN TENTANG DIRI MURID</div>
                     <div class="pl-2 space-y-1">
                         <div class="flex items-baseline">
                             <span class="w-5 text-left">1.</span>
-                            <span class="w-52">Nama Siswa</span>
+                            <span class="w-52">Nama Murid</span>
                             <span>:</span>
                         </div>
                         <div class="flex items-baseline pl-5">
                             <span class="w-4">a.</span>
                             <span class="w-48">Nama Lengkap</span>
                             <span class="mx-1">:</span>
-                            <span class="dot-fill flex-1 font-bold px-1">{{ $siswa->nama_lengkap }}</span>
+                            <span class="dot-fill flex-1 font-bold px-1">{{ $murid->nama_lengkap }}</span>
                         </div>
                         <div class="flex items-baseline pl-5">
                             <span class="w-4">b.</span>
                             <span class="w-48">Nama Panggilan</span>
                             <span class="mx-1">:</span>
-                            <span class="dot-fill flex-1 px-1">{{ $siswa->nama_panggilan ?? '-' }}</span>
+                            <span class="dot-fill flex-1 px-1">{{ $murid->nama_panggilan ?? '-' }}</span>
                         </div>
                         <div class="flex items-baseline">
                             <span class="w-5 text-left">2.</span>
                             <span class="w-52">Jenis Kelamin</span>
                             <span class="mx-1">:</span>
                             <span class="dot-fill flex-1 px-1">
-                                {{ $siswa->jenis_kelamin === 'L' ? 'Laki-Laki' : 'Perempuan' }}
+                                {{ $murid->jenis_kelamin === 'L' ? 'Laki-Laki' : 'Perempuan' }}
                             </span>
                         </div>
                         <div class="flex items-baseline">
@@ -221,58 +221,58 @@
                             <span class="w-52">Tempat dan Tanggal Lahir</span>
                             <span class="mx-1">:</span>
                             <span class="dot-fill flex-1 px-1 font-medium">
-                                {{ $siswa->tempat_lahir ?? '-' }}, {{ $siswa->tanggal_lahir ? $siswa->tanggal_lahir->translatedFormat('d F Y') : '-' }}
+                                {{ $murid->tempat_lahir ?? '-' }}, {{ $murid->tanggal_lahir ? $murid->tanggal_lahir->translatedFormat('d F Y') : '-' }}
                             </span>
                         </div>
                         <div class="flex items-baseline">
                             <span class="w-5 text-left">4.</span>
                             <span class="w-52">Agama</span>
                             <span class="mx-1">:</span>
-                            <span class="dot-fill flex-1 px-1">{{ $siswa->agama ?? 'Islam' }}</span>
+                            <span class="dot-fill flex-1 px-1">{{ $murid->agama ?? 'Islam' }}</span>
                         </div>
                         <div class="flex items-baseline">
                             <span class="w-5 text-left">5.</span>
                             <span class="w-52">Kewarganegaraan</span>
                             <span class="mx-1">:</span>
-                            <span class="dot-fill flex-1 px-1">{{ $siswa->kewarganegaraan ?? 'Indonesia' }}</span>
+                            <span class="dot-fill flex-1 px-1">{{ $murid->kewarganegaraan ?? 'Indonesia' }}</span>
                         </div>
                         <div class="flex items-baseline">
                             <span class="w-5 text-left">6.</span>
                             <span class="w-52">Anak Keberapa</span>
                             <span class="mx-1">:</span>
-                            <span class="dot-fill flex-1 px-1">{{ $siswa->anak_keberapa ?? '-' }}</span>
+                            <span class="dot-fill flex-1 px-1">{{ $murid->anak_keberapa ?? '-' }}</span>
                         </div>
                         <div class="flex items-baseline">
                             <span class="w-5 text-left">7.</span>
                             <span class="w-52">Jumlah Saudara Kandung</span>
                             <span class="mx-1">:</span>
-                            <span class="dot-fill flex-1 px-1">{{ $siswa->jumlah_saudara_kandung ?? '-' }}</span>
+                            <span class="dot-fill flex-1 px-1">{{ $murid->jumlah_saudara_kandung ?? '-' }}</span>
                         </div>
                         <div class="flex items-baseline">
                             <span class="w-5 text-left">8.</span>
                             <span class="w-52">Jumlah Saudara Tiri</span>
                             <span class="mx-1">:</span>
-                            <span class="dot-fill flex-1 px-1">{{ $siswa->jumlah_saudara_tiri ?? '-' }}</span>
+                            <span class="dot-fill flex-1 px-1">{{ $murid->jumlah_saudara_tiri ?? '-' }}</span>
                         </div>
                         <div class="flex items-baseline">
                             <span class="w-5 text-left">9.</span>
                             <span class="w-52">Jumlah Saudara Angkat</span>
                             <span class="mx-1">:</span>
-                            <span class="dot-fill flex-1 px-1">{{ $siswa->jumlah_saudara_angkat ?? '-' }}</span>
+                            <span class="dot-fill flex-1 px-1">{{ $murid->jumlah_saudara_angkat ?? '-' }}</span>
                         </div>
                         <div class="flex items-baseline">
                             <span class="w-5 text-left">10.</span>
                             <span class="w-52">Anak Yatim / Yatim Piatu</span>
                             <span class="mx-1">:</span>
                             <span class="dot-fill flex-1 px-1">
-                                {{ $siswa->status_yatim ? ucfirst(str_replace('_', ' ', $siswa->status_yatim)) : '-' }}
+                                {{ $murid->status_yatim ? ucfirst(str_replace('_', ' ', $murid->status_yatim)) : '-' }}
                             </span>
                         </div>
                         <div class="flex items-baseline">
                             <span class="w-5 text-left">11.</span>
                             <span class="w-52">Bahasa Sehari-hari Dirumah</span>
                             <span class="mx-1">:</span>
-                            <span class="dot-fill flex-1 px-1">{{ $siswa->bahasa_harian ?? 'Bahasa Indonesia' }}</span>
+                            <span class="dot-fill flex-1 px-1">{{ $murid->bahasa_harian ?? 'Bahasa Indonesia' }}</span>
                         </div>
                     </div>
                 </div>
@@ -285,25 +285,25 @@
                             <span class="w-5 text-left">12.</span>
                             <span class="w-52">Alamat</span>
                             <span class="mx-1">:</span>
-                            <span class="dot-fill flex-1 px-1">{{ $siswa->alamat_lengkap ?? '-' }}</span>
+                            <span class="dot-fill flex-1 px-1">{{ $murid->alamat_lengkap ?? '-' }}</span>
                         </div>
                         <div class="flex items-baseline">
                             <span class="w-5 text-left">13.</span>
                             <span class="w-52">Nomor Telepon</span>
                             <span class="mx-1">:</span>
-                            <span class="dot-fill flex-1 px-1 font-mono-doc">{{ $siswa->nomor_wa ?? '-' }}</span>
+                            <span class="dot-fill flex-1 px-1 font-mono-doc">{{ $murid->nomor_wa ?? '-' }}</span>
                         </div>
                         <div class="flex items-baseline">
                             <span class="w-5 text-left">14.</span>
                             <span class="w-52">Tinggal Dengan Orang Tua / Saudara / Di Asrama / Kost</span>
                             <span class="mx-1">:</span>
-                            <span class="dot-fill flex-1 px-1">{{ $siswa->tinggal_dengan ?? 'Orang Tua' }}</span>
+                            <span class="dot-fill flex-1 px-1">{{ $murid->tinggal_dengan ?? 'Orang Tua' }}</span>
                         </div>
                         <div class="flex items-baseline">
                             <span class="w-5 text-left">15.</span>
                             <span class="w-52">Jarak Tempat Tinggal ke Sekolah</span>
                             <span class="mx-1">:</span>
-                            <span class="dot-fill flex-1 px-1">{{ $siswa->jarak_sekolah ?? '-' }}</span>
+                            <span class="dot-fill flex-1 px-1">{{ $murid->jarak_sekolah ?? '-' }}</span>
                         </div>
                     </div>
                 </div>
@@ -316,26 +316,26 @@
                             <span class="w-5 text-left">16.</span>
                             <span class="w-52">Golongan Darah</span>
                             <span class="mx-1">:</span>
-                            <span class="dot-fill flex-1 px-1 font-bold">{{ $siswa->golongan_darah ?? '-' }}</span>
+                            <span class="dot-fill flex-1 px-1 font-bold">{{ $murid->golongan_darah ?? '-' }}</span>
                         </div>
                         <div class="flex items-baseline">
                             <span class="w-5 text-left">17.</span>
                             <span class="w-52">Penyakit Yang Pernah Diderita: TBC / Cacar / Malaria dan Lain-lain</span>
                             <span class="mx-1">:</span>
-                            <span class="dot-fill flex-1 px-1">{{ $siswa->penyakit_diderita ?? '-' }}</span>
+                            <span class="dot-fill flex-1 px-1">{{ $murid->penyakit_diderita ?? '-' }}</span>
                         </div>
                         <div class="flex items-baseline">
                             <span class="w-5 text-left">18.</span>
                             <span class="w-52">Kelainan Jasmani</span>
                             <span class="mx-1">:</span>
-                            <span class="dot-fill flex-1 px-1">{{ $siswa->kelainan_jasmani ?? '-' }}</span>
+                            <span class="dot-fill flex-1 px-1">{{ $murid->kelainan_jasmani ?? '-' }}</span>
                         </div>
                         <div class="flex items-baseline">
                             <span class="w-5 text-left">19.</span>
                             <span class="w-52">Tinggi dan Berat Badan</span>
                             <span class="mx-1">:</span>
                             <span class="dot-fill flex-1 px-1">
-                                {{ $siswa->tinggi_badan ? $siswa->tinggi_badan.' cm' : '... cm' }} / {{ $siswa->berat_badan ? $siswa->berat_badan.' kg' : '... kg' }}
+                                {{ $murid->tinggi_badan ? $murid->tinggi_badan.' cm' : '... cm' }} / {{ $murid->berat_badan ? $murid->berat_badan.' kg' : '... kg' }}
                             </span>
                         </div>
                     </div>
@@ -354,21 +354,21 @@
                             <span class="w-4">a.</span>
                             <span class="w-48">Lulusan Dari</span>
                             <span class="mx-1">:</span>
-                            <span class="dot-fill flex-1 px-1">{{ $siswa->pendidikan_sebelumnya_lulusan ?? '-' }}</span>
+                            <span class="dot-fill flex-1 px-1">{{ $murid->pendidikan_sebelumnya_lulusan ?? '-' }}</span>
                         </div>
                         <div class="flex items-baseline pl-5">
                             <span class="w-4">b.</span>
                             <span class="w-48">Tanggal dan Nomor STTB</span>
                             <span class="mx-1">:</span>
                             <span class="dot-fill flex-1 px-1">
-                                {{ $siswa->pendidikan_sebelumnya_nomor_sttb ?? '-' }} {{ $siswa->pendidikan_sebelumnya_tanggal_sttb ? '('.$siswa->pendidikan_sebelumnya_tanggal_sttb->translatedFormat('d/m/Y').')' : '' }}
+                                {{ $murid->pendidikan_sebelumnya_nomor_sttb ?? '-' }} {{ $murid->pendidikan_sebelumnya_tanggal_sttb ? '('.$murid->pendidikan_sebelumnya_tanggal_sttb->translatedFormat('d/m/Y').')' : '' }}
                             </span>
                         </div>
                         <div class="flex items-baseline pl-5">
                             <span class="w-4">c.</span>
                             <span class="w-48">Lama Belajar</span>
                             <span class="mx-1">:</span>
-                            <span class="dot-fill flex-1 px-1">{{ $siswa->pendidikan_sebelumnya_lama_belajar ?? '-' }}</span>
+                            <span class="dot-fill flex-1 px-1">{{ $murid->pendidikan_sebelumnya_lama_belajar ?? '-' }}</span>
                         </div>
                         <div class="flex items-baseline">
                             <span class="w-5 text-left">21.</span>
@@ -379,13 +379,13 @@
                             <span class="w-4">a.</span>
                             <span class="w-48">Dari Sekolah</span>
                             <span class="mx-1">:</span>
-                            <span class="dot-fill flex-1 px-1">{{ $siswa->pindahan_dari_sekolah ?? '-' }}</span>
+                            <span class="dot-fill flex-1 px-1">{{ $murid->pindahan_dari_sekolah ?? '-' }}</span>
                         </div>
                         <div class="flex items-baseline pl-5">
                             <span class="w-4">b.</span>
                             <span class="w-48">Alasan</span>
                             <span class="mx-1">:</span>
-                            <span class="dot-fill flex-1 px-1">{{ $siswa->pindahan_alasan ?? '-' }}</span>
+                            <span class="dot-fill flex-1 px-1">{{ $murid->pindahan_alasan ?? '-' }}</span>
                         </div>
                         <div class="flex items-baseline">
                             <span class="w-5 text-left">22.</span>
@@ -396,26 +396,26 @@
                             <span class="w-4">a.</span>
                             <span class="w-48">Di Tingkat</span>
                             <span class="mx-1">:</span>
-                            <span class="dot-fill flex-1 px-1">{{ $siswa->tingkat_kelas ?? $siswa->diterima_di_tingkat ?? '-' }}</span>
+                            <span class="dot-fill flex-1 px-1">{{ $murid->tingkat_kelas ?? $murid->diterima_di_tingkat ?? '-' }}</span>
                         </div>
                         <div class="flex items-baseline pl-5">
                             <span class="w-4">b.</span>
                             <span class="w-48">Kelompok</span>
                             <span class="mx-1">:</span>
-                            <span class="dot-fill flex-1 px-1">{{ $siswa->program_pendidikan ?? $siswa->diterima_di_kelompok ?? '-' }}</span>
+                            <span class="dot-fill flex-1 px-1">{{ $murid->program_pendidikan ?? $murid->diterima_di_kelompok ?? '-' }}</span>
                         </div>
                         <div class="flex items-baseline pl-5">
                             <span class="w-4">c.</span>
                             <span class="w-48">Jurusan</span>
                             <span class="mx-1">:</span>
-                            <span class="dot-fill flex-1 px-1">{{ $siswa->diterima_di_jurusan ?? '-' }}</span>
+                            <span class="dot-fill flex-1 px-1">{{ $murid->diterima_di_jurusan ?? '-' }}</span>
                         </div>
                         <div class="flex items-baseline pl-5">
                             <span class="w-4">d.</span>
                             <span class="w-48">Tanggal</span>
                             <span class="mx-1">:</span>
                             <span class="dot-fill flex-1 px-1">
-                                {{ $siswa->diterima_di_tanggal ? $siswa->diterima_di_tanggal->translatedFormat('d F Y') : ($siswa->created_at ? $siswa->created_at->translatedFormat('d F Y') : '-') }}
+                                {{ $murid->diterima_di_tanggal ? $murid->diterima_di_tanggal->translatedFormat('d F Y') : ($murid->created_at ? $murid->created_at->translatedFormat('d F Y') : '-') }}
                             </span>
                         </div>
                     </div>
@@ -429,57 +429,57 @@
                             <span class="w-5 text-left">23.</span>
                             <span class="w-52">Nama</span>
                             <span class="mx-1">:</span>
-                            <span class="dot-fill flex-1 font-bold px-1">{{ $siswa->nama_ayah ?? '-' }}</span>
+                            <span class="dot-fill flex-1 font-bold px-1">{{ $murid->nama_ayah ?? '-' }}</span>
                         </div>
                         <div class="flex items-baseline">
                             <span class="w-5 text-left">24.</span>
                             <span class="w-52">Tempat dan Tanggal Lahir</span>
                             <span class="mx-1">:</span>
                             <span class="dot-fill flex-1 px-1">
-                                {{ $siswa->tempat_lahir_ayah ?? '-' }}{{ $siswa->tanggal_lahir_ayah ? ', '.$siswa->tanggal_lahir_ayah->translatedFormat('d F Y') : '' }}
+                                {{ $murid->tempat_lahir_ayah ?? '-' }}{{ $murid->tanggal_lahir_ayah ? ', '.$murid->tanggal_lahir_ayah->translatedFormat('d F Y') : '' }}
                             </span>
                         </div>
                         <div class="flex items-baseline">
                             <span class="w-5 text-left">25.</span>
                             <span class="w-52">Agama</span>
                             <span class="mx-1">:</span>
-                            <span class="dot-fill flex-1 px-1">{{ $siswa->agama_ayah ?? '-' }}</span>
+                            <span class="dot-fill flex-1 px-1">{{ $murid->agama_ayah ?? '-' }}</span>
                         </div>
                         <div class="flex items-baseline">
                             <span class="w-5 text-left">26.</span>
                             <span class="w-52">Kewarganegaraan</span>
                             <span class="mx-1">:</span>
-                            <span class="dot-fill flex-1 px-1">{{ $siswa->kewarganegaraan_ayah ?? 'Indonesia' }}</span>
+                            <span class="dot-fill flex-1 px-1">{{ $murid->kewarganegaraan_ayah ?? 'Indonesia' }}</span>
                         </div>
                         <div class="flex items-baseline">
                             <span class="w-5 text-left">27.</span>
                             <span class="w-52">Pendidikan</span>
                             <span class="mx-1">:</span>
-                            <span class="dot-fill flex-1 px-1">{{ $siswa->pendidikan_ayah ?? '-' }}</span>
+                            <span class="dot-fill flex-1 px-1">{{ $murid->pendidikan_ayah ?? '-' }}</span>
                         </div>
                         <div class="flex items-baseline">
                             <span class="w-5 text-left">28.</span>
                             <span class="w-52">Pekerjaan</span>
                             <span class="mx-1">:</span>
-                            <span class="dot-fill flex-1 px-1">{{ $siswa->pekerjaan_ayah ?? '-' }}</span>
+                            <span class="dot-fill flex-1 px-1">{{ $murid->pekerjaan_ayah ?? '-' }}</span>
                         </div>
                         <div class="flex items-baseline">
                             <span class="w-5 text-left">29.</span>
                             <span class="w-52">Penghasilan per Bulan</span>
                             <span class="mx-1">:</span>
-                            <span class="dot-fill flex-1 px-1">{{ $siswa->penghasilan_ayah ?? '-' }}</span>
+                            <span class="dot-fill flex-1 px-1">{{ $murid->penghasilan_ayah ?? '-' }}</span>
                         </div>
                         <div class="flex items-baseline">
                             <span class="w-5 text-left">30.</span>
                             <span class="w-52">Alamat Rumah / Nomor Telepon</span>
                             <span class="mx-1">:</span>
-                            <span class="dot-fill flex-1 px-1">{{ $siswa->alamat_ayah ?? '-' }}{{ $siswa->telepon_ayah ? ' / '.$siswa->telepon_ayah : '' }}</span>
+                            <span class="dot-fill flex-1 px-1">{{ $murid->alamat_ayah ?? '-' }}{{ $murid->telepon_ayah ? ' / '.$murid->telepon_ayah : '' }}</span>
                         </div>
                         <div class="flex items-baseline">
                             <span class="w-5 text-left">31.</span>
                             <span class="w-52">Masih Hidup / Meninggal Dunia Tahun</span>
                             <span class="mx-1">:</span>
-                            <span class="dot-fill flex-1 px-1">{{ $siswa->status_hidup_ayah ?? 'Masih Hidup' }}</span>
+                            <span class="dot-fill flex-1 px-1">{{ $murid->status_hidup_ayah ?? 'Masih Hidup' }}</span>
                         </div>
                     </div>
                 </div>
@@ -492,57 +492,57 @@
                             <span class="w-5 text-left">32.</span>
                             <span class="w-52">Nama</span>
                             <span class="mx-1">:</span>
-                            <span class="dot-fill flex-1 font-bold px-1">{{ $siswa->nama_ibu ?? '-' }}</span>
+                            <span class="dot-fill flex-1 font-bold px-1">{{ $murid->nama_ibu ?? '-' }}</span>
                         </div>
                         <div class="flex items-baseline">
                             <span class="w-5 text-left">33.</span>
                             <span class="w-52">Tempat dan Tanggal Lahir</span>
                             <span class="mx-1">:</span>
                             <span class="dot-fill flex-1 px-1">
-                                {{ $siswa->tempat_lahir_ibu ?? '-' }}{{ $siswa->tanggal_lahir_ibu ? ', '.$siswa->tanggal_lahir_ibu->translatedFormat('d F Y') : '' }}
+                                {{ $murid->tempat_lahir_ibu ?? '-' }}{{ $murid->tanggal_lahir_ibu ? ', '.$murid->tanggal_lahir_ibu->translatedFormat('d F Y') : '' }}
                             </span>
                         </div>
                         <div class="flex items-baseline">
                             <span class="w-5 text-left">34.</span>
                             <span class="w-52">Agama</span>
                             <span class="mx-1">:</span>
-                            <span class="dot-fill flex-1 px-1">{{ $siswa->agama_ibu ?? '-' }}</span>
+                            <span class="dot-fill flex-1 px-1">{{ $murid->agama_ibu ?? '-' }}</span>
                         </div>
                         <div class="flex items-baseline">
                             <span class="w-5 text-left">35.</span>
                             <span class="w-52">Kewarganegaraan</span>
                             <span class="mx-1">:</span>
-                            <span class="dot-fill flex-1 px-1">{{ $siswa->kewarganegaraan_ibu ?? 'Indonesia' }}</span>
+                            <span class="dot-fill flex-1 px-1">{{ $murid->kewarganegaraan_ibu ?? 'Indonesia' }}</span>
                         </div>
                         <div class="flex items-baseline">
                             <span class="w-5 text-left">36.</span>
                             <span class="w-52">Pendidikan</span>
                             <span class="mx-1">:</span>
-                            <span class="dot-fill flex-1 px-1">{{ $siswa->pendidikan_ibu ?? '-' }}</span>
+                            <span class="dot-fill flex-1 px-1">{{ $murid->pendidikan_ibu ?? '-' }}</span>
                         </div>
                         <div class="flex items-baseline">
                             <span class="w-5 text-left">37.</span>
                             <span class="w-52">Pekerjaan</span>
                             <span class="mx-1">:</span>
-                            <span class="dot-fill flex-1 px-1">{{ $siswa->pekerjaan_ibu ?? '-' }}</span>
+                            <span class="dot-fill flex-1 px-1">{{ $murid->pekerjaan_ibu ?? '-' }}</span>
                         </div>
                         <div class="flex items-baseline">
                             <span class="w-5 text-left">38.</span>
                             <span class="w-52">Penghasilan per Bulan</span>
                             <span class="mx-1">:</span>
-                            <span class="dot-fill flex-1 px-1">{{ $siswa->penghasilan_ibu ?? '-' }}</span>
+                            <span class="dot-fill flex-1 px-1">{{ $murid->penghasilan_ibu ?? '-' }}</span>
                         </div>
                         <div class="flex items-baseline">
                             <span class="w-5 text-left">39.</span>
                             <span class="w-52">Alamat Rumah / Nomor Telepon</span>
                             <span class="mx-1">:</span>
-                            <span class="dot-fill flex-1 px-1">{{ $siswa->alamat_ibu ?? '-' }}{{ $siswa->telepon_ibu ? ' / '.$siswa->telepon_ibu : '' }}</span>
+                            <span class="dot-fill flex-1 px-1">{{ $murid->alamat_ibu ?? '-' }}{{ $murid->telepon_ibu ? ' / '.$murid->telepon_ibu : '' }}</span>
                         </div>
                         <div class="flex items-baseline">
                             <span class="w-5 text-left">40.</span>
                             <span class="w-52">Masih Hidup / Meninggal Dunia Tahun</span>
                             <span class="mx-1">:</span>
-                            <span class="dot-fill flex-1 px-1">{{ $siswa->status_hidup_ibu ?? 'Masih Hidup' }}</span>
+                            <span class="dot-fill flex-1 px-1">{{ $murid->status_hidup_ibu ?? 'Masih Hidup' }}</span>
                         </div>
                     </div>
                 </div>
@@ -553,8 +553,8 @@
             <div class="w-36 flex-shrink-0 flex flex-col items-center pt-2 text-center text-[7.5pt] leading-tight">
                 <div class="w-full flex flex-col items-center">
                     <div class="w-[30mm] h-[40mm] border border-black p-0.5 bg-white flex items-center justify-center overflow-hidden">
-                        @if($siswa->pasfoto_url)
-                            <img src="{{ asset('storage/' . $siswa->pasfoto_url) }}" alt="Pasfoto" class="w-full h-full object-cover">
+                        @if($murid->pasfoto_url)
+                            <img src="{{ asset('storage/' . $murid->pasfoto_url) }}" alt="Pasfoto" class="w-full h-full object-cover">
                         @else
                             <span class="text-[8.5pt] text-slate-500 font-serif">Pas Photo<br>3 x 4</span>
                         @endif
@@ -562,7 +562,7 @@
                     <p class="mt-2 text-[7pt] text-slate-800 max-w-[34mm]">
                         Cap tiga jari tengah tangan kiri di atas pas photo bagian bawah waktu diterima di sekolah
                     </p>
-                    <p class="mt-1 text-[7pt] text-slate-700">tanda tangan siswa</p>
+                    <p class="mt-1 text-[7pt] text-slate-700">tanda tangan murid</p>
                     <div class="w-32 dot-fill mt-8"></div>
                 </div>
             </div>
@@ -580,98 +580,98 @@
                         <span class="w-6 text-left">41.</span>
                         <span class="w-64">Nama</span>
                         <span class="mx-1">:</span>
-                        <span class="dot-fill flex-1 font-bold px-1">{{ $siswa->nama_wali ?? '-' }}</span>
+                        <span class="dot-fill flex-1 font-bold px-1">{{ $murid->nama_wali ?? '-' }}</span>
                     </div>
                     <div class="flex items-baseline">
                         <span class="w-6 text-left">42.</span>
                         <span class="w-64">Tempat dan Tanggal Lahir</span>
                         <span class="mx-1">:</span>
                         <span class="dot-fill flex-1 px-1">
-                            {{ $siswa->tempat_lahir_wali ?? '-' }}{{ $siswa->tanggal_lahir_wali ? ', '.$siswa->tanggal_lahir_wali->translatedFormat('d F Y') : '' }}
+                            {{ $murid->tempat_lahir_wali ?? '-' }}{{ $murid->tanggal_lahir_wali ? ', '.$murid->tanggal_lahir_wali->translatedFormat('d F Y') : '' }}
                         </span>
                     </div>
                     <div class="flex items-baseline">
                         <span class="w-6 text-left">43.</span>
                         <span class="w-64">Agama</span>
                         <span class="mx-1">:</span>
-                        <span class="dot-fill flex-1 px-1">{{ $siswa->agama_wali ?? '-' }}</span>
+                        <span class="dot-fill flex-1 px-1">{{ $murid->agama_wali ?? '-' }}</span>
                     </div>
                     <div class="flex items-baseline">
                         <span class="w-6 text-left">44.</span>
                         <span class="w-64">Kewarganegaraan</span>
                         <span class="mx-1">:</span>
-                        <span class="dot-fill flex-1 px-1">{{ $siswa->kewarganegaraan_wali ?? 'Indonesia' }}</span>
+                        <span class="dot-fill flex-1 px-1">{{ $murid->kewarganegaraan_wali ?? 'Indonesia' }}</span>
                     </div>
                     <div class="flex items-baseline">
                         <span class="w-6 text-left">45.</span>
                         <span class="w-64">Pendidikan</span>
                         <span class="mx-1">:</span>
-                        <span class="dot-fill flex-1 px-1">{{ $siswa->pendidikan_wali ?? '-' }}</span>
+                        <span class="dot-fill flex-1 px-1">{{ $murid->pendidikan_wali ?? '-' }}</span>
                     </div>
                     <div class="flex items-baseline">
                         <span class="w-6 text-left">46.</span>
                         <span class="w-64">Pekerjaan</span>
                         <span class="mx-1">:</span>
-                        <span class="dot-fill flex-1 px-1">{{ $siswa->pekerjaan_wali ?? '-' }}</span>
+                        <span class="dot-fill flex-1 px-1">{{ $murid->pekerjaan_wali ?? '-' }}</span>
                     </div>
                     <div class="flex items-baseline">
                         <span class="w-6 text-left">47.</span>
                         <span class="w-64">Penghasilan per Bulan</span>
                         <span class="mx-1">:</span>
-                        <span class="dot-fill flex-1 px-1">{{ $siswa->penghasilan_wali ?? '-' }}</span>
+                        <span class="dot-fill flex-1 px-1">{{ $murid->penghasilan_wali ?? '-' }}</span>
                     </div>
                     <div class="flex items-baseline">
                         <span class="w-6 text-left">48.</span>
                         <span class="w-64">Alamat Rumah / Nomor Telepon</span>
                         <span class="mx-1">:</span>
-                        <span class="dot-fill flex-1 px-1">{{ $siswa->alamat_wali ?? '-' }}{{ $siswa->telepon_wali ? ' / '.$siswa->telepon_wali : '' }}</span>
+                        <span class="dot-fill flex-1 px-1">{{ $murid->alamat_wali ?? '-' }}{{ $murid->telepon_wali ? ' / '.$murid->telepon_wali : '' }}</span>
                     </div>
                 </div>
             </div>
 
-            {{-- H. KEGEMARAN SISWA --}}
+            {{-- H. KEGEMARAN MURID --}}
             <div>
-                <div class="font-bold uppercase text-[10pt] mb-1">H. KEGEMARAN SISWA</div>
+                <div class="font-bold uppercase text-[10pt] mb-1">H. KEGEMARAN MURID</div>
                 <div class="pl-2 space-y-1">
                     <div class="flex items-baseline">
                         <span class="w-6 text-left">49.</span>
                         <span class="w-64">Kesenian</span>
                         <span class="mx-1">:</span>
-                        <span class="dot-fill flex-1 px-1">{{ $siswa->hobi_kesenian ?? '-' }}</span>
+                        <span class="dot-fill flex-1 px-1">{{ $murid->hobi_kesenian ?? '-' }}</span>
                     </div>
                     <div class="flex items-baseline">
                         <span class="w-6 text-left">50.</span>
                         <span class="w-64">Olah Raga</span>
                         <span class="mx-1">:</span>
-                        <span class="dot-fill flex-1 px-1">{{ $siswa->hobi_olahraga ?? '-' }}</span>
+                        <span class="dot-fill flex-1 px-1">{{ $murid->hobi_olahraga ?? '-' }}</span>
                     </div>
                     <div class="flex items-baseline">
                         <span class="w-6 text-left">51.</span>
                         <span class="w-64">Kemasyarakatan / Organisasi</span>
                         <span class="mx-1">:</span>
-                        <span class="dot-fill flex-1 px-1">{{ $siswa->hobi_organisasi ?? '-' }}</span>
+                        <span class="dot-fill flex-1 px-1">{{ $murid->hobi_organisasi ?? '-' }}</span>
                     </div>
                     <div class="flex items-baseline">
                         <span class="w-6 text-left">52.</span>
                         <span class="w-64">Lain - lain</span>
                         <span class="mx-1">:</span>
-                        <span class="dot-fill flex-1 px-1">{{ $siswa->hobi_lainnya ?? '-' }}</span>
+                        <span class="dot-fill flex-1 px-1">{{ $murid->hobi_lainnya ?? '-' }}</span>
                     </div>
                 </div>
             </div>
 
-            {{-- I. KETERANGAN PERKEMBANGAN SISWA --}}
+            {{-- I. KETERANGAN PERKEMBANGAN MURID --}}
             <div>
-                <div class="font-bold uppercase text-[10pt] mb-1">I. KETERANGAN PERKEMBANGAN SISWA</div>
+                <div class="font-bold uppercase text-[10pt] mb-1">I. KETERANGAN PERKEMBANGAN MURID</div>
                 <div class="pl-2 space-y-1.5">
                     <div>
                         <div class="flex items-baseline">
                             <span class="w-6 text-left">53.</span>
-                            <span class="w-64">Menerima Bea Siswa</span>
+                            <span class="w-64">Menerima Bea Murid</span>
                             <span class="mx-1">:</span>
                             <span class="flex-1">
                                 <span class="flex items-baseline gap-2 mb-1">
-                                    Tahun <span class="dot-fill w-20 text-center font-mono-doc">{{ $siswa->perkembangan_beasiswa ? '2025/2026' : '' }}</span> / TK <span class="dot-fill w-20 text-center">{{ $siswa->perkembangan_beasiswa ? $siswa->tingkat_kelas : '' }}</span> dan <span class="dot-fill flex-1 px-1">{{ $siswa->perkembangan_beasiswa ?? '' }}</span>
+                                    Tahun <span class="dot-fill w-20 text-center font-mono-doc">{{ $murid->perkembangan_beasiswa ? '2025/2026' : '' }}</span> / TK <span class="dot-fill w-20 text-center">{{ $murid->perkembangan_beasiswa ? $murid->tingkat_kelas : '' }}</span> dan <span class="dot-fill flex-1 px-1">{{ $murid->perkembangan_beasiswa ?? '' }}</span>
                                 </span>
                                 <span class="flex items-baseline gap-2 mb-1">
                                     Tahun <span class="dot-fill w-20 text-center"></span> / TK <span class="dot-fill w-20 text-center"></span> dan <span class="dot-fill flex-1"></span>
@@ -693,14 +693,14 @@
                             <span class="w-60">Tanggal Meninggalkan Sekolah</span>
                             <span class="mx-1">:</span>
                             <span class="dot-fill flex-1 px-1">
-                                {{ $siswa->meninggalkan_sekolah_tanggal ? $siswa->meninggalkan_sekolah_tanggal->translatedFormat('d F Y') : '-' }}
+                                {{ $murid->meninggalkan_sekolah_tanggal ? $murid->meninggalkan_sekolah_tanggal->translatedFormat('d F Y') : '-' }}
                             </span>
                         </div>
                         <div class="flex items-baseline pl-6">
                             <span class="w-4">b.</span>
                             <span class="w-60">Alasan</span>
                             <span class="mx-1">:</span>
-                            <span class="dot-fill flex-1 px-1">{{ $siswa->meninggalkan_sekolah_alasan ?? '-' }}</span>
+                            <span class="dot-fill flex-1 px-1">{{ $murid->meninggalkan_sekolah_alasan ?? '-' }}</span>
                         </div>
                     </div>
                     <div>
@@ -713,13 +713,13 @@
                             <span class="w-4">a.</span>
                             <span class="w-60">Tamat Belajar</span>
                             <span class="mx-1">:</span>
-                            <span class="dot-fill flex-1 px-1">{{ $siswa->akhir_pendidikan_tamat ?? '-' }}</span>
+                            <span class="dot-fill flex-1 px-1">{{ $murid->akhir_pendidikan_tamat ?? '-' }}</span>
                         </div>
                         <div class="flex items-baseline pl-6">
                             <span class="w-4">b.</span>
                             <span class="w-60">STTB Nomor</span>
                             <span class="mx-1">:</span>
-                            <span class="dot-fill flex-1 px-1">{{ $siswa->akhir_pendidikan_nomor_sttb ?? '-' }}</span>
+                            <span class="dot-fill flex-1 px-1">{{ $murid->akhir_pendidikan_nomor_sttb ?? '-' }}</span>
                         </div>
                     </div>
                 </div>
@@ -733,7 +733,7 @@
                         <span class="w-6 text-left">56.</span>
                         <span class="w-64">Melanjutkan di</span>
                         <span class="mx-1">:</span>
-                        <span class="dot-fill flex-1 px-1">{{ $siswa->selesai_melanjutkan_di ?? '-' }}</span>
+                        <span class="dot-fill flex-1 px-1">{{ $murid->selesai_melanjutkan_di ?? '-' }}</span>
                     </div>
                     <div>
                         <div class="flex items-baseline">
@@ -746,20 +746,20 @@
                             <span class="w-60">Tanggal Mulai Bekerja</span>
                             <span class="mx-1">:</span>
                             <span class="dot-fill flex-1 px-1">
-                                {{ $siswa->selesai_bekerja_tanggal ? $siswa->selesai_bekerja_tanggal->translatedFormat('d F Y') : '-' }}
+                                {{ $murid->selesai_bekerja_tanggal ? $murid->selesai_bekerja_tanggal->translatedFormat('d F Y') : '-' }}
                             </span>
                         </div>
                         <div class="flex items-baseline pl-6">
                             <span class="w-4">b.</span>
                             <span class="w-60">Nama Perusahaan / Lembaga / dan Lain-lain</span>
                             <span class="mx-1">:</span>
-                            <span class="dot-fill flex-1 px-1">{{ $siswa->selesai_bekerja_perusahaan ?? '-' }}</span>
+                            <span class="dot-fill flex-1 px-1">{{ $murid->selesai_bekerja_perusahaan ?? '-' }}</span>
                         </div>
                         <div class="flex items-baseline pl-6">
                             <span class="w-4">c.</span>
                             <span class="w-60">Penghasilan</span>
                             <span class="mx-1">:</span>
-                            <span class="dot-fill flex-1 px-1">{{ $siswa->selesai_bekerja_penghasilan ?? '-' }}</span>
+                            <span class="dot-fill flex-1 px-1">{{ $murid->selesai_bekerja_penghasilan ?? '-' }}</span>
                         </div>
                     </div>
                 </div>
@@ -779,7 +779,7 @@
                     </thead>
                     <tbody>
                         @php
-                            $prestasiArray = is_array($siswa->catatan_prestasi) ? $siswa->catatan_prestasi : [];
+                            $prestasiArray = is_array($murid->catatan_prestasi) ? $murid->catatan_prestasi : [];
                         @endphp
                         @for($p = 1; $p <= 3; $p++)
                             @php
@@ -808,8 +808,8 @@
                 <div class="text-[9pt] font-semibold tracking-wider uppercase mb-1 pl-2">CATATAN YANG PENTING</div>
                 
                 <div class="pt-1 space-y-2">
-                    @if($siswa->lain_lain)
-                        <p class="px-2 font-medium">{{ $siswa->lain_lain }}</p>
+                    @if($murid->lain_lain)
+                        <p class="px-2 font-medium">{{ $murid->lain_lain }}</p>
                     @endif
                     <div class="dot-line-full"></div>
                     <div class="dot-line-full"></div>
@@ -823,13 +823,13 @@
     </div>
 
     {{-- =========================================================================
-         HALAMAN 3+: DATA NILAI SISWA (LEMBAR RAPOR MATRIKS SEMESTER SESUAI GAMBAR 3 & 4)
+         HALAMAN 3+: DATA NILAI MURID (LEMBAR RAPOR MATRIKS SEMESTER SESUAI GAMBAR 3 & 4)
          ========================================================================= --}}
     <div x-show="modeCetak === 'semua' || modeCetak === 'nilai'">
         @php
             // Ambil pasangan rapor semester 1 dan semester 2 jika ada
-            $raporGanjil = $siswa->rapor->filter(fn($r) => str_contains(strtolower($r->tahunAjaran->semester ?? ''), '1') || str_contains(strtolower($r->tahunAjaran->semester ?? ''), 'ganjil'))->first() ?? $siswa->rapor->first();
-            $raporGenap  = $siswa->rapor->filter(fn($r) => str_contains(strtolower($r->tahunAjaran->semester ?? ''), '2') || str_contains(strtolower($r->tahunAjaran->semester ?? ''), 'genap'))->first();
+            $raporGanjil = $murid->rapor->filter(fn($r) => str_contains(strtolower($r->tahunAjaran->semester ?? ''), '1') || str_contains(strtolower($r->tahunAjaran->semester ?? ''), 'ganjil'))->first() ?? $murid->rapor->first();
+            $raporGenap  = $murid->rapor->filter(fn($r) => str_contains(strtolower($r->tahunAjaran->semester ?? ''), '2') || str_contains(strtolower($r->tahunAjaran->semester ?? ''), 'genap'))->first();
             
             // Mapel Kelompok A & B
             $listMapel = \App\Models\MataPelajaran::orderBy('urutan')->get();
@@ -839,30 +839,30 @@
 
         <div class="page-sheet page-break">
             
-            {{-- Header Lembar Data Nilai Siswa --}}
+            {{-- Header Lembar Data Nilai Murid --}}
             <div class="text-center mb-3">
                 <h2 class="text-[12pt] font-bold uppercase tracking-tight">
-                    DATA NILAI SISWA {{ strtoupper($siswa->program_pendidikan) }}
+                    DATA NILAI MURID {{ strtoupper($murid->program_pendidikan) }}
                 </h2>
                 
                 <div class="flex justify-between items-start mt-2 text-[9pt] leading-tight px-1">
                     <div class="text-left space-y-0.5 w-1/2">
                         <div class="flex items-baseline">
-                            <span class="w-24 font-normal">NAMA SISWA</span>
+                            <span class="w-24 font-normal">NAMA MURID</span>
                             <span class="mx-1">:</span>
-                            <span class="dot-fill flex-1 font-bold px-1">{{ $siswa->nama_lengkap }}</span>
+                            <span class="dot-fill flex-1 font-bold px-1">{{ $murid->nama_lengkap }}</span>
                         </div>
                         <div class="flex items-baseline">
                             <span class="w-24 font-normal">NO INDUK</span>
                             <span class="mx-1">:</span>
-                            <span class="dot-fill flex-1 font-bold px-1">{{ $siswa->nomor_induk ?? $siswa->nomor_register }}</span>
+                            <span class="dot-fill flex-1 font-bold px-1">{{ $murid->nomor_induk ?? $murid->nomor_register }}</span>
                         </div>
                     </div>
                     <div class="text-left space-y-0.5 w-5/12">
                         <div class="flex items-baseline">
-                            <span class="w-48 font-normal">NO INDUK SISWA NASIONAL</span>
+                            <span class="w-48 font-normal">NO INDUK MURID NASIONAL</span>
                             <span class="mx-1">:</span>
-                            <span class="dot-fill flex-1 font-bold px-1">{{ $siswa->nisn ?? '-' }}</span>
+                            <span class="dot-fill flex-1 font-bold px-1">{{ $murid->nisn ?? '-' }}</span>
                         </div>
                         <div class="flex items-baseline">
                             <span class="w-48 font-normal">TAHUN PELAJARAN</span>
@@ -873,7 +873,7 @@
                 </div>
             </div>
 
-            {{-- TABEL MATRIKS DATA NILAI SISWA GANDA (SEMESTER 1 & SEMESTER 2) --}}
+            {{-- TABEL MATRIKS DATA NILAI MURID GANDA (SEMESTER 1 & SEMESTER 2) --}}
             <table class="table-matrix text-[7.5pt] leading-tight">
                 <thead>
                     <tr class="text-center font-bold bg-slate-50">
@@ -1097,7 +1097,7 @@
                                 <span>NAIK KE KELAS</span>
                                 <span>:</span>
                                 <span class="dot-fill flex-1 font-bold px-1">
-                                    {{ $raporGenap->kenaikan_keputusan ?? ($siswa->tingkat_kelas ? ((int)$siswa->tingkat_kelas + 1) : 'VIII') }}
+                                    {{ $raporGenap->kenaikan_keputusan ?? ($murid->tingkat_kelas ? ((int)$murid->tingkat_kelas + 1) : 'VIII') }}
                                 </span>
                             </div>
                             <div class="flex items-baseline gap-2">
@@ -1106,7 +1106,7 @@
                                 <span class="dot-fill flex-1 px-1"></span>
                             </div>
                             <div class="flex items-baseline gap-2">
-                                <span>Keputusan Berdasarkan hasil belajar yang dicapai pada semester I dan II Siswa ditetapkan :</span>
+                                <span>Keputusan Berdasarkan hasil belajar yang dicapai pada semester I dan II Murid ditetapkan :</span>
                                 <span class="dot-fill flex-1 font-bold px-1">NAIK KE KELAS TINGKAT LANJUT</span>
                             </div>
                             <div class="grid grid-cols-3 gap-2 pt-1">

@@ -120,8 +120,8 @@
                 @foreach($paketTahunanAnak as $paket)
                     <div class="p-4 bg-slate-50 border border-slate-200 rounded-xl space-y-2">
                         <div class="flex items-center justify-between text-xs">
-                            <span class="font-bold text-navy-950">{{ $paket->pesertaDidik?->nama_lengkap }}</span>
-                            <span class="text-muted-500 font-mono">Kelas {{ $paket->pesertaDidik?->tingkat_kelas }}</span>
+                            <span class="font-bold text-navy-950">{{ $paket->murid?->nama_lengkap }}</span>
+                            <span class="text-muted-500 font-mono">Kelas {{ $paket->murid?->tingkat_kelas }}</span>
                         </div>
                         <p class="text-xs text-muted-600">No. Surat: <span class="font-mono font-bold">{{ $paket->nomor_surat }}</span></p>
                         <div class="pt-2 border-t border-slate-200 flex items-center justify-between">
@@ -213,14 +213,14 @@
                 <tbody class="divide-y divide-surface-border text-ink-900">
                     @forelse($daftarTagihan as $item)
                         @php
-                            $siswa = $item->pesertaDidik;
+                            $murid = $item->murid;
                             $entitas = $item->entitasTujuan;
                             $isSekolah = $entitas ? $entitas->masuk_kas_sekolah : true;
                             $sisa = $item->sisa_tagihan > 0 ? (float) $item->sisa_tagihan : (float) $item->nominal_tagihan;
                         @endphp
                         <tr class="hover:bg-slate-50/60 transition-colors">
                             <td class="py-3 px-4">
-                                <div class="font-bold text-ink-900">{{ $siswa?->nama_lengkap }}</div>
+                                <div class="font-bold text-ink-900">{{ $murid?->nama_lengkap }}</div>
                                 <span class="font-mono text-[10px] text-muted-500">#{{ $item->nomor_tagihan }}</span>
                             </td>
                             <td class="py-3 px-4">
@@ -303,7 +303,7 @@
         <div class="block md:hidden p-4 space-y-3.5">
             @forelse($daftarTagihan as $item)
                 @php
-                    $siswa = $item->pesertaDidik;
+                    $murid = $item->murid;
                     $entitas = $item->entitasTujuan;
                     $isSekolah = $entitas ? $entitas->masuk_kas_sekolah : true;
                     $sisa = $item->sisa_tagihan > 0 ? (float) $item->sisa_tagihan : (float) $item->nominal_tagihan;
@@ -311,7 +311,7 @@
                 <div class="border border-surface-border rounded-2xl p-4 bg-white shadow-2xs space-y-3">
                     <div class="flex items-start justify-between gap-2">
                         <div>
-                            <span class="font-bold text-sm text-navy-950">{{ $siswa?->nama_lengkap }}</span>
+                            <span class="font-bold text-sm text-navy-950">{{ $murid?->nama_lengkap }}</span>
                             <div class="text-[10px] font-mono text-muted-500">Tagihan #{{ $item->nomor_tagihan }}</div>
                         </div>
                         <x-komponen.ui.badge-status

@@ -38,7 +38,7 @@
                   { nama: 'Tambah Pengguna Baru', url: '{{ route('admin.pengguna.buat') }}', kategori: 'Administrator' },
                   { nama: 'Log Audit Aktivitas Sistem', url: '{{ route('admin.log_audit.index') }}', kategori: 'Administrator' },
                   { nama: 'Status & Pemeliharaan Cache Sistem', url: '{{ route('admin.sistem.status') }}', kategori: 'Administrator' },
-                  { nama: 'Buku Induk Register', url: '{{ route('admin.buku_induk.index') }}', kategori: 'Warga Belajar' },
+                  { nama: 'Buku Induk Register', url: '{{ route('admin.buku_induk.index') }}', kategori: 'Murid' },
                   { nama: 'Penerimaan Murid Baru (PMB)', url: '{{ route('admin.pmb.index') }}', kategori: 'Pendaftaran' },
                   { nama: 'Master Data Akademik & Rombel', url: '{{ route('admin.akademik.index') }}', kategori: 'Akademik' },
                   { nama: 'Kartu Pelajar Digital', url: '{{ route('admin.kartu_pelajar.index') }}', kategori: 'Akademik' },
@@ -83,7 +83,7 @@
                   { nama: 'Standar 6 - Pengelolaan', url: '{{ route('asesor.standar.tampil', 6) }}', kategori: 'Akreditasi' },
                   { nama: 'Standar 7 - Pembiayaan', url: '{{ route('asesor.standar.tampil', 7) }}', kategori: 'Akreditasi' },
                   { nama: 'Standar 8 - Penilaian', url: '{{ route('asesor.standar.tampil', 8) }}', kategori: 'Akreditasi' },
-                  { nama: 'Buku Induk Warga Belajar', url: '{{ route('asesor.buku_induk.index') }}', kategori: 'Audit' },
+                  { nama: 'Buku Induk Murid', url: '{{ route('asesor.buku_induk.index') }}', kategori: 'Audit' },
                   { nama: 'Berita Acara & Lembar Hasil Asesmen', url: '{{ route('asesor.laporan.index') }}', kategori: 'Laporan' },
                   { nama: 'Edit Profil Saya', url: '{{ route('asesor.profil.index') }}', kategori: 'Pengguna' },
               @endif

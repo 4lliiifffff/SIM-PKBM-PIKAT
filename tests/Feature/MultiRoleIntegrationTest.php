@@ -7,7 +7,7 @@ namespace Tests\Feature;
 use App\Models\MataPelajaran;
 use App\Models\NilaiAkademik;
 use App\Models\Pengguna;
-use App\Models\PesertaDidik;
+use App\Models\Murid;
 use App\Models\RaporAkademik;
 use App\Models\Rombel;
 use App\Models\TahunAjaran;
@@ -31,7 +31,7 @@ class MultiRoleIntegrationTest extends TestCase
 
     protected Pengguna $orangTuaUser;
 
-    protected PesertaDidik $pesertaDidik;
+    protected Murid $murid;
 
     protected TahunAjaran $tahunAjaran;
 
@@ -142,7 +142,7 @@ class MultiRoleIntegrationTest extends TestCase
             'updated_at' => now(),
         ]);
 
-        $this->pesertaDidik = PesertaDidik::create([
+        $this->murid = Murid::create([
             'pengguna_id' => $this->siswaUser->id,
             'wali_id' => $this->orangTuaUser->id,
             'nomor_register' => 'REG-2026-0001',
@@ -163,7 +163,7 @@ class MultiRoleIntegrationTest extends TestCase
         ]);
 
         $this->rapor = RaporAkademik::create([
-            'peserta_didik_id' => $this->pesertaDidik->id,
+            'peserta_didik_id' => $this->murid->id,
             'tahun_ajaran_id' => $this->tahunAjaran->id,
             'rombel_id' => $this->rombel->id,
             'hadir' => 45,

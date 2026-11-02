@@ -1,12 +1,12 @@
 @extends('layouts.admin')
 
-@section('judul_halaman', 'Penilaian Siswa')
+@section('judul_halaman', 'Penilaian Murid')
 
 @section('breadcrumb')
     <nav class="flex items-center gap-1.5 text-sm text-muted-600">
         <a href="{{ route('tutor.dashboard') }}" class="hover:text-ink-900 transition-colors">Tutor</a>
         <span>/</span>
-        <span class="font-semibold text-ink-900">Penilaian Siswa</span>
+        <span class="font-semibold text-ink-900">Penilaian Murid</span>
     </nav>
 @endsection
 
@@ -14,7 +14,7 @@
     {{-- Header Halaman --}}
     <div class="mb-8">
         <h1 class="text-3xl sm:text-4xl font-serif italic text-ink-900 tracking-tight">
-            Penilaian Siswa
+            Penilaian Murid
         </h1>
         <p class="text-xs sm:text-sm text-muted-600 font-medium mt-1">
             Daftar rombongan belajar dan mata pelajaran yang Anda ampu semester ini.

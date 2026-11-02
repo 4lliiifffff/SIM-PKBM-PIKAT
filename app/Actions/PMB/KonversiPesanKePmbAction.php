@@ -19,7 +19,7 @@ class KonversiPesanKePmbAction
             'nomor_pendaftaran' => $nomorPmb,
             'nama_lengkap' => $pesan->nama_pengirim,
             'nomor_wa' => $pesan->nomor_wa,
-            'kategori_pendaftar' => $pesan->kategori === 'orang_tua' ? 'orang_tua' : 'calon_siswa',
+            'kategori_pendaftar' => $pesan->kategori === 'orang_tua' ? 'orang_tua' : 'calon_murid',
             'tujuan_program' => $pesan->tujuan_program ?? 'Paket C',
             'daerah_asal' => $pesan->daerah_asal,
             'domisili_saat_ini' => $pesan->domisili_saat_ini,

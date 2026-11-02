@@ -93,19 +93,19 @@
             </div>
 
             <div class="flex flex-col sm:flex-row gap-6">
-                @if($siswa->pasfoto_url)
+                @if($murid->pasfoto_url)
                     <div class="w-24 h-32 rounded-xl border border-surface-border p-0.5 bg-white flex-shrink-0 mx-auto sm:mx-0 shadow-xs">
-                        <img src="{{ asset('storage/' . $siswa->pasfoto_url) }}" alt="Pasfoto" class="w-full h-full object-cover rounded-lg">
+                        <img src="{{ asset('storage/' . $murid->pasfoto_url) }}" alt="Pasfoto" class="w-full h-full object-cover rounded-lg">
                     </div>
                 @endif
                 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 flex-1">
                     <div>
-                        <span class="text-[10px] font-bold text-muted-400 uppercase tracking-wider block">Nama Lengkap Siswa</span>
-                        <span class="text-sm font-semibold text-ink-900">{{ $siswa->nama_lengkap }}</span>
+                        <span class="text-[10px] font-bold text-muted-400 uppercase tracking-wider block">Nama Lengkap Murid</span>
+                        <span class="text-sm font-semibold text-ink-900">{{ $murid->nama_lengkap }}</span>
                     </div>
                     <div>
                         <span class="text-[10px] font-bold text-muted-400 uppercase tracking-wider block">NISN / Nomor Register</span>
-                        <span class="text-sm font-semibold text-ink-900">{{ $siswa->nisn ?? '-' }} / {{ $siswa->nomor_register }}</span>
+                        <span class="text-sm font-semibold text-ink-900">{{ $murid->nisn ?? '-' }} / {{ $murid->nomor_register }}</span>
                     </div>
                     <div>
                         <span class="text-[10px] font-bold text-muted-400 uppercase tracking-wider block">Rombel / Kelas</span>

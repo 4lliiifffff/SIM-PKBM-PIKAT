@@ -51,7 +51,7 @@ class KeuanganTransaksiKas extends Model
     }
 
     /**
-     * Relasi ke tagihan pembayaran siswa jika transaksi berasal dari pelunasan tagihan.
+     * Relasi ke tagihan pembayaran murid jika transaksi berasal dari pelunasan tagihan.
      */
     public function tagihan(): HasOne
     {

@@ -117,7 +117,7 @@ class PesanMasuk extends Model
     public function getLabelKategoriAttribute(): string
     {
         return match ($this->kategori) {
-            'calon_siswa' => 'Calon Warga Belajar',
+            'calon_siswa', 'calon_murid' => 'Calon Murid',
             'orang_tua' => 'Orang Tua / Wali',
             'lembaga' => 'Lembaga / Mitra',
             'umum' => 'Informasi Umum',

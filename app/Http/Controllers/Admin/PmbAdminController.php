@@ -53,7 +53,7 @@ class PmbAdminController extends Controller
 
     public function tampil(PendaftaranPmb $pmb): View
     {
-        $pmb->load(['pesanMasuk', 'pengguna', 'pesertaDidik', 'dokumen']);
+        $pmb->load(['pesanMasuk', 'pengguna', 'murid', 'dokumen']);
 
         return view('admin.pmb.tampil', [
             'pmb' => $pmb,
@@ -83,10 +83,10 @@ class PmbAdminController extends Controller
 
     public function terima(PendaftaranPmb $pmb, TerimaPmbKeBukuIndukAction $action): RedirectResponse
     {
-        $siswa = $action->eksekusi($pmb);
+        $murid = $action->eksekusi($pmb);
 
-        return redirect()->route('admin.buku_induk.tampil', $siswa->id)
-            ->with('sukses', "Calon siswa {$siswa->nama_lengkap} berhasil diterima dan didaftarkan ke Buku Induk Register dengan No. Register: {$siswa->nomor_register}.");
+        return redirect()->route('admin.buku_induk.tampil', $murid->id)
+            ->with('sukses', "Calon murid {$murid->nama_lengkap} berhasil diterima dan didaftarkan ke Buku Induk Register dengan No. Register: {$murid->nomor_register}.");
     }
 
     public function hapus(PendaftaranPmb $pmb): RedirectResponse

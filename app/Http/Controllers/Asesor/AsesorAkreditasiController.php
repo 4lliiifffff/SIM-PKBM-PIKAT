@@ -25,7 +25,7 @@ use App\Models\MonevInternal;
 use App\Models\Pengguna;
 use App\Models\Penghargaan;
 use App\Models\PenilaianAkreditasiAsesor;
-use App\Models\PesertaDidik;
+use App\Models\Murid;
 use App\Models\PresensiPendidik;
 use App\Models\ProfilPimpinan;
 use App\Models\ProgramPendidikan;
@@ -83,7 +83,7 @@ class AsesorAkreditasiController extends Controller
         13 => 'Kesesuaian RPP dengan Standar Kompetensi',
         14 => 'Rasio & Pola Rombongan Belajar (Rombel)',
         15 => 'Metode Pembelajaran Interaktif & Kolaboratif',
-        16 => 'Rekapitulasi Kehadiran Warga Belajar',
+        16 => 'Rekapitulasi Kehadiran Murid',
         17 => 'Presensi & Kehadiran Pendidik / Tutor',
         18 => 'Kualifikasi Akademik Pendidik (Tutor)',
         19 => 'Sertifikasi Kompetensi & Profesi Tutor',
@@ -93,7 +93,7 @@ class AsesorAkreditasiController extends Controller
         23 => 'Masa Kerja & Dedikasi Tenaga Kependidikan',
         24 => 'Inventaris Peralatan Media Pembelajaran',
         25 => 'Ketersediaan Modul & Bahan Ajar',
-        26 => 'Kecukupan Rasio Bahan Ajar per Warga Belajar',
+        26 => 'Kecukupan Rasio Bahan Ajar per Murid',
         27 => 'Ketersediaan Peralatan Praktik Belajar, Komputer & Multimedia Kesetaraan',
         28 => 'Ketersediaan & Kondisi Ruangan Belajar',
         29 => 'Status Legalitas & Kepemilikan Lahan / Gedung',
@@ -132,12 +132,12 @@ class AsesorAkreditasiController extends Controller
         62 => 'Buku Kas Umum (BKU), Pembantu Kas & Bank',
         63 => 'Kriteria Ketuntasan Minimal (KKM) Mata Pelajaran',
         64 => 'Pelaksanaan Penilaian Formatif & Sumatif',
-        65 => 'Keikutsertaan Peserta Didik dalam Asesmen Nasional / UN',
+        65 => 'Keikutsertaan Murid dalam Asesmen Nasional / UN',
         66 => 'Hasil Kelulusan & Nilai Ujian Nasional / Asesmen',
         67 => 'Penerbitan e-Rapor & Buku Laporan Hasil Belajar',
         68 => 'Dokumen Legalisasi Ijazah & Rekam Jejak Alumni',
         69 => 'Prestasi & Penghargaan Pendidik / Tutor',
-        70 => 'Prestasi & Penghargaan Warga Belajar',
+        70 => 'Prestasi & Penghargaan Murid',
         71 => 'Prestasi & Penghargaan Tenaga Administrasi',
         72 => 'Penghargaan / Akreditasi Lembaga Tingkat Kota/Nasional',
     ];
@@ -352,7 +352,7 @@ class AsesorAkreditasiController extends Controller
             16 => [
                 'total_rapor_terdata' => RaporAkademik::count(),
                 'rapor_dengan_presensi_terisi' => RaporAkademik::where('hadir', '>', 0)->count(),
-                'rata_rata_kehadiran_siswa' => ($rata = RaporAkademik::whereRaw('(hadir + sakit + izin + alpa) > 0')->selectRaw('AVG(hadir * 100.0 / (hadir + sakit + izin + alpa)) as avg_hadir')->value('avg_hadir')) ? round((float) $rata, 1).'%' : '0%',
+                'rata_rata_kehadiran_murid' => ($rata = RaporAkademik::whereRaw('(hadir + sakit + izin + alpa) > 0')->selectRaw('AVG(hadir * 100.0 / (hadir + sakit + izin + alpa)) as avg_hadir')->value('avg_hadir')) ? round((float) $rata, 1).'%' : '0%',
                 'status_standar_ban_pdm' => (($rata ?? 0) >= 85) ? 'Memenuhi Standar Unggul (>= 85%)' : ((($rata ?? 0) >= 70) ? 'Memenuhi Standar Baik (70% - 84%)' : 'Perlu Peningkatan (< 70%)'),
             ],
             17 => ['presensi_tutor_count' => PresensiPendidik::count()],
@@ -392,7 +392,7 @@ class AsesorAkreditasiController extends Controller
             63, 64 => ['mapel' => MataPelajaran::all()],
             65, 66 => ['ujian_nasional' => KeikutsertaanUjianNasional::all()],
             67 => ['rapor_count' => RaporAkademik::count()],
-            68 => ['lulusan_count' => PesertaDidik::where('status_siswa', 'lulus')->count()],
+            68 => ['lulusan_count' => Murid::where(fn ($q) => $q->where('status_murid', 'lulus')->orWhere('status_siswa', 'lulus'))->count()],
             69, 70, 71, 72 => ['penghargaan' => Penghargaan::all()],
             default => []
         };

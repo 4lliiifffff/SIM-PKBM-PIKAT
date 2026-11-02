@@ -10,7 +10,7 @@ use App\Models\DokumenAkreditasi;
 use App\Models\MitraKerjasama;
 use App\Models\PendaftaranPmb;
 use App\Models\Pengguna;
-use App\Models\PesertaDidik;
+use App\Models\Murid;
 use App\Services\Kearsipan\LayananEkstraksiDokumenTerpadu;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Spatie\Permission\Models\Role;
@@ -43,7 +43,7 @@ class PencarianDokumenMenyeluruhTest extends TestCase
 
     public function test_pencarian_buku_induk_berdasarkan_nama_orang_tua(): void
     {
-        $siswa = PesertaDidik::create([
+        $siswa = Murid::create([
             'nomor_register' => 'REG-2026-9001',
             'nama_lengkap' => 'Muhammad Fajar Alamsyah',
             'jenis_kelamin' => 'L',
@@ -60,18 +60,18 @@ class PencarianDokumenMenyeluruhTest extends TestCase
             'program_pendidikan' => 'Paket C',
         ]);
 
-        $hasilAyah = PesertaDidik::cariMeili('Sudarmono');
+        $hasilAyah = Murid::cariMeili('Sudarmono');
         $this->assertNotEmpty($hasilAyah);
         $this->assertTrue($hasilAyah->contains('id', $siswa->id));
 
-        $hasilIbu = PesertaDidik::cariMeili('Rina Marlina');
+        $hasilIbu = Murid::cariMeili('Rina Marlina');
         $this->assertNotEmpty($hasilIbu);
         $this->assertTrue($hasilIbu->contains('id', $siswa->id));
     }
 
     public function test_pencarian_buku_induk_berdasarkan_sekolah_asal_dan_nomor_ijazah(): void
     {
-        $siswa = PesertaDidik::create([
+        $siswa = Murid::create([
             'nomor_register' => 'REG-2026-9002',
             'nama_lengkap' => 'Anisa Rahmawati',
             'jenis_kelamin' => 'P',
@@ -87,11 +87,11 @@ class PencarianDokumenMenyeluruhTest extends TestCase
             'program_pendidikan' => 'Paket C',
         ]);
 
-        $hasilSekolah = PesertaDidik::cariMeili('Bojongsoang');
+        $hasilSekolah = Murid::cariMeili('Bojongsoang');
         $this->assertNotEmpty($hasilSekolah);
         $this->assertTrue($hasilSekolah->contains('id', $siswa->id));
 
-        $hasilIjazah = PesertaDidik::cariMeili('889911');
+        $hasilIjazah = Murid::cariMeili('889911');
         $this->assertNotEmpty($hasilIjazah);
         $this->assertTrue($hasilIjazah->contains('id', $siswa->id));
     }
@@ -191,7 +191,7 @@ class PencarianDokumenMenyeluruhTest extends TestCase
 
     public function test_endpoint_spotlight_search_global_mengembalikan_json_terkelompok(): void
     {
-        $siswa = PesertaDidik::create([
+        $siswa = Murid::create([
             'nomor_register' => 'REG-2026-9099',
             'nama_lengkap' => 'Daffa Pratama',
             'jenis_kelamin' => 'L',

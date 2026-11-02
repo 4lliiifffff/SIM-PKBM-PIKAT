@@ -83,9 +83,9 @@ class PelunasanTagihanService
 
         return DB::transaction(function () use ($riwayat, $admin, $catatanAdmin) {
             $tagihan = $riwayat->tagihan;
-            $siswa = $tagihan?->pesertaDidik;
-            $namaSiswa = $siswa ? $siswa->nama_lengkap : 'Warga Belajar';
-            $namaWali = $riwayat->nama_pengirim ?? ($siswa && $siswa->wali ? $siswa->wali->nama : 'Orang Tua / Wali');
+            $murid = $tagihan?->murid;
+            $namaMurid = $murid ? $murid->nama_lengkap : 'Murid';
+            $namaWali = $riwayat->nama_pengirim ?? ($murid && $murid->wali ? $murid->wali->nama : 'Orang Tua / Wali');
 
             $transaksiKasId = null;
 
@@ -96,7 +96,7 @@ class PelunasanTagihanService
             if ($masukKas) {
                 // Tentukan Kategori Kas Pemasukan
                 $kategoriId = $tagihan->kategori_label_id;
-                $labelKategori = 'SPP / Iuran Warga Belajar';
+                $labelKategori = 'SPP / Iuran Murid';
 
                 if ($kategoriId) {
                     $kategori = KeuanganKategoriLabel::find($kategoriId);
@@ -131,8 +131,8 @@ class PelunasanTagihanService
                     'kategori_label_id' => $kategoriId,
                     'label_kategori' => $labelKategori,
                     'nominal' => (float) $riwayat->nominal_bayar,
-                    'keterangan' => "Pembayaran Angsuran ke-{$riwayat->cicilan_ke} (#{$riwayat->nomor_transaksi_bayar}) Tagihan #{$tagihan->nomor_tagihan} - {$tagihan->judul_tagihan} (Siswa: {$namaSiswa})",
-                    'nama_pihak' => "{$namaWali} (Wali dari {$namaSiswa})",
+                    'keterangan' => "Pembayaran Angsuran ke-{$riwayat->cicilan_ke} (#{$riwayat->nomor_transaksi_bayar}) Tagihan #{$tagihan->nomor_tagihan} - {$tagihan->judul_tagihan} (Murid: {$namaMurid})",
+                    'nama_pihak' => "{$namaWali} (Wali dari {$namaMurid})",
                     'file_bukti' => $riwayat->file_bukti_bayar,
                     'created_by' => $admin->id,
                 ]);
@@ -253,11 +253,11 @@ class PelunasanTagihanService
                     'tanggal_bayar' => $tagihan->tanggal_bayar ?? now()->toDateString(),
                     'bank_pengirim' => $tagihan->bank_pengirim,
                     'nomor_rekening_pengirim' => $tagihan->nomor_rekening_pengirim,
-                    'nama_pengirim' => $tagihan->pesertaDidik?->wali?->nama,
+                    'nama_pengirim' => $tagihan->murid?->wali?->nama,
                     'file_bukti_bayar' => $tagihan->file_bukti_bayar ?? 'bukti_tagihan/manual.jpg',
                     'catatan_pembayar' => $tagihan->catatan_pembayar,
                     'status' => 'menunggu_konfirmasi',
-                    'created_by' => $tagihan->pesertaDidik?->wali_id ?? $admin->id,
+                    'created_by' => $tagihan->murid?->wali_id ?? $admin->id,
                 ]);
             }
 

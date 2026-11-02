@@ -8,7 +8,7 @@ use App\Http\Controllers\Controller;
 use App\Models\LogAudit;
 use App\Models\PengajuanDapodik;
 use App\Models\PengaturanSitus;
-use App\Models\PesertaDidik;
+use App\Models\Murid;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -21,7 +21,7 @@ class PengajuanDapodikAdminController extends Controller
      */
     public function index(Request $request): View
     {
-        $query = PesertaDidik::with(['rombel'])->where('status_siswa', 'aktif');
+        $query = Murid::with(['rombel'])->where('status_murid', 'aktif');
 
         // Filter Program Pendidikan
         if ($request->filled('program')) {
@@ -59,15 +59,17 @@ class PengajuanDapodikAdminController extends Controller
             });
         }
 
-        // Urutan: Prioritaskan siswa yang belum punya NISN atau belum dikonfirmasi agar mudah dipantau
-        $daftarSiswa = $query->orderByRaw("CASE WHEN (nisn IS NULL OR nisn = '') THEN 0 ELSE 1 END")
+        // Urutan: Prioritaskan murid yang belum punya NISN atau belum dikonfirmasi agar mudah dipantau
+        $daftarMurid = $query->orderByRaw("CASE WHEN (nisn IS NULL OR nisn = '') THEN 0 ELSE 1 END")
             ->orderBy('nama_lengkap')
             ->paginate(15)
             ->withQueryString();
+        $daftarSiswa = $daftarMurid;
 
         // Ringkasan Statistik Riil Monitoring Dapodik
-        $baseQuery = PesertaDidik::where('status_siswa', 'aktif');
+        $baseQuery = Murid::where('status_murid', 'aktif');
         $statistik = [
+            'total_murid' => (clone $baseQuery)->count(),
             'total_siswa' => (clone $baseQuery)->count(),
             'belum_nisn' => (clone $baseQuery)->where(fn ($q) => $q->whereNull('nisn')->orWhere('nisn', ''))->count(),
             'sudah_nisn' => (clone $baseQuery)->whereNotNull('nisn')->where('nisn', '!=', '')->count(),
@@ -77,6 +79,7 @@ class PengajuanDapodikAdminController extends Controller
         ];
 
         return view('admin.pengajuan_dapodik.index', [
+            'daftarMurid' => $daftarMurid,
             'daftarSiswa' => $daftarSiswa,
             'statistik' => $statistik,
             'kategoriList' => PengajuanDapodik::DAFTAR_JENIS_PENGAJUAN,
@@ -89,8 +92,9 @@ class PengajuanDapodikAdminController extends Controller
     /**
      * Konfirmasi sah Dapodik begitu perbaikan atau penyesuaian telah disahkan Dinas Pendidikan.
      */
-    public function konfirmasiSah(Request $request, PesertaDidik $siswa): RedirectResponse
+    public function konfirmasiSah(Request $request, Murid $murid): RedirectResponse
     {
+        $murid = $murid;
         $request->validate([
             'nomor_konfirmasi_dapodik' => ['required', 'string', 'max:150'],
             'tanggal_konfirmasi_sah' => ['required', 'date'],
@@ -100,9 +104,9 @@ class PengajuanDapodikAdminController extends Controller
         try {
             DB::beginTransaction();
 
-            $dataLama = $siswa->toArray();
+            $dataLama = $murid->toArray();
 
-            $siswa->update([
+            $murid->update([
                 'status_konfirmasi_dapodik' => 'terkonfirmasi',
                 'nomor_surat_konfirmasi_dapodik' => $request->nomor_konfirmasi_dapodik,
                 'tanggal_konfirmasi_dapodik' => $request->tanggal_konfirmasi_sah,
@@ -110,17 +114,17 @@ class PengajuanDapodikAdminController extends Controller
             ]);
 
             LogAudit::catat(
-                tindakan: 'konfirmasi_sah_dapodik_siswa',
+                tindakan: 'konfirmasi_sah_dapodik_murid',
                 modul: 'buku_induk',
-                targetId: $siswa->id,
+                targetId: $murid->id,
                 lama: $dataLama,
-                baru: $siswa->toArray()
+                baru: $murid->toArray()
             );
 
             DB::commit();
 
             return redirect()->route('admin.pengajuan_dapodik.index')
-                ->with('sukses', "Status Dapodik untuk warga belajar '{$siswa->nama_lengkap}' berhasil disahkan.");
+                ->with('sukses', "Status Dapodik untuk murid '{$murid->nama_lengkap}' berhasil disahkan.");
         } catch (\Throwable $e) {
             DB::rollBack();
 
@@ -129,16 +133,17 @@ class PengajuanDapodikAdminController extends Controller
     }
 
     /**
-     * Cetak Surat Pengantar format resmi A4 PKBM Pintar Berbakat ke Disdik Kota Bandung untuk siswa terpilih.
+     * Cetak Surat Pengantar format resmi A4 PKBM Pintar Berbakat ke Disdik Kota Bandung untuk murid terpilih.
      */
-    public function cetakSuratPengantar(PesertaDidik $siswa, Request $request): View
+    public function cetakSuratPengantar(Murid $murid, Request $request): View
     {
-        $siswa->load(['rombel.tahunAjaran']);
+        $murid = $murid;
+        $murid->load(['rombel.tahunAjaran']);
 
-        $kategoriId = (int) $request->query('kategori', (! $siswa->nisn ? 1 : ($siswa->pindahan_dari_sekolah ? 4 : 3)));
+        $kategoriId = (int) $request->query('kategori', (! $murid->nisn ? 1 : ($murid->pindahan_dari_sekolah ? 4 : 3)));
         $kategoriMap = PengajuanDapodik::DAFTAR_JENIS_PENGAJUAN;
 
-        $kategoriLabel = 'Approval Peserta Didik Baru dalam Antrian SP Dapodik';
+        $kategoriLabel = 'Approval Murid Baru dalam Antrian SP Dapodik';
         foreach ($kategoriMap as $kKey => $kVal) {
             if (($kVal['id_kategori'] ?? 0) === $kategoriId) {
                 $kategoriLabel = $kVal['label'];
@@ -159,7 +164,7 @@ class PengajuanDapodikAdminController extends Controller
         ];
 
         return view('admin.pengajuan_dapodik.cetak_surat_pengantar', [
-            'siswa' => $siswa,
+            'murid' => $murid, 'murid' => $murid,
             'kategoriId' => $kategoriId,
             'kategoriLabel' => $kategoriLabel,
             'pengaturan' => $pengaturan,

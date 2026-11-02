@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Feature;
 
 use App\Models\Pengguna;
-use App\Models\PesertaDidik;
+use App\Models\Murid;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
 use Spatie\Permission\Models\Role;
@@ -17,7 +17,7 @@ class BukuIndukCetakTest extends TestCase
 
     private Pengguna $admin;
 
-    private PesertaDidik $siswa;
+    private Murid $siswa;
 
     protected function setUp(): void
     {
@@ -35,7 +35,7 @@ class BukuIndukCetakTest extends TestCase
         ]);
         $this->admin->assignRole('admin');
 
-        $this->siswa = PesertaDidik::create([
+        $this->siswa = Murid::create([
             'nomor_register' => 'REG-2026-0001',
             'nama_lengkap' => 'Ahmad Fulan',
             'nama_panggilan' => 'Ahmad',
@@ -58,10 +58,10 @@ class BukuIndukCetakTest extends TestCase
             ->get(route('admin.buku_induk.cetak', $this->siswa->id));
 
         $response->assertStatus(200);
-        $response->assertSee('LEMBAR BUKU INDUK SISWA');
+        $response->assertSee('LEMBAR BUKU INDUK MURID');
         $response->assertSee('REG-2026-0001');
         $response->assertSee('Ahmad Fulan');
-        $response->assertSee('A. KETERANGAN TENTANG DIRI SISWA');
+        $response->assertSee('A. KETERANGAN TENTANG DIRI MURID');
         $response->assertSee('Format Buku Induk Fisik Standar');
     }
 

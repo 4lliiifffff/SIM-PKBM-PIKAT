@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Services;
 
 use App\Models\Pengguna;
-use App\Models\PesertaDidik;
+use App\Models\Murid;
 use App\Models\Rombel;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Support\Facades\Cache;
@@ -64,8 +64,8 @@ class SsoService
 
         // Ambil nomor identitas unik (NUPTK / NIP untuk pendidik/tendik, NISN / Nomor Induk untuk murid)
         $identitasNomor = $pengguna->nomor_nuptk
-            ?? $pengguna->pesertaDidik?->nisn
-            ?? $pengguna->pesertaDidik?->nomor_induk
+            ?? $pengguna->murid?->nisn
+            ?? $pengguna->murid?->nomor_induk
             ?? null;
 
         $akademik = $this->getAcademicPayload($pengguna);
@@ -97,15 +97,15 @@ class SsoService
     public function getAcademicPayload(Pengguna $pengguna): ?array
     {
         if ($pengguna->isMurid()) {
-            $pesertaDidik = $pengguna->pesertaDidik;
-            if (! $pesertaDidik) {
-                $pesertaDidik = PesertaDidik::where('pengguna_id', $pengguna->id)
+            $murid = $pengguna->murid;
+            if (! $murid) {
+                $murid = Murid::where('pengguna_id', $pengguna->id)
                     ->orWhere('email', $pengguna->email)
                     ->first();
             }
 
             // Cari data rombel dari rapor akademik terbaru
-            $raporTerakhir = $pesertaDidik?->raporAkademik()
+            $raporTerakhir = $murid?->raporAkademik()
                 ->latest('id')
                 ->with('rombel.tahunAjaran')
                 ->first();
@@ -114,17 +114,17 @@ class SsoService
             $tahunAjaran = $raporTerakhir?->tahunAjaran;
 
             // Jika belum memiliki rapor, cari rombel yang cocok berdasarkan program dan tingkat
-            if (! $rombel && $pesertaDidik && $pesertaDidik->program_pendidikan) {
-                $rombel = Rombel::where('program', $pesertaDidik->program_pendidikan)
-                    ->where('tingkat', $pesertaDidik->tingkat_kelas)
+            if (! $rombel && $murid && $murid->program_pendidikan) {
+                $rombel = Rombel::where('program', $murid->program_pendidikan)
+                    ->where('tingkat', $murid->tingkat_kelas)
                     ->latest('id')
                     ->with('tahunAjaran')
                     ->first();
                 $tahunAjaran = $rombel?->tahunAjaran;
             }
 
-            $program = $pesertaDidik?->program_pendidikan ?? 'Kesetaraan';
-            $tingkat = (string) ($pesertaDidik?->tingkat_kelas ?? '');
+            $program = $murid?->program_pendidikan ?? 'Kesetaraan';
+            $tingkat = (string) ($murid?->tingkat_kelas ?? '');
             $namaRombel = $rombel?->nama_rombel ?? trim("{$program} Kelas {$tingkat}");
 
             return [
@@ -261,16 +261,16 @@ class SsoService
             ->orWhere('nomor_nuptk', $identifier)
             ->first();
 
-        // 2. Jika tidak ditemukan, cari di tabel peserta didik
+        // 2. Jika tidak ditemukan, cari di data murid
         if (! $pengguna) {
-            $pesertaDidik = PesertaDidik::where('nisn', $identifier)
+            $murid = Murid::where('nisn', $identifier)
                 ->orWhere('nik', $identifier)
                 ->orWhere('nomor_induk', $identifier)
                 ->orWhere('nomor_register', $identifier)
                 ->first();
 
-            if ($pesertaDidik && $pesertaDidik->pengguna_id) {
-                $pengguna = Pengguna::find($pesertaDidik->pengguna_id);
+            if ($murid && $murid->pengguna_id) {
+                $pengguna = Pengguna::find($murid->pengguna_id);
             }
         }
 

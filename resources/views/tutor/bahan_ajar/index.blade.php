@@ -62,7 +62,7 @@
                 <select name="jenis" class="w-full px-3 py-2 text-xs border border-surface-border rounded-xl bg-white text-ink-900 focus:outline-none focus:border-ink-900">
                     <option value="">Semua Format</option>
                     <option value="modul" {{ request('jenis') === 'modul' ? 'selected' : '' }}>Modul Kurikulum</option>
-                    <option value="buku" {{ request('jenis') === 'buku' ? 'selected' : '' }}>Buku Teks Siswa</option>
+                    <option value="buku" {{ request('jenis') === 'buku' ? 'selected' : '' }}>Buku Teks Murid</option>
                     <option value="lks" {{ request('jenis') === 'lks' ? 'selected' : '' }}>Lembar Kerja (LKS)</option>
                     <option value="digital" {{ request('jenis') === 'digital' ? 'selected' : '' }}>Bahan Digital</option>
                     <option value="lainnya" {{ request('jenis') === 'lainnya' ? 'selected' : '' }}>Lainnya</option>
@@ -171,7 +171,7 @@
         id="modal-unggah-modul"
         eventTrigger="buka-modal-unggah-modul"
         judul="Unggah Bahan & Modul Ajar Baru"
-        subjudul="Simpan lembar modul digital Kurikulum Merdeka untuk akses pembelajaran tutor dan warga belajar."
+        subjudul="Simpan lembar modul digital Kurikulum Merdeka untuk akses pembelajaran tutor dan murid."
     >
         <form method="POST" action="{{ route('tutor.bahan_ajar.simpan') }}" enctype="multipart/form-data" class="space-y-4">
             @csrf
@@ -218,8 +218,8 @@
                         nama="jenis"
                         :opsi="[
                             ['nilai' => 'modul', 'label' => 'Modul Kurikulum Merdeka'],
-                            ['nilai' => 'buku', 'label' => 'Buku Teks Siswa'],
-                            ['nilai' => 'lks', 'label' => 'Lembar Kerja Siswa (LKS)'],
+                            ['nilai' => 'buku', 'label' => 'Buku Teks Murid'],
+                            ['nilai' => 'lks', 'label' => 'Lembar Kerja Murid (LKS)'],
                             ['nilai' => 'digital', 'label' => 'Bahan Ajar Digital'],
                             ['nilai' => 'lainnya', 'label' => 'Perangkat Ajar Lainnya'],
                         ]"

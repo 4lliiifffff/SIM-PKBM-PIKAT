@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Feature;
 
 use App\Models\Pengguna;
-use App\Models\PesertaDidik;
+use App\Models\Murid;
 use App\Models\TagihanEntitasTujuan;
 use App\Models\TagihanPaketTahunan;
 use App\Models\TagihanPembayaran;
@@ -27,9 +27,9 @@ class PaketTahunanDanCicilanTagihanTest extends TestCase
 
     protected Pengguna $wali;
 
-    protected PesertaDidik $anak1;
+    protected Murid $anak1;
 
-    protected PesertaDidik $anak2;
+    protected Murid $anak2;
 
     protected TagihanEntitasTujuan $entitasSekolah;
 
@@ -65,7 +65,7 @@ class PaketTahunanDanCicilanTagihanTest extends TestCase
         ]);
         $this->wali->assignRole('orang_tua');
 
-        $this->anak1 = PesertaDidik::create([
+        $this->anak1 = Murid::create([
             'wali_id' => $this->wali->id,
             'nomor_register' => 'REG-2026-0001',
             'nomor_induk' => 'IND-2026-0001',
@@ -81,7 +81,7 @@ class PaketTahunanDanCicilanTagihanTest extends TestCase
             'status_siswa' => 'aktif',
         ]);
 
-        $this->anak2 = PesertaDidik::create([
+        $this->anak2 = Murid::create([
             'wali_id' => $this->wali->id,
             'nomor_register' => 'REG-2026-0002',
             'nomor_induk' => 'IND-2026-0002',

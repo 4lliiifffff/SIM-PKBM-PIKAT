@@ -1,6 +1,6 @@
 @extends('layouts.admin')
 
-@section('judul_halaman', 'Input Asesmen Siswa')
+@section('judul_halaman', 'Input Asesmen Murid')
 
 @section('breadcrumb')
     <nav class="flex items-center gap-1.5 text-sm text-muted-600">
@@ -58,8 +58,8 @@
     <div x-data="{ studentSearch: '' }" class="bg-white rounded-2xl border border-surface-border overflow-hidden shadow-xs mb-8">
         <div class="px-5 py-4 border-b border-surface-border flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 bg-slate-50/50">
             <div>
-                <h3 class="font-bold text-ink-900 text-sm sm:text-base">Matriks Asesmen Warga Belajar</h3>
-                <p class="text-xs text-muted-500">Total: {{ $raporSiswa->count() }} siswa terdaftar di kelas ini</p>
+                <h3 class="font-bold text-ink-900 text-sm sm:text-base">Matriks Asesmen Murid</h3>
+                <p class="text-xs text-muted-500">Total: {{ $raporMurid->count() }} murid terdaftar di kelas ini</p>
             </div>
             <div class="relative w-full sm:max-w-xs">
                 <span class="absolute inset-y-0 left-3 flex items-center pointer-events-none text-slate-400">
@@ -68,7 +68,7 @@
                 <input
                     type="text"
                     x-model="studentSearch"
-                    placeholder="Cari nama siswa..."
+                    placeholder="Cari nama murid..."
                     class="w-full pl-9 pr-4 py-2 text-xs border border-surface-border rounded-xl bg-white text-ink-900 focus:outline-none focus:border-ink-900 placeholder-muted-400"
                 />
             </div>
@@ -82,7 +82,7 @@
                 <table class="w-full text-left text-sm text-muted-600 border-collapse">
                     <thead class="bg-surface-base text-[10px] font-bold uppercase tracking-wider text-muted-600 border-b border-surface-border">
                         <tr>
-                            <th class="px-6 py-3.5 w-56">Nama Siswa</th>
+                            <th class="px-6 py-3.5 w-56">Nama Murid</th>
                             <th class="px-6 py-3.5 w-32 text-center">Formatif (Materi)</th>
                             <th class="px-6 py-3.5 w-32 text-center">Sumatif (Akhir)</th>
                             <th class="px-6 py-3.5 w-24 text-center">Karakter</th>
@@ -90,17 +90,17 @@
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-surface-border">
-                        @forelse($raporSiswa as $rapor)
+                        @forelse($raporMurid as $rapor)
                             @php
                                 $nilai = $existingNilai->get($rapor->id);
                             @endphp
-                            <tr x-show="'{{ strtolower($rapor->pesertaDidik->nama_lengkap) }}'.includes(studentSearch.toLowerCase())"
+                            <tr x-show="'{{ strtolower($rapor->murid->nama_lengkap) }}'.includes(studentSearch.toLowerCase())"
                                 class="hover:bg-surface-subtle transition-colors">
                                 <td class="px-6 py-4">
-                                    <div class="font-bold text-ink-900 text-sm">{{ $rapor->pesertaDidik->nama_lengkap }}</div>
+                                    <div class="font-bold text-ink-900 text-sm">{{ $rapor->murid->nama_lengkap }}</div>
                                     <div class="text-[11px] text-muted-400 font-mono mt-0.5">
-                                        NISN: {{ $rapor->pesertaDidik->nisn ?? '-' }}
-                                        @if($rapor->pesertaDidik->is_abk)
+                                        NISN: {{ $rapor->murid->nisn ?? '-' }}
+                                        @if($rapor->murid->is_abk)
                                             <span class="ml-1 px-1.5 py-0.2 bg-amber-100 text-amber-800 text-[10px] font-bold rounded">Inklusi</span>
                                         @endif
                                     </div>
@@ -156,7 +156,7 @@
                             <tr>
                                 <td colspan="5" class="px-6 py-12 text-center text-muted-400 font-medium">
                                     <x-komponen.ikon nama="users" kelas="w-8 h-8 mx-auto mb-2 opacity-50" />
-                                    Belum ada siswa yang terdaftar di rombel ini.
+                                    Belum ada murid yang terdaftar di rombel ini.
                                 </td>
                             </tr>
                         @endforelse
@@ -166,20 +166,20 @@
 
             {{-- 2. Tampilan Mobile (Table-to-Card Pattern Ergonomis) --}}
             <div class="block md:hidden space-y-4">
-                @forelse($raporSiswa as $rapor)
+                @forelse($raporMurid as $rapor)
                     @php
                         $nilai = $existingNilai->get($rapor->id);
                     @endphp
-                    <div x-show="'{{ strtolower($rapor->pesertaDidik->nama_lengkap) }}'.includes(studentSearch.toLowerCase())"
+                    <div x-show="'{{ strtolower($rapor->murid->nama_lengkap) }}'.includes(studentSearch.toLowerCase())"
                          class="p-4 bg-white border border-surface-border rounded-2xl shadow-xs space-y-3">
                         <div class="flex items-start justify-between gap-2">
                             <div>
-                                <h4 class="font-bold text-ink-900 text-sm">{{ $rapor->pesertaDidik->nama_lengkap }}</h4>
+                                <h4 class="font-bold text-ink-900 text-sm">{{ $rapor->murid->nama_lengkap }}</h4>
                                 <p class="text-[11px] font-mono text-muted-500 mt-0.5">
-                                    NISN: {{ $rapor->pesertaDidik->nisn ?? '-' }}
+                                    NISN: {{ $rapor->murid->nisn ?? '-' }}
                                 </p>
                             </div>
-                            @if($rapor->pesertaDidik->is_abk)
+                            @if($rapor->murid->is_abk)
                                 <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800">
                                     Inklusi
                                 </span>
@@ -243,7 +243,7 @@
                     </div>
                 @empty
                     <div class="p-8 text-center text-muted-400">
-                        Belum ada siswa terdaftar.
+                        Belum ada murid terdaftar.
                     </div>
                 @endforelse
             </div>

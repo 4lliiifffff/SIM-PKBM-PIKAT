@@ -28,7 +28,7 @@ use App\Models\NilaiAkademik;
 use App\Models\Pengguna;
 use App\Models\Penghargaan;
 use App\Models\PenilaianAkreditasiAsesor;
-use App\Models\PesertaDidik;
+use App\Models\Murid;
 use App\Models\Postingan;
 use App\Models\PresensiPendidik;
 use App\Models\ProfilPimpinan;
@@ -120,9 +120,9 @@ class AsesorDashboardController extends Controller
             65 => KeikutsertaanUjianNasional::exists(),
             66 => RaporAkademik::whereNotNull('keputusan_akhir')->exists() || KeikutsertaanUjianNasional::exists(),
             67 => RaporAkademik::exists() || KeikutsertaanUjianNasional::exists(),
-            68 => PesertaDidik::where('status_siswa', 'lulus')->exists() || KeikutsertaanUjianNasional::where('jumlah_lulus', '>', 0)->exists(),
+            68 => Murid::where('status_murid', 'lulus')->orWhere('status_siswa', 'lulus')->exists() || KeikutsertaanUjianNasional::where('jumlah_lulus', '>', 0)->exists(),
             69 => Penghargaan::whereIn('penerima_tipe', ['pendidik', 'lembaga'])->exists(),
-            70 => Penghargaan::where('penerima_tipe', 'peserta_didik')->exists() || Penghargaan::exists(),
+            70 => Penghargaan::whereIn('penerima_tipe', ['peserta_didik', 'murid'])->exists() || Penghargaan::exists(),
             71 => Penghargaan::where('penerima_tipe', 'tendik')->exists() || Penghargaan::exists(),
             72 => Penghargaan::where('penerima_tipe', 'lembaga')->exists() || Penghargaan::exists(),
         ];

@@ -77,7 +77,7 @@
                     $opsiJenis = [
                         '' => 'Semua Format',
                         'modul' => 'Modul Ajar',
-                        'buku' => 'Buku Siswa / Teks',
+                        'buku' => 'Buku Murid / Teks',
                         'digital' => 'Digital / E-Book',
                     ];
                 @endphp

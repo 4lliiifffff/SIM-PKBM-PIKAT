@@ -15,13 +15,13 @@
                 </div>
 
                 <h1 class="text-2xl font-extrabold text-ink-900 mb-2 tracking-tight">KARTU VALID & SAH</h1>
-                <p class="text-muted-600 text-[15px] mb-8 leading-relaxed">Identitas warga belajar ini terdaftar secara resmi pada basis data Buku Induk Register Abadi {{ setting('nama_lembaga', 'PKBM Pintar Berbakat') }}.</p>
+                <p class="text-muted-600 text-[15px] mb-8 leading-relaxed">Identitas murid ini terdaftar secara resmi pada basis data Buku Induk Register Abadi {{ setting('nama_lembaga', 'PKBM Pintar Berbakat') }}.</p>
 
                 <div class="bg-surface-base border border-surface-border rounded-xl p-4 sm:p-6 text-left flex flex-col gap-3">
-                    @if($kartu->pesertaDidik && $kartu->pesertaDidik->pasfoto_url)
+                    @if($kartu->murid && $kartu->murid->pasfoto_url)
                         <div class="flex justify-center mb-3">
                             <div class="w-20 h-26 rounded border border-surface-border p-0.5 bg-white shadow-xs flex-shrink-0">
-                                <img src="{{ asset('storage/' . $kartu->pesertaDidik->pasfoto_url) }}" alt="Pasfoto" class="w-full h-full object-cover rounded-xs">
+                                <img src="{{ asset('storage/' . $kartu->murid->pasfoto_url) }}" alt="Pasfoto" class="w-full h-full object-cover rounded-xs">
                             </div>
                         </div>
                     @endif
@@ -31,15 +31,15 @@
                     </div>
                     <div class="flex justify-between border-b border-surface-border pb-3 items-center">
                         <span class="text-[10px] font-bold text-muted-400 tracking-widest uppercase">Nama Lengkap</span>
-                        <span class="text-sm font-bold text-ink-900">{{ $kartu->pesertaDidik->nama_lengkap }}</span>
+                        <span class="text-sm font-bold text-ink-900">{{ $kartu->murid->nama_lengkap }}</span>
                     </div>
                     <div class="flex justify-between border-b border-surface-border pb-3 items-center">
                         <span class="text-[10px] font-bold text-muted-400 tracking-widest uppercase">No. Induk</span>
-                        <span class="text-sm font-semibold font-mono text-ink-900">{{ $kartu->pesertaDidik->nomor_register }}</span>
+                        <span class="text-sm font-semibold font-mono text-ink-900">{{ $kartu->murid->nomor_register }}</span>
                     </div>
                     <div class="flex justify-between border-b border-surface-border pb-3 items-center">
                         <span class="text-[10px] font-bold text-muted-400 tracking-widest uppercase">Program</span>
-                        <span class="lencana lencana-biru text-[10px]">{{ $kartu->pesertaDidik->program_pendidikan }}</span>
+                        <span class="lencana lencana-biru text-[10px]">{{ $kartu->murid->program_pendidikan }}</span>
                     </div>
                     <div class="flex justify-between items-center">
                         <span class="text-[10px] font-bold text-muted-400 tracking-widest uppercase">Tanggal Terbit</span>

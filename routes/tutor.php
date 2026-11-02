@@ -5,9 +5,9 @@ declare(strict_types=1);
 use App\Http\Controllers\Admin\ProfilController;
 use App\Http\Controllers\Tutor\BahanAjarTutorController;
 use App\Http\Controllers\Tutor\DashboardTutorController;
+use App\Http\Controllers\Tutor\MuridTutorController;
 use App\Http\Controllers\Tutor\PenilaianTutorController;
 use App\Http\Controllers\Tutor\SlipGajiTutorController;
-use App\Http\Controllers\Tutor\WargaBelajarTutorController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -21,11 +21,11 @@ use Illuminate\Support\Facades\Route;
 // 1. Beranda / Dashboard Interaktif Tutor
 Route::get('/', DashboardTutorController::class)->name('dashboard');
 
-// 2. Direktori Warga Belajar Bimbingan & Kontak Wali
-Route::prefix('warga-belajar')->name('warga_belajar.')->group(function () {
-    Route::get('/', [WargaBelajarTutorController::class, 'index'])->name('index');
-    Route::get('/{pesertaDidik}', [WargaBelajarTutorController::class, 'show'])->name('detail');
-    Route::post('/{pesertaDidik}/nilai', [WargaBelajarTutorController::class, 'simpanNilaiIndividual'])->name('nilai.simpan');
+// 2. Direktori Murid Bimbingan & Kontak Wali
+Route::prefix('murid')->name('murid.')->group(function () {
+    Route::get('/', [MuridTutorController::class, 'index'])->name('index');
+    Route::get('/{murid}', [MuridTutorController::class, 'show'])->name('detail');
+    Route::post('/{murid}/nilai', [MuridTutorController::class, 'simpanNilaiIndividual'])->name('nilai.simpan');
 });
 
 // 3. Bank Bahan & Modul Ajar Kurikulum Merdeka

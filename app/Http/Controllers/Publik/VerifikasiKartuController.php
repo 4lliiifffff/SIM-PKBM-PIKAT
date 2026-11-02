@@ -15,7 +15,7 @@ class VerifikasiKartuController extends Controller
      */
     public function verifikasi(string $token_qr): View
     {
-        $kartu = KartuPelajarDigital::with('pesertaDidik')
+        $kartu = KartuPelajarDigital::with('murid')
             ->where('token_qr', $token_qr)
             ->first();
 

@@ -7,7 +7,7 @@ namespace App\Http\Controllers\Murid;
 use App\Http\Controllers\Controller;
 use App\Models\BahanAjar;
 use App\Models\MataPelajaran;
-use App\Models\PesertaDidik;
+use App\Models\Murid;
 use App\Models\RaporAkademik;
 use App\Models\Rombel;
 use App\Services\LayananTokenQr;
@@ -17,7 +17,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Controller Portal Murid / Warga Belajar Kesetaraan.
+ * Controller Portal Murid / Murid Kesetaraan.
  * Mengelola tampilan dashboard belajar, lembar e-Rapor multi-semester, rombongan belajar, dan Kartu Pelajar Digital.
  */
 class MuridDashboardController extends Controller
@@ -27,7 +27,7 @@ class MuridDashboardController extends Controller
      */
     public function index(): View
     {
-        $murid = PesertaDidik::where('pengguna_id', Auth::id())->first();
+        $murid = Murid::where('pengguna_id', Auth::id())->first();
 
         $raporTerbaru = null;
         $rombelAktif = null;
@@ -36,7 +36,7 @@ class MuridDashboardController extends Controller
 
         if ($murid) {
             $raporTerbaru = RaporAkademik::with(['rombel.tahunAjaran', 'rombel.waliTutor', 'tahunAjaran'])
-                ->where('peserta_didik_id', $murid->id)
+                ->where('murid_id', $murid->id)
                 ->latest('id')
                 ->first();
 
@@ -64,7 +64,7 @@ class MuridDashboardController extends Controller
 
         return view('murid.dashboard', [
             'murid' => $murid,
-            'siswa' => $murid, // Kompatibilitas variabel
+            'murid' => $murid, // Kompatibilitas variabel
             'raporTerbaru' => $raporTerbaru,
             'rombelAktif' => $rombelAktif,
             'totalBahanAjar' => $totalBahanAjar,
@@ -77,14 +77,14 @@ class MuridDashboardController extends Controller
      */
     public function raport(Request $request): View
     {
-        $murid = PesertaDidik::where('pengguna_id', Auth::id())->first();
+        $murid = Murid::where('pengguna_id', Auth::id())->first();
 
         $daftarRapor = collect();
         $rapor = null;
 
         if ($murid) {
             $daftarRapor = RaporAkademik::with(['rombel', 'tahunAjaran'])
-                ->where('peserta_didik_id', $murid->id)
+                ->where('murid_id', $murid->id)
                 ->orderByDesc('id')
                 ->get();
 
@@ -92,14 +92,14 @@ class MuridDashboardController extends Controller
             if ($request->filled('rapor_id')) {
                 $raporId = (int) $request->rapor_id;
                 $rapor = RaporAkademik::with(['rombel.waliTutor', 'tahunAjaran', 'nilaiAkademik.mataPelajaran', 'nilaiAkademik.tutor'])
-                    ->where('peserta_didik_id', $murid->id)
+                    ->where('murid_id', $murid->id)
                     ->where('id', $raporId)
                     ->first();
             }
 
             if (! $rapor && $daftarRapor->isNotEmpty()) {
                 $rapor = RaporAkademik::with(['rombel.waliTutor', 'tahunAjaran', 'nilaiAkademik.mataPelajaran', 'nilaiAkademik.tutor'])
-                    ->where('peserta_didik_id', $murid->id)
+                    ->where('murid_id', $murid->id)
                     ->latest('id')
                     ->first();
             }
@@ -107,7 +107,7 @@ class MuridDashboardController extends Controller
 
         return view('murid.raport', [
             'murid' => $murid,
-            'siswa' => $murid,
+            'murid' => $murid,
             'rapor' => $rapor,
             'daftarRapor' => $daftarRapor,
         ]);
@@ -118,7 +118,7 @@ class MuridDashboardController extends Controller
      */
     public function rombel(): View
     {
-        $murid = PesertaDidik::where('pengguna_id', Auth::id())->first();
+        $murid = Murid::where('pengguna_id', Auth::id())->first();
         $rombel = $murid ? $murid->rombelAktif() : null;
 
         $daftarMataPelajaran = collect();
@@ -143,11 +143,11 @@ class MuridDashboardController extends Controller
 
             // Ambil teman sekelas di rombel yang sama via tabel rapor_akademik
             $pesertaIds = RaporAkademik::where('rombel_id', $rombel->id)
-                ->pluck('peserta_didik_id')
+                ->pluck('murid_id')
                 ->unique();
 
             if ($pesertaIds->isNotEmpty()) {
-                $temanSekelas = PesertaDidik::whereIn('id', $pesertaIds)
+                $temanSekelas = Murid::whereIn('id', $pesertaIds)
                     ->orderBy('nama_lengkap')
                     ->get();
             }
@@ -155,7 +155,7 @@ class MuridDashboardController extends Controller
 
         return view('murid.rombel', [
             'murid' => $murid,
-            'siswa' => $murid,
+            'murid' => $murid,
             'rombel' => $rombel,
             'daftarMataPelajaran' => $daftarMataPelajaran,
             'temanSekelas' => $temanSekelas,
@@ -167,7 +167,7 @@ class MuridDashboardController extends Controller
      */
     public function kartu(LayananTokenQr $layananTokenQr): View
     {
-        $murid = PesertaDidik::where('pengguna_id', Auth::id())->first();
+        $murid = Murid::where('pengguna_id', Auth::id())->first();
         $kartu = null;
 
         if ($murid) {
@@ -176,7 +176,7 @@ class MuridDashboardController extends Controller
 
         return view('murid.kartu', [
             'murid' => $murid,
-            'siswa' => $murid,
+            'murid' => $murid,
             'kartu' => $kartu,
         ]);
     }

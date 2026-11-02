@@ -7,7 +7,7 @@ namespace App\Http\Controllers\Murid;
 use App\Http\Controllers\Controller;
 use App\Models\BahanAjar;
 use App\Models\MataPelajaran;
-use App\Models\PesertaDidik;
+use App\Models\Murid;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -23,14 +23,14 @@ use Symfony\Component\HttpFoundation\Response;
 class MuridBahanAjarController extends Controller
 {
     /**
-     * Tampilkan Direktori Bahan & Modul Ajar Siswa.
+     * Tampilkan Direktori Bahan & Modul Ajar Murid.
      */
     public function index(Request $request): View
     {
-        $murid = PesertaDidik::where('pengguna_id', Auth::id())->first();
+        $murid = Murid::where('pengguna_id', Auth::id())->first();
         $rombelAktif = $murid ? $murid->rombelAktif() : null;
 
-        // Ambil daftar mata pelajaran yang relevan dengan rombel atau program siswa
+        // Ambil daftar mata pelajaran yang relevan dengan rombel atau program murid
         $mapelIds = collect();
         if ($rombelAktif) {
             $mapelIds = DB::table('rombel_mata_pelajaran')
@@ -84,7 +84,7 @@ class MuridBahanAjarController extends Controller
 
         return view('murid.bahan_ajar.index', [
             'murid' => $murid,
-            'siswa' => $murid,
+            'murid' => $murid,
             'rombelAktif' => $rombelAktif,
             'daftarMapel' => $daftarMapel,
             'daftarBahanAjar' => $daftarBahanAjar,

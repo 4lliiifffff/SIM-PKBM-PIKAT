@@ -634,7 +634,7 @@
     {{-- Diterima Dari --}}
     <div>
         <label class="block text-xs font-bold text-slate-700 mb-1">Diterima Dari (Pihak Pembayar / Instansi)</label>
-        <input type="text" name="nama_pihak" placeholder="Contoh: Orang Tua Warga Belajar / Kemendikbudristek" class="w-full text-xs rounded-xl border-slate-200 focus:border-emerald-600 focus:ring-emerald-600 py-2.5 min-h-[44px]">
+        <input type="text" name="nama_pihak" placeholder="Contoh: Orang Tua Murid / Kemendikbudristek" class="w-full text-xs rounded-xl border-slate-200 focus:border-emerald-600 focus:ring-emerald-600 py-2.5 min-h-[44px]">
     </div>
 
     {{-- Keterangan / Uraian --}}
@@ -1226,7 +1226,7 @@
                         <input type="text"
                                name="nama_label"
                                required
-                               placeholder="Contoh: Biaya Wisuda & Pelepasan Siswa"
+                               placeholder="Contoh: Biaya Wisuda & Pelepasan Murid"
                                class="w-full text-xs rounded-xl border-slate-200 focus:border-navy-800 focus:ring-1 focus:ring-navy-800 py-2.5 min-h-[44px]">
                     </div>
 

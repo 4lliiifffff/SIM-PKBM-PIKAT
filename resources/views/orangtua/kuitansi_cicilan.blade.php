@@ -66,7 +66,7 @@
         }
 
         $tagihan = $riwayat->tagihan;
-        $siswa = $tagihan?->pesertaDidik;
+        $murid = $tagihan?->murid;
         $terbilangTeks = terbilangAngka($riwayat->nominal_bayar) . ' Rupiah';
         $entitas = $tagihan?->entitasTujuan;
     @endphp
@@ -118,17 +118,17 @@
         <div class="space-y-3.5 text-xs">
             <div class="grid grid-cols-12 gap-2">
                 <span class="col-span-4 text-muted-600">Telah Diterima Dari</span>
-                <span class="col-span-8 font-bold text-ink-900">: {{ $riwayat->nama_pengirim ?? ($siswa?->wali?->nama ?? 'Orang Tua / Wali') }}</span>
+                <span class="col-span-8 font-bold text-ink-900">: {{ $riwayat->nama_pengirim ?? ($murid?->wali?->nama ?? 'Orang Tua / Wali') }}</span>
             </div>
 
             <div class="grid grid-cols-12 gap-2">
-                <span class="col-span-4 text-muted-600">Untuk Peserta Didik</span>
-                <span class="col-span-8 font-semibold text-ink-900">: {{ $siswa?->nama_lengkap }} (NISN: {{ $siswa?->nisn ?? '-' }})</span>
+                <span class="col-span-4 text-muted-600">Untuk Murid</span>
+                <span class="col-span-8 font-semibold text-ink-900">: {{ $murid?->nama_lengkap }} (NISN: {{ $murid?->nisn ?? '-' }})</span>
             </div>
 
             <div class="grid grid-cols-12 gap-2">
                 <span class="col-span-4 text-muted-600">Program & Jenjang</span>
-                <span class="col-span-8 text-ink-900">: {{ $siswa?->program_pendidikan }} (Kelas {{ $siswa?->tingkat_kelas ?? '-' }})</span>
+                <span class="col-span-8 text-ink-900">: {{ $murid?->program_pendidikan }} (Kelas {{ $murid?->tingkat_kelas ?? '-' }})</span>
             </div>
 
             <div class="grid grid-cols-12 gap-2">

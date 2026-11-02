@@ -7,7 +7,7 @@ namespace Tests\Feature;
 use App\Models\KeuanganKategoriLabel;
 use App\Models\KeuanganTransaksiKas;
 use App\Models\Pengguna;
-use App\Models\PesertaDidik;
+use App\Models\Murid;
 use App\Models\TagihanPembayaran;
 use Database\Seeders\TagihanEntitasTujuanSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -25,7 +25,7 @@ class TagihanPembayaranOrangTuaTest extends TestCase
 
     protected Pengguna $wali;
 
-    protected PesertaDidik $siswa;
+    protected Murid $siswa;
 
     protected KeuanganKategoriLabel $kategori;
 
@@ -60,7 +60,7 @@ class TagihanPembayaranOrangTuaTest extends TestCase
         $this->wali->assignRole('orang_tua');
 
         // Data Peserta Didik (Anak dari Wali)
-        $this->siswa = PesertaDidik::create([
+        $this->siswa = Murid::create([
             'wali_id' => $this->wali->id,
             'nomor_register' => 'REG-2026-'.rand(1000, 9999),
             'nomor_induk' => 'IND-'.rand(1000, 9999),
@@ -91,7 +91,7 @@ class TagihanPembayaranOrangTuaTest extends TestCase
     {
         $response = $this->actingAs($this->admin)->get(route('admin.keuangan.tagihan.index'));
         $response->assertStatus(200);
-        $response->assertSee('Tagihan Siswa & Administrasi', false);
+        $response->assertSee('Tagihan Murid & Administrasi', false);
     }
 
     public function test_admin_dapat_menerbitkan_tagihan_baru(): void

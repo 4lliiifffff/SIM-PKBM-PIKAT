@@ -1,12 +1,12 @@
 @extends('layouts.admin')
 
-@section('judul_halaman', 'Warga Belajar Bimbingan')
+@section('judul_halaman', 'Murid Bimbingan')
 
 @section('breadcrumb')
     <nav class="flex items-center gap-1.5 text-sm text-muted-600">
         <a href="{{ route('tutor.dashboard') }}" class="hover:text-ink-900 transition-colors">Tutor</a>
         <span>/</span>
-        <span class="font-semibold text-ink-900">Warga Belajar</span>
+        <span class="font-semibold text-ink-900">Murid</span>
     </nav>
 @endsection
 
@@ -15,15 +15,15 @@
     <div class="mb-6 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
         <div>
             <h1 class="text-3xl sm:text-4xl font-serif italic text-ink-900 tracking-tight">
-                Warga Belajar Bimbingan
+                Murid Bimbingan
             </h1>
             <p class="text-xs sm:text-sm text-muted-600 font-medium mt-1">
-                Direktori peserta didik yang berada di bawah pengampuan, bimbingan, dan perwalian belajar Anda.
+                Direktori murid yang berada di bawah pengampuan, bimbingan, dan perwalian belajar Anda.
             </p>
         </div>
         <div class="flex flex-wrap items-center gap-2">
             <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-blue-50 border border-blue-200 text-blue-700 text-xs font-bold font-mono">
-                Total: {{ $totalBimbingan }} Siswa
+                Total: {{ $totalBimbingan }} Murid
             </span>
             @if(isset($totalPindahan) && $totalPindahan > 0)
                 <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-purple-50 border border-purple-200 text-purple-700 text-xs font-bold font-mono">
@@ -40,7 +40,7 @@
 
     {{-- Filter & Pencarian Bar Terpadu --}}
     <div class="bg-white rounded-2xl border border-surface-border p-4 mb-6 shadow-xs">
-        <form method="GET" action="{{ route('tutor.warga_belajar.index') }}" class="space-y-3">
+        <form method="GET" action="{{ route('tutor.murid.index') }}" class="space-y-3">
             {{-- Baris 1: Pencarian Cepat & Tombol Aksi --}}
             <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
                 <div class="sm:col-span-8 lg:col-span-9 relative">
@@ -51,7 +51,7 @@
                         type="text"
                         name="q"
                         value="{{ request('q') }}"
-                        placeholder="Cari nama siswa, NISN, NIK, atau nomor register..."
+                        placeholder="Cari nama murid, NISN, NIK, atau nomor register..."
                         class="w-full pl-9 pr-3 py-2 text-xs border border-surface-border rounded-xl bg-white text-ink-900 focus:outline-none focus:border-ink-900 focus:ring-1 focus:ring-ink-900 placeholder-muted-400 min-h-[42px]"
                     />
                 </div>
@@ -61,7 +61,7 @@
                         <span>Terapkan Filter</span>
                     </button>
                     @if(request()->hasAny(['q', 'tahun_ajaran_id', 'semester', 'tingkat_kelas', 'tipe_masuk', 'program', 'status_abk']))
-                        <a href="{{ route('tutor.warga_belajar.index') }}" class="py-2 px-3 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 transition-colors flex items-center justify-center min-h-[42px]">
+                        <a href="{{ route('tutor.murid.index') }}" class="py-2 px-3 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 transition-colors flex items-center justify-center min-h-[42px]">
                             Reset
                         </a>
                     @endif
@@ -132,9 +132,9 @@
                     <x-komponen.ui.dropdown-searchable
                         nama="tipe_masuk"
                         :opsi="[
-                            ['nilai' => '', 'label' => 'Semua Status Siswa'],
+                            ['nilai' => '', 'label' => 'Semua Status Murid'],
                             ['nilai' => 'baru', 'label' => 'Murid Baru (Tingkat Awal)'],
-                            ['nilai' => 'lanjutan', 'label' => 'Siswa Berjalan (Tingkat Lanjutan)'],
+                            ['nilai' => 'lanjutan', 'label' => 'Murid Berjalan (Tingkat Lanjutan)'],
                             ['nilai' => 'pindahan', 'label' => 'Pindahan / Lanjutan'],
                         ]"
                         placeholder="Pilih Kategori..."
@@ -164,9 +164,9 @@
                     <x-komponen.ui.dropdown-searchable
                         nama="status_abk"
                         :opsi="[
-                            ['nilai' => '', 'label' => 'Semua Siswa'],
+                            ['nilai' => '', 'label' => 'Semua Murid'],
                             ['nilai' => 'ya', 'label' => 'Khusus Inklusi (ABK)'],
-                            ['nilai' => 'tidak', 'label' => 'Siswa Reguler'],
+                            ['nilai' => 'tidak', 'label' => 'Murid Reguler'],
                         ]"
                         placeholder="Pilih Status..."
                         :nilaiDipilih="request('status_abk', '')"
@@ -176,7 +176,7 @@
         </form>
     </div>
 
-    {{-- Daftar Warga Belajar --}}
+    {{-- Daftar Murid --}}
     <div class="bg-white rounded-2xl border border-surface-border overflow-hidden shadow-xs">
         {{-- 1. Tampilan Desktop (Tabel Tabular) --}}
         <div class="hidden md:block overflow-x-auto">
@@ -244,7 +244,7 @@
                                     </div>
                                 @else
                                     <span class="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-bold bg-blue-50 text-blue-800 border border-blue-200">
-                                        Siswa Berjalan
+                                        Murid Berjalan
                                     </span>
                                     <div class="text-[11px] text-muted-500 mt-1">
                                         Melanjutkan (Kelas {{ $m->tingkat_kelas ?? $m->tingkat }})
@@ -268,7 +268,7 @@
                                 </div>
                             </td>
                             <td class="px-6 py-4 text-right">
-                                <x-komponen.ui.tombol tautan="{{ route('tutor.warga_belajar.detail', $m->id) }}" varian="secondary" ukuran="xs" ikon="user">
+                                <x-komponen.ui.tombol tautan="{{ route('tutor.murid.detail', $m->id) }}" varian="secondary" ukuran="xs" ikon="user">
                                     Profil & Nilai
                                 </x-komponen.ui.tombol>
                             </td>
@@ -277,7 +277,7 @@
                         <tr>
                             <td colspan="5" class="px-6 py-12 text-center text-muted-400">
                                 <x-komponen.ikon nama="users" kelas="w-10 h-10 mx-auto mb-2 opacity-40" />
-                                Tidak ada data warga belajar bimbingan yang cocok dengan kriteria filter pencarian.
+                                Tidak ada data murid bimbingan yang cocok dengan kriteria filter pencarian.
                             </td>
                         </tr>
                     @endforelse
@@ -322,7 +322,7 @@
                                 </span>
                             @else
                                 <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-100 text-blue-800">
-                                    Siswa Berjalan
+                                    Murid Berjalan
                                 </span>
                             @endif
                             @if($m->is_abk)
@@ -370,7 +370,7 @@
                     </div>
 
                     <div>
-                        <x-komponen.ui.tombol tautan="{{ route('tutor.warga_belajar.detail', $m->id) }}" varian="secondary" ukuran="sm" ikon="user" kelas="w-full justify-center min-h-[44px]">
+                        <x-komponen.ui.tombol tautan="{{ route('tutor.murid.detail', $m->id) }}" varian="secondary" ukuran="sm" ikon="user" kelas="w-full justify-center min-h-[44px]">
                             Buka Lembar Profil & Nilai
                         </x-komponen.ui.tombol>
                     </div>
@@ -378,7 +378,7 @@
             @empty
                 <div class="p-8 text-center text-muted-400">
                     <x-komponen.ikon nama="users" kelas="w-10 h-10 mx-auto mb-2 opacity-40" />
-                    Tidak ada data warga belajar bimbingan yang cocok dengan kriteria filter pencarian.
+                    Tidak ada data murid bimbingan yang cocok dengan kriteria filter pencarian.
                 </div>
             @endforelse
         </div>

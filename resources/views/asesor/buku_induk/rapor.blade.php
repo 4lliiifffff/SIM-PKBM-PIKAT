@@ -1,6 +1,6 @@
 @extends('layouts.admin')
 
-@section('judul_halaman', "e-Rapor: {$siswa->nama_lengkap}")
+@section('judul_halaman', "e-Rapor: {$murid->nama_lengkap}")
 
 @section('breadcrumb')
     <nav class="flex items-center gap-1.5 text-sm text-muted-600">
@@ -8,7 +8,7 @@
         <span>/</span>
         <a href="{{ route('asesor.buku_induk.index') }}" class="hover:text-ink-900">Buku Induk</a>
         <span>/</span>
-        <a href="{{ route('asesor.buku_induk.tampil', $siswa->id) }}" class="hover:text-ink-900">{{ $siswa->nama_lengkap }}</a>
+        <a href="{{ route('asesor.buku_induk.tampil', $murid->id) }}" class="hover:text-ink-900">{{ $murid->nama_lengkap }}</a>
         <span>/</span>
         <span class="font-medium text-ink-900">e-Rapor</span>
     </nav>
@@ -18,30 +18,30 @@
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
         <div>
             <div class="text-[10px] font-bold uppercase tracking-wider text-muted-400 mb-1">
-                Laporan Capaian Kompetensi Peserta Didik
+                Laporan Capaian Kompetensi Murid
             </div>
             <h1 class="text-2xl font-serif italic text-ink-900">
                 e-Rapor Semester: {{ $rapor->tahunAjaran?->nama ?? '-' }}
             </h1>
         </div>
         <div>
-            <x-komponen.ui.tombol tautan="{{ route('asesor.buku_induk.tampil', $siswa->id) }}" varian="secondary" ukuran="sm" ikon="arrow-left" label="Kembali ke Lembar Siswa" />
+            <x-komponen.ui.tombol tautan="{{ route('asesor.buku_induk.tampil', $murid->id) }}" varian="secondary" ukuran="sm" ikon="arrow-left" label="Kembali ke Lembar Murid" />
         </div>
     </div>
 
     {{-- Kartu Info Rapor --}}
     <div class="bg-white border border-surface-border rounded-3xl p-6 shadow-xs mb-6 grid grid-cols-2 sm:grid-cols-4 gap-4 text-xs">
         <div>
-            <span class="text-[10px] font-bold text-muted-400 uppercase block">Nama Siswa</span>
-            <span class="font-bold text-ink-900">{{ $siswa->nama_lengkap }}</span>
+            <span class="text-[10px] font-bold text-muted-400 uppercase block">Nama Murid</span>
+            <span class="font-bold text-ink-900">{{ $murid->nama_lengkap }}</span>
         </div>
         <div>
             <span class="text-[10px] font-bold text-muted-400 uppercase block">Nomor Register / NISN</span>
-            <span class="font-bold text-ink-900">{{ $siswa->nomor_register }} / {{ $siswa->nisn ?? '-' }}</span>
+            <span class="font-bold text-ink-900">{{ $murid->nomor_register }} / {{ $murid->nisn ?? '-' }}</span>
         </div>
         <div>
             <span class="text-[10px] font-bold text-muted-400 uppercase block">Program & Rombel</span>
-            <span class="font-bold text-ink-900">{{ $siswa->program_pendidikan }} ({{ $rapor->rombel?->nama_rombel ?? 'Kelas 10' }})</span>
+            <span class="font-bold text-ink-900">{{ $murid->program_pendidikan }} ({{ $rapor->rombel?->nama_rombel ?? 'Kelas 10' }})</span>
         </div>
         <div>
             <span class="text-[10px] font-bold text-muted-400 uppercase block">Tutor Wali Rombel</span>

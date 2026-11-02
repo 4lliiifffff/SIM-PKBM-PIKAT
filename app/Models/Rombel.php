@@ -62,6 +62,26 @@ class Rombel extends Model
     {
         return $this->hasMany(RaporAkademik::class, 'rombel_id');
     }
+    public function programPendidikan(): BelongsTo
+    {
+        return $this->belongsTo(ProgramPendidikan::class, 'program_pendidikan_id');
+    }
+
+    public function waliKelas(): BelongsTo
+    {
+        return $this->waliTutor();
+    }
+
+    public function murid(): \Illuminate\Database\Eloquent\Relations\HasManyThrough
+    {
+        return $this->hasManyThrough(Murid::class, RaporAkademik::class, 'rombel_id', 'id', 'id', 'murid_id');
+    }
+
+    public function pesertaDidik()
+    {
+        return $this->murid();
+    }
+
 
     public function mataPelajaran()
     {

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Feature;
 
 use App\Models\Pengguna;
-use App\Models\PesertaDidik;
+use App\Models\Murid;
 use App\Models\TagihanEntitasTujuan;
 use App\Models\TagihanPembayaran;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -125,7 +125,7 @@ class TagihanEntitasTujuanCrudTest extends TestCase
 
     public function test_rekening_yang_memiliki_riwayat_tagihan_hanya_dinonaktifkan_bukan_dihapus(): void
     {
-        $siswa = PesertaDidik::create([
+        $siswa = Murid::create([
             'nomor_register' => 'REG-2026-9999',
             'nomor_induk' => 'IND-9999',
             'nisn' => '1234567890',

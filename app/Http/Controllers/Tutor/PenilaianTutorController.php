@@ -70,14 +70,15 @@ class PenilaianTutorController extends Controller
             abort(403, 'Anda tidak ditugaskan untuk mengajar mata pelajaran ini di kelas tersebut.');
         }
 
-        // Ambil semua siswa terdaftar di rombel tersebut
-        $raporSiswa = RaporAkademik::with('pesertaDidik')
+        // Ambil semua murid terdaftar di rombel tersebut
+        $raporMurid = RaporAkademik::with('murid')
             ->where('rombel_id', $rombel->id)
             ->where('tahun_ajaran_id', $rombel->tahun_ajaran_id)
             ->get();
+        $raporSiswa = $raporMurid;
 
         // Ambil nilai akademik yang sudah ada (jika sudah diinput sebelumnya)
-        $existingNilai = NilaiAkademik::whereIn('rapor_akademik_id', $raporSiswa->pluck('id'))
+        $existingNilai = NilaiAkademik::whereIn('rapor_akademik_id', $raporMurid->pluck('id'))
             ->where('mata_pelajaran_id', $mapel->id)
             ->get()
             ->keyBy('rapor_akademik_id');
@@ -85,6 +86,7 @@ class PenilaianTutorController extends Controller
         return view('tutor.nilai_input', [
             'rombel' => $rombel,
             'mapel' => $mapel,
+            'raporMurid' => $raporMurid,
             'raporSiswa' => $raporSiswa,
             'existingNilai' => $existingNilai,
         ]);

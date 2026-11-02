@@ -5,7 +5,7 @@ namespace Tests\Feature;
 use App\Actions\PMB\TerimaPmbKeBukuIndukAction;
 use App\Models\PendaftaranPmb;
 use App\Models\Pengguna;
-use App\Models\PesertaDidik;
+use App\Models\Murid;
 use Carbon\Carbon;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Spatie\Permission\Models\Role;
@@ -37,7 +37,7 @@ class NomorIndukSiswaFormatTest extends TestCase
             'status' => 'aktif',
         ]);
 
-        PesertaDidik::create([
+        Murid::create([
             'pengguna_id' => $pengguna->id,
             'nomor_register' => 'REG-2026-99901',
             'nomor_induk' => '26040108',
@@ -52,7 +52,7 @@ class NomorIndukSiswaFormatTest extends TestCase
             'status_siswa' => 'aktif',
         ]);
 
-        $nisBaru = PesertaDidik::buatNomorInduk();
+        $nisBaru = Murid::buatNomorInduk();
 
         // 2 digit awal = 26, digit 3-4 = 10, 4 digit akhir = 0109 -> 26100109
         $this->assertEquals('26100109', $nisBaru);

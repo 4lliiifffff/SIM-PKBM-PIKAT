@@ -76,14 +76,19 @@ class PendaftaranPmb extends Model
         return $this->belongsTo(Pengguna::class, 'pengguna_id');
     }
 
+    public function murid(): HasOne
+    {
+        return $this->hasOne(Murid::class, 'pendaftaran_pmb_id');
+    }
+
     public function pesertaDidik(): HasOne
     {
-        return $this->hasOne(PesertaDidik::class, 'pendaftaran_pmb_id');
+        return $this->murid();
     }
 
     public function dokumen(): HasMany
     {
-        return $this->hasMany(DokumenPesertaDidik::class, 'pendaftaran_pmb_id');
+        return $this->hasMany(DokumenMurid::class, 'pendaftaran_pmb_id');
     }
 
     public static function buatNomorPendaftaranUnik(): string

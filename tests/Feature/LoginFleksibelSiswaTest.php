@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Feature;
 
 use App\Models\Pengguna;
-use App\Models\PesertaDidik;
+use App\Models\Murid;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
 use Spatie\Permission\Models\Role;
@@ -17,7 +17,7 @@ class LoginFleksibelSiswaTest extends TestCase
 
     protected Pengguna $akunSiswa;
 
-    protected PesertaDidik $pesertaDidik;
+    protected Murid $murid;
 
     protected function setUp(): void
     {
@@ -35,7 +35,7 @@ class LoginFleksibelSiswaTest extends TestCase
         ]);
         $this->akunSiswa->assignRole('murid');
 
-        $this->pesertaDidik = PesertaDidik::create([
+        $this->murid = Murid::create([
             'pengguna_id' => $this->akunSiswa->id,
             'nomor_register' => 'REG-2025-00020',
             'nomor_induk' => '25070091',

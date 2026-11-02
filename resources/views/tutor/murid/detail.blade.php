@@ -1,14 +1,14 @@
 @extends('layouts.admin')
 
-@section('judul_halaman', 'Profil Warga Belajar Bimbingan')
+@section('judul_halaman', 'Profil Murid Bimbingan')
 
 @section('breadcrumb')
     <nav class="flex items-center gap-1.5 text-sm text-muted-600">
         <a href="{{ route('tutor.dashboard') }}" class="hover:text-ink-900 transition-colors">Tutor</a>
         <span>/</span>
-        <a href="{{ route('tutor.warga_belajar.index') }}" class="hover:text-ink-900 transition-colors">Warga Belajar</a>
+        <a href="{{ route('tutor.murid.index') }}" class="hover:text-ink-900 transition-colors">Murid</a>
         <span>/</span>
-        <span class="font-semibold text-ink-900">{{ $pesertaDidik->nama_lengkap }}</span>
+        <span class="font-semibold text-ink-900">{{ $murid->nama_lengkap }}</span>
     </nav>
 @endsection
 
@@ -20,40 +20,40 @@
         <div>
             <div class="flex flex-wrap items-center gap-2 mb-1.5">
                 <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-[#1B3A78] text-white">
-                    {{ $pesertaDidik->program_pendidikan ?? $pesertaDidik->program }}
+                    {{ $murid->program_pendidikan ?? $murid->program }}
                 </span>
                 <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-slate-100 text-slate-700 font-mono">
-                    Kelas {{ $pesertaDidik->tingkat_kelas ?? $pesertaDidik->tingkat }}
+                    Kelas {{ $murid->tingkat_kelas ?? $murid->tingkat }}
                 </span>
-                @if(!empty($pesertaDidik->pindahan_dari_sekolah))
+                @if(!empty($murid->pindahan_dari_sekolah))
                     <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-purple-100 text-purple-800 border border-purple-200">
-                        Siswa Pindahan / Lanjutan
+                        Murid Pindahan / Lanjutan
                     </span>
-                @elseif($pesertaDidik->is_tingkat_awal)
+                @elseif($murid->is_tingkat_awal)
                     <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-200">
                         Murid Baru Pemula
                     </span>
                 @else
                     <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-blue-100 text-blue-800 border border-blue-200">
-                        Siswa Berjalan (Kelas {{ $pesertaDidik->tingkat_kelas ?? $pesertaDidik->tingkat }})
+                        Murid Berjalan (Kelas {{ $murid->tingkat_kelas ?? $murid->tingkat }})
                     </span>
                 @endif
-                @if($pesertaDidik->is_abk)
+                @if($murid->is_abk)
                     <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-800">
                         Inklusi (ABK)
                     </span>
                 @endif
             </div>
             <h1 class="text-2xl sm:text-3xl font-bold text-ink-900 tracking-tight">
-                {{ $pesertaDidik->nama_lengkap }}
+                {{ $murid->nama_lengkap }}
             </h1>
             <p class="text-xs sm:text-sm text-muted-600 font-mono mt-0.5">
-                Nomor Register: {{ $pesertaDidik->nomor_induk ?? $pesertaDidik->nomor_register }} · NISN: {{ $pesertaDidik->nisn ?? 'Belum ada' }} · NIK: {{ $pesertaDidik->nik ?? '-' }}
+                Nomor Register: {{ $murid->nomor_induk ?? $murid->nomor_register }} · NISN: {{ $murid->nisn ?? 'Belum ada' }} · NIK: {{ $murid->nik ?? '-' }}
             </p>
         </div>
 
         <div class="flex items-center gap-2">
-            <x-komponen.ui.tombol tautan="{{ route('tutor.warga_belajar.index') }}" varian="secondary" ukuran="sm" ikon="arrow-left" kelas="min-h-[44px] sm:min-h-0">
+            <x-komponen.ui.tombol tautan="{{ route('tutor.murid.index') }}" varian="secondary" ukuran="sm" ikon="arrow-left" kelas="min-h-[44px] sm:min-h-0">
                 Kembali ke Direktori
             </x-komponen.ui.tombol>
         </div>
@@ -72,43 +72,43 @@
                     <div>
                         <dt class="text-muted-500 font-medium">Status Masuk</dt>
                         <dd class="text-ink-900 font-bold mt-0.5">
-                            @if(!empty($pesertaDidik->pindahan_dari_sekolah))
+                            @if(!empty($murid->pindahan_dari_sekolah))
                                 <span class="text-purple-700">Pindahan dari Sekolah Lain</span>
-                            @elseif($pesertaDidik->is_tingkat_awal)
+                            @elseif($murid->is_tingkat_awal)
                                 <span class="text-emerald-700">Murid Baru (Mulai Tingkat Awal)</span>
                             @else
-                                <span class="text-blue-700">Siswa Berjalan (Melanjutkan di PKBM)</span>
+                                <span class="text-blue-700">Murid Berjalan (Melanjutkan di PKBM)</span>
                             @endif
                         </dd>
                     </div>
-                    @if(!empty($pesertaDidik->pindahan_dari_sekolah))
+                    @if(!empty($murid->pindahan_dari_sekolah))
                         <div>
                             <dt class="text-muted-500 font-medium">Sekolah Asal</dt>
-                            <dd class="text-ink-900 font-semibold mt-0.5">{{ $pesertaDidik->pindahan_dari_sekolah }}</dd>
+                            <dd class="text-ink-900 font-semibold mt-0.5">{{ $murid->pindahan_dari_sekolah }}</dd>
                         </div>
                         <div>
                             <dt class="text-muted-500 font-medium">Alasan Kepindahan</dt>
-                            <dd class="text-ink-900 mt-0.5">{{ $pesertaDidik->pindahan_alasan ?? '-' }}</dd>
+                            <dd class="text-ink-900 mt-0.5">{{ $murid->pindahan_alasan ?? '-' }}</dd>
                         </div>
                         <div>
                             <dt class="text-muted-500 font-medium">Diterima di Tingkat</dt>
-                            <dd class="text-ink-900 font-semibold mt-0.5">Tingkat {{ $pesertaDidik->diterima_di_tingkat ?? $pesertaDidik->tingkat_kelas }}</dd>
+                            <dd class="text-ink-900 font-semibold mt-0.5">Tingkat {{ $murid->diterima_di_tingkat ?? $murid->tingkat_kelas }}</dd>
                         </div>
-                    @elseif($pesertaDidik->is_tingkat_awal)
+                    @elseif($murid->is_tingkat_awal)
                         <div>
                             <dt class="text-muted-500 font-medium">Pendidikan Sebelumnya</dt>
-                            <dd class="text-ink-900 font-semibold mt-0.5">{{ $pesertaDidik->pendidikan_sebelumnya_lulusan ?? 'Lulusan Jenjang Sebelumnya' }}</dd>
+                            <dd class="text-ink-900 font-semibold mt-0.5">{{ $murid->pendidikan_sebelumnya_lulusan ?? 'Lulusan Jenjang Sebelumnya' }}</dd>
                         </div>
                     @else
                         <div>
                             <dt class="text-muted-500 font-medium">Keterangan Tingkat</dt>
-                            <dd class="text-ink-900 font-semibold mt-0.5">Melanjutkan Pendidikan Kesetaraan (Kelas {{ $pesertaDidik->tingkat_kelas ?? $pesertaDidik->tingkat }})</dd>
+                            <dd class="text-ink-900 font-semibold mt-0.5">Melanjutkan Pendidikan Kesetaraan (Kelas {{ $murid->tingkat_kelas ?? $murid->tingkat }})</dd>
                         </div>
                     @endif
                     <div>
                         <dt class="text-muted-500 font-medium">Tanggal Diterima</dt>
                         <dd class="text-ink-900 font-mono mt-0.5">
-                            {{ $pesertaDidik->diterima_di_tanggal ?? ($pesertaDidik->created_at ? $pesertaDidik->created_at->format('d/m/Y') : '-') }}
+                            {{ $murid->diterima_di_tanggal ?? ($murid->created_at ? $murid->created_at->format('d/m/Y') : '-') }}
                         </dd>
                     </div>
                 </dl>
@@ -123,22 +123,22 @@
                     <div>
                         <dt class="text-muted-500 font-medium">Tempat, Tanggal Lahir</dt>
                         <dd class="text-ink-900 font-semibold mt-0.5">
-                            {{ $pesertaDidik->tempat_lahir ?? '-' }}, {{ $pesertaDidik->tanggal_lahir ? $pesertaDidik->tanggal_lahir->translatedFormat('d F Y') : '-' }}
+                            {{ $murid->tempat_lahir ?? '-' }}, {{ $murid->tanggal_lahir ? $murid->tanggal_lahir->translatedFormat('d F Y') : '-' }}
                         </dd>
                     </div>
                     <div>
                         <dt class="text-muted-500 font-medium">Jenis Kelamin</dt>
                         <dd class="text-ink-900 font-semibold mt-0.5">
-                            {{ $pesertaDidik->jenis_kelamin === 'L' ? 'Laki-laki' : ($pesertaDidik->jenis_kelamin === 'P' ? 'Perempuan' : '-') }}
+                            {{ $murid->jenis_kelamin === 'L' ? 'Laki-laki' : ($murid->jenis_kelamin === 'P' ? 'Perempuan' : '-') }}
                         </dd>
                     </div>
                     <div>
                         <dt class="text-muted-500 font-medium">Agama</dt>
-                        <dd class="text-ink-900 font-semibold mt-0.5">{{ $pesertaDidik->agama ?? '-' }}</dd>
+                        <dd class="text-ink-900 font-semibold mt-0.5">{{ $murid->agama ?? '-' }}</dd>
                     </div>
                     <div>
                         <dt class="text-muted-500 font-medium">Alamat Tinggal</dt>
-                        <dd class="text-ink-900 font-medium mt-0.5 leading-relaxed">{{ $pesertaDidik->alamat_lengkap ?? $pesertaDidik->alamat ?? '-' }}</dd>
+                        <dd class="text-ink-900 font-medium mt-0.5 leading-relaxed">{{ $murid->alamat_lengkap ?? $murid->alamat ?? '-' }}</dd>
                     </div>
                 </dl>
             </div>
@@ -149,10 +149,10 @@
                     Data Orang Tua & Wali
                 </h3>
                 @php
-                    $wali = $pesertaDidik->wali;
+                    $wali = $murid->wali;
                     $nomorTelp = $wali ? ($wali->nomor_telepon_ayah ?? $wali->nomor_telepon_ibu ?? $wali->nomor_telepon_wali ?? null) : null;
                     if (!$nomorTelp) {
-                        $nomorTelp = $pesertaDidik->nomor_wa;
+                        $nomorTelp = $murid->nomor_wa;
                     }
                     $nomorWaBersih = null;
                     if ($nomorTelp) {
@@ -165,18 +165,18 @@
                 <dl class="space-y-3 text-xs">
                     <div>
                         <dt class="text-muted-500 font-medium">Nama Ayah</dt>
-                        <dd class="text-ink-900 font-semibold mt-0.5">{{ $pesertaDidik->nama_ayah ?? ($wali->nama_ayah ?? '-') }}</dd>
+                        <dd class="text-ink-900 font-semibold mt-0.5">{{ $murid->nama_ayah ?? ($wali->nama_ayah ?? '-') }}</dd>
                     </div>
                     <div>
                         <dt class="text-muted-500 font-medium">Nama Ibu</dt>
-                        <dd class="text-ink-900 font-semibold mt-0.5">{{ $pesertaDidik->nama_ibu ?? ($wali->nama_ibu ?? '-') }}</dd>
+                        <dd class="text-ink-900 font-semibold mt-0.5">{{ $murid->nama_ibu ?? ($wali->nama_ibu ?? '-') }}</dd>
                     </div>
                     <div>
                         <dt class="text-muted-500 font-medium">Kontak WhatsApp</dt>
                         <dd class="text-ink-900 font-mono font-medium mt-0.5 flex items-center justify-between">
                             <span>{{ $nomorTelp ?? 'Belum ada' }}</span>
                             @if(!empty($nomorWaBersih))
-                                <a href="https://wa.me/{{ $nomorWaBersih }}?text=Halo%20Bapak%2FIbu%20wali%20dari%20{{ urlencode($pesertaDidik->nama_lengkap) }}%2C%20saya%20tutor%20pembimbing%20di%20PKBM%20Pintar%20Berbakat."
+                                <a href="https://wa.me/{{ $nomorWaBersih }}?text=Halo%20Bapak%2FIbu%20wali%20dari%20{{ urlencode($murid->nama_lengkap) }}%2C%20saya%20tutor%20pembimbing%20di%20PKBM%20Pintar%20Berbakat."
                                    target="_blank"
                                    class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-emerald-600 text-white font-semibold text-[11px] hover:bg-emerald-700 transition-colors">
                                     <x-komponen.ikon nama="whatsapp" kelas="w-3.5 h-3.5" />
@@ -199,12 +199,12 @@
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 bg-surface-base rounded-xl border border-surface-border">
                     <div>
                         <h4 class="font-bold text-sm text-ink-900">
-                            {{ $pesertaDidik->rombel ? $pesertaDidik->rombel->nama_rombel : 'Belum Ditempatkan di Rombel' }}
+                            {{ $murid->rombel ? $murid->rombel->nama_rombel : 'Belum Ditempatkan di Rombel' }}
                         </h4>
                         <p class="text-xs text-muted-500 mt-0.5">
-                            Program: {{ $pesertaDidik->program_pendidikan ?? $pesertaDidik->program }} · Kelas: {{ $pesertaDidik->tingkat_kelas ?? $pesertaDidik->tingkat }}
-                            @if($pesertaDidik->rombel && $pesertaDidik->rombel->waliTutor)
-                                · Wali Kelas: {{ $pesertaDidik->rombel->waliTutor->nama }}
+                            Program: {{ $murid->program_pendidikan ?? $murid->program }} · Kelas: {{ $murid->tingkat_kelas ?? $murid->tingkat }}
+                            @if($murid->rombel && $murid->rombel->waliTutor)
+                                · Wali Kelas: {{ $murid->rombel->waliTutor->nama }}
                             @endif
                         </p>
                     </div>
@@ -225,7 +225,7 @@
                             Tersusun per Tahun Ajaran dan Semester Kurikulum Merdeka.
                         </p>
                     </div>
-                    @if(isset($mapelDiampu) && $mapelDiampu->count() > 0 && $pesertaDidik->rapor && $pesertaDidik->rapor->count() > 0)
+                    @if(isset($mapelDiampu) && $mapelDiampu->count() > 0 && $murid->rapor && $murid->rapor->count() > 0)
                         <x-komponen.ui.tombol
                             tipe="button"
                             varian="primary"
@@ -239,9 +239,9 @@
                     @endif
                 </div>
 
-                @if($pesertaDidik->rapor && $pesertaDidik->rapor->count() > 0)
+                @if($murid->rapor && $murid->rapor->count() > 0)
                     <div class="space-y-5">
-                        @foreach($pesertaDidik->rapor as $r)
+                        @foreach($murid->rapor as $r)
                             <div class="p-4 bg-surface-base rounded-2xl border border-surface-border">
                                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 mb-3 border-b border-surface-border/80">
                                     <div>
@@ -354,20 +354,20 @@
                     <div class="p-8 text-center text-muted-400 bg-surface-base rounded-2xl border border-surface-border">
                         <x-komponen.ikon nama="document" kelas="w-10 h-10 mx-auto mb-2 opacity-40" />
                         <h4 class="text-sm font-semibold text-slate-700">Belum Ada Rapor Diterbitkan</h4>
-                        <p class="text-xs mt-1">Siswa ini belum memiliki lembar rapor akademik aktif di SIMPIKAT.</p>
+                        <p class="text-xs mt-1">Murid ini belum memiliki lembar rapor akademik aktif di SIMPIKAT.</p>
                     </div>
                 @endif
             </div>
         </div>
     </div>
 
-    {{-- Modal Operasional: Input Nilai Asesmen Individual Siswa Ini --}}
-    @if(isset($mapelDiampu) && $mapelDiampu->count() > 0 && $pesertaDidik->rapor && $pesertaDidik->rapor->count() > 0)
+    {{-- Modal Operasional: Input Nilai Asesmen Individual Murid Ini --}}
+    @if(isset($mapelDiampu) && $mapelDiampu->count() > 0 && $murid->rapor && $murid->rapor->count() > 0)
         <x-komponen.ui.modal-operasional
             id="modal-input-nilai-murid"
-            judul="Input Nilai Asesmen: {{ $pesertaDidik->nama_lengkap }}"
-            subjudul="Simpan nilai capaian Kurikulum Merdeka secara individual khusus untuk warga belajar ini."
-            formAction="{{ route('tutor.warga_belajar.nilai.simpan', $pesertaDidik->id) }}"
+            judul="Input Nilai Asesmen: {{ $murid->nama_lengkap }}"
+            subjudul="Simpan nilai capaian Kurikulum Merdeka secara individual khusus untuk murid ini."
+            formAction="{{ route('tutor.murid.nilai.simpan', $murid->id) }}"
             formMethod="POST"
             teksSubmit="Simpan Nilai Asesmen"
             lebar="2xl"
@@ -379,7 +379,7 @@
                         Periode Belajar & Rapor <span class="text-rose-500">*</span>
                     </label>
                     @php
-                        $opsiRapor = $pesertaDidik->rapor->map(function($rap) {
+                        $opsiRapor = $murid->rapor->map(function($rap) {
                             $tahun = $rap->tahunAjaran ? $rap->tahunAjaran->nama : 'Tahun Ajaran';
                             $rom = $rap->rombel ? ' (' . $rap->rombel->nama_rombel . ')' : '';
                             return [
@@ -476,7 +476,7 @@
                     <textarea
                         name="deskripsi_capaian"
                         rows="3"
-                        placeholder="Uraikan capaian kompetensi dan perkembangan belajar siswa pada mata pelajaran ini..."
+                        placeholder="Uraikan capaian kompetensi dan perkembangan belajar murid pada mata pelajaran ini..."
                         class="w-full px-3 py-2 text-xs border border-surface-border rounded-xl bg-white text-ink-900 focus:outline-none focus:border-ink-900 placeholder-muted-400"
                     ></textarea>
                 </div>
