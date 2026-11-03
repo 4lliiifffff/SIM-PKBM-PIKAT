@@ -9,7 +9,7 @@ use Illuminate\Support\Facades\Route;
 
 /*
 |--------------------------------------------------------------------------
-| Rute Orang Tua / Wali — SIMPIKAT
+| Rute Orang Tua / Wali - SIMPIKAT
 | Middleware: auth, role:orang_tua
 | Prefix: /orang-tua | Nama: orangtua.
 |--------------------------------------------------------------------------

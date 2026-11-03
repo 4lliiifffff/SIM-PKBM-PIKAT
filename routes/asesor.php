@@ -10,7 +10,7 @@ use Illuminate\Support\Facades\Route;
 
 /*
 |--------------------------------------------------------------------------
-| Asesor Routes — SIMPIKAT (Portal Akreditasi & Audit)
+| Asesor Routes - SIMPIKAT (Portal Akreditasi & Audit)
 |--------------------------------------------------------------------------
 */
 

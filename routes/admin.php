@@ -25,7 +25,7 @@ use Illuminate\Support\Facades\Route;
 
 /*
 |--------------------------------------------------------------------------
-| Rute Administrator — SIMPIKAT
+| Rute Administrator - SIMPIKAT
 | Middleware: auth, role:admin
 | Prefix: /admin | Nama Prefix: admin.
 |--------------------------------------------------------------------------

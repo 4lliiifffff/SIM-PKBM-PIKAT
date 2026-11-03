@@ -15,13 +15,13 @@ use Illuminate\Support\Facades\Route;
 
 /*
 |--------------------------------------------------------------------------
-| Web Routes — SIMPIKAT
+| Web Routes - SIMPIKAT
 | Semua nama rute menggunakan Bahasa Indonesia
 |--------------------------------------------------------------------------
 */
 
 /* ============================================================
-   RUTE PUBLIK — Dapat diakses tanpa login
+   RUTE PUBLIK - Dapat diakses tanpa login
    ============================================================ */
 Route::group([], function () {
 

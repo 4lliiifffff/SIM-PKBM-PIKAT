@@ -1816,6 +1816,24 @@ esources/views/admin/dashboard.blade.php telah beralih ke status_murid.
 
 ---
 
+### Pembaruan 2 November 2026 (Tahap 7): Audit Menyeluruh Konsistensi Gaya, Penanganan Bug Keuangan & Eliminasi Em-Dash
+- **Latar Belakang**: Melakukan pemeriksaan menyeluruh dari luar (antarmuka, rute, Blade views, token CSS) hingga dalam (kontroler, model, layanan bisnis, jurnal akuntansi double-entry, basis data) untuk memastikan konsistensi kode dan bebas bug.
+- **Rincian Perubahan**:
+  1. **Audit & Penyelarasan Subsistem Keuangan & Akuntansi**:
+     - Memperbaiki potensi benturan penomoran otomatis pada `TagihanPembayaran::generateNomorTagihan()`, `TagihanRiwayatPembayaran::generateNomorTransaksi()`, dan `TagihanPaketTahunan::generateNomorSurat()` dari metode `count() + 1` menjadi query nomor urut tertinggi aktif (`orderByDesc()->value()`).
+     - Menyediakan sinkronisasi otomatis jurnal akuntansi berpasangan (*double-entry*) melalui `KeuanganTransaksiKas::sinkronkanJurnal()` dan pembersihan balik (*rollback*) melalui `KeuanganTransaksiKas::hapusJurnalTerkait()`, sehingga Tab Kas Harian dan Tab Laporan (Buku Besar, Neraca, Laba Rugi) 100% konsisten.
+     - Memperbaiki bug relasi pada `SlipGajiTutorController` dan menambahkan aksesors kompatibilitas pada `PenggajianTutorDetail` (`nama_komponen`, `nominal_satuan`, `satuan`, `jenis`) untuk memastikan lembar cetak slip gaji tutor dapat diakses tanpa kesalahan.
+  2. **Audit Konsistensi Antarmuka & Kepatuhan Standar**:
+     - Mengaudit 100% tampilan tabel di seluruh aplikasi dan memastikan seluruh tabel relasional telah dilengkapi representasi kartu mobile adaptif (`block md:hidden`).
+     - Mengonfirmasi seluruh overlay modal menggunakan latar gelap tegas beropacity murni (`bg-black/60` atau `bg-black/65`) tanpa efek kaca kabur (`backdrop-blur`).
+     - Membersihkan seluruh karakter em-dash (`—`) pada berkas rute `routes/admin.php`, `routes/api.php`, `routes/asesor.php`, `routes/orangtua.php`, dan `routes/web.php` menjadi tanda hubung standar (`-`).
+  3. **Verifikasi Kompilasi & Pengujian Berkelanjutan**:
+     - `php artisan view:clear` dan `php artisan view:cache` sukses 100% tanpa kesalahan kompilasi Blade.
+     - Dibuat berkas pengujian baru `tests/Feature/AuditLogikaKeuanganDanPayrollTest.php`.
+     - Pengujian unit dan fitur `php artisan test --exclude-group=slow` lulus 100% (197 tes, 188 passed, 9 skipped, 0 fail).
+
+---
+
 ## 6. Panduan Penggunaan Dokumen Ini untuk Pembuatan Dokumen Formal
 
 1. **Pembuatan Dokumen SRS (Software Requirements Specification - IEEE 830)**:
