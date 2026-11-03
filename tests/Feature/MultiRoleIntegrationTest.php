@@ -48,7 +48,6 @@ class MultiRoleIntegrationTest extends TestCase
         // Buat 6 peran resmi Spatie
         Role::firstOrCreate(['name' => 'admin', 'guard_name' => 'web']);
         Role::firstOrCreate(['name' => 'kepala_sekolah', 'guard_name' => 'web']);
-        Role::firstOrCreate(['name' => 'asesor', 'guard_name' => 'web']);
         Role::firstOrCreate(['name' => 'tutor', 'guard_name' => 'web']);
         Role::firstOrCreate(['name' => 'murid', 'guard_name' => 'web']);
         Role::firstOrCreate(['name' => 'orang_tua', 'guard_name' => 'web']);

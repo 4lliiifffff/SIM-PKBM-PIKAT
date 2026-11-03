@@ -64,7 +64,6 @@
                         $penggunaMobile->isTutor()         => route('tutor.dashboard'),
                         $penggunaMobile->isMurid()         => route('murid.dashboard'),
                         $penggunaMobile->isOrangTua()      => route('orangtua.dashboard'),
-                        $penggunaMobile->isAsesor()        => route('asesor.dashboard'),
                         default                            => route('beranda'),
                     };
 

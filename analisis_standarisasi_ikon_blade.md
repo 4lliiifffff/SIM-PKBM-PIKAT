@@ -32,7 +32,7 @@ pie title Distribusi Penggunaan Ikon dalam Kode Blade SIMPIKAT
 | **`resources/views/komponen/`** (`footer`, `navbar`, `filter`) | 46 | Ikon medsos IG/FB/YT/WA masih ditulis inline 24x24 | Migrasi seluruh medsos ke Ionicons via `<x-komponen.ikon />` | **Tinggi (High)** |
 | **`resources/views/publik/`** (`kontak`, `program`, `berita`, `galeri`) | 62 | Duplikasi ikon WA share, lokasi, telepon, kalender, mata | Gunakan `<x-komponen.ikon nama="..." />` | **Sedang (Medium)** |
 | **`resources/views/admin/`** (`sidebar`, `keuangan`, `bosp`, `buku_induk`) | 165 | Ikon modul (buku, rombel, dompet, arsip, printer) inline | Konsolidasikan aksi CRUD ke komponen standar | **Sedang (Medium)** |
-| **Portal Khusus** (`siswa/`, `tutor/`, `asesor/`, `orang-tua/`) | 74 | Duplikasi ikon kunci rapor, tombol nilai, dan unduh kartu | Standarisasikan pemanggilan ikon aksi tabel | **Sedang (Medium)** |
+| **Portal Khusus** (`murid/`, `tutor/`, `orang-tua/`) | 74 | Duplikasi ikon kunci rapor, tombol nilai, dan unduh kartu | Standarisasikan pemanggilan ikon aksi tabel | **Sedang (Medium)** |
 
 ---
 
@@ -110,7 +110,7 @@ sequenceDiagram
     participant Comp as komponen.ikon
     participant Pub as Views Publik & Layout
     participant Adm as Views Admin & Sidebar
-    participant Role as Views Tutor, Siswa, Asesor
+    participant Role as Views Tutor, Murid, Orang Tua
 
     Admin->>Comp: Validasi ketersediaan alias nama icon fungsional & brand
     Admin->>Pub: Refactor Floating WA, Footer Medsos, & Kontak ke x-komponen.ikon
@@ -122,4 +122,4 @@ sequenceDiagram
 ### Tahapan Eksekusi:
 1. **Tahap 1 (Prioritas Utama)**: Mengganti seluruh ikon Brand & Medsos pada `layouts/publik.blade.php`, `komponen/footer-publik.blade.php`, dan `publik/kontak.blade.php` dengan `<x-komponen.ikon nama="whatsapp|instagram|facebook|youtube" />`.
 2. **Tahap 2 (Prioritas Menengah)**: Menstandarisasikan tombol aksi berulang (Cetak, Unduh, Unggah, Kunci Integritas, Search, Filter) pada modul Keuangan, BOSP, dan Buku Induk.
-3. **Tahap 3 (Pembersihan)**: Menghapus seluruh SVG dekoratif yang tidak fungsional dari portal siswa, tutor, dan asesor.
+3. **Tahap 3 (Pembersihan)**: Menghapus seluruh SVG dekoratif yang tidak fungsional dari portal murid, tutor, dan orang tua.

@@ -184,14 +184,6 @@ class Pengguna extends Authenticatable
     }
 
     /**
-     * Cek apakah pengguna adalah Asesor Akreditasi.
-     */
-    public function isAsesor(): bool
-    {
-        return $this->peran === 'asesor' || $this->hasRole('asesor');
-    }
-
-    /**
      * Cek apakah pengguna adalah Tutor / Pendidik.
      */
     public function isTutor(): bool
@@ -232,14 +224,6 @@ class Pengguna extends Authenticatable
     }
 
     /**
-     * Penilaian akreditasi yang dilakukan oleh pengguna ini sebagai Asesor.
-     */
-    public function penilaianAsesor(): HasMany
-    {
-        return $this->hasMany(PenilaianAkreditasiAsesor::class, 'asesor_id');
-    }
-
-    /**
      * Relasi ke seluruh murid yang berada di bawah perwalian akun ini.
      */
     public function anakWali(): HasMany
@@ -270,14 +254,13 @@ class Pengguna extends Authenticatable
     }
 
     /**
-     * Label 6 peran resmi dalam Bahasa Indonesia.
+     * Label 5 peran resmi dalam Bahasa Indonesia.
      */
     public function getLabelPeranAttribute(): string
     {
         return match ($this->peran) {
             'admin' => 'Administrator',
             'kepala_sekolah' => 'Kepala Sekolah',
-            'asesor' => 'Asesor',
             'tutor' => 'Tutor',
             'murid', 'peserta_didik' => 'Murid',
             'orang_tua' => 'Orang Tua',

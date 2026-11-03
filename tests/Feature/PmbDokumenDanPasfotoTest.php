@@ -24,7 +24,7 @@ class PmbDokumenDanPasfotoTest extends TestCase
     {
         parent::setUp();
 
-        foreach (['super_admin', 'admin', 'kepala_sekolah', 'asesor', 'tutor', 'murid', 'orang_tua', 'peserta_didik'] as $role) {
+        foreach (['super_admin', 'admin', 'kepala_sekolah', 'tutor', 'murid', 'orang_tua', 'peserta_didik'] as $role) {
             Role::firstOrCreate(['name' => $role, 'guard_name' => 'web']);
         }
 

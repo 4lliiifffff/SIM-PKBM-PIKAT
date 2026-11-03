@@ -548,7 +548,7 @@ class BospLpjAdminController extends Controller
                 'nama_kepala' => ! empty($validated['nama_kepala']) ? $validated['nama_kepala'] : (string) setting('nama_pimpinan', 'Drs. H. Ahmad Sudrajat, M.Pd.'),
                 'nip_nik_kepala' => $validated['nip_nik_kepala'] ?? null,
                 'tempat_tanggal_pengesahan' => ! empty($validated['tempat_tanggal_pengesahan']) ? $validated['tempat_tanggal_pengesahan'] : ('Bekasi, '.now()->translatedFormat('d F Y')),
-                'catatan_kaki_cover' => ! empty($validated['catatan_kaki_cover']) ? $validated['catatan_kaki_cover'] : 'Disusun dan Disahkan untuk Keperluan Audit Dinas Pendidikan & Visitasi Asesor BAN-PDM',
+                'catatan_kaki_cover' => ! empty($validated['catatan_kaki_cover']) ? $validated['catatan_kaki_cover'] : 'Disusun dan Disahkan untuk Keperluan Audit Dinas Pendidikan & Visitasi Tim Akreditasi BAN-PDM',
                 'tampilkan_daftar_isi' => $request->has('tampilkan_daftar_isi') ? (bool) $request->input('tampilkan_daftar_isi') : true,
             ];
 

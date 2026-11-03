@@ -328,10 +328,6 @@ class SsoService
             return route('kepala_sekolah.dashboard');
         }
 
-        if ($pengguna->isAsesor()) {
-            return route('asesor.dashboard');
-        }
-
         if ($pengguna->isTutor()) {
             return route('tutor.dashboard');
         }

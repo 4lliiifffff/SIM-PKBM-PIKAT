@@ -20,7 +20,6 @@ class KehadiranBukuIndukButir16Test extends TestCase
 
     private Pengguna $admin;
 
-    private Pengguna $asesor;
 
     private Murid $siswa;
 
@@ -35,7 +34,6 @@ class KehadiranBukuIndukButir16Test extends TestCase
         parent::setUp();
 
         Role::firstOrCreate(['name' => 'admin', 'guard_name' => 'web']);
-        Role::firstOrCreate(['name' => 'asesor', 'guard_name' => 'web']);
 
         $this->admin = Pengguna::create([
             'nama' => 'Admin Pengelola',
@@ -46,16 +44,6 @@ class KehadiranBukuIndukButir16Test extends TestCase
             'status' => 'aktif',
         ]);
         $this->admin->assignRole('admin');
-
-        $this->asesor = Pengguna::create([
-            'nama' => 'Asesor BAN-PDM',
-            'nama_pengguna' => 'asesor_banpdm',
-            'email' => 'asesor_banpdm@example.com',
-            'kata_sandi' => Hash::make('password123'),
-            'peran' => 'asesor',
-            'status' => 'aktif',
-        ]);
-        $this->asesor->assignRole('asesor');
 
         $this->ta = TahunAjaran::create([
             'kode' => '2025/2026-GANJIL',
@@ -153,16 +141,4 @@ class KehadiranBukuIndukButir16Test extends TestCase
         $responseTampil->assertSee('Tingkat Kehadiran Murid');
     }
 
-    public function test_asesor_portal_displays_butir_16_attendance_audit_data(): void
-    {
-        $this->markTestSkipped('Portal asesor dinonaktifkan.');
-        $response = $this->actingAs($this->asesor)->get(
-            route('asesor.butir.tampil', 16)
-        );
-
-        $response->assertOk();
-        $response->assertSee('Rekapitulasi Kehadiran Warga Belajar');
-        $response->assertSee('Rata Rata Kehadiran Siswa');
-        $response->assertSee('90%');
-    }
 }

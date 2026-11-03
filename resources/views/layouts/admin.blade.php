@@ -73,26 +73,11 @@
                   { nama: 'Hasil Belajar Anak', url: '{{ route('orangtua.perkembangan') }}', kategori: 'Perkembangan' },
                   { nama: 'Kehadiran Anak', url: '{{ route('orangtua.kehadiran') }}', kategori: 'Perkembangan' },
                   { nama: 'Edit Profil Saya', url: '{{ route('orangtua.profil.index') }}', kategori: 'Sistem' },
-              @elseif(auth()->user()->peran === 'asesor')
-                  { nama: 'Dashboard Asesmen', url: '{{ route('asesor.dashboard') }}', kategori: 'Utama' },
-                  { nama: 'Standar 1 - SKL', url: '{{ route('asesor.standar.tampil', 1) }}', kategori: 'Akreditasi' },
-                  { nama: 'Standar 2 - Isi', url: '{{ route('asesor.standar.tampil', 2) }}', kategori: 'Akreditasi' },
-                  { nama: 'Standar 3 - Proses', url: '{{ route('asesor.standar.tampil', 3) }}', kategori: 'Akreditasi' },
-                  { nama: 'Standar 4 - PTK', url: '{{ route('asesor.standar.tampil', 4) }}', kategori: 'Akreditasi' },
-                  { nama: 'Standar 5 - Sarpras', url: '{{ route('asesor.standar.tampil', 5) }}', kategori: 'Akreditasi' },
-                  { nama: 'Standar 6 - Pengelolaan', url: '{{ route('asesor.standar.tampil', 6) }}', kategori: 'Akreditasi' },
-                  { nama: 'Standar 7 - Pembiayaan', url: '{{ route('asesor.standar.tampil', 7) }}', kategori: 'Akreditasi' },
-                  { nama: 'Standar 8 - Penilaian', url: '{{ route('asesor.standar.tampil', 8) }}', kategori: 'Akreditasi' },
-                  { nama: 'Buku Induk Murid', url: '{{ route('asesor.buku_induk.index') }}', kategori: 'Audit' },
-                  { nama: 'Berita Acara & Lembar Hasil Asesmen', url: '{{ route('asesor.laporan.index') }}', kategori: 'Laporan' },
-                  { nama: 'Edit Profil Saya', url: '{{ route('asesor.profil.index') }}', kategori: 'Pengguna' },
               @endif
-              @if(auth()->user()->peran !== 'asesor')
-                  @if(auth()->user()->peran !== 'orang_tua')
-                      { nama: 'Buka Presensi Pikat (SSO Otomatis)', url: '{{ route('sso.ke-presensi') }}', kategori: 'Ekosistem' },
-                  @endif
-                  { nama: 'Buka Lapor Pikat (SSO Pengaduan)', url: '{{ route('sso.ke-lapor') }}', kategori: 'Ekosistem' },
+              @if(auth()->user()->peran !== 'orang_tua')
+                  { nama: 'Buka Presensi Pikat (SSO Otomatis)', url: '{{ route('sso.ke-presensi') }}', kategori: 'Ekosistem' },
               @endif
+              { nama: 'Buka Lapor Pikat (SSO Pengaduan)', url: '{{ route('sso.ke-lapor') }}', kategori: 'Ekosistem' }
           ],
           get filteredMenuItems() {
               if (!this.searchQuery.trim()) return this.menuItems;

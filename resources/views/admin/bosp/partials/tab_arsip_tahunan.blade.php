@@ -74,7 +74,7 @@
                     <x-komponen.ikon nama="check" kelas="w-4 h-4 text-emerald-600" />
                     <span>Standar 6: Pembiayaan & Pengelolaan</span>
                 </div>
-                <span class="text-[11px] text-muted-500 block mt-1">Terhubung langsung ke instrumen audit Asesor BAN-PDM / Pengawas Dinas Pendidikan.</span>
+                <span class="text-[11px] text-muted-500 block mt-1">Terhubung langsung ke instrumen audit Akreditasi BAN-PDM / Pengawas Dinas Pendidikan.</span>
             </div>
         </div>
     </div>

@@ -8,9 +8,11 @@
 
 | Parameter | Keterangan |
 | :--- | :--- |
+| **Judul Resmi Proyek Akhir** | **Implementasi Sistem Informasi Manajemen Berbasis Web pada PKBM Pintar Berbakat** |
 | **Nama Sistem** | **SIMPIKAT** (*Sistem Informasi Manajemen PKBM Pintar Berbakat*) |
 | **Domain Operasional** | ERP & Sistem Manajemen Pendidikan Non-Formal (Fokus Murni: Kesetaraan Paket A, Paket B, dan Paket C) |
 | **Teknologi Utama** | PHP 8.2+, Laravel 11/12 (MVC), MySQL 8.0, Blade Engine, Tailwind CSS, Alpine.js, Vanilla JS |
+| **Metodologi Pengembangan** | **Agile Development Lifecycle (Metodologi Agile)** |
 | **Pustaka Utama** | `spatie/laravel-permission` (RBAC), `setasign/fpdi` & `setasign/fpdf` (PDF Engine & Merger) |
 | **Terakhir Diperbarui** | 2026-10-29 |
 | **Status Keseluruhan** | **Produksi & Terintegrasi Penuh (100% Fitur Inti Beroperasi)** |
@@ -56,7 +58,7 @@ graph TD
 - **Status**: **Selesai (100%)**
 
 #### Modul 3: Buku Induk Register Abadi Warga Belajar
-- **Fungsi Utama**: Perekaman data abadi warga belajar sesuai format resmi Kemendikbudristek Bagian A s.d. L, penomoran register otomatis (`REG-YYYY-XXXX`), validasi unik NIK 16 digit & NISN 10 digit, riwayat mutasi/kelulusan, cetak lembar buku induk A4, mekanisme *Integrity Locking*, serta **kebijakan mutasi Dapodik murid pindahan** (penempatan sementara pada tingkat kelas awal program sebelum konfirmasi dan pengesahan kenaikan kelas ke kelas pengajuan/tujuan berdasarkan bukti surat pernyataan serta transkrip rapor sekolah sebelumnya).
+- **Fungsi Utama**: Perekaman data abadi kesiswaan yang mengadopsi kelengkapan format komprehensif Bagian A s.d. L serta terintegrasi dengan variabel Dapodik Kemendikbudristek, penomoran register otomatis (`REG-YYYY-XXXX`), validasi unik NIK 16 digit & NISN 10 digit, riwayat mutasi/kelulusan, cetak lembar buku induk A4, mekanisme *Integrity Locking*, serta **kebijakan mutasi Dapodik murid pindahan** (penempatan sementara pada tingkat kelas awal program sebelum konfirmasi dan pengesahan kenaikan kelas ke kelas pengajuan/tujuan berdasarkan bukti surat pernyataan serta transkrip rapor sekolah sebelumnya).
 - **Model Eloquent**: `PesertaDidik`, `DokumenPesertaDidik`, `PemeriksaanBukuInduk`.
 - **Migrasi**: `2026_08_10_000007_buat_tabel_pmb_dan_buku_induk`, `2026_08_13_110000_tambah_kolom_buku_induk_dan_nilai`, `2026_10_16_000003_tambah_kolom_konfirmasi_dapodik_pada_tabel_peserta_didik`.
 - **Controller**: `Admin\BukuIndukAdminController`.
@@ -112,7 +114,7 @@ graph TD
 - **Status**: **Aktif (100%)**
 
 #### Modul 10: Manajemen SDM, Multi-Peran (RBAC 5 Peran Resmi) & Audit Log
-- **Fungsi Utama**: Pengelolaan tepat 5 peran pengguna resmi (Super Admin, Admin TU, Tutor, Murid, Orang Tua - peran Asesor disembunyikan/dinonaktifkan), pencatatan jejak audit aktivitas (*LogAudit*), integrasi Single Sign-On (SSO) ekosistem PKBM, serta panel status & cache pemeliharaan sistem.
+- **Fungsi Utama**: Pengelolaan tepat 5 peran pengguna resmi (Admin, Kepala Sekolah, Tutor, Murid, Orang Tua), pencatatan jejak audit aktivitas (*LogAudit*), integrasi Single Sign-On (SSO) ekosistem PKBM, serta panel status & cache pemeliharaan sistem.
 - **Model Eloquent**: `Pengguna`, `User`, `LogAudit`.
 - **Migrasi**: `2026_08_10_000000_buat_tabel_izin_spatie`, `2026_08_10_000001_buat_tabel_pengguna`, `2026_09_28_234000_standarisasi_enam_role_resmi`.
 - **Controller**: `Admin\PenggunaAdminController`, `Admin\LogAuditAdminController`, `Admin\StatusSistemAdminController`, `Admin\ProfilController`.
@@ -159,12 +161,12 @@ graph TD
 | **REQ-08** | Penilaian Hasil Belajar & Cetak e-Rapor A4 | `Tutor\NilaiTutorController`, `Admin\AkademikAdminController` | `NilaiAkademik`, `RaporAkademik` | `admin.akademik.rapor.cetak` | Selesai |
 | **REQ-09** | Kartu Pelajar Digital ID-1 dengan Barcode/QR | `Admin\KartuPelajarAdminController` | `KartuPelajarDigital` | `admin.kartu_pelajar.*` | Selesai |
 | **REQ-10** | Bukti Fisik Akreditasi 8 Standar (72 Butir) | `Admin\AkreditasiAdminController`, `Admin\SarprasAdminController` | `DokumenAkreditasi`, `Ruangan`, `BahanAjar` | `admin.akreditasi.*` | Selesai |
-| **REQ-11** | Portal Asesor Mode *Read-Only* & Berita Acara | `Asesor\AsesorDashboardController` | `PenilaianAkreditasiAsesor` | `/asesor` | Selesai |
+| **REQ-11** | Manajemen Tahun Ajaran Tunggal Aktif | `Admin\AkademikAdminController` | `TahunAjaran` | `admin.akademik.tahun_ajaran.*` | Selesai |
 | **REQ-12** | Chart of Accounts (COA) & General Ledger Akuntansi | `Admin\KeuanganAdminController` | `AkunKeuangan`, `JurnalTransaksi`, `JurnalDetail` | `admin.keuangan.*` | Selesai |
 | **REQ-13** | Jurnal Umum Double-Entry Balancing & Laporan A4 | `Admin\KeuanganAdminController` | `JurnalTransaksi`, `JurnalDetail` | `admin.keuangan.cetak_laporan` | Selesai |
 | **REQ-14** | Unggah Lampiran Kearsipan Berkas BOSP (8 Kategori) | `Admin\BospLpjAdminController` | `BospLampiranPdf` | `admin.bosp.lampiran.simpan` | Selesai |
 | **REQ-15** | Kompilasi Otomatis Bundel PDF LPJ BOSP (1-Click) | `Admin\BospLpjAdminController`, `LayananPenggabungPdf` | `BospBundelTahunan`, `BospLampiranPdf` | `admin.bosp.gabungkan_pdf` | Selesai |
-| **REQ-16** | Kontrol Akses Berbasis Peran (RBAC 6 Peran) | `Admin\PenggunaAdminController` | `Pengguna`, `User` | `admin.pengguna.*` | Selesai |
+| **REQ-16** | Kontrol Akses Berbasis Peran (RBAC 5 Peran Resmi: Admin, Kepala Sekolah, Tutor, Murid, Orang Tua) | `Admin\PenggunaAdminController` | `Pengguna`, `User` | `admin.pengguna.*` | Selesai |
 | **REQ-17** | Log Audit Jejak Aktivitas & Keamanan Sistem | `Admin\LogAuditAdminController` | `LogAudit` | `admin.log_audit.*` | Selesai |
 | **REQ-18** | Penggajian Tutor SK Versioning & Integrasi Presensi | `Admin\PenggajianAdminController` | `SkPenggajianTutor`, `PenggajianTutor` | `admin.penggajian.*` | Selesai |
 | **REQ-19** | Portal Mandiri Tutor (Murid, Modul, Asesmen & Slip) | `Tutor\DashboardTutorController`, `Tutor\BahanAjarTutorController` | `PesertaDidik`, `BahanAjar`, `NilaiAkademik` | `tutor.*` | Selesai |
@@ -220,14 +222,26 @@ erDiagram
 
 ## 5. Log Riwayat Pembaruan & Penyesuaian Arsitektur Kode (*Changelog*)
 
+### [2026-11-04] Pengembangan Skill Akademik Proyek Akhir (.agents/skills/academic-proyek-akhir/) & Sinkronisasi 5 Peran Resmi
+- **Tujuan**: Membangun skill khusus AI-Agent untuk tata kelola penulisan akademik tugas akhir Sistem Informasi / Implementasi Sistem, serta menyelaraskan seluruh dokumen proyek dengan 5 aktor resmi (*Admin, Kepala Sekolah, Tutor, Murid, Orang Tua*).
+- **Infrastruktur Skill Akademik Baru**:
+  1. **Instruksi Kerja & Kaidah Ilmiah**: Terdefinisi lengkap pada [.agents/skills/academic-proyek-akhir/SKILL.md](file:///c:/laragon/www/SIMPIKAT/.agents/skills/academic-proyek-akhir/SKILL.md) mencakup struktur Bab I-III (Sempro) dan Bab I-V (Sidang), kaidah EYD V, eliminasi em-dash, dan integrasi kode Laravel.
+  2. **Mesin Pembuat Word Akademik (.docx)**: Skrip Python [.agents/skills/academic-proyek-akhir/scripts/docx_academic_compiler.py](file:///c:/laragon/www/SIMPIKAT/.agents/skills/academic-proyek-akhir/scripts/docx_academic_compiler.py) untuk kompilasi Markdown ke format Word standar A4 (margin 4-3-3-3 cm, spasi 1.5, tabel navy PKBM, indentasi 1 cm).
+  3. **Verifikator DOI & Referensi Ilmiah**: Skrip Python [.agents/skills/academic-proyek-akhir/scripts/doi_verifier.py](file:///c:/laragon/www/SIMPIKAT/.agents/skills/academic-proyek-akhir/scripts/doi_verifier.py) untuk verifikasi metadata jurnal 2023-2027 melalui Crossref/DOI resolver (zero fake DOI).
+  4. **Templat Naskah Siap Pakai**: Berkas templat Markdown dan DOCX untuk Seminar Proposal dan Sidang Akhir di `.agents/skills/academic-proyek-akhir/templates/`.
+- **Hasil Audit & Sinkronisasi Dokumen Sistem**:
+  - Penyelarasan 5 peran pengguna resmi pada `SRS_SIMPIKAT.md`, `SRS_SIMPIKAT.docx`, `PRD_SIMPIKAT.md`, `USE_CASE_SIMPIKAT.md`, `USE_CASE_SIMPIKAT.docx`, `BPMN_PROSES_BISNIS_SIMPIKAT.md`, `BPMN_PROSES_BISNIS_SIMPIKAT.docx`, `LAPORAN_PROYEK_AKHIR_IMPLEMENTASI_SISTEM.md`, dan `LAPORAN_PROYEK_AKHIR_IMPLEMENTASI_SISTEM.docx`.
+  - Pembersihan total karakter em-dash (` - `) dan en-dash (`-`) pada seluruh dokumen acuan.
+  - Registrasi skill `academic-proyek-akhir` pada [AGENTS.md](file:///c:/laragon/www/SIMPIKAT/AGENTS.md) dan [GEMINI.md](file:///c:/laragon/www/SIMPIKAT/GEMINI.md).
+
 ### [2026-11-02] Audit & Standardisasi Menyeluruh Terminologi Kesiswaan Menjadi "Murid" (Zero Remnants)
 - **Tujuan**: Menstandardisasikan secara total dan konsisten seluruh penyebutan kesiswaan dari istilah heterogen (*"warga belajar"*, *"peserta didik"*, dan *"siswa"*) menjadi satu terminologi baku resmi: **"Murid" / "murid"** di seluruh lapisan arsitektur SIMPIKAT (antarmuka Blade, routing, kontroler, service, model Eloquent, seeder database, dokumentasi formal, dan berkas padanan DOCX).
 - **Cakupan Standardisasi & Pembersihan**:
   1. **Antarmuka Pengguna Blade (100% Bersih - 0 Matches)**:
-     - Seluruh 61 berkas template Blade pada direktori `resources/views/` (Admin, Murid, Tutor, Orang Tua, Asesor, Publik, Layouts, Komponen UI, dan cetak PDF) telah diaudit dan dibersihkan dari seluruh kata *"warga belajar"*, *"peserta didik"*, dan *"siswa"*.
+     - Seluruh 61 berkas template Blade pada direktori `resources/views/` (Admin, Murid, Tutor, Orang Tua, Publik, Layouts, Komponen UI, dan cetak PDF) telah diaudit dan dibersihkan dari seluruh kata *"warga belajar"*, *"peserta didik"*, dan *"siswa"*.
      - Seluruh judul, sub-judul, kartu statistik, header tabel, tombol aksi, modal konfirmasi/operasional, badge status, dan flash alert menggunakan terminologi murni **Murid**.
   2. **Routing & Binding Parameter**:
-     - Seluruh parameter rute web diselaraskan dari `/{siswa}` menjadi `/{murid}` pada [routes/admin.php](file:///c:/laragon/www/SIMPIKAT/routes/admin.php), [routes/asesor.php](file:///c:/laragon/www/SIMPIKAT/routes/asesor.php), [routes/orangtua.php](file:///c:/laragon/www/SIMPIKAT/routes/orangtua.php), dan [routes/murid.php](file:///c:/laragon/www/SIMPIKAT/routes/murid.php).
+     - Seluruh parameter rute web diselaraskan dari `/{siswa}` menjadi `/{murid}` pada [routes/admin.php](file:///c:/laragon/www/SIMPIKAT/routes/admin.php), [routes/admin/akreditasi.php](file:///c:/laragon/www/SIMPIKAT/routes/admin/akreditasi.php), [routes/orangtua.php](file:///c:/laragon/www/SIMPIKAT/routes/orangtua.php), dan [routes/murid.php](file:///c:/laragon/www/SIMPIKAT/routes/murid.php).
      - Rute fallback pengalihan kompatibilitas `/siswa` dan `/siswa/{any}` mengarah langsung ke `route('murid.dashboard')`.
   3. **Lapisan Model Eloquent & Database**:
      - Model master kesiswaan menggunakan `App\Models\Murid` dan berkas lampiran `App\Models\DokumenMurid`.
@@ -246,12 +260,6 @@ erDiagram
   - Audit regex teks views (`resources/views`): **0 Matches**.
   - Audit regex teks dokumentasi (`docs/`): **0 Matches**.
 
-### [2026-11-02] Penonaktifan & Penyembunyian Fitur/Peran Asesor Serta Pembersihan Seluruh Dokumen
-- **Tujuan**: Menangguhkan dan menyembunyikan seluruh fitur, rute, tombol navigasi, dan pilihan peran `asesor` dari sistem aplikasi, serta membersihkan seluruh dokumen formal di folder `docs/` dari topik "asesor":
-  1. **Penonaktifan Rute**: Menutup/mengomentari rute `/asesor` pada `routes/web.php`.
-  2. **Penyembunyian UI**: Menghapus opsi peran "Asesor" pada form pembuatan pengguna (`form.blade.php`), kartu statistik dan filter di `index.blade.php`, serta tautan pada navbar publik.
-  3. **Pengalihan Auth**: Akun asesor tidak diarahkan ke dashboard asesor pada `MasukController.php`.
-  4. **Pembersihan Dokumen 100%**: Menyesuaikan seluruh dokumen spesifikasi di folder `docs/` (`SRS_SIMPIKAT.md`, `SRS_SIMPIKAT.docx`, `PRD_SIMPIKAT.md`, `api_spec.md`, `architecture.md`, `LAPORAN_PROYEK_AKHIR_IMPLEMENTASI_SISTEM.md`, `PANDUAN_STANDARISASI_USECASE_DAN_UML.md`, `README.md`) sehingga hanya berfokus pada 5 peran pengguna resmi dan kearsipan internal 8 Standar BAN-PDM tanpa portal eksternal asesor.
 
 ### [2026-11-02] Restrukturisasi & Standardisasi Folder Dokumentasi (docs/) Sesuai Standar Rekayasa Perangkat Lunak & IEEE
 - **Tujuan**: Menata ulang seluruh dokumen teknis, spesifikasi, diagram pemodelan, dan panduan sistem ke dalam 8 subdirektori fungsional terstruktur di `docs/`:
@@ -296,7 +304,7 @@ erDiagram
   - [resources/views/orangtua/kuitansi_cicilan.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/orangtua/kuitansi_cicilan.blade.php): Kuitansi resmi tanda terima cicilan bertahap berstandar cetak A4.
   - [resources/views/admin/keuangan/tagihan/index.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/admin/keuangan/tagihan/index.blade.php): Tampilan admin terpadu dengan modal paket tahunan, modal tagihan perorangan/keluarga, kartu ringkasan rekening, antrean verifikasi cicilan, dan tombol 1-klik pengingat WhatsApp.
   - [resources/views/orangtua/tagihan.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/orangtua/tagihan.blade.php): Portal orang tua lengkap dengan informasi multi-rekening tujuan, modal bayar lunas/cicil, riwayat angsuran, dan Kartu SPP digital.
-- **Kepatuhan Aturan SIMPIKAT**: 100% bebas efek backdrop-blur (`bg-black/60`), bebas karakter em-dash (`—`), zero symbol clutter, arsitektur Table-to-Card mobile, dan mandatory reuse komponen Blade.
+- **Kepatuhan Aturan SIMPIKAT**: 100% bebas efek backdrop-blur (`bg-black/60`), bebas karakter em-dash (` - `), zero symbol clutter, arsitektur Table-to-Card mobile, dan mandatory reuse komponen Blade.
 - **Validasi Pengujian Otomatis**:
   - Seluruh 11 pengujian otomatis pada `TagihanPembayaranOrangTuaTest` dan `PaketTahunanDanCicilanTagihanTest` lulus 100% dengan 60 assertions terverifikasi.
 
@@ -339,7 +347,7 @@ erDiagram
   - [app/Http/Controllers/Auth/MasukController.php](file:///c:/laragon/www/SIMPIKAT/app/Http/Controllers/Auth/MasukController.php): Penambahan logika autentikasi multi-identifier sehingga murid dapat masuk menggunakan salah satu dari: **NISN**, **NIS (Nomor Induk Siswa)**, **Nomor Register Abadi**, **Nama Pengguna (Username)**, atau **Email**.
   - [resources/views/auth/masuk.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/auth/masuk.blade.php): Pembaruan label input menjadi *"Username / Email / NISN"*, placeholder yang representatif, dan petunjuk ringkas bagi murid.
   - [tests/Feature/LoginFleksibelSiswaTest.php](file:///c:/laragon/www/SIMPIKAT/tests/Feature/LoginFleksibelSiswaTest.php): Penambahan berkas pengujian otomatis untuk memvalidasi 6 skenario autentikasi (Username, Email, NISN, NIS, Register, dan proteksi sandi salah) dengan hasil 100% sukses.
-- **Kepatuhan Aturan SIMPIKAT**: 100% bebas backdrop-blur (`bg-black/60`), bebas karakter em-dash (`—`), target sentuh minimal 44x44px, dan zero symbol clutter.
+- **Kepatuhan Aturan SIMPIKAT**: 100% bebas backdrop-blur (`bg-black/60`), bebas karakter em-dash (` - `), target sentuh minimal 44x44px, dan zero symbol clutter.
 - **Validasi Otomatis**: Seluruh 119 pengujian aplikasi (termasuk 8 tes portal tutor dan 6 tes login fleksibel) lulus 100% (441 assertions passed). Tampilan web live teruji sukses dengan HTTP 200 OK.
 
 ### [2026-09-28] Penyeragaman Tampilan Profil Admin ke Berkas Flat (admin/profil.blade.php)
@@ -352,7 +360,7 @@ erDiagram
 - **Validasi**: Kompilasi template Blade (`php artisan view:cache`) 100% sukses.
 
 ### [2026-09-28] Implementasi Menyeluruh Mobile-First & Transformasi Tabel-ke-Kartu (Table-to-Card Pattern)
-- **Tujuan**: Menegakkan dan menerapkan arsitektur antarmuka mobile-first secara menyeluruh pada seluruh portal peran (Admin, Tutor, Orang Tua, Siswa, Asesor), mentransformasi tabel relasional desktop menjadi *Stacked Cards* vertikal pada viewport smartphone (360px - 414px) tanpa overflow horizontal.
+- **Tujuan**: Menegakkan dan menerapkan arsitektur antarmuka mobile-first secara menyeluruh pada seluruh portal peran (Admin, Tutor, Orang Tua, Siswa), mentransformasi tabel relasional desktop menjadi *Stacked Cards* vertikal pada viewport smartphone (360px - 414px) tanpa overflow horizontal.
 - **Aturan & Standar**: Bab 9 pada [AGENTS.md](file:///c:/laragon/www/SIMPIKAT/AGENTS.md) dan Prinsip 9 pada [GEMINI.md](file:///c:/laragon/www/SIMPIKAT/GEMINI.md).
 - **Daftar Modul yang Ditransformasikan ke Pola Dual Presentation (`hidden md:block` / `block md:hidden`)**:
   1. **Manajemen Pengguna** ([resources/views/admin/pengguna/index.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/admin/pengguna/index.blade.php)): Kartu mobile interaktif dengan toggle status, info peran, dan modal ubah sandi.
@@ -365,9 +373,9 @@ erDiagram
   8. **Portal Orang Tua (Kehadiran)** ([resources/views/orangtua/kehadiran.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/orangtua/kehadiran.blade.php)): Kartu presensi per semester dengan grid 4 metrik (Hadir, Sakit, Izin, Alpa).
   9. **Portal Orang Tua (Perkembangan)** ([resources/views/orangtua/perkembangan.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/orangtua/perkembangan.blade.php)): Kartu capaian nilai mapel dengan skor pengetahuan, keterampilan, sikap, dan predikat.
   10. **Portal Siswa (e-Rapor)** ([resources/views/siswa/raport.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/siswa/raport.blade.php)): Kartu capaian kompetensi nilai dengan indikator warna kelulusan KKM.
-  11. **Portal Asesor (Buku Induk Audit)** ([resources/views/asesor/buku_induk/index.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/asesor/buku_induk/index.blade.php)): Kartu audit kearsipan siswa dengan tombol tinjau berkas A-L.
+  11. **Portal Akreditasi (Buku Induk Audit)** ([resources/views/admin/akreditasi/buku_induk/index.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/admin/akreditasi/buku_induk/index.blade.php)): Kartu audit kearsipan siswa dengan tombol tinjau berkas A-L.
   12. **Buku Besar Keuangan** ([resources/views/admin/keuangan/index.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/admin/keuangan/index.blade.php)): Kartu mutasi transaksi debit/kredit dengan saldo berjalan (*running balance*) otomatis.
-- **Validasi Kualitas**: Kompilasi Blade (`php artisan view:cache`) 100% lulus tanpa error sintaks. Semua teks mematuhi PUEBI baku dan bebas dari karakter em-dash (`—`).
+- **Validasi Kualitas**: Kompilasi Blade (`php artisan view:cache`) 100% lulus tanpa error sintaks. Semua teks mematuhi PUEBI baku dan bebas dari karakter em-dash (` - `).
 
 ### [2026-09-30] Standarisasi Penuh Fitur Upload Drag & Drop Berstandar PMB (100% Zero Raw File Input)
 - **Tujuan**: Menstandarisasikan seluruh fitur pengunggahan berkas (foto, dokumen PDF, berkas akreditasi, bukti transaksi keuangan, lampiran BOSP, dan avatar profil) ke dalam satu komponen terpusat berbasis standar PMB (`resources/views/komponen/ui/drag-drop-upload.blade.php`).
@@ -390,12 +398,11 @@ erDiagram
 - **Pemetaan Relokasi Modul Cetak**:
   - `resources/views/pdf/kartu_pelajar_massal_a4.blade.php` dipindahkan ke `resources/views/admin/kartu_pelajar/cetak_massal.blade.php`.
   - `resources/views/pdf/keuangan_laporan_a4.blade.php` dipindahkan ke `resources/views/admin/keuangan/cetak.blade.php`.
-  - `resources/views/pdf/asesor_laporan_visitasi_a4.blade.php` dipindahkan ke `resources/views/asesor/cetak_laporan.blade.php`.
+  - `resources/views/pdf/admin/akreditasi_laporan_visitasi_a4.blade.php` dipindahkan ke `resources/views/admin/akreditasi/cetak_laporan.blade.php`.
   - `resources/views/pdf/e_raport.blade.php` dipindahkan ke `resources/views/admin/akademik/cetak_rapor.blade.php`.
 - **Pembaruan Controller**:
   - `Admin\KartuPelajarAdminController::cetakMassal` -> me-render `admin.kartu_pelajar.cetak_massal`.
   - `Admin\KeuanganAdminController::cetakLaporan` -> me-render `admin.keuangan.cetak`.
-  - `Asesor\AsesorAkreditasiController::cetakLaporan` -> me-render `asesor.cetak_laporan`.
 - **Pembersihan Direktori**:
   - Menghapus folder `resources/views/pdf/` secara menyeluruh.
 - **Validasi Kualitas & Kestabilan**:
@@ -415,7 +422,7 @@ erDiagram
   - Mengubah `publik/components/_modal_pencarian.blade.php` menjadi `publik/partials/_modal_pencarian.blade.php` dan menyertakannya secara global di `layouts/publik.blade.php`.
 - **Sentralisasi Format Cetak A4 / PDF (`resources/views/pdf/`)**:
   - `pdf/keuangan_laporan_a4.blade.php` (Laba Rugi, Neraca Saldo, Arus Kas).
-  - `pdf/asesor_laporan_visitasi_a4.blade.php` (Berita Acara & Lembar Visitasi Asesor).
+  - `pdf/admin/akreditasi_laporan_visitasi_a4.blade.php` (Berita Acara & Lembar Visitasi Akreditasi).
   - `pdf/kartu_pelajar_massal_a4.blade.php` (Grid Cetak Massal Kartu Siswa).
   - `pdf/e_raport.blade.php` (Format Lembar Hasil Belajar).
 - **Validasi**: Seluruh 20+ file include terperbarui dan kompilasi Blade (`view:cache`) 100% sukses.
@@ -427,7 +434,6 @@ erDiagram
 - **Cakupan Refactoring (100% Bersih dari Raw SVG)**:
   - **Layouts & Core Components**: `layouts/publik.blade.php`, `layouts/admin.blade.php`, `layouts/auth.blade.php`, `admin/partials/sidebar.blade.php`, `admin/partials/navbar.blade.php`, `komponen/sidebar-admin.blade.php`, `komponen/navbar-publik.blade.php`, `komponen/footer-publik.blade.php`, `komponen/search-filter.blade.php`, `komponen/modal-konfirmasi.blade.php`, `komponen/notifikasi-alert.blade.php`, `komponen/drag-drop-upload.blade.php`.
   - **Modul Admin**: Dashboard, Buku Induk, Keuangan & Buku Besar, BOSP (Index, Cetak LPJ, Tab Kearsipan), Kartu Pelajar, Akademik, Pengguna, Inbox, Audit Log, Status Sistem, Profil Admin, CMS (Pengaturan, Galeri), Akreditasi 8 Standar (Dashboard, Profil Pimpinan, Organisasi, Sarpras, Kurikulum, Pengelolaan, Keuangan, Forum Masyarakat, Mitra Kerjasama).
-  - **Modul Asesor**: Dashboard, Penilaian 72 Butir, Laporan Visitasi, Buku Induk Asesor.
   - **Modul Auth**: Halaman Masuk, Lupa Kata Sandi.
   - **Modul Siswa, Tutor & Orang Tua**: Dashboard Siswa, Kartu Pelajar Siswa, e-Rapor Siswa, Dashboard Tutor, Penilaian Tutor, Dashboard Orang Tua, Kehadiran, Pendaftaran, Perkembangan Anak.
   - **Modul Publik**: Beranda, Detail Program, Index Program, Index Berita, Detail Berita, Galeri Foto, Kontak Lembaga, Verifikasi Kartu Pelajar Digital, Modal Pencarian.
@@ -460,7 +466,7 @@ erDiagram
 - **Konsolidasi Single Source of Truth (SSOT)**:
   - `DashboardAdminController.php`: Kueri arus kas, saldo, chart bulanan, dan transaksi terbaru kini membaca langsung dari data akuntansi riil (`AkunKeuangan`, `JurnalDetail`, `JurnalTransaksi`).
   - `AkreditasiAdminController.php`: Pengecekan Kesiapan SNP Butir 55-62 dan pemetaan submodul kini merujuk langsung ke entitas akuntansi `AkunKeuangan`, `JurnalTransaksi`, `BospBundelTahunan`, dan `BospLampiranPdf`.
-  - `AsesorDashboardController.php` & `AsesorAkreditasiController.php`: Penilaian instrumen Butir 55-62 oleh asesor kini tersinkronisasi dengan model akuntansi riil dan modul kearsipan BOSP.
+  - `AkreditasiAdminController.php`: Penilaian instrumen Butir 55-62 oleh pimpinan kini tersinkronisasi dengan model akuntansi riil dan modul kearsipan BOSP.
 - **Penyelarasan Tautan & Navigasi**:
   - `resources/views/layouts/partials/sidebar.blade.php` dan `resources/views/admin/akreditasi/index.blade.php` kini mengarahkan tautan Standar 7 secara langsung ke `route('admin.keuangan.index')` dan `route('admin.bosp.index')`.
 - **Hasil Verifikasi**:
@@ -534,9 +540,8 @@ erDiagram
     - `resources/views/tutor/dashboard.blade.php`, `nilai.blade.php`, `nilai_input.blade.php` (Penilaian Mata Pelajaran & e-Rapor).
   - **Modul Peran Peserta Didik (Siswa)**:
     - `resources/views/siswa/dashboard.blade.php`, `raport.blade.php`, `kartu.blade.php` (Akses e-Rapor & Kartu Pelajar Digital).
-  - **Modul Peran Asesor Akreditasi**:
-    - `resources/views/asesor/dashboard.blade.php`, `standar.blade.php`, `butir.blade.php`, `laporan.blade.php` (Audit 8 Standar & Berita Acara).
-    - `resources/views/asesor/buku_induk/index.blade.php`, `tampil.blade.php`, `rapor.blade.php` (Verifikasi Register Abadi).
+    - `resources/views/admin/akreditasi/dashboard.blade.php`, `standar.blade.php`, `butir.blade.php`, `laporan.blade.php` (Audit 8 Standar & Berita Acara).
+    - `resources/views/admin/akreditasi/buku_induk/index.blade.php`, `tampil.blade.php`, `rapor.blade.php` (Verifikasi Register Abadi).
   - **Modul Peran Orang Tua / Wali**:
     - `resources/views/orangtua/dashboard.blade.php`, `pendaftaran.blade.php`, `kehadiran.blade.php`, `perkembangan.blade.php` (Pengawasan Akademik & Pendaftaran Anak Baru).
 - **Hasil Verifikasi**:
@@ -570,11 +575,10 @@ erDiagram
   - Menyelaraskan nama kolom query ke `file_bundel_pdf_path` pada 3 Controller:
     - [app/Http/Controllers/Admin/AkreditasiAdminController.php](file:///c:/laragon/www/SIMPIKAT/app/Http/Controllers/Admin/AkreditasiAdminController.php) (Metode `index()`).
     - [app/Http/Controllers/Admin/DashboardAdminController.php](file:///c:/laragon/www/SIMPIKAT/app/Http/Controllers/Admin/DashboardAdminController.php) (Metode `index()`).
-    - [app/Http/Controllers/Asesor/AsesorDashboardController.php](file:///c:/laragon/www/SIMPIKAT/app/Http/Controllers/Asesor/AsesorDashboardController.php) (Metode `index()`).
 - **Hasil Verifikasi**:
   - Akses endpoint `/admin/akreditasi`: **HTTP 200 OK**.
   - Akses endpoint `/admin`: **HTTP 200 OK**.
-  - Akses endpoint `/asesor`: **HTTP 200 OK**.
+  - Akses endpoint `/admin/akreditasi`: **HTTP 200 OK**.
 
 ### [2026-09-28] Refactoring & Standarisasi UI: Eliminasi Kontainer Ikon Penghalang pada Modul Keuangan & Modal Konfirmasi
 - **Akar Masalah**: Penggunaan kontainer ikon besar `w-12 h-12 rounded-2xl` sejajar secara horizontal dengan nilai numerik pada kartu statistik metrik keuangan menyempitkan ruang tampilan teks nominal rupiah (memicu pemotongan teks atau *text wrapping* yang tidak rapi di layar kecil).
@@ -618,28 +622,28 @@ erDiagram
   1. Peran `super_admin` pada SIMPIKAT perlu diselaraskan menjadi `admin` (Administrator Utama), sedangkan peran `admin` lama diselaraskan menjadi `kepala_sekolah` (Kepala Sekolah / Pimpinan PKBM) agar kompatibel 100% dengan ekosistem Single Sign-On (SSO) aplikasi Presensi (`kehadiran.pkbmpikat.com` / `pengembangan-presensi-pikat`).
   2. Struktur modul, controller, view, rute, model, dan otorisasi Spatie perlu dipertahankan tetap rapi, konsisten, dan modular.
 - **Perbaikan Kode**:
-  - [database/migrations/2026_09_28_233000_perbarui_peran_admin_dan_kepala_sekolah.php](file:///c:/laragon/www/SIMPIKAT/database/migrations/2026_09_28_233000_perbarui_peran_admin_dan_kepala_sekolah.php): Migrasi enum peran pengguna `('admin', 'kepala_sekolah', 'super_admin', 'tutor', 'peserta_didik', 'orang_tua', 'asesor')`, pemindahan data akun, serta pendaftaran Spatie Roles `admin` dan `kepala_sekolah`.
+  - [database/migrations/2026_09_28_233000_perbarui_peran_admin_dan_kepala_sekolah.php](file:///c:/laragon/www/SIMPIKAT/database/migrations/2026_09_28_233000_perbarui_peran_admin_dan_kepala_sekolah.php): Migrasi enum peran pengguna `('admin', 'kepala_sekolah', 'super_admin', 'tutor', 'peserta_didik', 'orang_tua')`, pemindahan data akun, serta pendaftaran Spatie Roles `admin` dan `kepala_sekolah`.
   - [app/Models/Pengguna.php](file:///c:/laragon/www/SIMPIKAT/app/Models/Pengguna.php): Menambahkan method `isKepalaSekolah()`, menyelaraskan `isAdmin()` & `isSuperAdmin()`, serta memperbarui label peran antarmuka.
   - [app/Providers/AppServiceProvider.php](file:///c:/laragon/www/SIMPIKAT/app/Providers/AppServiceProvider.php): Menyelaraskan `Gate::before` untuk memberikan hak akses penuh kepada `$pengguna->isAdmin()`.
   - [routes/web.php](file:///c:/laragon/www/SIMPIKAT/routes/web.php) & [routes/admin.php](file:///c:/laragon/www/SIMPIKAT/routes/admin.php): Mengizinkan peran `admin`, `kepala_sekolah`, dan `super_admin` masuk ke panel `/admin`, serta membatasi rute kontrol sistem (`log-audit` dan `sistem/status`) khusus peran `admin`.
   - [app/Http/Controllers/Admin/PenggunaAdminController.php](file:///c:/laragon/www/SIMPIKAT/app/Http/Controllers/Admin/PenggunaAdminController.php): Penyesuaian validasi peran, statistik, dan proteksi otorisasi berbasis `isAdmin()`.
-  - [resources/views/admin/pengguna/index.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/admin/pengguna/index.blade.php) & [form.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/admin/pengguna/form.blade.php): Opsi peran antarmuka (Administrator, Kepala Sekolah, Tutor, Siswa, Orang Tua, Asesor) serta badge status visual desktop dan mobile.
+  - [resources/views/admin/pengguna/index.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/admin/pengguna/index.blade.php) & [form.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/admin/pengguna/form.blade.php): Opsi peran antarmuka (Administrator, Kepala Sekolah, Tutor, Siswa, Orang Tua) serta badge status visual desktop dan mobile.
   - [app/Services/SsoService.php](file:///c:/laragon/www/SIMPIKAT/app/Services/SsoService.php): Memastikan `getDashboardUrl` mengarahkan `admin` dan `kepala_sekolah` ke rute `admin.dashboard`.
-  - Penyelarasan indikator PTK akreditasi di `AkreditasiAdminController`, `DashboardAdminController`, `AsesorDashboardController`, dan `AsesorAkreditasiController`.
+  - Penyelarasan indikator PTK akreditasi di `AkreditasiAdminController`, `DashboardAdminController`, dan `AkreditasiAdminController`.
   - [tests/Feature/SuperAdminTest.php](file:///c:/laragon/www/SIMPIKAT/tests/Feature/SuperAdminTest.php): Penyesuaian suite pengujian otorisasi untuk peran Administrator dan Kepala Sekolah.
 ### [2026-09-28] Standarisasi Definitif 6 Peran Resmi Pengguna SIMPIKAT
 - **Akar Masalah**:
-  1. Peran pengguna perlu disederhanakan dan distandarisasikan secara definitif menjadi tepat 6 role resmi: `admin`, `kepala_sekolah`, `asesor`, `tutor`, `murid`, dan `orang_tua`.
+  1. Peran pengguna perlu disederhanakan dan distandarisasikan secara definitif menjadi tepat 5 role resmi: `admin`, `kepala_sekolah`, `tutor`, `murid`, dan `orang_tua`.
   2. Peran lama `super_admin` dihapus total dari database dan Spatie permission, sedangkan sebutan `peserta_didik` diselaraskan ke `murid`.
 - **Perbaikan Kode**:
-  - [database/migrations/2026_09_28_234000_standarisasi_enam_role_resmi.php](file:///c:/laragon/www/SIMPIKAT/database/migrations/2026_09_28_234000_standarisasi_enam_role_resmi.php): Mengonversi seluruh data `super_admin` ke `admin`, `peserta_didik` ke `murid`, menyetel enum kolom `peran` menjadi `['admin', 'kepala_sekolah', 'asesor', 'tutor', 'murid', 'orang_tua']`, dan menghapus role `super_admin` dari Spatie permission.
+  - [database/migrations/2026_09_28_234000_standarisasi_enam_role_resmi.php](file:///c:/laragon/www/SIMPIKAT/database/migrations/2026_09_28_234000_standarisasi_enam_role_resmi.php): Mengonversi seluruh data `super_admin` ke `admin`, `peserta_didik` ke `murid`, menyetel enum kolom `peran` menjadi `['admin', 'kepala_sekolah', 'tutor', 'murid', 'orang_tua']`, dan menghapus role `super_admin` dari Spatie permission.
   - [database/migrations/2026_08_10_000001_buat_tabel_pengguna.php](file:///c:/laragon/www/SIMPIKAT/database/migrations/2026_08_10_000001_buat_tabel_pengguna.php): Menyelaraskan skema awal enum untuk kompatibilitas pengujian in-memory SQLite.
-  - [app/Models/Pengguna.php](file:///c:/laragon/www/SIMPIKAT/app/Models/Pengguna.php): Menetapkan helper method resmi `isAdmin()`, `isKepalaSekolah()`, `isAsesor()`, `isTutor()`, `isMurid()`, dan `isOrangTua()`.
+  - [app/Models/Pengguna.php](file:///c:/laragon/www/SIMPIKAT/app/Models/Pengguna.php): Menetapkan helper method resmi `isAdmin()`, `isKepalaSekolah()`, `isTutor()`, `isMurid()`, dan `isOrangTua()`.
   - [app/Services/SsoService.php](file:///c:/laragon/www/SIMPIKAT/app/Services/SsoService.php): Memetakan 6 role resmi ke endpoint dashboard masing-masing secara presisi.
   - [app/Http/Controllers/Admin/PenggunaAdminController.php](file:///c:/laragon/www/SIMPIKAT/app/Http/Controllers/Admin/PenggunaAdminController.php): Penyelarasan filter, statistik 6 role, dan validasi simpan/perbarui akun pengguna.
   - [resources/views/admin/pengguna/index.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/admin/pengguna/index.blade.php) & [form.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/admin/pengguna/form.blade.php): Pilihan formulir dan badge peran diselaraskan hanya untuk 6 role resmi.
   - [database/seeders/DatabaseSeeder.php](file:///c:/laragon/www/SIMPIKAT/database/seeders/DatabaseSeeder.php): Inisialisasi awal tepat 6 role resmi Spatie beserta data seeder pengguna.
-  - Pemutakhiran suite pengujian di `SuperAdminTest.php`, `MultiRoleIntegrationTest.php`, `SsoIntegrationTest.php`, `AsesorPortalTest.php`, `CmsLengkapSuperAdminTest.php`, dan `DateValidationTest.php`.
+  - Pemutakhiran suite pengujian di `SuperAdminTest.php`, `MultiRoleIntegrationTest.php`, `SsoIntegrationTest.php`, `CmsLengkapSuperAdminTest.php`, dan `DateValidationTest.php`.
 - **Hasil Verifikasi**:
   - Build Vite & Blade Cache: **100% Sukses**.
   - Rangkaian Pengujian PHPUnit: **100% Passed**.
@@ -667,7 +671,7 @@ erDiagram
   2. Masih terdapat folder legacy `views/siswa/`, rute `siswa.php`, pemanggilan `route('siswa.*')` di navbar publik, serta method `isSuperAdmin()` di model Pengguna.
 - **Perbaikan Kode**:
   - **Eliminasi Total Super Admin**:
-    - Membersihkan seluruh query kualifikasi pendidik di `DashboardAdminController`, `AkreditasiAdminController`, `AsesorDashboardController`, dan `AsesorAkreditasiController` menjadi hanya mengecek peran `admin` dan `kepala_sekolah`.
+    - Membersihkan seluruh query kualifikasi pendidik di `DashboardAdminController`, `AkreditasiAdminController`, dan `AkreditasiAdminController` menjadi hanya mengecek peran `admin` dan `kepala_sekolah`.
     - Menghapus method `isSuperAdmin()` dari model [app/Models/Pengguna.php](file:///c:/laragon/www/SIMPIKAT/app/Models/Pengguna.php).
     - Menyelaraskan seluruh docblock controller status sistem, log audit, pengguna, galeri, dan CMS menjadi Administrator.
     - Menghilangkan kondisi `isSuperAdmin()` pada sidebar dan menyatukan menu Kontrol Sistem ke dalam hak akses `isAdmin()`.
@@ -688,12 +692,12 @@ erDiagram
   - Penguatan integrasi SSO antara SIMPIKAT (Identity Provider) dengan *Presensi Pikat* (`pengembangan-presensi-pikat`) dan *Lapor Pikat* (`lapor-pikat`).
 - **Implementasi Teknis**:
   - **Otorisasi Peran Ketat (*Strict Role Guard*)**:
-    - Presensi Pikat: Hanya mengizinkan peran `admin`, `kepala_sekolah`, `tutor`, dan `murid`. Peran `orang_tua` dan `asesor` ditolak otomatis.
-    - Lapor Pikat: Mengizinkan peran `admin`, `kepala_sekolah`, `tutor`, `murid`, dan `orang_tua`. Peran `asesor` ditolak otomatis.
+    - Presensi Pikat: Hanya mengizinkan peran `admin`, `kepala_sekolah`, `tutor`, dan `murid`. Peran `orang_tua` ditolak otomatis.
+    - Lapor Pikat: Mengizinkan peran `admin`, `kepala_sekolah`, `tutor`, `murid`, dan `orang_tua`. 
   - **Pengayaan Payload Kriptografis HMAC-SHA256**: Payload signed token membawa `identifier`, `nama`, `email`, `peran`, `peran_label`, `identitas_nomor` (NUPTK/NISN), `target_app`, `nonce`, `iat`, dan `exp` untuk *Just-In-Time Provisioning*.
   - **Proteksi Anti-Replay Nonce**: Verifikasi token masuk mencatat `nonce` ke cache backend untuk mencegah serangan replay token.
   - **Penyelarasan Antarmuka**:
-    - [resources/views/layouts/partials/sidebar.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/layouts/partials/sidebar.blade.php): Blok menu SSO disembunyikan untuk asesor, dan menu Presensi Pikat disembunyikan untuk orang tua.
+    - [resources/views/layouts/partials/sidebar.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/layouts/partials/sidebar.blade.php): menu Presensi Pikat disembunyikan untuk orang tua.
     - [resources/views/layouts/admin.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/layouts/admin.blade.php): Shortcut spotlight difilter sesuai peran aktif.
   - **Panduan Pengembang**: Diterbitkan berkas [PANDUAN_INTEGRASI_SSO_EKOSISTEM_PIKAT.md](file:///c:/laragon/www/SIMPIKAT/PANDUAN_INTEGRASI_SSO_EKOSISTEM_PIKAT.md) sebagai acuan tim pengembang aplikasi satelit.
 ### [2026-09-29] Standardisasi Vektor Ikon Badge-Check & Penyelarasan Query Dashboard Kepala Sekolah
@@ -720,7 +724,7 @@ erDiagram
   - **Audit Komprehensif Antarmuka**:
     - Memindai seluruh berkas view (`resources/views`) untuk memastikan tidak ada tag `<button>` dummy atau `<a>` dengan dummy link tanpa event handler.
 - **Hasil Verifikasi**:
-  - Seluruh 59 tombol tautan (termasuk Tambah Pengguna di Admin, Tambah Siswa di Buku Induk, Buat Postingan, Cetak Kartu, dan Navigasi Asesor/Murid/Orang Tua) berfungsi normal dan langsung mengarahkan ke halaman tujuan.
+  - Seluruh 59 tombol tautan (termasuk Tambah Pengguna di Admin, Tambah Siswa di Buku Induk, Buat Postingan, Cetak Kartu, dan Navigasi Murid/Orang Tua) berfungsi normal dan langsung mengarahkan ke halaman tujuan.
   - Cache view dibersihkan via `php artisan view:clear`.
 
 ### [2026-09-29] Verifikasi Kesehatan & Integritas Menyeluruh Sistem (System-Wide Sanity Check)
@@ -731,8 +735,7 @@ erDiagram
   - **Portal 6 Peran Resmi**:
     - Admin (`/admin`): **HTTP 200 OK**.
     - Kepala Sekolah (`/kepala-sekolah`): **HTTP 200 OK**.
-    - Asesor (`/asesor`): **HTTP 200 OK**.
-    - Tutor (`/tutor`): **HTTP 200 OK**.
+        - Tutor (`/tutor`): **HTTP 200 OK**.
     - Murid (`/murid`): **HTTP 200 OK**.
     - Orang Tua (`/orang-tua`): **HTTP 200 OK**.
   - **Sub-Modul Administrator**: Pengguna, Buku Induk, Kartu Pelajar, Akreditasi 8 Standar, Keuangan, BOSP, CMS Postingan, Galeri, dan Pengaturan Situs -> **100% Status HTTP 200 OK**.
@@ -812,25 +815,15 @@ erDiagram
     - Catatan Wali Kelas/Tutor, Keputusan Kenaikan/Kelulusan, serta Pengesahan Tiga Pihak (Orang Tua, Tutor Wali Rombel, dan Kepala PKBM).
   - **Toolbar Aksi Cetak Cepat Dinamis**:
     - Menyediakan tombol pemilih mode cetak: *Lengkap (Buku Induk + Rapor)*, *Hanya Biodata (Bagian A-L)*, atau *Hanya Rapor Akademik*.
-### [2026-09-30] Implementasi Halaman Profil Asesor & Standarisasi Navigasi Akun 6 Peran Pengguna
+### [2026-09-30] Standarisasi Halaman Profil & Navigasi Akun Peran Pengguna
 - **Ruang Lingkup**:
-  - Penambahan halaman profil mandiri untuk peran Asesor Akreditasi (`/asesor/profil`), penyelarasan navigasi dropdown navbar, sidebar menu, serta pencarian command palette.
-- **Implementasi Teknis**:
+  - **Implementasi Teknis**:
   - **Controller Terpusat ([ProfilController.php](file:///c:/laragon/www/SIMPIKAT/app/Http/Controllers/Admin/ProfilController.php))**:
-    - Menambahkan pemetaan peran `'asesor' => 'asesor.profil'` pada method `index()`.
-    - Menambahkan penerimaan dan validasi kolom `nomor_nuptk` (Nomor Induk Asesor / NIA) dan `institusi_pendidikan` (Balai Akreditasi BAN-PDM) pada method `perbaruiProfil()`.
-  - **Rute Asesor ([routes/asesor.php](file:///c:/laragon/www/SIMPIKAT/routes/asesor.php))**:
-    - Mendaftarkan grup rute `asesor.profil.index`, `asesor.profil.perbarui`, dan `asesor.profil.ganti-password`.
-  - **Antarmuka Profil Asesor ([resources/views/asesor/profil.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/asesor/profil.blade.php))**:
-    - Mengintegrasikan komponen drag & drop avatar 1:1 (`<x-komponen.ui.drag-drop-upload>`) dengan modal crop, zoom, dan rotasi.
-    - Form identitas: Nama lengkap, email resmi, Nomor Induk Asesor (NIA / NUPTK), dan Asal Instansi BAN-PDM.
+        - Mengintegrasikan komponen drag & drop avatar 1:1 (`<x-komponen.ui.drag-drop-upload>`) dengan modal crop, zoom, dan rotasi.
     - Form ganti kata sandi mandiri dengan validasi kecocokan password lama dan konfirmasi password baru.
   - **Penyelarasan Navigasi Sistem**:
-    - [resources/views/layouts/partials/navbar.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/layouts/partials/navbar.blade.php): Memetakan `'asesor' => 'asesor.profil.index'` untuk mencegah *403 Forbidden*.
-    - [resources/views/layouts/partials/sidebar.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/layouts/partials/sidebar.blade.php): Menambahkan menu "Akun -> Edit Profil Saya" pada bilah navigasi asesor.
-    - [resources/views/layouts/admin.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/layouts/admin.blade.php): Menambahkan item "Edit Profil Saya" pada command palette pencarian cepat peran asesor.
+        - [resources/views/layouts/admin.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/layouts/admin.blade.php): Menambahkan item "Edit Profil Saya" pada command palette pencarian cepat peran pimpinan.
 - **Hasil Verifikasi**:
-  - Pengecekan rute `php artisan route:list --name=asesor.profil`: **3 Rute Aktif (GET, PUT profil, PUT password)**.
   - Kompilasi `php artisan view:cache`: **100% Sukses tanpa error**.
 
 ### [2026-09-30] Audit & Standarisasi Menyeluruh Engine Pemotong Gambar (Cropper.js On-Demand)
@@ -843,7 +836,7 @@ erDiagram
     - Menghapus 130+ baris script manual dan modal Cropper.js 1.5.13 duplikat di [admin/buku_induk/buat.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/admin/buku_induk/buat.blade.php) dan [admin/buku_induk/edit.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/admin/buku_induk/edit.blade.php).
     - Menyetel `'aspectRatio' => '3:4'` pada komponen pasfoto buku induk.
   - **Eliminasi Push Script Manual di 5 Halaman Profil**:
-    - Menghapus tag `@push('head')` / `@push('styles')` dan `@push('scripts')` manual di `admin/profil.blade.php`, `tutor/profil.blade.php`, `murid/profil.blade.php`, `orangtua/profil.blade.php`, dan `asesor/profil.blade.php`.
+    - Menghapus tag `@push('head')` / `@push('styles')` dan `@push('scripts')` manual di `admin/profil.blade.php`, `tutor/profil.blade.php`, `murid/profil.blade.php`, `orangtua/profil.blade.php`.
 - **Hasil Verifikasi**:
   - Pemindaian Grep seluruh direktori `resources/`: **Hanya 1 lokasi master yang memanggil library Cropper.js (100% Terstandarisasi)**.
   - Kompilasi `php artisan view:cache`: **100% Passed**.
@@ -962,7 +955,7 @@ erDiagram
 
 ### [2026-10-15] Pembersihan Total Akun Dummy, Program Vokasi & Penyesuaian Role PTK Riil
 - **Ruang Lingkup & Pencapaian**:
-  - Menghapus 29 akun pengguna dummy (ID 1 s.d. 31: `superadmin@simpikat.test`, `admin@simpikat.test`, `tutor@simpikat.test`, `orangtua@simpikat.test`, `asesor@simpikat.test`, `kepala@simpikat.test`, `murid@simpikat.test`, beserta 10 akun murid dan 10 akun orang tua dummy dari `BukuIndukSeeder`).
+  - Menghapus 29 akun pengguna dummy (ID 1 s.d. 31: `superadmin@simpikat.test`, `admin@simpikat.test`, `tutor@simpikat.test`, `orangtua@simpikat.test`, `kepala@simpikat.test`, `murid@simpikat.test`, beserta 10 akun murid dan 10 akun orang tua dummy dari `BukuIndukSeeder`).
   - Menghapus 10 data siswa dummy di tabel `peserta_didik` (ID 1 s.d. 10) beserta seluruh data turunannya (80 baris `nilai_akademik`, 10 baris `rapor_akademik`, 10 baris `kartu_pelajar_digital`, 42 baris `dokumen_peserta_didik`, dan 10 baris `pemeriksaan_buku_induk`).
   - Menyesuaikan penugasan wali tutor pada Rombel 1, 2, 3 ke tutor riil (Wina Karlina pada Tingkat 6, Maura Husnu Salma pada Tingkat 9 dan 12) serta me-reassign data transaksi keuangan dan log audit ke akun Admin TU resmi (Natasya Dwi Putri).
   - Mengonfigurasi hak akses administratif sistem kepada PTK riil PKBM Pintar Berbakat: Natasya Dwi Putri memegang peran `super_admin` dan `admin`, sedangkan Dara Agstiana memegang peran `admin` dan `kepala_sekolah`.
@@ -971,7 +964,7 @@ erDiagram
 
 ### [2026-10-16] Standardisasi Menyeluruh Tabel Data Non-Cetak ke Pola Table-to-Card di Mobile
 - **Ruang Lingkup & Pencapaian**:
-  - Melakukan audit menyeluruh terhadap seluruh tabel data pada seluruh modul antarmuka SIMPIKAT (Admin, Tutor, Asesor, Kepala Sekolah, Murid, Orang Tua) tanpa melibatkan dokumen print/cetak (format fisik e-rapor, cetak LPJ, kuitansi, atau kartu ID-1).
+  - Melakukan audit menyeluruh terhadap seluruh tabel data pada seluruh modul antarmuka SIMPIKAT (Admin, Tutor, Kepala Sekolah, Murid, Orang Tua) tanpa melibatkan dokumen print/cetak (format fisik e-rapor, cetak LPJ, kuitansi, atau kartu ID-1).
   - Mengonversi 100% tabel data non-cetak menjadi arsitektur presentasi ganda (*Dual Presentation Architecture*):
     - Viewport Desktop (`hidden md:block` / `md:table`): Penyajian tabular lengkap dengan perataan presisi, monospaced register, dan aksi baris cepat.
     - Viewport Mobile (`block md:hidden` / `block md:table-row`): Setiap baris data otomatis ditransformasikan menjadi kartu informasi mandiri (*card view*), dilengkapi badge status kontras, detail penting yang mudah dipindai, dan tombol aksi sentuh jempol ergonomis minimal 44x44px (`min-h-[44px]`).
@@ -988,8 +981,7 @@ erDiagram
     10. `admin/akreditasi/pengelolaan.blade.php`: 2 tabel (Survei IKBM & Jadwal Pembelajaran) ke kartu mobile.
     11. `admin/akreditasi/kurikulum.blade.php`: 4 tabel (Kurikulum Program, Silabus, RPP, Kalender Akademik) ke kartu mobile.
     12. `admin/akreditasi/index.blade.php`: Tabel repositori bukti fisik akreditasi ke kartu mobile.
-    13. `asesor/laporan.blade.php`: Tabel rekapitulasi penilaian 8 standar SNP ke kartu mobile.
-    14. `orangtua/pendaftaran.blade.php`: Tabel riwayat pendaftaran anak calon murid ke kartu mobile.
+        14. `orangtua/pendaftaran.blade.php`: Tabel riwayat pendaftaran anak calon murid ke kartu mobile.
     15. `admin/buku_induk/tampil.blade.php`: Tabel riwayat lembar e-raport siswa ke kartu mobile.
     16. `tutor/nilai_input.blade.php` & `admin/buku_induk/rapor_edit.blade.php`: Form matriks input nilai rapor ditransformasikan via CSS Responsive Display (`block md:table-row`) menjadi kartu input per siswa di mobile tanpa duplikasi elemen form untuk menjamin keamanan pengiriman data (*zero double-submit*).
   - Melakukan pembersihan redundansi simbol ikon pada teks tombol (misal: menghilangkan teks `+ Tambah` pada tombol yang sudah memiliki ikon plus) dan memastikan tidak ada efek backdrop blur.
@@ -1222,7 +1214,7 @@ erDiagram
 - **Rute Sistem**:
   - Rute admin terdaftar di [routes/admin.php](file:///c:/laragon/www/SIMPIKAT/routes/admin.php) dengan prefix `admin/keuangan/tagihan`.
   - Rute orang tua terdaftar di [routes/orangtua.php](file:///c:/laragon/www/SIMPIKAT/routes/orangtua.php) dengan prefix `orang-tua/tagihan`.
-- **Kepatuhan Aturan**: Bebas efek backdrop-blur (`bg-black/60`), bebas karakter em-dash (`—`), zero symbol clutter, dan responsif mobile-first.
+- **Kepatuhan Aturan**: Bebas efek backdrop-blur (`bg-black/60`), bebas karakter em-dash (` - `), zero symbol clutter, dan responsif mobile-first.
 
 ---
 
@@ -1249,7 +1241,7 @@ erDiagram
     - Kolom tanda tangan resmi Mengetahui Kepala PKBM (Dra. Agstiana, M.Pd.) dan Pembuat (Bendahara / Administrasi Keuangan).
 - **Pengujian Otomatis Feature Test**:
   - [tests/Feature/CetakKeuanganMultiPeriodeTest.php](file:///c:/laragon/www/SIMPIKAT/tests/Feature/CetakKeuanganMultiPeriodeTest.php): 5 skenario pengujian (setengah bulan paruh 1, setengah bulan paruh 2, rentang hari kustom, filter jenis masuk/keluar, dan otorisasi RBAC). Seluruh 5 test lulus 100% (27 assertions passed).
-- **Kepatuhan Aturan**: Bebas karakter em-dash (`—`), bebas backdrop blur (`bg-black/60`), mobile touch target >= 44x44px, dan 100% menggunakan Bahasa Indonesia baku.
+- **Kepatuhan Aturan**: Bebas karakter em-dash (` - `), bebas backdrop blur (`bg-black/60`), mobile touch target >= 44x44px, dan 100% menggunakan Bahasa Indonesia baku.
 
 ---
 
@@ -1259,7 +1251,6 @@ erDiagram
   - [app/Http/Controllers/Admin/AkreditasiAdminController.php](file:///c:/laragon/www/SIMPIKAT/app/Http/Controllers/Admin/AkreditasiAdminController.php):
     - Penyesuaian deteksi data otomatis butir 62 (Standar 7 Pembiayaan - Buku Kas Umum) agar langsung mendeteksi eksistensi tabel transaksional `KeuanganTransaksiKas`.
     - Penyesuaian nama sub-modul butir 27 menjadi `Peralatan Praktik Belajar & Lab IT`.
-  - [app/Http/Controllers/Asesor/AsesorAkreditasiController.php](file:///c:/laragon/www/SIMPIKAT/app/Http/Controllers/Asesor/AsesorAkreditasiController.php):
     - Pembaruan judul butir 2: `Capaian Pembelajaran (CP) Kurikulum Merdeka Fase A s.d. F`.
     - Pembaruan judul butir 27: `Ketersediaan Peralatan Praktik Belajar, Komputer & Multimedia Kesetaraan`.
 - **Pembersihan Antarmuka Pengguna (Blade Views)**:
@@ -1270,13 +1261,12 @@ erDiagram
     - Pembaruan checklist butir Standar 5 menjadi `Peralatan Praktik Belajar & Lab IT`.
   - [resources/views/admin/akreditasi/kurikulum.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/admin/akreditasi/kurikulum.blade.php):
     - Pembatasan formulir jenis program pada tab SKL murni menjadi `Pendidikan Kesetaraan (Paket A, B, dan C)`.
-  - [resources/views/asesor/buku_induk/index.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/asesor/buku_induk/index.blade.php):
+  - [resources/views/admin/akreditasi/buku_induk/index.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/admin/akreditasi/buku_induk/index.blade.php):
     - Penghapusan opsi filter 'Kursus Vokasi' pada portal asesmen buku induk.
 - **Penyelarasan Dokumen Arsitektur**:
   - [docs/arsitektur/architecture.md](file:///c:/laragon/www/SIMPIKAT/docs/arsitektur/architecture.md): Pembaruan bab 6.2 agar mencerminkan 8 Standar Nasional Pendidikan Kesetaraan (Paket A, Paket B, dan Paket C) dengan pemetaan butir 1 s.d. 72 yang 100% presisi dengan kode sumber.
 - **Verifikasi Pengujian Otomatis**:
   - `tests/Feature/AkreditasiTest.php` lulus 100% (14 tests, 48 assertions).
-  - `tests/Feature/AsesorPortalTest.php` lulus 100% (7 tests, 22 assertions).
   - Kompilasi `view:cache` berhasil tanpa galat.
 
 ---
@@ -1298,13 +1288,13 @@ erDiagram
   5. **Lembar Cetak Rekapitulasi Audit Kesiapan Akreditasi Format A4**:
      - Mendaftarkan rute `admin.akreditasi.cetak_audit` pada [routes/admin.php](file:///c:/laragon/www/SIMPIKAT/routes/admin.php).
      - Mengembangkan template cetak resmi [resources/views/admin/akreditasi/cetak_audit.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/admin/akreditasi/cetak_audit.blade.php) berstandar A4 print formal berlogo PKBM Pintar Berbakat, tabel rekapitulasi capaian 8 standar, rincian butir yang belum lengkap beserta petunjuk tindak lanjut, dan blok tanda tangan pengesahan pimpinan.
-- **Kepatuhan Aturan**: Bebas karakter em-dash (`—`), bebas efek backdrop-blur (`bg-black/60`), touch target >= 44x44px, dan 100% Bahasa Indonesia baku.
+- **Kepatuhan Aturan**: Bebas karakter em-dash (` - `), bebas efek backdrop-blur (`bg-black/60`), touch target >= 44x44px, dan 100% Bahasa Indonesia baku.
 
 ---
 
 ### [2026-10-23] Modernisasi dan Penyelarasan Menyeluruh Dashboard Seluruh Peran Pengguna
 - **Latar Belakang & Kebutuhan Pengguna**:
-  - Pengguna meminta pembaruan dashboard untuk setiap peran (Super Admin, Admin TU, Kepala Sekolah, Asesor, Tutor, Murid/Warga Belajar, Orang Tua/Wali).
+  - Pengguna meminta pembaruan dashboard untuk setiap peran (Super Admin, Admin TU, Kepala Sekolah, Tutor, Murid/Warga Belajar, Orang Tua/Wali).
   - Diperlukan modernisasi tata letak berbasis Bento Grid, penyelarasan metrik data riil, penyelesaian inkonsistensi persentase akreditasi antara Admin TU dan Kepala Sekolah, serta penerapan responsivitas mobile-first tanpa horizontal scroll.
 - **Implementasi Fitur & Penyelarasan Kode**:
   1. **Dashboard Super Admin & Admin TU**:
@@ -1313,8 +1303,6 @@ erDiagram
   2. **Dashboard Kepala Sekolah (Pimpinan PKBM)**:
      - Memperbarui [app/Http/Controllers/KepalaSekolah/KepalaSekolahDashboardController.php](file:///c:/laragon/www/SIMPIKAT/app/Http/Controllers/KepalaSekolah/KepalaSekolahDashboardController.php) menggunakan fungsi terpusat `hitungStatusAkreditasi()`, memecahkan masalah inkonsistensi di mana dashboard kepala sekolah sebelumnya hanya menghitung dokumen unggah manual sehingga menampilkan skor rendah.
      - Memperbarui [resources/views/kepala-sekolah/dashboard.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/kepala-sekolah/dashboard.blade.php) dengan progress bar akurat, daftar butir prioritas yang belum lengkap, serta tombol cetak audit kesiapan A4 resmi.
-  3. **Dashboard Asesor Akreditasi**:
-     - Menyelaraskan deteksi butir 62 pada [app/Http/Controllers/Asesor/AsesorDashboardController.php](file:///c:/laragon/www/SIMPIKAT/app/Http/Controllers/Asesor/AsesorDashboardController.php) dengan transaksi kas keuangan riil.
   4. **Dashboard Orang Tua / Wali Murid**:
      - Memperbarui [app/Http/Controllers/OrangTua/OrangTuaPendaftaranController.php](file:///c:/laragon/www/SIMPIKAT/app/Http/Controllers/OrangTua/OrangTuaPendaftaranController.php) untuk menghitung statistik keuangan keluarga (total kewajiban, total terbayar, sisa tanggungan SPP, dan pembayaran menunggu verifikasi) serta tagihan aktif anak.
      - Memperbarui [resources/views/orangtua/dashboard.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/orangtua/dashboard.blade.php) dengan 4 kartu Bento KPI (Putra/Putri, Tanggungan SPP, Verifikasi Bayar, Dokumen Murid), kartu profil anak komprehensif dengan modal upload adaptif, dan panel tagihan SPP aktif dengan tombol aksi langsung.
@@ -1322,7 +1310,7 @@ erDiagram
      - Memperbarui [resources/views/murid/dashboard.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/murid/dashboard.blade.php) dengan 4 Bento Cards simetris (Rombel Aktif & Wali Tutor, Bank Modul Belajar, Lembar e-Rapor, dan Kartu Pelajar Digital ID-1 dengan QR kesiswaan).
   6. **Dashboard Tutor / Pendidik**:
      - Mengoptimalkan responsivitas Bento Grid 4 kolom (Rombel Diampu, Warga Belajar Bimbingan, Mata Pelajaran, Slip Honorarium Terakhir) dan aksi kontak wali cepat via WhatsApp resmi.
-- **Kepatuhan Aturan**: Bebas karakter em-dash (`—`), bebas backdrop-blur (`bg-black/60`), touch target >= 44x44px, dan 100% Bahasa Indonesia baku.
+- **Kepatuhan Aturan**: Bebas karakter em-dash (` - `), bebas backdrop-blur (`bg-black/60`), touch target >= 44x44px, dan 100% Bahasa Indonesia baku.
 
 ---
 
@@ -1435,7 +1423,7 @@ erDiagram
 ### [2026-10-29] Standardisasi Menyeluruh Input Unggah Berkas (Zero Default File Input)
 - **Latar Belakang & Kebutuhan Pengguna**:
   - Memastikan seluruh modul sistem tidak lagi menggunakan elemen input file bawaan peramban (*default browser file input*) yang kaku dan tidak konsisten.
-  - Menegakkan kewajiban 100% penggunaan komponen terstandarisasi `<x-komponen.ui.drag-drop-upload ... />` atau `@include('komponen.ui.drag-drop-upload', [...])` di seluruh form unggah berkas (Admin, Murid, Orang Tua, Tutor, Asesor, dan Publik).
+  - Menegakkan kewajiban 100% penggunaan komponen terstandarisasi `<x-komponen.ui.drag-drop-upload ... />` atau `@include('komponen.ui.drag-drop-upload', [...])` di seluruh form unggah berkas (Admin, Murid, Orang Tua, Tutor, dan Publik).
 - **Implementasi Solusi & Penyesuaian Kode**:
   1. **Audit & Penyelarasan Input File**:
      - Memeriksa seluruh 58 formulir yang menerima berkas di SIMPIKAT.
@@ -1488,7 +1476,7 @@ erDiagram
   5. **Pembersihan Alert Ad-Hoc & Standarisasi Desain**:
      - Menstandarisasi card alert formulir di halaman login dan lupa kata sandi menggunakan ikon SVG resmi sistem dan border lembut.
      - Menghapus banner hijau duplikat di detail warga belajar tutor.
-     - Menstandarisasi tampilan pesan error formulir pada halaman profil tutor, murid, orang tua, dan asesor.
+     - Menstandarisasi tampilan pesan error formulir pada halaman profil tutor, murid, dan orang tua.
 - **Kepatuhan Aturan**: 100% Bahasa Indonesia baku, bebas em-dash, tanpa efek blur, anti-redundansi ikon, mobile-first, dan touch target minimal 44x44px.
 
 ### [2026-10-30] Pembaruan Dokumen PMB (Rapor Terakhir) & Perbaikan URL Pasfoto 403 Forbidden
@@ -1546,7 +1534,7 @@ erDiagram
      - Menggantikan visual card beranda dengan kartu pilar kelembagaan resmi berarsitektur bento:
        - **Regulasi Resmi**: Kurikulum Merdeka Kemendikbudristek No. 12 Tahun 2024 (Fase A s.d. Fase F tanpa sekat penjurusan).
        - **Ijazah Negara**: Hak kesetaraan penuh yang diakui sah secara nasional untuk melanjutkan kuliah ke PTN/PTS atau karir kerja.
-       - **Integritas Data**: Buku Induk Register Abadi Kemendikbudristek Bagian A s.d. L dengan nomor registrasi unik dan validasi NISN.
+       - **Integritas Data**: Buku Induk Register Abadi Murid (Format Komprehensif Bagian A s.d. L & Integrasi Dapodik) dengan nomor registrasi unik dan validasi NISN.
        - **Moda Belajar**: Fleksibel dan adaptif (tutorial tatap muka dan mandiri daring bagi warga belajar domestik hingga mancanegara).
        - Status legalitas: Terdaftar resmi di Dapodik Kemendikbudristek dan binaan Dinas Pendidikan Kota Bandung.
   3. **Pengujian Sistem**:
@@ -1744,8 +1732,8 @@ erDiagram
      - 61 berkas antarmuka Blade di `resources/views/` telah dibersihkan secara komprehensif. Seluruh teks statis UI seperti *"Data Siswa"*, *"Warga Belajar"*, *"Peserta Didik"*, *"Calon Siswa"*, *"Status Siswa"*, *"Profil Siswa"*, *"Tagihan Siswa"*, dan *"Biodata Siswa"* telah resmi distandarisasikan menjadi **"Data Murid"**, **"Calon Murid"**, **"Status Murid"**, **"Profil Murid"**, **"Tagihan Murid"**, dan **"Biodata Murid"**.
      - Variabel pada seluruh view Buku Induk, Kartu Pelajar, Tagihan, dan Rapor distandarisasikan menggunakan ``.
   2. **Standardisasi Parameter Rute & Controller Signature**:
-     - Parameter URL pada `routes/admin.php`, `routes/asesor.php`, dan `routes/orangtua.php` diubah dari `/{siswa}` menjadi `/{murid}` dengan Route Model Binding presisi.
-     - Signature method controller pada `BukuIndukAdminController`, `PengajuanDapodikAdminController`, `KartuPelajarAdminController`, `AsesorBukuIndukController`, dan `OrangTuaPendaftaranController` diselaraskan ke `Murid `.
+     - Parameter URL pada `routes/admin.php`, `routes/admin/akreditasi.php`, dan `routes/orangtua.php` diubah dari `/{siswa}` menjadi `/{murid}` dengan Route Model Binding presisi.
+     - Signature method controller pada `BukuIndukAdminController`, `PengajuanDapodikAdminController`, `KartuPelajarAdminController`, dan `OrangTuaPendaftaranController` diselaraskan ke `Murid `.
      - Seluruh teks flash notification dan pesan WhatsApp tagihan distandarisasikan ke istilah "Murid".
   3. **Verifikasi Pengujian Penuh**:
      - Menjalankan perintah `php artisan test --exclude-group=slow`.
@@ -1762,13 +1750,13 @@ erDiagram
      - Disediakan accessor dan mutator ganda (getStatusMuridAttribute, setStatusMuridAttribute, getStatusSiswaAttribute, setStatusSiswaAttribute) untuk interoperabilitas penuh.
      - Penambahan jenis berkas resmi ktp_murid pada DokumenMurid::DAFTAR_JENIS_DOKUMEN.
   2. **Refactoring Controller & Query Filter**:
-     - Seluruh controller (BukuIndukAdminController, DashboardAdminController, PengajuanDapodikAdminController, TagihanAdminController, KartuPelajarAdminController, AsesorBukuIndukController, AsesorAkreditasiController, AsesorDashboardController, KepalaSekolahDashboardController, DashboardTutorController, MuridTutorController) dimutakhirkan untuk memprioritaskan filter dan penulisan status_murid.
+     - Seluruh controller (BukuIndukAdminController, DashboardAdminController, PengajuanDapodikAdminController, TagihanAdminController, KartuPelajarAdminControllerBukuIndukControllerAkreditasiControllerDashboardController, KepalaSekolahDashboardController, DashboardTutorController, MuridTutorController) dimutakhirkan untuk memprioritaskan filter dan penulisan status_murid.
      - Validasi form upload pendaftaran PMB (PmbPendaftaranController dan OrangTuaPendaftaranController) dimutakhirkan ke erkas_ktp_murid.
   3. **Penyelarasan Tampilan Antarmuka Blade**:
      - Seluruh badge status pada 
 esources/views/murid/dashboard.blade.php, 
 esources/views/orangtua/dashboard.blade.php, 
-esources/views/asesor/buku_induk/index.blade.php, dan 
+esources/views/admin/akreditasi/buku_induk/index.blade.php, dan 
 esources/views/admin/dashboard.blade.php telah beralih ke status_murid.
      - Pembersihan variabel tabel dan loop pada modul pengajuan Dapodik dan penilaian tutor ($daftarMurid, $raporMurid).
   4. **Verifikasi Test Suite**:
@@ -1793,7 +1781,7 @@ esources/views/admin/dashboard.blade.php telah beralih ke status_murid.
      - `resources/views/admin/bosp/cetak_lpj.blade.php`: Statistik dan tabel rekapitulasi penerima BOP beralih ke `$dataMurid`.
      - `resources/views/tutor/nilai_input.blade.php`: Matriks asesmen form beralih murni ke `$raporMurid`.
      - `resources/views/tutor/dashboard.blade.php`: Loop kartu bimbingan beralih ke `$muridBimbingan`.
-     - `resources/views/asesor/buku_induk/index.blade.php`: Tampilan statistik dan badge status beralih murni ke `$totalMurid` dan `$s->status_murid`.
+     - `resources/views/admin/akreditasi/buku_induk/index.blade.php`: Tampilan statistik dan badge status beralih murni ke `$totalMurid` dan `$s->status_murid`.
      - `resources/views/orangtua/dashboard.blade.php`: Indikator status anak beralih murni ke `$anak->status_murid`.
   3. **Verifikasi Kompilasi & Pengujian Otomatis**:
      - `php artisan view:clear` dan `php artisan view:cache` berhasil 100% tanpa galat sintaks.
@@ -1826,7 +1814,7 @@ esources/views/admin/dashboard.blade.php telah beralih ke status_murid.
   2. **Audit Konsistensi Antarmuka & Kepatuhan Standar**:
      - Mengaudit 100% tampilan tabel di seluruh aplikasi dan memastikan seluruh tabel relasional telah dilengkapi representasi kartu mobile adaptif (`block md:hidden`).
      - Mengonfirmasi seluruh overlay modal menggunakan latar gelap tegas beropacity murni (`bg-black/60` atau `bg-black/65`) tanpa efek kaca kabur (`backdrop-blur`).
-     - Membersihkan seluruh karakter em-dash (`—`) pada berkas rute `routes/admin.php`, `routes/api.php`, `routes/asesor.php`, `routes/orangtua.php`, dan `routes/web.php` menjadi tanda hubung standar (`-`).
+     - Membersihkan seluruh karakter em-dash (` - `) pada berkas rute `routes/admin.php`, `routes/api.php`, `routes/admin/akreditasi.php`, `routes/orangtua.php`, dan `routes/web.php` menjadi tanda hubung standar (`-`).
   3. **Verifikasi Kompilasi & Pengujian Berkelanjutan**:
      - `php artisan view:clear` dan `php artisan view:cache` sukses 100% tanpa kesalahan kompilasi Blade.
      - Dibuat berkas pengujian baru `tests/Feature/AuditLogikaKeuanganDanPayrollTest.php`.

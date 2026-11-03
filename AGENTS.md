@@ -15,6 +15,7 @@ Setiap AI-Agent **WAJIB** melakukan langkah-langkah berikut sebelum memulai penu
    - Untuk audit keamanan dan pentest: Aktifkan skill `strix`.
    - Untuk penyederhanaan / anti-bloat: Aktifkan skill `ponytail`.
    - Untuk pembuatan diagram Proses Bisnis (BPMN 2.0), UML 2.5, dan ERD (Mermaid `.md` maupun Draw.io `.drawio`): Aktifkan skill `bpmn-diagramming`, `uml-diagramming`, dan `erd-diagramming`.
+   - Untuk penyusunan, pemeriksaan, audit, revisi, validasi referensi/DOI, dan penerbitan dokumen Proyek Akhir (Seminar Proposal dan Sidang Akhir) format Word (.docx): Aktifkan skill `academic-proyek-akhir`.
 3. **Baca Petunjuk `SKILL.md`**: Sebelum mengeksekusi instruksi dari pengguna, baca file `SKILL.md` dari skill terkait menggunakan `view_file` dan patuhi seluruh prinsip di dalamnya.
 
 ---
@@ -46,14 +47,15 @@ Setiap AI-Agent **DILARANG KERAS** langsung menulis kode sebelum memahami strukt
   - Sesuai dengan **Kurikulum Merdeka** (Permendikbudristek No. 12 Tahun 2024), pada jenjang Paket C **sudah tidak ada penjurusan IPA dan IPS**. Struktur kurikulum menggunakan Fase E (Kelas X / Umum) dan Fase F (Kelas XI & XII / Mata Pelajaran Pilihan sesuai minat dan bakat).
   - Pada PKBM Pintar Berbakat sebagai objek penelitian, **TIDAK ADA program kecakapan hidup, kursus, maupun pelatihan vokasi**. Seluruh proses bisnis dan dokumentasi berfokus secara eksklusif pada Pendidikan Kesetaraan Paket A, B, dan C.
 - **Teknologi Utama**: PHP 8.2+, Laravel 11/12 (MVC), MySQL Relational Database, Blade Template Engine, Tailwind CSS v4, JavaScript Vanilla, Spatie Role-Based Access Control (RBAC).
+- **Metodologi Pengembangan**: Wajib menggunakan metodologi **Agile** (Agile Development Lifecycle) berbasis siklus iteratif dan adaptif (*perencanaan kebutuhan adaptif, desain & implementasi modular berulang, pengujian berkelanjutan, serta umpan balik pengguna langsung*).
 - **Pilar Modul Utama**:
   1. **CMS & Portal Publik**: Profil lembaga, program kesetaraan, berita, testimoni, FAQ, dan widget kontak WhatsApp dinamis.
   2. **Penerimaan Murid Baru (PMB) Online**: Alur pendaftaran multi-tahap, verifikasi berkas, dan konversi pesan konsultasi.
-  3. **Buku Induk Register Abadi Warga Belajar**: Standar Kemendikbudristek Bagian A s.d. L, validasi NIK/NISN, nomor register otomatis (`REG-YYYY-XXXX`), dan *Integrity Locking*.
+  3. **Buku Induk Register Abadi Murid**: Perekaman data permanen format komprehensif Bagian A s.d. L terintegrasi variabel Dapodik, validasi NIK/NISN, nomor register otomatis (REG-YYYY-XXXX), dan *Integrity Locking*.
   4. **Akademik, Kurikulum & Rombel**: Tahun ajaran, struktur Kurikulum Merdeka (Fase A s.d. F), rombongan belajar, penugasan tutor, dan e-Rapor format cetak A4.
   5. **Kartu Pelajar Digital**: Standar kartu ID-1 dengan pasfoto dan barcode/QR.
   6. **Kesiapan 8 Standar Akreditasi BAN-PDM / BAN-PNF**: 72 butir instrumen digital (Profil Pimpinan, Legalitas, Sarpras, Keuangan/BOSP/RAPB/Buku Kas, Kurikulum, RPP, Monev IKBM, Prestasi).
-  7. **Manajemen 5 Peran Pengguna (RBAC)**: Super Admin, Admin TU, Tutor/Pendidik, Peserta Didik (Warga Belajar), dan Orang Tua/Wali.
+  7. **Manajemen 5 Peran Pengguna (RBAC)**: Admin, Kepala Sekolah, Tutor, Murid, dan Orang Tua.
 
 
 ---
@@ -183,11 +185,11 @@ Setiap AI-Agent **DILARANG KERAS** menggunakan ikon dekoratif yang tidak bermakn
 
 ---
 
-## 8. Aturan Wajib: Larangan Karakter Em-Dash (—) & Anti-AI Slop Writing
+## 8. Aturan Wajib: Larangan Karakter Em-Dash ( - ) & Anti-AI Slop Writing
 
 Setiap AI-Agent **DILARANG KERAS** menggunakan gaya bahasa dan tipografi khas AI Slop / LLM cliché:
-1. **Larangan Mutlak Penggunaan Karakter Em-Dash (`—`) atau En-Dash (`–`)**:
-   - Dilarang menggunakan karakter `—` atau `–` dalam teks percakapan, respon kepada pengguna, dokumentasi teknis, komentar kode, berkas markdown, maupun teks tampilan antarmuka (Blade views).
+1. **Larangan Mutlak Penggunaan Karakter Em-Dash (` - `) atau En-Dash (`-`)**:
+   - Dilarang menggunakan karakter ` - ` atau `-` dalam teks percakapan, respon kepada pengguna, dokumentasi teknis, komentar kode, berkas markdown, maupun teks tampilan antarmuka (Blade views).
    - Karakter em-dash adalah tanda khas kalimat generatif AI yang terasa kaku dan artifisial.
 2. **Gunakan Tanda Baca Alami & Baku Sesuai PUEBI**:
    - Gunakan tanda baca standar bahasa Indonesia yang bersih dan natural: titik (`.`), koma (`,`), tanda hubung standar (`-`), titik dua (`:`), atau tanda kurung `(...)`.

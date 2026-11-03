@@ -48,10 +48,6 @@ return Application::configure(basePath: dirname(__DIR__))
                     return route('orangtua.dashboard');
                 }
 
-                if ($user->isAsesor()) {
-                    return route('asesor.dashboard');
-                }
-
                 return route('beranda');
             }
         );

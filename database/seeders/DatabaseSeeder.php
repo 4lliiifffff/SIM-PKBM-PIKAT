@@ -255,7 +255,7 @@ class PenggunaSeeder extends Seeder
     public function run(): void
     {
         // Pastikan seluruh peran resmi Spatie tersedia
-        $peranDaftar = ['super_admin', 'admin', 'kepala_sekolah', 'asesor', 'tutor', 'murid', 'orang_tua', 'peserta_didik'];
+        $peranDaftar = ['super_admin', 'admin', 'kepala_sekolah', 'tutor', 'murid', 'orang_tua', 'peserta_didik'];
         foreach ($peranDaftar as $namaPeran) {
             Role::firstOrCreate(['name' => $namaPeran, 'guard_name' => 'web']);
         }

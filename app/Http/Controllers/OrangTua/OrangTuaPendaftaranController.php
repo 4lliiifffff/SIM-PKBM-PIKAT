@@ -48,7 +48,7 @@ class OrangTuaPendaftaranController extends Controller
 
             $totalMenungguKonfirmasi = TagihanRiwayatPembayaran::whereHas('tagihan', function ($q) use ($anakIds) {
                 $q->whereIn('murid_id', $anakIds);
-            })->where('status_verifikasi', 'menunggu')->count();
+            })->where('status', 'menunggu_konfirmasi')->count();
 
             $tagihanAktifList = TagihanPembayaran::with(['murid', 'kategoriLabel'])
                 ->whereIn('murid_id', $anakIds)

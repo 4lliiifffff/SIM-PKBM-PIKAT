@@ -17,7 +17,7 @@ return new class extends Migration
     {
         // 1. Perluas enum peran pada tabel pengguna (MySQL)
         if (DB::getDriverName() === 'mysql') {
-            DB::statement("ALTER TABLE pengguna MODIFY COLUMN peran ENUM('admin', 'kepala_sekolah', 'super_admin', 'tutor', 'peserta_didik', 'orang_tua', 'asesor') NOT NULL DEFAULT 'peserta_didik'");
+            DB::statement("ALTER TABLE pengguna MODIFY COLUMN peran ENUM('admin', 'kepala_sekolah', 'super_admin', 'tutor', 'peserta_didik', 'orang_tua') NOT NULL DEFAULT 'peserta_didik'");
         }
 
         // 2. Migrasikan data pengguna yang ada
@@ -32,7 +32,6 @@ return new class extends Migration
         Role::firstOrCreate(['name' => 'tutor', 'guard_name' => 'web']);
         Role::firstOrCreate(['name' => 'peserta_didik', 'guard_name' => 'web']);
         Role::firstOrCreate(['name' => 'orang_tua', 'guard_name' => 'web']);
-        Role::firstOrCreate(['name' => 'asesor', 'guard_name' => 'web']);
 
         // 4. Sinkronkan model_has_roles jika tabel relasi spatie ada
         $adminUsers = DB::table('pengguna')->where('peran', 'admin')->pluck('id');
@@ -68,7 +67,7 @@ return new class extends Migration
         DB::table('pengguna')->where('peran', 'admin')->update(['peran' => 'super_admin']);
         DB::table('pengguna')->where('peran', 'kepala_sekolah')->update(['peran' => 'admin']);
         if (DB::getDriverName() === 'mysql') {
-            DB::statement("ALTER TABLE pengguna MODIFY COLUMN peran ENUM('super_admin', 'admin', 'tutor', 'peserta_didik', 'orang_tua', 'asesor') NOT NULL DEFAULT 'peserta_didik'");
+            DB::statement("ALTER TABLE pengguna MODIFY COLUMN peran ENUM('super_admin', 'admin', 'tutor', 'peserta_didik', 'orang_tua') NOT NULL DEFAULT 'peserta_didik'");
         }
     }
 };

@@ -162,7 +162,7 @@ class LayananPenggabungPdf
         // Footer Cover
         $catatanKaki = ! empty($metadata['catatan_kaki_cover'])
             ? (string) $metadata['catatan_kaki_cover']
-            : 'Disusun dan Disahkan untuk Keperluan Audit Dinas Pendidikan & Visitasi Asesor BAN-PDM';
+            : 'Disusun dan Disahkan untuk Keperluan Audit Dinas Pendidikan & Visitasi Tim Akreditasi BAN-PDM';
 
         $pdf->SetY(256);
         $pdf->SetFont('Helvetica', 'I', 8.5);

@@ -421,7 +421,7 @@ class AkreditasiSeeder extends Seeder
                 'tahun_lulus_pendidikan' => 2020,
                 'nomor_nuptk' => '1234567890123456',
                 'pengalaman_tahun' => 5,
-                'riwayat_sertifikasi' => ['Sertifikat Pendidik PNF (Kemdikbud)', 'Sertifikasi Asesor Kompetensi'],
+                'riwayat_sertifikasi' => ['Sertifikat Pendidik PNF (Kemdikbud)', 'Sertifikasi Kompetensi Pendidik'],
                 'riwayat_diklat' => ['Diklat Metodologi Pembelajaran Andragogi', 'Bimtek Kurikulum Merdeka'],
             ]);
         }

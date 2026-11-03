@@ -11,7 +11,7 @@ return new class extends Migration
 {
     /**
      * Jalankan migrasi: Menstandarisasikan enum peran pengguna dan Spatie Roles
-     * menjadi tepat 6 role resmi: admin, kepala_sekolah, asesor, tutor, murid, orang_tua.
+     * menjadi tepat 5 role resmi: admin, kepala_sekolah, tutor, murid, orang_tua.
      */
     public function up(): void
     {
@@ -21,12 +21,12 @@ return new class extends Migration
 
         // 2. Perbarui enum peran pada tabel pengguna
         if (DB::getDriverName() === 'mysql') {
-            DB::statement("ALTER TABLE pengguna MODIFY COLUMN peran ENUM('admin', 'kepala_sekolah', 'asesor', 'tutor', 'murid', 'orang_tua') NOT NULL DEFAULT 'murid'");
+            DB::statement("ALTER TABLE pengguna MODIFY COLUMN peran ENUM('admin', 'kepala_sekolah', 'tutor', 'murid', 'orang_tua') NOT NULL DEFAULT 'murid'");
         }
 
         // 3. Daftarkan 6 Spatie Roles resmi
-        $enamRoleResmi = ['admin', 'kepala_sekolah', 'asesor', 'tutor', 'murid', 'orang_tua'];
-        foreach ($enamRoleResmi as $namaRole) {
+        $limaRoleResmi = ['admin', 'kepala_sekolah', 'tutor', 'murid', 'orang_tua'];
+        foreach ($limaRoleResmi as $namaRole) {
             Role::firstOrCreate(['name' => $namaRole, 'guard_name' => 'web']);
         }
 
@@ -65,7 +65,7 @@ return new class extends Migration
     public function down(): void
     {
         if (DB::getDriverName() === 'mysql') {
-            DB::statement("ALTER TABLE pengguna MODIFY COLUMN peran ENUM('admin', 'kepala_sekolah', 'super_admin', 'tutor', 'peserta_didik', 'murid', 'orang_tua', 'asesor') NOT NULL DEFAULT 'murid'");
+            DB::statement("ALTER TABLE pengguna MODIFY COLUMN peran ENUM('admin', 'kepala_sekolah', 'super_admin', 'tutor', 'peserta_didik', 'murid', 'orang_tua') NOT NULL DEFAULT 'murid'");
         }
     }
 };

@@ -40,7 +40,7 @@ class DistribusiAkunPresensiSeeder extends Seeder
     public function run(): void
     {
         // 1. Pastikan seluruh peran Spatie terdaftar
-        $roles = ['super_admin', 'admin', 'kepala_sekolah', 'asesor', 'tutor', 'murid', 'orang_tua', 'peserta_didik'];
+        $roles = ['super_admin', 'admin', 'kepala_sekolah', 'tutor', 'murid', 'orang_tua', 'peserta_didik'];
         foreach ($roles as $r) {
             Role::firstOrCreate(['name' => $r, 'guard_name' => 'web']);
         }

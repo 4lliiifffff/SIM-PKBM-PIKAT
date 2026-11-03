@@ -252,7 +252,7 @@
         </table>
     @else
         <div style="padding: 12px; background: #dcfce7; border: 1px solid #86efac; color: #166534; font-size: 10pt; text-align: center; margin-bottom: 16px;">
-            <strong>Selamat!</strong> Seluruh 72 butir instrumen 8 Standar Akreditasi BAN-PDM telah terpenuhi 100%. Lembaga siap untuk proses visitasi asesor.
+            <strong>Selamat!</strong> Seluruh 72 butir instrumen 8 Standar Akreditasi BAN-PDM telah terpenuhi 100%. Lembaga siap untuk proses visitasi akreditasi.
         </div>
     @endif
 

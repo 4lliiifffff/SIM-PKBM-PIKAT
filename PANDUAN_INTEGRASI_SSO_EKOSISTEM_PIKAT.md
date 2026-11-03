@@ -96,7 +96,6 @@ Token dikirim via parameter query URL: `https://[aplikasi-target]/sso/simpikat?t
 | `tutor` | **Ya** | **Ya** | Login sebagai Pendidik / Presensi Kelas / Pelapor KBM |
 | `murid` | **Ya** | **Ya** | Login sebagai Siswa / Presensi Belajar / Pelapor Aspirasi |
 | `orang_tua` | **DIBLOKIR** | **Ya** | Login sebagai Wali Murid / Pelapor Pengaduan |
-| `asesor` | **DIBLOKIR** | **DIBLOKIR** | Ditolak otomatis oleh Security Guard SIMPIKAT |
 
 ---
 

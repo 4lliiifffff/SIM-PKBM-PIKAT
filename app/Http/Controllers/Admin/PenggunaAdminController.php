@@ -54,7 +54,6 @@ class PenggunaAdminController extends Controller
             'total' => Pengguna::count(),
             'admin' => Pengguna::where('peran', 'admin')->count(),
             'kepala_sekolah' => Pengguna::where('peran', 'kepala_sekolah')->count(),
-            'asesor' => Pengguna::where('peran', 'asesor')->count(),
             'tutor' => Pengguna::where('peran', 'tutor')->count(),
             'murid' => Pengguna::whereIn('peran', ['murid', 'peserta_didik'])->count(),
             'orang_tua' => Pengguna::where('peran', 'orang_tua')->count(),
@@ -86,7 +85,7 @@ class PenggunaAdminController extends Controller
             'nama_pengguna' => ['required', 'string', 'max:100', 'unique:pengguna,nama_pengguna'],
             'email' => ['nullable', 'email', 'max:255', 'unique:pengguna,email'],
             'kata_sandi' => ['required', 'string', Password::min(6)],
-            'peran' => ['required', Rule::in(['admin', 'kepala_sekolah', 'asesor', 'tutor', 'murid', 'orang_tua'])],
+            'peran' => ['required', Rule::in(['admin', 'kepala_sekolah', 'tutor', 'murid', 'orang_tua'])],
             'status' => ['required', Rule::in(['aktif', 'nonaktif', 'diblokir'])],
             'foto' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
         ], [
@@ -150,7 +149,7 @@ class PenggunaAdminController extends Controller
             'nama' => ['required', 'string', 'max:255'],
             'nama_pengguna' => ['required', 'string', 'max:100', Rule::unique('pengguna', 'nama_pengguna')->ignore($pengguna->id)],
             'email' => ['nullable', 'email', 'max:255', Rule::unique('pengguna', 'email')->ignore($pengguna->id)],
-            'peran' => ['required', Rule::in(['admin', 'kepala_sekolah', 'asesor', 'tutor', 'murid', 'orang_tua'])],
+            'peran' => ['required', Rule::in(['admin', 'kepala_sekolah', 'tutor', 'murid', 'orang_tua'])],
             'status' => ['required', Rule::in(['aktif', 'nonaktif', 'diblokir'])],
             'foto' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
         ]);

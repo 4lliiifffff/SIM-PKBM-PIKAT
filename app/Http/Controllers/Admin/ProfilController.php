@@ -26,7 +26,6 @@ class ProfilController extends Controller
             'tutor' => 'tutor.profil',
             'murid' => 'murid.profil',
             'orang_tua' => 'orangtua.profil',
-            'asesor' => 'asesor.profil',
             default => 'admin.profil',
         };
 

@@ -29,7 +29,6 @@ class SsoIntegrationTest extends TestCase
 
     protected Pengguna $orangTua;
 
-    protected Pengguna $asesor;
 
     protected SsoService $ssoService;
 
@@ -44,7 +43,6 @@ class SsoIntegrationTest extends TestCase
 
         Role::firstOrCreate(['name' => 'admin', 'guard_name' => 'web']);
         Role::firstOrCreate(['name' => 'kepala_sekolah', 'guard_name' => 'web']);
-        Role::firstOrCreate(['name' => 'asesor', 'guard_name' => 'web']);
         Role::firstOrCreate(['name' => 'tutor', 'guard_name' => 'web']);
         Role::firstOrCreate(['name' => 'murid', 'guard_name' => 'web']);
         Role::firstOrCreate(['name' => 'orang_tua', 'guard_name' => 'web']);
@@ -98,16 +96,6 @@ class SsoIntegrationTest extends TestCase
             'status' => 'aktif',
         ]);
         $this->orangTua->assignRole('orang_tua');
-
-        $this->asesor = Pengguna::create([
-            'nama' => 'Asesor SSO Test',
-            'nama_pengguna' => 'asesor_sso',
-            'email' => 'asesor_sso@example.com',
-            'kata_sandi' => Hash::make('secret123'),
-            'peran' => 'asesor',
-            'status' => 'aktif',
-        ]);
-        $this->asesor->assignRole('asesor');
 
         $this->ssoService = new SsoService;
     }
@@ -304,22 +292,6 @@ class SsoIntegrationTest extends TestCase
         $targetUrl = $response->headers->get('Location');
         $this->assertNotNull($targetUrl);
         $this->assertStringStartsWith('https://lapor.pkbmpikat.com/sso/simpikat?token=', $targetUrl);
-    }
-
-    public function test_outbound_sso_asesor_is_rejected_from_presensi_and_lapor(): void
-    {
-        $this->markTestSkipped('Portal asesor dinonaktifkan.');
-        $this->actingAs($this->asesor);
-
-        // Akses ke Presensi ditolak
-        $resPresensi = $this->get(route('sso.ke-presensi'));
-        $resPresensi->assertRedirect(route('asesor.dashboard'));
-        $resPresensi->assertSessionHas('error');
-
-        // Akses ke Lapor ditolak
-        $resLapor = $this->get(route('sso.ke-lapor'));
-        $resLapor->assertRedirect(route('asesor.dashboard'));
-        $resLapor->assertSessionHas('error');
     }
 
     public function test_outbound_sso_guest_user_is_redirected_to_login(): void

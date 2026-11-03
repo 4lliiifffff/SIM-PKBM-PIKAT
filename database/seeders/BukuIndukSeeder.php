@@ -26,7 +26,6 @@ class BukuIndukSeeder extends Seeder
             'super_admin',
             'admin',
             'kepala_sekolah',
-            'asesor',
             'tutor',
             'murid',
             'orang_tua',

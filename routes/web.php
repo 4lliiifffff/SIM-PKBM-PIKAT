@@ -139,8 +139,3 @@ Route::middleware(['auth', 'role:orang_tua'])
     ->name('orangtua.')
     ->group(base_path('routes/orangtua.php'));
 
-// 6. Role: Asesor Akreditasi (Dinonaktifkan / Disembunyikan Sesuai Arahan)
-// Route::middleware(['auth', 'role:asesor'])
-//     ->prefix('asesor')
-//     ->name('asesor.')
-//     ->group(base_path('routes/asesor.php'));

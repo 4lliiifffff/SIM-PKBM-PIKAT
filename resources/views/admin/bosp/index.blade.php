@@ -515,7 +515,7 @@
     $defaultTempatTgl = $coverData['tempat_tanggal_pengesahan'] ?? ('Bekasi, ' . now()->translatedFormat('d F Y'));
     $defaultKepala = $coverData['nama_kepala'] ?? setting('nama_pimpinan', 'Drs. H. Ahmad Sudrajat, M.Pd.');
     $defaultNip = $coverData['nip_nik_kepala'] ?? '';
-    $defaultCatatanCover = $coverData['catatan_kaki_cover'] ?? 'Disusun dan Disahkan untuk Keperluan Audit Dinas Pendidikan & Visitasi Asesor BAN-PDM';
+    $defaultCatatanCover = $coverData['catatan_kaki_cover'] ?? 'Disusun dan Disahkan untuk Keperluan Audit Dinas Pendidikan & Visitasi Tim Akreditasi BAN-PDM';
     $defaultDaftarIsi = isset($coverData['tampilkan_daftar_isi']) ? (bool)$coverData['tampilkan_daftar_isi'] : true;
 @endphp
 

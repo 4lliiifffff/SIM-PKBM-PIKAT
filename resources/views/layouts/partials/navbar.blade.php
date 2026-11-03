@@ -100,7 +100,6 @@
                             'tutor'                  => 'tutor.profil.index',
                             'murid', 'murid' => 'murid.profil.index',
                             'orang_tua'              => 'orangtua.profil.index',
-                            'asesor'                 => 'asesor.profil.index',
                             default                  => 'admin.profil.index',
                         };
                     @endphp

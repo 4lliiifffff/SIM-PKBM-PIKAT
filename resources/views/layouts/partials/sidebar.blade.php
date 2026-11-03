@@ -879,99 +879,12 @@
                     <span x-show="!sidebarMinimized" class="ml-3 whitespace-nowrap">Edit Profil Saya</span>
                 </a>
 
-            {{-- ============================================================
-                 ROLE: ASESOR AKREDITASI / AUDITOR EKSTERNAL
-                 ============================================================ --}}
-            @elseif(auth()->user()->peran === 'asesor')
-                <h3 x-show="!sidebarMinimized" class="px-3 text-[10px] font-bold text-muted-400 uppercase tracking-[0.2em] mb-2 mt-1 flex items-center gap-1.5">
-                    Asesmen
-                </h3>
-                <a href="{{ route('asesor.dashboard') }}" :class="sidebarMinimized ? 'justify-center !px-0' : ''" @class([
-                    'flex items-center px-3.5 py-2.5 text-xs font-semibold rounded-xl transition-all duration-200 group relative',
-                    'bg-navy-950 text-white font-bold shadow-xs' => request()->routeIs('asesor.dashboard'),
-                    'text-muted-600 hover:bg-surface-muted hover:text-ink-900' => !request()->routeIs('asesor.dashboard'),
-                ])>
-                    <div class="flex-shrink-0 w-5 h-5 flex items-center justify-center">
-                        <x-komponen.ikon nama="chart" kelas="w-5 h-5 transition-transform duration-300 group-hover:scale-105" />
-                    </div>
-                    <span x-show="!sidebarMinimized" class="ml-3 whitespace-nowrap">Dashboard Asesmen</span>
-                </a>
-
-                <h3 x-show="!sidebarMinimized" class="px-3 text-[10px] font-bold text-muted-400 uppercase tracking-[0.2em] mb-2 mt-5 flex items-center gap-1.5">
-                    Instrumen 8 Standar
-                </h3>
-                @php
-                    $navStandar = [
-                        1 => 'Std 1 - SKL (Butir 1-2)',
-                        2 => 'Std 2 - Isi (Butir 3-10)',
-                        3 => 'Std 3 - Proses (Butir 11-17)',
-                        4 => 'Std 4 - PTK (Butir 18-23)',
-                        5 => 'Std 5 - Sarpras (Butir 24-29)',
-                        6 => 'Std 6 - Pengelolaan (30-57)',
-                        7 => 'Std 7 - Pembiayaan (58-62)',
-                        8 => 'Std 8 - Penilaian (63-72)',
-                    ];
-                @endphp
-                @foreach($navStandar as $stdNum => $stdLabel)
-                    @php
-                        $isStdAktif = request()->routeIs('asesor.standar.*') && (int) request()->route('standar') === $stdNum;
-                    @endphp
-                    <a href="{{ route('asesor.standar.tampil', $stdNum) }}" :class="sidebarMinimized ? 'justify-center !px-0' : ''" @class([
-                        'flex items-center px-3.5 py-2 text-[11px] font-semibold rounded-xl transition-all duration-200 group relative',
-                        'bg-gold-100 text-gold-800 font-bold' => $isStdAktif,
-                        'text-muted-600 hover:bg-surface-muted hover:text-ink-900' => !$isStdAktif,
-                    ])>
-                        <div class="flex-shrink-0 w-4 h-4 flex items-center justify-center">
-                            <span class="w-2 h-2 rounded-full {{ $isStdAktif ? 'bg-gold-600' : 'bg-slate-300 group-hover:bg-slate-500' }}"></span>
-                        </div>
-                        <span x-show="!sidebarMinimized" class="ml-2.5 whitespace-nowrap">{{ $stdLabel }}</span>
-                    </a>
-                @endforeach
-
-                <h3 x-show="!sidebarMinimized" class="px-3 text-[10px] font-bold text-muted-400 uppercase tracking-[0.2em] mb-2 mt-5 flex items-center gap-1.5">
-                    Validasi Data & Berita Acara
-                </h3>
-                <a href="{{ route('asesor.buku_induk.index') }}" :class="sidebarMinimized ? 'justify-center !px-0' : ''" @class([
-                    'flex items-center px-3.5 py-2.5 text-xs font-semibold rounded-xl transition-all duration-200 group relative',
-                    'bg-navy-950 text-white font-bold shadow-xs' => request()->routeIs('asesor.buku_induk.*'),
-                    'text-muted-600 hover:bg-surface-muted hover:text-ink-900' => !request()->routeIs('asesor.buku_induk.*'),
-                ])>
-                    <div class="flex-shrink-0 w-5 h-5 flex items-center justify-center">
-                        <x-komponen.ikon nama="book" kelas="w-5 h-5 transition-transform duration-300 group-hover:scale-105" />
-                    </div>
-                    <span x-show="!sidebarMinimized" class="ml-3 whitespace-nowrap">Buku Induk Murid</span>
-                </a>
-
-                <a href="{{ route('asesor.laporan.index') }}" :class="sidebarMinimized ? 'justify-center !px-0' : ''" @class([
-                    'flex items-center px-3.5 py-2.5 text-xs font-semibold rounded-xl transition-all duration-200 group relative',
-                    'bg-navy-950 text-white font-bold shadow-xs' => request()->routeIs('asesor.laporan.*'),
-                    'text-muted-600 hover:bg-surface-muted hover:text-ink-900' => !request()->routeIs('asesor.laporan.*'),
-                ])>
-                    <div class="flex-shrink-0 w-5 h-5 flex items-center justify-center">
-                        <x-komponen.ikon nama="document" kelas="w-5 h-5 transition-transform duration-300 group-hover:scale-105" />
-                    </div>
-                    <span x-show="!sidebarMinimized" class="ml-3 whitespace-nowrap">Berita Acara & Hasil</span>
-                </a>
-
-                <h3 x-show="!sidebarMinimized" class="px-3 text-[10px] font-bold text-muted-400 uppercase tracking-[0.2em] mb-2 mt-5 flex items-center gap-1.5">
-                    Akun
-                </h3>
-                <a href="{{ route('asesor.profil.index') }}" :class="sidebarMinimized ? 'justify-center !px-0' : ''" @class([
-                    'flex items-center px-3.5 py-2.5 text-xs font-semibold rounded-xl transition-all duration-200 group relative',
-                    'bg-navy-950 text-white font-bold shadow-xs' => request()->routeIs('asesor.profil.*'),
-                    'text-muted-600 hover:bg-surface-muted hover:text-ink-900' => !request()->routeIs('asesor.profil.*'),
-                ])>
-                    <div class="flex-shrink-0 w-5 h-5 flex items-center justify-center">
-                        <x-komponen.ikon nama="user" kelas="w-5 h-5 transition-transform duration-300 group-hover:scale-105" />
-                    </div>
-                    <span x-show="!sidebarMinimized" class="ml-3 whitespace-nowrap">Edit Profil Saya</span>
-                </a>
             @endif
 
             {{-- ============================================================
                  EKOSISTEM TERPADU (SSO)
                  ============================================================ --}}
-            @if(auth()->check() && !auth()->user()->isAsesor())
+            @if(auth()->check())
                 <div class="pt-4 mt-4 border-t border-surface-border">
                     <h3 x-show="!sidebarMinimized" class="px-3 text-[10px] font-bold text-muted-400 uppercase tracking-[0.2em] mb-2 flex items-center gap-1.5">
                         <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>

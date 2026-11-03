@@ -147,10 +147,6 @@
                                     <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold bg-blue-100 text-blue-800 border border-blue-200">
                                         Kepala Sekolah
                                     </span>
-                                @elseif($user->peran === 'asesor')
-                                    <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold bg-teal-100 text-teal-800 border border-teal-200">
-                                        Asesor
-                                    </span>
                                 @elseif($user->peran === 'tutor')
                                     <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-50 text-emerald-800 border border-status-success-border">
                                         Tutor
@@ -284,8 +280,6 @@
                                 </span>
                             @elseif($user->peran === 'kepala_sekolah')
                                 <span class="font-bold text-blue-700 text-xs mt-0.5">Kepala Sekolah</span>
-                            @elseif($user->peran === 'asesor')
-                                <span class="font-bold text-teal-700 text-xs mt-0.5">Asesor</span>
                             @elseif($user->peran === 'tutor')
                                 <span class="font-bold text-emerald-700 text-xs mt-0.5">Tutor</span>
                             @elseif($user->peran === 'murid' || $user->peran === 'murid')

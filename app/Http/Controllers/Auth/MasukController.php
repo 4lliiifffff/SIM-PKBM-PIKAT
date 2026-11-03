@@ -168,11 +168,6 @@ class MasukController extends Controller
             return $dashboardUrl;
         }
 
-        // Jika intended URL adalah area asesor, hanya izinkan Asesor
-        if (str_starts_with($path, '/asesor') && ! $pengguna->isAsesor()) {
-            return $dashboardUrl;
-        }
-
         return $intendedUrl;
     }
 
@@ -199,10 +194,6 @@ class MasukController extends Controller
 
         if ($pengguna->isOrangTua()) {
             return route('orangtua.dashboard');
-        }
-
-        if ($pengguna->isAsesor()) {
-            return route('asesor.dashboard');
         }
 
         return route('beranda');
