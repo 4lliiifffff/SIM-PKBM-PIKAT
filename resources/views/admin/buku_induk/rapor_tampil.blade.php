@@ -152,15 +152,15 @@
                 Edit Nilai Rapor
             </a>
             <a href="{{ route('admin.buku_induk.tampil', $murid->id) }}?tab=rapor"
-               class="px-3 py-2 bg-white hover:bg-surface-muted border border-surface-border rounded-lg text-xs font-semibold uppercase tracking-wider text-muted-600 hover:text-ink-900 transition-all">
-                ← Kembali
+               class="px-3 py-2 bg-white hover:bg-surface-muted border border-surface-border rounded-lg text-xs font-semibold uppercase tracking-wider text-muted-600 hover:text-ink-900 transition-all inline-flex items-center gap-1.5">
+                <x-komponen.ikon nama="panah-kiri" kelas="w-3.5 h-3.5" /> Kembali
             </a>
         </div>
     </div>
 
     @if($rapor->status_rapor === 'semester_berjalan')
         <div class="p-4 bg-sky-50 border border-sky-200 rounded-2xl text-sky-950 text-xs flex items-start gap-3 max-w-5xl mx-auto mb-6 no-print">
-            <span class="text-base flex-shrink-0">ℹ️</span>
+            <x-komponen.ikon nama="informasi" kelas="w-5 h-5 text-sky-600 shrink-0 mt-0.5" />
             <div>
                 <strong class="font-bold text-sky-900 block text-sm">Status: Semester Berjalan (Menunggu UAS)</strong>
                 Murid baru atau semester aktif belum memiliki nilai asesmen sumatif / Ujian Akhir Semester (seluruh nilai masih 0). Lembar nilai ini berstatus draf internal dan belum diterbitkan ke portal murid hingga seluruh penilaian mata pelajaran diinput.

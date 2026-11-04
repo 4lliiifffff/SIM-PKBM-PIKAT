@@ -25,7 +25,7 @@
                     <x-komponen.ikon nama="search" kelas="w-4 h-4" strokeWidth="2.5" />
                 </span>
                 @if(!empty($cari))
-                    <a href="{{ route('program.index') }}" class="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-muted-600 hover:text-ink-900 font-bold">✕</a>
+                    <a href="{{ route('program.index') }}" class="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-muted-600 hover:text-ink-900 font-bold p-1"><x-komponen.ikon nama="silang" kelas="w-3.5 h-3.5" /></a>
                 @endif
             </form>
         </div>

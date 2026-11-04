@@ -706,7 +706,7 @@
             <div class="bg-white rounded-3xl border border-surface-border shadow-2xl w-full max-w-lg overflow-hidden" @click.away="showPaketModal = false">
                 <div class="px-6 py-4 border-b border-surface-border flex items-center justify-between">
                     <h3 class="text-sm font-bold uppercase tracking-wider text-ink-900" x-text="paketMode === 'tambah' ? 'Tambah Paket Baru' : 'Edit Paket Pendidikan'"></h3>
-                    <button type="button" @click="showPaketModal = false" class="text-muted-600 hover:text-ink-900">✕</button>
+                    <button type="button" @click="showPaketModal = false" class="text-muted-600 hover:text-ink-900 p-1 rounded-lg hover:bg-surface-subtle transition-colors"><x-komponen.ikon nama="silang" kelas="w-5 h-5" /></button>
                 </div>
                 <form :action="paketAction" method="POST" class="p-6 space-y-4">
                     @csrf
@@ -747,7 +747,7 @@
             <div class="bg-white rounded-3xl border border-surface-border shadow-2xl w-full max-w-lg overflow-hidden" @click.away="showRombelModal = false">
                 <div class="px-6 py-4 border-b border-surface-border flex items-center justify-between">
                     <h3 class="text-sm font-bold uppercase tracking-wider text-ink-900" x-text="rombelMode === 'tambah' ? 'Tambah Rombel Baru' : 'Edit Rombongan Belajar'"></h3>
-                    <button type="button" @click="showRombelModal = false" class="text-muted-600 hover:text-ink-900">✕</button>
+                    <button type="button" @click="showRombelModal = false" class="text-muted-600 hover:text-ink-900 p-1 rounded-lg hover:bg-surface-subtle transition-colors"><x-komponen.ikon nama="silang" kelas="w-5 h-5" /></button>
                 </div>
                 <form :action="rombelAction" method="POST" class="p-6 space-y-4">
                     @csrf
@@ -823,7 +823,7 @@
             <div class="bg-white rounded-3xl border border-surface-border shadow-2xl w-full max-w-lg overflow-hidden" @click.away="showMapelModal = false">
                 <div class="px-6 py-4 border-b border-surface-border flex items-center justify-between">
                     <h3 class="text-sm font-bold uppercase tracking-wider text-ink-900" x-text="mapelMode === 'tambah' ? 'Tambah Mapel Baru' : 'Edit Mata Pelajaran'"></h3>
-                    <button type="button" @click="showMapelModal = false" class="text-muted-600 hover:text-ink-900">✕</button>
+                    <button type="button" @click="showMapelModal = false" class="text-muted-600 hover:text-ink-900 p-1 rounded-lg hover:bg-surface-subtle transition-colors"><x-komponen.ikon nama="silang" kelas="w-5 h-5" /></button>
                 </div>
                 <form :action="mapelAction" method="POST" class="p-6 space-y-4">
                     @csrf
@@ -889,7 +889,7 @@
             <div class="bg-white rounded-3xl border border-surface-border shadow-2xl w-full max-w-lg overflow-hidden" @click.away="showTaModal = false">
                 <div class="px-6 py-4 border-b border-surface-border flex items-center justify-between">
                     <h3 class="text-sm font-bold uppercase tracking-wider text-ink-900" x-text="taMode === 'tambah' ? 'Tambah Tahun Ajaran Baru' : 'Edit Tahun Ajaran'"></h3>
-                    <button type="button" @click="showTaModal = false" class="text-muted-600 hover:text-ink-900">✕</button>
+                    <button type="button" @click="showTaModal = false" class="text-muted-600 hover:text-ink-900 p-1 rounded-lg hover:bg-surface-subtle transition-colors"><x-komponen.ikon nama="silang" kelas="w-5 h-5" /></button>
                 </div>
                 <form :action="taAction" method="POST" class="p-6 space-y-4">
                     @csrf
@@ -953,7 +953,7 @@
             <div class="bg-white rounded-3xl border border-surface-border shadow-2xl w-full max-w-md overflow-hidden" @click.away="showDeleteModal = false">
                 <div class="px-6 py-4 border-b border-surface-border flex items-center justify-between">
                     <h3 class="text-sm font-bold uppercase tracking-wider text-rose-600">Konfirmasi Hapus Data</h3>
-                    <button type="button" @click="showDeleteModal = false" class="text-muted-600 hover:text-ink-900">✕</button>
+                    <button type="button" @click="showDeleteModal = false" class="text-muted-600 hover:text-ink-900 p-1 rounded-lg hover:bg-surface-subtle transition-colors"><x-komponen.ikon nama="silang" kelas="w-5 h-5" /></button>
                 </div>
                 <div class="p-6">
                     <p class="text-sm font-medium text-slate-600 leading-relaxed" x-text="deleteMessage"></p>

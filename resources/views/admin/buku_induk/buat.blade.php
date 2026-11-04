@@ -26,7 +26,7 @@
             </div>
             <a href="{{ route('admin.buku_induk.index') }}"
                class="inline-flex items-center justify-center gap-2 px-3 py-2 bg-white hover:bg-surface-muted border border-surface-border rounded-lg text-xs font-semibold uppercase tracking-wider text-muted-600 hover:text-ink-900 transition-all duration-200">
-                ← Kembali
+                Kembali
             </a>
         </div>
 
@@ -185,7 +185,7 @@
                 <div x-show="pesanNotif" x-cloak class="p-3 rounded-xl text-xs border"
                      :class="tipeNotif === 'sukses' ? 'bg-emerald-50 text-emerald-950 border-emerald-200' : 'bg-rose-50 text-rose-950 border-rose-200'">
                     <div class="flex items-start gap-2">
-                        <span class="font-bold text-sm leading-none shrink-0" x-text="tipeNotif === 'sukses' ? '✓' : '✕'"></span>
+                        <template x-if="tipeNotif === 'sukses'"><x-komponen.ikon nama="centang" kelas="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" /></template><template x-if="tipeNotif !== 'sukses'"><x-komponen.ikon nama="silang" kelas="w-4 h-4 text-rose-600 shrink-0 mt-0.5" /></template>
                         <div class="space-y-0.5">
                             <p class="font-bold" x-text="pesanNotif"></p>
                             <p x-show="ringkasan" x-text="ringkasan" class="text-[11px] text-emerald-800 italic"></p>

@@ -51,7 +51,7 @@
                     <x-komponen.ikon nama="search" kelas="w-4 h-4" />
                 </span>
                 @if(!empty($cari))
-                    <a href="{{ route('galeri.index', array_filter(['kategori' => $kategori])) }}" class="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-muted-600 hover:text-ink-900 font-bold">✕</a>
+                    <a href="{{ route('galeri.index', array_filter(['kategori' => $kategori])) }}" class="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-muted-600 hover:text-ink-900 font-bold p-1"><x-komponen.ikon nama="silang" kelas="w-3.5 h-3.5" /></a>
                 @endif
             </form>
         </div>
@@ -108,7 +108,7 @@
                             </div>
                             <div class="mt-3 pt-3 border-t border-surface-border flex items-center justify-between text-[11px] text-muted-400 font-medium">
                                 <span>Klik untuk memperbesar</span>
-                                <span class="text-gold-600 group-hover:translate-x-1 transition-transform">→</span>
+                                <x-komponen.ikon nama="panah-kanan" kelas="w-4 h-4 text-gold-600 group-hover:translate-x-1 transition-transform inline-block" />
                             </div>
                         </div>
                     </article>
@@ -159,8 +159,8 @@
             
             {{-- Close Button --}}
             <button @click="activeModal = false"
-                    class="absolute top-4 right-4 z-20 w-10 h-10 rounded-full bg-black/50 hover:bg-black/80 text-white flex items-center justify-center transition-colors border border-white/20 cursor-pointer">
-                ✕
+                    class="absolute top-4 right-4 z-20 w-10 h-10 rounded-full bg-black/50 hover:bg-black/80 text-white flex items-center justify-center transition-colors border border-white/20 cursor-pointer" title="Tutup">
+                <x-komponen.ikon nama="silang" kelas="w-5 h-5" />
             </button>
 
             {{-- Image Preview --}}

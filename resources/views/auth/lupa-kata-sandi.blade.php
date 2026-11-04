@@ -36,7 +36,7 @@
     </div>
     <button type="submit" class="btn btn-primer btn-lg" style="width:100%; justify-content:center;">
         Kirim Tautan Reset
-        <span class="btn-icon-trail" aria-hidden="true">→</span>
+        <x-komponen.ikon nama="panah-kanan" kelas="w-4 h-4 ml-1 inline-block" />
     </button>
 </form>
 
@@ -45,7 +45,7 @@
        style="font-size:0.875rem; color:var(--text-secondary); text-decoration:none; display:inline-flex; align-items:center; gap:0.375rem; transition:color 200ms ease;"
        onmouseover="this.style.color='var(--text-primary)'"
        onmouseout="this.style.color='var(--text-secondary)'">
-        ← Kembali ke halaman masuk
+        Kembali ke halaman masuk
     </a>
 </div>
 @endsection

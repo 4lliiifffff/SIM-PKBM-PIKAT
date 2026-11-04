@@ -368,7 +368,7 @@
                                     <span class="text-slate-400">NIK:</span>
                                     @if($s->nik && strlen($s->nik) === 16)
                                         <span class="font-semibold text-slate-900">{{ $s->nik }}</span>
-                                        <span class="text-emerald-600" title="NIK Valid 16 Digit">✓</span>
+                                        <span class="text-emerald-600 inline-flex items-center" title="NIK Valid 16 Digit"><x-komponen.ikon nama="centang" kelas="w-4 h-4" /></span>
                                     @else
                                         <span class="font-semibold text-rose-600">{{ $s->nik ?: 'Belum Dicatat' }}</span>
                                     @endif

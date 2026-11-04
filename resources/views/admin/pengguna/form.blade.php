@@ -184,9 +184,9 @@
                     <button type="button"
                             x-show="cariAnak"
                             @click="cariAnak = ''"
-                            class="absolute right-2.5 top-2 text-muted-400 hover:text-ink-900 text-xs font-bold"
+                            class="absolute right-2.5 top-2 text-muted-400 hover:text-ink-900 p-0.5"
                             title="Bersihkan pencarian">
-                        ✕
+                        <x-komponen.ikon nama="silang" kelas="w-3.5 h-3.5" />
                     </button>
                 </div>
 
@@ -243,9 +243,9 @@
                     <button type="button"
                             x-show="cariMuridBinaan"
                             @click="cariMuridBinaan = ''"
-                            class="absolute right-2.5 top-2 text-muted-400 hover:text-ink-900 text-xs font-bold"
+                            class="absolute right-2.5 top-2 text-muted-400 hover:text-ink-900 p-0.5"
                             title="Bersihkan pencarian">
-                        ✕
+                        <x-komponen.ikon nama="silang" kelas="w-3.5 h-3.5" />
                     </button>
                 </div>
 

@@ -123,7 +123,7 @@
             <x-komponen.ikon nama="magnifying-glass" kelas="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
             <input type="text" x-model="cariTeks" placeholder="Cari butir / kata kunci..."
                    class="w-full pl-9 pr-7 py-2 text-xs border border-slate-200 rounded-lg focus:outline-none focus:border-slate-900 bg-slate-50 focus:bg-white transition-colors">
-            <button x-show="cariTeks !== ''" @click="cariTeks = ''" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 text-xs font-bold">✕</button>
+            <button x-show="cariTeks !== ''" @click="cariTeks = ''" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 p-1"><x-komponen.ikon nama="silang" kelas="w-3.5 h-3.5" /></button>
         </div>
     </div>
 

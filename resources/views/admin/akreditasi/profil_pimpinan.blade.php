@@ -60,7 +60,7 @@
         @empty
             <div class="col-span-full bg-white border border-dashed border-surface-border rounded-lg p-10 text-center text-muted-400">
                 <p class="text-sm font-medium">Belum ada data profil pimpinan.</p>
-                <p class="text-xs mt-1">Klik tombol "+ Tambah Pimpinan" untuk menambahkan.</p>
+                <p class="text-xs mt-1">Klik tombol "Tambah Pimpinan" untuk menambahkan.</p>
             </div>
         @endforelse
     </div>

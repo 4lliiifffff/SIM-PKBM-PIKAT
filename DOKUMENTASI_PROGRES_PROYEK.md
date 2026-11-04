@@ -2085,6 +2085,29 @@ esources/views/admin/dashboard.blade.php telah beralih ke status_murid.
   5. **Perbaikan Relasi Eloquent `Murid`**:
      - Memperbaiki pemanggilan *eager loading* relasi rombel pada `BukuIndukAdminController` (`rombelSaatIni` diperbaiki menjadi relasi resmi `rombel`), sehingga mencegah terjadinya `RelationNotFoundException` saat membuka rapor.
 
+### Pembaruan 5 November 2026 (Tahap 21): Audit Komprehensif Ikon Dekoratif, Eliminasi Simbol Ad-Hoc & Standarisasi Komponen Ikon SVG
+
+- **Latar Belakang & Kebutuhan Pengguna**:
+  - Melakukan audit mendalam terhadap seluruh tampilan antarmuka Blade (`resources/views/`) untuk membersihkan icon dekoratif yang tidak fungsional (*anti-decorative slop*), karakter unicode sembarangan (`✕`, `✓`, `→`), emoji dalam elemen visual UI (`ℹ️`, `⚡`, `⚠️`), serta redundansi simbol pada label teks tombol (`+ Tambah`, `← Kembali`) sesuai ketetapan **Aturan 7 (Standarisasi Ikon Antarmuka & Anti-Redundansi Teks)** pada `AGENTS.md` dan `GEMINI.md`.
+- **Hasil Audit & Tindakan Rekayasa**:
+  1. **Audit Otomatis Menyeluruh**:
+     - Memindai seluruh berkas template Blade pada direktori `resources/views/`.
+     - Mengidentifikasi 30+ titik penggunaan karakter unicode ad-hoc (`✕` sebagai tombol close/clear/delete, `✓` sebagai lencana/status, `→` sebagai panah tautan navigasi) dan teks tombol redundan.
+  2. **Eliminasi Emoji dalam UI HTML**:
+     - Mengganti emoji `ℹ️` pada kotak status semester berjalan di [rapor_tampil.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/admin/buku_induk/rapor_tampil.blade.php) dan [rapor_edit.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/admin/buku_induk/rapor_edit.blade.php) dengan komponen `<x-komponen.ikon nama="informasi" ... />`.
+     - Mengganti emoji peringatan `⚠️` kehadiran di [rapor_edit.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/admin/buku_induk/rapor_edit.blade.php) dengan `<x-komponen.ikon nama="peringatan" ... />`.
+     - Mengganti emoji kilat `⚡` WebP pada [pengaturan.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/admin/cms/pengaturan.blade.php) dengan `<x-komponen.ikon nama="kilat" ... />`.
+  3. **Penggantian Simbol Unicode Menjadi Komponen Terpusat `<x-komponen.ikon>`**:
+     - Mengganti karakter tombol tutup `✕` pada seluruh dialog modal ([akademik/index.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/admin/akademik/index.blade.php), [cms/galeri/index.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/admin/cms/galeri/index.blade.php), [cms/pengaturan.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/admin/cms/pengaturan.blade.php), [log_audit/index.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/admin/log_audit/index.blade.php), [pengguna/index.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/admin/pengguna/index.blade.php), dan [galeri/index.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/publik/galeri/index.blade.php)) dengan `<x-komponen.ikon nama="silang" kelas="w-5 h-5" />`.
+     - Mengganti karakter `✕` pada tombol hapus baris dinamis ([buku_induk/edit.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/admin/buku_induk/edit.blade.php) dan [buku_induk/rapor_edit.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/admin/buku_induk/rapor_edit.blade.php)) serta tombol pembersih form pencarian ([akreditasi/index.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/admin/akreditasi/index.blade.php), [pengguna/form.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/admin/pengguna/form.blade.php), [berita/index.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/publik/berita/index.blade.php), dan [program/index.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/publik/program/index.blade.php)).
+     - Mengganti karakter status centang `✓` pada alur verifikasi PMB ([pmb/tampil.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/admin/pmb/tampil.blade.php)), halaman sukses PMB ([pmb/sukses.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/publik/pmb/sukses.blade.php)), status NIK valid ([pengajuan_dapodik/index.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/admin/pengajuan_dapodik/index.blade.php)), badge akreditasi footer ([footer.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/komponen/publik/footer.blade.php)), dan status lunas kuitansi ([kuitansi.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/orangtua/kuitansi.blade.php)) dengan `<x-komponen.ikon nama="centang" ... />`.
+     - Mengganti karakter panah teks `→` pada pintasan administrator ([status.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/admin/sistem/status.blade.php)), formulir autentikasi ([masuk.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/auth/masuk.blade.php), [lupa-kata-sandi.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/auth/lupa-kata-sandi.blade.php)), kartu galeri, dan navigasi overlay menu mobile ([layouts/publik.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/layouts/publik.blade.php)) dengan `<x-komponen.ikon nama="panah-kanan" ... />`.
+  4. **Pembersihan Redundansi Label Teks (*Zero Duplicate Symbol Clutter*)**:
+     - Menghapus awalan simbol `+ ` dan `← ` pada label tombol dan tautan yang sudah dilengkapi ikon atau berupa elemen tombol interaktif, seperti `+ Tambah Gedung / Lahan`, `← Kembali`, `+ Tambah Baris`, `+ Tambah Banner Hero`, `+ Tambah Kegiatan`, dan `+ Tambah Prestasi`.
+     - Teks tombol kini bersih murni berupa frasa tindakan deskriptif (*"Tambah Data"*, *"Kembali"*, *"Tambah Banner Hero"*).
+  5. **Verifikasi & Validasi Integritas**:
+     - Seluruh cache Blade dibersihkan (`php artisan view:clear`) dan kompilasi template diuji tanpa hambatan.
+
 ---
 
 ## 6. Panduan Penggunaan Dokumen Ini untuk Pembuatan Dokumen Formal

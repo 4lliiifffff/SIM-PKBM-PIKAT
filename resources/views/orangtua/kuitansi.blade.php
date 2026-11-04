@@ -191,7 +191,7 @@
                 <div class="font-mono text-2xl font-black">
                     Rp {{ number_format($nominal, 0, ',', '.') }}
                 </div>
-                <div class="text-[10px] text-emerald-400 font-bold uppercase mt-1">✓ LUNAS RESMI</div>
+                <div class="text-[10px] text-emerald-400 font-bold uppercase mt-1 flex items-center justify-center gap-1"><x-komponen.ikon nama="centang" kelas="w-3.5 h-3.5" /> LUNAS RESMI</div>
             </div>
 
             {{-- Kolom Pengesahan / Tanda Tangan --}}

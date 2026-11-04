@@ -154,7 +154,7 @@
                     NPSN: {{ setting('npsn', 'Terdaftar') }}
                 </span>
                 <span class="footer-badge">
-                    ✓ Terakreditasi Kemendikbudristek
+                    <x-komponen.ikon nama="centang" kelas="w-3.5 h-3.5 text-emerald-600 inline-block mr-1" />Terakreditasi Kemendikbudristek
                 </span>
             </div>
         </div>

@@ -458,7 +458,7 @@
             </div>
         @else
             <div class="p-8 text-center text-xs text-slate-400">
-                Belum ada rincian tugas tambahan atau asesmen. Klik <strong>+ Tambah Komponen</strong> untuk menambahkan.
+                Belum ada rincian tugas tambahan atau asesmen. Klik <strong>Tambah Komponen</strong> untuk menambahkan.
             </div>
         @endif
     </div>

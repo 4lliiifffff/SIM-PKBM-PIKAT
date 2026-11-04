@@ -186,8 +186,8 @@
                 <div class="bg-white rounded-xl border border-surface-border p-6 shadow-2xs">
                     <div class="flex items-center justify-between border-b border-surface-border pb-3 mb-4">
                         <h3 class="text-xs font-bold text-ink-900 uppercase tracking-wider">Kegiatan Ekstrakurikuler</h3>
-                        <button type="button" onclick="tambahBarisEkskul()" class="text-xs font-bold text-emerald-600 hover:text-emerald-700">
-                            + Tambah Kegiatan
+                        <button type="button" onclick="tambahBarisEkskul()" class="text-xs font-bold text-emerald-600 hover:text-emerald-700 inline-flex items-center gap-1">
+                            <x-komponen.ikon nama="plus" kelas="w-3.5 h-3.5" /> Tambah Kegiatan
                         </button>
                     </div>
 
@@ -205,7 +205,9 @@
                                         </select>
                                         <input type="text" name="ekskul_keterangan[]" value="{{ $ek['keterangan'] ?? '' }}" placeholder="Keterangan / Keterlibatan" class="w-full px-2.5 py-1.5 text-xs border border-surface-border rounded-md focus:outline-none bg-white">
                                     </div>
-                                    <button type="button" onclick="hapusBarisEkskul(this)" class="text-rose-500 hover:text-rose-700 text-sm font-bold px-2">✕</button>
+                                    <button type="button" onclick="hapusBarisEkskul(this)" class="text-rose-500 hover:text-rose-700 p-1.5 rounded hover:bg-rose-50 transition-colors" title="Hapus Baris">
+                                        <x-komponen.ikon nama="silang" kelas="w-4 h-4" />
+                                    </button>
                                 </div>
                             @endforeach
                         @else
@@ -220,7 +222,9 @@
                                     </select>
                                     <input type="text" name="ekskul_keterangan[]" placeholder="Keterangan / Keterlibatan" class="w-full px-2.5 py-1.5 text-xs border border-surface-border rounded-md focus:outline-none bg-white">
                                 </div>
-                                <button type="button" onclick="hapusBarisEkskul(this)" class="text-rose-500 hover:text-rose-700 text-sm font-bold px-2">✕</button>
+                                <button type="button" onclick="hapusBarisEkskul(this)" class="text-rose-500 hover:text-rose-700 p-1.5 rounded hover:bg-rose-50 transition-colors" title="Hapus Baris">
+                                    <x-komponen.ikon nama="silang" kelas="w-4 h-4" />
+                                </button>
                             </div>
                         @endif
                     </div>
@@ -230,8 +234,8 @@
                 <div class="bg-white rounded-xl border border-surface-border p-6 shadow-2xs">
                     <div class="flex items-center justify-between border-b border-surface-border pb-3 mb-4">
                         <h3 class="text-xs font-bold text-ink-900 uppercase tracking-wider">Prestasi Yang Pernah Diraih (Semester Ini)</h3>
-                        <button type="button" onclick="tambahBarisPrestasiRapor()" class="text-xs font-bold text-emerald-600 hover:text-emerald-700">
-                            + Tambah Prestasi
+                        <button type="button" onclick="tambahBarisPrestasiRapor()" class="text-xs font-bold text-emerald-600 hover:text-emerald-700 inline-flex items-center gap-1">
+                            <x-komponen.ikon nama="plus" kelas="w-3.5 h-3.5" /> Tambah Prestasi
                         </button>
                     </div>
 
@@ -244,7 +248,9 @@
                                         <input type="text" name="prestasi_nilai[]" value="{{ $pr['nilai'] ?? '' }}" placeholder="Peringkat / Nilai (Juara 1, dll)" class="w-full px-2.5 py-1.5 text-xs border border-surface-border rounded-md focus:outline-none bg-white">
                                         <input type="text" name="prestasi_keterangan[]" value="{{ $pr['keterangan'] ?? '' }}" placeholder="Keterangan / Tingkat" class="w-full px-2.5 py-1.5 text-xs border border-surface-border rounded-md focus:outline-none bg-white">
                                     </div>
-                                    <button type="button" onclick="hapusBarisPrestasiRapor(this)" class="text-rose-500 hover:text-rose-700 text-sm font-bold px-2">✕</button>
+                                    <button type="button" onclick="hapusBarisPrestasiRapor(this)" class="text-rose-500 hover:text-rose-700 p-1.5 rounded hover:bg-rose-50 transition-colors" title="Hapus Baris">
+                                        <x-komponen.ikon nama="silang" kelas="w-4 h-4" />
+                                    </button>
                                 </div>
                             @endforeach
                         @else
@@ -254,7 +260,9 @@
                                     <input type="text" name="prestasi_nilai[]" placeholder="Peringkat / Nilai (Juara 1, dll)" class="w-full px-2.5 py-1.5 text-xs border border-surface-border rounded-md focus:outline-none bg-white">
                                     <input type="text" name="prestasi_keterangan[]" placeholder="Keterangan / Tingkat" class="w-full px-2.5 py-1.5 text-xs border border-surface-border rounded-md focus:outline-none bg-white">
                                 </div>
-                                <button type="button" onclick="hapusBarisPrestasiRapor(this)" class="text-rose-500 hover:text-rose-700 text-sm font-bold px-2">✕</button>
+                                <button type="button" onclick="hapusBarisPrestasiRapor(this)" class="text-rose-500 hover:text-rose-700 p-1.5 rounded hover:bg-rose-50 transition-colors" title="Hapus Baris">
+                                    <x-komponen.ikon nama="silang" kelas="w-4 h-4" />
+                                </button>
                             </div>
                         @endif
                     </div>
@@ -376,18 +384,18 @@
                         <div class="flex items-center gap-1.5">
                             <span class="text-muted-500">Status BAN-PDM:</span>
                             <template x-if="Number(persenHadir()) >= 85">
-                                <span class="text-[11px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">
-                                    ✓ Sangat Baik / Unggul (≥ 85%)
+                                <span class="text-[11px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200 inline-flex items-center gap-1">
+                                    <x-komponen.ikon nama="centang" kelas="w-3.5 h-3.5" /> Sangat Baik / Unggul (≥ 85%)
                                 </span>
                             </template>
                             <template x-if="Number(persenHadir()) >= 70 && Number(persenHadir()) < 85">
-                                <span class="text-[11px] font-semibold text-blue-700 bg-blue-50 px-2 py-0.5 rounded border border-blue-200">
-                                    ✓ Baik / Memenuhi Standar (70% - 84%)
+                                <span class="text-[11px] font-semibold text-blue-700 bg-blue-50 px-2 py-0.5 rounded border border-blue-200 inline-flex items-center gap-1">
+                                    <x-komponen.ikon nama="centang" kelas="w-3.5 h-3.5" /> Baik / Memenuhi Standar (70% - 84%)
                                 </span>
                             </template>
                             <template x-if="Number(persenHadir()) < 70 && totalHari() > 0">
-                                <span class="text-[11px] font-semibold text-amber-700 bg-amber-50 px-2 py-0.5 rounded border border-amber-200">
-                                    ⚠ Perlu Remedial Kehadiran (&lt; 70%)
+                                <span class="text-[11px] font-semibold text-amber-700 bg-amber-50 px-2 py-0.5 rounded border border-amber-200 inline-flex items-center gap-1">
+                                    <x-komponen.ikon nama="peringatan" kelas="w-3.5 h-3.5" /> Perlu Remedial Kehadiran (&lt; 70%)
                                 </span>
                             </template>
                             <template x-if="totalHari() === 0">
@@ -448,7 +456,7 @@
 
                     @if(! $rapor->memiliki_nilai_valid)
                         <div class="p-3.5 bg-sky-50 border border-sky-200 rounded-xl text-sky-950 text-xs flex items-start gap-3">
-                            <span class="text-base flex-shrink-0">ℹ️</span>
+                            <x-komponen.ikon nama="informasi" kelas="w-5 h-5 text-sky-600 shrink-0 mt-0.5" />
                             <div class="leading-relaxed">
                                 <strong class="font-bold text-sky-900 block">Status: Semester Berjalan (Menunggu UAS)</strong>
                                 Rapor ini belum memiliki nilai Ujian Akhir Semester / Asesmen Sumatif (semua mata pelajaran bernilai 0). Rapor murid baru secara otomatis berstatus semester berjalan. Kotak centang penerbitan online hanya dapat diaktifkan setelah nilai asesmen mata pelajaran diinput.
@@ -502,7 +510,9 @@
                         </select>
                         <input type="text" name="ekskul_keterangan[]" placeholder="Keterangan / Keterlibatan" class="w-full px-2.5 py-1.5 text-xs border border-surface-border rounded-md focus:outline-none bg-white">
                     </div>
-                    <button type="button" onclick="hapusBarisEkskul(this)" class="text-rose-500 hover:text-rose-700 text-sm font-bold px-2">✕</button>
+                    <button type="button" onclick="hapusBarisEkskul(this)" class="text-rose-500 hover:text-rose-700 p-1.5 rounded hover:bg-rose-50 transition-colors" title="Hapus Baris">
+                        <svg class="w-4 h-4 inline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                    </button>
                 `;
                 wrapper.appendChild(row);
             }
@@ -522,7 +532,9 @@
                         <input type="text" name="prestasi_nilai[]" placeholder="Peringkat / Nilai (Juara 1, dll)" class="w-full px-2.5 py-1.5 text-xs border border-surface-border rounded-md focus:outline-none bg-white">
                         <input type="text" name="prestasi_keterangan[]" placeholder="Keterangan / Tingkat" class="w-full px-2.5 py-1.5 text-xs border border-surface-border rounded-md focus:outline-none bg-white">
                     </div>
-                    <button type="button" onclick="hapusBarisPrestasiRapor(this)" class="text-rose-500 hover:text-rose-700 text-sm font-bold px-2">✕</button>
+                    <button type="button" onclick="hapusBarisPrestasiRapor(this)" class="text-rose-500 hover:text-rose-700 p-1.5 rounded hover:bg-rose-50 transition-colors" title="Hapus Baris">
+                        <svg class="w-4 h-4 inline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                    </button>
                 `;
                 wrapper.appendChild(row);
             }

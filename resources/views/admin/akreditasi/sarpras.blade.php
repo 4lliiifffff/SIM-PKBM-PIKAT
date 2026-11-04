@@ -386,7 +386,7 @@
                 <span class="text-xs text-muted-600">Status kepemilikan lahan dan gedung PKBM (Butir 29)</span>
                 <button onclick="document.getElementById('modal-gedung').showModal()"
                     class="px-3 py-1.5 bg-ink-900 text-white text-xs font-bold rounded-lg hover:bg-ink-700">
-                    + Tambah Gedung / Lahan
+                    Tambah Gedung / Lahan
                 </button>
             </div>
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">

@@ -49,7 +49,7 @@
                     <x-komponen.ikon nama="search" kelas="w-4 h-4" strokeWidth="2.5" />
                 </span>
                 @if($cari)
-                    <a href="{{ route('berita.index', array_filter(['kategori' => $kategori])) }}" class="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-muted-600 hover:text-ink-900 font-bold">✕</a>
+                    <a href="{{ route('berita.index', array_filter(['kategori' => $kategori])) }}" class="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-muted-600 hover:text-ink-900 font-bold p-1"><x-komponen.ikon nama="silang" kelas="w-3.5 h-3.5" /></a>
                 @endif
             </form>
         </div>
@@ -128,7 +128,7 @@
                 <p class="text-muted-600 mb-8 max-w-[28rem] mx-auto text-sm leading-relaxed">
                     Berita dan pengumuman terbaru akan segera hadir. Pantau terus halaman ini!
                 </p>
-                <a href="{{ route('beranda') }}" class="btn btn-kaca btn-lg w-full sm:w-auto justify-center">← Kembali ke Beranda</a>
+                <a href="{{ route('beranda') }}" class="btn btn-kaca btn-lg w-full sm:w-auto justify-center">Kembali ke Beranda</a>
             </div>
         @endif
     </div>

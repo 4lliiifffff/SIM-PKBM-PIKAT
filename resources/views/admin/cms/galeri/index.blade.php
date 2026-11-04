@@ -133,7 +133,7 @@
             <div @click.outside="modalTambah = false" class="bg-white rounded-2xl border border-surface-border w-full max-w-lg p-6 shadow-2xl">
                 <div class="flex items-center justify-between border-b border-surface-border pb-3 mb-4">
                     <h3 class="font-bold text-ink-900 text-base">Tambah Foto Galeri Kegiatan</h3>
-                    <button type="button" @click="modalTambah = false" class="text-muted-400 hover:text-ink-900">✕</button>
+                    <button type="button" @click="modalTambah = false" class="text-muted-400 hover:text-ink-900 p-1 rounded-lg hover:bg-surface-subtle transition-colors"><x-komponen.ikon nama="silang" kelas="w-5 h-5" /></button>
                 </div>
 
                 <form method="POST" action="{{ route('admin.cms.galeri.simpan') }}" enctype="multipart/form-data" class="space-y-4">
@@ -183,7 +183,7 @@
             <div @click.outside="modalEdit = false" class="bg-white rounded-2xl border border-surface-border w-full max-w-lg p-6 shadow-2xl">
                 <div class="flex items-center justify-between border-b border-surface-border pb-3 mb-4">
                     <h3 class="font-bold text-ink-900 text-base">Edit Foto Galeri</h3>
-                    <button type="button" @click="modalEdit = false" class="text-muted-400 hover:text-ink-900">✕</button>
+                    <button type="button" @click="modalEdit = false" class="text-muted-400 hover:text-ink-900 p-1 rounded-lg hover:bg-surface-subtle transition-colors"><x-komponen.ikon nama="silang" kelas="w-5 h-5" /></button>
                 </div>
 
                 <form method="POST" :action="'/admin/cms/galeri/' + editItem.id" enctype="multipart/form-data" class="space-y-4">

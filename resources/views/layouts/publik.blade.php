@@ -51,7 +51,7 @@
                         </div>
                         <span class="font-bold">Masuk Portal Sistem</span>
                     </div>
-                    <span class="nav-link-overlay-arrow">→</span>
+                    <span class="nav-link-overlay-arrow"><x-komponen.ikon nama="panah-kanan" kelas="w-3.5 h-3.5 inline-block" /></span>
                 </a>
             @endguest
 
@@ -126,7 +126,7 @@
                         <x-komponen.ikon nama="home" kelas="w-4 h-4 shrink-0 opacity-70" />
                         <span>Beranda</span>
                     </div>
-                    <span class="nav-link-overlay-arrow">→</span>
+                    <span class="nav-link-overlay-arrow"><x-komponen.ikon nama="panah-kanan" kelas="w-3.5 h-3.5 inline-block" /></span>
                 </a>
 
                 <a href="{{ route('program.index') }}" class="nav-link-overlay {{ request()->routeIs('program.*') ? 'aktif' : '' }}">
@@ -134,7 +134,7 @@
                         <x-komponen.ikon nama="academic" kelas="w-4 h-4 shrink-0 opacity-70" />
                         <span>Program Pendidikan</span>
                     </div>
-                    <span class="nav-link-overlay-arrow">→</span>
+                    <span class="nav-link-overlay-arrow"><x-komponen.ikon nama="panah-kanan" kelas="w-3.5 h-3.5 inline-block" /></span>
                 </a>
 
                 <a href="{{ route('berita.index') }}" class="nav-link-overlay {{ request()->routeIs('berita.*') ? 'aktif' : '' }}">
@@ -142,7 +142,7 @@
                         <x-komponen.ikon nama="newspaper" kelas="w-4 h-4 shrink-0 opacity-70" />
                         <span>Berita & Informasi</span>
                     </div>
-                    <span class="nav-link-overlay-arrow">→</span>
+                    <span class="nav-link-overlay-arrow"><x-komponen.ikon nama="panah-kanan" kelas="w-3.5 h-3.5 inline-block" /></span>
                 </a>
 
                 <a href="{{ route('galeri.index') }}" class="nav-link-overlay {{ request()->routeIs('galeri.*') ? 'aktif' : '' }}">
@@ -150,7 +150,7 @@
                         <x-komponen.ikon nama="photo" kelas="w-4 h-4 shrink-0 opacity-70" />
                         <span>Galeri Foto</span>
                     </div>
-                    <span class="nav-link-overlay-arrow">→</span>
+                    <span class="nav-link-overlay-arrow"><x-komponen.ikon nama="panah-kanan" kelas="w-3.5 h-3.5 inline-block" /></span>
                 </a>
 
                 <a href="{{ route('kontak') }}" class="nav-link-overlay {{ request()->routeIs('kontak') ? 'aktif' : '' }}">
@@ -158,7 +158,7 @@
                         <x-komponen.ikon nama="mail" kelas="w-4 h-4 shrink-0 opacity-70" />
                         <span>Hubungi Kami</span>
                     </div>
-                    <span class="nav-link-overlay-arrow">→</span>
+                    <span class="nav-link-overlay-arrow"><x-komponen.ikon nama="panah-kanan" kelas="w-3.5 h-3.5 inline-block" /></span>
                 </a>
 
                 <a href="{{ route('pmb.daftar') }}" class="nav-link-overlay {{ request()->routeIs('pmb.daftar') ? 'aktif' : '' }}">
@@ -166,7 +166,7 @@
                         <x-komponen.ikon nama="edit" kelas="w-4 h-4 shrink-0 opacity-70" />
                         <span>Daftar PMB Online</span>
                     </div>
-                    <span class="nav-link-overlay-arrow">→</span>
+                    <span class="nav-link-overlay-arrow"><x-komponen.ikon nama="panah-kanan" kelas="w-3.5 h-3.5 inline-block" /></span>
                 </a>
             </div>
 

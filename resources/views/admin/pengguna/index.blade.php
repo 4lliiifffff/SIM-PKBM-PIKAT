@@ -93,8 +93,8 @@
                     Filter
                 </button>
                 @if(request()->hasAny(['q', 'peran', 'status']))
-                    <a href="{{ route('admin.pengguna.index') }}" class="p-2 text-xs text-muted-600 hover:text-ink-900 rounded-lg border border-surface-border hover:bg-surface-muted" title="Reset Filter">
-                        ✕
+                    <a href="{{ route('admin.pengguna.index') }}" class="p-2 text-xs text-muted-600 hover:text-ink-900 rounded-lg border border-surface-border hover:bg-surface-muted inline-flex items-center justify-center" title="Reset Filter">
+                        <x-komponen.ikon nama="silang" kelas="w-3.5 h-3.5" />
                     </a>
                 @endif
             </div>
@@ -201,7 +201,7 @@
                                             </button>
                                         @elseif($user->status === 'diblokir')
                                             <button type="submit" title="Klik untuk mengaktifkan akun" class="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-bold bg-status-danger-bg text-red-800 hover:bg-status-danger-border transition-colors cursor-pointer border border-status-crimson-border">
-                                                ✕ Diblokir
+                                                <x-komponen.ikon nama="silang" kelas="w-3 h-3 text-red-600 inline-block" /> Diblokir
                                             </button>
                                         @else
                                             <button type="submit" title="Klik untuk mengaktifkan akun" class="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-bold bg-gray-100 text-gray-600 hover:bg-gray-200 transition-colors cursor-pointer border border-gray-200">
@@ -281,7 +281,7 @@
                                     </button>
                                 @elseif($user->status === 'diblokir')
                                     <button type="submit" class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold bg-status-danger-bg text-red-800 border border-status-crimson-border cursor-pointer">
-                                        ✕ Diblokir
+                                        <x-komponen.ikon nama="silang" kelas="w-3 h-3 text-red-600 inline-block" /> Diblokir
                                     </button>
                                 @else
                                     <button type="submit" class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold bg-gray-100 text-gray-600 border border-gray-200 cursor-pointer">
@@ -412,7 +412,7 @@
                             <p class="text-[11px] text-muted-600" x-text="'Pengguna: ' + targetUser.nama + ' (' + targetUser.username + ')'"></p>
                         </div>
                     </div>
-                    <button @click="modalPasswordOpen = false" class="text-muted-600 hover:text-ink-900">✕</button>
+                    <button @click="modalPasswordOpen = false" class="text-muted-600 hover:text-ink-900 p-1 rounded-lg hover:bg-surface-subtle transition-colors"><x-komponen.ikon nama="silang" kelas="w-5 h-5" /></button>
                 </div>
 
                 <form :action="'{{ url('/admin/pengguna') }}/' + targetUser.id + '/ganti-password'" method="POST">

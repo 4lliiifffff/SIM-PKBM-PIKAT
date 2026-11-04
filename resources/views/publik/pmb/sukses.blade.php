@@ -6,8 +6,8 @@
 <section class="py-12 sm:py-20 bg-surface-base border-b border-surface-border flex items-center justify-center min-h-[60vh] sm:min-h-[70vh]">
     <div class="wadah max-w-md mx-auto text-center">
         {{-- Success Icon --}}
-        <div class="w-20 h-20 bg-emerald-50 text-emerald-600 rounded-full border border-emerald-100 flex items-center justify-center mx-auto mb-6 text-4xl shadow-2xs">
-            ✓
+        <div class="w-20 h-20 bg-emerald-50 text-emerald-600 rounded-full border border-emerald-100 flex items-center justify-center mx-auto mb-6 shadow-2xs">
+            <x-komponen.ikon nama="centang" kelas="w-10 h-10" />
         </div>
 
         {{-- Success Header --}}

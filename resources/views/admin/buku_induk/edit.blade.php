@@ -193,7 +193,7 @@
                 <div x-show="pesanNotif" x-cloak class="p-3 rounded-xl text-xs border"
                      :class="tipeNotif === 'sukses' ? 'bg-emerald-50 text-emerald-950 border-emerald-200' : 'bg-rose-50 text-rose-950 border-rose-200'">
                     <div class="flex items-start gap-2">
-                        <span class="font-bold text-sm leading-none shrink-0" x-text="tipeNotif === 'sukses' ? '✓' : '✕'"></span>
+                        <template x-if="tipeNotif === 'sukses'"><x-komponen.ikon nama="centang" kelas="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" /></template><template x-if="tipeNotif !== 'sukses'"><x-komponen.ikon nama="silang" kelas="w-4 h-4 text-rose-600 shrink-0 mt-0.5" /></template>
                         <div class="space-y-0.5">
                             <p class="font-bold" x-text="pesanNotif"></p>
                             <p x-show="ringkasan" x-text="ringkasan" class="text-[11px] text-emerald-800 italic"></p>
@@ -775,7 +775,7 @@
                     <div class="flex items-center justify-between border-b border-surface-border pb-2 mb-4">
                         <h3 class="text-sm font-bold text-ink-900 uppercase tracking-wider">K. Catatan Prestasi</h3>
                         <button type="button" onclick="tambahBarisPrestasi()" class="text-xs font-bold text-emerald-600 hover:text-emerald-700">
-                            + Tambah Baris
+                            Tambah Baris
                         </button>
                     </div>
 
@@ -788,7 +788,7 @@
                                         <input type="text" name="prestasi_tahun[]" value="{{ $pres['tahun'] ?? '' }}" placeholder="Tahun Dicapai" class="w-full px-2.5 py-1.5 text-xs border border-surface-border rounded-md focus:outline-none">
                                         <input type="text" name="prestasi_keterangan[]" value="{{ $pres['keterangan'] ?? '' }}" placeholder="Tingkat / Keterangan" class="w-full px-2.5 py-1.5 text-xs border border-surface-border rounded-md focus:outline-none">
                                     </div>
-                                    <button type="button" onclick="hapusBarisPrestasi(this)" class="text-rose-500 hover:text-rose-700 text-sm font-bold px-2">✕</button>
+                                    <button type="button" onclick="hapusBarisPrestasi(this)" class="text-rose-500 hover:text-rose-700 p-1 rounded hover:bg-rose-50 transition-colors" title="Hapus"><x-komponen.ikon nama="silang" kelas="w-4 h-4" /></button>
                                 </div>
                             @endforeach
                         @else
@@ -798,7 +798,7 @@
                                     <input type="text" name="prestasi_tahun[]" placeholder="Tahun Dicapai" class="w-full px-2.5 py-1.5 text-xs border border-surface-border rounded-md focus:outline-none">
                                     <input type="text" name="prestasi_keterangan[]" placeholder="Tingkat / Keterangan" class="w-full px-2.5 py-1.5 text-xs border border-surface-border rounded-md focus:outline-none">
                                 </div>
-                                <button type="button" onclick="hapusBarisPrestasi(this)" class="text-rose-500 hover:text-rose-700 text-sm font-bold px-2">✕</button>
+                                <button type="button" onclick="hapusBarisPrestasi(this)" class="text-rose-500 hover:text-rose-700 p-1 rounded hover:bg-rose-50 transition-colors" title="Hapus"><x-komponen.ikon nama="silang" kelas="w-4 h-4" /></button>
                             </div>
                         @endif
                     </div>
@@ -839,7 +839,7 @@
                         <input type="text" name="prestasi_tahun[]" placeholder="Tahun Dicapai" class="w-full px-2.5 py-1.5 text-xs border border-surface-border rounded-md focus:outline-none">
                         <input type="text" name="prestasi_keterangan[]" placeholder="Tingkat / Keterangan" class="w-full px-2.5 py-1.5 text-xs border border-surface-border rounded-md focus:outline-none">
                     </div>
-                    <button type="button" onclick="hapusBarisPrestasi(this)" class="text-rose-500 hover:text-rose-700 text-sm font-bold px-2">✕</button>
+                    <button type="button" onclick="hapusBarisPrestasi(this)" class="text-rose-500 hover:text-rose-700 p-1 rounded hover:bg-rose-50 transition-colors" title="Hapus"><x-komponen.ikon nama="silang" kelas="w-4 h-4" /></button>
                 `;
                 wrapper.appendChild(row);
             }

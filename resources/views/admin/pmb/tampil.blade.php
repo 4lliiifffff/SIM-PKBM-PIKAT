@@ -274,8 +274,8 @@
                 <div class="space-y-4">
                     {{-- Tahap 1: Formulir Masuk --}}
                     <div class="flex items-start gap-3">
-                        <div class="w-6 h-6 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center text-xs font-bold flex-shrink-0 mt-0.5">
-                            ✓
+                        <div class="w-6 h-6 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center flex-shrink-0 mt-0.5">
+                            <x-komponen.ikon nama="centang" kelas="w-3.5 h-3.5" />
                         </div>
                         <div>
                             <div class="text-xs font-bold text-ink-900">Formulir Pendaftaran Dikirim</div>
@@ -288,16 +288,16 @@
                     {{-- Tahap 2: Verifikasi Berkas Administrasi --}}
                     <div class="flex items-start gap-3">
                         @if($pmb->status === 'diterima')
-                            <div class="w-6 h-6 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center text-xs font-bold flex-shrink-0 mt-0.5">
-                                ✓
+                            <div class="w-6 h-6 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center flex-shrink-0 mt-0.5">
+                                <x-komponen.ikon nama="centang" kelas="w-3.5 h-3.5" />
                             </div>
                         @elseif($pmb->status === 'diproses')
                             <div class="w-6 h-6 rounded-full bg-blue-100 text-blue-700 flex items-center justify-center text-xs font-bold flex-shrink-0 mt-0.5">
                                 •
                             </div>
                         @elseif($pmb->status === 'ditolak')
-                            <div class="w-6 h-6 rounded-full bg-rose-100 text-rose-700 flex items-center justify-center text-xs font-bold flex-shrink-0 mt-0.5">
-                                ✕
+                            <div class="w-6 h-6 rounded-full bg-rose-100 text-rose-700 flex items-center justify-center flex-shrink-0 mt-0.5">
+                                <x-komponen.ikon nama="silang" kelas="w-3.5 h-3.5" />
                             </div>
                         @else
                             <div class="w-6 h-6 rounded-full bg-amber-100 text-amber-700 flex items-center justify-center text-xs font-bold flex-shrink-0 mt-0.5">
@@ -315,8 +315,8 @@
                     {{-- Tahap 3: Registrasi Buku Induk --}}
                     <div class="flex items-start gap-3">
                         @if($pmb->status === 'diterima')
-                            <div class="w-6 h-6 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center text-xs font-bold flex-shrink-0 mt-0.5">
-                                ✓
+                            <div class="w-6 h-6 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center flex-shrink-0 mt-0.5">
+                                <x-komponen.ikon nama="centang" kelas="w-3.5 h-3.5" />
                             </div>
                             <div>
                                 <div class="text-xs font-bold text-ink-900">Terdaftar di Buku Induk Abadi</div>

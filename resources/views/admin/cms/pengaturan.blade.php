@@ -334,7 +334,7 @@
                         </p>
                     </div>
                     <button @click="modalTambahHero = true" type="button" class="px-4 py-2 bg-navy-950 hover:bg-navy-900 text-white rounded-xl text-xs font-bold transition-all shadow-xs flex items-center gap-1.5 shrink-0">
-                        <span>+ Tambah Banner Hero</span>
+                        <x-komponen.ikon nama="plus" kelas="w-3.5 h-3.5" /> <span>Tambah Banner Hero</span>
                     </button>
                 </div>
 
@@ -346,7 +346,7 @@
                         <p class="text-xs font-bold text-ink-900">Belum Ada Banner Hero Dinamis</p>
                         <p class="text-[11px] text-muted-600 mt-1 mb-4">Situs saat ini menampilkan banner hero bawaan. Klik tombol di bawah untuk menambah banner dinamis baru.</p>
                         <button @click="modalTambahHero = true" type="button" class="px-4 py-2 bg-navy-950 text-white rounded-lg text-xs font-bold">
-                            + Tambah Banner Pertama
+                            <span class="inline-flex items-center gap-1.5"><x-komponen.ikon nama="plus" kelas="w-3.5 h-3.5" /> Tambah Banner Pertama</span>
                         </button>
                     </div>
                 @else
@@ -368,7 +368,7 @@
                                         </div>
 
                                         <div class="absolute bottom-2 left-3 z-10">
-                                            <span class="text-[9px] font-extrabold text-gold-400 bg-black/50 px-1.5 py-0.5 rounded border border-gold-500/30">⚡ Terkonversi WebP</span>
+                                            <span class="text-[9px] font-extrabold text-gold-400 bg-black/50 px-1.5 py-0.5 rounded border border-gold-500/30 inline-flex items-center gap-1"><x-komponen.ikon nama="kilat" kelas="w-3 h-3 text-gold-400" /> Terkonversi WebP</span>
                                         </div>
                                     </div>
 
@@ -700,7 +700,15 @@
                             <div x-show="pesanUji" x-cloak class="mt-3 p-3 rounded-lg text-xs font-medium border"
                                  :class="statusUji === 'sukses' ? 'bg-emerald-50 text-emerald-900 border-emerald-200' : 'bg-rose-50 text-rose-900 border-rose-200'">
                                 <div class="flex items-start gap-2">
-                                    <span class="font-bold shrink-0" x-text="statusUji === 'sukses' ? '✓ Berhasil:' : '✕ Gagal:'"></span>
+                                    <span class="inline-flex items-center gap-1 font-bold shrink-0">
+                                        <template x-if="statusUji === 'sukses'">
+                                            <x-komponen.ikon nama="centang" kelas="w-3.5 h-3.5 text-emerald-600 inline" />
+                                        </template>
+                                        <template x-if="statusUji !== 'sukses'">
+                                            <x-komponen.ikon nama="silang" kelas="w-3.5 h-3.5 text-rose-600 inline" />
+                                        </template>
+                                        <span x-text="statusUji === 'sukses' ? 'Berhasil:' : 'Gagal:'"></span>
+                                    </span>
                                     <span x-text="pesanUji"></span>
                                 </div>
                             </div>
@@ -739,7 +747,7 @@
             <div @click.outside="modalTambahHero = false" class="bg-white rounded-2xl border border-surface-border w-full max-w-lg p-6 shadow-2xl">
                 <div class="flex items-center justify-between border-b border-surface-border pb-3 mb-4">
                     <h3 class="font-bold text-ink-900 text-base">Tambah Banner Hero Dinamis Baru</h3>
-                    <button type="button" @click="modalTambahHero = false" class="text-muted-400 hover:text-ink-900">✕</button>
+                    <button type="button" @click="modalTambahHero = false" class="text-muted-400 hover:text-ink-900 p-1 rounded-lg hover:bg-surface-subtle transition-colors"><x-komponen.ikon nama="silang" kelas="w-5 h-5" /></button>
                 </div>
 
                 <form method="POST" action="{{ route('admin.cms.galeri.simpan') }}" enctype="multipart/form-data" class="space-y-4">
@@ -790,7 +798,7 @@
             <div @click.outside="modalEditHero = false" class="bg-white rounded-2xl border border-surface-border w-full max-w-lg p-6 shadow-2xl">
                 <div class="flex items-center justify-between border-b border-surface-border pb-3 mb-4">
                     <h3 class="font-bold text-ink-900 text-base">Edit Banner Hero</h3>
-                    <button type="button" @click="modalEditHero = false" class="text-muted-400 hover:text-ink-900">✕</button>
+                    <button type="button" @click="modalEditHero = false" class="text-muted-400 hover:text-ink-900 p-1 rounded-lg hover:bg-surface-subtle transition-colors"><x-komponen.ikon nama="silang" kelas="w-5 h-5" /></button>
                 </div>
 
                 <form method="POST" :action="'/admin/cms/galeri/' + editHeroItem.id" enctype="multipart/form-data" class="space-y-4">

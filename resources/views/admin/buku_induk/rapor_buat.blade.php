@@ -28,7 +28,7 @@
             </div>
             <a href="{{ route('admin.buku_induk.tampil', $murid->id) }}?tab=rapor"
                class="inline-flex items-center justify-center gap-2 px-3 py-2 bg-white hover:bg-surface-muted border border-surface-border rounded-lg text-xs font-semibold uppercase tracking-wider text-muted-600 hover:text-ink-900 transition-all duration-200">
-                ← Kembali
+                Kembali
             </a>
         </div>
 

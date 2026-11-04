@@ -119,7 +119,7 @@
     {{-- Submit --}}
     <button type="submit" class="btn-login">
         Masuk ke Portal
-        <span style="font-family: inherit; font-weight: 700;">→</span>
+        <x-komponen.ikon nama="panah-kanan" kelas="w-4 h-4 ml-1 inline-block" />
     </button>
 </form>
 

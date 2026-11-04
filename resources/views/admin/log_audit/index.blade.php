@@ -96,8 +96,8 @@
                     Filter
                 </button>
                 @if(request()->hasAny(['modul', 'tindakan', 'tanggal_mulai', 'tanggal_selesai']))
-                    <a href="{{ route('admin.log_audit.index') }}" class="p-2 text-xs text-muted-600 hover:text-ink-900 rounded-lg border border-surface-border hover:bg-surface-muted" title="Reset Filter">
-                        ✕
+                    <a href="{{ route('admin.log_audit.index') }}" class="p-2 text-xs text-muted-600 hover:text-ink-900 rounded-lg border border-surface-border hover:bg-surface-muted inline-flex items-center justify-center" title="Reset Filter">
+                        <x-komponen.ikon nama="silang" kelas="w-3.5 h-3.5" />
                     </a>
                 @endif
             </div>
@@ -275,7 +275,7 @@
                         <h3 class="text-sm font-bold text-ink-900">Inspeksi Data Perubahan (Payload)</h3>
                         <p class="text-[11px] text-muted-600" x-text="payloadTitle"></p>
                     </div>
-                    <button @click="modalPayload = false" class="text-muted-600 hover:text-ink-900">✕</button>
+                    <button @click="modalPayload = false" class="text-muted-600 hover:text-ink-900 p-1 rounded-lg hover:bg-surface-subtle transition-colors"><x-komponen.ikon nama="silang" kelas="w-5 h-5" /></button>
                 </div>
 
                 <div class="flex-1 overflow-y-auto space-y-4 pr-1">

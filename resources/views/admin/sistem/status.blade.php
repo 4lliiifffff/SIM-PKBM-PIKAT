@@ -166,11 +166,11 @@
                 <div class="space-y-2 text-xs">
                     <a href="{{ route('admin.pengguna.index') }}" class="flex items-center justify-between p-2 rounded-lg hover:bg-white text-muted-600 hover:text-ink-900 border border-transparent hover:border-surface-border transition-all">
                         <span>Kelola Akun Pengguna</span>
-                        <span>→</span>
+                        <x-komponen.ikon nama="panah-kanan" kelas="w-3.5 h-3.5 text-muted-400" />
                     </a>
                     <a href="{{ route('admin.log_audit.index') }}" class="flex items-center justify-between p-2 rounded-lg hover:bg-white text-muted-600 hover:text-ink-900 border border-transparent hover:border-surface-border transition-all">
                         <span>Lihat Log Audit Sistem</span>
-                        <span>→</span>
+                        <x-komponen.ikon nama="panah-kanan" kelas="w-3.5 h-3.5 text-muted-400" />
                     </a>
                 </div>
             </div>

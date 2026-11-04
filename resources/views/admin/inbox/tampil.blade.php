@@ -27,7 +27,7 @@
         <div class="flex flex-wrap items-center gap-3">
             <a href="{{ route('admin.inbox.index') }}"
                class="inline-flex items-center gap-2 px-4 py-2 bg-transparent hover:bg-surface-muted border border-surface-border rounded-lg text-xs font-semibold uppercase tracking-wider text-muted-600 hover:text-ink-900 transition-all duration-200">
-                ← Kembali ke Inbox
+                Kembali ke Inbox
             </a>
             <a href="{{ route('admin.inbox.balas_wa', $pesan->id) }}" target="_blank"
                class="inline-flex items-center gap-2 px-4 py-2 bg-status-success-bg hover:bg-emerald-200 text-status-success border border-status-success-border rounded-lg text-xs font-semibold uppercase tracking-wider transition-all duration-200">
