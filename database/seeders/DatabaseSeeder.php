@@ -23,15 +23,20 @@ class DatabaseSeeder extends Seeder
     {
         $this->call([
             PenggunaSeeder::class, // Inisialisasi Peran Spatie RBAC & Guard Akun
+
+            // Data akademik Paket A, Paket B, dan Paket C (wajib sebelum distribusi akun)
+            TahunAjaranSeeder::class,
+            ProgramPendidikanSeeder::class,
+            MataPelajaranSeeder::class,
+
             DistribusiAkunPresensiSeeder::class, // Akun PTK, Akun Murid, Akun Orang Tua, dan Data Murid Resmi
 
-            // Seeder selain Akun dan Murid dinonaktifkan:
+            // Rombel Tingkat 1 s.d. 12 beserta pemetaan mata pelajaran dan tutor pengampu
+            RombelSeeder::class,
+
+            // Seeder lain yang masih dinonaktifkan:
             // PengaturanSitusSeeder::class,
-            // ProgramPendidikanSeeder::class,
             // FaqSeeder::class,
-            // TahunAjaranSeeder::class,
-            // MataPelajaranSeeder::class,
-            // RombelSeeder::class,
             // BukuIndukSeeder::class,
             // AkreditasiSeeder::class,
             // SkPenggajianTutorSeeder::class,
@@ -49,6 +54,11 @@ class TahunAjaranSeeder extends Seeder
 {
     public function run(): void
     {
+        // Jangan membuat tahun ajaran aktif ganda bila sudah ada yang aktif
+        if (TahunAjaran::where('is_aktif', true)->exists()) {
+            return;
+        }
+
         TahunAjaran::firstOrCreate(
             ['kode' => '2025/2026-GANJIL'],
             [
@@ -63,29 +73,110 @@ class TahunAjaranSeeder extends Seeder
 }
 
 // ============================================================
-// SEEDER MATA PELAJARAN
+// SEEDER MATA PELAJARAN (Kurikulum Merdeka Pendidikan Kesetaraan)
 // ============================================================
 class MataPelajaranSeeder extends Seeder
 {
-    public function run(): void
+    /**
+     * Struktur mata pelajaran Paket A (Fase A s.d. C), Paket B (Fase D),
+     * dan Paket C (Fase E umum serta Fase F pilihan, tanpa penjurusan IPA/IPS).
+     * Kunci 'fase' hanya dipakai untuk pemetaan rombel dan tidak disimpan.
+     *
+     * @return array<int, array<string, mixed>>
+     */
+    public static function daftar(): array
     {
-        $mapels = [
-            ['kode_mapel' => 'IND-PA', 'nama_mapel' => 'Bahasa Indonesia (Paket A)', 'program' => 'Paket A', 'kkm' => 75, 'urutan' => 1],
-            ['kode_mapel' => 'MAT-PA', 'nama_mapel' => 'Matematika Dasar (Paket A)',   'program' => 'Paket A', 'kkm' => 70, 'urutan' => 2],
-            ['kode_mapel' => 'IND-PB', 'nama_mapel' => 'Bahasa Indonesia (Paket B)', 'program' => 'Paket B', 'kkm' => 75, 'urutan' => 3],
-            ['kode_mapel' => 'MAT-PB', 'nama_mapel' => 'Matematika Terapan (Paket B)', 'program' => 'Paket B', 'kkm' => 70, 'urutan' => 4],
-            ['kode_mapel' => 'IND-PC', 'nama_mapel' => 'Bahasa dan Sastra (Paket C)', 'program' => 'Paket C', 'kkm' => 75, 'urutan' => 5],
-            ['kode_mapel' => 'MAT-PC', 'nama_mapel' => 'Matematika Lanjut (Paket C)', 'program' => 'Paket C', 'kkm' => 70, 'urutan' => 6],
+        $umumA = [
+            ['PAI', 'Pendidikan Agama dan Budi Pekerti'],
+            ['PPKN', 'Pendidikan Pancasila'],
+            ['BIND', 'Bahasa Indonesia'],
+            ['MTK', 'Matematika'],
+            ['IPAS', 'Ilmu Pengetahuan Alam dan Sosial (IPAS)'],
+            ['SBD', 'Seni dan Budaya'],
+            ['PJOK', 'Pendidikan Jasmani, Olahraga, dan Kesehatan'],
+            ['BING', 'Bahasa Inggris'],
+            ['PMB', 'Pemberdayaan'],
         ];
 
-        foreach ($mapels as $m) {
+        $umumB = [
+            ['PAI', 'Pendidikan Agama dan Budi Pekerti'],
+            ['PPKN', 'Pendidikan Pancasila'],
+            ['BIND', 'Bahasa Indonesia'],
+            ['MTK', 'Matematika'],
+            ['IPA', 'Ilmu Pengetahuan Alam'],
+            ['IPS', 'Ilmu Pengetahuan Sosial'],
+            ['BING', 'Bahasa Inggris'],
+            ['SBD', 'Seni dan Budaya'],
+            ['PJOK', 'Pendidikan Jasmani, Olahraga, dan Kesehatan'],
+            ['INF', 'Informatika'],
+            ['PMB', 'Pemberdayaan'],
+        ];
+
+        $umumC = [
+            ['PAI', 'Pendidikan Agama dan Budi Pekerti'],
+            ['PPKN', 'Pendidikan Pancasila'],
+            ['BIND', 'Bahasa Indonesia'],
+            ['MTK', 'Matematika'],
+            ['BING', 'Bahasa Inggris'],
+            ['SEJ', 'Sejarah'],
+            ['SBD', 'Seni dan Budaya'],
+            ['PJOK', 'Pendidikan Jasmani, Olahraga, dan Kesehatan'],
+            ['PMB', 'Pemberdayaan'],
+        ];
+
+        // Khusus Fase E (Kelas X): mata pelajaran umum terintegrasi
+        $faseE = [
+            ['IPA', 'Ilmu Pengetahuan Alam'],
+            ['IPS', 'Ilmu Pengetahuan Sosial'],
+            ['INF', 'Informatika'],
+        ];
+
+        // Khusus Fase F (Kelas XI dan XII): mata pelajaran pilihan sesuai minat dan bakat
+        $faseF = [
+            ['BIO', 'Biologi'],
+            ['KIM', 'Kimia'],
+            ['FIS', 'Fisika'],
+            ['EKO', 'Ekonomi'],
+            ['SOS', 'Sosiologi'],
+            ['GEO', 'Geografi'],
+            ['MTKL', 'Matematika Tingkat Lanjut'],
+        ];
+
+        $hasil = [];
+        $urutan = 1;
+        $tambah = function (array $daftar, string $program, string $sufiks, string $fase, int $kkm) use (&$hasil, &$urutan): void {
+            foreach ($daftar as [$kode, $nama]) {
+                $hasil[] = [
+                    'kode_mapel' => $kode.'-'.$sufiks,
+                    'nama_mapel' => $nama,
+                    'program' => $program,
+                    'kkm' => $kkm,
+                    'urutan' => $urutan++,
+                    'fase' => $fase,
+                ];
+            }
+        };
+
+        $tambah($umumA, 'Paket A', 'PA', 'semua', 70);
+        $tambah($umumB, 'Paket B', 'PB', 'semua', 72);
+        $tambah($umumC, 'Paket C', 'PC', 'semua', 75);
+        $tambah($faseE, 'Paket C', 'PC', 'E', 75);
+        $tambah($faseF, 'Paket C', 'PC', 'F', 75);
+
+        return $hasil;
+    }
+
+    public function run(): void
+    {
+        foreach (self::daftar() as $m) {
+            unset($m['fase']);
             MataPelajaran::firstOrCreate(['kode_mapel' => $m['kode_mapel']], $m);
         }
     }
 }
 
 // ============================================================
-// SEEDER ROMBEL
+// SEEDER ROMBEL (Tingkat 1 s.d. 12, Paket A s.d. Paket C)
 // ============================================================
 class RombelSeeder extends Seeder
 {
@@ -96,27 +187,42 @@ class RombelSeeder extends Seeder
             return;
         }
 
-        $tutor = Pengguna::where('peran', 'tutor')->first() ?? Pengguna::first();
+        $tutorCadangan = Pengguna::where('peran', 'tutor')->orderBy('id')->value('id');
 
-        $rombels = [
-            ['nama_rombel' => 'Paket A - Kelas 6 SD',  'program' => 'Paket A', 'tingkat' => '6'],
-            ['nama_rombel' => 'Paket B - Kelas 9 SMP', 'program' => 'Paket B', 'tingkat' => '9'],
-            ['nama_rombel' => 'Paket C - Kelas 12 SMA', 'program' => 'Paket C', 'tingkat' => '12'],
-        ];
+        // Kode mapel per fase Paket C untuk pemetaan Fase E dan Fase F
+        $faseMapel = collect(MataPelajaranSeeder::daftar())->groupBy('fase')
+            ->map(fn ($g) => $g->pluck('kode_mapel')->all());
 
-        $mapels = MataPelajaran::all();
-        foreach ($rombels as $r) {
+        for ($t = 1; $t <= 12; $t++) {
+            [$program, $nama] = match (true) {
+                $t <= 6 => ['Paket A', "Paket A - Kelas {$t} SD"],
+                $t <= 9 => ['Paket B', "Paket B - Kelas {$t} SMP"],
+                $t === 10 => ['Paket C', 'Paket C - Kelas 10 SMA (Fase E)'],
+                default => ['Paket C', "Paket C - Kelas {$t} SMA (Fase F)"],
+            };
+
+            // Kunci sama dengan DistribusiAkunPresensiSeeder agar tidak terjadi duplikasi rombel
             $rombel = Rombel::firstOrCreate(
-                ['nama_rombel' => $r['nama_rombel'], 'tahun_ajaran_id' => $ta->id],
-                array_merge($r, ['tahun_ajaran_id' => $ta->id, 'tutor_id' => $tutor?->id])
+                ['tingkat' => (string) $t, 'tahun_ajaran_id' => $ta->id],
+                ['nama_rombel' => $nama, 'program' => $program, 'tutor_id' => $tutorCadangan]
             );
 
-            if ($mapels->isNotEmpty()) {
-                $syncData = [];
-                foreach ($mapels as $m) {
-                    $syncData[$m->id] = ['tutor_id' => $tutor?->id];
+            $query = MataPelajaran::where('program', $program);
+            if ($program === 'Paket C') {
+                $kecuali = $t === 10 ? ($faseMapel['F'] ?? []) : ($faseMapel['E'] ?? []);
+                $query->whereNotIn('kode_mapel', $kecuali);
+            }
+
+            // Hanya tambahkan mapel yang belum terpasang agar penugasan tutor oleh admin tidak tertimpa
+            $sudahAda = $rombel->mataPelajaran()->pluck('mata_pelajaran.id')->all();
+            $lampiran = [];
+            foreach ($query->pluck('id') as $mapelId) {
+                if (! in_array($mapelId, $sudahAda)) {
+                    $lampiran[$mapelId] = ['tutor_id' => $rombel->tutor_id ?? $tutorCadangan];
                 }
-                $rombel->mataPelajaran()->sync($syncData);
+            }
+            if ($lampiran !== []) {
+                $rombel->mataPelajaran()->attach($lampiran);
             }
         }
     }

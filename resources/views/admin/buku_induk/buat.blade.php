@@ -34,6 +34,166 @@
         <form method="POST" action="{{ route('admin.buku_induk.simpan') }}" enctype="multipart/form-data" class="space-y-6">
             @csrf
 
+            {{-- Card Pindai Dokumen Otomatis (Vision AI) --}}
+            @php
+                $apiKeyTersedia = !empty(\App\Services\LayananEkstraksiDokumen::ambilApiKey());
+                $modelAktif = \App\Services\LayananEkstraksiDokumen::ambilModel();
+            @endphp
+            <div x-data="{
+                memindai: false,
+                pesanNotif: null,
+                tipeNotif: 'sukses',
+                ringkasan: null,
+                fileDokumen: null,
+                pilihBerkas(e) {
+                    if (e.target.files && e.target.files[0]) {
+                        this.fileDokumen = e.target.files[0];
+                    }
+                },
+                prosesScan() {
+                    if (!this.fileDokumen) {
+                        alert('Silakan pilih foto atau pindaian Kartu Keluarga / Akta / Ijazah terlebih dahulu.');
+                        return;
+                    }
+                    this.memindai = true;
+                    this.pesanNotif = null;
+                    this.ringkasan = null;
+
+                    const fd = new FormData();
+                    fd.append('dokumen', this.fileDokumen);
+
+                    fetch('{{ route('admin.buku_induk.ekstrak_dokumen') }}', {
+                        method: 'POST',
+                        headers: {
+                            'X-CSRF-TOKEN': '{{ csrf_token() }}',
+                            'Accept': 'application/json'
+                        },
+                        body: fd
+                    })
+                    .then(res => res.json().then(data => ({ status: res.status, body: data })))
+                    .then(res => {
+                        this.memindai = false;
+                        if (res.status === 200 && res.body.sukses) {
+                            const d = res.body.data;
+                            this.tipeNotif = 'sukses';
+                            this.pesanNotif = 'Dokumen berhasil dipindai dan formulir telah otomatis terisi.';
+                            this.ringkasan = d.ringkasan_ekstraksi || null;
+
+                            // Isi kolom-kolom form
+                            const setVal = (selector, val) => {
+                                const el = document.querySelector(selector);
+                                if (el && val !== undefined && val !== null && val !== '') {
+                                    el.value = val;
+                                    el.classList.add('ring-2', 'ring-emerald-400', 'bg-emerald-50/50');
+                                    setTimeout(() => {
+                                        el.classList.remove('ring-2', 'ring-emerald-400', 'bg-emerald-50/50');
+                                    }, 4000);
+                                }
+                            };
+
+                            setVal('input[name=nama_lengkap]', d.nama_lengkap);
+                            setVal('input[name=nama_panggilan]', d.nama_panggilan);
+                            setVal('input[name=nik]', d.nik);
+                            setVal('input[name=nisn]', d.nisn);
+                            setVal('select[name=jenis_kelamin]', d.jenis_kelamin);
+                            setVal('input[name=tempat_lahir]', d.tempat_lahir);
+                            setVal('input[name=tanggal_lahir]', d.tanggal_lahir);
+                            setVal('input[name=agama]', d.agama);
+                            setVal('input[name=kewarganegaraan]', d.kewarganegaraan);
+                            setVal('textarea[name=alamat_lengkap]', d.alamat_gabungan || d.alamat_lengkap);
+
+                            // Usulkan Username & Email jika masih kosong
+                            const elUser = document.querySelector('input[name=nama_pengguna]');
+                            if (elUser && !elUser.value) {
+                                if (d.nisn) {
+                                    setVal('input[name=nama_pengguna]', d.nisn);
+                                } else if (d.nik) {
+                                    setVal('input[name=nama_pengguna]', d.nik);
+                                } else if (d.nama_lengkap) {
+                                    const slug = d.nama_lengkap.toLowerCase().replace(/[^a-z0-9]/g, '.').replace(/\.+/g, '.').replace(/^\.|\.$/g, '');
+                                    setVal('input[name=nama_pengguna]', slug.slice(0, 25));
+                                }
+                            }
+
+                            const elEmail = document.querySelector('input[name=email]');
+                            if (elEmail && !elEmail.value && elUser && elUser.value) {
+                                setVal('input[name=email]', elUser.value + '@simpikat.sch.id');
+                            }
+                        } else {
+                            this.tipeNotif = 'gagal';
+                            this.pesanNotif = res.body.pesan || 'Gagal memproses dokumen.';
+                        }
+                    })
+                    .catch(err => {
+                        this.memindai = false;
+                        this.tipeNotif = 'gagal';
+                        this.pesanNotif = 'Terjadi kesalahan jaringan: ' + err.message;
+                    });
+                }
+            }" class="rounded-2xl border p-5 bg-gradient-to-br from-amber-50/60 via-white to-surface-base border-amber-200/80 shadow-xs space-y-4">
+                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-3 border-b border-amber-200/60">
+                    <div class="flex items-center gap-2.5">
+                        <div class="w-9 h-9 rounded-xl bg-amber-500/10 text-amber-700 border border-amber-300 flex items-center justify-center shrink-0">
+                            <x-komponen.ikon nama="sparkles" kelas="w-5 h-5" />
+                        </div>
+                        <div>
+                            <h3 class="text-sm font-bold text-ink-900 flex items-center gap-1.5">
+                                Pindai Dokumen Otomatis (Vision AI Auto-Fill)
+                                <span class="text-[10px] uppercase font-bold px-2 py-0.5 rounded bg-amber-100 text-amber-800 border border-amber-200">Fitur Baru</span>
+                            </h3>
+                            <p class="text-xs text-muted-600">
+                                Unggah foto Kartu Keluarga (KK), Akta Kelahiran, atau Ijazah. Sistem akan otomatis mengisi kolom formulir di bawah.
+                            </p>
+                        </div>
+                    </div>
+
+                    @if($apiKeyTersedia)
+                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-800 border border-emerald-200 shrink-0 self-start sm:self-auto">
+                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-600 animate-pulse"></span>
+                            AI Siap ({{ $modelAktif }})
+                        </span>
+                    @else
+                        <a href="{{ route('admin.pengaturan', ['tab' => 'ai']) }}" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-bold bg-amber-100 text-amber-900 border border-amber-300 hover:bg-amber-200 transition-colors shrink-0 self-start sm:self-auto">
+                            <x-komponen.ikon nama="cog" kelas="w-3 h-3 text-amber-700" />
+                            Kunci API Belum Diatur (Klik di sini)
+                        </a>
+                    @endif
+                </div>
+
+                {{-- Baris Aksi Unggah & Tombol Pindai --}}
+                <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-center">
+                    <div class="sm:col-span-8">
+                        <input type="file"
+                               @change="pilihBerkas($event)"
+                               accept="image/jpeg,image/png,image/webp,application/pdf"
+                               class="block w-full text-xs text-muted-600 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border file:border-amber-300 file:text-xs file:font-bold file:bg-white file:text-ink-900 hover:file:bg-amber-50 cursor-pointer border border-surface-border rounded-lg bg-white p-1">
+                        <span class="text-[10px] text-muted-400 mt-1 block">Format: Foto JPG, PNG, WebP atau berkas PDF (Maks. 5MB)</span>
+                    </div>
+
+                    <div class="sm:col-span-4">
+                        <button type="button"
+                                @click="prosesScan()"
+                                :disabled="memindai || !fileDokumen"
+                                class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-ink-900 hover:bg-ink-800 text-white text-xs font-bold transition-all shadow-xs disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer">
+                            <x-komponen.ikon nama="sparkles" kelas="w-4 h-4 text-amber-400" ::class="memindai ? 'animate-spin' : ''" />
+                            <span x-text="memindai ? 'Memindai Dokumen' : 'Pindai & Isi Otomatis'"></span>
+                        </button>
+                    </div>
+                </div>
+
+                {{-- Indikator Notifikasi Hasil --}}
+                <div x-show="pesanNotif" x-cloak class="p-3 rounded-xl text-xs border"
+                     :class="tipeNotif === 'sukses' ? 'bg-emerald-50 text-emerald-950 border-emerald-200' : 'bg-rose-50 text-rose-950 border-rose-200'">
+                    <div class="flex items-start gap-2">
+                        <span class="font-bold text-sm leading-none shrink-0" x-text="tipeNotif === 'sukses' ? '✓' : '✕'"></span>
+                        <div class="space-y-0.5">
+                            <p class="font-bold" x-text="pesanNotif"></p>
+                            <p x-show="ringkasan" x-text="ringkasan" class="text-[11px] text-emerald-800 italic"></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
             {{-- Card Akun Murid --}}
             <div class="bg-white rounded-xl border border-surface-border p-6">
                 <h3 class="text-sm font-bold text-ink-900 uppercase tracking-wider border-b border-surface-border pb-3 mb-4">

@@ -7,6 +7,7 @@ use App\Http\Controllers\Admin\BospLpjAdminController;
 use App\Http\Controllers\Admin\BukuIndukAdminController;
 use App\Http\Controllers\Admin\CmsDashboardAdminController;
 use App\Http\Controllers\Admin\DashboardAdminController;
+use App\Http\Controllers\Admin\EkstraksiDokumenAdminController;
 use App\Http\Controllers\Admin\FaqAdminController;
 use App\Http\Controllers\Admin\GaleriAdminController;
 use App\Http\Controllers\Admin\InboxPesanAdminController;
@@ -81,6 +82,7 @@ Route::delete('/cms/galeri/{galeri}', [GaleriAdminController::class, 'hapus'])->
 
 // Alias Rute Langsung / Portabilitas
 Route::get('/pengaturan', [PengaturanSitusAdminController::class, 'index'])->name('pengaturan');
+Route::post('/pengaturan/uji-ai', [EkstraksiDokumenAdminController::class, 'ujiKoneksi'])->name('pengaturan.uji_ai');
 Route::get('/postingan', [PostinganAdminController::class, 'index'])->name('postingan');
 Route::get('/pesan-masuk', [InboxPesanAdminController::class, 'index'])->name('pesan-masuk');
 Route::get('/inbox-alias', [InboxPesanAdminController::class, 'index'])->name('inbox');
@@ -96,6 +98,7 @@ Route::prefix('buku-induk')->name('buku_induk.')->group(function () {
     Route::get('/', [BukuIndukAdminController::class, 'index'])->name('index');
     Route::get('/buat', [BukuIndukAdminController::class, 'buat'])->name('buat');
     Route::post('/', [BukuIndukAdminController::class, 'simpan'])->name('simpan');
+    Route::post('/ekstrak-dokumen', [EkstraksiDokumenAdminController::class, 'ekstrak'])->name('ekstrak_dokumen');
     Route::get('/{murid}', [BukuIndukAdminController::class, 'tampil'])->name('tampil');
     Route::get('/{murid}/cetak', [BukuIndukAdminController::class, 'cetak'])->name('cetak');
     Route::get('/{murid}/edit', [BukuIndukAdminController::class, 'edit'])->name('edit');

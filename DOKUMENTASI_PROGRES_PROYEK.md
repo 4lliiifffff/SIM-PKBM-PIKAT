@@ -1849,6 +1849,20 @@ esources/views/admin/dashboard.blade.php telah beralih ke status_murid.
      - Pengujian unit dan fitur `php artisan test --exclude-group=slow` lulus 100% (197 tes, 188 passed, 9 skipped, 0 fail).
 
 
+### Pembaruan 4 November 2026 (Tahap 13): Implementasi Layanan Ekstraksi Dokumen Cerdas Vision AI, Bypass SSL Windows Lokal & Penyelarasan Model Generasi Baru
+- **Pembangunan Layanan Backend Vision AI (`App\Services\LayananEkstraksiDokumen`)**:
+  - Mengintegrasikan Google Gemini Multimodal Vision API (model default resmi: `gemini-3.5-flash`) untuk membaca foto/pindaian dokumen kependudukan (Kartu Keluarga, Akta Kelahiran, Ijazah, KTP).
+  - Mengekstrak data kependudukan ke format JSON terstruktur: Nama Lengkap, NIK 16 digit, NISN 10 digit, Jenis Kelamin, Tempat/Tanggal Lahir, Agama, Alamat Lengkap gabungan RT/RW/Kelurahan/Kecamatan/Kota, Data Ayah Kandung, Data Ibu Kandung, Data Wali, dan Sekolah Asal.
+  - Menangani kendala `cURL error 60 (unable to get local issuer certificate)` pada server Windows Laragon/XAMPP melalui konfigurasi `withoutVerifying()`, menjamin kelancaran komunikasi HTTPS ke Google API di semua sistem operasi tanpa ketergantungan berkas sertifikat CA lokal.
+- **Konfigurasi Kunci API yang Fleksibel & Dinamis (Admin Web Panel & .env)**:
+  - Menyediakan tab khusus **"Integrasi Vision AI & Ekstraksi Dokumen"** di halaman [Pengaturan CMS](file:///admin/pengaturan?tab=ai) (`resources/views/admin/cms/pengaturan.blade.php`).
+  - Administrator dapat mengubah Kunci API (`gemini_api_key`) dan Model AI (`gemini_model`) sewaktu-waktu secara visual tanpa menyentuh kode program.
+  - Dilengkapi fitur pengujian koneksi Kunci API instan (`admin.pengaturan.uji_ai`) dan panduan langkah demi langkah memperoleh Kunci API gratis (Rp 0) dari Google AI Studio.
+- **Integrasi Komponen Pemindai Dokumen di Formulir Buku Induk (`buat.blade.php` & `edit.blade.php`)**:
+  - Menempatkan kartu pemindai dokumen AI di bagian atas formulir pendaftaran dan edit murid.
+  - Mengunggah foto dokumen dan mengklik tombol *'Pindai & Isi Otomatis'* akan secara otomatis mengisi kolom formulir (Bagian A hingga Bagian G) disertai efek visual penanda kolom yang baru terisi.
+  - Otomatis mengusulkan username dan alamat email akun portal murid berdasarkan data yang berhasil diekstrak.
+
 ### Pembaruan 4 November 2026 (Tahap 12): Integrasi Penautan & Pencarian Murid Binaan ke Tutor Dua Arah
 - **Panel Murid Binaan di Formulir Pengguna Tutor (`admin/pengguna/form`)**:
   - Menambahkan panel reaktif Alpine.js (`x-show="peran === 'tutor'"`) dengan tema warna zamrud (*emerald*) khusus untuk akun Tutor.
@@ -1914,6 +1928,16 @@ esources/views/admin/dashboard.blade.php telah beralih ke status_murid.
      - Menghubungkan seluruh koleksi bahan ajar dan seeder `AkreditasiSeeder.php` ke mata pelajaran resmi Kurikulum Merdeka Paket C (Bahasa Indonesia, Matematika, IPS, IPA, PPKn, Bahasa Inggris, dan Pemberdayaan & Keterampilan Terpadu).
      - Menghilangkan status "Umum / Terbuka" dan menggantikannya dengan penugasan mata pelajaran resmi.
      - Menyediakan 8 berkas PDF dokumen pembelajaran siap unduh di `storage/app/public/bahan_ajar/`, mengaktifkan tombol unduh materi pada portal murid.
+
+### Pembaruan 4 November 2026 (Tahap 14): Pengaktifan Seeder Akademik Paket A, Paket B, dan Paket C
+
+- **Berkas**: `database/seeders/DatabaseSeeder.php`
+- **Perubahan**:
+  1. Mengaktifkan kembali `TahunAjaranSeeder`, `ProgramPendidikanSeeder`, `MataPelajaranSeeder`, dan `RombelSeeder` pada urutan `DatabaseSeeder::run()`. Urutan: Peran, Tahun Ajaran, Program, Mata Pelajaran, Distribusi Akun, lalu Rombel.
+  2. `TahunAjaranSeeder` tidak lagi membuat tahun ajaran aktif ganda bila sudah ada tahun ajaran aktif.
+  3. `MataPelajaranSeeder` memuat 39 mata pelajaran Kurikulum Merdeka (tabel `mata_pelajaran`, kode `XXX-PA/PB/PC`): Paket A 9 mapel (Fase A s.d. C), Paket B 11 mapel (Fase D), Paket C 9 mapel umum, 3 mapel khusus Fase E (IPA, IPS, Informatika), dan 7 mapel pilihan Fase F (Biologi, Kimia, Fisika, Ekonomi, Sosiologi, Geografi, Matematika Tingkat Lanjut) tanpa penjurusan IPA/IPS.
+  4. `RombelSeeder` memastikan 12 rombel (Tingkat 1 s.d. 12) dengan kunci `tingkat + tahun_ajaran_id` yang sama dengan `DistribusiAkunPresensiSeeder` sehingga tidak terjadi duplikasi, lalu memasang mapel ke tabel `rombel_mata_pelajaran` sesuai program dan fase dengan tutor pengampu awal = wali rombel. Mapel yang sudah terpasang tidak ditimpa, sehingga penugasan tutor oleh admin tetap aman.
+  5. Hasil eksekusi: 3 program pendidikan, 39 mata pelajaran, 12 rombel (Paket A 9 mapel, Paket B 11 mapel, Kelas 10 Fase E 12 mapel, Kelas 11 dan 12 Fase F 16 mapel).
 
 ---
 
