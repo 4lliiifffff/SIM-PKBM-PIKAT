@@ -205,7 +205,7 @@
                     <img src="{{ asset('img/ttd-kepala-sekolah.png') }}" alt="TTD Kepala" class="w-28 relative z-10 object-contain" onerror="this.style.display='none'">
                 </div>
 
-                <p class="font-bold underline text-black">Dra. Agstiana, M.Pd.</p>
+                <p class="font-bold underline text-black">{{ nama_kepala_sekolah() }}</p>
             </div>
         </div>
 

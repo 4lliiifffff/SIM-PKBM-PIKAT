@@ -4,10 +4,8 @@ declare(strict_types=1);
 
 namespace Database\Seeders;
 
-use App\Models\MataPelajaran;
-use App\Models\Pengguna;
 use App\Models\Murid;
-use App\Models\Rombel;
+use App\Models\Pengguna;
 use App\Models\TahunAjaran;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
@@ -16,8 +14,8 @@ use Spatie\Permission\Models\Role;
 class BukuIndukSeeder extends Seeder
 {
     /**
-     * Jalankan Seeder Buku Induk Register Abadi Murid Standar Kemendikbudristek RI.
-     * Mengelola kelengkapan Buku Induk 92 Murid Riil PKBM Pintar Berbakat tanpa akun dummy.
+     * Jalankan Seeder Kelengkapan Buku Induk Register Abadi Murid Standar Kemendikbudristek RI.
+     * Mengelola kelengkapan administrasi kependudukan, berkas PMB, dan audit pemeriksaan resmi.
      */
     public function run(): void
     {
@@ -47,73 +45,13 @@ class BukuIndukSeeder extends Seeder
             ]
         );
 
-        // 3. Dapatkan Akun PTK Resmi PKBM Pintar Berbakat
+        // 3. Dapatkan Akun Kepala Sekolah Resmi untuk Penandatangan Audit Pemeriksaan
         $kepalaSekolah = Pengguna::where('nama_pengguna', 'dara.agstiana')->first()
             ?? Pengguna::where('peran', 'kepala_sekolah')->first();
 
-        $adminTu = Pengguna::where('nama_pengguna', 'natasya.putri')->first()
-            ?? Pengguna::where('peran', 'admin')->first();
-
-        $tutors = Pengguna::where('peran', 'tutor')->get()->keyBy('nama_pengguna');
-        $tutorDefault = $tutors->first() ?? $adminTu ?? $kepalaSekolah;
-
-        // 4. Pastikan Mata Pelajaran Standar Kurikulum Merdeka Kesetaraan Tersedia
-        $daftarMapelData = [
-            ['kode' => 'PAI',    'nama' => 'Pendidikan Agama dan Budi Pekerti', 'program' => 'Paket C', 'kkm' => 75],
-            ['kode' => 'PPKN',   'nama' => 'Pendidikan Pancasila dan Kewarganegaraan', 'program' => 'Paket C', 'kkm' => 75],
-            ['kode' => 'BINDO',  'nama' => 'Bahasa Indonesia', 'program' => 'Paket C', 'kkm' => 70],
-            ['kode' => 'MTK',    'nama' => 'Matematika', 'program' => 'Paket C', 'kkm' => 68],
-            ['kode' => 'IPA',    'nama' => 'Ilmu Pengetahuan Alam', 'program' => 'Paket C', 'kkm' => 70],
-            ['kode' => 'IPS',    'nama' => 'Ilmu Pengetahuan Sosial', 'program' => 'Paket C', 'kkm' => 72],
-            ['kode' => 'BING',   'nama' => 'Bahasa Inggris', 'program' => 'Paket C', 'kkm' => 70],
-            ['kode' => 'KTRMPL', 'nama' => 'Pemberdayaan dan Keterampilan Terpadu', 'program' => 'Paket C', 'kkm' => 75],
-        ];
-
-        $mapelList = [];
-        foreach ($daftarMapelData as $index => $md) {
-            $m = MataPelajaran::firstOrCreate(
-                ['kode_mapel' => $md['kode']],
-                [
-                    'nama_mapel' => $md['nama'],
-                    'program' => $md['program'],
-                    'kkm' => $md['kkm'],
-                    'urutan' => $index + 1,
-                ]
-            );
-            $mapelList[] = $m;
-        }
-
-        // 5. Sinkronisasi Mata Pelajaran ke Rombongan Belajar dengan Tutor Riil
-        $tutorWina = $tutors->get('wina.karlina') ?? $tutorDefault;
-        $tutorSendi = $tutors->get('sendi.lestari') ?? $tutorDefault;
-        $tutorNailul = $tutors->get('nailul.wafiq') ?? $tutorDefault;
-        $tutorInka = $tutors->get('inka.purnamasari') ?? $tutorDefault;
-        $tutorMaura = $tutors->get('maura.salma') ?? $tutorDefault;
-
-        $rombels = Rombel::all();
-        foreach ($rombels as $r) {
-            $syncMapel = [];
-            foreach ($mapelList as $mapel) {
-                $tutorPengajar = match ($mapel->kode_mapel) {
-                    'MTK', 'IPA' => $tutorWina ? $tutorWina->id : null,
-                    'BINDO', 'BING' => $tutorSendi ? $tutorSendi->id : null,
-                    'PPKN', 'IPS' => $tutorNailul ? $tutorNailul->id : null,
-                    'PAI' => $tutorInka ? $tutorInka->id : null,
-                    default => $tutorMaura ? $tutorMaura->id : null,
-                };
-                if ($tutorPengajar) {
-                    $syncMapel[$mapel->id] = ['tutor_id' => $tutorPengajar];
-                }
-            }
-            if (! empty($syncMapel)) {
-                $r->mataPelajaran()->sync($syncMapel);
-            }
-        }
-
-        // 6. Lengkapi Data Buku Induk Standar Kemendikbudristek untuk 92 Murid Riil
+        // 4. Lengkapi Data Kependudukan Default Buku Induk Standar Kemendikbudristek (Bagian A s.d. L)
         DB::beginTransaction();
         try {
-            // Optimasi batch update kependudukan default Bagian A s.d. L
             Murid::whereNull('agama')->orWhere('agama', '')->update(['agama' => 'Islam']);
             Murid::whereNull('kewarganegaraan')->orWhere('kewarganegaraan', '')->update(['kewarganegaraan' => 'WNI']);
             Murid::whereNull('bahasa_harian')->orWhere('bahasa_harian', '')->update(['bahasa_harian' => 'Bahasa Indonesia, Sunda']);
@@ -126,7 +64,7 @@ class BukuIndukSeeder extends Seeder
             $muridList = Murid::all(['id', 'nomor_induk']);
             $now = now();
 
-            // 7. Catat Dokumen Persyaratan PMB Terverifikasi (Kartu Keluarga & Akta Kelahiran)
+            // 5. Catat Dokumen Persyaratan PMB Terverifikasi (Kartu Keluarga & Akta Kelahiran)
             $existingDocs = DB::table('dokumen_murid')
                 ->select('peserta_didik_id', 'jenis_dokumen')
                 ->get()
@@ -168,7 +106,7 @@ class BukuIndukSeeder extends Seeder
                 DB::table('dokumen_murid')->insert($docInserts);
             }
 
-            // 8. Catat Riwayat Audit & Pemeriksaan Buku Induk oleh Kepala PKBM Resmi
+            // 6. Catat Riwayat Audit & Pemeriksaan Buku Induk oleh Kepala PKBM Resmi
             if ($kepalaSekolah) {
                 $existingPemeriksaan = DB::table('pemeriksaan_buku_induk')
                     ->pluck('peserta_didik_id')
@@ -179,7 +117,7 @@ class BukuIndukSeeder extends Seeder
                     if (! in_array($s->id, $existingPemeriksaan, true)) {
                         $pemeriksaanInserts[] = [
                             'murid_id' => $s->id,
-                        'peserta_didik_id' => $s->id,
+                            'peserta_didik_id' => $s->id,
                             'pemeriksa_id' => $kepalaSekolah->id,
                             'jabatan_pemeriksa' => 'Kepala PKBM Pintar Berbakat',
                             'tanggal_pemeriksaan' => '2025-08-01',

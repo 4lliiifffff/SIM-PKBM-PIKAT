@@ -1295,9 +1295,9 @@ class DistribusiAkunPresensiSeeder extends Seeder
                     // Hubungkan ke Rapor Akademik di Rombel Tingkat Terkait
                     $rombelId = $rombelMap[$tingkatInt] ?? null;
                     if ($rombelId) {
-                        $hadirCount = 14 + ($item['no_absen'] % 3);
-                        $izinCount = ($item['no_absen'] % 7 === 0) ? 1 : 0;
-                        $sakitCount = ($item['no_absen'] % 11 === 0) ? 1 : 0;
+                        // Rekapitulasi kehadiran default 0 (tidak mengisi kehadiran fiktif sebelum ada data faktual)
+
+
 
                         RaporAkademik::updateOrCreate(
                             [
@@ -1306,9 +1306,9 @@ class DistribusiAkunPresensiSeeder extends Seeder
                             ],
                             [
                                 'rombel_id' => $rombelId,
-                                'hadir' => $hadirCount,
-                                'izin' => $izinCount,
-                                'sakit' => $sakitCount,
+                                'hadir' => 0,
+                                'izin' => 0,
+                                'sakit' => 0,
                                 'alpa' => 0,
                                 'is_terbit' => false,
                             ]

@@ -34,10 +34,16 @@ class DatabaseSeeder extends Seeder
             // Rombel Tingkat 1 s.d. 12 beserta pemetaan mata pelajaran dan tutor pengampu
             RombelSeeder::class,
 
+            // Kelengkapan Berkas PMB dan Pemeriksaan Register Abadi Buku Induk
+            BukuIndukSeeder::class,
+
+            // Entitas Rekening Resmi Pembayaran PKBM dan Yayasan
+            TagihanEntitasTujuanSeeder::class,
+
             // Seeder lain yang masih dinonaktifkan:
             // PengaturanSitusSeeder::class,
             // FaqSeeder::class,
-            // BukuIndukSeeder::class,
+
             // AkreditasiSeeder::class,
             // SkPenggajianTutorSeeder::class,
             // KeuanganAkuntansiSeeder::class,
@@ -245,7 +251,7 @@ class PengaturanSitusSeeder extends Seeder
             ['kunci' => 'npsn',            'nilai' => 'P9997451',                 'grup' => 'umum', 'label' => 'NPSN',              'tipe' => 'teks'],
             ['kunci' => 'ijin_operasional', 'nilai' => '421.9/015/DISDIK-PNFI/2020', 'grup' => 'umum', 'label' => 'Izin Operasional', 'tipe' => 'teks'],
             ['kunci' => 'status_akreditasi', 'nilai' => 'Terakreditasi B (BAN-PDM)', 'grup' => 'umum', 'label' => 'Status Akreditasi', 'tipe' => 'teks'],
-            ['kunci' => 'nama_kepala_sekolah', 'nilai' => 'H. Muhammad Ali, M.Pd.', 'grup' => 'umum', 'label' => 'Nama Kepala PKBM', 'tipe' => 'teks'],
+            ['kunci' => 'nama_kepala_sekolah', 'nilai' => 'Dara Agstiana, M.Pd.', 'grup' => 'umum', 'label' => 'Nama Kepala PKBM', 'tipe' => 'teks'],
             ['kunci' => 'nip_kepala_sekolah', 'nilai' => '197508152000031002',    'grup' => 'umum', 'label' => 'NIP Kepala',       'tipe' => 'teks'],
             ['kunci' => 'nuptk_kepala_sekolah', 'nilai' => '4837753655200012',    'grup' => 'umum', 'label' => 'NUPTK Kepala',     'tipe' => 'teks'],
 

@@ -263,8 +263,8 @@
                 Mengetahui,<br>
                 Kepala {{ setting('nama_lembaga', 'PKBM Pintar Berbakat') }}
                 <div class="ttd-space"></div>
-                <strong>{{ setting('nama_kepala_sekolah', 'Hj. Mardiana, S.Pd.') }}</strong><br>
-                NIP/NIY: {{ setting('nip_kepala_sekolah', '-') }}
+                <strong>{{ nama_kepala_sekolah() }}</strong><br>
+                NIP/NIY: {{ nip_kepala_sekolah() }}
             </td>
             <td>
                 Palembang, {{ \Carbon\Carbon::now()->translatedFormat('d F Y') }}<br>

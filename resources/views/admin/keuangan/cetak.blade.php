@@ -426,8 +426,8 @@
                 Mengetahui,<br>
                 <strong>Kepala {{ setting('nama_lembaga', 'PKBM Pintar Berbakat') }}</strong>
                 <div class="space"></div>
-                <strong><u>{{ setting('nama_pimpinan', 'Dra. Agstiana, M.Pd.') }}</u></strong><br>
-                NIP/NUPTK: {{ setting('nuptk_pimpinan', '196808121994032005') }}
+                <strong><u>{{ nama_kepala_sekolah() }}</u></strong><br>
+                NIP/NUPTK: {{ nip_kepala_sekolah() }}
             </td>
             <td style="width: 50%;">
                 Kota Bandung, {{ now()->translatedFormat('d F Y') }}<br>

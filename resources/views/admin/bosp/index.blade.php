@@ -513,7 +513,7 @@
     $defaultSubteksLembaga = $coverData['subteks_lembaga'] ?? 'Pendidikan Non-Formal Kesetaraan Paket A, Paket B, dan Paket C';
     $defaultSptjm = $coverData['nomor_sptjm'] ?? ('SPTJM-LPJ/' . $tahun . '/TAHUNAN');
     $defaultTempatTgl = $coverData['tempat_tanggal_pengesahan'] ?? ('Bekasi, ' . now()->translatedFormat('d F Y'));
-    $defaultKepala = $coverData['nama_kepala'] ?? setting('nama_pimpinan', 'Drs. H. Ahmad Sudrajat, M.Pd.');
+    $defaultKepala = $coverData['nama_kepala'] ?? nama_kepala_sekolah();
     $defaultNip = $coverData['nip_nik_kepala'] ?? '';
     $defaultCatatanCover = $coverData['catatan_kaki_cover'] ?? 'Disusun dan Disahkan untuk Keperluan Audit Dinas Pendidikan & Visitasi Tim Akreditasi BAN-PDM';
     $defaultDaftarIsi = isset($coverData['tampilkan_daftar_isi']) ? (bool)$coverData['tampilkan_daftar_isi'] : true;

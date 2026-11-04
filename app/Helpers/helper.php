@@ -147,3 +147,53 @@ if (! function_exists('terbilang')) {
         }
     }
 }
+
+if (! function_exists('nama_kepala_sekolah')) {
+    /**
+     * Mengambil nama resmi Kepala Satuan Pendidikan / Pimpinan PKBM.
+     * Alur resolusi bertingkat:
+     * 1. Pengaturan situs (nama_kepala_sekolah / nama_pimpinan)
+     * 2. Akun pengguna dengan peran 'kepala_sekolah'
+     * 3. Fallback resmi jika belum diatur (bukan nama acak/fiktif).
+     */
+    function nama_kepala_sekolah(string $fallback = ''): string
+    {
+        try {
+            $nama = setting('nama_kepala_sekolah') ?: setting('nama_pimpinan');
+            if (! empty($nama)) {
+                return (string) $nama;
+            }
+
+            $kepala = \App\Models\Pengguna::where('peran', 'kepala_sekolah')->where('status', 'aktif')->first()
+                ?? \App\Models\Pengguna::where('peran', 'kepala_sekolah')->first();
+
+            if ($kepala && ! empty($kepala->nama)) {
+                return (string) $kepala->nama;
+            }
+        } catch (\Throwable) {
+            // Abaikan kesalahan koneksi atau tabel
+        }
+
+        return $fallback !== '' ? $fallback : '( .................................................... )';
+    }
+}
+
+if (! function_exists('nip_kepala_sekolah')) {
+    /**
+     * Mengambil NIP / NIY / NUPTK resmi Kepala Sekolah.
+     * Mengembalikan tanda strip '-' jika belum diatur (bukan angka fiktif).
+     */
+    function nip_kepala_sekolah(string $fallback = '-'): string
+    {
+        try {
+            $nip = setting('nip_kepala_sekolah') ?: setting('nuptk_kepala_sekolah');
+            if (! empty($nip)) {
+                return (string) $nip;
+            }
+        } catch (\Throwable) {
+            // Abaikan kesalahan
+        }
+
+        return $fallback;
+    }
+}

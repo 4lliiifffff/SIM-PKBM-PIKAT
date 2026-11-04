@@ -156,7 +156,7 @@
             Setuju Dibayar,<br>
             <strong>Kepala Satuan PKBM</strong>
             <div class="ttd-space"></div>
-            <strong><u>{{ $transaksi->lpj->nama_kepala ?? setting('nama_pimpinan', 'Drs. H. Ahmad Sudrajat, M.Pd.') }}</u></strong><br>
+            <strong><u>{{ $transaksi->lpj->nama_kepala ?? nama_kepala_sekolah() }}</u></strong><br>
             <span>NIP/NIK: {{ $transaksi->lpj->nip_nik_kepala ?? '-' }}</span>
         </div>
         <div class="ttd-col">

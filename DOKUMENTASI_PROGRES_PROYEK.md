@@ -222,6 +222,24 @@ erDiagram
 
 ## 5. Log Riwayat Pembaruan & Penyesuaian Arsitektur Kode (*Changelog*)
 
+### [2026-11-04] Penyelarasan Seeder SIMPIKAT: Penghapusan Kehadiran Fiktif, Integrasi Tagihan Entitas Tujuan, dan Pembersihan Kurikulum Buku Induk
+- **Tujuan**: Memastikan keutuhan dan integritas data basis data awal sistem SIMPIKAT dengan meniadakan data kehadiran murid fiktif, mengintegrasikan seeder rekening resmi perbankan lembaga, serta memurnikan seeder Buku Induk agar tidak merusak kurikulum Kurikulum Merdeka berjenjang.
+- **Cakupan Pekerjaan & Penyesuaian**:
+  1. **Penghapusan Rekapitulasi Kehadiran Fiktif pada Seeder Presensi**:
+     - Memperbarui [database/seeders/DistribusiAkunPresensiSeeder.php](file:///c:/laragon/www/SIMPIKAT/database/seeders/DistribusiAkunPresensiSeeder.php) dengan meniadakan rumus acak/fiktif (`hadir = 14 + absen % 3`, dsb.).
+     - Seluruh record `RaporAkademik` yang di-generate saat inisialisasi awal kini berstatus kehadiran default `0` (`hadir = 0, izin = 0, sakit = 0, alpa = 0`), menjaga keabsahan data faktual hingga tutor/admin mengisi rekapitulasi riil.
+     - Mereset seluruh angka kehadiran fiktif yang sebelumnya tersimpan di basis data `db_simpikat` menjadi 0.
+  2. **Pendaftaran Seeder Rekening Resmi Pembayaran (`TagihanEntitasTujuanSeeder`)**:
+     - Mendaftarkan `TagihanEntitasTujuanSeeder::class` ke dalam alur eksekusi utama [database/seeders/DatabaseSeeder.php](file:///c:/laragon/www/SIMPIKAT/database/seeders/DatabaseSeeder.php).
+     - Menginisialisasi 2 rekening resmi aktif: Bank BNI (Operasional Sekolah PKBM Pintar Berbakat) dan Bank Mandiri (Yayasan Mitra Sauyunan).
+  3. **Pembersihan dan Pengaktifan Seeder Buku Induk (`BukuIndukSeeder`)**:
+     - Menghapus definisi kode mata pelajaran Paket C usang dan perintah `sync()` rombel yang berpotensi menimpa struktur Kurikulum Merdeka Paket A dan Paket B pada [database/seeders/BukuIndukSeeder.php](file:///c:/laragon/www/SIMPIKAT/database/seeders/BukuIndukSeeder.php).
+     - Memfokuskan `BukuIndukSeeder` murni pada kelengkapan administrasi kependudukan Bagian A s.d. L, pembuatan dokumen PMB resmi (KK dan Akta Kelahiran), serta riwayat audit pemeriksaan buku induk oleh Kepala PKBM.
+     - Mengaktifkan `BukuIndukSeeder::class` pada [database/seeders/DatabaseSeeder.php](file:///c:/laragon/www/SIMPIKAT/database/seeders/DatabaseSeeder.php) setelah proses pembentukan rombel.
+- **Hasil Verifikasi**:
+  - Perintah `php artisan db:seed` berhasil dieksekusi 100% tanpa galat (*zero errors*).
+  - Sebanyak 2 entitas rekening resmi terdaftar, 72 catatan audit pemeriksaan buku induk terverifikasi, 144 dokumen PMB tersinkronisasi, dan seluruh 72 data kehadiran rapor berstatus netral/faktual (0 hari).
+
 ### [2026-11-04] Standardisasi Kartu Pelajar Digital ID-1, Pencantuman Lengkap NIS & NISN, dan Penyempurnaan Tata Letak Cetak Massal A4
 - **Tujuan**: Memperbaiki arsitektur Kartu Pelajar Digital SIMPIKAT agar seragam antara portal Admin dan Murid, mencantumkan identitas resmi NIS (lokal PKBM) dan NISN (Dapodik), menghilangkan elemen QR Code sesuai kebutuhan privasi, serta merapikan total tata letak cetak massal A4 agar presisi dan tidak berantakan.
 - **Cakupan Pekerjaan & Penyesuaian**:
@@ -1984,6 +2002,42 @@ esources/views/admin/dashboard.blade.php telah beralih ke status_murid.
   4. **Penyelarasan Antarmuka Admin (`rapor_edit.blade.php`, `rapor_tampil.blade.php`, `tampil.blade.php`)**:
      - Pada formulir edit rapor admin ([rapor_edit.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/admin/buku_induk/rapor_edit.blade.php)), ditambahkan kotak peringatan petunjuk bahwa rapor murid baru secara otomatis berstatus semester berjalan dan penerbitan online hanya dibuka setelah nilai UAS diinput.
      - Pada daftar rapor detail murid ([tampil.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/admin/buku_induk/tampil.blade.php)) dan lembar lihat rapor ([rapor_tampil.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/admin/buku_induk/rapor_tampil.blade.php)), lencana status membedakan secara tegas antara *Terbit*, *Semester Berjalan (Menunggu UAS)*, dan *Draf*.
+
+### Pembaruan 4 November 2026 (Tahap 18): Pembersihan Total Data Dummy & Perbaikan Logika Kenaikan Kelas (Eliminasi Kelas 13)
+
+- **Latar Belakang & Analisis Bug**:
+  - Ditemukan anomali di mana lembar cetak Buku Induk register murid menampilkan *'NAIK KE KELAS : 13'* bagi murid kelas 12 Paket C akibat formula fallback aritmatika `((int)$murid->tingkat_kelas + 1)`.
+  - Ditemukan sejumlah data dummy dan nilai fallback statis pada lembar cetak hasil belajar [resources/views/admin/buku_induk/cetak.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/admin/buku_induk/cetak.blade.php) seperti nilai sikap `'A'`, ekskul statis Pramuka/UKS dengan nilai `'A'`, akhlak `'A'` dan keterangan `'Terpuji & Sopan'`, serta keterampilan statis `'Kreatif & Mandiri'`.
+- **Tindakan Perbaikan & Penyempurnaan**:
+  1. **Eliminasi Total Kelas 13 & Logika Kenaikan Kelas Cerdas**:
+     - Memperbarui blok keputusan hasil belajar pada [resources/views/admin/buku_induk/cetak.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/admin/buku_induk/cetak.blade.php):
+       - Mendeteksi apakah murid berada di tingkat akhir jenjang (Kelas 12 Paket C, Kelas 9 Paket B, Kelas 6 Paket A).
+       - Untuk Kelas 12, kolom *Naik ke Kelas* dipastikan bernilai strip (`-`) dan status ketetapan disesuaikan dengan kelulusan: *'LULUS DARI SATUAN PENDIDIKAN (TAMAT BELAJAR PAKET C)'* jika lulus, atau *'MENUNGGU KELULUSAN AKHIR JENJANG'* / *'BELUM DIPUTUSKAN (SEMESTER BERJALAN)'*.
+       - Untuk kelas antara (Kelas 1-5, 7-8, 10-11), kolom *Naik ke Kelas* mengambil kelas tujuan yang valid (misal Kelas 11 atau Kelas 12) atau strip (`-`) jika belum ada penetapan resmi.
+  2. **Pembersihan Total Data Dummy & Hardcoded Fallback**:
+     - Menghilangkan pemalsuan nilai sikap mapel, nilai ekskul, akhlak, dan keterampilan. Jika belum diinput nilai asesmen oleh admin/tutor, kolom menampilkan tanda strip (`-`) yang bersih.
+     - Ekstrakurikuler dan prestasi murni membaca array dinamis dari basis data rapor murid, bukan daftar statis.
+     - Daftar mata pelajaran disaring secara spesifik berdasarkan program pendidikan murid aktif (Paket A, Paket B, atau Paket C), sehingga lembar cetak tidak lagi mencampuradukkan 39 mata pelajaran dari seluruh jenjang.
+
+### Pembaruan 5 November 2026 (Tahap 19): Audit Menyeluruh Data Tidak Valid & Eliminasi Total Nama Pejabat Rekaan / Dummy Fallback
+
+- **Latar Belakang & Temuan Audit**:
+  - Ditemukan sejumlah nama pejabat fiktif / rekaan yang digunakan sebagai nilai *fallback* statis pada berkas cetak dan kontroler ketika pengaturan pimpinan belum diisi di database, antara lain: *'H. Muhammad Ali, M.Pd.'*, *'Drs. H. Ahmad Sudrajat, M.Pd.'*, *'Hj. Mardiana, S.Pd.'*, *'Drs. H. Ahmad Fauzi, M.Pd.'*, dan *'Budi Santoso'*, serta nomor NIP rekaan seperti *'197508152000031002'* dan *'197205101998022001'*.
+  - Sesuai prinsip integritas data lembaga, sistem tidak boleh menampilkan nama rekaan jika pimpinan belum diatur.
+- **Tindakan Perbaikan & Standarisasi Terpusat**:
+  1. **Pembuatan Helper Terstandarisasi (`nama_kepala_sekolah()` & `nip_kepala_sekolah()`)**:
+     - Ditambahkan pada [app/Helpers/helper.php](file:///c:/laragon/www/SIMPIKAT/app/Helpers/helper.php).
+     - Alur resolusi otomatis bertingkat:
+       - Memeriksa pengaturan database (`nama_kepala_sekolah` atau `nama_pimpinan`).
+       - Jika belum diisi di pengaturan, mengambil nama pejabat sah dari akun pengguna dengan peran `kepala_sekolah` di basis data (`Dara Agstiana, M.Pd.`).
+       - Jika tetap belum ada pejabat yang ditunjuk, mengembalikan placeholder garis pengesahan formal `( .................................................... )` atau teks formal dan **dilarang menampilkan nama fiktif/acak**.
+       - Untuk NIP / NUPTK, jika belum diatur di database, mengembalikan tanda strip resmi (`-`) dan bukan deretan angka NIP fiktif.
+  2. **Refaktor Seluruh Kontroler & Layanan**:
+     - Memperbarui [BukuIndukAdminController.php](file:///c:/laragon/www/SIMPIKAT/app/Http/Controllers/Admin/BukuIndukAdminController.php), [PengajuanDapodikAdminController.php](file:///c:/laragon/www/SIMPIKAT/app/Http/Controllers/Admin/PengajuanDapodikAdminController.php), [BospLpjAdminController.php](file:///c:/laragon/www/SIMPIKAT/app/Http/Controllers/Admin/BospLpjAdminController.php), dan [LayananPenggabungPdf.php](file:///c:/laragon/www/SIMPIKAT/app/Services/LayananPenggabungPdf.php) agar menggunakan helper resmi terpusat.
+  3. **Penyelarasan Seluruh Dokumen Cetak & Lembar Resmi**:
+     - Memperbarui [buku_induk/cetak.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/admin/buku_induk/cetak.blade.php), [akreditasi/cetak_audit.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/admin/akreditasi/cetak_audit.blade.php), [akademik/cetak_rapor.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/admin/akademik/cetak_rapor.blade.php), [bosp/index.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/admin/bosp/index.blade.php), [bosp/kuitansi.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/admin/bosp/kuitansi.blade.php), [keuangan/cetak.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/admin/keuangan/cetak.blade.php), [tagihan/cetak_rekap_keluarga.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/admin/keuangan/tagihan/cetak_rekap_keluarga.blade.php), dan [tagihan/cetak_surat_tahunan.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/admin/keuangan/tagihan/cetak_surat_tahunan.blade.php).
+     - Mengganti fallback nama murid *'Budi Santoso'* di cetak rapor dengan tanda strip (`-`).
+     - Memperbarui default seeder pada [DatabaseSeeder.php](file:///c:/laragon/www/SIMPIKAT/database/seeders/DatabaseSeeder.php) dan [BospSeeder.php](file:///c:/laragon/www/SIMPIKAT/database/seeders/BospSeeder.php) ke pimpinan sah lembaga *'Dara Agstiana, M.Pd.'*.
 
 ---
 

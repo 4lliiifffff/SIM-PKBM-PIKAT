@@ -159,8 +159,8 @@ class PengajuanDapodikAdminController extends Controller
             'alamat' => PengaturanSitus::ambil('site_address', 'Jl. Raya Pendidikan No. 45, Kota Bandung, Jawa Barat'),
             'telepon' => PengaturanSitus::ambil('site_phone', '0812-3456-7890'),
             'email' => PengaturanSitus::ambil('site_email', 'pkbmpikat@gmail.com'),
-            'kepala_sekolah' => PengaturanSitus::ambil('nama_kepala_sekolah', 'H. Muhammad Ali, M.Pd.'),
-            'nip_kepala' => PengaturanSitus::ambil('nip_kepala_sekolah', '197508152000031002'),
+            'kepala_sekolah' => nama_kepala_sekolah(),
+            'nip_kepala' => nip_kepala_sekolah(),
         ];
 
         return view('admin.pengajuan_dapodik.cetak_surat_pengantar', [

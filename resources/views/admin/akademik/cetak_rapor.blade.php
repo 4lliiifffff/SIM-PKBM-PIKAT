@@ -33,7 +33,7 @@
 
     <div class="grid-info">
         <div class="col-info">
-            <p><strong>Nama Murid:</strong> {{ $murid->nama_lengkap ?? 'Budi Santoso' }}</p>
+            <p><strong>Nama Murid:</strong> {{ $murid->nama_lengkap ?? '-' }}</p>
             <p><strong>No. Register Abadi:</strong> {{ $murid->nomor_induk ?? 'REG-2026-00001' }}</p>
             <p><strong>NISN:</strong> {{ $murid->nisn ?? '1234567890' }}</p>
         </div>
@@ -93,7 +93,7 @@
         <div class="col-ttd">
             <p>Kepala PKBM Pintar Berbakat</p>
             <br><br><br>
-            <p><strong>( Drs. H. Ahmad Fauzi, M.Pd. )</strong></p>
+            <p><strong>( {{ nama_kepala_sekolah() }} )</strong></p>
         </div>
     </div>
 </body>

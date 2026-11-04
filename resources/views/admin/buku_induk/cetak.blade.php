@@ -831,10 +831,24 @@
             $raporGanjil = $murid->rapor->filter(fn($r) => str_contains(strtolower($r->tahunAjaran->semester ?? ''), '1') || str_contains(strtolower($r->tahunAjaran->semester ?? ''), 'ganjil'))->first() ?? $murid->rapor->first();
             $raporGenap  = $murid->rapor->filter(fn($r) => str_contains(strtolower($r->tahunAjaran->semester ?? ''), '2') || str_contains(strtolower($r->tahunAjaran->semester ?? ''), 'genap'))->first();
             
-            // Mapel Kelompok A & B
-            $listMapel = \App\Models\MataPelajaran::orderBy('urutan')->get();
+            // Mapel Kelompok A & B disesuaikan dengan program atau rombel murid aktif, bukan mencampur seluruh jenjang
+            $programMurid = $murid->program_pendidikan;
+            $rombelMurid = $raporGanjil?->rombel ?? $raporGenap?->rombel ?? $murid->rombelSaatIni;
+            if ($rombelMurid && $rombelMurid->mataPelajaran->isNotEmpty()) {
+                $listMapel = $rombelMurid->mataPelajaran;
+            } else {
+                $listMapel = \App\Models\MataPelajaran::where('program', $programMurid)->orderBy('urutan')->get();
+                if ($listMapel->isEmpty()) {
+                    $listMapel = \App\Models\MataPelajaran::orderBy('urutan')->get();
+                }
+            }
+
             $mapelKelompokA = $listMapel->filter(fn($m) => ($m->kategori ?? 'A') === 'A' || str_contains(strtolower($m->nama_mapel), 'agama') || str_contains(strtolower($m->nama_mapel), 'pancasila') || str_contains(strtolower($m->nama_mapel), 'indonesia') || str_contains(strtolower($m->nama_mapel), 'matematika') || str_contains(strtolower($m->nama_mapel), 'alam') || str_contains(strtolower($m->nama_mapel), 'sosial') || str_contains(strtolower($m->nama_mapel), 'inggris'));
             $mapelKelompokB = $listMapel->filter(fn($m) => ! $mapelKelompokA->contains('id', $m->id));
+
+            // Indikator apakah nilai asesmen riil sudah diinput (bukan 0/dummy)
+            $isNilaiValid1 = $raporGanjil?->memiliki_nilai_valid ?? false;
+            $isNilaiValid2 = $raporGenap?->memiliki_nilai_valid ?? false;
         @endphp
 
         <div class="page-sheet page-break">
@@ -867,7 +881,7 @@
                         <div class="flex items-baseline">
                             <span class="w-48 font-normal">TAHUN PELAJARAN</span>
                             <span class="mx-1">:</span>
-                            <span class="dot-fill flex-1 px-1">{{ $raporGanjil->tahunAjaran->nama ?? '2025/2026' }}</span>
+                            <span class="dot-fill flex-1 px-1">{{ $raporGanjil->tahunAjaran->nama ?? ($murid->rombelSaatIni?->tahunAjaran?->nama ?? '-') }}</span>
                         </div>
                     </div>
                 </div>
@@ -881,13 +895,13 @@
                         <th class="text-left w-52" rowspan="4">MATA PELAJARAN</th>
                         <th colspan="7" class="border-b">
                             <div class="flex justify-around items-center text-[8pt]">
-                                <span>KELAS : {{ $raporGanjil->rombel->nama_rombel ?? 'VII' }}</span>
-                                <span>SEMESTER : {{ strtoupper($raporGanjil->tahunAjaran->semester ?? '1') }}</span>
+                                <span>KELAS : {{ $raporGanjil->rombel->nama_rombel ?? ($murid->rombelSaatIni?->nama_rombel ?? ('Kelas ' . ($murid->tingkat_kelas ?? '-'))) }}</span>
+                                <span>SEMESTER : {{ $raporGanjil ? strtoupper($raporGanjil->tahunAjaran->semester ?? '1') : '1' }}</span>
                             </div>
                         </th>
                         <th colspan="7" class="border-b">
                             <div class="flex justify-around items-center text-[8pt]">
-                                <span>KELAS : {{ $raporGenap->rombel->nama_rombel ?? ($raporGanjil->rombel->nama_rombel ?? 'VII') }}</span>
+                                <span>KELAS : {{ $raporGenap->rombel->nama_rombel ?? ($raporGanjil->rombel->nama_rombel ?? ($murid->rombelSaatIni?->nama_rombel ?? ('Kelas ' . ($murid->tingkat_kelas ?? '-')))) }}</span>
                                 <span>SEMESTER : {{ $raporGenap ? strtoupper($raporGenap->tahunAjaran->semester ?? '2') : '2' }}</span>
                             </div>
                         </th>
@@ -929,24 +943,27 @@
                         @php
                             $nilaiSmt1 = $raporGanjil?->nilaiAkademik?->firstWhere('mata_pelajaran_id', $mapel->id);
                             $nilaiSmt2 = $raporGenap?->nilaiAkademik?->firstWhere('mata_pelajaran_id', $mapel->id);
+
+                            $adaNilaiSmt1 = $isNilaiValid1 && $nilaiSmt1 && (((float)$nilaiSmt1->nilai_pengetahuan > 0) || ((float)$nilaiSmt1->nilai_keterampilan > 0));
+                            $adaNilaiSmt2 = $isNilaiValid2 && $nilaiSmt2 && (((float)$nilaiSmt2->nilai_pengetahuan > 0) || ((float)$nilaiSmt2->nilai_keterampilan > 0));
                         @endphp
                         <tr>
                             <td class="text-center font-semibold">{{ $noA++ }}</td>
                             <td class="font-medium">{{ $mapel->nama_mapel }}</td>
                             {{-- Smt 1 --}}
                             <td class="text-center">{{ $mapel->kkm ?? 75 }}</td>
-                            <td class="text-center font-bold">{{ $nilaiSmt1->nilai_pengetahuan ?? ($nilaiSmt1 ? round(($nilaiSmt1->nilai_pengetahuan + $nilaiSmt1->nilai_keterampilan)/2) : '-') }}</td>
-                            <td class="text-center">{{ $nilaiSmt1->predikat_pengetahuan ?? '-' }}</td>
-                            <td class="text-center text-[6pt]">{{ $nilaiSmt1->sikap_dalam_mapel ?? 'A' }}</td>
-                            <td class="text-center text-[6pt]">{{ $nilaiSmt1->sikap_antar_mapel ?? 'A' }}</td>
+                            <td class="text-center font-bold">{{ $adaNilaiSmt1 ? ($nilaiSmt1->nilai_pengetahuan ?: round(($nilaiSmt1->nilai_pengetahuan + $nilaiSmt1->nilai_keterampilan)/2)) : '-' }}</td>
+                            <td class="text-center">{{ $adaNilaiSmt1 ? ($nilaiSmt1->predikat_pengetahuan ?: '-') : '-' }}</td>
+                            <td class="text-center text-[6pt]">{{ $adaNilaiSmt1 ? ($nilaiSmt1->sikap_dalam_mapel ?: '-') : '-' }}</td>
+                            <td class="text-center text-[6pt]">{{ $adaNilaiSmt1 ? ($nilaiSmt1->sikap_antar_mapel ?: '-') : '-' }}</td>
                             <td class="text-center">-</td>
                             <td class="text-center">-</td>
                             {{-- Smt 2 --}}
                             <td class="text-center">{{ $mapel->kkm ?? 75 }}</td>
-                            <td class="text-center font-bold">{{ $nilaiSmt2->nilai_pengetahuan ?? ($nilaiSmt2 ? round(($nilaiSmt2->nilai_pengetahuan + $nilaiSmt2->nilai_keterampilan)/2) : '-') }}</td>
-                            <td class="text-center">{{ $nilaiSmt2->predikat_pengetahuan ?? '-' }}</td>
-                            <td class="text-center text-[6pt]">{{ $nilaiSmt2->sikap_dalam_mapel ?? ($nilaiSmt2 ? 'A' : '-') }}</td>
-                            <td class="text-center text-[6pt]">{{ $nilaiSmt2->sikap_antar_mapel ?? ($nilaiSmt2 ? 'A' : '-') }}</td>
+                            <td class="text-center font-bold">{{ $adaNilaiSmt2 ? ($nilaiSmt2->nilai_pengetahuan ?: round(($nilaiSmt2->nilai_pengetahuan + $nilaiSmt2->nilai_keterampilan)/2)) : '-' }}</td>
+                            <td class="text-center">{{ $adaNilaiSmt2 ? ($nilaiSmt2->predikat_pengetahuan ?: '-') : '-' }}</td>
+                            <td class="text-center text-[6pt]">{{ $adaNilaiSmt2 ? ($nilaiSmt2->sikap_dalam_mapel ?: '-') : '-' }}</td>
+                            <td class="text-center text-[6pt]">{{ $adaNilaiSmt2 ? ($nilaiSmt2->sikap_antar_mapel ?: '-') : '-' }}</td>
                             <td class="text-center">-</td>
                             <td class="text-center">-</td>
                         </tr>
@@ -962,24 +979,27 @@
                         @php
                             $nilaiSmt1 = $raporGanjil?->nilaiAkademik?->firstWhere('mata_pelajaran_id', $mapel->id);
                             $nilaiSmt2 = $raporGenap?->nilaiAkademik?->firstWhere('mata_pelajaran_id', $mapel->id);
+
+                            $adaNilaiSmt1 = $isNilaiValid1 && $nilaiSmt1 && (((float)$nilaiSmt1->nilai_pengetahuan > 0) || ((float)$nilaiSmt1->nilai_keterampilan > 0));
+                            $adaNilaiSmt2 = $isNilaiValid2 && $nilaiSmt2 && (((float)$nilaiSmt2->nilai_pengetahuan > 0) || ((float)$nilaiSmt2->nilai_keterampilan > 0));
                         @endphp
                         <tr>
                             <td class="text-center font-semibold">{{ $noB++ }}</td>
                             <td class="font-medium">{{ $mapel->nama_mapel }}</td>
                             {{-- Smt 1 --}}
                             <td class="text-center">{{ $mapel->kkm ?? 75 }}</td>
-                            <td class="text-center font-bold">{{ $nilaiSmt1->nilai_pengetahuan ?? ($nilaiSmt1 ? round(($nilaiSmt1->nilai_pengetahuan + $nilaiSmt1->nilai_keterampilan)/2) : '-') }}</td>
-                            <td class="text-center">{{ $nilaiSmt1->predikat_pengetahuan ?? '-' }}</td>
-                            <td class="text-center text-[6pt]">{{ $nilaiSmt1->sikap_dalam_mapel ?? 'A' }}</td>
-                            <td class="text-center text-[6pt]">{{ $nilaiSmt1->sikap_antar_mapel ?? 'A' }}</td>
+                            <td class="text-center font-bold">{{ $adaNilaiSmt1 ? ($nilaiSmt1->nilai_pengetahuan ?: round(($nilaiSmt1->nilai_pengetahuan + $nilaiSmt1->nilai_keterampilan)/2)) : '-' }}</td>
+                            <td class="text-center">{{ $adaNilaiSmt1 ? ($nilaiSmt1->predikat_pengetahuan ?: '-') : '-' }}</td>
+                            <td class="text-center text-[6pt]">{{ $adaNilaiSmt1 ? ($nilaiSmt1->sikap_dalam_mapel ?: '-') : '-' }}</td>
+                            <td class="text-center text-[6pt]">{{ $adaNilaiSmt1 ? ($nilaiSmt1->sikap_antar_mapel ?: '-') : '-' }}</td>
                             <td class="text-center">-</td>
                             <td class="text-center">-</td>
                             {{-- Smt 2 --}}
                             <td class="text-center">{{ $mapel->kkm ?? 75 }}</td>
-                            <td class="text-center font-bold">{{ $nilaiSmt2->nilai_pengetahuan ?? ($nilaiSmt2 ? round(($nilaiSmt2->nilai_pengetahuan + $nilaiSmt2->nilai_keterampilan)/2) : '-') }}</td>
-                            <td class="text-center">{{ $nilaiSmt2->predikat_pengetahuan ?? '-' }}</td>
-                            <td class="text-center text-[6pt]">{{ $nilaiSmt2->sikap_dalam_mapel ?? ($nilaiSmt2 ? 'A' : '-') }}</td>
-                            <td class="text-center text-[6pt]">{{ $nilaiSmt2->sikap_antar_mapel ?? ($nilaiSmt2 ? 'A' : '-') }}</td>
+                            <td class="text-center font-bold">{{ $adaNilaiSmt2 ? ($nilaiSmt2->nilai_pengetahuan ?: round(($nilaiSmt2->nilai_pengetahuan + $nilaiSmt2->nilai_keterampilan)/2)) : '-' }}</td>
+                            <td class="text-center">{{ $adaNilaiSmt2 ? ($nilaiSmt2->predikat_pengetahuan ?: '-') : '-' }}</td>
+                            <td class="text-center text-[6pt]">{{ $adaNilaiSmt2 ? ($nilaiSmt2->sikap_dalam_mapel ?: '-') : '-' }}</td>
+                            <td class="text-center text-[6pt]">{{ $adaNilaiSmt2 ? ($nilaiSmt2->sikap_antar_mapel ?: '-') : '-' }}</td>
                             <td class="text-center">-</td>
                             <td class="text-center">-</td>
                         </tr>
@@ -995,26 +1015,25 @@
                         <td colspan="4" class="text-center">KETERANGAN</td>
                     </tr>
                     @php
-                        $ekskulList = [
-                            ['no' => 1, 'nama' => 'Praja Muda Karana (Pramuka)'],
-                            ['no' => 2, 'nama' => 'Usaha Kesehatan Sekolah (UKS)'],
-                            ['no' => 3, 'nama' => 'Palang Merah Remaja (PMR) / Kesenian'],
-                        ];
+                        $rawEkskul1 = is_array($raporGanjil?->ekstrakurikuler) ? $raporGanjil->ekstrakurikuler : [];
+                        $rawEkskul2 = is_array($raporGenap?->ekstrakurikuler) ? $raporGenap->ekstrakurikuler : [];
+                        $totalEkskul = max(count($rawEkskul1), count($rawEkskul2), 1);
                     @endphp
-                    @foreach($ekskulList as $ekskul)
+                    @for($i = 0; $i < $totalEkskul; $i++)
                         @php
-                            $eData1 = ($raporGanjil->ekstrakurikuler ?? [])[$ekskul['no'] - 1] ?? null;
-                            $eData2 = ($raporGenap->ekstrakurikuler ?? [])[$ekskul['no'] - 1] ?? null;
+                            $eData1 = $rawEkskul1[$i] ?? null;
+                            $eData2 = $rawEkskul2[$i] ?? null;
+                            $namaEkskul = $eData1['nama'] ?? ($eData2['nama'] ?? '-');
                         @endphp
                         <tr>
-                            <td class="text-center">{{ $ekskul['no'] }}</td>
-                            <td>{{ $ekskul['nama'] }}</td>
-                            <td colspan="3" class="text-center font-bold">{{ $eData1['nilai'] ?? 'A' }}</td>
-                            <td colspan="4" class="text-[6.5pt]">{{ $eData1['keterangan'] ?? 'Baik & Aktif' }}</td>
-                            <td colspan="3" class="text-center font-bold">{{ $eData2['nilai'] ?? ($raporGenap ? 'A' : '-') }}</td>
-                            <td colspan="4" class="text-[6.5pt]">{{ $eData2['keterangan'] ?? ($raporGenap ? 'Baik & Aktif' : '-') }}</td>
+                            <td class="text-center">{{ $i + 1 }}</td>
+                            <td>{{ $namaEkskul }}</td>
+                            <td colspan="3" class="text-center font-bold">{{ $eData1['nilai'] ?? '-' }}</td>
+                            <td colspan="4" class="text-[6.5pt]">{{ $eData1['keterangan'] ?? '-' }}</td>
+                            <td colspan="3" class="text-center font-bold">{{ $eData2['nilai'] ?? '-' }}</td>
+                            <td colspan="4" class="text-[6.5pt]">{{ $eData2['keterangan'] ?? '-' }}</td>
                         </tr>
-                    @endforeach
+                    @endfor
 
                     {{-- PRESTASI YANG PERNAH DIRAIH --}}
                     <tr class="font-bold bg-slate-100/70">
@@ -1025,14 +1044,24 @@
                         <td colspan="3" class="text-center">NILAI</td>
                         <td colspan="4" class="text-center">KETERANGAN</td>
                     </tr>
-                    @for($pr = 1; $pr <= 2; $pr++)
+                    @php
+                        $rawPrestasi1 = is_array($raporGanjil?->prestasi) ? $raporGanjil->prestasi : [];
+                        $rawPrestasi2 = is_array($raporGenap?->prestasi) ? $raporGenap->prestasi : [];
+                        $totalPrestasi = max(count($rawPrestasi1), count($rawPrestasi2), 1);
+                    @endphp
+                    @for($pr = 0; $pr < $totalPrestasi; $pr++)
+                        @php
+                            $pr1 = $rawPrestasi1[$pr] ?? null;
+                            $pr2 = $rawPrestasi2[$pr] ?? null;
+                            $namaPrestasi = $pr1['nama'] ?? ($pr2['nama'] ?? '-');
+                        @endphp
                         <tr>
-                            <td class="text-center">{{ $pr }}</td>
-                            <td>{{ $pr === 1 ? 'Juara Lomba Keterampilan / Karya Vokasi' : 'Juara Baca Puisi / Olahraga' }}</td>
-                            <td colspan="3" class="text-center">-</td>
-                            <td colspan="4" class="text-[6.5pt]">-</td>
-                            <td colspan="3" class="text-center">-</td>
-                            <td colspan="4" class="text-[6.5pt]">-</td>
+                            <td class="text-center">{{ $pr + 1 }}</td>
+                            <td>{{ $namaPrestasi }}</td>
+                            <td colspan="3" class="text-center font-bold">{{ $pr1['nilai'] ?? '-' }}</td>
+                            <td colspan="4" class="text-[6.5pt]">{{ $pr1['keterangan'] ?? '-' }}</td>
+                            <td colspan="3" class="text-center font-bold">{{ $pr2['nilai'] ?? '-' }}</td>
+                            <td colspan="4" class="text-[6.5pt]">{{ $pr2['keterangan'] ?? '-' }}</td>
                         </tr>
                     @endfor
 
@@ -1047,18 +1076,18 @@
                     <tr>
                         <td class="text-center">1</td>
                         <td>AKHLAK</td>
-                        <td colspan="3" class="text-center font-bold">{{ $raporGanjil->akhlak_nilai ?? 'A' }}</td>
-                        <td colspan="4" class="text-[6.5pt]">{{ $raporGanjil->akhlak_keterangan ?? 'Terpuji & Sopan' }}</td>
-                        <td colspan="3" class="text-center font-bold">{{ $raporGenap->akhlak_nilai ?? ($raporGenap ? 'A' : '-') }}</td>
-                        <td colspan="4" class="text-[6.5pt]">{{ $raporGenap->akhlak_keterangan ?? ($raporGenap ? 'Terpuji & Sopan' : '-') }}</td>
+                        <td colspan="3" class="text-center font-bold">{{ $raporGanjil?->akhlak_nilai ?? '-' }}</td>
+                        <td colspan="4" class="text-[6.5pt]">{{ $raporGanjil?->akhlak_keterangan ?? '-' }}</td>
+                        <td colspan="3" class="text-center font-bold">{{ $raporGenap?->akhlak_nilai ?? '-' }}</td>
+                        <td colspan="4" class="text-[6.5pt]">{{ $raporGenap?->akhlak_keterangan ?? '-' }}</td>
                     </tr>
                     <tr>
                         <td class="text-center">2</td>
                         <td>KETERAMPILAN</td>
-                        <td colspan="3" class="text-center font-bold">A</td>
-                        <td colspan="4" class="text-[6.5pt]">Kreatif & Mandiri</td>
-                        <td colspan="3" class="text-center font-bold">{{ $raporGenap ? 'A' : '-' }}</td>
-                        <td colspan="4" class="text-[6.5pt]">{{ $raporGenap ? 'Kreatif & Mandiri' : '-' }}</td>
+                        <td colspan="3" class="text-center font-bold">{{ $raporGanjil?->keterampilan_nilai ?? '-' }}</td>
+                        <td colspan="4" class="text-[6.5pt]">{{ $raporGanjil?->keterampilan_keterangan ?? '-' }}</td>
+                        <td colspan="3" class="text-center font-bold">{{ $raporGenap?->keterampilan_nilai ?? '-' }}</td>
+                        <td colspan="4" class="text-[6.5pt]">{{ $raporGenap?->keterampilan_keterangan ?? '-' }}</td>
                     </tr>
 
                     {{-- KETIDAKHADIRAN --}}
@@ -1070,19 +1099,19 @@
                     <tr>
                         <td class="text-center">1</td>
                         <td>SAKIT</td>
-                        <td colspan="7" class="text-center font-bold">{{ $raporGanjil->sakit ?? 0 }} HARI</td>
+                        <td colspan="7" class="text-center font-bold">{{ $raporGanjil ? ($raporGanjil->sakit ?? 0).' HARI' : '- HARI' }}</td>
                         <td colspan="7" class="text-center font-bold">{{ $raporGenap ? ($raporGenap->sakit ?? 0).' HARI' : '- HARI' }}</td>
                     </tr>
                     <tr>
                         <td class="text-center">2</td>
                         <td>IZIN</td>
-                        <td colspan="7" class="text-center font-bold">{{ $raporGanjil->izin ?? 0 }} HARI</td>
+                        <td colspan="7" class="text-center font-bold">{{ $raporGanjil ? ($raporGanjil->izin ?? 0).' HARI' : '- HARI' }}</td>
                         <td colspan="7" class="text-center font-bold">{{ $raporGenap ? ($raporGenap->izin ?? 0).' HARI' : '- HARI' }}</td>
                     </tr>
                     <tr>
                         <td class="text-center">3</td>
                         <td>TANPA KETERANGAN</td>
-                        <td colspan="7" class="text-center font-bold">{{ $raporGanjil->alpa ?? 0 }} HARI</td>
+                        <td colspan="7" class="text-center font-bold">{{ $raporGanjil ? ($raporGanjil->alpa ?? 0).' HARI' : '- HARI' }}</td>
                         <td colspan="7" class="text-center font-bold">{{ $raporGenap ? ($raporGenap->alpa ?? 0).' HARI' : '- HARI' }}</td>
                     </tr>
 
@@ -1090,6 +1119,36 @@
                     <tr class="font-bold bg-slate-100/70">
                         <td colspan="16" class="text-center">KEPUTUSAN HASIL SEMESTER I DAN II</td>
                     </tr>
+                    @php
+                        $tingkatAktif = (int) ($murid->tingkat_kelas ?? 0);
+                        $isTingkatAkhirJenjang = ($tingkatAktif === 12 || $tingkatAktif === 9 || $tingkatAktif === 6);
+                        
+                        $keputusanKenaikan = $raporGenap?->kenaikan_keputusan ?? null;
+                        $tujuanKenaikan = $raporGenap?->kenaikan_kelas_tujuan ?? null;
+
+                        $teksNaikKelas = '-';
+                        $teksTinggalKelas = '-';
+                        $teksKetetapan = 'BELUM DIPUTUSKAN (SEMESTER BERJALAN)';
+
+                        if ($isTingkatAkhirJenjang) {
+                            if ($keputusanKenaikan === 'Lulus') {
+                                $teksKetetapan = 'LULUS DARI SATUAN PENDIDIKAN (TAMAT BELAJAR ' . strtoupper($murid->program_pendidikan) . ')';
+                            } elseif ($keputusanKenaikan === 'Belum Lulus') {
+                                $teksKetetapan = 'BELUM LULUS';
+                            } elseif ($raporGenap) {
+                                $teksKetetapan = 'MENUNGGU KELULUSAN AKHIR JENJANG';
+                            }
+                        } else {
+                            if ($keputusanKenaikan === 'Naik ke Kelas') {
+                                $kelasTujuan = $tujuanKenaikan ?: ($tingkatAktif > 0 ? 'Kelas ' . ($tingkatAktif + 1) : '-');
+                                $teksNaikKelas = $kelasTujuan;
+                                $teksKetetapan = 'NAIK KE KELAS ' . strtoupper($kelasTujuan);
+                            } elseif ($keputusanKenaikan === 'Tinggal di Kelas') {
+                                $teksTinggalKelas = $tingkatAktif > 0 ? 'Kelas ' . $tingkatAktif : '-';
+                                $teksKetetapan = 'TINGGAL DI KELAS ' . ($tingkatAktif > 0 ? $tingkatAktif : '');
+                            }
+                        }
+                    @endphp
                     <tr>
                         <td colspan="2" class="font-bold">KENAIKAN</td>
                         <td colspan="14" class="p-2 space-y-1">
@@ -1097,39 +1156,46 @@
                                 <span>NAIK KE KELAS</span>
                                 <span>:</span>
                                 <span class="dot-fill flex-1 font-bold px-1">
-                                    {{ $raporGenap->kenaikan_keputusan ?? ($murid->tingkat_kelas ? ((int)$murid->tingkat_kelas + 1) : 'VIII') }}
+                                    {{ $teksNaikKelas }}
                                 </span>
                             </div>
                             <div class="flex items-baseline gap-2">
                                 <span>TINGGAL DI KELAS</span>
                                 <span>:</span>
-                                <span class="dot-fill flex-1 px-1"></span>
+                                <span class="dot-fill flex-1 px-1">
+                                    {{ $teksTinggalKelas }}
+                                </span>
                             </div>
                             <div class="flex items-baseline gap-2">
                                 <span>Keputusan Berdasarkan hasil belajar yang dicapai pada semester I dan II Murid ditetapkan :</span>
-                                <span class="dot-fill flex-1 font-bold px-1">NAIK KE KELAS TINGKAT LANJUT</span>
+                                <span class="dot-fill flex-1 font-bold px-1">
+                                    {{ $teksKetetapan }}
+                                </span>
                             </div>
                             <div class="grid grid-cols-3 gap-2 pt-1">
                                 <div class="flex items-baseline">
                                     <span>Tinggal di kelas</span>
                                     <span class="mx-1">:</span>
-                                    <span class="dot-fill flex-1"></span>
+                                    <span class="dot-fill flex-1 px-1">{{ $teksTinggalKelas }}</span>
                                 </div>
                                 <div class="flex items-baseline">
                                     <span>Nilai Ijazah</span>
                                     <span class="mx-1">:</span>
-                                    <span class="dot-fill flex-1"></span>
+                                    <span class="dot-fill flex-1 px-1">-</span>
                                 </div>
                                 <div class="flex items-baseline">
                                     <span>No. Ijazah</span>
                                     <span class="mx-1">:</span>
-                                    <span class="dot-fill flex-1"></span>
+                                    <span class="dot-fill flex-1 px-1">-</span>
                                 </div>
                             </div>
                         </td>
                     </tr>
                 </tbody>
             </table>
+        </div>
+    </div>
+
 
             {{-- FOOTER PENGESAHAN DOKUMEN NILAI --}}
             <div class="mt-4 flex justify-between items-end text-[8.5pt] leading-tight px-4 avoid-break">
@@ -1147,7 +1213,7 @@
                         <span class="text-[7pt] text-slate-400 italic">( Tanda Tangan & Cap Stempel )</span>
                     </div>
                     <p class="font-bold underline text-[9pt]">
-                        {{ $pengaturan['kepala_sekolah'] ?? $pengaturan['nama_pimpinan'] ?? 'H. Muhammad Ali, M.Pd.' }}
+                        {{ $pengaturan['kepala_sekolah'] ?? nama_kepala_sekolah() }}
                     </p>
                     <p class="font-mono-doc text-[8pt]">
                         NIP : {{ $pengaturan['nip_kepala'] ?? '-' }}

@@ -290,9 +290,9 @@ class BukuIndukAdminController extends Controller
             'telepon' => PengaturanSitus::ambil('site_phone', '0812-3456-7890'),
             'email' => PengaturanSitus::ambil('site_email', 'pkbmpikat@gmail.com'),
             'website' => PengaturanSitus::ambil('site_url', url('/')),
-            'kepala_sekolah' => PengaturanSitus::ambil('nama_kepala_sekolah', 'H. Muhammad Ali, M.Pd.'),
-            'nip_kepala' => PengaturanSitus::ambil('nip_kepala_sekolah', '197508152000031002'),
-            'nuptk_kepala' => PengaturanSitus::ambil('nuptk_kepala_sekolah', '4837753655200012'),
+            'kepala_sekolah' => nama_kepala_sekolah(),
+            'nip_kepala' => nip_kepala_sekolah(),
+            'nuptk_kepala' => (string) (PengaturanSitus::ambil('nuptk_kepala_sekolah') ?: '-'),
         ];
 
         return view('admin.buku_induk.cetak', [

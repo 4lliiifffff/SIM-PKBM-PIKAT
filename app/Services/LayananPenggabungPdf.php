@@ -133,7 +133,7 @@ class LayananPenggabungPdf
         }
 
         // Blok Tanda Tangan / Pengesahan Pimpinan jika diisi
-        $namaKepala = ! empty($metadata['nama_kepala']) ? (string) $metadata['nama_kepala'] : (string) setting('nama_pimpinan', '');
+        $namaKepala = ! empty($metadata['nama_kepala']) ? (string) $metadata['nama_kepala'] : nama_kepala_sekolah();
         $tempatTgl = ! empty($metadata['tempat_tanggal_pengesahan']) ? (string) $metadata['tempat_tanggal_pengesahan'] : null;
         $nipNik = ! empty($metadata['nip_nik_kepala']) ? 'NIP/NIK: '.$metadata['nip_nik_kepala'] : '';
 

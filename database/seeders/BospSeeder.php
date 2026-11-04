@@ -37,7 +37,7 @@ class BospSeeder extends Seeder
                 'nama_bendahara' => 'Siti Rahmawati, S.E.',
                 'nip_nik_bendahara' => '3171015609870003',
                 'tim_pelaksana' => [
-                    ['jabatan' => 'Penanggung Jawab', 'nama' => (string) setting('nama_pimpinan', 'Drs. H. Ahmad Sudrajat, M.Pd.')],
+                    ['jabatan' => 'Penanggung Jawab', 'nama' => (string) nama_kepala_sekolah('Dara Agstiana, M.Pd.')],
                     ['jabatan' => 'Bendahara BOSP', 'nama' => 'Siti Rahmawati, S.E.'],
                     ['jabatan' => 'Koordinator Kurikulum & Pembelajaran', 'nama' => 'Rahmat Hidayat, S.Kom.'],
                     ['jabatan' => 'Koordinator Sarpras & IT', 'nama' => 'Budi Prasetyo, S.Pd.'],
