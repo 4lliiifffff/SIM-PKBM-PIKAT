@@ -444,17 +444,28 @@ class AkreditasiSeeder extends Seeder
             InventarisPeralatan::firstOrCreate(['kode_alat' => $alat['kode_alat']], $alat);
         }
 
-        // Bahan Ajar (Butir 25, 26)
+        // Bahan Ajar Kurikulum Merdeka (Butir 25, 26)
+        $idBindo = MataPelajaran::where('nama_mapel', 'Bahasa Indonesia')->value('id');
+        $idMtk = MataPelajaran::where('nama_mapel', 'Matematika')->value('id');
+        $idIps = MataPelajaran::where('nama_mapel', 'Ilmu Pengetahuan Sosial')->value('id');
+        $idIpa = MataPelajaran::where('nama_mapel', 'Ilmu Pengetahuan Alam')->value('id');
+        $idPpkn = MataPelajaran::where('nama_mapel', 'like', '%Pancasila%')->value('id');
+        $idBing = MataPelajaran::where('nama_mapel', 'Bahasa Inggris')->value('id');
+        $idKtrmpl = MataPelajaran::where('nama_mapel', 'like', '%Keterampilan%')->value('id');
+
         $bahanList = [
-            ['judul' => 'Buku Murid Bahasa Indonesia Paket C Kelas 10', 'jenis' => 'buku',   'jumlah_eksemplar' => 35, 'pengarang' => 'Kemdikbudristek', 'penerbit' => 'Pusat Perbukuan', 'tahun_terbit' => 2023, 'isbn' => '978-602-244-550-0'],
-            ['judul' => 'Buku Murid Matematika Terapan Paket C Kelas 10', 'jenis' => 'buku',   'jumlah_eksemplar' => 35, 'pengarang' => 'Kemdikbudristek', 'penerbit' => 'Pusat Perbukuan', 'tahun_terbit' => 2023, 'isbn' => '978-602-244-551-7'],
-            ['judul' => 'Modul Literasi Digital & Pemrograman Dasar',    'jenis' => 'modul',  'jumlah_eksemplar' => 25, 'pengarang' => 'Tim Tutor PKBM',  'penerbit' => 'PKBM Press',       'tahun_terbit' => 2024],
-            ['judul' => 'Modul Literasi Kewirausahaan Mandiri',         'jenis' => 'modul',  'jumlah_eksemplar' => 20, 'pengarang' => 'Tim Tutor PKBM',   'penerbit' => 'PKBM Press',       'tahun_terbit' => 2024],
-            ['judul' => 'E-Book Interaktif Sejarah Indonesia Paket B/C', 'jenis' => 'digital', 'jumlah_eksemplar' => 50, 'pengarang' => 'Kemdikbudristek', 'penerbit' => 'Platform Merdeka', 'tahun_terbit' => 2024],
+            ['mata_pelajaran_id' => $idBindo, 'judul' => 'Buku Murid Bahasa Indonesia Paket C Kelas 10', 'jenis' => 'buku', 'jumlah_eksemplar' => 35, 'pengarang' => 'Kemdikbudristek', 'penerbit' => 'Pusat Perbukuan', 'tahun_terbit' => 2024, 'isbn' => '978-602-244-550-0', 'dokumen_url' => 'bahan_ajar/buku_murid_bahasa_indonesia_paket_c_kelas_10.pdf'],
+            ['mata_pelajaran_id' => $idMtk, 'judul' => 'Buku Murid Matematika Terapan Paket C Kelas 10', 'jenis' => 'buku', 'jumlah_eksemplar' => 35, 'pengarang' => 'Kemdikbudristek', 'penerbit' => 'Pusat Perbukuan', 'tahun_terbit' => 2024, 'isbn' => '978-602-244-551-7', 'dokumen_url' => 'bahan_ajar/buku_murid_matematika_terapan_paket_c_kelas_10.pdf'],
+            ['mata_pelajaran_id' => $idIps, 'judul' => 'E-Book Interaktif Sejarah Indonesia & Wawasan Kebangsaan Paket C', 'jenis' => 'digital', 'jumlah_eksemplar' => 50, 'pengarang' => 'Kemdikbudristek', 'penerbit' => 'Platform Merdeka Belajar', 'tahun_terbit' => 2024, 'isbn' => '978-602-244-553-1', 'dokumen_url' => 'bahan_ajar/ebook_interaktif_sejarah_indonesia_paket_c.pdf'],
+            ['mata_pelajaran_id' => $idKtrmpl, 'judul' => 'Modul Literasi Kewirausahaan Mandiri & Pemberdayaan Warga Belajar', 'jenis' => 'modul', 'jumlah_eksemplar' => 20, 'pengarang' => 'Tim Tutor PKBM Pintar Berbakat', 'penerbit' => 'PKBM Press', 'tahun_terbit' => 2024, 'isbn' => '978-623-991-011-2', 'dokumen_url' => 'bahan_ajar/modul_literasi_kewirausahaan_mandiri.pdf'],
+            ['mata_pelajaran_id' => $idKtrmpl, 'judul' => 'Modul Pembelajaran Literasi Digital & Komunikasi Terpadu', 'jenis' => 'modul', 'jumlah_eksemplar' => 25, 'pengarang' => 'Tim Tutor PKBM Pintar Berbakat', 'penerbit' => 'PKBM Press', 'tahun_terbit' => 2024, 'isbn' => '978-623-991-012-9', 'dokumen_url' => 'bahan_ajar/modul_literasi_digital_komunikasi_terpadu.pdf'],
+            ['mata_pelajaran_id' => $idPpkn, 'judul' => 'Buku Murid Pendidikan Pancasila & Kewarganegaraan Paket C Kelas 10', 'jenis' => 'buku', 'jumlah_eksemplar' => 35, 'pengarang' => 'Kemdikbudristek', 'penerbit' => 'Pusat Perbukuan', 'tahun_terbit' => 2024, 'isbn' => '978-602-244-552-4', 'dokumen_url' => 'bahan_ajar/buku_murid_ppkn_paket_c_kelas_10.pdf'],
+            ['mata_pelajaran_id' => $idIpa, 'judul' => 'Modul Pembelajaran Ilmu Pengetahuan Alam (IPA) Kontekstual Paket C', 'jenis' => 'modul', 'jumlah_eksemplar' => 30, 'pengarang' => 'Tim Tutor PKBM Pintar Berbakat', 'penerbit' => 'PKBM Press', 'tahun_terbit' => 2024, 'isbn' => '978-623-991-013-6', 'dokumen_url' => 'bahan_ajar/modul_ipa_kontekstual_paket_c.pdf'],
+            ['mata_pelajaran_id' => $idBing, 'judul' => 'E-Book Modul Bahasa Inggris Komunikasi Praktis Paket C', 'jenis' => 'digital', 'jumlah_eksemplar' => 40, 'pengarang' => 'Kemdikbudristek', 'penerbit' => 'Platform Merdeka Belajar', 'tahun_terbit' => 2024, 'isbn' => '978-602-244-554-8', 'dokumen_url' => 'bahan_ajar/ebook_bahasa_inggris_praktis_paket_c.pdf'],
         ];
 
         foreach ($bahanList as $bahan) {
-            BahanAjar::firstOrCreate(['judul' => $bahan['judul']], $bahan);
+            BahanAjar::updateOrCreate(['judul' => $bahan['judul']], $bahan);
         }
 
         // Ruangan (Butir 28)

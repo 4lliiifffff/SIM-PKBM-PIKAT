@@ -473,6 +473,34 @@
                             <label class="block text-xs font-semibold text-muted-600 mb-1">Alamat Rumah Wali</label>
                             <textarea name="alamat_wali" rows="2" class="w-full px-3 py-2 text-xs border border-surface-border rounded-lg bg-surface-base focus:outline-none resize-none">{{ old('alamat_wali', $murid->alamat_wali) }}</textarea>
                         </div>
+
+                        {{-- Akun Pengguna Orang Tua Terhubung --}}
+                        <div class="sm:col-span-2 p-4 rounded-xl bg-surface-subtle border border-surface-border mt-2">
+                            <label class="block text-xs font-bold text-ink-900 mb-1.5 flex items-center gap-1.5">
+                                <x-komponen.ikon nama="users" kelas="w-4 h-4 text-navy-800" />
+                                Tautkan Akun Login Orang Tua (User Portal SIMPIKAT)
+                            </label>
+                            @php
+                                $opsiWali = [];
+                                if (isset($daftarWali)) {
+                                    foreach($daftarWali as $dw) {
+                                        $opsiWali[$dw->id] = $dw->nama . ' (@' . $dw->nama_pengguna . ')';
+                                    }
+                                }
+                            @endphp
+                            <x-komponen.ui.dropdown-searchable
+                                name="wali_id"
+                                :value="old('wali_id', $murid->wali_id)"
+                                placeholder="Pilih Akun Orang Tua Terdaftar..."
+                                :opsi="$opsiWali"
+                                :clearable="true"
+                                searchPlaceholder="Cari nama orang tua atau username..."
+                                ukuran="sm"
+                            />
+                            <p class="text-[11px] text-muted-600 mt-2 leading-relaxed">
+                                Menghubungkan murid ini ke akun pengguna orang tua terdaftar agar dapat mengakses dashboard <code class="font-mono text-ink-900 font-semibold">/orang-tua</code>.
+                            </p>
+                        </div>
                     </div>
                 </div>
             </div>

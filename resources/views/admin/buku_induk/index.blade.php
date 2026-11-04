@@ -49,7 +49,7 @@
         'opsiKategori' => $opsiProgram,
         'labelKategori' => 'Semua Program',
         'totalHasil' => $daftarMurid->total(),
-        'filterAktif' => (request('q') !== null && request('q') !== '') || (request('program') !== null && request('program') !== ''),
+        'filterAktif' => request()->filled('q') || request()->filled('program'),
     ])
 
     {{-- Tabel & Kartu Mobile Buku Induk --}}

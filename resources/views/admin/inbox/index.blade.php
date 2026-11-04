@@ -44,7 +44,7 @@
         ],
         'labelKategori' => 'Semua Status',
         'totalHasil' => $pesanMasuk->total(),
-        'filterAktif' => (request('q') !== null && request('q') !== '') || (request('status') !== null && request('status') !== ''),
+        'filterAktif' => request()->filled('q') || request()->filled('status'),
     ])
 
     {{-- Tabel & Kartu Mobile Inbox --}}

@@ -86,7 +86,7 @@
             <div class="bg-white rounded-2xl border border-surface-border p-5 shadow-xs">
                 <span class="text-[10px] font-bold text-muted-400 uppercase tracking-wider block">NISN / NIK</span>
                 <span class="text-base font-bold text-ink-900 font-mono block mt-1">{{ $murid->nisn ?: '-' }}</span>
-                <span class="text-[10px] text-muted-600 block mt-0.5">NIK: {{ $murid->nik }}</span>
+                <span class="text-[10px] text-muted-600 block mt-0.5">NIK: {{ $murid->nik ?: '-' }}</span>
             </div>
             <div class="bg-white rounded-2xl border border-surface-border p-5 shadow-xs">
                 <span class="text-[10px] font-bold text-muted-400 uppercase tracking-wider block">Program dan Tingkat</span>

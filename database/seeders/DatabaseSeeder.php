@@ -22,20 +22,22 @@ class DatabaseSeeder extends Seeder
     public function run(): void
     {
         $this->call([
-            PengaturanSitusSeeder::class,
-            ProgramPendidikanSeeder::class,
-            FaqSeeder::class,
-            PenggunaSeeder::class,
-            DistribusiAkunPresensiSeeder::class,
-            TahunAjaranSeeder::class,
-            MataPelajaranSeeder::class,
-            RombelSeeder::class,
-            BukuIndukSeeder::class,
-            AkreditasiSeeder::class,
-            SkPenggajianTutorSeeder::class,
-            // KeuanganAkuntansiSeeder::class, // Disembunyikan sementara sesuai kebutuhan
-            // KeuanganKategoriLabelSeeder::class, // Disembunyikan sementara sesuai kebutuhan
-            BospSeeder::class,
+            PenggunaSeeder::class, // Inisialisasi Peran Spatie RBAC & Guard Akun
+            DistribusiAkunPresensiSeeder::class, // Akun PTK, Akun Murid, Akun Orang Tua, dan Data Murid Resmi
+
+            // Seeder selain Akun dan Murid dinonaktifkan:
+            // PengaturanSitusSeeder::class,
+            // ProgramPendidikanSeeder::class,
+            // FaqSeeder::class,
+            // TahunAjaranSeeder::class,
+            // MataPelajaranSeeder::class,
+            // RombelSeeder::class,
+            // BukuIndukSeeder::class,
+            // AkreditasiSeeder::class,
+            // SkPenggajianTutorSeeder::class,
+            // KeuanganAkuntansiSeeder::class,
+            // KeuanganKategoriLabelSeeder::class,
+            // BospSeeder::class,
         ]);
     }
 }

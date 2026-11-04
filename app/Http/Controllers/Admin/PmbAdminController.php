@@ -20,12 +20,12 @@ class PmbAdminController extends Controller
         try {
             $query = PendaftaranPmb::with(['pesanMasuk', 'dokumen'])->latest();
 
-            if ($request->has('status') && $request->status !== '') {
+            if ($request->filled('status')) {
                 $query->where('status', $request->status);
             }
 
-            if ($request->has('q') && $request->q !== '') {
-                $q = $request->q;
+            if ($request->filled('q')) {
+                $q = trim((string) $request->q);
                 $query->where(function ($sub) use ($q) {
                     $sub->where('nama_lengkap', 'like', "%{$q}%")
                         ->orWhere('nomor_pendaftaran', 'like', "%{$q}%")

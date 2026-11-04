@@ -107,6 +107,8 @@ Route::prefix('buku-induk')->name('buku_induk.')->group(function () {
     Route::delete('/{murid}/dokumen/{dokumen}', [BukuIndukAdminController::class, 'hapusDokumen'])->name('hapus_dokumen');
     Route::post('/{murid}/konfirmasi-dapodik', [BukuIndukAdminController::class, 'konfirmasiDapodik'])->name('konfirmasi_dapodik');
     Route::post('/{murid}/batalkan-konfirmasi-dapodik', [BukuIndukAdminController::class, 'batalkanKonfirmasiDapodik'])->name('batalkan_konfirmasi_dapodik');
+    Route::post('/{murid}/terbitkan-akun-wali', [BukuIndukAdminController::class, 'terbitkanAkunWali'])->name('terbitkan_wali');
+    Route::post('/{murid}/reset-password-wali', [BukuIndukAdminController::class, 'resetPasswordWali'])->name('reset_password_wali');
 
     // Rapor Akademik / Data Nilai Murid
     Route::get('/{murid}/rapor', [BukuIndukAdminController::class, 'indexRapor'])->name('rapor.index');

@@ -1849,6 +1849,18 @@ esources/views/admin/dashboard.blade.php telah beralih ke status_murid.
      - Pengujian unit dan fitur `php artisan test --exclude-group=slow` lulus 100% (197 tes, 188 passed, 9 skipped, 0 fail).
 
 
+### Pembaruan 4 November 2026 (Tahap 10): Perbaikan Penanganan Pencarian Kosong dan Integrasi Otomatisasi Akun Orang Tua di Buku Induk
+- **Perbaikan Penanganan Parameter Pencarian Kosong (`?q=`)**: Memperbaiki kerapuhan evaluasi `null !== ''` pada `BukuIndukAdminController` dan `PmbAdminController` menjadi idiom standar Laravel `$request->filled('q')` dan `$request->filled('program')`/`$request->filled('status')`. Menambahkan *type safety* opsional `?string $kataKunci` pada `LayananMeilisearch` sehingga akses URL dengan parameter kosong menampilkan seluruh data secara normal tanpa memicu pengecualian fatal `TypeError`.
+- **Otomatisasi Penerbitan & Penautan Akun Orang Tua di Buku Induk**: Mengintegrasikan alur pembuatan dan penautan akun login orang tua langsung dari modul Buku Induk panel Admin:
+  1. *Formulir Tambah Murid*: Opsi centang otomatis menerbitkan akun murid sekaligus akun orang tua (`ortu.[username_murid]`) dengan kredensial siap disalin ke WhatsApp.
+  2. *Formulir Edit Murid (Bagian G - Wali)*: Dropdown *searchable* `<x-komponen.ui.dropdown-searchable>` untuk memilih dan menautkan akun pengguna orang tua terdaftar (`wali_id`).
+  3. *Halaman Detail Murid*: Kartu status akun orang tua dilengkapi tombol 1-klik *'Terbitkan Akun Orang Tua'* (jika belum ada) dan *'Reset Sandi Wali'*.
+
+### Pembaruan 4 November 2026 (Tahap 9): Koreksi Nilai NIK Murid dan Penonaktifan Seeder Non-Akun/Murid
+- **Koreksi Kolom NIK Murid**: Menghilangkan pengisian teks buatan berbasis ID presensi (`MRD0001` s.d. `MRD0070`) pada kolom `nik` tabel `murid`. NIK (Nomor Induk Kependudukan) adalah identitas resmi 16 digit; apabila belum diserahkan atau belum tercatat, nilainya dikosongkan murni (`NULL`) dan ditampilkan sebagai tanda strip (`-`) pada antarmuka Buku Induk, Dashboard Murid, dan Pengajuan Dapodik.
+- **Penonaktifan Seeder Non-Akun/Murid**: Pada `database/seeders/DatabaseSeeder.php`, seluruh seeder selain akun dan murid (`PenggunaSeeder` dan `DistribusiAkunPresensiSeeder`) telah dinonaktifkan (dikomentari) agar tidak menimpa konfigurasi operasional lainnya.
+- **Penambahan Data Murid Aqila dan Garry**: Menambahkan dua murid Paket B (Aqila kelas 7 dan Garry kelas 8 dengan tutor pengampu Sendi Lestari, S.Pd. / Kak Sendi) ke dalam daftar murid resmi sistem, sehingga total peserta didik menjadi 72 murid (22 murid memiliki NIS resmi dan 50 murid belum memiliki NIS).
+
 ### Pembaruan 4 November 2026 (Tahap 8): Perapian Presisi Cetak Massal Kartu Pelajar ID-1, Eliminasi Total QR Code & Pembaruan Layanan Kartu
 - **Latar Belakang**: Menindaklanjuti instruksi penghapusan seluruh fitur QR Code dari sistem, penyelarasan identitas kartu resmi (NIS, NISN, Register Abadi), dan perbaikan layout halaman cetak massal A4 yang sebelumnya tidak rapi.
 - **Penyebab Masalah Cetak Massal**:
@@ -1869,6 +1881,10 @@ esources/views/admin/dashboard.blade.php telah beralih ke status_murid.
      - Menghapus berkas lama `app/Services/LayananTokenQr.php` dan menggantikannya dengan `app/Services/LayananKartuPelajar.php`.
      - Menghapus dependensi `chillerlan/php-qrcode` dari `composer.json`.
      - Memperbarui seluruh pemanggilan layanan pada controller, model, dan seeder.
+  4. **Penyelarasan Bahan Ajar Murid ke Kurikulum Merdeka**:
+     - Menghubungkan seluruh koleksi bahan ajar dan seeder `AkreditasiSeeder.php` ke mata pelajaran resmi Kurikulum Merdeka Paket C (Bahasa Indonesia, Matematika, IPS, IPA, PPKn, Bahasa Inggris, dan Pemberdayaan & Keterampilan Terpadu).
+     - Menghilangkan status "Umum / Terbuka" dan menggantikannya dengan penugasan mata pelajaran resmi.
+     - Menyediakan 8 berkas PDF dokumen pembelajaran siap unduh di `storage/app/public/bahan_ajar/`, mengaktifkan tombol unduh materi pada portal murid.
 
 ---
 

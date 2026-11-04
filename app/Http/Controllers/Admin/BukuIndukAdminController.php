@@ -26,6 +26,7 @@ use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Illuminate\View\View;
 
 class BukuIndukAdminController extends Controller
@@ -35,7 +36,7 @@ class BukuIndukAdminController extends Controller
         try {
             $query = Murid::with('pengguna')->latest();
 
-            if ($request->has('program') && $request->program !== '') {
+            if ($request->filled('program')) {
                 $query->where('program_pendidikan', $request->program);
             }
 
@@ -44,8 +45,8 @@ class BukuIndukAdminController extends Controller
                 $query->where('status_murid', $statusVal);
             }
 
-            if ($request->has('q') && $request->q !== '') {
-                $q = $request->q;
+            if ($request->filled('q')) {
+                $q = trim((string) $request->q);
                 $service = app(LayananMeilisearch::class);
                 $hasilMeili = $service->cari('murid', $q, ['nama_lengkap', 'nomor_register', 'nomor_induk', 'nisn', 'nik', 'alamat_lengkap'], 100);
 
@@ -86,9 +87,11 @@ class BukuIndukAdminController extends Controller
     public function buat(): View
     {
         $paketList = ProgramPendidikan::orderBy('urutan')->get();
+        $daftarWali = Pengguna::role('orang_tua')->orderBy('nama')->get();
 
         return view('admin.buku_induk.buat', [
             'paketList' => $paketList,
+            'daftarWali' => $daftarWali,
         ]);
     }
 
@@ -171,6 +174,60 @@ class BukuIndukAdminController extends Controller
                 'pasfoto_url' => $pasfotoUrl,
             ]);
 
+            // Pembuatan atau Penautan Akun Orang Tua / Wali
+            $waliInfo = null;
+            if ($request->boolean('buat_akun_wali', true)) {
+                $namaWali = $request->nama_wali ?: ($request->nama_ayah ?: 'Orang Tua dari ' . $murid->nama_lengkap);
+                $cleanSlug = strtolower(preg_replace('/[^a-zA-Z0-9]/', '', Str::slug($murid->nama_lengkap, '')));
+                if (empty($cleanSlug)) {
+                    $cleanSlug = 'murid';
+                }
+
+                $baseUserWali = 'ortu.' . ($request->nama_pengguna ?: $cleanSlug);
+                $usernameWali = $baseUserWali;
+                $counter = 1;
+                while (Pengguna::where('nama_pengguna', $usernameWali)->exists()) {
+                    $usernameWali = $baseUserWali . $counter;
+                    $counter++;
+                }
+
+                $emailWali = 'ortu.' . ($request->email ?: ($usernameWali . '@pkbmpikat.com'));
+                if (Pengguna::where('email', $emailWali)->exists()) {
+                    $emailWali = 'ortu.' . rand(100, 999) . '.' . ($request->email ?: 'wali@pkbmpikat.com');
+                }
+
+                $passwordWali = $request->kata_sandi_wali ?: 'password123';
+
+                $penggunaWali = Pengguna::create([
+                    'nama' => $namaWali,
+                    'nama_pengguna' => $usernameWali,
+                    'email' => $emailWali,
+                    'kata_sandi' => Hash::make($passwordWali),
+                    'peran' => 'orang_tua',
+                    'status' => 'aktif',
+                ]);
+                $penggunaWali->syncRoles(['orang_tua']);
+
+                $murid->update(['wali_id' => $penggunaWali->id]);
+
+                $waliInfo = [
+                    'nama' => $namaWali,
+                    'username' => $usernameWali,
+                    'password' => $passwordWali,
+                    'tipe' => 'Akun Orang Tua Diterbitkan Otomatis',
+                ];
+            } elseif ($request->filled('wali_id')) {
+                $murid->update(['wali_id' => $request->wali_id]);
+                $waliAkun = Pengguna::find($request->wali_id);
+                if ($waliAkun) {
+                    $waliInfo = [
+                        'nama' => $waliAkun->nama,
+                        'username' => $waliAkun->nama_pengguna,
+                        'tipe' => 'Tertaut ke Akun Wali Terdaftar',
+                    ];
+                }
+            }
+
             LogAudit::catat(
                 tindakan: 'buat_buku_induk',
                 modul: 'buku_induk',
@@ -184,7 +241,7 @@ class BukuIndukAdminController extends Controller
                     'username' => $pengguna->nama_pengguna,
                     'password' => $request->kata_sandi ?: 'password123',
                 ],
-                'wali' => null,
+                'wali' => $waliInfo,
             ]);
 
             DB::commit();
@@ -243,12 +300,14 @@ class BukuIndukAdminController extends Controller
 
     public function edit(Murid $murid): View
     {
-        $murid = $murid;
+        $murid->load('wali');
         $paketList = ProgramPendidikan::orderBy('urutan')->get();
+        $daftarWali = Pengguna::role('orang_tua')->orderBy('nama')->get();
 
         return view('admin.buku_induk.edit', [
-            'murid' => $murid, 'murid' => $murid,
+            'murid' => $murid,
             'paketList' => $paketList,
+            'daftarWali' => $daftarWali,
         ]);
     }
 
@@ -270,6 +329,7 @@ class BukuIndukAdminController extends Controller
             'jumlah_saudara_angkat' => ['nullable', 'integer', 'min:0'],
             'tinggi_badan' => ['nullable', 'integer', 'min:0', 'max:300'],
             'berat_badan' => ['nullable', 'integer', 'min:0', 'max:500'],
+            'wali_id' => ['nullable', 'exists:pengguna,id'],
         ]);
 
         try {
@@ -408,6 +468,7 @@ class BukuIndukAdminController extends Controller
                 'alamat_wali' => $request->alamat_wali,
                 'telepon_wali' => $request->telepon_wali,
                 'nomor_wa_orangtua' => $request->nomor_wa_orangtua,
+                'wali_id' => $request->filled('wali_id') ? $request->wali_id : null,
 
                 // Hobi
                 'hobi_kesenian' => $request->hobi_kesenian,
@@ -989,4 +1050,114 @@ class BukuIndukAdminController extends Controller
             return back()->with('error', 'Gagal membatalkan konfirmasi Dapodik: '.$e->getMessage());
         }
     }
+
+    /**
+     * Terbitkan akun login orang tua baru dan tautkan ke murid (1-klik dari panel admin).
+     */
+    public function terbitkanAkunWali(Murid $murid): RedirectResponse
+    {
+        try {
+            DB::beginTransaction();
+
+            $cleanSlug = strtolower(preg_replace('/[^a-zA-Z0-9]/', '', Str::slug($murid->nama_lengkap, '')));
+            if (empty($cleanSlug)) {
+                $cleanSlug = 'murid';
+            }
+
+            $baseUserWali = 'ortu.' . ($murid->pengguna?->nama_pengguna ?: $cleanSlug);
+            $usernameWali = $baseUserWali;
+            $counter = 1;
+            while (Pengguna::where('nama_pengguna', $usernameWali)->exists()) {
+                $usernameWali = $baseUserWali . $counter;
+                $counter++;
+            }
+
+            $emailWali = 'ortu.' . ($murid->email ?: ($usernameWali . '@pkbmpikat.com'));
+            if (Pengguna::where('email', $emailWali)->exists()) {
+                $emailWali = 'ortu.' . rand(100, 999) . '.' . ($murid->email ?: 'wali@pkbmpikat.com');
+            }
+
+            $passwordWali = 'password123';
+            $namaWali = $murid->nama_wali ?: ($murid->nama_ayah ?: 'Orang Tua dari ' . $murid->nama_lengkap);
+
+            $penggunaWali = Pengguna::create([
+                'nama' => $namaWali,
+                'nama_pengguna' => $usernameWali,
+                'email' => $emailWali,
+                'kata_sandi' => Hash::make($passwordWali),
+                'peran' => 'orang_tua',
+                'status' => 'aktif',
+            ]);
+            $penggunaWali->syncRoles(['orang_tua']);
+
+            $murid->update(['wali_id' => $penggunaWali->id]);
+
+            LogAudit::catat(
+                tindakan: 'terbitkan_akun_wali',
+                modul: 'buku_induk',
+                targetId: $murid->id,
+                baru: ['wali_id' => $penggunaWali->id, 'nama_pengguna' => $usernameWali]
+            );
+
+            session()->flash('kredensial_dibuat', [
+                'murid' => [
+                    'nama' => $murid->nama_lengkap,
+                    'username' => $murid->pengguna?->nama_pengguna ?? '-',
+                    'password' => 'Tetap / Tidak Berubah',
+                ],
+                'wali' => [
+                    'nama' => $namaWali,
+                    'username' => $usernameWali,
+                    'password' => $passwordWali,
+                    'tipe' => 'Akun Orang Tua Baru Diterbitkan',
+                ],
+            ]);
+
+            DB::commit();
+
+            return back()->with('sukses', "Akun orang tua ({$usernameWali}) berhasil diterbitkan dan ditautkan ke {$murid->nama_lengkap}.");
+        } catch (\Throwable $e) {
+            DB::rollBack();
+
+            return back()->with('error', 'Gagal menerbitkan akun orang tua: ' . $e->getMessage());
+        }
+    }
+
+    /**
+     * Reset kata sandi akun orang tua menjadi password default (1-klik dari panel admin).
+     */
+    public function resetPasswordWali(Murid $murid): RedirectResponse
+    {
+        $wali = $murid->wali;
+        if (! $wali) {
+            return back()->with('error', 'Murid ini belum memiliki akun orang tua yang tertaut.');
+        }
+
+        try {
+            $passwordBaru = 'password123';
+            $wali->update([
+                'kata_sandi' => Hash::make($passwordBaru),
+                'status' => 'aktif',
+            ]);
+
+            session()->flash('kredensial_dibuat', [
+                'murid' => [
+                    'nama' => $murid->nama_lengkap,
+                    'username' => $murid->pengguna?->nama_pengguna ?? '-',
+                    'password' => 'Tetap / Tidak Berubah',
+                ],
+                'wali' => [
+                    'nama' => $wali->nama,
+                    'username' => $wali->nama_pengguna,
+                    'password' => $passwordBaru,
+                    'tipe' => 'Kata Sandi Berhasil Direset',
+                ],
+            ]);
+
+            return back()->with('sukses', "Kata sandi akun orang tua ({$wali->nama_pengguna}) berhasil direset menjadi 'password123'.");
+        } catch (\Throwable $e) {
+            return back()->with('error', 'Gagal mereset kata sandi: ' . $e->getMessage());
+        }
+    }
+
 }

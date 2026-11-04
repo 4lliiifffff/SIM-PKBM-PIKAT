@@ -426,6 +426,45 @@
                         <p><span class="font-semibold text-ink-900">Penghasilan:</span> {{ $murid->penghasilan_wali ?? '-' }}</p>
                         <p><span class="font-semibold text-ink-900">Telepon:</span> {{ $murid->telepon_wali ?? '-' }}</p>
                         <p><span class="font-semibold text-ink-900">Alamat:</span> {{ $murid->alamat_wali ?? '-' }}</p>
+
+                        {{-- Akun Portal Orang Tua Terkait --}}
+                        <div class="mt-4 pt-3 border-t border-surface-border">
+                            <span class="text-[10px] font-bold uppercase tracking-wider text-muted-600 block mb-1.5">
+                                Akun Portal Orang Tua / Wali
+                            </span>
+                            @if($murid->wali)
+                                <div class="p-3 rounded-xl bg-surface-subtle border border-surface-border space-y-1 text-xs">
+                                    <div class="flex items-center justify-between">
+                                        <span class="font-bold text-ink-900 flex items-center gap-1.5">
+                                            <x-komponen.ikon nama="users" kelas="w-3.5 h-3.5 text-navy-800" />
+                                            {{ $murid->wali->nama }}
+                                        </span>
+                                        <span class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase bg-emerald-50 text-emerald-700 border border-emerald-200">
+                                            Aktif
+                                        </span>
+                                    </div>
+                                    <p class="text-muted-600">Username: <span class="font-mono font-bold text-ink-900">{{ $murid->wali->nama_pengguna }}</span></p>
+                                    @if($murid->wali->email)
+                                        <p class="text-muted-600">Email: <span class="text-ink-900">{{ $murid->wali->email }}</span></p>
+                                    @endif
+                                    <form method="POST" action="{{ route('admin.buku_induk.reset_password_wali', $murid->id) }}" class="pt-2"
+                                          onsubmit="return confirm('Reset kata sandi akun orang tua ini menjadi password default (password123)?')">
+                                        @csrf
+                                        <x-komponen.ui.tombol tipe="submit" varian="secondary" ukuran="sm" ikon="refresh" label="Reset Sandi Wali" kelas="w-full justify-center text-[11px]" />
+                                    </form>
+                                </div>
+                            @else
+                                <div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs">
+                                    <p class="text-amber-800 font-medium mb-2.5">
+                                        Belum memiliki akun orang tua tertaut.
+                                    </p>
+                                    <form method="POST" action="{{ route('admin.buku_induk.terbitkan_wali', $murid->id) }}">
+                                        @csrf
+                                        <x-komponen.ui.tombol tipe="submit" varian="primary" ukuran="sm" ikon="plus" label="Terbitkan Akun Orang Tua" kelas="w-full justify-center text-[11px]" />
+                                    </form>
+                                </div>
+                            @endif
+                        </div>
                     </div>
                 </div>
             </div>

@@ -38,6 +38,9 @@ class SimpanBukuIndukRequest extends FormRequest
             'pasfoto' => ['nullable', 'image', 'mimes:jpeg,png,webp', 'max:2048'],
             'nisn' => ['nullable', 'string', 'max:20'],
             'nik' => ['nullable', 'string', 'max:20'],
+            'buat_akun_wali' => ['nullable', 'boolean'],
+            'wali_id' => ['nullable', 'exists:pengguna,id'],
+            'kata_sandi_wali' => ['nullable', 'string', 'min:6'],
         ];
     }
 

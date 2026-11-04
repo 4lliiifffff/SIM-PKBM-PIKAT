@@ -72,6 +72,22 @@
                         ])
                     </div>
                 </div>
+
+                {{-- Pengaturan Akun Orang Tua / Wali --}}
+                <div class="mt-5 pt-4 border-t border-surface-border">
+                    <div class="flex items-start gap-3 p-4 rounded-xl bg-surface-subtle border border-surface-border">
+                        <input type="checkbox" name="buat_akun_wali" id="buat_akun_wali" value="1" checked
+                               class="mt-1 rounded border-surface-border text-navy-800 focus:ring-navy-800/20 w-4 h-4 cursor-pointer">
+                        <div class="space-y-1">
+                            <label for="buat_akun_wali" class="text-xs font-bold text-ink-900 cursor-pointer block">
+                                Terbitkan Akun Login Orang Tua / Wali Sekaligus
+                            </label>
+                            <p class="text-[11px] text-muted-600 leading-relaxed">
+                                Sistem akan otomatis membuatkan akun login orang tua dengan peran <span class="font-semibold text-ink-900">Orang Tua</span>, nama pengguna berformat <code class="font-mono font-bold text-ink-900">ortu.[username_murid]</code>, kata sandi <code class="font-mono font-bold text-ink-900">password123</code>, dan langsung menautkannya ke profil murid ini.
+                            </p>
+                        </div>
+                    </div>
+                </div>
             </div>
 
             {{-- Card Biodata Murid --}}

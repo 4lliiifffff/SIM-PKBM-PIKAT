@@ -206,13 +206,13 @@ class LayananMeilisearch
      */
     public function cari(
         string $namaSingkat,
-        string $kataKunci,
+        ?string $kataKunci,
         array $attributesToSearchOn = ['*'],
         int $limit = 20,
         int $offset = 0,
         array $filter = []
     ): ?array {
-        if (! $this->aktif) {
+        if (! $this->aktif || empty($kataKunci)) {
             return null;
         }
 

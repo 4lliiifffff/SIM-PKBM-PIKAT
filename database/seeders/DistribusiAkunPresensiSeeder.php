@@ -231,14 +231,14 @@ class DistribusiAkunPresensiSeeder extends Seeder
             $rombelMap[$t] = $rombel->id;
         }
 
-        // 5. Daftar Tepat 70 Murid Resmi (25 Reguler + 45 Kecamatan Regol)
+        // 5. Daftar Tepat 72 Murid Resmi (27 Reguler + 45 Kecamatan Regol)
         $muridList = [
             0 => [
                 'no_absen' => 1,
                 'nama_murid' => 'Ari Tri Agusta',
                 'tingkat' => '1',
                 'tutor_id' => 'TTR001',
-                'nis' => '26010101',
+                'nis' => null,
                 'nisn' => null,
                 'jenis_kelamin' => 'L',
                 'agama' => 'Islam',
@@ -342,7 +342,7 @@ class DistribusiAkunPresensiSeeder extends Seeder
                 'nama_murid' => 'Violeta Yasmin',
                 'tingkat' => '5',
                 'tutor_id' => 'TTR003',
-                'nis' => '26100109',
+                'nis' => '26040109',
                 'nisn' => '3141214948',
                 'jenis_kelamin' => 'P',
                 'agama' => 'Islam',
@@ -365,19 +365,45 @@ class DistribusiAkunPresensiSeeder extends Seeder
             ],
             10 => [
                 'no_absen' => 11,
+                'nama_murid' => 'Aqila',
+                'tingkat' => '7',
+                'tutor_id' => 'TTR001',
+                'nis' => null,
+                'nisn' => null,
+                'jenis_kelamin' => 'P',
+                'agama' => 'Islam',
+                'tempat_lahir' => 'Bandung',
+                'tanggal_lahir' => '2013-05-10',
+                'is_regol' => false,
+            ],
+            11 => [
+                'no_absen' => 12,
                 'nama_murid' => 'Raeesa Qamra Ramandita',
-                'tingkat' => '8',
+                'tingkat' => '7',
                 'tutor_id' => 'TTR005',
                 'nis' => '26010104',
-                'nisn' => '0105829182',
+                'nisn' => null,
                 'jenis_kelamin' => 'P',
                 'agama' => 'Islam',
                 'tempat_lahir' => 'Bandung',
                 'tanggal_lahir' => '2011-04-14',
                 'is_regol' => false,
             ],
-            11 => [
-                'no_absen' => 12,
+            12 => [
+                'no_absen' => 13,
+                'nama_murid' => 'Garry',
+                'tingkat' => '8',
+                'tutor_id' => 'TTR001',
+                'nis' => null,
+                'nisn' => null,
+                'jenis_kelamin' => 'L',
+                'agama' => 'Islam',
+                'tempat_lahir' => 'Bandung',
+                'tanggal_lahir' => '2012-08-15',
+                'is_regol' => false,
+            ],
+            13 => [
+                'no_absen' => 14,
                 'nama_murid' => 'Audric Sebastian Tiago',
                 'tingkat' => '9',
                 'tutor_id' => 'KRY001',
@@ -389,12 +415,12 @@ class DistribusiAkunPresensiSeeder extends Seeder
                 'tanggal_lahir' => '2011-09-20',
                 'is_regol' => false,
             ],
-            12 => [
-                'no_absen' => 13,
+            14 => [
+                'no_absen' => 15,
                 'nama_murid' => 'Andrean Nur Rauf',
                 'tingkat' => '10',
                 'tutor_id' => 'TTR002',
-                'nis' => '25010088',
+                'nis' => null,
                 'nisn' => '0095161665',
                 'jenis_kelamin' => 'L',
                 'agama' => 'Islam',
@@ -402,8 +428,8 @@ class DistribusiAkunPresensiSeeder extends Seeder
                 'tanggal_lahir' => '2009-05-13',
                 'is_regol' => false,
             ],
-            13 => [
-                'no_absen' => 14,
+            15 => [
+                'no_absen' => 16,
                 'nama_murid' => 'Muhammad Labibul Akmal',
                 'tingkat' => '10',
                 'tutor_id' => 'TTR002',
@@ -415,12 +441,12 @@ class DistribusiAkunPresensiSeeder extends Seeder
                 'tanggal_lahir' => '2009-12-30',
                 'is_regol' => false,
             ],
-            14 => [
-                'no_absen' => 15,
+            16 => [
+                'no_absen' => 17,
                 'nama_murid' => 'Sandi Agung Pamungkas',
                 'tingkat' => '10',
                 'tutor_id' => 'TTR002',
-                'nis' => '25010089',
+                'nis' => null,
                 'nisn' => '9987568925',
                 'jenis_kelamin' => 'L',
                 'agama' => 'Islam',
@@ -428,8 +454,8 @@ class DistribusiAkunPresensiSeeder extends Seeder
                 'tanggal_lahir' => '1998-02-04',
                 'is_regol' => false,
             ],
-            15 => [
-                'no_absen' => 16,
+            17 => [
+                'no_absen' => 18,
                 'nama_murid' => 'Arini Ulvy Khairunnisa',
                 'tingkat' => '11',
                 'tutor_id' => 'TTR003',
@@ -441,8 +467,8 @@ class DistribusiAkunPresensiSeeder extends Seeder
                 'tanggal_lahir' => '2009-11-12',
                 'is_regol' => false,
             ],
-            16 => [
-                'no_absen' => 17,
+            18 => [
+                'no_absen' => 19,
                 'nama_murid' => 'Najmi Abyakta Wiguna',
                 'tingkat' => '11',
                 'tutor_id' => 'TTR004',
@@ -454,8 +480,8 @@ class DistribusiAkunPresensiSeeder extends Seeder
                 'tanggal_lahir' => '2009-11-20',
                 'is_regol' => false,
             ],
-            17 => [
-                'no_absen' => 18,
+            19 => [
+                'no_absen' => 20,
                 'nama_murid' => 'Raihan Bestari Putra',
                 'tingkat' => '11',
                 'tutor_id' => 'TTR002',
@@ -467,8 +493,8 @@ class DistribusiAkunPresensiSeeder extends Seeder
                 'tanggal_lahir' => '2007-11-27',
                 'is_regol' => false,
             ],
-            18 => [
-                'no_absen' => 19,
+            20 => [
+                'no_absen' => 21,
                 'nama_murid' => 'Shakira Aurasatriani Muhaimin',
                 'tingkat' => '11',
                 'tutor_id' => 'TTR005',
@@ -480,8 +506,8 @@ class DistribusiAkunPresensiSeeder extends Seeder
                 'tanggal_lahir' => '2010-10-08',
                 'is_regol' => false,
             ],
-            19 => [
-                'no_absen' => 20,
+            21 => [
+                'no_absen' => 22,
                 'nama_murid' => 'Alika Futhri Azkiatunnisa',
                 'tingkat' => '12',
                 'tutor_id' => 'TTR004',
@@ -493,8 +519,8 @@ class DistribusiAkunPresensiSeeder extends Seeder
                 'tanggal_lahir' => '2009-06-11',
                 'is_regol' => false,
             ],
-            20 => [
-                'no_absen' => 21,
+            22 => [
+                'no_absen' => 23,
                 'nama_murid' => 'Felicia Nuni Morozin',
                 'tingkat' => '12',
                 'tutor_id' => 'TTR005',
@@ -506,8 +532,8 @@ class DistribusiAkunPresensiSeeder extends Seeder
                 'tanggal_lahir' => '2008-10-01',
                 'is_regol' => false,
             ],
-            21 => [
-                'no_absen' => 22,
+            23 => [
+                'no_absen' => 24,
                 'nama_murid' => 'Melody Saisha Galenina Satyanagh',
                 'tingkat' => '12',
                 'tutor_id' => 'TTR001',
@@ -519,8 +545,8 @@ class DistribusiAkunPresensiSeeder extends Seeder
                 'tanggal_lahir' => '2008-12-02',
                 'is_regol' => false,
             ],
-            22 => [
-                'no_absen' => 23,
+            24 => [
+                'no_absen' => 25,
                 'nama_murid' => 'Muhammad Akasyah Nur Zaidan',
                 'tingkat' => '12',
                 'tutor_id' => 'TTR004',
@@ -532,8 +558,8 @@ class DistribusiAkunPresensiSeeder extends Seeder
                 'tanggal_lahir' => '2007-08-23',
                 'is_regol' => false,
             ],
-            23 => [
-                'no_absen' => 24,
+            25 => [
+                'no_absen' => 26,
                 'nama_murid' => 'Thalyta Nayla Putri Nugraha',
                 'tingkat' => '12',
                 'tutor_id' => 'TTR004',
@@ -545,8 +571,8 @@ class DistribusiAkunPresensiSeeder extends Seeder
                 'tanggal_lahir' => '2008-08-07',
                 'is_regol' => false,
             ],
-            24 => [
-                'no_absen' => 25,
+            26 => [
+                'no_absen' => 27,
                 'nama_murid' => 'Zahira Fatina Putri Erwina',
                 'tingkat' => '12',
                 'tutor_id' => 'TTR008',
@@ -558,12 +584,12 @@ class DistribusiAkunPresensiSeeder extends Seeder
                 'tanggal_lahir' => '2009-05-28',
                 'is_regol' => false,
             ],
-            25 => [
-                'no_absen' => 26,
+            27 => [
+                'no_absen' => 28,
                 'nama_murid' => 'Mia Angelina',
                 'tingkat' => '6',
                 'tutor_id' => 'TTR006',
-                'nis' => '26100110',
+                'nis' => null,
                 'nisn' => null,
                 'jenis_kelamin' => 'P',
                 'agama' => 'Islam',
@@ -571,12 +597,12 @@ class DistribusiAkunPresensiSeeder extends Seeder
                 'tanggal_lahir' => '2012-04-10',
                 'is_regol' => true,
             ],
-            26 => [
-                'no_absen' => 27,
+            28 => [
+                'no_absen' => 29,
                 'nama_murid' => 'Muhamad Arsyakara',
                 'tingkat' => '6',
                 'tutor_id' => 'TTR006',
-                'nis' => '26100111',
+                'nis' => null,
                 'nisn' => null,
                 'jenis_kelamin' => 'L',
                 'agama' => 'Islam',
@@ -584,12 +610,12 @@ class DistribusiAkunPresensiSeeder extends Seeder
                 'tanggal_lahir' => '2012-08-15',
                 'is_regol' => true,
             ],
-            27 => [
-                'no_absen' => 28,
+            29 => [
+                'no_absen' => 30,
                 'nama_murid' => 'Anne Denia Agustina',
                 'tingkat' => '9',
                 'tutor_id' => 'TTR006',
-                'nis' => '26100112',
+                'nis' => null,
                 'nisn' => null,
                 'jenis_kelamin' => 'P',
                 'agama' => 'Islam',
@@ -597,12 +623,12 @@ class DistribusiAkunPresensiSeeder extends Seeder
                 'tanggal_lahir' => '2009-08-20',
                 'is_regol' => true,
             ],
-            28 => [
-                'no_absen' => 29,
+            30 => [
+                'no_absen' => 31,
                 'nama_murid' => 'Faisal Azhar',
                 'tingkat' => '9',
                 'tutor_id' => 'TTR006',
-                'nis' => '26100113',
+                'nis' => null,
                 'nisn' => null,
                 'jenis_kelamin' => 'L',
                 'agama' => 'Islam',
@@ -610,12 +636,12 @@ class DistribusiAkunPresensiSeeder extends Seeder
                 'tanggal_lahir' => '2009-03-11',
                 'is_regol' => true,
             ],
-            29 => [
-                'no_absen' => 30,
+            31 => [
+                'no_absen' => 32,
                 'nama_murid' => 'Fitria Putri Hidayanti',
                 'tingkat' => '9',
                 'tutor_id' => 'TTR006',
-                'nis' => '26100114',
+                'nis' => null,
                 'nisn' => null,
                 'jenis_kelamin' => 'P',
                 'agama' => 'Islam',
@@ -623,12 +649,12 @@ class DistribusiAkunPresensiSeeder extends Seeder
                 'tanggal_lahir' => '2009-05-18',
                 'is_regol' => true,
             ],
-            30 => [
-                'no_absen' => 31,
+            32 => [
+                'no_absen' => 33,
                 'nama_murid' => 'Fitriani Aulianisa',
                 'tingkat' => '9',
                 'tutor_id' => 'TTR006',
-                'nis' => '26100115',
+                'nis' => null,
                 'nisn' => null,
                 'jenis_kelamin' => 'P',
                 'agama' => 'Islam',
@@ -636,12 +662,12 @@ class DistribusiAkunPresensiSeeder extends Seeder
                 'tanggal_lahir' => '2009-07-22',
                 'is_regol' => true,
             ],
-            31 => [
-                'no_absen' => 32,
+            33 => [
+                'no_absen' => 34,
                 'nama_murid' => 'Hendru Gunawan Septian',
                 'tingkat' => '9',
                 'tutor_id' => 'TTR006',
-                'nis' => '26100116',
+                'nis' => null,
                 'nisn' => null,
                 'jenis_kelamin' => 'L',
                 'agama' => 'Islam',
@@ -649,12 +675,12 @@ class DistribusiAkunPresensiSeeder extends Seeder
                 'tanggal_lahir' => '2009-09-09',
                 'is_regol' => true,
             ],
-            32 => [
-                'no_absen' => 33,
+            34 => [
+                'no_absen' => 35,
                 'nama_murid' => 'Maman Sulaeman',
                 'tingkat' => '9',
                 'tutor_id' => 'TTR006',
-                'nis' => '26100117',
+                'nis' => null,
                 'nisn' => null,
                 'jenis_kelamin' => 'L',
                 'agama' => 'Islam',
@@ -662,12 +688,12 @@ class DistribusiAkunPresensiSeeder extends Seeder
                 'tanggal_lahir' => '2008-11-05',
                 'is_regol' => true,
             ],
-            33 => [
-                'no_absen' => 34,
+            35 => [
+                'no_absen' => 36,
                 'nama_murid' => 'Meriska Tri Aulia',
                 'tingkat' => '9',
                 'tutor_id' => 'TTR006',
-                'nis' => '26100118',
+                'nis' => null,
                 'nisn' => null,
                 'jenis_kelamin' => 'P',
                 'agama' => 'Islam',
@@ -675,12 +701,12 @@ class DistribusiAkunPresensiSeeder extends Seeder
                 'tanggal_lahir' => '2009-04-12',
                 'is_regol' => true,
             ],
-            34 => [
-                'no_absen' => 35,
+            36 => [
+                'no_absen' => 37,
                 'nama_murid' => 'Patimah',
                 'tingkat' => '9',
                 'tutor_id' => 'TTR006',
-                'nis' => '26100119',
+                'nis' => null,
                 'nisn' => null,
                 'jenis_kelamin' => 'P',
                 'agama' => 'Islam',
@@ -688,12 +714,12 @@ class DistribusiAkunPresensiSeeder extends Seeder
                 'tanggal_lahir' => '2009-06-25',
                 'is_regol' => true,
             ],
-            35 => [
-                'no_absen' => 36,
+            37 => [
+                'no_absen' => 38,
                 'nama_murid' => 'Am Ridwan',
                 'tingkat' => '12',
                 'tutor_id' => 'TTR006',
-                'nis' => '26100120',
+                'nis' => null,
                 'nisn' => null,
                 'jenis_kelamin' => 'L',
                 'agama' => 'Islam',
@@ -701,12 +727,12 @@ class DistribusiAkunPresensiSeeder extends Seeder
                 'tanggal_lahir' => '2006-03-01',
                 'is_regol' => true,
             ],
-            36 => [
-                'no_absen' => 37,
+            38 => [
+                'no_absen' => 39,
                 'nama_murid' => 'Angga Rizki Maulana',
                 'tingkat' => '12',
                 'tutor_id' => 'TTR006',
-                'nis' => '26100121',
+                'nis' => null,
                 'nisn' => null,
                 'jenis_kelamin' => 'L',
                 'agama' => 'Islam',
@@ -714,12 +740,12 @@ class DistribusiAkunPresensiSeeder extends Seeder
                 'tanggal_lahir' => '2006-05-10',
                 'is_regol' => true,
             ],
-            37 => [
-                'no_absen' => 38,
+            39 => [
+                'no_absen' => 40,
                 'nama_murid' => 'Anwar Haryanto',
                 'tingkat' => '12',
                 'tutor_id' => 'TTR006',
-                'nis' => '26100122',
+                'nis' => null,
                 'nisn' => null,
                 'jenis_kelamin' => 'L',
                 'agama' => 'Islam',
@@ -727,12 +753,12 @@ class DistribusiAkunPresensiSeeder extends Seeder
                 'tanggal_lahir' => '2006-07-15',
                 'is_regol' => true,
             ],
-            38 => [
-                'no_absen' => 39,
+            40 => [
+                'no_absen' => 41,
                 'nama_murid' => 'Ardiyansah',
                 'tingkat' => '12',
                 'tutor_id' => 'TTR006',
-                'nis' => '26100123',
+                'nis' => null,
                 'nisn' => null,
                 'jenis_kelamin' => 'L',
                 'agama' => 'Islam',
@@ -740,12 +766,12 @@ class DistribusiAkunPresensiSeeder extends Seeder
                 'tanggal_lahir' => '2006-08-20',
                 'is_regol' => true,
             ],
-            39 => [
-                'no_absen' => 40,
+            41 => [
+                'no_absen' => 42,
                 'nama_murid' => 'Ari Kurnia',
                 'tingkat' => '12',
                 'tutor_id' => 'TTR006',
-                'nis' => '26100124',
+                'nis' => null,
                 'nisn' => null,
                 'jenis_kelamin' => 'L',
                 'agama' => 'Islam',
@@ -753,12 +779,12 @@ class DistribusiAkunPresensiSeeder extends Seeder
                 'tanggal_lahir' => '2006-09-12',
                 'is_regol' => true,
             ],
-            40 => [
-                'no_absen' => 41,
+            42 => [
+                'no_absen' => 43,
                 'nama_murid' => 'Asep Ugan Suhara',
                 'tingkat' => '12',
                 'tutor_id' => 'TTR006',
-                'nis' => '26100125',
+                'nis' => null,
                 'nisn' => null,
                 'jenis_kelamin' => 'L',
                 'agama' => 'Islam',
@@ -766,12 +792,12 @@ class DistribusiAkunPresensiSeeder extends Seeder
                 'tanggal_lahir' => '2005-12-05',
                 'is_regol' => true,
             ],
-            41 => [
-                'no_absen' => 42,
+            43 => [
+                'no_absen' => 44,
                 'nama_murid' => 'Azidjah Noer Djannah',
                 'tingkat' => '12',
                 'tutor_id' => 'TTR006',
-                'nis' => '26100126',
+                'nis' => null,
                 'nisn' => null,
                 'jenis_kelamin' => 'P',
                 'agama' => 'Islam',
@@ -779,12 +805,12 @@ class DistribusiAkunPresensiSeeder extends Seeder
                 'tanggal_lahir' => '2006-02-14',
                 'is_regol' => true,
             ],
-            42 => [
-                'no_absen' => 43,
+            44 => [
+                'no_absen' => 45,
                 'nama_murid' => 'Christina Winata Suryanata',
                 'tingkat' => '12',
                 'tutor_id' => 'TTR006',
-                'nis' => '26100127',
+                'nis' => null,
                 'nisn' => null,
                 'jenis_kelamin' => 'P',
                 'agama' => 'Islam',
@@ -792,12 +818,12 @@ class DistribusiAkunPresensiSeeder extends Seeder
                 'tanggal_lahir' => '2006-04-18',
                 'is_regol' => true,
             ],
-            43 => [
-                'no_absen' => 44,
+            45 => [
+                'no_absen' => 46,
                 'nama_murid' => 'Dhea Putri Rahmawati',
                 'tingkat' => '12',
                 'tutor_id' => 'TTR006',
-                'nis' => '26100128',
+                'nis' => null,
                 'nisn' => null,
                 'jenis_kelamin' => 'P',
                 'agama' => 'Islam',
@@ -805,12 +831,12 @@ class DistribusiAkunPresensiSeeder extends Seeder
                 'tanggal_lahir' => '2006-06-22',
                 'is_regol' => true,
             ],
-            44 => [
-                'no_absen' => 45,
+            46 => [
+                'no_absen' => 47,
                 'nama_murid' => 'Fahriz Febriansyah',
                 'tingkat' => '12',
                 'tutor_id' => 'TTR006',
-                'nis' => '26100129',
+                'nis' => null,
                 'nisn' => null,
                 'jenis_kelamin' => 'L',
                 'agama' => 'Islam',
@@ -818,12 +844,12 @@ class DistribusiAkunPresensiSeeder extends Seeder
                 'tanggal_lahir' => '2006-08-30',
                 'is_regol' => true,
             ],
-            45 => [
-                'no_absen' => 46,
+            47 => [
+                'no_absen' => 48,
                 'nama_murid' => 'Felmy Febrian Alpiko',
                 'tingkat' => '12',
                 'tutor_id' => 'TTR006',
-                'nis' => '26100130',
+                'nis' => null,
                 'nisn' => null,
                 'jenis_kelamin' => 'L',
                 'agama' => 'Islam',
@@ -831,12 +857,12 @@ class DistribusiAkunPresensiSeeder extends Seeder
                 'tanggal_lahir' => '2006-10-04',
                 'is_regol' => true,
             ],
-            46 => [
-                'no_absen' => 47,
+            48 => [
+                'no_absen' => 49,
                 'nama_murid' => 'Fizky Bilqist Azzahra',
                 'tingkat' => '12',
                 'tutor_id' => 'TTR006',
-                'nis' => '26100131',
+                'nis' => null,
                 'nisn' => null,
                 'jenis_kelamin' => 'P',
                 'agama' => 'Islam',
@@ -844,12 +870,12 @@ class DistribusiAkunPresensiSeeder extends Seeder
                 'tanggal_lahir' => '2006-11-19',
                 'is_regol' => true,
             ],
-            47 => [
-                'no_absen' => 48,
+            49 => [
+                'no_absen' => 50,
                 'nama_murid' => 'Ghaida Khansa Nabalah',
                 'tingkat' => '12',
                 'tutor_id' => 'TTR006',
-                'nis' => '26100132',
+                'nis' => null,
                 'nisn' => null,
                 'jenis_kelamin' => 'P',
                 'agama' => 'Islam',
@@ -857,12 +883,12 @@ class DistribusiAkunPresensiSeeder extends Seeder
                 'tanggal_lahir' => '2007-01-25',
                 'is_regol' => true,
             ],
-            48 => [
-                'no_absen' => 49,
+            50 => [
+                'no_absen' => 51,
                 'nama_murid' => 'Halimah',
                 'tingkat' => '12',
                 'tutor_id' => 'TTR006',
-                'nis' => '26100133',
+                'nis' => null,
                 'nisn' => null,
                 'jenis_kelamin' => 'P',
                 'agama' => 'Islam',
@@ -870,12 +896,12 @@ class DistribusiAkunPresensiSeeder extends Seeder
                 'tanggal_lahir' => '2006-03-14',
                 'is_regol' => true,
             ],
-            49 => [
-                'no_absen' => 50,
+            51 => [
+                'no_absen' => 52,
                 'nama_murid' => 'Hasanah',
                 'tingkat' => '12',
                 'tutor_id' => 'TTR006',
-                'nis' => '26100134',
+                'nis' => null,
                 'nisn' => null,
                 'jenis_kelamin' => 'P',
                 'agama' => 'Islam',
@@ -883,12 +909,12 @@ class DistribusiAkunPresensiSeeder extends Seeder
                 'tanggal_lahir' => '2006-03-14',
                 'is_regol' => true,
             ],
-            50 => [
-                'no_absen' => 51,
+            52 => [
+                'no_absen' => 53,
                 'nama_murid' => 'Indra Nurdiansyah',
                 'tingkat' => '12',
                 'tutor_id' => 'TTR006',
-                'nis' => '26100135',
+                'nis' => null,
                 'nisn' => null,
                 'jenis_kelamin' => 'L',
                 'agama' => 'Islam',
@@ -896,12 +922,12 @@ class DistribusiAkunPresensiSeeder extends Seeder
                 'tanggal_lahir' => '2005-09-08',
                 'is_regol' => true,
             ],
-            51 => [
-                'no_absen' => 52,
+            53 => [
+                'no_absen' => 54,
                 'nama_murid' => 'Iyus Yusilah',
                 'tingkat' => '12',
                 'tutor_id' => 'TTR006',
-                'nis' => '26100136',
+                'nis' => null,
                 'nisn' => null,
                 'jenis_kelamin' => 'P',
                 'agama' => 'Islam',
@@ -909,12 +935,12 @@ class DistribusiAkunPresensiSeeder extends Seeder
                 'tanggal_lahir' => '2006-05-20',
                 'is_regol' => true,
             ],
-            52 => [
-                'no_absen' => 53,
+            54 => [
+                'no_absen' => 55,
                 'nama_murid' => 'Kelvin Hidayat',
                 'tingkat' => '12',
                 'tutor_id' => 'TTR006',
-                'nis' => '26100137',
+                'nis' => null,
                 'nisn' => null,
                 'jenis_kelamin' => 'L',
                 'agama' => 'Islam',
@@ -922,12 +948,12 @@ class DistribusiAkunPresensiSeeder extends Seeder
                 'tanggal_lahir' => '2006-07-29',
                 'is_regol' => true,
             ],
-            53 => [
-                'no_absen' => 54,
+            55 => [
+                'no_absen' => 56,
                 'nama_murid' => 'Lilis Kurniawati',
                 'tingkat' => '12',
                 'tutor_id' => 'TTR006',
-                'nis' => '26100138',
+                'nis' => null,
                 'nisn' => null,
                 'jenis_kelamin' => 'P',
                 'agama' => 'Islam',
@@ -935,12 +961,12 @@ class DistribusiAkunPresensiSeeder extends Seeder
                 'tanggal_lahir' => '2006-11-03',
                 'is_regol' => true,
             ],
-            54 => [
-                'no_absen' => 55,
+            56 => [
+                'no_absen' => 57,
                 'nama_murid' => 'Muhamad Baihaqi Faridz',
                 'tingkat' => '12',
                 'tutor_id' => 'TTR006',
-                'nis' => '26100139',
+                'nis' => null,
                 'nisn' => null,
                 'jenis_kelamin' => 'L',
                 'agama' => 'Islam',
@@ -948,12 +974,12 @@ class DistribusiAkunPresensiSeeder extends Seeder
                 'tanggal_lahir' => '2006-12-12',
                 'is_regol' => true,
             ],
-            55 => [
-                'no_absen' => 56,
+            57 => [
+                'no_absen' => 58,
                 'nama_murid' => 'Nuri Kartini',
                 'tingkat' => '12',
                 'tutor_id' => 'TTR006',
-                'nis' => '26100140',
+                'nis' => null,
                 'nisn' => null,
                 'jenis_kelamin' => 'P',
                 'agama' => 'Islam',
@@ -961,12 +987,12 @@ class DistribusiAkunPresensiSeeder extends Seeder
                 'tanggal_lahir' => '2006-04-21',
                 'is_regol' => true,
             ],
-            56 => [
-                'no_absen' => 57,
+            58 => [
+                'no_absen' => 59,
                 'nama_murid' => 'Raimadhan Ibrahim',
                 'tingkat' => '12',
                 'tutor_id' => 'TTR006',
-                'nis' => '26100141',
+                'nis' => null,
                 'nisn' => null,
                 'jenis_kelamin' => 'L',
                 'agama' => 'Islam',
@@ -974,12 +1000,12 @@ class DistribusiAkunPresensiSeeder extends Seeder
                 'tanggal_lahir' => '2006-10-10',
                 'is_regol' => true,
             ],
-            57 => [
-                'no_absen' => 58,
+            59 => [
+                'no_absen' => 60,
                 'nama_murid' => 'Reza Aditya Rachman',
                 'tingkat' => '12',
                 'tutor_id' => 'TTR006',
-                'nis' => '26100142',
+                'nis' => null,
                 'nisn' => null,
                 'jenis_kelamin' => 'L',
                 'agama' => 'Islam',
@@ -987,12 +1013,12 @@ class DistribusiAkunPresensiSeeder extends Seeder
                 'tanggal_lahir' => '2006-08-16',
                 'is_regol' => true,
             ],
-            58 => [
-                'no_absen' => 59,
+            60 => [
+                'no_absen' => 61,
                 'nama_murid' => 'Risma Yanti Apriella',
                 'tingkat' => '12',
                 'tutor_id' => 'TTR006',
-                'nis' => '26100143',
+                'nis' => null,
                 'nisn' => null,
                 'jenis_kelamin' => 'P',
                 'agama' => 'Islam',
@@ -1000,12 +1026,12 @@ class DistribusiAkunPresensiSeeder extends Seeder
                 'tanggal_lahir' => '2006-04-05',
                 'is_regol' => true,
             ],
-            59 => [
-                'no_absen' => 60,
+            61 => [
+                'no_absen' => 62,
                 'nama_murid' => 'Rizki Kustiana',
                 'tingkat' => '12',
                 'tutor_id' => 'TTR006',
-                'nis' => '26100144',
+                'nis' => null,
                 'nisn' => null,
                 'jenis_kelamin' => 'L',
                 'agama' => 'Islam',
@@ -1013,12 +1039,12 @@ class DistribusiAkunPresensiSeeder extends Seeder
                 'tanggal_lahir' => '2005-07-07',
                 'is_regol' => true,
             ],
-            60 => [
-                'no_absen' => 61,
+            62 => [
+                'no_absen' => 63,
                 'nama_murid' => 'Rizki Ruskandi',
                 'tingkat' => '12',
                 'tutor_id' => 'TTR006',
-                'nis' => '26100145',
+                'nis' => null,
                 'nisn' => null,
                 'jenis_kelamin' => 'L',
                 'agama' => 'Islam',
@@ -1026,12 +1052,12 @@ class DistribusiAkunPresensiSeeder extends Seeder
                 'tanggal_lahir' => '2005-09-17',
                 'is_regol' => true,
             ],
-            61 => [
-                'no_absen' => 62,
+            63 => [
+                'no_absen' => 64,
                 'nama_murid' => 'Rizky Ardiansah',
                 'tingkat' => '12',
                 'tutor_id' => 'TTR006',
-                'nis' => '26100146',
+                'nis' => null,
                 'nisn' => null,
                 'jenis_kelamin' => 'L',
                 'agama' => 'Islam',
@@ -1039,12 +1065,12 @@ class DistribusiAkunPresensiSeeder extends Seeder
                 'tanggal_lahir' => '2006-06-06',
                 'is_regol' => true,
             ],
-            62 => [
-                'no_absen' => 63,
+            64 => [
+                'no_absen' => 65,
                 'nama_murid' => 'Rizky Muhammad Ikbar',
                 'tingkat' => '12',
                 'tutor_id' => 'TTR006',
-                'nis' => '26100147',
+                'nis' => null,
                 'nisn' => null,
                 'jenis_kelamin' => 'L',
                 'agama' => 'Islam',
@@ -1052,12 +1078,12 @@ class DistribusiAkunPresensiSeeder extends Seeder
                 'tanggal_lahir' => '2006-01-21',
                 'is_regol' => true,
             ],
-            63 => [
-                'no_absen' => 64,
+            65 => [
+                'no_absen' => 66,
                 'nama_murid' => 'Salma Nurhaerani',
                 'tingkat' => '12',
                 'tutor_id' => 'TTR006',
-                'nis' => '26100148',
+                'nis' => null,
                 'nisn' => null,
                 'jenis_kelamin' => 'P',
                 'agama' => 'Islam',
@@ -1065,12 +1091,12 @@ class DistribusiAkunPresensiSeeder extends Seeder
                 'tanggal_lahir' => '2006-05-02',
                 'is_regol' => true,
             ],
-            64 => [
-                'no_absen' => 65,
+            66 => [
+                'no_absen' => 67,
                 'nama_murid' => 'Sri Maryani',
                 'tingkat' => '12',
                 'tutor_id' => 'TTR006',
-                'nis' => '26100149',
+                'nis' => null,
                 'nisn' => null,
                 'jenis_kelamin' => 'P',
                 'agama' => 'Islam',
@@ -1078,12 +1104,12 @@ class DistribusiAkunPresensiSeeder extends Seeder
                 'tanggal_lahir' => '2006-08-11',
                 'is_regol' => true,
             ],
-            65 => [
-                'no_absen' => 66,
+            67 => [
+                'no_absen' => 68,
                 'nama_murid' => 'Sri Suminarsih',
                 'tingkat' => '12',
                 'tutor_id' => 'TTR006',
-                'nis' => '26100150',
+                'nis' => null,
                 'nisn' => null,
                 'jenis_kelamin' => 'P',
                 'agama' => 'Islam',
@@ -1091,12 +1117,12 @@ class DistribusiAkunPresensiSeeder extends Seeder
                 'tanggal_lahir' => '2006-09-24',
                 'is_regol' => true,
             ],
-            66 => [
-                'no_absen' => 67,
+            68 => [
+                'no_absen' => 69,
                 'nama_murid' => 'Sumarni',
                 'tingkat' => '12',
                 'tutor_id' => 'TTR006',
-                'nis' => '26100151',
+                'nis' => null,
                 'nisn' => null,
                 'jenis_kelamin' => 'P',
                 'agama' => 'Islam',
@@ -1104,12 +1130,12 @@ class DistribusiAkunPresensiSeeder extends Seeder
                 'tanggal_lahir' => '2005-04-14',
                 'is_regol' => true,
             ],
-            67 => [
-                'no_absen' => 68,
+            69 => [
+                'no_absen' => 70,
                 'nama_murid' => 'Suningsih',
                 'tingkat' => '12',
                 'tutor_id' => 'TTR006',
-                'nis' => '26100152',
+                'nis' => null,
                 'nisn' => null,
                 'jenis_kelamin' => 'P',
                 'agama' => 'Islam',
@@ -1117,12 +1143,12 @@ class DistribusiAkunPresensiSeeder extends Seeder
                 'tanggal_lahir' => '2006-12-05',
                 'is_regol' => true,
             ],
-            68 => [
-                'no_absen' => 69,
+            70 => [
+                'no_absen' => 71,
                 'nama_murid' => 'Taufan Krisna Rizyansyah',
                 'tingkat' => '12',
                 'tutor_id' => 'TTR006',
-                'nis' => '26100153',
+                'nis' => null,
                 'nisn' => null,
                 'jenis_kelamin' => 'L',
                 'agama' => 'Islam',
@@ -1130,12 +1156,12 @@ class DistribusiAkunPresensiSeeder extends Seeder
                 'tanggal_lahir' => '2006-02-28',
                 'is_regol' => true,
             ],
-            69 => [
-                'no_absen' => 70,
+            71 => [
+                'no_absen' => 72,
                 'nama_murid' => 'Viky Rizkyaldy',
                 'tingkat' => '12',
                 'tutor_id' => 'TTR006',
-                'nis' => '26100154',
+                'nis' => null,
                 'nisn' => null,
                 'jenis_kelamin' => 'L',
                 'agama' => 'Islam',
@@ -1222,8 +1248,8 @@ class DistribusiAkunPresensiSeeder extends Seeder
                     );
                     $ortuUser->syncRoles(['orang_tua']);
 
-                    $nomorInduk = ! empty($item['nis']) ? (string) $item['nis'] : $mrdNik;
-                    $nikSimulasi = $mrdNik;
+                    $nomorInduk = ! empty($item['nis']) ? (string) $item['nis'] : null;
+                    $nikMurid = ! empty($item['nik']) ? (string) $item['nik'] : null;
 
                     // Cari atau buat data Murid di Buku Induk Abadi
                     $murid = Murid::where('nama_lengkap', $item['nama_murid'])->first();
@@ -1256,7 +1282,7 @@ class DistribusiAkunPresensiSeeder extends Seeder
                     if (! empty($item['nisn'])) {
                         $murid->nisn = (string) $item['nisn'];
                     }
-                    $murid->nik = $nikSimulasi;
+                    $murid->nik = $nikMurid;
                     $murid->status_murid = 'aktif';
                     $murid->status_siswa = 'aktif';
                     $murid->nama_ayah = 'Ayah dari '.$item['nama_murid'];

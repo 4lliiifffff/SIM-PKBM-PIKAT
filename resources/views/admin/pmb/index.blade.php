@@ -63,7 +63,7 @@
         ],
         'labelKategori' => 'Semua Status',
         'totalHasil' => $pendaftarPmb->total(),
-        'filterAktif' => (request('q') !== null && request('q') !== '') || (request('status') !== null && request('status') !== ''),
+        'filterAktif' => request()->filled('q') || request()->filled('status'),
     ])
 
     {{-- Tabel & Kartu Mobile PMB --}}
