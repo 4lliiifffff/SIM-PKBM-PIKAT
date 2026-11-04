@@ -322,6 +322,32 @@
                                     <label class="block text-[10px] font-semibold text-muted-600 mb-1">Tanggal Diterima</label>
                                     <input type="date" name="diterima_di_tanggal" value="{{ old('diterima_di_tanggal', $murid->diterima_di_tanggal ? $murid->diterima_di_tanggal->toDateString() : '') }}" class="w-full px-3 py-2 text-xs border border-surface-border rounded-lg bg-white focus:outline-none">
                                 </div>
+                                <div class="sm:col-span-2 pt-2 border-t border-surface-border">
+                                    <label class="block text-[10px] font-bold text-ink-900 uppercase tracking-wider mb-1 flex items-center gap-1.5">
+                                        <x-komponen.ikon nama="academic-cap" kelas="w-3.5 h-3.5 text-emerald-600" />
+                                        Tutor Pembimbing (Pendidik Pengampu Binaan)
+                                    </label>
+                                    @php
+                                        $opsiTutor = [];
+                                        if (isset($daftarTutor)) {
+                                            foreach($daftarTutor as $dt) {
+                                                $opsiTutor[$dt->id] = $dt->nama . ' (@' . $dt->nama_pengguna . ')';
+                                            }
+                                        }
+                                    @endphp
+                                    <x-komponen.ui.dropdown-searchable
+                                        name="tutor_id"
+                                        :value="old('tutor_id', $murid->tutor_id)"
+                                        placeholder="Pilih Tutor Pembimbing Terdaftar"
+                                        :opsi="$opsiTutor"
+                                        :clearable="true"
+                                        searchPlaceholder="Cari nama tutor atau username"
+                                        ukuran="sm"
+                                    />
+                                    <p class="text-[11px] text-muted-600 mt-1 leading-relaxed">
+                                        Tutor yang ditugaskan membimbing capaian belajar dan input nilai e-Rapor peserta didik ini.
+                                    </p>
+                                </div>
                             </div>
                         </div>
                     </div>

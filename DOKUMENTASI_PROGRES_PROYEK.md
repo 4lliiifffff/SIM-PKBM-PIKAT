@@ -1849,6 +1849,35 @@ esources/views/admin/dashboard.blade.php telah beralih ke status_murid.
      - Pengujian unit dan fitur `php artisan test --exclude-group=slow` lulus 100% (197 tes, 188 passed, 9 skipped, 0 fail).
 
 
+### Pembaruan 4 November 2026 (Tahap 12): Integrasi Penautan & Pencarian Murid Binaan ke Tutor Dua Arah
+- **Panel Murid Binaan di Formulir Pengguna Tutor (`admin/pengguna/form`)**:
+  - Menambahkan panel reaktif Alpine.js (`x-show="peran === 'tutor'"`) dengan tema warna zamrud (*emerald*) khusus untuk akun Tutor.
+  - Dilengkapi fitur pencarian cepat (*live search*) `cariMuridBinaan` sehingga Administrator dapat menyaring murid berdasarkan nama, NIS, nomor register, atau kelas secara instan sebelum mencentang murid yang dibina oleh tutor tersebut.
+  - Sinkronisasi dua arah otomatis ke kolom `murid.tutor_id` saat form disimpan atau diperbarui.
+- **Pencarian Tutor Berdasarkan Nama Murid di Daftar Pengguna (`admin/pengguna/index` & `PenggunaAdminController`)**:
+  - Menambahkan relasi `whereHas('muridBinaan', ...)` pada kueri pencarian pengguna parameter `q`.
+  - Administrator dapat mencari nama murid di bilah pencarian utama Manajemen Pengguna untuk langsung menemukan Tutor yang membimbingnya.
+  - Menampilkan lencana murid binaan pada kolom peran Tutor di tampilan desktop dan kartu mobile.
+- **Pemilihan Tutor Pembimbing di Buku Induk Murid (`BukuIndukAdminController`, `buat.blade.php`, `edit.blade.php`, `tampil.blade.php`)**:
+  - Pada formulir tambah dan edit Buku Induk murid, ditambahkan kontrol dropdown *searchable* `<x-komponen.ui.dropdown-searchable>` untuk menugaskan Tutor Pembimbing (`tutor_id`) dari daftar pengguna peran Tutor terdaftar.
+  - Pada halaman detail Buku Induk murid (`tampil.blade.php`), ditambahkan baris informasi Tutor Pembimbing lengkap dengan lencana terverifikasi.
+
+### Pembaruan 4 November 2026 (Tahap 11): Penyelarasan Pemuatan Akun Orang Tua Dua Arah di Manajemen Pengguna, Fitur Pencarian Anak Asuh & Sinkronisasi 100% Wali Murid
+- **Fitur Pencarian Anak Asuh Real-Time di Formulir Pengguna (`admin/pengguna/form`)**:
+  - Menambahkan kolom pencarian interaktif instan berbasis Alpine.js (`cariAnak`) pada panel anak asuh peran orang tua.
+  - Memungkinkan Administrator memfilter daftar 72 murid secara cepat berdasarkan nama lengkap, NIS, nomor register, program pendidikan, maupun tingkat kelas tanpa perlu menggulir daftar panjang secara manual.
+  - Dilengkapi tombol pembersih pencarian (✕) dan indikator total peserta didik.
+- **Pencarian Akun Pengguna Berdasarkan Nama Anak Asuh (`admin/pengguna/index` & `PenggunaAdminController`)**:
+  - Memperluas cakupan kueri pencarian parameter `q` di `PenggunaAdminController` menggunakan relasi `whereHas('anakWali', ...)`.
+  - Administrator dapat mencari nama anak, NIS, atau nomor register di bilah pencarian utama daftar pengguna untuk langsung menemukan akun orang tua yang menaunginya.
+- **Penyelarasan Manajemen Pengguna Dua Arah (PenggunaAdminController & Form Blade)**:
+  1. *Formulir Tambah/Edit Pengguna (`admin/pengguna/form`)*: Menambahkan reaktivitas Alpine.js (`x-show="peran === 'orang_tua'"`) yang otomatis menampilkan panel pilihan murid/anak asuh. Admin dapat memilih satu atau banyak anak asuh sekaligus untuk ditautkan ke akun orang tua tersebut.
+  2. *Logika Sinkronisasi Kontroler*: Pada saat simpan atau update pengguna peran `orang_tua`, kontroler otomatis menyinkronkan kolom `murid.wali_id` dengan akun orang tua terpilih, termasuk pelepasan dan pemasangan anak asuh baru secara bersih.
+  3. *Tampilan Daftar Pengguna (`admin/pengguna/index`)*: Menambahkan pill badge nama anak-anak asuh pada kolom peran Orang Tua di tampilan desktop maupun kartu mobile, memudahkan admin memantau perwalian setiap akun orang tua secara langsung.
+- **Penyelesaian Status Perwalian Seluruh Peserta Didik**:
+  - Seluruh 72 murid PKBM Pintar Berbakat saat ini telah 100% memiliki akun orang tua aktif dengan kolom `wali_id` yang tertaut valid.
+  - Setiap orang tua kini dapat masuk ke portal sistem (`/orang-tua/dashboard`) dan otomatis memuat data presensi harian, nilai akademik mata pelajaran, dan e-Rapor resmi anak-anaknya.
+
 ### Pembaruan 4 November 2026 (Tahap 10): Perbaikan Penanganan Pencarian Kosong dan Integrasi Otomatisasi Akun Orang Tua di Buku Induk
 - **Perbaikan Penanganan Parameter Pencarian Kosong (`?q=`)**: Memperbaiki kerapuhan evaluasi `null !== ''` pada `BukuIndukAdminController` dan `PmbAdminController` menjadi idiom standar Laravel `$request->filled('q')` dan `$request->filled('program')`/`$request->filled('status')`. Menambahkan *type safety* opsional `?string $kataKunci` pada `LayananMeilisearch` sehingga akses URL dengan parameter kosong menampilkan seluruh data secara normal tanpa memicu pengecualian fatal `TypeError`.
 - **Otomatisasi Penerbitan & Penautan Akun Orang Tua di Buku Induk**: Mengintegrasikan alur pembuatan dan penautan akun login orang tua langsung dari modul Buku Induk panel Admin:

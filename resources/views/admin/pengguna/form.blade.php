@@ -28,7 +28,7 @@
     </div>
 
     {{-- Form --}}
-    <div class="max-w-2xl bg-white rounded-xl border border-surface-border p-6 sm:p-8 shadow-xs">
+    <div class="max-w-2xl bg-white rounded-xl border border-surface-border p-6 sm:p-8 shadow-xs" x-data="{ peran: '{{ old('peran', $pengguna->peran ?? 'murid') }}' }">
         <form method="POST"
               action="{{ $isEdit ? route('admin.pengguna.update', $pengguna) : route('admin.pengguna.simpan') }}"
               enctype="multipart/form-data"
@@ -101,7 +101,7 @@
                            name="kata_sandi"
                            id="kata_sandi"
                            required
-                           placeholder="Minimal 6 karakter..."
+                           placeholder="Minimal 6 karakter"
                            class="w-full px-3.5 py-2.5 text-xs rounded-lg border border-surface-border focus:outline-none focus:border-ink-900 bg-surface-base">
                     @error('kata_sandi')
                         <p class="text-[11px] text-red-600 mt-1">{{ $message }}</p>
@@ -116,7 +116,7 @@
                     <label for="peran" class="block text-xs font-semibold text-ink-900 uppercase tracking-wider mb-1.5">
                         Hak Akses Peran (Role) <span class="text-red-500">*</span>
                     </label>
-                    <select name="peran" id="peran" required class="w-full px-3.5 py-2.5 text-xs rounded-lg border border-surface-border focus:outline-none focus:border-ink-900 bg-surface-base">
+                    <select name="peran" id="peran" x-model="peran" required class="w-full px-3.5 py-2.5 text-xs rounded-lg border border-surface-border focus:outline-none focus:border-ink-900 bg-surface-base">
                         @if(auth()->user()->isAdmin())
                             <option value="admin" {{ old('peran', $pengguna->peran) === 'admin' ? 'selected' : '' }}>
                                 Administrator (Pengelolaan Lengkap & Kontrol Sistem)
@@ -159,6 +159,120 @@
                     @error('status')
                         <p class="text-[11px] text-red-600 mt-1">{{ $message }}</p>
                     @enderror
+                </div>
+            </div>
+
+            {{-- Penautan Anak / Murid Asuh (Khusus Peran Orang Tua) --}}
+            <div x-show="peran === 'orang_tua'" x-cloak x-data="{ cariAnak: '' }" class="p-4 rounded-xl border border-amber-200 bg-amber-50/50 space-y-3">
+                <div class="flex items-center gap-2">
+                    <x-komponen.ikon nama="users" kelas="w-4 h-4 text-amber-600" />
+                    <h3 class="text-xs font-bold text-ink-900 uppercase tracking-wider">
+                        Murid yang Dinaungi (Anak Asuh)
+                    </h3>
+                </div>
+                <p class="text-[11px] text-muted-600">
+                    Centang murid yang berada di bawah perwalian akun orang tua ini. Saat akun orang tua login, dashboard otomatis memuat data presensi, nilai akademik, dan e-Rapor anak terpilih.
+                </p>
+
+                {{-- Input Pencarian Anak Asuh --}}
+                <div class="relative">
+                    <input type="text"
+                           x-model="cariAnak"
+                           placeholder="Cari nama anak, NIS, nomor register, atau kelas"
+                           class="w-full pl-9 pr-8 py-2 text-xs rounded-lg border border-amber-300 bg-white focus:outline-none focus:border-ink-900 shadow-2xs">
+                    <x-komponen.ikon nama="search" kelas="w-3.5 h-3.5 text-muted-400 absolute left-3 top-2.5" />
+                    <button type="button"
+                            x-show="cariAnak"
+                            @click="cariAnak = ''"
+                            class="absolute right-2.5 top-2 text-muted-400 hover:text-ink-900 text-xs font-bold"
+                            title="Bersihkan pencarian">
+                        ✕
+                    </button>
+                </div>
+
+                <div class="max-h-60 overflow-y-auto space-y-1.5 pr-2 bg-white p-3 rounded-lg border border-surface-border">
+                    @forelse($daftarMurid as $m)
+                        @php
+                            $kataKunciMurid = strtolower($m->nama_lengkap . ' ' . ($m->nomor_induk ?? '') . ' ' . ($m->nomor_register ?? '') . ' ' . $m->program_pendidikan . ' kelas ' . $m->tingkat_kelas);
+                        @endphp
+                        <label x-show="!cariAnak || {{ json_encode($kataKunciMurid) }}.includes(cariAnak.toLowerCase().trim())"
+                               class="flex items-center gap-2.5 p-2 rounded-lg hover:bg-surface-subtle cursor-pointer transition-colors text-xs border border-transparent hover:border-surface-border">
+                            <input type="checkbox"
+                                   name="anak_ids[]"
+                                   value="{{ $m->id }}"
+                                   {{ in_array($m->id, old('anak_ids', $anakTerpilih ?? [])) ? 'checked' : '' }}
+                                   class="rounded border-surface-border text-ink-900 focus:ring-ink-900">
+                            <div class="flex-1 min-w-0">
+                                <span class="font-bold text-ink-900">{{ $m->nama_lengkap }}</span>
+                                <span class="text-[11px] text-muted-500 font-mono">({{ $m->nomor_induk ?? $m->nomor_register }})</span>
+                            </div>
+                            <span class="text-[10px] px-1.5 py-0.5 rounded bg-surface-muted text-muted-600 font-medium">
+                                {{ $m->program_pendidikan }} (Kelas {{ $m->tingkat_kelas }})
+                            </span>
+                        </label>
+                    @empty
+                        <p class="text-xs text-muted-500 italic p-2">Belum ada data murid terdaftar di sistem.</p>
+                    @endforelse
+                </div>
+            </div>
+
+            {{-- Penautan Murid Binaan (Khusus Peran Tutor) --}}
+            <div x-show="peran === 'tutor'" x-cloak x-data="{ cariMuridBinaan: '' }" class="p-4 rounded-xl border border-emerald-200 bg-emerald-50/50 space-y-3">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-2">
+                        <x-komponen.ikon nama="academic-cap" kelas="w-4 h-4 text-emerald-600" />
+                        <h3 class="text-xs font-bold text-ink-900 uppercase tracking-wider">
+                            Murid Binaan (Bimbingan Akademik)
+                        </h3>
+                    </div>
+                    <span class="text-[11px] text-muted-500 font-medium">
+                        Total {{ count($daftarMurid) }} Murid
+                    </span>
+                </div>
+                <p class="text-[11px] text-muted-600">
+                    Centang murid yang dibina langsung oleh tutor ini. Tutor yang bersangkutan memiliki wewenang mengelola penilaian capaian pembelajaran, perkembangan belajar, dan presensi murid binaannya.
+                </p>
+
+                {{-- Input Pencarian Murid Binaan --}}
+                <div class="relative">
+                    <input type="text"
+                           x-model="cariMuridBinaan"
+                           placeholder="Cari nama murid, NIS, nomor register, atau kelas"
+                           class="w-full pl-9 pr-8 py-2 text-xs rounded-lg border border-emerald-300 bg-white focus:outline-none focus:border-ink-900 shadow-2xs">
+                    <x-komponen.ikon nama="search" kelas="w-3.5 h-3.5 text-muted-400 absolute left-3 top-2.5" />
+                    <button type="button"
+                            x-show="cariMuridBinaan"
+                            @click="cariMuridBinaan = ''"
+                            class="absolute right-2.5 top-2 text-muted-400 hover:text-ink-900 text-xs font-bold"
+                            title="Bersihkan pencarian">
+                        ✕
+                    </button>
+                </div>
+
+                {{-- Daftar Kotak Centang Murid Binaan --}}
+                <div class="max-h-60 overflow-y-auto space-y-1.5 pr-2 bg-white p-3 rounded-lg border border-surface-border">
+                    @forelse($daftarMurid as $m)
+                        @php
+                            $pencarianTeksBinaan = strtolower($m->nama_lengkap . ' ' . ($m->nomor_induk ?? '') . ' ' . ($m->nomor_register ?? '') . ' ' . $m->program_pendidikan . ' kelas ' . $m->tingkat_kelas);
+                        @endphp
+                        <label x-show="!cariMuridBinaan || {{ json_encode($pencarianTeksBinaan) }}.includes(cariMuridBinaan.toLowerCase().trim())"
+                               class="flex items-center gap-2.5 p-2 rounded-lg hover:bg-surface-subtle cursor-pointer transition-colors text-xs border border-transparent hover:border-surface-border">
+                            <input type="checkbox"
+                                   name="murid_binaan_ids[]"
+                                   value="{{ $m->id }}"
+                                   {{ in_array($m->id, old('murid_binaan_ids', $muridBinaanTerpilih ?? [])) ? 'checked' : '' }}
+                                   class="rounded border-surface-border text-ink-900 focus:ring-ink-900">
+                            <div class="flex-1 min-w-0">
+                                <span class="font-bold text-ink-900">{{ $m->nama_lengkap }}</span>
+                                <span class="text-[11px] text-muted-500 font-mono">({{ $m->nomor_induk ?? $m->nomor_register }})</span>
+                            </div>
+                            <span class="text-[10px] px-1.5 py-0.5 rounded bg-surface-muted text-muted-600 font-medium">
+                                {{ $m->program_pendidikan }} (Kelas {{ $m->tingkat_kelas }})
+                            </span>
+                        </label>
+                    @empty
+                        <p class="text-xs text-muted-500 italic p-2">Belum ada data murid terdaftar di sistem.</p>
+                    @endforelse
                 </div>
             </div>
 

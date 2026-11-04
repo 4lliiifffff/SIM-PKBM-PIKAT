@@ -191,6 +191,29 @@
                         </select>
                     </div>
                     <div class="sm:col-span-2">
+                        <div class="mb-4">
+                            <label class="block text-xs font-semibold text-muted-600 mb-1.5 flex items-center gap-1.5">
+                                <x-komponen.ikon nama="academic-cap" kelas="w-3.5 h-3.5 text-emerald-600" />
+                                Tutor Pembimbing (Pendidik Pengampu Binaan)
+                            </label>
+                            @php
+                                $opsiTutor = [];
+                                if (isset($daftarTutor)) {
+                                    foreach($daftarTutor as $dt) {
+                                        $opsiTutor[$dt->id] = $dt->nama . ' (@' . $dt->nama_pengguna . ')';
+                                    }
+                                }
+                            @endphp
+                            <x-komponen.ui.dropdown-searchable
+                                name="tutor_id"
+                                :value="old('tutor_id')"
+                                placeholder="Pilih Tutor Pembimbing Terdaftar"
+                                :opsi="$opsiTutor"
+                                :clearable="true"
+                                searchPlaceholder="Cari nama tutor atau username"
+                                ukuran="sm"
+                            />
+                        </div>
                         <label class="block text-xs font-semibold text-muted-600 mb-1.5">Alamat Tempat Tinggal Lengkap</label>
                         <textarea name="alamat_lengkap" rows="3" placeholder="Masukkan alamat lengkap RT/RW, Kecamatan, Kota"
                                   class="w-full px-3 py-2 text-xs border border-surface-border rounded-lg bg-surface-base focus:outline-none focus:border-ink-900 resize-none">{{ old('alamat_lengkap') }}</textarea>

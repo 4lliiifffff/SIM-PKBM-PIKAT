@@ -6,6 +6,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\LogAudit;
+use App\Models\Murid;
 use App\Models\Pengguna;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -38,17 +39,33 @@ class PenggunaAdminController extends Controller
             $query->where('status', $request->status);
         }
 
-        // Pencarian Nama, Nama Pengguna, Email
+        // Pencarian Nama, Nama Pengguna, Email, atau Nama/Nomor Induk Anak Asuh
         if ($request->filled('q')) {
             $keyword = trim($request->q);
             $query->where(function ($q) use ($keyword) {
                 $q->where('nama', 'like', "%{$keyword}%")
                     ->orWhere('nama_pengguna', 'like', "%{$keyword}%")
-                    ->orWhere('email', 'like', "%{$keyword}%");
+                    ->orWhere('email', 'like', "%{$keyword}%")
+                    ->orWhereHas('anakWali', function ($sub) use ($keyword) {
+                        $sub->where('nama_lengkap', 'like', "%{$keyword}%")
+                            ->orWhere('nomor_induk', 'like', "%{$keyword}%")
+                            ->orWhere('nomor_register', 'like', "%{$keyword}%");
+                    })
+                    ->orWhereHas('muridBinaan', function ($sub) use ($keyword) {
+                        $sub->where('nama_lengkap', 'like', "%{$keyword}%")
+                            ->orWhere('nomor_induk', 'like', "%{$keyword}%")
+                            ->orWhere('nomor_register', 'like', "%{$keyword}%");
+                    });
             });
         }
 
-        $penggunaList = $query->latest('id')->paginate(15)->withQueryString();
+        $penggunaList = $query->with([
+            'anakWali' => fn ($q) => $q->select('id', 'wali_id', 'nama_lengkap', 'nomor_induk'),
+            'muridBinaan' => fn ($q) => $q->select('id', 'tutor_id', 'nama_lengkap', 'nomor_induk'),
+        ])
+            ->latest('id')
+            ->paginate(15)
+            ->withQueryString();
 
         $statistik = [
             'total' => Pengguna::count(),
@@ -69,9 +86,14 @@ class PenggunaAdminController extends Controller
      */
     public function buat(): View
     {
+        $daftarMurid = Murid::orderBy('nama_lengkap')->get(['id', 'nama_lengkap', 'nomor_induk', 'nomor_register', 'program_pendidikan', 'tingkat_kelas']);
+
         return view('admin.pengguna.form', [
             'pengguna' => new Pengguna,
             'isEdit' => false,
+            'daftarMurid' => $daftarMurid,
+            'anakTerpilih' => [],
+            'muridBinaanTerpilih' => [],
         ]);
     }
 
@@ -88,6 +110,10 @@ class PenggunaAdminController extends Controller
             'peran' => ['required', Rule::in(['admin', 'kepala_sekolah', 'tutor', 'murid', 'orang_tua'])],
             'status' => ['required', Rule::in(['aktif', 'nonaktif', 'diblokir'])],
             'foto' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+            'anak_ids' => ['nullable', 'array'],
+            'anak_ids.*' => ['exists:murid,id'],
+            'murid_binaan_ids' => ['nullable', 'array'],
+            'murid_binaan_ids.*' => ['exists:murid,id'],
         ], [
             'nama_pengguna.unique' => 'Username ini sudah digunakan.',
             'email.unique' => 'Email ini sudah terdaftar.',
@@ -115,6 +141,16 @@ class PenggunaAdminController extends Controller
         $pengguna = Pengguna::create($data);
         $pengguna->syncRoles([$validasi['peran']]);
 
+        // Hubungkan anak asuh jika peran adalah orang tua
+        if ($validasi['peran'] === 'orang_tua' && $request->filled('anak_ids')) {
+            Murid::whereIn('id', $request->anak_ids)->update(['wali_id' => $pengguna->id]);
+        }
+
+        // Hubungkan murid binaan jika peran adalah tutor
+        if ($validasi['peran'] === 'tutor' && $request->filled('murid_binaan_ids')) {
+            Murid::whereIn('id', $request->murid_binaan_ids)->update(['tutor_id' => $pengguna->id]);
+        }
+
         // Catat ke Log Audit
         LogAudit::catat(
             'tambah_pengguna',
@@ -134,9 +170,16 @@ class PenggunaAdminController extends Controller
      */
     public function edit(Pengguna $pengguna): View
     {
+        $daftarMurid = Murid::orderBy('nama_lengkap')->get(['id', 'nama_lengkap', 'nomor_induk', 'nomor_register', 'program_pendidikan', 'tingkat_kelas']);
+        $anakTerpilih = $pengguna->anakWali()->pluck('id')->toArray();
+        $muridBinaanTerpilih = $pengguna->muridBinaan()->pluck('id')->toArray();
+
         return view('admin.pengguna.form', [
             'pengguna' => $pengguna,
             'isEdit' => true,
+            'daftarMurid' => $daftarMurid,
+            'anakTerpilih' => $anakTerpilih,
+            'muridBinaanTerpilih' => $muridBinaanTerpilih,
         ]);
     }
 
@@ -152,6 +195,10 @@ class PenggunaAdminController extends Controller
             'peran' => ['required', Rule::in(['admin', 'kepala_sekolah', 'tutor', 'murid', 'orang_tua'])],
             'status' => ['required', Rule::in(['aktif', 'nonaktif', 'diblokir'])],
             'foto' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+            'anak_ids' => ['nullable', 'array'],
+            'anak_ids.*' => ['exists:murid,id'],
+            'murid_binaan_ids' => ['nullable', 'array'],
+            'murid_binaan_ids.*' => ['exists:murid,id'],
         ]);
 
         // Cegah pengguna non-admin mengubah akun Administrator atau memberikan peran Administrator
@@ -186,6 +233,22 @@ class PenggunaAdminController extends Controller
 
         $pengguna->update($data);
         $pengguna->syncRoles([$validasi['peran']]);
+
+        // Sinkronisasi anak asuh jika peran adalah orang tua
+        if ($validasi['peran'] === 'orang_tua') {
+            Murid::where('wali_id', $pengguna->id)->update(['wali_id' => null]);
+            if ($request->filled('anak_ids')) {
+                Murid::whereIn('id', $request->anak_ids)->update(['wali_id' => $pengguna->id]);
+            }
+        }
+
+        // Sinkronisasi murid binaan jika peran adalah tutor
+        if ($validasi['peran'] === 'tutor') {
+            Murid::where('tutor_id', $pengguna->id)->update(['tutor_id' => null]);
+            if ($request->filled('murid_binaan_ids')) {
+                Murid::whereIn('id', $request->murid_binaan_ids)->update(['tutor_id' => $pengguna->id]);
+            }
+        }
 
         // Catat ke Log Audit
         LogAudit::catat(

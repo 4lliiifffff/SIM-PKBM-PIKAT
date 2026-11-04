@@ -88,10 +88,12 @@ class BukuIndukAdminController extends Controller
     {
         $paketList = ProgramPendidikan::orderBy('urutan')->get();
         $daftarWali = Pengguna::role('orang_tua')->orderBy('nama')->get();
+        $daftarTutor = Pengguna::role('tutor')->orderBy('nama')->get(['id', 'nama', 'nama_pengguna']);
 
         return view('admin.buku_induk.buat', [
             'paketList' => $paketList,
             'daftarWali' => $daftarWali,
+            'daftarTutor' => $daftarTutor,
         ]);
     }
 
@@ -172,6 +174,7 @@ class BukuIndukAdminController extends Controller
                 'status_murid' => 'aktif',
                 'is_dikunci' => false,
                 'pasfoto_url' => $pasfotoUrl,
+                'tutor_id' => $request->filled('tutor_id') ? $request->tutor_id : null,
             ]);
 
             // Pembuatan atau Penautan Akun Orang Tua / Wali
@@ -258,7 +261,7 @@ class BukuIndukAdminController extends Controller
     public function tampil(Murid $murid): View
     {
         $murid = $murid;
-        $murid->load(['pemeriksaanBukuInduk.pemeriksa', 'dokumen', 'kartuPelajar', 'rapor.tahunAjaran', 'rapor.rombel']);
+        $murid->load(['pemeriksaanBukuInduk.pemeriksa', 'dokumen', 'kartuPelajar', 'rapor.tahunAjaran', 'rapor.rombel', 'wali', 'tutorPembimbing']);
 
         return view('admin.buku_induk.tampil', [
             'murid' => $murid, 'murid' => $murid,
@@ -303,11 +306,13 @@ class BukuIndukAdminController extends Controller
         $murid->load('wali');
         $paketList = ProgramPendidikan::orderBy('urutan')->get();
         $daftarWali = Pengguna::role('orang_tua')->orderBy('nama')->get();
+        $daftarTutor = Pengguna::role('tutor')->orderBy('nama')->get(['id', 'nama', 'nama_pengguna']);
 
         return view('admin.buku_induk.edit', [
             'murid' => $murid,
             'paketList' => $paketList,
             'daftarWali' => $daftarWali,
+            'daftarTutor' => $daftarTutor,
         ]);
     }
 
@@ -330,6 +335,7 @@ class BukuIndukAdminController extends Controller
             'tinggi_badan' => ['nullable', 'integer', 'min:0', 'max:300'],
             'berat_badan' => ['nullable', 'integer', 'min:0', 'max:500'],
             'wali_id' => ['nullable', 'exists:pengguna,id'],
+            'tutor_id' => ['nullable', 'exists:pengguna,id'],
         ]);
 
         try {
@@ -469,6 +475,7 @@ class BukuIndukAdminController extends Controller
                 'telepon_wali' => $request->telepon_wali,
                 'nomor_wa_orangtua' => $request->nomor_wa_orangtua,
                 'wali_id' => $request->filled('wali_id') ? $request->wali_id : null,
+                'tutor_id' => $request->filled('tutor_id') ? $request->tutor_id : null,
 
                 // Hobi
                 'hobi_kesenian' => $request->hobi_kesenian,
@@ -493,6 +500,7 @@ class BukuIndukAdminController extends Controller
                 'status_murid' => $request->status_murid ?? 'aktif',
                 'status_siswa' => $request->status_murid ?? 'aktif',
                 'pasfoto_url' => $pasfotoUrl,
+                'tutor_id' => $request->filled('tutor_id') ? $request->tutor_id : null,
                 'lain_lain' => $request->lain_lain,
             ]);
 

@@ -380,6 +380,17 @@
                         <p class="py-1"><span class="font-medium text-ink-900">Program:</span> {{ $murid->program_pendidikan }}</p>
                         <p class="py-1"><span class="font-medium text-ink-900">Jurusan:</span> {{ $murid->diterima_di_jurusan ?? 'Umum' }}</p>
                         <p class="py-1"><span class="font-medium text-ink-900">Tanggal Diterima:</span> {{ $murid->diterima_di_tanggal ? $murid->diterima_di_tanggal->translatedFormat('d F Y') : '-' }}</p>
+                        <p class="py-1">
+                            <span class="font-medium text-ink-900">Tutor Pembimbing:</span>
+                            @if($murid->tutorPembimbing)
+                                <span class="font-bold text-emerald-800 bg-emerald-50 border border-emerald-200 px-1.5 py-0.5 rounded text-[11px] inline-flex items-center gap-1">
+                                    <x-komponen.ikon nama="academic-cap" kelas="w-3 h-3 text-emerald-600" />
+                                    {{ $murid->tutorPembimbing->nama }}
+                                </span>
+                            @else
+                                <span class="text-muted-400 italic">Belum Ditentukan</span>
+                            @endif
+                        </p>
                     </div>
                 </div>
             </div>

@@ -63,7 +63,7 @@
                 <input type="text"
                        name="q"
                        value="{{ request('q') }}"
-                       placeholder="Cari nama, username, atau email..."
+                       placeholder="Cari nama, username, email, anak asuh, atau murid binaan"
                        class="w-full pl-9 pr-3 py-2 text-xs rounded-lg border border-surface-border focus:outline-none focus:border-ink-900 bg-surface-base">
                 <x-komponen.ikon nama="search" kelas="w-4 h-4 text-muted-600 absolute left-3 top-2.5" />
             </div>
@@ -151,6 +151,20 @@
                                     <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-50 text-emerald-800 border border-status-success-border">
                                         Tutor
                                     </span>
+                                    @if($user->muridBinaan->isNotEmpty())
+                                        <div class="mt-1 flex flex-wrap gap-1">
+                                            @foreach($user->muridBinaan->take(3) as $mb)
+                                                <span class="inline-flex items-center text-[9px] bg-emerald-50 text-emerald-900 border border-emerald-200 px-1.5 py-0.5 rounded font-medium" title="Murid binaan: {{ $mb->nama_lengkap }}">
+                                                    {{ $mb->nama_lengkap }}
+                                                </span>
+                                            @endforeach
+                                            @if($user->muridBinaan->count() > 3)
+                                                <span class="inline-flex items-center text-[9px] bg-emerald-100 text-emerald-800 px-1.5 py-0.5 rounded font-bold" title="{{ $user->muridBinaan->count() }} murid binaan">
+                                                    +{{ $user->muridBinaan->count() - 3 }} lainnya
+                                                </span>
+                                            @endif
+                                        </div>
+                                    @endif
                                 @elseif($user->peran === 'murid' || $user->peran === 'murid')
                                     <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold bg-amber-100 text-amber-800 border border-status-warning-border">
                                         Murid
@@ -159,6 +173,15 @@
                                     <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold bg-gray-100 text-gray-700 border border-gray-200">
                                         Orang Tua
                                     </span>
+                                    @if($user->anakWali->isNotEmpty())
+                                        <div class="mt-1 flex flex-wrap gap-1">
+                                            @foreach($user->anakWali as $anak)
+                                                <span class="inline-flex items-center text-[9px] bg-amber-50 text-amber-900 border border-amber-200 px-1.5 py-0.5 rounded font-medium" title="Anak asuh: {{ $anak->nama_lengkap }}">
+                                                    {{ $anak->nama_lengkap }}
+                                                </span>
+                                            @endforeach
+                                        </div>
+                                    @endif
                                 @endif
                             </td>
 
@@ -281,11 +304,34 @@
                             @elseif($user->peran === 'kepala_sekolah')
                                 <span class="font-bold text-blue-700 text-xs mt-0.5">Kepala Sekolah</span>
                             @elseif($user->peran === 'tutor')
-                                <span class="font-bold text-emerald-700 text-xs mt-0.5">Tutor</span>
+                                <span class="font-bold text-emerald-700 text-xs mt-0.5 block">Tutor</span>
+                                @if($user->muridBinaan->isNotEmpty())
+                                    <div class="mt-1 flex flex-wrap gap-1">
+                                        @foreach($user->muridBinaan->take(3) as $mb)
+                                            <span class="text-[9px] bg-emerald-50 text-emerald-900 border border-emerald-200 px-1.5 py-0.5 rounded font-medium">
+                                                {{ $mb->nama_lengkap }}
+                                            </span>
+                                        @endforeach
+                                        @if($user->muridBinaan->count() > 3)
+                                            <span class="text-[9px] bg-emerald-100 text-emerald-800 px-1.5 py-0.5 rounded font-bold">
+                                                +{{ $user->muridBinaan->count() - 3 }} lainnya
+                                            </span>
+                                        @endif
+                                    </div>
+                                @endif
                             @elseif($user->peran === 'murid' || $user->peran === 'murid')
                                 <span class="font-bold text-amber-700 text-xs mt-0.5">Murid</span>
                             @else
-                                <span class="font-bold text-gray-700 text-xs mt-0.5">Orang Tua</span>
+                                <span class="font-bold text-gray-700 text-xs mt-0.5 block">Orang Tua</span>
+                                @if($user->anakWali->isNotEmpty())
+                                    <div class="mt-1 flex flex-wrap gap-1">
+                                        @foreach($user->anakWali as $anak)
+                                            <span class="text-[9px] bg-amber-50 text-amber-900 border border-amber-200 px-1.5 py-0.5 rounded font-medium">
+                                                {{ $anak->nama_lengkap }}
+                                            </span>
+                                        @endforeach
+                                    </div>
+                                @endif
                             @endif
                         </div>
                         <div>
