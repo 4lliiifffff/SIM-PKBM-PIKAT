@@ -627,7 +627,7 @@
         <label class="block text-xs font-bold text-slate-700 mb-1">Nominal Penerimaan (Rp) <span class="text-rose-500">*</span></label>
         <div class="relative">
             <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-xs font-bold text-slate-400">Rp</span>
-            <input type="number" name="nominal" min="1" step="1000" placeholder="0" required class="w-full text-sm font-mono font-bold rounded-xl border-slate-200 pl-10 pr-3 py-2.5 focus:border-emerald-600 focus:ring-emerald-600 min-h-[44px]">
+            <input type="text" inputmode="numeric" autocomplete="off" data-rupiah name="nominal" placeholder="0" required class="w-full text-sm font-mono font-bold rounded-xl border-slate-200 pl-10 pr-3 py-2.5 focus:border-emerald-600 focus:ring-emerald-600 min-h-[44px]">
         </div>
     </div>
 
@@ -703,7 +703,7 @@
         <label class="block text-xs font-bold text-slate-700 mb-1">Nominal Belanja / Biaya (Rp) <span class="text-rose-500">*</span></label>
         <div class="relative">
             <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-xs font-bold text-slate-400">Rp</span>
-            <input type="number" name="nominal" min="1" step="1000" placeholder="0" required class="w-full text-sm font-mono font-bold rounded-xl border-slate-200 pl-10 pr-3 py-2.5 focus:border-rose-600 focus:ring-rose-600 min-h-[44px]">
+            <input type="text" inputmode="numeric" autocomplete="off" data-rupiah name="nominal" placeholder="0" required class="w-full text-sm font-mono font-bold rounded-xl border-slate-200 pl-10 pr-3 py-2.5 focus:border-rose-600 focus:ring-rose-600 min-h-[44px]">
         </div>
     </div>
 
@@ -1457,10 +1457,9 @@
             </div>
             <div>
                 <label class="block text-xs font-bold text-slate-700 mb-1">Saldo Awal (Rp)</label>
-                <input type="number"
+                <input type="text" inputmode="numeric" autocomplete="off" data-rupiah
                        name="saldo_awal"
                        value="0"
-                       min="0"
                        class="w-full text-xs font-mono rounded-xl border-slate-200 focus:border-navy-600 focus:ring-navy-600 py-2.5 min-h-[44px]">
             </div>
         </div>

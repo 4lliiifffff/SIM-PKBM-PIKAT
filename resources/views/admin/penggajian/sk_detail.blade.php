@@ -247,7 +247,7 @@
     <div class="grid grid-cols-2 gap-3">
         <div>
             <label class="block text-xs font-bold text-slate-700 mb-1.5">Nominal Tarif (Rp) *</label>
-            <input type="number" name="nominal_tarif" required value="75000" min="0" class="w-full text-xs font-semibold text-slate-800 bg-white border border-slate-300 rounded-xl px-3 py-2.5 focus:ring-1 focus:ring-navy-600 focus:border-navy-600">
+            <input type="text" inputmode="numeric" autocomplete="off" data-rupiah name="nominal_tarif" required value="75000" class="w-full text-xs font-semibold text-slate-800 bg-white border border-slate-300 rounded-xl px-3 py-2.5 focus:ring-1 focus:ring-navy-600 focus:border-navy-600">
         </div>
         <div>
             <label class="block text-xs font-bold text-slate-700 mb-1.5">Satuan *</label>

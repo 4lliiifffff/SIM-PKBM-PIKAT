@@ -1939,6 +1939,13 @@ esources/views/admin/dashboard.blade.php telah beralih ke status_murid.
   4. `RombelSeeder` memastikan 12 rombel (Tingkat 1 s.d. 12) dengan kunci `tingkat + tahun_ajaran_id` yang sama dengan `DistribusiAkunPresensiSeeder` sehingga tidak terjadi duplikasi, lalu memasang mapel ke tabel `rombel_mata_pelajaran` sesuai program dan fase dengan tutor pengampu awal = wali rombel. Mapel yang sudah terpasang tidak ditimpa, sehingga penugasan tutor oleh admin tetap aman.
   5. Hasil eksekusi: 3 program pendidikan, 39 mata pelajaran, 12 rombel (Paket A 9 mapel, Paket B 11 mapel, Kelas 10 Fase E 12 mapel, Kelas 11 dan 12 Fase F 16 mapel).
 
+### Pembaruan 4 November 2026 (Tahap 15): Perbaikan Input Nominal Keuangan & Format Ribuan Rupiah
+
+- **Akar masalah**: Input nominal kas memakai `type="number" min="1" step="1000"`. Browser menghitung kelipatan step dari nilai `min`, sehingga hanya 1, 1.001, 2.001, dan seterusnya yang dianggap sah. Nilai 500.000 ditolak.
+- **Perbaikan**:
+  1. `resources/js/app.js`: modul baru `initInputRupiah` untuk `input[data-rupiah]`. Tampilan otomatis berformat titik ribuan (5.000.000) dengan posisi kursor tetap. Saat formulir dikirim (fase *capture*), nilai diubah kembali ke angka murni, jadi validasi server `numeric` tidak berubah.
+  2. Input yang diterapkan: `nominal` (Catat Uang Masuk dan Uang Keluar) dan `saldo_awal` di `admin/keuangan/index.blade.php`, `nominal_tagihan` (tambah dan edit) di `admin/keuangan/tagihan/index.blade.php`, `tarif_satuan` di `admin/penggajian/detail.blade.php`, serta `nominal_tarif` di `admin/penggajian/sk_detail.blade.php`.
+
 ---
 
 ## 6. Panduan Penggunaan Dokumen Ini untuk Pembuatan Dokumen Formal

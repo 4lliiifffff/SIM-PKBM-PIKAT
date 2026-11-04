@@ -420,7 +420,7 @@
                 </div>
                 <div>
                     <label class="text-[10px] font-bold text-muted-600 uppercase">Total Anggaran (Rp)</label>
-                    <input type="number" name="anggaran_total" min="0" placeholder="150000000" class="mt-1 w-full border border-surface-border rounded-lg px-3 py-1.5 text-xs">
+                    <input type="text" inputmode="numeric" autocomplete="off" data-rupiah name="anggaran_total" placeholder="150.000.000" class="mt-1 w-full border border-surface-border rounded-lg px-3 py-1.5 text-xs font-mono">
                 </div>
                 <div>
                     @include('komponen.ui.drag-drop-upload', [
@@ -461,7 +461,7 @@
                 </div>
                 <div>
                     <label class="text-[10px] font-bold text-muted-600 uppercase">Total Anggaran (Rp)</label>
-                    <input type="number" id="edit-rk-anggaran" name="anggaran_total" min="0" class="mt-1 w-full border border-surface-border rounded-lg px-3 py-1.5 text-xs">
+                    <input type="text" inputmode="numeric" autocomplete="off" data-rupiah id="edit-rk-anggaran" name="anggaran_total" class="mt-1 w-full border border-surface-border rounded-lg px-3 py-1.5 text-xs font-mono">
                 </div>
                 <div>
                     @include('komponen.ui.drag-drop-upload', [

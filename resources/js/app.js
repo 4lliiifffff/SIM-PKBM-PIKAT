@@ -122,6 +122,66 @@ Alpine.data('dropdownSearchable', (config = {}) => ({
 
 Alpine.start();
 
+/* ============================================================
+   0b. INPUT RUPIAH — Format Ribuan Titik (5.000.000)
+   Pakai: <input type="text" inputmode="numeric" data-rupiah name="nominal">
+   Tampilan memakai pemisah titik, nilai yang dikirim ke server tetap angka murni.
+   ============================================================ */
+(function initInputRupiah() {
+    const SELEKTOR = 'input[data-rupiah]';
+
+    // Nilai mentah dari basis data (contoh: "1200000.00") dibuang desimalnya, lalu ambil digit saja
+    const angkaMurni = (nilai) => {
+        let v = String(nilai ?? '').trim();
+        if (/^\d+\.\d{1,2}$/.test(v)) v = v.split('.')[0];
+        return v.replace(/\D/g, '').replace(/^0+(?=\d)/, '');
+    };
+
+    const formatTitik = (digit) => digit.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+
+    const terapkanFormat = (input) => {
+        const posisi = input.selectionStart ?? input.value.length;
+        const digitSebelumKursor = input.value.slice(0, posisi).replace(/\D/g, '').length;
+        const hasil = formatTitik(angkaMurni(input.value));
+        if (hasil === input.value) return;
+        input.value = hasil;
+
+        // Kembalikan kursor ke posisi digit yang sama
+        if (document.activeElement === input) {
+            let hitung = 0;
+            let kursor = 0;
+            while (kursor < hasil.length && hitung < digitSebelumKursor) {
+                if (/\d/.test(hasil[kursor])) hitung++;
+                kursor++;
+            }
+            input.setSelectionRange(kursor, kursor);
+        }
+    };
+
+    document.addEventListener('input', (e) => {
+        if (e.target.matches?.(SELEKTOR)) terapkanFormat(e.target);
+    });
+    document.addEventListener('focusin', (e) => {
+        if (e.target.matches?.(SELEKTOR)) terapkanFormat(e.target);
+    });
+
+    // Fase capture: ubah ke angka murni sebelum handler submit lain berjalan
+    document.addEventListener('submit', (e) => {
+        e.target.querySelectorAll?.(SELEKTOR).forEach((input) => {
+            input.value = angkaMurni(input.value);
+        });
+    }, true);
+
+    const formatSemua = () => document.querySelectorAll(SELEKTOR).forEach((input) => {
+        if (input.value) input.value = formatTitik(angkaMurni(input.value));
+    });
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', formatSemua);
+    } else {
+        formatSemua();
+    }
+})();
+
 'use strict';
 
 /* ============================================================

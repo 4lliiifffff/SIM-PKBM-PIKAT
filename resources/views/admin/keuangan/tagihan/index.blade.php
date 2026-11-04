@@ -724,12 +724,10 @@
                 <div>
                     <label class="block text-xs font-bold text-ink-900 mb-1">Nominal (Rp) <span class="text-rose-500">*</span></label>
                     <input
-                        type="number"
+                        type="text" inputmode="numeric" autocomplete="off" data-rupiah
                         name="nominal_tagihan"
                         required
-                        min="1000"
-                        step="1000"
-                        placeholder="1200000"
+                        placeholder="1.200.000"
                         class="w-full px-3 py-2 text-xs rounded-xl border border-surface-border font-mono font-bold focus:ring-2 focus:ring-navy-600 focus:outline-none"
                     >
                 </div>
@@ -967,12 +965,10 @@
                     <div>
                         <label class="block text-xs font-bold text-ink-900 mb-1">Nominal (Rp) <span class="text-rose-500">*</span></label>
                         <input
-                            type="number"
+                            type="text" inputmode="numeric" autocomplete="off" data-rupiah
                             name="nominal_tagihan"
                             x-model="tagihanDipilih.nominal_tagihan"
                             required
-                            min="1000"
-                            step="1000"
                             class="w-full px-3 py-2 text-xs rounded-xl border border-surface-border font-mono font-bold focus:ring-2 focus:ring-navy-600 focus:outline-none"
                         >
                     </div>
