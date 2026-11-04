@@ -1963,6 +1963,28 @@ esources/views/admin/dashboard.blade.php telah beralih ke status_murid.
   5. `app/Http/Controllers/Admin/BospLpjAdminController.php` & `routes/admin.php`: Menambahkan route terproteksi `admin.bosp.lampiran.pratinjau` dengan respon stream file inline berheader PDF resmi, serta memperbarui atribut `url_download` pada model `BospLampiranPdf`.
   6. `routes/web.php`: Menerapkan rate limiting `throttle:10,1` (maksimal 10 percobaan per menit) pada rute login POST `/portal/masuk`.
 
+### Pembaruan 4 November 2026 (Tahap 17): Penanganan Rapor Murid Baru Belum Ujian Akhir Semester & Pengaman Penerbitan (*Publishing Guardrail*)
+
+- **Latar Belakang & Kebutuhan Kasus Bisnis**:
+  - Ketika terdapat murid yang baru masuk di tengah atau awal semester, murid tersebut sudah terdaftar pada Rombel aktif dan memiliki lembar rapor akademik otomatis, namun belum mengikuti Ujian Akhir Semester (UAS / Asesmen Sumatif Akhir Semester) sehingga seluruh mata pelajaran bernilai 0.
+  - Jika rapor ini diterbitkan secara publik (`is_terbit = true`), murid baru akan menerima e-Rapor resmi berpredikat D dan berangka 0 yang memicu kekhawatiran dan salah persepsi bahwa murid tidak lulus.
+- **Tindakan Implementasi & Logika Sistem**:
+  1. **Pengaman Penerbitan di Backend (*Publishing Guardrail*)**:
+     - Memperbarui `BukuIndukAdminController::updateRapor()` pada [app/Http/Controllers/Admin/BukuIndukAdminController.php](file:///c:/laragon/www/SIMPIKAT/app/Http/Controllers/Admin/BukuIndukAdminController.php) untuk memverifikasi apakah ada setidaknya satu mata pelajaran yang telah memiliki nilai pengetahuan atau keterampilan > 0.
+     - Jika kotak centang `is_terbit` diaktifkan saat seluruh nilai masih bernilai 0, sistem menolak penerbitan dengan pesan validasi ramah dan mewajibkan penyimpanan sebagai draf/semester berjalan hingga proses penilaian selesai.
+  2. **Accessor Status Evaluasi Rapor 3 Tingkat**:
+     - Menambahkan method accessor pada model [app/Models/RaporAkademik.php](file:///c:/laragon/www/SIMPIKAT/app/Models/RaporAkademik.php):
+       - `memiliki_nilai_valid`: mendeteksi keberadaan mata pelajaran dengan nilai > 0.
+       - `status_rapor`: mengklasifikasikan rapor ke dalam 3 kondisi (`terbit`, `semester_berjalan`, atau `draf`).
+       - `label_status_rapor`: menyajikan teks label baku (*"Terbit Resmi"*, *"Semester Berjalan (Menunggu UAS)"*, atau *"Draf (Nilai Terisi)"*).
+  3. **Penyesuaian Tampilan Portal Murid (`murid/raport.blade.php`)**:
+     - Memperbarui [resources/views/murid/raport.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/murid/raport.blade.php) dengan banner notifikasi informatif ramah: *"Proses Pembelajaran Aktif Berjalan. Penilaian capaian kompetensi dan lembar e-Rapor resmi akan diterbitkan setelah pelaksanaan Ujian Akhir Semester (UAS) / Asesmen Sumatif selesai diselenggarakan."*
+     - Pada tabel nilai desktop maupun kartu nilai mobile, nilai murid yang masih berstatus semester berjalan disamarkan dari predikat D/angka 0 menjadi label netral *"Menunggu UAS"* / *"Sedang menempuh materi pembelajaran semester aktif."*
+     - Tombol cetak lembar rapor dibatasi hanya dapat digunakan jika rapor sudah berstatus terbit resmi.
+  4. **Penyelarasan Antarmuka Admin (`rapor_edit.blade.php`, `rapor_tampil.blade.php`, `tampil.blade.php`)**:
+     - Pada formulir edit rapor admin ([rapor_edit.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/admin/buku_induk/rapor_edit.blade.php)), ditambahkan kotak peringatan petunjuk bahwa rapor murid baru secara otomatis berstatus semester berjalan dan penerbitan online hanya dibuka setelah nilai UAS diinput.
+     - Pada daftar rapor detail murid ([tampil.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/admin/buku_induk/tampil.blade.php)) dan lembar lihat rapor ([rapor_tampil.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/admin/buku_induk/rapor_tampil.blade.php)), lencana status membedakan secara tegas antara *Terbit*, *Semester Berjalan (Menunggu UAS)*, dan *Draf*.
+
 ---
 
 ## 6. Panduan Penggunaan Dokumen Ini untuk Pembuatan Dokumen Formal

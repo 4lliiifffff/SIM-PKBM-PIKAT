@@ -998,8 +998,10 @@
                                         S: {{ $r->sakit }} | I: {{ $r->izin }} | A: {{ $r->alpa }}
                                     </td>
                                     <td class="px-5 py-4">
-                                        @if($r->is_terbit)
+                                        @if($r->status_rapor === 'terbit')
                                             <span class="px-2 py-0.5 rounded-full text-[9px] font-bold uppercase bg-emerald-50 text-emerald-700 border border-emerald-200">Terbit</span>
+                                        @elseif($r->status_rapor === 'semester_berjalan')
+                                            <span class="px-2 py-0.5 rounded-full text-[9px] font-bold uppercase bg-sky-50 text-sky-800 border border-sky-200" title="Murid baru / semester aktif berjalan belum mengikuti UAS">Semester Berjalan</span>
                                         @else
                                             <span class="px-2 py-0.5 rounded-full text-[9px] font-bold uppercase bg-amber-50 text-amber-700 border border-amber-200">Draf</span>
                                         @endif
@@ -1041,8 +1043,10 @@
                                     <span class="font-bold text-ink-900 text-sm">T.A. {{ $r->tahunAjaran->kode ?? '-' }}</span>
                                     <p class="text-xs font-semibold text-status-info mt-0.5">{{ $r->rombel->nama_rombel ?? '-' }}</p>
                                 </div>
-                                @if($r->is_terbit)
+                                @if($r->status_rapor === 'terbit')
                                     <span class="px-2.5 py-0.5 rounded-full text-[9px] font-bold uppercase bg-emerald-50 text-emerald-700 border border-emerald-200">Terbit</span>
+                                @elseif($r->status_rapor === 'semester_berjalan')
+                                    <span class="px-2.5 py-0.5 rounded-full text-[9px] font-bold uppercase bg-sky-50 text-sky-800 border border-sky-200">Semester Berjalan</span>
                                 @else
                                     <span class="px-2.5 py-0.5 rounded-full text-[9px] font-bold uppercase bg-amber-50 text-amber-700 border border-amber-200">Draf</span>
                                 @endif

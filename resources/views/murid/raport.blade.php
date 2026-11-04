@@ -21,7 +21,7 @@
                 Laporan capaian kompetensi akademis dan perkembangan belajar digital Anda.
             </p>
         </div>
-        @if($rapor)
+        @if($rapor && $rapor->is_terbit)
             <div>
                 <x-komponen.ui.tombol tipe="button" onclick="window.print()" varian="primary" ukuran="sm" ikon="printer" kelas="w-full sm:w-auto">
                     Cetak Lembar Rapor
@@ -78,6 +78,21 @@
             </x-komponen.ui.tombol>
         </div>
     @else
+        {{-- Banner Notifikasi Status Semester Berjalan --}}
+        @if($rapor->status_rapor === 'semester_berjalan')
+            <div class="bg-sky-50 border border-sky-200 rounded-2xl p-4 sm:p-5 mb-8 flex items-start gap-3.5 text-sky-950 no-print">
+                <div class="w-9 h-9 rounded-xl bg-sky-100 text-sky-800 flex items-center justify-center flex-shrink-0 mt-0.5">
+                    <x-komponen.ikon nama="document" kelas="w-5 h-5" />
+                </div>
+                <div class="flex-1 text-xs sm:text-sm">
+                    <h4 class="font-bold text-sky-900 text-sm sm:text-base">Proses Pembelajaran Aktif Berjalan</h4>
+                    <p class="text-sky-800/90 mt-1 leading-relaxed">
+                        Anda terdaftar aktif pada Rombel <strong>{{ $rapor->rombel->nama_rombel }}</strong> untuk Tahun Ajaran <strong>{{ $rapor->tahunAjaran->nama ?? '-' }}</strong>. Penilaian capaian kompetensi dan lembar e-Rapor resmi akan diterbitkan setelah pelaksanaan Ujian Akhir Semester (UAS) / Asesmen Sumatif selesai diselenggarakan dan disahkan oleh Satuan Pendidikan PKBM Pintar Berbakat.
+                    </p>
+                </div>
+            </div>
+        @endif
+
         {{-- Card Biodata & Rapor Header --}}
         <div class="bg-white rounded-2xl border border-surface-border p-6 sm:p-8 shadow-xs mb-8">
             <div class="flex flex-wrap items-start justify-between gap-4 border-b border-surface-border pb-6 mb-6">
@@ -86,9 +101,19 @@
                     <span class="text-xs text-muted-600 font-semibold mt-1 block capitalize">Semester: {{ $rapor->tahunAjaran->semester ?? '-' }}</span>
                 </div>
                 <div class="text-right">
-                    <span class="px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider {{ $rapor->is_terbit ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-amber-50 text-amber-700 border border-amber-200' }}">
-                        {{ $rapor->is_terbit ? 'Status: Terbit' : 'Status: Draf (Belum Terbit)' }}
-                    </span>
+                    @if($rapor->status_rapor === 'terbit')
+                        <span class="px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider bg-emerald-50 text-emerald-700 border border-emerald-200">
+                            Status: Terbit Resmi
+                        </span>
+                    @elseif($rapor->status_rapor === 'semester_berjalan')
+                        <span class="px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider bg-sky-50 text-sky-800 border border-sky-200">
+                            Status: Menempuh Semester Berjalan (Menunggu UAS)
+                        </span>
+                    @else
+                        <span class="px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider bg-amber-50 text-amber-700 border border-amber-200">
+                            Status: Draf Evaluasi (Belum Terbit)
+                        </span>
+                    @endif
                 </div>
             </div>
 
@@ -123,7 +148,7 @@
                     @endif
                     <div>
                         <span class="text-[10px] font-bold text-muted-400 uppercase tracking-wider block">Keputusan Akhir Semester</span>
-                        <span class="text-sm font-bold text-navy-800">{{ $rapor->kenaikan_keputusan ?? 'Sedang Diproses' }}</span>
+                        <span class="text-sm font-bold text-navy-800">{{ $rapor->kenaikan_keputusan ?? 'Sedang Berjalan' }}</span>
                     </div>
                 </div>
             </div>
@@ -131,8 +156,13 @@
 
         {{-- Tabel Capaian Nilai --}}
         <div class="bg-white rounded-2xl border border-surface-border overflow-hidden shadow-xs mb-8">
-            <div class="px-6 py-5 border-b border-surface-border">
+            <div class="px-6 py-5 border-b border-surface-border flex items-center justify-between">
                 <h3 class="font-bold text-ink-900 text-base">Capaian Kompetensi Mata Pelajaran</h3>
+                @if($rapor->status_rapor === 'semester_berjalan')
+                    <span class="text-[11px] font-semibold text-sky-700 bg-sky-50 px-2.5 py-1 rounded-md border border-sky-200">
+                        Periode Pembelajaran Aktif
+                    </span>
+                @endif
             </div>
             {{-- Tampilan Desktop (Tabel Standar) --}}
             <div class="hidden md:block overflow-x-auto">
@@ -157,6 +187,9 @@
                     </thead>
                     <tbody class="divide-y divide-surface-border">
                         @forelse($rapor->nilaiAkademik as $nilai)
+                            @php
+                                $belumDinilai = ($nilai->nilai_pengetahuan == 0 && $nilai->nilai_keterampilan == 0 && $rapor->status_rapor === 'semester_berjalan');
+                            @endphp
                             <tr class="hover:bg-surface-subtle transition-colors">
                                 <td class="px-6 py-4">
                                     <div class="font-semibold text-ink-900">{{ $nilai->mataPelajaran->nama_mapel }}</div>
@@ -165,35 +198,59 @@
                                 <td class="px-3 py-4 text-center font-bold text-ink-900 bg-surface-base/50">
                                     {{ $nilai->mataPelajaran->kkm }}
                                 </td>
-                                <td class="px-3 py-4 text-center font-bold {{ $nilai->nilai_pengetahuan >= $nilai->mataPelajaran->kkm ? 'text-emerald-600' : 'text-rose-600' }}">
-                                    {{ $nilai->nilai_pengetahuan }}
-                                </td>
-                                <td class="px-3 py-4 text-center font-bold text-slate-800">
-                                    {{ $nilai->predikat_pengetahuan }}
-                                </td>
-                                <td class="px-3 py-4 text-center font-bold {{ $nilai->nilai_keterampilan >= $nilai->mataPelajaran->kkm ? 'text-emerald-600' : 'text-rose-600' }}">
-                                    {{ $nilai->nilai_keterampilan }}
-                                </td>
-                                <td class="px-3 py-4 text-center font-bold text-slate-800">
-                                    {{ $nilai->predikat_keterampilan }}
-                                </td>
-                                <td class="px-3 py-4 text-center font-bold">
-                                    {{ $nilai->sikap_dalam_mapel }}
-                                </td>
-                                <td class="px-3 py-4 text-center font-bold">
-                                    {{ $nilai->sikap_antar_mapel }}
-                                </td>
-                                <td class="px-6 py-4 text-xs font-medium text-slate-600 leading-relaxed">
-                                    {{ $nilai->deskripsi_capaian ?? '-' }}
-                                </td>
+                                @if($belumDinilai)
+                                    <td class="px-3 py-4 text-center text-muted-400 font-mono italic">
+                                        -
+                                    </td>
+                                    <td class="px-3 py-4 text-center text-[10px] font-semibold text-muted-400">
+                                        Menunggu UAS
+                                    </td>
+                                    <td class="px-3 py-4 text-center text-muted-400 font-mono italic">
+                                        -
+                                    </td>
+                                    <td class="px-3 py-4 text-center text-[10px] font-semibold text-muted-400">
+                                        Menunggu UAS
+                                    </td>
+                                    <td class="px-3 py-4 text-center text-muted-400 font-medium">
+                                        -
+                                    </td>
+                                    <td class="px-3 py-4 text-center text-muted-400 font-medium">
+                                        -
+                                    </td>
+                                    <td class="px-6 py-4 text-xs font-medium text-muted-400 italic">
+                                        Sedang menempuh materi pembelajaran semester aktif.
+                                    </td>
+                                @else
+                                    <td class="px-3 py-4 text-center font-bold {{ $nilai->nilai_pengetahuan >= $nilai->mataPelajaran->kkm ? 'text-emerald-600' : 'text-rose-600' }}">
+                                        {{ $nilai->nilai_pengetahuan }}
+                                    </td>
+                                    <td class="px-3 py-4 text-center font-bold text-slate-800">
+                                        {{ $nilai->predikat_pengetahuan }}
+                                    </td>
+                                    <td class="px-3 py-4 text-center font-bold {{ $nilai->nilai_keterampilan >= $nilai->mataPelajaran->kkm ? 'text-emerald-600' : 'text-rose-600' }}">
+                                        {{ $nilai->nilai_keterampilan }}
+                                    </td>
+                                    <td class="px-3 py-4 text-center font-bold text-slate-800">
+                                        {{ $nilai->predikat_keterampilan }}
+                                    </td>
+                                    <td class="px-3 py-4 text-center font-bold">
+                                        {{ $nilai->sikap_dalam_mapel }}
+                                    </td>
+                                    <td class="px-3 py-4 text-center font-bold">
+                                        {{ $nilai->sikap_antar_mapel }}
+                                    </td>
+                                    <td class="px-6 py-4 text-xs font-medium text-slate-600 leading-relaxed">
+                                        {{ $nilai->deskripsi_capaian ?? '-' }}
+                                    </td>
+                                @endif
                             </tr>
                         @empty
                             <tr>
                                 <td colspan="9" class="px-6 py-12 text-center text-muted-400 font-medium">
                                     <div class="w-12 h-12 rounded-full bg-surface-muted flex items-center justify-center mx-auto mb-3 text-muted-600">
-                                        📝
+                                        <x-komponen.ikon nama="document" kelas="w-6 h-6" />
                                     </div>
-                                    Nilai hasil belajar mata pelajaran belum diinput oleh tutor pengampu.
+                                    Mata pelajaran belum terhubung ke Rombongan Belajar ini.
                                 </td>
                             </tr>
                         @endforelse
@@ -204,6 +261,9 @@
             {{-- Tampilan Mobile (Kartu Nilai Mapel) --}}
             <div class="block md:hidden divide-y divide-surface-border">
                 @forelse($rapor->nilaiAkademik as $nilai)
+                    @php
+                        $belumDinilai = ($nilai->nilai_pengetahuan == 0 && $nilai->nilai_keterampilan == 0 && $rapor->status_rapor === 'semester_berjalan');
+                    @endphp
                     <div class="p-4 flex flex-col gap-3 hover:bg-surface-subtle transition-colors">
                         <div class="flex items-start justify-between gap-3">
                             <div>
@@ -215,7 +275,7 @@
                                 </span>
                             </div>
                             <span class="inline-flex items-center justify-center px-2 py-0.5 rounded text-[10px] font-bold bg-surface-base text-ink-900 border border-surface-border">
-                                Sikap: {{ $nilai->sikap_dalam_mapel }}
+                                Sikap: {{ $belumDinilai ? '-' : $nilai->sikap_dalam_mapel }}
                             </span>
                         </div>
 
@@ -223,22 +283,34 @@
                         <div class="grid grid-cols-2 gap-2 text-center bg-surface-base p-2.5 rounded-xl border border-surface-border">
                             <div class="p-1">
                                 <span class="text-[9px] uppercase font-bold text-muted-500 block">Pengetahuan</span>
-                                <span class="text-base font-black font-mono {{ $nilai->nilai_pengetahuan >= $nilai->mataPelajaran->kkm ? 'text-emerald-600' : 'text-rose-600' }}">
-                                    {{ $nilai->nilai_pengetahuan }}
-                                </span>
-                                <span class="text-[9px] font-bold text-muted-500 block">Predikat: {{ $nilai->predikat_pengetahuan }}</span>
+                                @if($belumDinilai)
+                                    <span class="text-xs font-semibold text-muted-400 block py-1">Menunggu UAS</span>
+                                @else
+                                    <span class="text-base font-black font-mono {{ $nilai->nilai_pengetahuan >= $nilai->mataPelajaran->kkm ? 'text-emerald-600' : 'text-rose-600' }}">
+                                        {{ $nilai->nilai_pengetahuan }}
+                                    </span>
+                                    <span class="text-[9px] font-bold text-muted-500 block">Predikat: {{ $nilai->predikat_pengetahuan }}</span>
+                                @endif
                             </div>
                             <div class="p-1">
                                 <span class="text-[9px] uppercase font-bold text-muted-500 block">Keterampilan</span>
-                                <span class="text-base font-black font-mono {{ $nilai->nilai_keterampilan >= $nilai->mataPelajaran->kkm ? 'text-emerald-600' : 'text-rose-600' }}">
-                                    {{ $nilai->nilai_keterampilan }}
-                                </span>
-                                <span class="text-[9px] font-bold text-muted-500 block">Predikat: {{ $nilai->predikat_keterampilan }}</span>
+                                @if($belumDinilai)
+                                    <span class="text-xs font-semibold text-muted-400 block py-1">Menunggu UAS</span>
+                                @else
+                                    <span class="text-base font-black font-mono {{ $nilai->nilai_keterampilan >= $nilai->mataPelajaran->kkm ? 'text-emerald-600' : 'text-rose-600' }}">
+                                        {{ $nilai->nilai_keterampilan }}
+                                    </span>
+                                    <span class="text-[9px] font-bold text-muted-500 block">Predikat: {{ $nilai->predikat_keterampilan }}</span>
+                                @endif
                             </div>
                         </div>
 
                         {{-- Capaian --}}
-                        @if($nilai->deskripsi_capaian)
+                        @if($belumDinilai)
+                            <div class="text-[11px] text-muted-500 bg-surface-base/50 p-2.5 rounded-lg border border-surface-border italic">
+                                Sedang menempuh materi pembelajaran semester aktif.
+                            </div>
+                        @elseif($nilai->deskripsi_capaian)
                             <div class="text-[11px] text-muted-600 bg-surface-base/50 p-2.5 rounded-lg border border-surface-border">
                                 <span class="font-bold text-ink-900 block text-[10px] uppercase mb-0.5">Capaian:</span>
                                 {{ $nilai->deskripsi_capaian }}
@@ -247,7 +319,7 @@
                     </div>
                 @empty
                     <div class="p-8 text-center text-muted-400 font-medium text-xs">
-                        Nilai hasil belajar mata pelajaran belum diinput oleh tutor pengampu.
+                        Mata pelajaran belum terhubung ke Rombongan Belajar ini.
                     </div>
                 @endforelse
             </div>
@@ -384,7 +456,7 @@
                     Catatan Wali Kelas
                 </h3>
                 <p class="text-sm font-medium text-slate-600 leading-relaxed italic">
-                    "{{ $rapor->catatan_wali ?? 'Pertahankan prestasi belajar Anda, tetap tekun, dan aktif berdiskusi di kelas digital.' }}"
+                    "{{ $rapor->catatan_wali ?? 'Pertahankan prestasi belajar Anda, tetap tekun, dan aktif berdiskusi di kelas pembelajaran.' }}"
                 </p>
             </div>
 
@@ -409,7 +481,5 @@
                 </div>
             @endif
         </div>
-
-
     @endif
 @endsection

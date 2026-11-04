@@ -145,4 +145,55 @@ class RaporAkademik extends Model
 
         return 'Kurang (D)';
     }
+
+    /**
+     * Memeriksa apakah rapor sudah memiliki setidaknya satu mata pelajaran
+     * dengan nilai pengetahuan atau nilai keterampilan lebih besar dari 0.
+     */
+    public function getMemilikiNilaiValidAttribute(): bool
+    {
+        if ($this->relationLoaded('nilaiAkademik')) {
+            return $this->nilaiAkademik->contains(function ($item) {
+                return ((float) $item->nilai_pengetahuan > 0) || ((float) $item->nilai_keterampilan > 0);
+            });
+        }
+
+        return $this->nilaiAkademik()
+            ->where(function ($query) {
+                $query->where('nilai_pengetahuan', '>', 0)
+                    ->orWhere('nilai_keterampilan', '>', 0);
+            })
+            ->exists();
+    }
+
+    /**
+     * Mengembalikan status evaluasi rapor:
+     * - 'terbit': Rapor telah disahkan dan dipublikasikan resmi.
+     * - 'semester_berjalan': Murid baru atau semester aktif berjalan di mana nilai UAS belum diinput.
+     * - 'draf': Nilai UAS/asesmen telah diinput namun belum diterbitkan secara publik.
+     */
+    public function getStatusRaporAttribute(): string
+    {
+        if ($this->is_terbit) {
+            return 'terbit';
+        }
+
+        if (! $this->memiliki_nilai_valid) {
+            return 'semester_berjalan';
+        }
+
+        return 'draf';
+    }
+
+    /**
+     * Label teks yang ramah pengguna untuk status rapor.
+     */
+    public function getLabelStatusRaporAttribute(): string
+    {
+        return match ($this->status_rapor) {
+            'terbit' => 'Terbit Resmi',
+            'semester_berjalan' => 'Semester Berjalan (Menunggu UAS)',
+            default => 'Draf (Nilai Terisi)',
+        };
+    }
 }

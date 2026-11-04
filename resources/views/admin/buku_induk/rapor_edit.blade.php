@@ -437,15 +437,31 @@
                 </div>
 
                 <div class="pt-6 border-t border-surface-border space-y-4">
-                    <h3 class="text-xs font-bold text-ink-900 uppercase tracking-wider">
-                        Penerbitan Digital (Portal Murid)
-                    </h3>
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-xs font-bold text-ink-900 uppercase tracking-wider">
+                            Penerbitan Digital (Portal Murid)
+                        </h3>
+                        <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider {{ $rapor->status_rapor === 'terbit' ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : ($rapor->status_rapor === 'semester_berjalan' ? 'bg-sky-50 text-sky-800 border border-sky-200' : 'bg-amber-50 text-amber-700 border border-amber-200') }}">
+                            {{ $rapor->label_status_rapor }}
+                        </span>
+                    </div>
+
+                    @if(! $rapor->memiliki_nilai_valid)
+                        <div class="p-3.5 bg-sky-50 border border-sky-200 rounded-xl text-sky-950 text-xs flex items-start gap-3">
+                            <span class="text-base flex-shrink-0">ℹ️</span>
+                            <div class="leading-relaxed">
+                                <strong class="font-bold text-sky-900 block">Status: Semester Berjalan (Menunggu UAS)</strong>
+                                Rapor ini belum memiliki nilai Ujian Akhir Semester / Asesmen Sumatif (semua mata pelajaran bernilai 0). Rapor murid baru secara otomatis berstatus semester berjalan. Kotak centang penerbitan online hanya dapat diaktifkan setelah nilai asesmen mata pelajaran diinput.
+                            </div>
+                        </div>
+                    @endif
+
                     <div class="flex items-start gap-3">
                         <input type="checkbox" name="is_terbit" id="is_terbit" {{ $rapor->is_terbit ? 'checked' : '' }}
                                class="mt-1 w-4 h-4 text-ink-900 border-surface-border rounded focus:ring-ink-900">
                         <div>
                             <label for="is_terbit" class="block text-xs font-bold text-ink-900">Terbitkan Rapor Secara Online</label>
-                            <p class="text-[10px] text-muted-600">Jika dicentang, murid dan orang tua dapat langsung melihat dan mengunduh e-Raport dari akun portal mereka.</p>
+                            <p class="text-[10px] text-muted-600">Jika dicentang, murid dan orang tua dapat langsung melihat dan mengunduh e-Raport dari akun portal mereka. Syarat: minimal salah satu nilai mata pelajaran sudah diinput.</p>
                         </div>
                     </div>
 

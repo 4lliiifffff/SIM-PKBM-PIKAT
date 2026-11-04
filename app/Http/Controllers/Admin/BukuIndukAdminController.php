@@ -744,6 +744,33 @@ class BukuIndukAdminController extends Controller
             'alpa' => ['required', 'integer', 'min:0'],
         ]);
 
+        // Pengaman penerbitan rapor (Publishing Guardrail):
+        // Mencegah rapor murid baru diterbitkan jika belum mengikuti UAS / belum memiliki nilai asesmen
+        if ($request->boolean('is_terbit')) {
+            $adaNilai = false;
+            if ($request->has('nilai') && is_array($request->nilai)) {
+                foreach ($request->nilai as $item) {
+                    if (((float) ($item['pengetahuan'] ?? 0)) > 0 || ((float) ($item['keterampilan'] ?? 0)) > 0) {
+                        $adaNilai = true;
+                        break;
+                    }
+                }
+            }
+            if (! $adaNilai) {
+                $adaNilai = $rapor->nilaiAkademik()
+                    ->where(function ($query) {
+                        $query->where('nilai_pengetahuan', '>', 0)
+                            ->orWhere('nilai_keterampilan', '>', 0);
+                    })->exists();
+            }
+
+            if (! $adaNilai) {
+                return redirect()->back()
+                    ->withInput()
+                    ->with('error', 'Rapor tidak dapat diterbitkan karena murid belum memiliki nilai Ujian Akhir Semester / Asesmen Sumatif (seluruh nilai masih 0). Rapor murid baru harus tetap berstatus semester berjalan hingga proses evaluasi pembelajaran selesai.');
+            }
+        }
+
         try {
             DB::beginTransaction();
 

@@ -16,11 +16,16 @@
 
 @section('konten')
     {{-- Action Bar --}}
-    <div class="flex items-center justify-between gap-4 mb-8 no-print">
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-8 no-print">
         <div>
-            <h1 class="text-2xl font-serif italic text-ink-900 tracking-tight">
-                Lembar e-Raport Hasil Belajar
-            </h1>
+            <div class="flex items-center gap-3">
+                <h1 class="text-2xl font-serif italic text-ink-900 tracking-tight">
+                    Lembar e-Raport Hasil Belajar
+                </h1>
+                <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider {{ $rapor->status_rapor === 'terbit' ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : ($rapor->status_rapor === 'semester_berjalan' ? 'bg-sky-50 text-sky-800 border border-sky-200' : 'bg-amber-50 text-amber-700 border border-amber-200') }}">
+                    {{ $rapor->label_status_rapor }}
+                </span>
+            </div>
             <p class="text-xs text-muted-600 font-medium mt-1">
                 Laporan capaian hasil belajar resmi untuk dicetak atau diunduh sebagai PDF.
             </p>
@@ -39,6 +44,16 @@
             </a>
         </div>
     </div>
+
+    @if($rapor->status_rapor === 'semester_berjalan')
+        <div class="p-4 bg-sky-50 border border-sky-200 rounded-2xl text-sky-950 text-xs flex items-start gap-3 max-w-4xl mx-auto mb-6 no-print">
+            <span class="text-base flex-shrink-0">ℹ️</span>
+            <div>
+                <strong class="font-bold text-sky-900 block text-sm">Status: Semester Berjalan (Menunggu UAS)</strong>
+                Murid baru atau semester aktif belum memiliki nilai asesmen sumatif / Ujian Akhir Semester (seluruh nilai masih 0). Lembar rapor ini berstatus draf internal dan belum diterbitkan ke portal murid hingga seluruh penilaian mata pelajaran diinput.
+            </div>
+        </div>
+    @endif
 
     {{-- PRINT AREA / RAPORT TEMPLATE --}}
     <div class="bg-white p-8 sm:p-12 border border-surface-border rounded-2xl shadow-xs max-w-4xl mx-auto print:border-none print:p-0 print:shadow-none" id="rapor-cetak">
