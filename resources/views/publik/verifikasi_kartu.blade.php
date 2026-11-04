@@ -1,4 +1,4 @@
-﻿@extends('layouts.publik')
+@extends('layouts.publik')
 
 @section('judul', 'Verifikasi Keabsahan Kartu Pelajar Digital - ' . setting('nama_lembaga', 'PKBM Pintar Berbakat'))
 @section('deskripsi', 'Halaman publik verifikasi keabsahan identitas Kartu Pelajar Digital terdaftar resmi di PKBM Pintar Berbakat')
@@ -15,7 +15,9 @@
                 </div>
 
                 <h1 class="text-2xl font-extrabold text-ink-900 mb-2 tracking-tight">KARTU VALID & SAH</h1>
-                <p class="text-muted-600 text-[15px] mb-8 leading-relaxed">Identitas murid ini terdaftar secara resmi pada basis data Buku Induk Register Abadi {{ setting('nama_lembaga', 'PKBM Pintar Berbakat') }}.</p>
+                <p class="text-muted-600 text-[15px] mb-8 leading-relaxed">
+                    Identitas murid ini terdaftar secara resmi pada basis data Buku Induk Register Abadi {{ setting('nama_lembaga', 'PKBM Pintar Berbakat') }}.
+                </p>
 
                 <div class="bg-surface-base border border-surface-border rounded-xl p-4 sm:p-6 text-left flex flex-col gap-3">
                     @if($kartu->murid && $kartu->murid->pasfoto_url)
@@ -27,28 +29,42 @@
                     @endif
                     <div class="flex justify-between border-b border-surface-border pb-3 items-center">
                         <span class="text-[10px] font-bold text-muted-400 tracking-widest uppercase">Nomor Kartu</span>
-                        <span class="text-sm font-bold font-mono text-ink-900">{{ $kartu->nomor_kartu }}</span>
+                        <span class="text-sm font-bold font-mono text-navy-800">{{ $kartu->nomor_kartu }}</span>
                     </div>
                     <div class="flex justify-between border-b border-surface-border pb-3 items-center">
                         <span class="text-[10px] font-bold text-muted-400 tracking-widest uppercase">Nama Lengkap</span>
-                        <span class="text-sm font-bold text-ink-900">{{ $kartu->murid->nama_lengkap }}</span>
+                        <span class="text-sm font-bold text-ink-900 uppercase">{{ $kartu->murid->nama_lengkap ?? '-' }}</span>
                     </div>
                     <div class="flex justify-between border-b border-surface-border pb-3 items-center">
-                        <span class="text-[10px] font-bold text-muted-400 tracking-widest uppercase">No. Induk</span>
-                        <span class="text-sm font-semibold font-mono text-ink-900">{{ $kartu->murid->nomor_register }}</span>
+                        <span class="text-[10px] font-bold text-muted-400 tracking-widest uppercase">NIS (Nomor Induk Siswa)</span>
+                        <span class="text-sm font-bold font-mono text-ink-900">{{ $kartu->murid->nomor_induk ?? '-' }}</span>
                     </div>
                     <div class="flex justify-between border-b border-surface-border pb-3 items-center">
-                        <span class="text-[10px] font-bold text-muted-400 tracking-widest uppercase">Program</span>
-                        <span class="lencana lencana-biru text-[10px]">{{ $kartu->murid->program_pendidikan }}</span>
+                        <span class="text-[10px] font-bold text-muted-400 tracking-widest uppercase">NISN (Nasional)</span>
+                        <span class="text-sm font-semibold font-mono text-ink-900">{{ $kartu->murid->nisn ?? '-' }}</span>
                     </div>
-                    <div class="flex justify-between items-center">
+                    <div class="flex justify-between border-b border-surface-border pb-3 items-center">
+                        <span class="text-[10px] font-bold text-muted-400 tracking-widest uppercase">No. Register Buku Induk</span>
+                        <span class="text-sm font-mono text-muted-600">{{ $kartu->murid->nomor_register ?? '-' }}</span>
+                    </div>
+                    <div class="flex justify-between border-b border-surface-border pb-3 items-center">
+                        <span class="text-[10px] font-bold text-muted-400 tracking-widest uppercase">Program Pendidikan</span>
+                        <span class="lencana lencana-biru text-[10px]">{{ $kartu->murid->program_pendidikan ?? '-' }}</span>
+                    </div>
+                    <div class="flex justify-between border-b border-surface-border pb-3 items-center">
                         <span class="text-[10px] font-bold text-muted-400 tracking-widest uppercase">Tanggal Terbit</span>
                         <span class="text-sm text-muted-600">{{ $kartu->tanggal_terbit->translatedFormat('d F Y') }}</span>
                     </div>
+                    <div class="flex justify-between items-center">
+                        <span class="text-[10px] font-bold text-muted-400 tracking-widest uppercase">Masa Berlaku</span>
+                        <span class="text-sm font-semibold text-emerald-700">
+                            {{ $kartu->tanggal_kadaluarsa ? $kartu->tanggal_kadaluarsa->translatedFormat('d F Y') : 'Aktif' }}
+                        </span>
+                    </div>
                 </div>
 
-                <a href="{{ route('beranda') }}" class="btn btn-kaca btn-lg w-full justify-center mt-6 sm:mt-8">
-                    ← Kembali ke Beranda
+                <a href="{{ route('beranda') }}" class="btn btn-kaca btn-lg w-full justify-center mt-6 sm:mt-8 min-h-[44px]">
+                    Kembali ke Beranda
                 </a>
             </div>
         @else
@@ -58,10 +74,12 @@
                 </div>
 
                 <h1 class="text-xl font-extrabold text-ink-900 mb-2 tracking-tight">KARTU TIDAK VALID</h1>
-                <p class="text-muted-600 text-[15px] mb-8 leading-relaxed">Kode identitas kartu yang Anda pindaikan tidak terdaftar atau telah dicabut dari sistem resmi {{ setting('nama_lembaga', 'PKBM Pintar Berbakat') }}.</p>
+                <p class="text-muted-600 text-[15px] mb-8 leading-relaxed">
+                    Kode identitas kartu yang Anda pindaikan tidak terdaftar atau telah dicabut dari sistem resmi {{ setting('nama_lembaga', 'PKBM Pintar Berbakat') }}.
+                </p>
 
-                <a href="{{ route('beranda') }}" class="btn btn-kaca btn-lg w-full justify-center">
-                    ← Kembali ke Beranda
+                <a href="{{ route('beranda') }}" class="btn btn-kaca btn-lg w-full justify-center min-h-[44px]">
+                    Kembali ke Beranda
                 </a>
             </div>
         @endif

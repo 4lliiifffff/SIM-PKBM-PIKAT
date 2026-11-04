@@ -54,6 +54,9 @@ class AppServiceProvider extends ServiceProvider
         Blade::component('komponen.ui.kartu-statistik', 'komponen.ui.kartu-statistik');
         Blade::component('komponen.ui.paginasi', 'komponen.ui.paginasi');
         Blade::component('komponen.ui.paginasi', 'paginasi');
+        Blade::component('komponen.kartu-pelajar-id1', 'komponen.kartu-pelajar-id1');
+        Blade::component('komponen.kartu-pelajar-id1', 'kartu-pelajar-id1');
+        Blade::component('komponen.ui.kartu-pelajar-id1', 'komponen.ui.kartu-pelajar-id1');
 
         // Standardisasi Tampilan Paginasi Seluruh Sistem (Mobile-First & Konsisten)
         Paginator::defaultView('vendor.pagination.tailwind');

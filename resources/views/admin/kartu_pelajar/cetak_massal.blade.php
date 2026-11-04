@@ -4,349 +4,434 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Cetak Massal Kartu Pelajar - {{ setting('nama_lembaga', 'PKBM Pintar Berbakat') }}</title>
+    
     <style>
-        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-
-        body {
-            font-family: Arial, sans-serif;
-            background: #f0f0f0;
-            color: #111;
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
         }
 
-        /* Action Bar (screen only) */
-        .action-bar {
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            background: #E2E8F0;
+            color: #0F172A;
+            -webkit-print-color-adjust: exact;
+            print-color-adjust: exact;
+        }
+
+        /* Toolbar Aksi Atas (Hanya Muncul di Layar) */
+        .toolbar-cetak {
             display: flex;
             align-items: center;
             justify-content: space-between;
-            gap: 1rem;
-            padding: 1rem 2rem;
-            background: #fff;
-            border-bottom: 1px solid #e5e5e5;
+            gap: 1.5rem;
+            padding: 0.875rem 2rem;
+            background: #FFFFFF;
+            border-bottom: 1px solid #CBD5E1;
             position: sticky;
             top: 0;
             z-index: 100;
-            box-shadow: 0 1px 4px rgba(0,0,0,.06);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
         }
-        .action-bar h2 { font-size: 1rem; font-weight: 700; }
-        .action-bar p  { font-size: .75rem; color: #787774; margin-top: 2px; }
 
-        .btn-print {
+        .toolbar-info h1 {
+            font-size: 1.1rem;
+            font-weight: 800;
+            color: #1B3A78;
+        }
+
+        .toolbar-info p {
+            font-size: 0.8rem;
+            color: #64748B;
+            margin-top: 2px;
+        }
+
+        .toolbar-tabs {
+            display: flex;
+            align-items: center;
+            gap: 0.35rem;
+            background: #F1F5F9;
+            padding: 0.25rem;
+            border-radius: 8px;
+            border: 1px solid #E2E8F0;
+        }
+
+        .tab-btn {
+            padding: 0.45rem 0.9rem;
+            font-size: 0.75rem;
+            font-weight: 700;
+            border-radius: 6px;
+            border: none;
+            background: transparent;
+            color: #475569;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .tab-btn.aktif {
+            background: #FFFFFF;
+            color: #1B3A78;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        }
+
+        .toolbar-actions {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .btn-kembali {
             display: inline-flex;
             align-items: center;
-            gap: .5rem;
-            padding: .6rem 1.5rem;
-            background: #111;
-            color: #fff;
+            gap: 0.5rem;
+            padding: 0.55rem 1rem;
+            background: #FFFFFF;
+            color: #475569;
+            border: 1px solid #CBD5E1;
+            border-radius: 8px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            text-decoration: none;
+            transition: all 0.2s;
+        }
+
+        .btn-kembali:hover {
+            background: #F8FAFC;
+            color: #0F172A;
+        }
+
+        .btn-cetak {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.55rem 1.4rem;
+            background: #1B3A78;
+            color: #FFFFFF;
             border: none;
             border-radius: 8px;
-            font-size: .75rem;
-            font-weight: 700;
-            text-transform: uppercase;
-            letter-spacing: .05em;
+            font-size: 0.8rem;
+            font-weight: 800;
             cursor: pointer;
-            transition: background .2s;
-        }
-        .btn-print:hover { background: #333; }
-
-        .btn-back {
-            display: inline-flex;
-            align-items: center;
-            gap: .5rem;
-            padding: .6rem 1rem;
-            background: transparent;
-            color: #787774;
-            border: 1px solid #e5e5e5;
-            border-radius: 8px;
-            font-size: .75rem;
-            font-weight: 600;
-            text-transform: uppercase;
-            letter-spacing: .05em;
-            text-decoration: none;
-            transition: all .2s;
-        }
-        .btn-back:hover { background: #f5f5f5; color: #111; }
-
-        /* A4 page (210mm x 297mm) */
-        .preview-wrap { padding: 2rem; }
-
-        .a4-page {
-            width: 210mm;
-            min-height: 297mm;
-            background: #fff;
-            margin: 0 auto 2rem;
-            padding: 10mm 8mm;
-            display: grid;
-            grid-template-columns: repeat(2, 1fr);
-            grid-auto-rows: min-content;
-            gap: 4mm;
-            align-content: start;
-            box-shadow: 0 4px 24px rgba(0,0,0,.12);
+            transition: background 0.2s;
+            box-shadow: 0 2px 6px rgba(27, 58, 120, 0.25);
         }
 
-        /* Kartu CR80 (86mm x 54mm) */
-        .kartu {
-            width: 86mm;
-            height: 54mm;
-            border-radius: 3mm;
-            overflow: hidden;
+        .btn-cetak:hover {
+            background: #152E60;
+        }
+
+        /* Area Tampilan Lembar */
+        .preview-area {
+            padding: 2rem 1rem;
             display: flex;
             flex-direction: column;
-            border: 0.3mm solid #c8ccd8;
-            background: #fff;
+            align-items: center;
+            gap: 2rem;
         }
 
-        .kartu-header {
-            background: linear-gradient(135deg, #1B3A78, #2A5298 60%, #1a6f9e);
-            padding: 2mm 3mm;
+        .lembar-label {
+            width: 210mm;
             display: flex;
             align-items: center;
-            gap: 2mm;
-            flex-shrink: 0;
-        }
-
-        .kartu-logo {
-            width: 9mm; height: 9mm;
-            border-radius: 1mm;
-            overflow: hidden;
-            flex-shrink: 0;
-            border: .3mm solid rgba(255,255,255,.3);
-        }
-        .kartu-logo img { width: 100%; height: 100%; object-fit: cover; }
-        .kartu-logo-ph {
-            width: 100%; height: 100%;
-            background: rgba(255,255,255,.2);
-            display: flex; align-items: center; justify-content: center;
-            font-size: 5mm; color: #fff;
-        }
-
-        .kartu-inst { flex: 1; min-width: 0; }
-        .kartu-inst h2 {
-            font-size: 4px; font-weight: 900; color: #fff;
-            text-transform: uppercase; letter-spacing: .04em;
-            white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-        }
-        .kartu-inst p { font-size: 3px; color: rgba(255,255,255,.8); margin-top: .5mm; }
-
-        .kartu-badge {
-            font-size: 3px; font-weight: 800;
-            color: rgba(255,255,255,.9);
-            text-transform: uppercase; letter-spacing: .08em;
-            background: rgba(255,255,255,.15);
-            padding: .5mm 1.5mm; border-radius: 1mm;
-            flex-shrink: 0; text-align: center; line-height: 1.4;
-        }
-
-        .kartu-body {
-            display: flex; gap: 3mm;
-            padding: 2.5mm 3mm;
-            flex: 1;
-        }
-
-        .kartu-photo {
-            width: 18mm; height: 23mm;
-            border: .3mm solid #1B3A78; border-radius: 1mm;
-            overflow: hidden; flex-shrink: 0;
-            background: #e8eaf6;
-            display: flex; align-items: center; justify-content: center;
-        }
-        .kartu-photo img { width: 100%; height: 100%; object-fit: cover; }
-        .kartu-photo-ph {
-            width: 100%; height: 100%;
-            display: flex; flex-direction: column;
-            align-items: center; justify-content: center;
-            background: linear-gradient(180deg, #1B3A78, #2A5298);
-            color: #fff;
-        }
-        .kartu-photo-ph span:first-child {
-            font-size: 8mm; font-weight: 900; font-family: monospace;
-        }
-        .kartu-photo-ph span:last-child {
-            font-size: 2px; opacity: .7; margin-top: .5mm;
-            text-transform: uppercase; letter-spacing: .05em;
-        }
-
-        .kartu-info {
-            flex: 1; min-width: 0;
-            display: flex; flex-direction: column;
-            justify-content: center; gap: 1.5mm;
-        }
-        .kartu-lbl {
-            font-size: 3px; font-weight: 700; color: #9e9e9e;
-            text-transform: uppercase; letter-spacing: .08em;
-        }
-        .kartu-val {
-            font-size: 4.5px; font-weight: 700; color: #111;
-            white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-        }
-        .kartu-val.nama { font-size: 5px; font-weight: 900; color: #1B3A78; }
-        .kartu-val.mono { font-family: monospace; font-size: 4px; }
-
-        .kartu-footer {
-            background: linear-gradient(90deg, #f8f9ff, #edf0fa);
-            border-top: .3mm solid #d0d4de;
-            padding: 1.5mm 3mm;
-            display: flex; align-items: center;
             justify-content: space-between;
-            flex-shrink: 0;
-        }
-        .kartu-nomor { font-size: 4px; font-weight: 800; color: #1B3A78; font-family: monospace; }
-        .kartu-thn   { font-size: 3px; color: #787774; margin-top: .5mm; }
-
-        .kartu-stempel {
-            padding: 1mm 2mm;
-            border: .3mm solid #1B3A78;
-            border-radius: 1mm;
-            text-align: center;
-            background: #fff;
-            flex-shrink: 0;
-        }
-        .kartu-stempel-text {
-            font-size: 3.2px;
-            font-weight: 900;
-            color: #1B3A78;
-            text-transform: uppercase;
-            letter-spacing: 0.2px;
-            line-height: 1.1;
+            font-size: 0.85rem;
+            font-weight: bold;
+            color: #475569;
+            margin-bottom: -1.25rem;
         }
 
-        /* Empty state */
-        .empty-state {
-            grid-column: 1 / -1;
-            text-align: center; padding: 40px; color: #787774;
+        .lembar-badge {
+            background: #CBD5E1;
+            color: #1E293B;
+            padding: 0.2rem 0.5rem;
+            border-radius: 4px;
+            font-size: 0.7rem;
         }
 
-        /* Print rules */
+        /* Lembar Kertas A4 (210mm x 297mm) */
+        .a4-sheet {
+            width: 210mm;
+            min-height: 297mm;
+            background: #FFFFFF;
+            margin: 0 auto;
+            padding: 16mm 14mm;
+            box-sizing: border-box;
+            display: grid;
+            grid-template-columns: repeat(2, 85.6mm);
+            grid-template-rows: repeat(4, 53.98mm);
+            gap: 6mm 10.8mm;
+            justify-content: center;
+            align-content: center;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.12);
+            border: 1px solid #CBD5E1;
+            border-radius: 4px;
+        }
+
+        /* Card Container (ID-1 ISO 7810 Standard: 85.6mm x 53.98mm) */
+        .id1-card-print-box {
+            width: 85.6mm !important;
+            height: 53.98mm !important;
+            margin: 0 !important;
+            padding: 0 !important;
+            background-color: #F8FAFC !important;
+            border-radius: 3.2mm !important;
+            border: 0.3mm solid #94A3B8 !important;
+            overflow: hidden !important;
+            display: flex !important;
+            flex-direction: column !important;
+            justify-content: space-between !important;
+            position: relative !important;
+            box-sizing: border-box !important;
+            font-family: Arial, Helvetica, sans-serif !important;
+            page-break-inside: avoid !important;
+            break-inside: avoid !important;
+            box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+        }
+
+        .id1-navy-header-print {
+            background-color: #1B3A78 !important;
+            padding: 1.6mm 2.8mm !important;
+            color: #FFFFFF !important;
+            display: flex !important;
+            align-items: center !important;
+            justify-content: space-between !important;
+            height: 11.5mm !important;
+            box-sizing: border-box !important;
+            flex-shrink: 0 !important;
+            border-bottom: 0.4mm solid #F5A017 !important;
+        }
+
+        .id1-navy-footer-print {
+            background-color: #1B3A78 !important;
+            height: 5.5mm !important;
+            padding: 0 3mm !important;
+            color: #FFFFFF !important;
+            display: flex !important;
+            align-items: center !important;
+            justify-content: space-between !important;
+            box-sizing: border-box !important;
+            flex-shrink: 0 !important;
+        }
+
+        .id1-navy-body-print {
+            flex: 1 !important;
+            min-height: 0 !important;
+            padding: 2mm 3.2mm !important;
+            display: flex !important;
+            gap: 3mm !important;
+            align-items: center !important;
+            box-sizing: border-box !important;
+            overflow: hidden !important;
+            background-color: #F8FAFC !important;
+            background-image: radial-gradient(rgba(27, 58, 120, 0.05) 0.25mm, transparent 0) !important;
+            background-size: 2mm 2mm !important;
+        }
+
+        /* Slot Kartu Kosong (Penjaga Kerapian Grid) */
+        .id1-card-empty {
+            width: 85.6mm !important;
+            height: 53.98mm !important;
+            box-sizing: border-box !important;
+            visibility: hidden !important;
+        }
+
+        /* Aturan Sembunyi Tab Selector (Berlaku di Layar & Cetak) */
+        .sheet-tersembunyi {
+            display: none !important;
+        }
+
+        /* Aturan Cetak Printer */
+        @page {
+            size: A4 portrait;
+            margin: 10mm 10mm;
+        }
+
         @media print {
-            html, body {
-                margin: 0; padding: 0; background: #fff;
-                -webkit-print-color-adjust: exact;
-                print-color-adjust: exact;
-                color-adjust: exact;
+            body {
+                background: #FFFFFF !important;
+                margin: 0 !important;
+                padding: 0 !important;
             }
-            .action-bar { display: none !important; }
-            .preview-wrap { padding: 0; }
-            .a4-page {
-                width: 210mm; min-height: auto;
-                padding: 8mm; margin: 0;
-                box-shadow: none;
-                page-break-after: always;
+
+            .toolbar-cetak,
+            .lembar-label {
+                display: none !important;
             }
-            .a4-page:last-child { page-break-after: auto; }
-            @page { size: A4 portrait; margin: 0; }
+
+            .preview-area {
+                padding: 0 !important;
+                gap: 0 !important;
+                display: block !important;
+            }
+
+            .a4-sheet {
+                width: 100% !important;
+                min-height: auto !important;
+                height: auto !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                border: none !important;
+                box-shadow: none !important;
+                page-break-after: always !important;
+                break-after: page !important;
+                page-break-inside: avoid !important;
+                break-inside: avoid !important;
+                display: grid !important;
+                grid-template-columns: repeat(2, 85.6mm) !important;
+                grid-template-rows: repeat(4, 53.98mm) !important;
+                gap: 6mm 10.8mm !important;
+                justify-content: center !important;
+                align-content: center !important;
+            }
+
+            .a4-sheet:last-of-type {
+                page-break-after: auto !important;
+                break-after: auto !important;
+            }
+
+            .id1-card-print-box {
+                box-shadow: none !important;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
         }
     </style>
+    @stack('head')
+    @stack('styles')
 </head>
 <body>
 
-{{-- Action Bar --}}
-<div class="action-bar">
-    <div>
-        <h2>Cetak Massal Kartu Pelajar</h2>
-        <p>{{ $kartu->count() }} kartu siap dicetak - Layout 2 kolom, kertas A4</p>
-    </div>
-    <div style="display:flex;gap:.75rem;align-items:center;">
-        <a href="{{ route('admin.kartu_pelajar.index') }}" class="btn-back">&larr; Kembali</a>
-        <button onclick="window.print()" class="btn-print">Cetak Sekarang</button>
-    </div>
-</div>
-
-{{-- Print area --}}
-<div class="preview-wrap">
-
-    @if($kartu->isEmpty())
-        <div class="a4-page">
-            <div class="empty-state">
-                <p style="font-size:2rem;margin-bottom:1rem"></p>
-                <p style="font-weight:700;font-size:1rem;color:#111">Belum ada kartu pelajar yang diterbitkan.</p>
-                <p style="margin-top:.5rem">Terbitkan kartu terlebih dahulu dari halaman Kartu Pelajar.</p>
-            </div>
+    {{-- Toolbar Layar --}}
+    <div class="toolbar-cetak">
+        <div class="toolbar-info">
+            <h1>Cetak Massal Kartu Pelajar A4</h1>
+            <p>Total {{ $kartu->count() }} kartu siap dicetak dalam format standar ID-1 (85.6 x 53.98 mm), dilengkapi NIS & NISN.</p>
         </div>
-    @else
-        @php
-            $namaLembaga = setting('nama_lembaga',  'PKBM Pintar Berbakat');
-            $alamat      = setting('alamat_lembaga', 'Jl. Pendidikan No. 1');
-            $telp        = setting('telepon_lembaga', '(021) 1234-5678');
-            $halamanKartu = $kartu->chunk(8);
-        @endphp
 
-        @foreach($halamanKartu as $kelompok)
-        <div class="a4-page">
-            @foreach($kelompok as $k)
-            @php $s = $k->murid; @endphp
-            <div class="kartu">
+        <div class="toolbar-tabs">
+            <button type="button" class="tab-btn aktif" id="tab-depan" onclick="gantiModeCetak('depan')">
+                Tampak Depan Saja
+            </button>
+            <button type="button" class="tab-btn" id="tab-duplex" onclick="gantiModeCetak('duplex')">
+                Siap Bolak-Balik (Duplex)
+            </button>
+            <button type="button" class="tab-btn" id="tab-belakang" onclick="gantiModeCetak('belakang')">
+                Tampak Belakang Saja
+            </button>
+        </div>
 
-                {{-- HEADER --}}
-                <div class="kartu-header">
-                    <div class="kartu-logo">
-                        @php $logoPath = 'PKBM Pintar Berbakat.jpg.jpeg'; @endphp
-                        @if(file_exists(storage_path('app/public/' . $logoPath)))
-                            <img src="{{ asset('storage/' . $logoPath) }}" alt="Logo">
-                        @else
-                            <div class="kartu-logo-ph">PKBM</div>
-                        @endif
-                    </div>
-                    <div class="kartu-inst">
-                        <h2>{{ $namaLembaga }}</h2>
-                        <p>{{ Str::limit($alamat, 50) }} | {{ $telp }}</p>
-                    </div>
-                    <div class="kartu-badge">Kartu<br>Pelajar</div>
+        <div class="toolbar-actions">
+            <a href="{{ route('admin.kartu_pelajar.index') }}" class="btn-kembali">
+                &larr; Kembali
+            </a>
+            <button type="button" onclick="window.print()" class="btn-cetak">
+                Cetak Dokumen
+            </button>
+        </div>
+    </div>
+
+    {{-- Area Lembar Cetak --}}
+    <div class="preview-area">
+        @if($kartu->isEmpty())
+            <div class="a4-sheet" style="display: flex; align-items: center; justify-content: center; text-align: center;">
+                <div style="color: #64748B;">
+                    <h3 style="font-size: 1.2rem; color: #1E293B; margin-bottom: 0.5rem;">Belum Ada Kartu Pelajar yang Diterbitkan</h3>
+                    <p style="font-size: 0.85rem;">Terbitkan kartu murid terlebih dahulu melalui menu Kartu Pelajar.</p>
                 </div>
-
-                {{-- BODY --}}
-                <div class="kartu-body">
-                    <div class="kartu-photo">
-                        @if($s && $s->pasfoto_url && file_exists(storage_path('app/public/' . $s->pasfoto_url)))
-                            <img src="{{ asset('storage/' . $s->pasfoto_url) }}" alt="Foto">
-                        @else
-                            <div class="kartu-photo-ph">
-                                <span>{{ mb_substr($s->nama_lengkap ?? '??', 0, 2, 'UTF-8') }}</span>
-                                <span>PKBM</span>
-                            </div>
-                        @endif
-                    </div>
-
-                    <div class="kartu-info">
-                        <div>
-                            <div class="kartu-lbl">Nama Lengkap</div>
-                            <div class="kartu-val nama">{{ $s->nama_lengkap ?? '-' }}</div>
-                        </div>
-                        <div>
-                            <div class="kartu-lbl">No. Register</div>
-                            <div class="kartu-val mono">{{ $s->nomor_register ?? '-' }}</div>
-                        </div>
-                        @if($s && $s->program_pendidikan)
-                        <div>
-                            <div class="kartu-lbl">Program</div>
-                            <div class="kartu-val">{{ $s->program_pendidikan }}</div>
-                        </div>
-                        @endif
-                        @if($s && $s->tempat_lahir && $s->tanggal_lahir)
-                        <div>
-                            <div class="kartu-lbl">TTL</div>
-                            <div class="kartu-val">{{ $s->tempat_lahir }}, {{ \Carbon\Carbon::parse($s->tanggal_lahir)->format('d/m/Y') }}</div>
-                        </div>
-                        @endif
-                    </div>
-                </div>
-
-                {{-- FOOTER --}}
-                <div class="kartu-footer">
-                    <div>
-                        <div class="kartu-nomor">{{ $k->nomor_kartu }}</div>
-                        <div class="kartu-thn">Terbit: {{ $k->tanggal_terbit->format('d/m/Y') }}</div>
-                    </div>
-                    <div class="kartu-stempel">
-                        <div class="kartu-stempel-text">DOKUMEN RESMI<br>TERVALIDASI</div>
-                    </div>
-                </div>
-
             </div>
+        @else
+            @php
+                $kelompokKartu = $kartu->chunk(8);
+                $nomorLembar = 1;
+            @endphp
+
+            @foreach($kelompokKartu as $chunk)
+                @php
+                    $itemsDepan = $chunk->values();
+
+                    // Urutan cermin untuk pencetakan bolak-balik (duplex)
+                    // Halaman belakang dibalik secara horizontal (kiri ke kanan) agar presisi bolak-balik
+                    $itemsBelakang = collect();
+                    for ($baris = 0; $baris < 4; $baris++) {
+                        $idxKiri = $baris * 2;
+                        $idxKanan = $baris * 2 + 1;
+
+                        // Slot kiri belakang mengambil murid slot kanan depan
+                        if ($itemsDepan->has($idxKanan)) {
+                            $itemsBelakang->push($itemsDepan->get($idxKanan));
+                        } else {
+                            $itemsBelakang->push(null);
+                        }
+
+                        // Slot kanan belakang mengambil murid slot kiri depan
+                        if ($itemsDepan->has($idxKiri)) {
+                            $itemsBelakang->push($itemsDepan->get($idxKiri));
+                        } else {
+                            $itemsBelakang->push(null);
+                        }
+                    }
+                @endphp
+
+                {{-- Lembar Depan --}}
+                <div class="lembar-label sheet-group-depan">
+                    <span>Halaman {{ $nomorLembar++ }}: Tampak Depan (8 Kartu)</span>
+                    <span class="lembar-badge">Sisi Depan</span>
+                </div>
+                <div class="a4-sheet sheet-group-depan">
+                    @for($i = 0; $i < 8; $i++)
+                        @php $k = $itemsDepan->get($i); @endphp
+                        @if($k)
+                            <x-komponen.kartu-pelajar-id1 :kartu="$k" :murid="$k->murid" mode="depan" />
+                        @else
+                            <div class="id1-card-empty"></div>
+                        @endif
+                    @endfor
+                </div>
+
+                {{-- Lembar Belakang --}}
+                <div class="lembar-label sheet-group-belakang sheet-tersembunyi">
+                    <span>Halaman {{ $nomorLembar++ }}: Tampak Belakang (Ketentuan & Stempel)</span>
+                    <span class="lembar-badge">Sisi Belakang</span>
+                </div>
+                <div class="a4-sheet sheet-group-belakang sheet-tersembunyi">
+                    @for($i = 0; $i < 8; $i++)
+                        @php $k = $itemsBelakang->get($i); @endphp
+                        @if($k)
+                            <x-komponen.kartu-pelajar-id1 :kartu="$k" :murid="$k->murid" mode="belakang" />
+                        @else
+                            <div class="id1-card-empty"></div>
+                        @endif
+                    @endfor
+                </div>
             @endforeach
-        </div>
-        @endforeach
-    @endif
+        @endif
+    </div>
 
-</div>
+    <script>
+        function gantiModeCetak(mode) {
+            document.getElementById('tab-depan').classList.remove('aktif');
+            document.getElementById('tab-duplex').classList.remove('aktif');
+            document.getElementById('tab-belakang').classList.remove('aktif');
+
+            const sheetsDepan = document.querySelectorAll('.sheet-group-depan');
+            const sheetsBelakang = document.querySelectorAll('.sheet-group-belakang');
+
+            if (mode === 'depan') {
+                document.getElementById('tab-depan').classList.add('aktif');
+                sheetsDepan.forEach(function (el) { el.classList.remove('sheet-tersembunyi'); });
+                sheetsBelakang.forEach(function (el) { el.classList.add('sheet-tersembunyi'); });
+            } else if (mode === 'belakang') {
+                document.getElementById('tab-belakang').classList.add('aktif');
+                sheetsDepan.forEach(function (el) { el.classList.add('sheet-tersembunyi'); });
+                sheetsBelakang.forEach(function (el) { el.classList.remove('sheet-tersembunyi'); });
+            } else if (mode === 'duplex') {
+                document.getElementById('tab-duplex').classList.add('aktif');
+                sheetsDepan.forEach(function (el) { el.classList.remove('sheet-tersembunyi'); });
+                sheetsBelakang.forEach(function (el) { el.classList.remove('sheet-tersembunyi'); });
+            }
+        }
+    </script>
 
 </body>
 </html>

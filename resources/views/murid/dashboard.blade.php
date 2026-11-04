@@ -215,7 +215,7 @@
                         Kartu Pelajar Digital
                     </h3>
                     <p class="text-xs text-muted-600 mb-4 leading-relaxed">
-                        Kartu identitas resmi format standar ID-1 dilengkapi barcode dan QR autentikasi murid.
+                        Kartu identitas resmi format standar ID-1 dilengkapi Nomor Induk Siswa (NIS) dan NISN.
                     </p>
                 </div>
                 <div class="pt-4 border-t border-surface-border">

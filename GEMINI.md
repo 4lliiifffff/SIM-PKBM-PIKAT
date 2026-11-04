@@ -72,3 +72,8 @@ Dokumen ini mereferensikan dan menegakkan seluruh aturan resmi yang didefinisika
 
 
 
+15. **Wajib Larangan Penggunaan Kode QR (Zero QR Code Enforcement)**:
+    - Sistem SIMPIKAT secara tegas **TIDAK MENGGUNAKAN FITUR KODE QR (QR CODE)** dalam modul apa pun (login, presensi, verifikasi fisik, atau cetak kartu).
+    - Kartu Pelajar Digital ID-1 resmi mengandalkan Nomor Induk Siswa (NIS lokal PKBM 8 digit), Nomor Induk Siswa Nasional (NISN 10 digit Dapodik), Nomor Register Buku Induk Abadi, serta Stempel Pengesahan Satuan Pendidikan resmi. Sisi belakang kartu memuat Syarat dan Ketentuan serta stempel validasi resmi kepala satuan pendidikan tanpa kode QR.
+    - Autentikasi masuk ke sistem menggunakan formulir multi-identifier (Username, Email, NISN, NIS, atau Nomor Register) dan kata sandi akun tanpa kode QR.
+    - Seluruh dependensi generator QR dilarang dipasang dan seluruh tampilan visual kartu bersih dari kode QR.

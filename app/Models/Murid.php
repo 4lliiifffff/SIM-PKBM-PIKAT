@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Models;
 
-use App\Services\LayananTokenQr;
+use App\Services\LayananKartuPelajar;
 use App\Traits\DapatDicariMeili;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -259,7 +259,7 @@ class Murid extends Model
         });
 
         static::created(function (self $murid) {
-            $service = new LayananTokenQr;
+            $service = new LayananKartuPelajar;
             $service->terbitkanKartu($murid);
         });
     }

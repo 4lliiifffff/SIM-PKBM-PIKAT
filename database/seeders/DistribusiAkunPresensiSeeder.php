@@ -15,7 +15,7 @@ use App\Models\ProfilPimpinan;
 use App\Models\RaporAkademik;
 use App\Models\Rombel;
 use App\Models\TahunAjaran;
-use App\Services\LayananTokenQr;
+use App\Services\LayananKartuPelajar;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
@@ -1145,7 +1145,7 @@ class DistribusiAkunPresensiSeeder extends Seeder
             ],
         ];
 
-        $layananQr = new LayananTokenQr;
+        $layananKartuPelajar = new LayananKartuPelajar;
         $defaultPasswordHash = Hash::make('password123');
 
         DB::beginTransaction();
@@ -1155,7 +1155,7 @@ class DistribusiAkunPresensiSeeder extends Seeder
                 $tutorMap,
                 $rombelMap,
                 $tahunAjaranAktif,
-                $layananQr,
+                $layananKartuPelajar,
                 $defaultPasswordHash
             ) {
                 foreach ($muridList as $index => $item) {
@@ -1291,7 +1291,7 @@ class DistribusiAkunPresensiSeeder extends Seeder
 
                     // Terbitkan Kartu Pelajar Digital jika belum ada
                     if (! KartuPelajarDigital::where('peserta_didik_id', $murid->id)->exists()) {
-                        $layananQr->terbitkanKartu($murid);
+                        $layananKartuPelajar->terbitkanKartu($murid);
                     }
                 }
 

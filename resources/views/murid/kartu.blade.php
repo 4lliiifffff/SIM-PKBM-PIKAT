@@ -13,326 +13,136 @@
 @push('head')
     {{-- Client-side PDF generation --}}
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js" integrity="sha512-GsLlZN/3F2ErC5ifS5QtgpiJtWd43JWSuIgh7mbzZ8zBps+dvLusV+eNQATqgA/HdeKFVgA5v3S/cIrLF7QnIg==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
-
-
 @endpush
 
 @section('konten')
-    <div class="flex flex-col items-center justify-center p-4">
-                
-                @if($kartu && $kartu->status === 'aktif')
-                    {{-- Interactive 3D Flip Card --}}
-                    <div class="preview-wrapper" id="card-click-trigger">
-                        <div class="card-rotator" id="card-interactive-element">
-                            
-                            {{-- ==========================================
-                                 CARD FRONT
-                                 ========================================== --}}
-                            <div class="card-face-layout card-face-front">
-                                {{-- Header --}}
-                                <header class="card-header-bar">
-                                    <div class="header-logo-shield">
-                                        <img src="{{ asset('storage/PKBM Pintar Berbakat.jpg.jpeg') }}" alt="Logo PKBM" class="w-full h-full object-cover">
-                                    </div>
-                                    <div class="text-center flex-1 px-3 leading-tight">
-                                        <h2 class="text-[9.5px] font-black uppercase text-white tracking-wide mt-0.5">{{ setting('nama_lembaga', 'PKBM Pintar Berbakat') }}</h2>
-                                        <p class="text-[5.5px] text-slate-200 tracking-wide mt-0.5">{{ setting('alamat_lembaga', 'Jl. Pendidikan No. 1, Kota Jakarta Pusat') }} | Telp: {{ setting('telepon_lembaga', '(021) 1234-5678') }}</p>
-                                    </div>
-                                    <div class="w-[38px]"></div>
-                                </header>
-                                
-                                {{-- Body --}}
-                                <div class="card-body-section">
-                                    {{-- Photo --}}
-                                    <div class="w-[95px] h-[125px] rounded border border-navy-800 overflow-hidden bg-slate-200 shrink-0 flex items-center justify-center">
-                                        @if($murid->pasfoto_url)
-                                            <img src="{{ asset('storage/' . $murid->pasfoto_url) }}" alt="Foto Murid" class="w-full h-full object-cover">
-                                        @else
-                                            <div class="w-full h-full bg-navy-800 text-white flex flex-col items-center justify-center font-extrabold tracking-wider select-none">
-                                                <span class="text-3xl font-mono uppercase">{{ mb_substr($murid->nama_lengkap, 0, 2, 'UTF-8') }}</span>
-                                                <span class="text-[8px] opacity-75 font-sans mt-1 uppercase">SIMPIKAT</span>
-                                            </div>
-                                        @endif
-                                    </div>
-                                    
-                                    {{-- Info fields --}}
-                                    <div class="flex-1 min-w-0">
-                                        <h3 class="card-front-title">KARTU PELAJAR MURID</h3>
-                                        
-                                        <table class="card-info-table">
-                                            <tr>
-                                                <td class="card-info-label">Nama Lengkap</td>
-                                                <td class="card-info-sep">:</td>
-                                                <td class="card-info-value uppercase">{{ $murid->nama_lengkap }}</td>
-                                            </tr>
-                                            <tr>
-                                                <td class="card-info-label">NISN</td>
-                                                <td class="card-info-sep">:</td>
-                                                <td class="card-info-value font-mono">{{ $murid->nisn ?? '0012345678' }}</td>
-                                            </tr>
-                                            <tr>
-                                                <td class="card-info-label">T.T.L</td>
-                                                <td class="card-info-sep">:</td>
-                                                <td class="card-info-value font-semibold">
-                                                    {{ $murid->tempat_lahir ?? 'Jakarta' }}, {{ $murid->tanggal_lahir?->translatedFormat('d F Y') ?? '12 Mei 2008' }}
-                                                </td>
-                                            </tr>
-                                            <tr>
-                                                <td class="card-info-label">Kelas</td>
-                                                <td class="card-info-sep">:</td>
-                                                <td class="card-info-value font-semibold">{{ $murid->program_pendidikan }}</td>
-                                            </tr>
-                                            <tr>
-                                                <td class="card-info-label">Alamat</td>
-                                                <td class="card-info-sep">:</td>
-                                                <td class="card-info-value font-medium text-slate-600 leading-tight">{{ $murid->alamat_lengkap }}</td>
-                                            </tr>
-                                        </table>
-                                    </div>
-                                </div>
-                                
-                                {{-- Footer --}}
-                                <footer class="card-footer-bar">
-                                    <span class="footer-text-link">Register Buku Induk Abadi | {{ request()->getHost() }}</span>
-                                </footer>
-                            </div>
-                            
-                            {{-- ==========================================
-                                 CARD BACK
-                                 ========================================== --}}
-                            <div class="card-face-layout card-face-back">
-                                {{-- Header --}}
-                                <header class="card-header-bar">
-                                    <div class="header-logo-shield">
-                                        <img src="{{ asset('storage/PKBM Pintar Berbakat.jpg.jpeg') }}" alt="Logo PKBM" class="w-full h-full object-cover">
-                                    </div>
-                                    <div class="text-center flex-1 px-3 leading-tight">
-                                        <h2 class="text-[9.5px] font-black uppercase text-white tracking-wide mt-0.5">{{ setting('nama_lembaga', 'PKBM Pintar Berbakat') }}</h2>
-                                        <p class="text-[5.5px] text-slate-200 tracking-wide mt-0.5">{{ setting('alamat_lembaga', 'Jl. Pendidikan No. 1, Kota Jakarta Pusat') }} | Telp: {{ setting('telepon_lembaga', '(021) 1234-5678') }}</p>
-                                    </div>
-                                    <div class="w-[38px]"></div>
-                                </header>
-                                
-                                {{-- Body --}}
-                                <div class="card-body-section gap-4">
-                                    <div class="flex-1 min-w-0">
-                                        <h3 class="card-terms-title">SYARAT DAN KETENTUAN</h3>
-                                        <ul class="card-terms-list">
-                                            <li>Kartu ini merupakan identitas resmi pemegang kartu selama menjadi murid aktif dan tidak dapat dipindahtangankan kepada pihak lain.</li>
-                                            <li>Pemegang kartu wajib membawa dan menunjukkan kartu ini saat menggunakan fasilitas sekolah atau mengikuti kegiatan resmi kependidikan.</li>
-                                            <li>Apabila kartu ini hilang atau rusak, pemegang kartu segera melapor ke bagian tata usaha, dan bagi yang menemukan harap mengembalikan ke alamat sekolah yang tertera.</li>
-                                        </ul>
-                                    </div>
-                                    
-                                    {{-- Official Seal & Badge frame --}}
-                                    <div class="shrink-0 text-center flex flex-col items-center justify-center gap-1 self-center w-24 p-2 bg-slate-50/80 rounded-xl border border-slate-200/80">
-                                        <div class="w-10 h-10 rounded-full border-2 border-dashed border-navy-800 flex items-center justify-center text-navy-800 mb-0.5">
-                                            <x-komponen.ikon nama="shield" kelas="w-5 h-5" />
-                                        </div>
-                                        <p class="text-[6px] text-navy-800 font-black uppercase tracking-wider leading-tight">DOKUMEN RESMI</p>
-                                        <p class="text-[5px] text-slate-500 font-bold uppercase tracking-wider font-mono">TERVALIDASI</p>
-                                    </div>
-                                </div>
-                                
-                                {{-- Footer --}}
-                                <footer class="card-footer-bar">
-                                    <span class="footer-text-link">Register Buku Induk Abadi | {{ request()->getHost() }}</span>
-                                </footer>
-                            </div>
-                            
-                        </div>
+    <div class="flex flex-col items-center justify-center p-2 sm:p-4">
+        
+        @if($kartu && $kartu->status === 'aktif')
+            {{-- Header Teks Ringkas --}}
+            <div class="text-center mb-6 max-w-lg">
+                <span class="px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-navy-50 text-navy-800 border border-navy-200">
+                    Standar ID-1 ISO/IEC 7810
+                </span>
+                <h1 class="text-2xl sm:text-3xl font-black text-ink-900 tracking-tight mt-2">
+                    Kartu Pelajar Digital
+                </h1>
+                <p class="text-xs sm:text-sm text-muted-600 mt-1">
+                    Ketuk kartu di bawah untuk melihat sisi sebaliknya (tampak depan dan belakang).
+                </p>
+            </div>
+
+            {{-- Kartu Interaktif 3D Flip Menggunakan Komponen Terpusat --}}
+            <div class="w-full flex justify-center">
+                <x-komponen.kartu-pelajar-id1 :kartu="$kartu" :murid="$murid" mode="flip" idWrapper="murid-preview-card" />
+            </div>
+
+            {{-- Dynamic PDF Export Container (Off-Screen untuk html2pdf) --}}
+            <div style="position: absolute; left: -9999px; top: -9999px; pointer-events: none; width: 85.6mm;">
+                <div id="pdf-print-container">
+                    {{-- Sisi Depan Cetak --}}
+                    <div id="print-front" style="width: 85.6mm; height: 53.98mm; overflow: hidden; margin: 0; padding: 0;">
+                        <x-komponen.kartu-pelajar-id1 :kartu="$kartu" :murid="$murid" mode="depan" />
                     </div>
 
-                    {{-- Dynamic PDF Export Container (Positioned off-screen so html2canvas renders correctly and fully opaque to preserve ClearType/font-smoothing) --}}
-                    <div style="position: absolute; left: -9999px; top: -9999px; pointer-events: none; width: 85.6mm;">
-                        <div id="pdf-print-container">
-                        {{-- Front --}}
-                        <div class="print-card-face" id="print-front">
-                            <header class="print-header">
-                                <div style="width: 8.5mm; height: 8.5mm; border-radius: 50%; background-color: #FFFFFF; display: flex; align-items: center; justify-content: center; overflow: hidden;">
-                                    <img src="{{ asset('storage/PKBM Pintar Berbakat.jpg.jpeg') }}" alt="Logo" style="width: 100%; height: 100%; object-fit: cover;">
-                                </div>
-                                <div style="text-align: center; flex: 1; padding: 0 3mm; line-height: 1.1;">
-                                    <h2 style="font-size: 1.8mm; font-weight: 900; margin: 0.1mm 0 0 0; text-transform: uppercase; color: #FFFFFF; letter-spacing: 0.03mm;">{{ setting('nama_lembaga', 'PKBM Pintar Berbakat') }}</h2>
-                                    <p style="font-size: 1.0mm; margin: 0.1mm 0 0 0; color: #E2E8F0; letter-spacing: 0.01mm;">{{ setting('alamat_lembaga', 'Jl. Pendidikan No. 1, Kota Jakarta Pusat') }} | Telp: {{ setting('telepon_lembaga', '(021) 1234-5678') }}</p>
-                                </div>
-                                <div style="width: 8.5mm; height: 8.5mm;"></div>
-                            </header>
-                            
-                            <div class="print-body" style="align-items: center;">
-                                <div style="width: 20mm; height: 26mm; border-radius: 1.2mm; border: 0.25mm solid #1B3A78; overflow: hidden; background-color: #F1F5F9; flex-shrink: 0; display: flex; align-items: center; justify-content: center; box-sizing: border-box;">
-                                    @if($murid->pasfoto_url)
-                                        <img src="{{ asset('storage/' . $murid->pasfoto_url) }}" style="width: 100%; height: 100%; object-fit: cover;">
-                                    @else
-                                        <div style="width: 100%; height: 100%; background-color: #1B3A78; color: #FFFFFF; display: flex; flex-direction: column; align-items: center; justify-content: center; font-weight: 900; text-transform: uppercase;">
-                                            <span style="font-size: 6.5mm; line-height: 1;">{{ mb_substr($murid->nama_lengkap, 0, 2, 'UTF-8') }}</span>
-                                            <span style="font-size: 1.6mm; opacity: 0.75; margin-top: 1mm; letter-spacing: 0.1mm;">SIMPIKAT</span>
-                                        </div>
-                                    @endif
-                                </div>
-                                <div style="flex: 1; display: flex; flex-direction: column; justify-content: space-between; height: 26mm;">
-                                    <h3 style="font-size: 2.7mm; font-weight: 900; color: #1B3A78; margin: 0 0 1.2mm 0; letter-spacing: 0.15mm; text-transform: uppercase;">KARTU PELAJAR MURID</h3>
-                                    
-                                    <table style="width: 100%; text-align: left; font-size: 1.8mm; line-height: 1.35; border-collapse: collapse; margin-bottom: 0.5mm;">
-                                        <tr style="vertical-align: top;">
-                                            <td style="width: 14mm; font-weight: bold; color: #1B3A78;">Nama Lengkap</td>
-                                            <td style="width: 2mm; font-weight: bold; color: #1B3A78;">:</td>
-                                            <td style="font-weight: 800; color: #1E293B; text-transform: uppercase;">{{ $murid->nama_lengkap }}</td>
-                                        </tr>
-                                        <tr style="vertical-align: top;">
-                                            <td style="font-weight: bold; color: #1B3A78;">NISN</td>
-                                            <td style="font-weight: bold; color: #1B3A78;">:</td>
-                                            <td style="font-weight: 800; color: #1E293B;">{{ $murid->nisn ?? '0012345678' }}</td>
-                                        </tr>
-                                        <tr style="vertical-align: top;">
-                                            <td style="font-weight: bold; color: #1B3A78;">T.T.L</td>
-                                            <td style="font-weight: bold; color: #1B3A78;">:</td>
-                                            <td style="font-weight: 800; color: #1E293B;">{{ $murid->tempat_lahir ?? 'Jakarta' }}, {{ $murid->tanggal_lahir?->translatedFormat('d F Y') ?? '12 Mei 2008' }}</td>
-                                        </tr>
-                                        <tr style="vertical-align: top;">
-                                            <td style="font-weight: bold; color: #1B3A78;">Kelas</td>
-                                            <td style="font-weight: bold; color: #1B3A78;">:</td>
-                                            <td style="font-weight: 800; color: #1E293B;">{{ $murid->program_pendidikan }}</td>
-                                        </tr>
-                                        <tr style="vertical-align: top;">
-                                            <td style="font-weight: bold; color: #1B3A78;">Alamat</td>
-                                            <td style="font-weight: bold; color: #1B3A78;">:</td>
-                                            <td style="color: #475569; font-weight: 500; font-size: 1.5mm; line-height: 1.15;">{{ $murid->alamat_lengkap }}</td>
-                                        </tr>
-                                    </table>
-                                </div>
-                            </div>
-                            
-                            <footer class="print-footer">
-                                <span style="font-size: 1.6mm; font-weight: 500;">Register Buku Induk Abadi | {{ request()->getHost() }}</span>
-                            </footer>
-                        </div>
-                        
-                        {{-- Back --}}
-                        <div class="print-card-face print-card-face-back" id="print-back" style="page-break-before: always;">
-                             <header class="print-header">
-                                  <div style="width: 8.5mm; height: 8.5mm; border-radius: 50%; background-color: #FFFFFF; display: flex; align-items: center; justify-content: center; overflow: hidden;">
-                                      <img src="{{ asset('storage/PKBM Pintar Berbakat.jpg.jpeg') }}" alt="Logo" style="width: 100%; height: 100%; object-fit: cover;">
-                                  </div>
-                                  <div style="text-align: center; flex: 1; padding: 0 3mm; line-height: 1.1;">
-                                      <h2 style="font-size: 1.8mm; font-weight: 900; margin: 0.1mm 0 0 0; text-transform: uppercase; color: #FFFFFF; letter-spacing: 0.03mm;">{{ setting('nama_lembaga', 'PKBM Pintar Berbakat') }}</h2>
-                                      <p style="font-size: 1.0mm; margin: 0.1mm 0 0 0; color: #E2E8F0; letter-spacing: 0.01mm;">{{ setting('alamat_lembaga', 'Jl. Pendidikan No. 1, Kota Jakarta Pusat') }} | Telp: {{ setting('telepon_lembaga', '(021) 1234-5678') }}</p>
-                                  </div>
-                                  <div style="width: 8.5mm; height: 8.5mm;"></div>
-                             </header>
-                             
-                             <div class="print-body" style="padding: 3mm 4mm;">
-                                 <div style="flex: 1; display: flex; flex-direction: column; justify-content: space-between; height: 26mm;">
-                                     <div>
-                                         <h3 style="font-size: 2.2mm; font-weight: 900; color: #1B3A78; margin: 0 0 1.5mm 0; letter-spacing: 0.05mm; text-transform: uppercase;">SYARAT DAN KETENTUAN</h3>
-                                         <ul style="font-size: 1.55mm; color: #475569; padding-left: 3mm; margin: 0; line-height: 1.35; list-style-type: disc;">
-                                             <li style="margin-bottom: 0.8mm;">Kartu ini merupakan identitas resmi pemegang kartu selama menjadi murid aktif dan tidak dapat dipindahtangankan kepada pihak lain.</li>
-                                             <li style="margin-bottom: 0.8mm;">Pemegang kartu wajib membawa dan menunjukkan kartu ini saat menggunakan fasilitas sekolah atau mengikuti kegiatan resmi kependidikan.</li>
-                                             <li style="margin-bottom: 0;">Apabila kartu ini hilang atau rusak, pemegang kartu segera melapor ke bagian tata usaha, dan bagi yang menemukan harap mengembalikan ke alamat sekolah yang tertera.</li>
-                                         </ul>
-                                     </div>
-                                 </div>
-                                 <div style="width: 20mm; text-align: center; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1mm;">
-                                     <div style="background-color: #FFFFFF; padding: 2mm 1.5mm; border-radius: 1.5mm; border: 0.3mm solid #1B3A78; display: inline-block; text-align: center; width: 18mm;">
-                                         <p style="font-size: 1.5mm; font-weight: 900; margin: 0; color: #1B3A78; text-transform: uppercase; letter-spacing: 0.05mm; line-height: 1.2;">DOKUMEN RESMI</p>
-                                         <p style="font-size: 1.2mm; font-weight: bold; margin: 0.5mm 0 0 0; color: #64748B; font-family: monospace; text-transform: uppercase;">TERVALIDASI</p>
-                                     </div>
-                                </div>
-                            </div>
-                            
-                            <footer class="print-footer">
-                                 <span style="font-size: 1.6mm; font-weight: 500;">Register Buku Induk Abadi | {{ request()->getHost() }}</span>
-                             </footer>
-                        </div>
+                    {{-- Sisi Belakang Cetak --}}
+                    <div id="print-back" style="width: 85.6mm; height: 53.98mm; overflow: hidden; margin: 0; padding: 0; page-break-before: always;">
+                        <x-komponen.kartu-pelajar-id1 :kartu="$kartu" :murid="$murid" mode="belakang" />
                     </div>
-                    </div>
+                </div>
+            </div>
 
-                    {{-- Actions Controls --}}
-                    <div class="card-controls mt-8 flex flex-col items-center gap-4 w-full max-w-[600px]">
-                        <div class="flex flex-col sm:flex-row items-center gap-2.5 w-full sm:w-auto">
-                            <x-komponen.ui.tombol id="btn-card-rotate" varian="secondary" ukuran="md" ikon="refresh" kelas="w-full sm:w-auto justify-center">
-                                Putar Kartu
-                            </x-komponen.ui.tombol>
-                            <x-komponen.ui.tombol id="btn-download-pdf" varian="primary" ukuran="md" ikon="download" kelas="w-full sm:w-auto justify-center">
-                                Unduh PDF Kartu
-                            </x-komponen.ui.tombol>
-                        </div>
-                        <p class="info-note text-xs text-muted-600 text-center leading-relaxed">
-                            <strong>Petunjuk:</strong> Ketuk kartu di atas atau klik tombol <em>Putar Kartu</em> untuk membalik sisi kartu. Klik <em>Unduh PDF Kartu</em> untuk mengunduh dokumen kartu pelajar standar ID-1 (85.6 x 53.98 mm).
-                        </p>
-                    </div>
+            {{-- Panel Kontrol Aksi --}}
+            <div class="mt-8 flex flex-col items-center gap-4 w-full max-w-[500px]">
+                <div class="flex flex-col sm:flex-row items-center gap-2.5 w-full justify-center">
+                    <x-komponen.ui.tombol id="btn-card-rotate" varian="secondary" ukuran="md" ikon="refresh" kelas="w-full sm:w-auto justify-center min-h-[44px]">
+                        Putar Sisi Kartu
+                    </x-komponen.ui.tombol>
+                    <x-komponen.ui.tombol id="btn-download-pdf" varian="primary" ukuran="md" ikon="download" kelas="w-full sm:w-auto justify-center min-h-[44px]">
+                        Unduh PDF Kartu
+                    </x-komponen.ui.tombol>
+                </div>
+                <div class="bg-surface-base border border-surface-border rounded-xl p-3.5 text-center text-xs text-muted-600 leading-relaxed max-w-md">
+                    <p>
+                        <strong>Informasi:</strong> Kartu ini telah dilengkapi Nomor Induk Siswa (NIS), NISN Dapodik, Nomor Register Buku Induk Abadi, serta stempel pengesahan dokumen resmi PKBM Pintar Berbakat.
+                    </p>
+                </div>
+            </div>
 
-                    <script>
-                        document.addEventListener('DOMContentLoaded', () => {
-                            const cardTrigger = document.getElementById('card-click-trigger');
-                            const cardElement = document.getElementById('card-interactive-element');
-                            const btnFlip = document.getElementById('btn-card-rotate');
-                            const btnPdf = document.getElementById('btn-download-pdf');
+            <script>
+                document.addEventListener('DOMContentLoaded', () => {
+                    const rotator = document.getElementById('murid-preview-card-rotator');
+                    const btnFlip = document.getElementById('btn-card-rotate');
+                    const btnPdf = document.getElementById('btn-download-pdf');
 
-                            // Toggle flip
-                            const performFlip = () => {
-                                cardElement.classList.toggle('flipped');
+                    // Toggle flip kartu
+                    const toggleFlip = () => {
+                        if (rotator) {
+                            rotator.classList.toggle('flipped');
+                        }
+                    };
+
+                    if (btnFlip) {
+                        btnFlip.addEventListener('click', (e) => {
+                            e.stopPropagation();
+                            toggleFlip();
+                        });
+                    }
+
+                    // Ekspor ke format PDF 2 Halaman Duplex Standar ID-1
+                    if (btnPdf) {
+                        btnPdf.addEventListener('click', (e) => {
+                            e.stopPropagation();
+
+                            const opt = {
+                                margin: 0,
+                                filename: "kartu_pelajar_{{ Str::slug($murid->nama_lengkap ?? 'murid', '_') }}.pdf",
+                                image: { type: 'jpeg', quality: 0.98 },
+                                html2canvas: {
+                                    scale: 3,
+                                    useCORS: true,
+                                    letterRendering: true,
+                                    scrollX: 0,
+                                    scrollY: 0
+                                },
+                                jsPDF: { unit: 'mm', format: [85.6, 53.98], orientation: 'landscape' },
+                                pagebreak: { mode: 'before', before: '#print-back' }
                             };
 
-                            cardTrigger.addEventListener('click', performFlip);
-                            btnFlip.addEventListener('click', (e) => {
-                                e.stopPropagation();
-                                performFlip();
-                            });
+                            const element = document.getElementById('pdf-print-container');
+                            const originalContent = btnPdf.innerHTML;
 
-                            // Generate and download PDF using html2pdf
-                            btnPdf.addEventListener('click', (e) => {
-                                e.stopPropagation();
-                                const opt = {
-                                    margin:       0,
-                                    filename:     "kartu_pelajar_{{ Str::slug($murid->nama_lengkap, '_') }}.pdf",
-                                    image:        { type: 'jpeg', quality: 0.98 },
-                                    html2canvas:  { 
-                                        scale: 3, 
-                                        useCORS: true, 
-                                        letterRendering: true,
-                                        scrollX: 0,
-                                        scrollY: 0
-                                    },
-                                    jsPDF:        { unit: 'mm', format: [85.6, 53.98], orientation: 'landscape' },
-                                    pagebreak:    { mode: 'before', before: '#print-back' }
-                                };
+                            btnPdf.innerHTML = "<span>Sedang Menyiapkan Dokumen PDF</span>";
+                            btnPdf.disabled = true;
 
-                                // Load print element
-                                const element = document.getElementById('pdf-print-container');
-                                
-                                // Show loading feedback
-                                const originalText = btnPdf.innerHTML;
-                                btnPdf.innerHTML = "<span>Sedang Membuat PDF...</span>";
-                                btnPdf.disabled = true;
-
-                                html2pdf().set(opt).from(element).save().then(() => {
-                                    btnPdf.innerHTML = originalText;
-                                    btnPdf.disabled = false;
-                                }).catch((err) => {
-                                    console.error("PDF generation error: ", err);
-                                    btnPdf.innerHTML = originalText;
-                                    btnPdf.disabled = false;
-                                    window.notifikasi.error("Gagal mengunduh PDF kartu pelajar. Silakan coba kembali.", "Unduh Gagal");
-                                });
+                            html2pdf().set(opt).from(element).save().then(() => {
+                                btnPdf.innerHTML = originalContent;
+                                btnPdf.disabled = false;
+                            }).catch((err) => {
+                                console.error("Kesalahan pembuatan PDF:", err);
+                                btnPdf.innerHTML = originalContent;
+                                btnPdf.disabled = false;
+                                alert("Terjadi kendala saat mengunduh PDF kartu pelajar. Silakan coba kembali.");
                             });
                         });
-                    </script>
-                @else
-                    {{-- Warning if not issued yet --}}
-                    <div class="bg-white rounded-2xl border border-surface-border p-10 max-w-[28rem] text-center shadow-xs">
-                        <div class="w-16 h-16 rounded-full bg-status-warning-bg text-status-warning border border-status-warning-border flex items-center justify-center mx-auto mb-6">
-                            <x-komponen.ikon nama="alert" kelas="w-8 h-8" />
-                        </div>
-                        <h2 class="text-lg font-bold text-ink-900 mb-2">Kartu Belum Diterbitkan</h2>
-                        <p class="text-xs text-muted-600 leading-relaxed mb-6">
-                            Kartu pelajar digital Anda belum diterbitkan oleh bagian administrasi. Silakan hubungi admin PKBM Pintar Berbakat untuk meminta penerbitan kartu identitas resmi Anda.
-                        </p>
-                        <x-komponen.ui.tombol tautan="{{ route('murid.dashboard') }}" varian="secondary" ukuran="md" kelas="w-full justify-center">
-                            Kembali ke Dashboard
-                        </x-komponen.ui.tombol>
-                    </div>
-                @endif
-                
+                    }
+                });
+            </script>
+        @else
+            {{-- Peringatan jika kartu belum diterbitkan --}}
+            <div class="bg-white rounded-2xl border border-surface-border p-8 sm:p-10 max-w-[28rem] text-center shadow-xs">
+                <div class="w-16 h-16 rounded-full bg-status-warning-bg text-status-warning border border-status-warning-border flex items-center justify-center mx-auto mb-6">
+                    <x-komponen.ikon nama="alert" kelas="w-8 h-8" />
+                </div>
+                <h2 class="text-lg font-bold text-ink-900 mb-2">Kartu Belum Diterbitkan</h2>
+                <p class="text-xs text-muted-600 leading-relaxed mb-6">
+                    Kartu pelajar digital Anda saat ini belum diterbitkan oleh bagian tata usaha. Silakan hubungi bagian administrasi PKBM Pintar Berbakat untuk penerbitan kartu identitas resmi Anda.
+                </p>
+                <x-komponen.ui.tombol tautan="{{ route('murid.dashboard') }}" varian="secondary" ukuran="md" kelas="w-full justify-center min-h-[44px]">
+                    Kembali ke Dashboard
+                </x-komponen.ui.tombol>
+            </div>
+        @endif
+        
     </div>
 @endsection

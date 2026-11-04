@@ -68,8 +68,13 @@ class KartuPelajarDigital extends Model
         $this->attributes['peserta_didik_id'] = $val;
     }
 
-    public static function buatTokenQrUnik(): string
+    public static function buatTokenUnik(): string
     {
         return Str::random(32);
+    }
+
+    public static function buatTokenQrUnik(): string
+    {
+        return self::buatTokenUnik();
     }
 }

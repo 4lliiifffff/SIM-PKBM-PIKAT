@@ -11,17 +11,17 @@ use Illuminate\View\View;
 class VerifikasiKartuController extends Controller
 {
     /**
-     * Halaman Publik QR Validator tanpa autentikasi login (`/verifikasi/kartu/{token_qr}`).
+     * Halaman publik verifikasi keabsahan kartu pelajar digital tanpa autentikasi login.
      */
-    public function verifikasi(string $token_qr): View
+    public function verifikasi(string $token): View
     {
         $kartu = KartuPelajarDigital::with('murid')
-            ->where('token_qr', $token_qr)
+            ->where('token_qr', $token)
             ->first();
 
         return view('publik.verifikasi_kartu', [
             'kartu' => $kartu,
-            'tokenQr' => $token_qr,
+            'token' => $token,
         ]);
     }
 }

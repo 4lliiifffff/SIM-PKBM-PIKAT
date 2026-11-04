@@ -48,8 +48,8 @@ Route::group([], function () {
     // Halaman Galeri Foto Publik
     Route::get('/galeri', [GaleriPublikController::class, 'index'])->name('galeri.index');
 
-    // Public QR Validator Kartu Pelajar Digital
-    Route::get('/verifikasi/kartu/{token_qr}', [VerifikasiKartuController::class, 'verifikasi'])->name('verifikasi.kartu');
+    // Verifikasi Keabsahan Kartu Pelajar Digital
+    Route::get('/verifikasi/kartu/{token}', [VerifikasiKartuController::class, 'verifikasi'])->name('verifikasi.kartu');
 
     // Pendaftaran PMB Publik (Calon Murid)
     Route::get('/pmb/daftar', [PmbPendaftaranController::class, 'index'])->name('pmb.daftar');

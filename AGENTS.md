@@ -53,7 +53,7 @@ Setiap AI-Agent **DILARANG KERAS** langsung menulis kode sebelum memahami strukt
   2. **Penerimaan Murid Baru (PMB) Online**: Alur pendaftaran multi-tahap, verifikasi berkas, dan konversi pesan konsultasi.
   3. **Buku Induk Register Abadi Murid**: Perekaman data permanen format komprehensif Bagian A s.d. L terintegrasi variabel Dapodik, validasi NIK/NISN, nomor register otomatis (REG-YYYY-XXXX), dan *Integrity Locking*.
   4. **Akademik, Kurikulum & Rombel**: Tahun ajaran, struktur Kurikulum Merdeka (Fase A s.d. F), rombongan belajar, penugasan tutor, dan e-Rapor format cetak A4.
-  5. **Kartu Pelajar Digital**: Standar kartu ID-1 dengan pasfoto dan barcode/QR.
+  5. **Kartu Pelajar Digital**: Standar kartu ID-1 resmi dengan pasfoto, NIS (8 digit lokal PKBM), NISN (10 digit nasional Dapodik), Nomor Register Buku Induk Abadi, dan Stempel Pengesahan Satuan Pendidikan resmi (Sistem ini tidak menggunakan QR Code).
   6. **Kesiapan 8 Standar Akreditasi BAN-PDM / BAN-PNF**: 72 butir instrumen digital (Profil Pimpinan, Legalitas, Sarpras, Keuangan/BOSP/RAPB/Buku Kas, Kurikulum, RPP, Monev IKBM, Prestasi).
   7. **Manajemen 5 Peran Pengguna (RBAC)**: Admin, Kepala Sekolah, Tutor, Murid, dan Orang Tua.
 
@@ -313,3 +313,13 @@ Setiap kali membuat, merevisi, atau memperbarui dokumen formal sistem di folder 
 
 
 
+
+
+---
+
+## 15. Aturan Wajib: Larangan Penggunaan Kode QR (Zero QR Code Enforcement)
+
+Sistem SIMPIKAT secara tegas **TIDAK MENGGUNAKAN FITUR KODE QR (QR CODE)** dalam seluruh modul dan alur operasional:
+1. **Tidak Ada Kode QR pada Kartu Pelajar**: Kartu Pelajar Digital ID-1 resmi mengandalkan Nomor Induk Siswa (NIS lokal PKBM 8 digit), Nomor Induk Siswa Nasional (NISN 10 digit Dapodik), Nomor Register Buku Induk Abadi, serta Stempel Pengesahan Satuan Pendidikan resmi. Sisi belakang kartu memuat Syarat dan Ketentuan serta stempel validasi resmi kepala satuan pendidikan tanpa kode QR.
+2. **Tidak Ada Kode QR untuk Autentikasi / Login**: Seluruh autentikasi pengguna masuk ke sistem SIMPIKAT dilakukan secara aman melalui formulir masuk terpadu berbasis kombinasi multi-identifier (Username, Email, NISN, NIS, atau Nomor Register) dan kata sandi akun.
+3. **Pembersihan Dependensi & Komponen**: Dilarang menginstal atau mengimpor pustaka generator QR eksternal. Seluruh tampilan dan dokumen cetak wajib bersih dari visual kode QR.

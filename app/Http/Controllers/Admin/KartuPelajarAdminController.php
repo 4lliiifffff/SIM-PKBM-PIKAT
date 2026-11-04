@@ -7,7 +7,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\KartuPelajarDigital;
 use App\Models\Murid;
-use App\Services\LayananTokenQr;
+use App\Services\LayananKartuPelajar;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
@@ -48,7 +48,7 @@ class KartuPelajarAdminController extends Controller
         ]);
     }
 
-    public function terbitkan(Murid $murid, LayananTokenQr $service): RedirectResponse
+    public function terbitkan(Murid $murid, LayananKartuPelajar $service): RedirectResponse
     {
         $kartu = $service->terbitkanKartu($murid);
 
@@ -71,7 +71,7 @@ class KartuPelajarAdminController extends Controller
     /**
      * Terbitkan kartu untuk semua murid yang belum memiliki kartu sekaligus.
      */
-    public function terbitkanMassal(LayananTokenQr $service): RedirectResponse
+    public function terbitkanMassal(LayananKartuPelajar $service): RedirectResponse
     {
         $muridTanpaKartu = Murid::doesntHave('kartuPelajar')->get();
         $jumlah = 0;

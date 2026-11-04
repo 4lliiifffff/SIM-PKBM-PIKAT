@@ -2,6 +2,7 @@
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
@@ -11,6 +12,12 @@ return new class extends Migration
      */
     public function up(): void
     {
+        try {
+            DB::statement('DROP VIEW IF EXISTS dokumen_peserta_didik');
+            DB::statement('DROP VIEW IF EXISTS peserta_didik');
+        } catch (\Throwable $e) {
+        }
+
         Schema::create('users', function (Blueprint $table) {
             $table->id();
             $table->string('name');

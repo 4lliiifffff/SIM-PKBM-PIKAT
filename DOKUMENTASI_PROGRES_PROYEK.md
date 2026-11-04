@@ -222,6 +222,34 @@ erDiagram
 
 ## 5. Log Riwayat Pembaruan & Penyesuaian Arsitektur Kode (*Changelog*)
 
+### [2026-11-04] Standardisasi Kartu Pelajar Digital ID-1, Pencantuman Lengkap NIS & NISN, dan Penyempurnaan Tata Letak Cetak Massal A4
+- **Tujuan**: Memperbaiki arsitektur Kartu Pelajar Digital SIMPIKAT agar seragam antara portal Admin dan Murid, mencantumkan identitas resmi NIS (lokal PKBM) dan NISN (Dapodik), menghilangkan elemen QR Code sesuai kebutuhan privasi, serta merapikan total tata letak cetak massal A4 agar presisi dan tidak berantakan.
+- **Cakupan Pekerjaan & Penyesuaian**:
+  1. **Komponen Tunggal Terpusat (*Single Reusable Component*)**:
+     - Membangun komponen Blade `<x-komponen.kartu-pelajar-id1>` di `resources/views/komponen/kartu-pelajar-id1.blade.php` dan `resources/views/komponen/ui/kartu-pelajar-id1.blade.php`.
+     - Mendukung 3 mode: `:mode="'flip'"` (kartu interaktif 3D), `:mode="'depan'"` (tampak depan statis), dan `:mode="'belakang'"` (tampak belakang statis).
+     - Menyelaraskan 100% gaya visual antara tampilan pratinjau sebelum cetak dengan hasil cetak fisik: header biru solid Navy `#1B3A78`, logo shield bulat, footer Navy `#1B3A78`, latar berpola bintik air PKBM, dan tabel informasi identitas yang seragam.
+     - Terdaftar resmi pada [app/Providers/AppServiceProvider.php](file:///c:/laragon/www/SIMPIKAT/app/Providers/AppServiceProvider.php).
+  2. **Penghapusan Fitur QR Code pada Kartu Pelajar**:
+     - Menghilangkan kode QR dari seluruh permukaan kartu (baik tampak depan, tampak belakang, pratinjau murid, maupun lembar cetak massal) guna menjaga keamanan data serta menyederhanakan format kartu fisik.
+     - Sisi belakang kartu kini memuat Syarat dan Ketentuan resmi lembaga serta Stempel Pengesahan Kepala Satuan Pendidikan (*DOKUMEN RESMI TERVALIDASI*).
+  3. **Pencantuman Akurat NIS & NISN**:
+     - Memperbaiki pemanggilan data: menampilkan Nomor Induk Siswa lokal PKBM 8 digit (`nomor_induk`), NISN 10 digit nasional (`nisn`), serta tetap menyimpan Nomor Register Buku Induk Abadi (`nomor_register`) pada catatan register permanen.
+  4. **Pembaruan Portal Murid ([resources/views/murid/kartu.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/murid/kartu.blade.php))**:
+     - Menggunakan komponen terpusat dengan efek rotasi 3D flip yang mulus dan unduh dokumen PDF 2 halaman standar ID-1 tanpa QR code.
+  5. **Penambahan Fitur Pratinjau Admin ([resources/views/admin/kartu_pelajar/index.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/admin/kartu_pelajar/index.blade.php))**:
+     - Menambahkan kolom NIS/NISN pada tabel desktop dan kartu stacked mobile.
+     - Menyediakan tombol aksi *"Lihat Kartu"* dengan modal operasional interaktif 3D flip yang identik dengan tampilan murid.
+  6. **Penyempurnaan Total Halaman Cetak Massal A4 ([resources/views/admin/kartu_pelajar/cetak_massal.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/admin/kartu_pelajar/cetak_massal.blade.php))**:
+     - Merapikan tata letak grid A4 (2 kolom x 4 baris, tepat 8 kartu per lembar A4 standar 210mm x 297mm).
+     - Menghilangkan pergeseran margin, teks terpotong, atau halaman kosong yang tidak diinginkan saat dialog print peramban dibuka.
+     - Menyediakan tab pemilih mode cetak pada toolbar: *Tampak Depan Saja*, *Siap Bolak-Balik (Duplex)*, dan *Tampak Belakang Saja*.
+  7. **Koreksi Halaman Verifikasi Publik ([resources/views/publik/verifikasi_kartu.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/publik/verifikasi_kartu.blade.php))**:
+     - Menyesuaikan label dan nilai atribut agar memisahkan antara NIS, NISN, dan Nomor Register Buku Induk Abadi.
+- **Hasil Verifikasi**:
+     - Seluruh view terkompilasi dan berhasil dirender 100% tanpa kesalahan sintaks.
+     - Nol karakter em-dash dan nol placeholder elipsis.
+
 ### [2026-11-04] Pengembangan Skill Akademik Proyek Akhir (.agents/skills/academic-proyek-akhir/) & Sinkronisasi 5 Peran Resmi
 - **Tujuan**: Membangun skill khusus AI-Agent untuk tata kelola penulisan akademik tugas akhir Sistem Informasi / Implementasi Sistem, serta menyelaraskan seluruh dokumen proyek dengan 5 aktor resmi (*Admin, Kepala Sekolah, Tutor, Murid, Orang Tua*).
 - **Infrastruktur Skill Akademik Baru**:
@@ -251,7 +279,7 @@ erDiagram
      - Standardisasi 8 berkas seeder: `AkreditasiSeeder.php`, `BospSeeder.php`, `BukuIndukSeeder.php`, `DatabaseSeeder.php`, `DistribusiAkunPresensiSeeder.php`, `KeuanganAkuntansiSeeder.php`, `KeuanganKategoriLabelSeeder.php`, dan `SkPenggajianTutorSeeder.php`. Seluruh label akun kas, rincian RKAS, uraian tugas, buku bacaan, dan kualifikasi disesuaikan menjadi "Murid".
   5. **Kontroler & Layanan Bisnis (Services)**:
      - Penyelarasan signature controller ke `Murid $murid`, kueri foreign key adaptif (`murid_id` dan `peserta_didik_id`), serta pembaruan pesan sukses/gagal di seluruh controller.
-     - Penyesuaian `PenggajianTutorService`, `WhatsAppTagihanService`, `PelunasanTagihanService`, dan `LayananTokenQr`.
+     - Penyesuaian `PenggajianTutorService`, `WhatsAppTagihanService`, `PelunasanTagihanService`, dan `LayananKartuPelajar`.
   6. **Dokumentasi Formal & Sinkronisasi DOCX (Rule 14)**:
      - Seluruh 17 berkas markdown pada `docs/` (`docs/SRS/`, `docs/UML/`, `docs/BPMN/`, `docs/ERD/`, `docs/arsitektur/`, `docs/perencanaan/`, `docs/laporan/`) telah diselaraskan hingga 0 kecocokan kata usang.
      - 5 berkas padanan resmi DOCX disinkronkan ulang secara otomatis menggunakan generator `python-docx`: `SRS_SIMPIKAT.docx`, `USE_CASE_SIMPIKAT.docx`, `BPMN_PROSES_BISNIS_SIMPIKAT.docx`, `ERD_SIMPIKAT.docx`, dan `LAPORAN_PROYEK_AKHIR_IMPLEMENTASI_SISTEM.docx`.
@@ -1798,7 +1826,7 @@ esources/views/admin/dashboard.blade.php telah beralih ke status_murid.
      - Seluruh tabel relasional (`kartu_pelajar_digital`, `dokumen_murid`, `pemeriksaan_buku_induk`, `rapor_akademik`, `tagihan_paket_tahunan`, `tagihan_pembayaran`) memiliki kedua foreign key `murid_id` dan `peserta_didik_id` yang saling mereplikasi nilai ID secara otomatis.
   2. **Harmonisasi Model Eloquent**:
      - Model `Murid`, `KartuPelajarDigital`, `DokumenMurid`, `PemeriksaanBukuInduk`, `RaporAkademik`, `TagihanPaketTahunan`, dan `TagihanPembayaran` mendaftarkan kedua kolom pada `$fillable` dan mengimplementasikan sinkronisasi dua arah pada lifecycle hook `saving`.
-     - Pembuatan murid baru (`Murid::create()`), penerbitan otomatis kartu pelajar digital (`LayananTokenQr`), pembaruan status (`$murid->save()`), serta operasi penghapusan telah diuji langsung pada MySQL dan terkonfirmasi 100% sukses tanpa galat constraint.
+     - Pembuatan murid baru (`Murid::create()`), penerbitan otomatis kartu pelajar digital (`LayananKartuPelajar`), pembaruan status (`$murid->save()`), serta operasi penghapusan telah diuji langsung pada MySQL dan terkonfirmasi 100% sukses tanpa galat constraint.
   3. **Verifikasi Pengujian Lengkap**:
      - Pengujian unit dan fitur `php artisan test --exclude-group=slow` lulus 100% (193 tes, 184 passed, 9 skipped, 0 error, 0 fail).
 
@@ -1819,6 +1847,28 @@ esources/views/admin/dashboard.blade.php telah beralih ke status_murid.
      - `php artisan view:clear` dan `php artisan view:cache` sukses 100% tanpa kesalahan kompilasi Blade.
      - Dibuat berkas pengujian baru `tests/Feature/AuditLogikaKeuanganDanPayrollTest.php`.
      - Pengujian unit dan fitur `php artisan test --exclude-group=slow` lulus 100% (197 tes, 188 passed, 9 skipped, 0 fail).
+
+
+### Pembaruan 4 November 2026 (Tahap 8): Perapian Presisi Cetak Massal Kartu Pelajar ID-1, Eliminasi Total QR Code & Pembaruan Layanan Kartu
+- **Latar Belakang**: Menindaklanjuti instruksi penghapusan seluruh fitur QR Code dari sistem, penyelarasan identitas kartu resmi (NIS, NISN, Register Abadi), dan perbaikan layout halaman cetak massal A4 yang sebelumnya tidak rapi.
+- **Penyebab Masalah Cetak Massal**:
+  1. Halaman `cetak_massal.blade.php` merupakan dokumen HTML mandiri yang tidak memanggil `@stack('head')`, sehingga blok CSS komponen kartu dalam `@push('head')` tidak pernah dimuat dan menyebabkan kartu kehilangan styling dasarnya.
+  2. Aturan CSS `.sheet-tersembunyi` sebelumnya hanya diletakkan di dalam `@media print`, sehingga pada tampilan layar peramban (sebelum dicetak), kedua sisi kartu bercampur dan tab selektor tidak menyembunyikan lembar dengan benar.
+  3. Ikon stempel pada sisi belakang kartu mengandalkan kelas Tailwind yang tidak termuat pada dokumen cetak mandiri.
+- **Rincian Perbaikan & Standardisasi**:
+  1. **Standardisasi Komponen Kartu Pelajar ID-1 (`kartu-pelajar-id1.blade.php`)**:
+     - Memindahkan CSS langsung ke dalam blok `@once <style>` sehingga selalu aktif di halaman mana pun secara mandiri.
+     - Mengunci dimensi kartu standar ISO 7810 ID-1 (85.6mm x 53.98mm) dengan layout flex vertikal presisi: header 11.5mm dengan garis aksen emas, badan kartu adaptif, dan footer 5.5mm.
+     - Menyematkan SVG stempel validasi resmi lembaga dengan dimensi eksplisit milimeter (4.2mm x 4.2mm) tanpa ketergantungan pustaka CSS eksternal.
+  2. **Perapian Lembar Cetak A4 (`cetak_massal.blade.php`)**:
+     - Menanamkan seluruh definisi style kartu dan lembar cetak secara langsung pada tag `<style>` di `<head>`.
+     - Mengatur grid lembar A4 secara presisi (2 kolom x 4 baris, 8 kartu per halaman) dengan slot pengisi kosong (`id1-card-empty`) agar layout tidak bergeser saat jumlah kartu ganjil atau kurang dari 8.
+     - Menyempurnakan logika cermin (*mirroring*) untuk pencetakan bolak-balik (*duplex*) agar sisi depan dan belakang tepat berhimpitan saat dicetak.
+     - Menerapkan selektor tab ("Tampak Depan Saja", "Siap Bolak-Balik", "Tampak Belakang Saja") yang berfungsi mulus di layar maupun cetak.
+  3. **Penghapusan Total QR Code & Refaktor Layanan**:
+     - Menghapus berkas lama `app/Services/LayananTokenQr.php` dan menggantikannya dengan `app/Services/LayananKartuPelajar.php`.
+     - Menghapus dependensi `chillerlan/php-qrcode` dari `composer.json`.
+     - Memperbarui seluruh pemanggilan layanan pada controller, model, dan seeder.
 
 ---
 

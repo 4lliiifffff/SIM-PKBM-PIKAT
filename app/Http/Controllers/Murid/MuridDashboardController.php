@@ -10,7 +10,7 @@ use App\Models\MataPelajaran;
 use App\Models\Murid;
 use App\Models\RaporAkademik;
 use App\Models\Rombel;
-use App\Services\LayananTokenQr;
+use App\Services\LayananKartuPelajar;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -165,13 +165,13 @@ class MuridDashboardController extends Controller
     /**
      * Tampilkan Kartu Pelajar Digital Murid (Standar ID-1).
      */
-    public function kartu(LayananTokenQr $layananTokenQr): View
+    public function kartu(LayananKartuPelajar $layananKartuPelajar): View
     {
         $murid = Murid::where('pengguna_id', Auth::id())->first();
         $kartu = null;
 
         if ($murid) {
-            $kartu = $murid->kartuPelajar ?? $layananTokenQr->terbitkanKartu($murid);
+            $kartu = $murid->kartuPelajar ?? $layananKartuPelajar->terbitkanKartu($murid);
         }
 
         return view('murid.kartu', [
