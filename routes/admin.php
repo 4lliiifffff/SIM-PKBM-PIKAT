@@ -382,6 +382,7 @@ Route::prefix('bosp')->name('bosp.')->group(function () {
     Route::get('/', [BospLpjAdminController::class, 'index'])->name('index');
 
     // Unggah, Scan Kamera & Kelola Lampiran Berkas PDF
+    Route::get('/lampiran/{lampiran}/pratinjau', [BospLpjAdminController::class, 'pratinjauLampiran'])->name('lampiran.pratinjau');
     Route::post('/lampiran', [BospLpjAdminController::class, 'simpanLampiran'])->name('lampiran.simpan');
     Route::post('/lampiran/scan', [BospLpjAdminController::class, 'simpanScan'])->name('lampiran.scan');
     Route::put('/lampiran/{lampiran}', [BospLpjAdminController::class, 'updateLampiran'])->name('lampiran.update');

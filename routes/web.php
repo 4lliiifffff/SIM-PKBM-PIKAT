@@ -64,7 +64,7 @@ Route::prefix('portal')->name('auth.')->group(function () {
     Route::get('/masuk', [MasukController::class, 'index'])->name('masuk')
         ->middleware('guest');
     Route::post('/masuk', [MasukController::class, 'proses'])->name('masuk.proses')
-        ->middleware('guest');
+        ->middleware(['guest', 'throttle:10,1']);
 
     // Logout
     Route::post('/keluar', [MasukController::class, 'keluar'])->name('keluar')

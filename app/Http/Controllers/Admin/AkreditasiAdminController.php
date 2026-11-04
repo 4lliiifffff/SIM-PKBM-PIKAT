@@ -789,7 +789,7 @@ class AkreditasiAdminController extends Controller
 
         if ($request->hasFile('file_dokumen')) {
             $file = $request->file('file_dokumen');
-            $tipeFile = $file->getClientOriginalExtension();
+            $tipeFile = $file->extension() ?: 'pdf';
             $ukuran = $file->getSize();
             $fileUrl = $file->store('akreditasi/dokumen', 'public');
         }

@@ -586,6 +586,25 @@ class BospLpjAdminController extends Controller
     }
 
     /**
+     * Pratinjau Berkas Lampiran PDF Terproteksi Autentikasi.
+     */
+    public function pratinjauLampiran(BospLampiranPdf $lampiran): BinaryFileResponse|RedirectResponse
+    {
+        if (! $lampiran->file_pdf_path || ! Storage::disk('public')->exists($lampiran->file_pdf_path)) {
+            return redirect()->back()->with('error', 'Berkas lampiran PDF tidak ditemukan di penyimpanan server.');
+        }
+
+        $fullPath = Storage::disk('public')->path($lampiran->file_pdf_path);
+        $cleanJudul = preg_replace('/[^A-Za-z0-9_\-]/', '_', $lampiran->judul_dokumen);
+        $namaBerkas = "{$lampiran->urutan}_{$cleanJudul}.pdf";
+
+        return response()->file($fullPath, [
+            'Content-Type' => 'application/pdf',
+            'Content-Disposition' => 'inline; filename="'.$namaBerkas.'"',
+        ]);
+    }
+
+    /**
      * Unduh File Bundel Lengkap LPJ Hasil Penggabungan.
      */
     public function unduhBundelPdf(BospBundelTahunan $bundel): BinaryFileResponse|RedirectResponse

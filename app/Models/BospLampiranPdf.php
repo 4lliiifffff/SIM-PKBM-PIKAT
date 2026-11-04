@@ -156,6 +156,10 @@ class BospLampiranPdf extends Model
 
     public function getUrlDownloadAttribute(): string
     {
+        if (\Illuminate\Support\Facades\Route::has('admin.bosp.lampiran.pratinjau')) {
+            return route('admin.bosp.lampiran.pratinjau', $this->id);
+        }
+
         return asset('storage/'.$this->file_pdf_path);
     }
 

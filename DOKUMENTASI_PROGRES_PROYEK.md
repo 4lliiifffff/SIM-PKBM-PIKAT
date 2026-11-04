@@ -1946,6 +1946,23 @@ esources/views/admin/dashboard.blade.php telah beralih ke status_murid.
   1. `resources/js/app.js`: modul baru `initInputRupiah` untuk `input[data-rupiah]`. Tampilan otomatis berformat titik ribuan (5.000.000) dengan posisi kursor tetap. Saat formulir dikirim (fase *capture*), nilai diubah kembali ke angka murni, jadi validasi server `numeric` tidak berubah.
   2. Input yang diterapkan: `nominal` (Catat Uang Masuk dan Uang Keluar) dan `saldo_awal` di `admin/keuangan/index.blade.php`, `nominal_tagihan` (tambah dan edit) di `admin/keuangan/tagihan/index.blade.php`, `tarif_satuan` di `admin/penggajian/detail.blade.php`, serta `nominal_tarif` di `admin/penggajian/sk_detail.blade.php`.
 
+### Pembaruan 4 November 2026 (Tahap 16): Audit Keamanan Mendalam & Penguatan Sistem (Keuangan, Kearsipan, & Autentikasi)
+
+- **Audit & Temuan Kerentanan**:
+  1. **Race Condition Penggajian & Kas**: Metode finalisasi payroll tutor berisiko eksekusi ganda jika tombol ditekan berulang cepat, yang dapat memicu pembuatan transaksi kas keluar dobel.
+  2. **Inkonsistensi Transaksional Pembatalan Gaji**: Aksi pembatalan kunci gaji menghapus kas dan jurnal tanpa transaksi basis data atomik.
+  3. **Race Condition Verifikasi Pembayaran Tagihan**: Verifikasi cicilan tagihan SPP murid belum menerapkan pessimistic row locking saat membukukan kas masuk.
+  4. **Ekstensi Unggahan Berkas Tak Tervalidasi**: Pengambilan ekstensi file bukti transfer orang tua mengandalkan `getClientOriginalExtension()` dari header klien yang rentan manipulasi nama berkas.
+  5. **Direct Storage Path Exposure Lampiran BOSP**: Tombol pratinjau lampiran PDF BOSP langsung merujuk ke URL storage publik tanpa jalur route terproteksi hak akses admin.
+  6. **Brute Force Protection Login**: Rute POST login `/portal/masuk` belum dilindungi rate limiter.
+- **Tindakan Perbaikan & Penguatan**:
+  1. `app/Services/PenggajianTutorService.php`: Memasang `lockForUpdate()` dan verifikasi status draf ketat di dalam transaksi basis data pada `finalisasiDanBukuKas()`.
+  2. `app/Http/Controllers/Admin/PenggajianAdminController.php`: Membungkus seluruh logika pembatalan kunci penggajian (`bukaKunci()`) ke dalam `DB::beginTransaction()` dan rollback atomik.
+  3. `app/Services/Keuangan/PelunasanTagihanService.php`: Memasang `lockForUpdate()` pada metode `verifikasiCicilan()`, `batalkanCicilan()`, dan `konfirmasiPelunasan()`.
+  4. `app/Http/Controllers/OrangTua/TagihanOrangTuaController.php`: Mengganti penamaan berkas bukti bayar dengan `$fileBukti->extension()` berbasis MIME type terverifikasi server dan `Str::random(8)`.
+  5. `app/Http/Controllers/Admin/BospLpjAdminController.php` & `routes/admin.php`: Menambahkan route terproteksi `admin.bosp.lampiran.pratinjau` dengan respon stream file inline berheader PDF resmi, serta memperbarui atribut `url_download` pada model `BospLampiranPdf`.
+  6. `routes/web.php`: Menerapkan rate limiting `throttle:10,1` (maksimal 10 percobaan per menit) pada rute login POST `/portal/masuk`.
+
 ---
 
 ## 6. Panduan Penggunaan Dokumen Ini untuk Pembuatan Dokumen Formal

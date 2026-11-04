@@ -77,13 +77,16 @@ class PelunasanTagihanService
      */
     public function verifikasiCicilan(TagihanRiwayatPembayaran $riwayat, Pengguna $admin, ?string $catatanAdmin = null): TagihanRiwayatPembayaran
     {
-        if ($riwayat->status === 'diterima') {
-            throw new Exception('Pembayaran ini sudah disetujui sebelumnya.');
-        }
-
         return DB::transaction(function () use ($riwayat, $admin, $catatanAdmin) {
-            $tagihan = $riwayat->tagihan;
-            $murid = $tagihan?->murid;
+            // Kunci baris dengan lockForUpdate untuk mencegah race condition / double posting ke kas
+            $riwayat = TagihanRiwayatPembayaran::where('id', $riwayat->id)->lockForUpdate()->firstOrFail();
+
+            if ($riwayat->status === 'diterima') {
+                throw new Exception('Pembayaran ini sudah disetujui sebelumnya.');
+            }
+
+            $tagihan = TagihanPembayaran::where('id', $riwayat->tagihan_pembayaran_id)->lockForUpdate()->firstOrFail();
+            $murid = $tagihan->murid;
             $namaMurid = $murid ? $murid->nama_lengkap : 'Murid';
             $namaWali = $riwayat->nama_pengirim ?? ($murid && $murid->wali ? $murid->wali->nama : 'Orang Tua / Wali');
 
@@ -193,11 +196,13 @@ class PelunasanTagihanService
      */
     public function batalkanCicilan(TagihanRiwayatPembayaran $riwayat, Pengguna $admin, ?string $alasan = null): TagihanRiwayatPembayaran
     {
-        if ($riwayat->status !== 'diterima') {
-            throw new Exception('Hanya pembayaran yang berstatus diterima yang dapat dibatalkan.');
-        }
-
         return DB::transaction(function () use ($riwayat, $admin, $alasan) {
+            $riwayat = TagihanRiwayatPembayaran::where('id', $riwayat->id)->lockForUpdate()->firstOrFail();
+
+            if ($riwayat->status !== 'diterima') {
+                throw new Exception('Hanya pembayaran yang berstatus diterima yang dapat dibatalkan.');
+            }
+
             if ($riwayat->transaksi_kas_id) {
                 $kas = KeuanganTransaksiKas::find($riwayat->transaksi_kas_id);
                 if ($kas) {
@@ -216,7 +221,7 @@ class PelunasanTagihanService
                 'catatan_admin' => $catatan,
             ]);
 
-            $tagihan = $riwayat->tagihan;
+            $tagihan = TagihanPembayaran::where('id', $riwayat->tagihan_pembayaran_id)->lockForUpdate()->firstOrFail();
             $tagihan->rekalkulasiCicilan();
 
             return $riwayat->fresh();
@@ -230,11 +235,13 @@ class PelunasanTagihanService
      */
     public function konfirmasiPelunasan(TagihanPembayaran $tagihan, Pengguna $admin, ?string $catatanAdmin = null): TagihanPembayaran
     {
-        if ($tagihan->status === 'lunas') {
-            throw new Exception('Tagihan ini sudah berstatus lunas sebelumnya.');
-        }
-
         return DB::transaction(function () use ($tagihan, $admin, $catatanAdmin) {
+            $tagihan = TagihanPembayaran::where('id', $tagihan->id)->lockForUpdate()->firstOrFail();
+
+            if ($tagihan->status === 'lunas') {
+                throw new Exception('Tagihan ini sudah berstatus lunas sebelumnya.');
+            }
+
             $sisa = $tagihan->sisa_tagihan > 0 ? (float) $tagihan->sisa_tagihan : (float) $tagihan->nominal_tagihan;
 
             // Buat entri cicilan pelunasan jika belum ada

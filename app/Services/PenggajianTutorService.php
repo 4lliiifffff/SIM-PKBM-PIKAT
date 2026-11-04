@@ -239,6 +239,13 @@ class PenggajianTutorService
     public function finalisasiDanBukuKas(PenggajianTutor $payroll, Pengguna $approver, ?string $catatan = null): void
     {
         DB::transaction(function () use ($payroll, $approver, $catatan) {
+            // Kunci baris dengan lockForUpdate untuk mencegah race condition / double-disbursement
+            $payroll = PenggajianTutor::where('id', $payroll->id)->lockForUpdate()->firstOrFail();
+
+            if ($payroll->status !== 'draf') {
+                throw new \RuntimeException('Penggajian untuk tutor ini sudah disetujui atau diproses sebelumnya.');
+            }
+
             $payroll->hitungUlangTotal();
 
             // 1. Cari kategori label "Honorarium Tutor" / "Honorarium Tutor Pengajar"

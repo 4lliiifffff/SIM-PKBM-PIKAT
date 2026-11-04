@@ -16,6 +16,7 @@ use Database\Seeders\SkPenggajianTutorSeeder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
 class PenggajianAdminController extends Controller
@@ -289,23 +290,35 @@ class PenggajianAdminController extends Controller
      */
     public function bukaKunci(PenggajianTutor $penggajian): RedirectResponse
     {
-        if ($penggajian->nomor_transaksi_kas) {
-            $kas = KeuanganTransaksiKas::where('nomor_transaksi', $penggajian->nomor_transaksi_kas)->first();
-            if ($kas) {
-                $kas->hapusJurnalTerkait();
-                $kas->delete();
+        try {
+            DB::beginTransaction();
+
+            $penggajian = PenggajianTutor::where('id', $penggajian->id)->lockForUpdate()->firstOrFail();
+
+            if ($penggajian->nomor_transaksi_kas) {
+                $kas = KeuanganTransaksiKas::where('nomor_transaksi', $penggajian->nomor_transaksi_kas)->first();
+                if ($kas) {
+                    $kas->hapusJurnalTerkait();
+                    $kas->delete();
+                }
             }
+
+            $penggajian->update([
+                'status' => 'draf',
+                'nomor_transaksi_kas' => null,
+                'tanggal_bayar' => null,
+                'disetujui_oleh' => null,
+                'disetujui_pada' => null,
+            ]);
+
+            DB::commit();
+
+            return back()->with('success', "Status penggajian {$penggajian->tutor->nama} dikembalikan ke Draf kerja. Anda dapat mengimpor atau mengedit komponen honorarium kembali.");
+        } catch (\Throwable $e) {
+            DB::rollBack();
+
+            return back()->with('error', 'Gagal membuka kunci penggajian: '.$e->getMessage());
         }
-
-        $penggajian->update([
-            'status' => 'draf',
-            'nomor_transaksi_kas' => null,
-            'tanggal_bayar' => null,
-            'disetujui_oleh' => null,
-            'disetujui_pada' => null,
-        ]);
-
-        return back()->with('success', "Status penggajian {$penggajian->tutor->nama} dikembalikan ke Draf kerja. Anda dapat mengimpor atau mengedit komponen honorarium kembali.");
     }
 
     /**

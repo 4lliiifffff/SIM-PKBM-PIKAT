@@ -16,6 +16,7 @@ use Exception;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Illuminate\View\View;
 
 class TagihanOrangTuaController extends Controller
@@ -111,7 +112,8 @@ class TagihanOrangTuaController extends Controller
 
         // Unggah berkas bukti pembayaran
         $fileBukti = $request->file('file_bukti_bayar');
-        $namaBerkas = 'bukti_bayar_'.$tagihan->nomor_tagihan.'_'.time().'.'.$fileBukti->getClientOriginalExtension();
+        $ekstensiAman = $fileBukti->extension() ?: 'jpg';
+        $namaBerkas = 'bukti_bayar_'.$tagihan->nomor_tagihan.'_'.time().'_'.Str::random(8).'.'.$ekstensiAman;
         $path = $fileBukti->storeAs('bukti_tagihan', $namaBerkas, 'public');
 
         try {
