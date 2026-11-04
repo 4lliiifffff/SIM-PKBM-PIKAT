@@ -118,6 +118,7 @@ Route::prefix('buku-induk')->name('buku_induk.')->group(function () {
     Route::get('/{murid}/rapor/buat', [BukuIndukAdminController::class, 'buatRapor'])->name('rapor.buat');
     Route::post('/{murid}/rapor', [BukuIndukAdminController::class, 'simpanRapor'])->name('rapor.simpan');
     Route::get('/{murid}/rapor/{rapor}', [BukuIndukAdminController::class, 'tampilRapor'])->name('rapor.tampil');
+    Route::get('/{murid}/rapor/{rapor}/cetak', [BukuIndukAdminController::class, 'cetakRapor'])->name('rapor.cetak');
     Route::get('/{murid}/rapor/{rapor}/edit', [BukuIndukAdminController::class, 'editRapor'])->name('rapor.edit');
     Route::put('/{murid}/rapor/{rapor}', [BukuIndukAdminController::class, 'updateRapor'])->name('rapor.update');
     Route::delete('/{murid}/rapor/{rapor}', [BukuIndukAdminController::class, 'hapusRapor'])->name('rapor.hapus');

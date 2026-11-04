@@ -40,14 +40,15 @@ class DatabaseSeeder extends Seeder
             // Entitas Rekening Resmi Pembayaran PKBM dan Yayasan
             TagihanEntitasTujuanSeeder::class,
 
-            // Seeder lain yang masih dinonaktifkan:
+            // Ekosistem Terpadu Keuangan & Penggajian Tutor
+            KeuanganAkuntansiSeeder::class,     // Standar Master Bagan Akun (COA Akuntansi)
+            KeuanganKategoriLabelSeeder::class, // Kategori Label Kas Sederhana (Termasuk Honorarium Tutor)
+            SkPenggajianTutorSeeder::class,     // Master SK & 17 Komponen Tarif Honorarium Penggajian Tutor
+
+            // Seeder yang masih dinonaktifkan:
             // PengaturanSitusSeeder::class,
             // FaqSeeder::class,
-
             // AkreditasiSeeder::class,
-            // SkPenggajianTutorSeeder::class,
-            // KeuanganAkuntansiSeeder::class,
-            // KeuanganKategoriLabelSeeder::class,
             // BospSeeder::class,
         ]);
     }

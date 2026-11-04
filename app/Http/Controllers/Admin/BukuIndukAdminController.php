@@ -692,12 +692,58 @@ class BukuIndukAdminController extends Controller
     public function tampilRapor(Murid $murid, mixed $rapor): View
     {
         $rapor = $rapor instanceof RaporAkademik ? $rapor : RaporAkademik::findOrFail($rapor);
-        $murid = $murid;
+        $murid->load([
+            'pengguna',
+            'wali',
+            'rombel.tahunAjaran',
+            'rombel.mataPelajaran',
+            'rapor.tahunAjaran',
+            'rapor.rombel.waliTutor',
+            'rapor.nilaiAkademik.mataPelajaran',
+            'rapor.nilaiAkademik.tutor',
+        ]);
         $rapor->load(['tahunAjaran', 'rombel.waliTutor', 'nilaiAkademik.mataPelajaran', 'nilaiAkademik.tutor']);
 
+        $pengaturan = [
+            'nama_lembaga' => PengaturanSitus::ambil('nama_sekolah', 'PKBM PINTAR BERBAKAT'),
+            'npsn' => PengaturanSitus::ambil('npsn', 'P9997451'),
+            'kepala_sekolah' => nama_kepala_sekolah(),
+            'nip_kepala' => nip_kepala_sekolah(),
+        ];
+
         return view('admin.buku_induk.rapor_tampil', [
-            'murid' => $murid, 'murid' => $murid,
+            'murid' => $murid,
             'rapor' => $rapor,
+            'pengaturan' => $pengaturan,
+        ]);
+    }
+
+    public function cetakRapor(Murid $murid, mixed $rapor): View
+    {
+        $rapor = $rapor instanceof RaporAkademik ? $rapor : RaporAkademik::findOrFail($rapor);
+        $murid->load([
+            'pengguna',
+            'wali',
+            'rombel.tahunAjaran',
+            'rombel.mataPelajaran',
+            'rapor.tahunAjaran',
+            'rapor.rombel.waliTutor',
+            'rapor.nilaiAkademik.mataPelajaran',
+            'rapor.nilaiAkademik.tutor',
+        ]);
+        $rapor->load(['tahunAjaran', 'rombel.waliTutor', 'nilaiAkademik.mataPelajaran', 'nilaiAkademik.tutor']);
+
+        $pengaturan = [
+            'nama_lembaga' => PengaturanSitus::ambil('nama_sekolah', 'PKBM PINTAR BERBAKAT'),
+            'npsn' => PengaturanSitus::ambil('npsn', 'P9997451'),
+            'kepala_sekolah' => nama_kepala_sekolah(),
+            'nip_kepala' => nip_kepala_sekolah(),
+        ];
+
+        return view('admin.buku_induk.rapor_cetak', [
+            'murid' => $murid,
+            'rapor' => $rapor,
+            'pengaturan' => $pengaturan,
         ]);
     }
 

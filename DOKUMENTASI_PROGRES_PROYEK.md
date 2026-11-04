@@ -222,6 +222,22 @@ erDiagram
 
 ## 5. Log Riwayat Pembaruan & Penyesuaian Arsitektur Kode (*Changelog*)
 
+### [2026-11-05] Pengaktifan dan Integrasi Ekosistem Seeder Penggajian Tutor dan Kas Keuangan
+- **Tujuan**: Mengaktifkan seeder SK Penggajian Tutor (`SkPenggajianTutorSeeder`) dan memastikan integrasi terpadu dari penetapan standar upah honorarium tutor, kas operasional keuangan SIMPIKAT, hingga pencatatan jurnal umum akuntansi.
+- **Cakupan Pekerjaan & Penyesuaian**:
+  1. **Pengaktifan Seeder SK Penggajian Tutor (`SkPenggajianTutorSeeder`)**:
+     - Mengaktifkan `SkPenggajianTutorSeeder::class` di dalam [database/seeders/DatabaseSeeder.php](file:///c:/laragon/www/SIMPIKAT/database/seeders/DatabaseSeeder.php).
+     - Menginisialisasi 1 SK aktif resmi Kepala Satuan Pendidikan: `SK/01/HPB/VII/2024` (*Upah Tutor Homeschooling Smart Talent Bandung* per 1 Juli 2024).
+     - Menginisialisasi 17 komponen tarif tarif honorarium tutor (Tutorial Komunitas, Distance Learning, Matrikulasi, Asesmen STS/SAS/SAT, e-Rapor, Rapat Koordinasi, Outing, dan Tugas Tambahan).
+  2. **Integrasi Ekosistem Akuntansi dan Kategori Kas Sederhana**:
+     - Mengaktifkan `KeuanganAkuntansiSeeder::class` (menginisialisasi 21 akun pada Bagan Akun Standar / Chart of Accounts, termasuk Kas Utama `1101` dan Beban Honorarium Tutor `5101`).
+     - Mengaktifkan `KeuanganKategoriLabelSeeder::class` (menginisialisasi 16 label kategori kas masuk dan keluar ramah non-akuntan, termasuk kategori *"Honorarium Tutor Pengajar"* yang terhubung langsung ke akun beban honorarium).
+  3. **Pengujian Keterpaduan Layanan (`PenggajianTutorService`)**:
+     - Memverifikasi pembuatan draf payroll bulanan otomatis berbasis SK aktif.
+     - Memverifikasi integrasi alur persetujuan (`finalisasiDanBukuKas`): saat honorarium tutor disetujui, sistem secara otomatis membukukan transaksi pengeluaran kas (`KeuanganTransaksiKas`) dengan nomor bukti kas resmi (`KK-YYYYMMDD-XXXX`), memotong saldo kas, serta mendistribusikan mutasi double-entry ke Jurnal Umum Akuntansi (`JurnalTransaksi`).
+- **Hasil Verifikasi**:
+  - Seluruh rangkaian seeder pada `DatabaseSeeder.php` berhasil dieksekusi 100% tanpa galat: 8 akun tutor terhubung, 1 SK Penggajian aktif, 17 item tarif, 21 akun COA, 16 label kategori kas, 2 rekening resmi tagihan, dan 72 audit pemeriksaan buku induk tercatat rapi.
+
 ### [2026-11-04] Penyelarasan Seeder SIMPIKAT: Penghapusan Kehadiran Fiktif, Integrasi Tagihan Entitas Tujuan, dan Pembersihan Kurikulum Buku Induk
 - **Tujuan**: Memastikan keutuhan dan integritas data basis data awal sistem SIMPIKAT dengan meniadakan data kehadiran murid fiktif, mengintegrasikan seeder rekening resmi perbankan lembaga, serta memurnikan seeder Buku Induk agar tidak merusak kurikulum Kurikulum Merdeka berjenjang.
 - **Cakupan Pekerjaan & Penyesuaian**:
@@ -2038,6 +2054,36 @@ esources/views/admin/dashboard.blade.php telah beralih ke status_murid.
      - Memperbarui [buku_induk/cetak.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/admin/buku_induk/cetak.blade.php), [akreditasi/cetak_audit.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/admin/akreditasi/cetak_audit.blade.php), [akademik/cetak_rapor.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/admin/akademik/cetak_rapor.blade.php), [bosp/index.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/admin/bosp/index.blade.php), [bosp/kuitansi.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/admin/bosp/kuitansi.blade.php), [keuangan/cetak.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/admin/keuangan/cetak.blade.php), [tagihan/cetak_rekap_keluarga.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/admin/keuangan/tagihan/cetak_rekap_keluarga.blade.php), dan [tagihan/cetak_surat_tahunan.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/admin/keuangan/tagihan/cetak_surat_tahunan.blade.php).
      - Mengganti fallback nama murid *'Budi Santoso'* di cetak rapor dengan tanda strip (`-`).
      - Memperbarui default seeder pada [DatabaseSeeder.php](file:///c:/laragon/www/SIMPIKAT/database/seeders/DatabaseSeeder.php) dan [BospSeeder.php](file:///c:/laragon/www/SIMPIKAT/database/seeders/BospSeeder.php) ke pimpinan sah lembaga *'Dara Agstiana, M.Pd.'*.
+
+### Pembaruan 5 November 2026 (Tahap 20): Standarisasi Penuh Lembar Nilai Per-Semester (Pemisahan Semester 1 & 2 di Setiap Kelas)
+
+- **Latar Belakang & Kebutuhan Pengguna**:
+  - Pengguna meminta agar pencetakan rapor langsung (`admin/buku-induk/{murid}/rapor/{rapor}`) dan Buku Induk (`admin/buku-induk/{id}/cetak`) **tidak menyatukan semester 1 dan semester 2 secara berdampingan ke dalam satu tabel ganda yang sempit**, melainkan disajikan sebagai **lembar terpisah mandiri**: ada lembar rapor Semester 1, kemudian lembar rapor Semester 2 di setiap kelas.
+  - Sebelumnya, format matriks 16 kolom menggabungkan Semester 1 dan 2 dalam satu tabel horizontal sempit dan mengabaikan kelas-kelas lain yang pernah ditempuh murid.
+- **Tindakan Perbaikan & Standarisasi Arsitektur (*DRY & Component Reusability*)**:
+  1. **Ekstraksi Komponen Parsial Per-Semester (`admin.buku_induk.partials.lembar_nilai_semester`)**:
+     - Dibuat pada [resources/views/admin/buku_induk/partials/lembar_nilai_semester.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/admin/buku_induk/partials/lembar_nilai_semester.blade.php).
+     - Menjadi sumber kebenaran tunggal (*Single Source of Truth*) untuk seluruh lembar cetak nilai hasil belajar murid per semester.
+     - Menyajikan format resmi blangko kearsipan nasional Republik Indonesia yang proporsional, luas, dan mudah dibaca:
+       - Tipografi formal serif *Times New Roman*, garis titik isian (`.dot-fill`), dan tabel matriks bergaris padat (`.table-matrix`).
+       - Header formal: *DATA NILAI HASIL BELAJAR MURID [PAKET A/B/C]*, Nama Murid, No Induk, NISN, Kelas, Semester (1 / 2), Tahun Pelajaran.
+       - Tabel nilai terbagi rapi ke dalam **Kelompok A** (Muatan Umum/Wajib) dan **Kelompok B** (Muatan Pilihan/Lokal), dengan kolom KKM, Pengetahuan (Angka & Predikat), Keterampilan (Angka & Predikat), Sikap (Dalam Mapel & Antar Mapel), serta Tutor Pengampu.
+       - Sub-tabel resmi berjejer 2 kolom proporsional: *Kegiatan Ekstrakurikuler*, *Prestasi yang Diraih*, *Aspek Perilaku (Akhlak & Keterampilan)*, serta *Rekapitulasi Ketidakhadiran (Sakit, Izin, Alpa)*.
+       - Kotak catatan pembinaan wali kelas serta ketetapan hasil belajar (Kenaikan Kelas / Kelulusan untuk semester genap, atau kelanjutan semester untuk semester ganjil).
+       - Tiga kolom pengesahan resmi: Orang Tua / Wali Murid, Wali Kelas / Tutor Rombel, dan Kepala Satuan Pendidikan dengan `nama_kepala_sekolah()` dan `nip_kepala_sekolah()`.
+  2. **Penerapan Rapor Berurutan pada Cetak Buku Induk ([cetak.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/admin/buku_induk/cetak.blade.php))**:
+     - Menghapus tabel gabungan 16 kolom yang sempit.
+     - Melakukan perulangan seluruh catatan rapor murid secara kronologis per kelas dan per semester (Rapor Semester 1, kemudian Rapor Semester 2 untuk setiap tingkatan kelas yang ditempuh) di mana masing-masing rapor dicetak pada lembar A4 tersendiri (`page-sheet page-break`).
+  3. **Penyelarasan Tampilan Rapor Langsung ([rapor_tampil.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/admin/buku_induk/rapor_tampil.blade.php))**:
+     - Menampilkan lembar nilai semester spesifik yang sedang dilihat dalam format `.page-sheet` standar Buku Induk.
+     - Menambahkan aturan `@media print` terisolasi: menyembunyikan seluruh sidebar, header, navbar admin, tombol aksi, dan padding web sehingga saat `window.print()` atau `Ctrl+P` ditekan, dokumen tercetak bersih 100% pada kertas A4 tanpa distorsi.
+     - Menyediakan tombol aksi cepat: *"Cetak Lembar Nilai (PDF)"* dan *"Buka Cetak Standar Buku Induk"*.
+  4. **Penyediaan Rute & Halaman Cetak Mandiri Penuh ([rapor_cetak.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/admin/buku_induk/rapor_cetak.blade.php))**:
+     - Ditambahkan rute baru `admin.buku_induk.rapor.cetak` (`/{murid}/rapor/{rapor}/cetak`) pada [routes/admin.php](file:///c:/laragon/www/SIMPIKAT/routes/admin.php).
+     - Menambahkan method `cetakRapor` pada [BukuIndukAdminController.php](file:///c:/laragon/www/SIMPIKAT/app/Http/Controllers/Admin/BukuIndukAdminController.php).
+     - Menghasilkan halaman cetak mandiri A4 terisolasi dengan *Floating Action Bar* (serupa dengan `cetak.blade.php`).
+  5. **Perbaikan Relasi Eloquent `Murid`**:
+     - Memperbaiki pemanggilan *eager loading* relasi rombel pada `BukuIndukAdminController` (`rombelSaatIni` diperbaiki menjadi relasi resmi `rombel`), sehingga mencegah terjadinya `RelationNotFoundException` saat membuka rapor.
 
 ---
 
