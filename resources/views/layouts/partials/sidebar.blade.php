@@ -117,7 +117,8 @@
                 </a>
 
                 @php
-                    try { $pmbBaru = \App\Models\PendaftaranPmb::where('status', 'baru')->orWhere('status', 'menunggu')->count(); } catch(\Throwable $e) { $pmbBaru = 0; }
+                    $lencanaAdmin = hitung_badge_admin();
+                    $pmbBaru = $lencanaAdmin['pmb'];
                 @endphp
                 <a href="{{ route('admin.pmb.index') }}" :class="sidebarMinimized ? 'justify-center !px-0' : ''" @class([
                     'flex items-center px-3.5 py-2.5 text-xs font-semibold rounded-xl transition-all duration-200 group relative',
@@ -188,7 +189,7 @@
                 </a>
 
                 @php
-                    try { $tagihanMenunggu = \App\Models\TagihanPembayaran::where('status', 'menunggu_konfirmasi')->count(); } catch(\Throwable $e) { $tagihanMenunggu = 0; }
+                    $tagihanMenunggu = $lencanaAdmin['tagihan'];
                 @endphp
                 <a href="{{ route('admin.keuangan.tagihan.index') }}" :class="sidebarMinimized ? 'justify-center !px-0' : ''" @class([
                     'flex items-center px-3.5 py-2.5 text-xs font-semibold rounded-xl transition-all duration-200 group relative',
@@ -470,7 +471,7 @@
                     Komunikasi & Pesan
                 </h3>
                 @php
-                    try { $pesanBelumDibalas = \App\Models\PesanMasuk::where('status', 'belum_dibalas')->count(); } catch(\Throwable $e) { $pesanBelumDibalas = 0; }
+                    $pesanBelumDibalas = $lencanaAdmin['pesan'];
                 @endphp
                 <a href="{{ route('admin.inbox.index') }}" :class="sidebarMinimized ? 'justify-center !px-0' : ''" @class([
                     'flex items-center px-3.5 py-2.5 text-xs font-semibold rounded-xl transition-all duration-200 group relative',

@@ -197,3 +197,54 @@ if (! function_exists('nip_kepala_sekolah')) {
         return $fallback;
     }
 }
+
+if (! function_exists('hitung_badge_admin')) {
+    /**
+     * Mengambil rekapitulasi jumlah lencana notifikasi admin (PMB, Tagihan, Pesan Masuk)
+     * dengan caching 60 detik untuk mencegah eksekusi kueri agregasi berulang di setiap navigasi halaman.
+     *
+     * @return array{pmb: int, tagihan: int, pesan: int}
+     */
+    function hitung_badge_admin(): array
+    {
+        try {
+            return \Illuminate\Support\Facades\Cache::remember('admin_badge_counters', 60, function () {
+                $pmb = 0;
+                $tagihan = 0;
+                $pesan = 0;
+
+                try {
+                    $pmb = \App\Models\PendaftaranPmb::whereIn('status', ['baru', 'menunggu'])->count();
+                } catch (\Throwable) {}
+
+                try {
+                    $tagihan = \App\Models\TagihanPembayaran::where('status', 'menunggu_konfirmasi')->count();
+                } catch (\Throwable) {}
+
+                try {
+                    $pesan = \App\Models\PesanMasuk::where('status', 'belum_dibalas')->count();
+                } catch (\Throwable) {}
+
+                return [
+                    'pmb' => $pmb,
+                    'tagihan' => $tagihan,
+                    'pesan' => $pesan,
+                ];
+            });
+        } catch (\Throwable) {
+            return ['pmb' => 0, 'tagihan' => 0, 'pesan' => 0];
+        }
+    }
+}
+
+if (! function_exists('hapus_cache_badge_admin')) {
+    /**
+     * Bersihkan cache lencana admin saat terjadi perubahan data transaksi.
+     */
+    function hapus_cache_badge_admin(): void
+    {
+        try {
+            \Illuminate\Support\Facades\Cache::forget('admin_badge_counters');
+        } catch (\Throwable) {}
+    }
+}

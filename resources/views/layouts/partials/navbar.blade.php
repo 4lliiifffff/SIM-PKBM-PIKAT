@@ -41,7 +41,7 @@
             {{-- Notifikasi Pesan Inbox --}}
             @if(auth()->user()->isAdmin())
                 @php
-                    try { $totalPesan = \App\Models\PesanMasuk::where('status', 'belum_dibalas')->count(); } catch(\Throwable $e) { $totalPesan = 0; }
+                    $totalPesan = hitung_badge_admin()['pesan'];
                 @endphp
                 <a href="{{ route('admin.inbox.index') }}"
                     class="relative w-10 h-10 flex items-center justify-center rounded-lg bg-transparent text-muted-600 hover:text-ink-900 transition-all duration-200 border border-surface-border hover:bg-surface-muted active:scale-95">

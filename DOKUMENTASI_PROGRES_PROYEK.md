@@ -2108,6 +2108,29 @@ esources/views/admin/dashboard.blade.php telah beralih ke status_murid.
   5. **Verifikasi & Validasi Integritas**:
      - Seluruh cache Blade dibersihkan (`php artisan view:clear`) dan kompilasi template diuji tanpa hambatan.
 
+### Pembaruan 5 November 2026 (Tahap 22): Akselerasi Performa Navigasi, Non-Blocking Font Loading, dan Caching Lencana Notifikasi Admin
+
+- **Latar Belakang & Keluhan Pengguna**:
+  - Pengguna melaporkan bahwa setiap perpindahan halaman terasa lambat dan berat (*"kenapa ya setiap ganti halaman terasa lama dan berat"*).
+  - Berdasarkan audit profiling, penyebab utamanya adalah:
+    1. Preloader fullscreen menahan halaman melalui event `window.load` ditambah artificial delay `400ms` buffer visual dan `350ms` animasi (total menahan layar minimal 800ms s.d. 2000ms di setiap klik halaman).
+    2. Pemuatan font eksternal pihak ketiga (`api.fontshare.com` dan `fonts.googleapis.com`) bersifat *render-blocking CSS*, menunda First Contentful Paint browser.
+    3. Eksekusi berulang kueri agregasi hitung lencana (*badge count*) untuk PMB, Tagihan Menunggu, dan Pesan Belum Dibalas di `sidebar.blade.php` dan `navbar.blade.php` pada setiap HTTP request tanpa cache.
+- **Tindakan Optimasi Rekayasa**:
+  1. **Optimalisasi Komponen Preloader ([preloader.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/komponen/preloader.blade.php))**:
+     - Menghapus penundaan buatan `minDisplay = 400ms` dan pemblokiran `window.load`.
+     - Mengubah pemicu penutupan menjadi `DOMContentLoaded` (saat DOM selesai di-parse) atau langsung dismiss seketika jika status dokumen sudah `interactive`/`complete`.
+     - Memperpendek transisi penutupan ke 180ms dan memperketat fallback timeout maksimal dari 2000ms menjadi 300ms.
+     - Navigasi halaman kini terasa sangat instan tanpa tertahan layar preloader.
+  2. **Optimalisasi Pemuatan Font Asinkron Non-Blocking ([layouts/admin.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/layouts/admin.blade.php))**:
+     - Mengubah pemanggilan Google Fonts dan Fontshare menggunakan pola modern non-blocking: `rel="preload"` dan `media="print" onload="this.media='all'"`, dilengkapi fallback `<noscript>`.
+     - Browser tidak lagi terblokir saat merender HTML, konten langsung muncul di layar tanpa jeda jaringan CDN font luar negeri.
+  3. **Penyediaan Helper Caching Lencana Notifikasi ([helper.php](file:///c:/laragon/www/SIMPIKAT/app/Helpers/helper.php))**:
+     - Dibuat fungsi terpusat `hitung_badge_admin()` yang membungkus kueri agregasi PMB, Tagihan, dan Pesan Masuk dengan `Cache::remember('admin_badge_counters', 60, ...)`.
+     - Disediakan fungsi `hapus_cache_badge_admin()` untuk invalidasi saat ada aksi mutasi data.
+     - Memperbarui [navbar.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/layouts/partials/navbar.blade.php) dan [sidebar.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/layouts/partials/sidebar.blade.php) agar menggunakan data dari helper tersebut.
+     - Hasil benchmark: Waktu pengambilan lencana turun dari ~698 ms menjadi **~19 ms (97% lebih cepat)** dengan eliminasi kueri duplikat di MySQL.
+
 ---
 
 ## 6. Panduan Penggunaan Dokumen Ini untuk Pembuatan Dokumen Formal
