@@ -5,15 +5,13 @@ declare(strict_types=1);
 namespace Database\Seeders;
 
 use App\Models\AkunKeuangan;
-use App\Models\JurnalDetail;
-use App\Models\JurnalTransaksi;
-use App\Models\Pengguna;
 use Illuminate\Database\Seeder;
 
 class KeuanganAkuntansiSeeder extends Seeder
 {
     /**
-     * Jalankan seeder master Bagan Akun (Chart of Accounts) standar PKBM.
+     * Jalankan seeder master Bagan Akun (Chart of Accounts) standar operasional PKBM Pintar Berbakat.
+     * Murni menginisialisasi master akun tanpa data operasional dummy.
      */
     public function run(): void
     {
@@ -24,17 +22,17 @@ class KeuanganAkuntansiSeeder extends Seeder
                 'nama_akun' => 'Kas Utama Lembaga (Tunai)',
                 'kategori' => 'aset',
                 'saldo_normal' => 'debit',
-                'saldo_awal' => 15000000,
-                'deskripsi' => 'Kas tunai operasional harian yang dipegang bendahara',
+                'saldo_awal' => 0,
+                'deskripsi' => 'Kas tunai operasional harian yang dipegang bendahara PKBM',
                 'urutan' => 1,
             ],
             [
                 'kode_akun' => '1102',
-                'nama_akun' => 'Bank BRI Operasional PKBM',
+                'nama_akun' => 'Bank BNI Operasional PKBM (No. Rek: 8402584026)',
                 'kategori' => 'aset',
                 'saldo_normal' => 'debit',
-                'saldo_awal' => 45000000,
-                'deskripsi' => 'Rekening giro/tabungan operasional penerimaan & pengeluaran',
+                'saldo_awal' => 0,
+                'deskripsi' => 'Rekening resmi operasional penerimaan SPP, modul, kegiatan, dan belanja sekolah',
                 'urutan' => 2,
             ],
             [
@@ -42,36 +40,54 @@ class KeuanganAkuntansiSeeder extends Seeder
                 'nama_akun' => 'Bank Penyalur Dana BOSP Kesetaraan',
                 'kategori' => 'aset',
                 'saldo_normal' => 'debit',
-                'saldo_awal' => 65000000,
-                'deskripsi' => 'Rekening khusus penampungan dana BOSP dari Kemendikbudristek',
+                'saldo_awal' => 0,
+                'deskripsi' => 'Rekening khusus penampungan penyaluran dana BOSP Kesetaraan dari Kemendikbudristek',
                 'urutan' => 3,
             ],
             [
                 'kode_akun' => '1104',
-                'nama_akun' => 'Piutang Iuran / SPP Murid',
+                'nama_akun' => 'Bank Mandiri Rekening Yayasan Mitra Sauyunan (No. Rek: 1300025509103)',
                 'kategori' => 'aset',
                 'saldo_normal' => 'debit',
-                'saldo_awal' => 2500000,
-                'deskripsi' => 'Kewajiban pembayaran iuran murid yang belum terealisasi',
+                'saldo_awal' => 0,
+                'deskripsi' => 'Rekening resmi penampungan biaya semester ganjil, semester genap, dan infaq sarana yayasan',
                 'urutan' => 4,
+            ],
+            [
+                'kode_akun' => '1105',
+                'nama_akun' => 'Piutang Tagihan & SPP Murid',
+                'kategori' => 'aset',
+                'saldo_normal' => 'debit',
+                'saldo_awal' => 0,
+                'deskripsi' => 'Kewajiban pembayaran iuran dan tagihan pendidikan murid yang belum terealisasi',
+                'urutan' => 5,
             ],
             [
                 'kode_akun' => '1201',
                 'nama_akun' => 'Inventaris Sarana Lab Komputer & Multimedia',
                 'kategori' => 'aset',
                 'saldo_normal' => 'debit',
-                'saldo_awal' => 75000000,
-                'deskripsi' => 'Aset tetap komputer, proyektor, dan server pembelajaran',
-                'urutan' => 5,
+                'saldo_awal' => 0,
+                'deskripsi' => 'Aset tetap unit komputer, proyektor, dan server pembelajaran asesmen ANBK',
+                'urutan' => 6,
             ],
             [
                 'kode_akun' => '1202',
                 'nama_akun' => 'Inventaris Meja, Kursi & Perabot Kelas',
                 'kategori' => 'aset',
                 'saldo_normal' => 'debit',
-                'saldo_awal' => 35000000,
+                'saldo_awal' => 0,
                 'deskripsi' => 'Aset sarana mebeler ruang belajar dan kantor tata usaha',
-                'urutan' => 6,
+                'urutan' => 7,
+            ],
+            [
+                'kode_akun' => '1203',
+                'nama_akun' => 'Inventaris Sarana Perpustakaan & Modul Referensi',
+                'kategori' => 'aset',
+                'saldo_normal' => 'debit',
+                'saldo_awal' => 0,
+                'deskripsi' => 'Aset koleksi modul ajar Kurikulum Merdeka dan buku referensi pembelajaran',
+                'urutan' => 8,
             ],
 
             // ── 2. KEWAJIBAN / UTANG ──────────────────────────────────────────
@@ -81,7 +97,7 @@ class KeuanganAkuntansiSeeder extends Seeder
                 'kategori' => 'kewajiban',
                 'saldo_normal' => 'kredit',
                 'saldo_awal' => 0,
-                'deskripsi' => 'Kewajiban pembayaran ke penerbit buku/percetakan yang belum lunas',
+                'deskripsi' => 'Kewajiban pembayaran ke percetakan atau rekanan modul yang belum lunas',
                 'urutan' => 10,
             ],
             [
@@ -90,17 +106,26 @@ class KeuanganAkuntansiSeeder extends Seeder
                 'kategori' => 'kewajiban',
                 'saldo_normal' => 'kredit',
                 'saldo_awal' => 0,
-                'deskripsi' => 'Pajak yang telah dipungut namun masih menunggu penyetoran NTPN',
+                'deskripsi' => 'Pajak honorarium dan belanja barang yang telah dipungut namun menunggu penyetoran NTPN',
                 'urutan' => 11,
+            ],
+            [
+                'kode_akun' => '2103',
+                'nama_akun' => 'Titipan Dana Yayasan Mitra Sauyunan',
+                'kategori' => 'kewajiban',
+                'saldo_normal' => 'kredit',
+                'saldo_awal' => 0,
+                'deskripsi' => 'Penerimaan dana titipan semester yayasan yang menunggu penerusan alokasi',
+                'urutan' => 12,
             ],
 
             // ── 3. EKUITAS & MODAL ────────────────────────────────────────────
             [
                 'kode_akun' => '3101',
-                'nama_akun' => 'Modal Awal Yayasan / Lembaga',
+                'nama_akun' => 'Modal Awal Yayasan Mitra Sauyunan / Lembaga',
                 'kategori' => 'ekuitas',
                 'saldo_normal' => 'kredit',
-                'saldo_awal' => 237500000,
+                'saldo_awal' => 0,
                 'deskripsi' => 'Akumulasi modal dan aset pendirian PKBM Pintar Berbakat',
                 'urutan' => 20,
             ],
@@ -110,7 +135,7 @@ class KeuanganAkuntansiSeeder extends Seeder
                 'kategori' => 'ekuitas',
                 'saldo_normal' => 'kredit',
                 'saldo_awal' => 0,
-                'deskripsi' => 'Akumulasi surplus/defisit operasional tahun-tahun sebelumnya',
+                'deskripsi' => 'Akumulasi surplus atau defisit operasional tahun-tahun sebelumnya',
                 'urutan' => 21,
             ],
 
@@ -121,100 +146,172 @@ class KeuanganAkuntansiSeeder extends Seeder
                 'kategori' => 'pendapatan',
                 'saldo_normal' => 'kredit',
                 'saldo_awal' => 0,
-                'deskripsi' => 'Penerimaan dana BOSP Kesetaraan Paket A, B, C dari APBN',
+                'deskripsi' => 'Penerimaan penyaluran dana BOSP Kesetaraan Paket A, B, dan C dari Kemendikbudristek',
                 'urutan' => 30,
             ],
             [
                 'kode_akun' => '4102',
-                'nama_akun' => 'Pendapatan Iuran Sukarela / SPP Murid',
+                'nama_akun' => 'Pendapatan Iuran & SPP Murid Kesetaraan',
                 'kategori' => 'pendapatan',
                 'saldo_normal' => 'kredit',
                 'saldo_awal' => 0,
-                'deskripsi' => 'Penerimaan kontribusi swadana pendidikan murid',
+                'deskripsi' => 'Penerimaan iuran bulanan / SPP swadana pembelajaran murid Paket A, B, dan C',
                 'urutan' => 31,
             ],
             [
                 'kode_akun' => '4103',
-                'nama_akun' => 'Pendapatan Swadana / Sumbangan Pendidikan Masyarakat',
+                'nama_akun' => 'Pendapatan Biaya Formulir Pendaftaran PMB',
                 'kategori' => 'pendapatan',
                 'saldo_normal' => 'kredit',
                 'saldo_awal' => 0,
-                'deskripsi' => 'Penerimaan sumbangan sukarela dan kontribusi pendidikan murid',
+                'deskripsi' => 'Penerimaan biaya administrasi formulir pendaftaran dan asesmen minat bakat calon murid',
                 'urutan' => 32,
             ],
             [
                 'kode_akun' => '4104',
+                'nama_akun' => 'Pendapatan Biaya Semester Ganjil & Genap Yayasan',
+                'kategori' => 'pendapatan',
+                'saldo_normal' => 'kredit',
+                'saldo_awal' => 0,
+                'deskripsi' => 'Penerimaan biaya daftar ulang per semester melalui rekening Yayasan Mitra Sauyunan',
+                'urutan' => 33,
+            ],
+            [
+                'kode_akun' => '4105',
+                'nama_akun' => 'Pendapatan Penggantian Modul Kurikulum Merdeka',
+                'kategori' => 'pendapatan',
+                'saldo_normal' => 'kredit',
+                'saldo_awal' => 0,
+                'deskripsi' => 'Penerimaan penggantian biaya cetak modul mandiri Kurikulum Merdeka oleh murid',
+                'urutan' => 34,
+            ],
+            [
+                'kode_akun' => '4106',
+                'nama_akun' => 'Pendapatan Biaya Asesmen & Ujian Mandiri',
+                'kategori' => 'pendapatan',
+                'saldo_normal' => 'kredit',
+                'saldo_awal' => 0,
+                'deskripsi' => 'Penerimaan kontribusi evaluasi belajar, simulasi, dan penyelenggaraan asesmen',
+                'urutan' => 35,
+            ],
+            [
+                'kode_akun' => '4107',
                 'nama_akun' => 'Pendapatan Hibah Pemda / Mitra CSR / Donasi',
                 'kategori' => 'pendapatan',
                 'saldo_normal' => 'kredit',
                 'saldo_awal' => 0,
-                'deskripsi' => 'Penerimaan dana hibah non-pemerintah dan bantuan mitra masyarakat',
-                'urutan' => 33,
+                'deskripsi' => 'Penerimaan dana hibah non-pemerintah, CSR kemitraan, dan donasi masyarakat',
+                'urutan' => 36,
+            ],
+            [
+                'kode_akun' => '4199',
+                'nama_akun' => 'Pendapatan Operasional Lainnya',
+                'kategori' => 'pendapatan',
+                'saldo_normal' => 'kredit',
+                'saldo_awal' => 0,
+                'deskripsi' => 'Pemasukan kas operasional non-rutin dan penerimaan jasa insidental lainnya',
+                'urutan' => 37,
             ],
 
             // ── 5. BEBAN OPERASIONAL ──────────────────────────────────────────
             [
                 'kode_akun' => '5101',
-                'nama_akun' => 'Beban Honorarium & Transpor Tutor / Pendidik',
+                'nama_akun' => 'Beban Honorarium Mengajar Tutorial Tatap Muka & Daring',
                 'kategori' => 'beban',
                 'saldo_normal' => 'debit',
                 'saldo_awal' => 0,
-                'deskripsi' => 'Pembayaran jasa mengajar tutor Paket A, Paket B, dan Paket C',
+                'deskripsi' => 'Pembayaran jasa tutorial mengajar riil tutor berdasarkan rekap durasi presensi terpadu (Poin 1 & 2 SK)',
                 'urutan' => 40,
             ],
             [
                 'kode_akun' => '5102',
-                'nama_akun' => 'Beban Gaji & Honor Tenaga Kependidikan / Tata Usaha',
+                'nama_akun' => 'Beban Honorarium Tugas Tambahan, Asesmen & Wali Rombel',
                 'kategori' => 'beban',
                 'saldo_normal' => 'debit',
                 'saldo_awal' => 0,
-                'deskripsi' => 'Gaji staf administrasi, operator dapodik, dan penjaga gedung',
+                'deskripsi' => 'Pembayaran insentif tutor sesuai SK Direktur (penyusunan modul, wali rombel, pengawas ujian, Poin 3-9 SK)',
                 'urutan' => 41,
             ],
             [
                 'kode_akun' => '5103',
-                'nama_akun' => 'Beban Pengadaan Buku Teks, Modul & Bahan Praktik',
+                'nama_akun' => 'Beban Gaji & Honor Staf Tata Usaha / Tenaga Kependidikan',
                 'kategori' => 'beban',
                 'saldo_normal' => 'debit',
                 'saldo_awal' => 0,
-                'deskripsi' => 'Pencetakan modul kurikulum merdeka dan bahan ajar kesetaraan',
+                'deskripsi' => 'Gaji staf administrasi tata usaha, operator dapodik, dan petugas kebersihan sarana',
                 'urutan' => 42,
             ],
             [
                 'kode_akun' => '5104',
-                'nama_akun' => 'Beban Daya & Jasa (Listrik, Air, Internet Lab)',
+                'nama_akun' => 'Beban Penggandaan Modul & Bahan Belajar Kurikulum Merdeka',
                 'kategori' => 'beban',
                 'saldo_normal' => 'debit',
                 'saldo_awal' => 0,
-                'deskripsi' => 'Tagihan bulanan PLN, PDAM, dan bandwidth internet asesmen',
+                'deskripsi' => 'Pencetakan buku teks modul ajar Kurikulum Merdeka Paket A, Paket B, dan Paket C',
                 'urutan' => 43,
             ],
             [
                 'kode_akun' => '5105',
-                'nama_akun' => 'Beban ATK, Kearsipan, Penggandaan & Pelaporan',
+                'nama_akun' => 'Beban Belanja ATK, Kearsipan Buku Induk & Pelaporan',
                 'kategori' => 'beban',
                 'saldo_normal' => 'debit',
                 'saldo_awal' => 0,
-                'deskripsi' => 'Kertas HVS, tinta printer, map arsip buku induk, dan cetak rapor',
+                'deskripsi' => 'Kertas HVS, tinta printer, map kearsipan register abadi buku induk, formulir PMB, dan cetak rapor',
                 'urutan' => 44,
             ],
             [
                 'kode_akun' => '5106',
-                'nama_akun' => 'Beban Pemeliharaan Ringan Sarana & Sanitasi',
+                'nama_akun' => 'Beban Daya & Jasa (Listrik, Air, Internet WiFi Lab)',
                 'kategori' => 'beban',
                 'saldo_normal' => 'debit',
                 'saldo_awal' => 0,
-                'deskripsi' => 'Pengecatan, perbaikan instalasi listrik, dan perlengkapan kebersihan',
+                'deskripsi' => 'Tagihan rutin bulanan listrik PLN, air PDAM, dan internet bandwidth sentral pembelajaran',
                 'urutan' => 45,
             ],
             [
                 'kode_akun' => '5107',
-                'nama_akun' => 'Beban Evaluasi Pembelajaran & Asesmen (ANBK/Ujian)',
+                'nama_akun' => 'Beban Evaluasi Pembelajaran, Ujian & Asesmen ANBK',
                 'kategori' => 'beban',
                 'saldo_normal' => 'debit',
                 'saldo_awal' => 0,
-                'deskripsi' => 'Konsumsi proktor/pengawas, sertifikat kelulusan, dan tryout',
+                'deskripsi' => 'Konsumsi proktor, pengawas, kuota simulasi ANBK, dan evaluasi hasil belajar semester',
                 'urutan' => 46,
+            ],
+            [
+                'kode_akun' => '5108',
+                'nama_akun' => 'Beban Pemeliharaan Ringan Sarana, Gedung & Sanitasi',
+                'kategori' => 'beban',
+                'saldo_normal' => 'debit',
+                'saldo_awal' => 0,
+                'deskripsi' => 'Pengecatan ruang kelas, perbaikan instalasi kelistrikan, servis pendingin ruangan, dan sanitasi',
+                'urutan' => 47,
+            ],
+            [
+                'kode_akun' => '5109',
+                'nama_akun' => 'Beban Sosialisasi PMB & Humas Pendidikan',
+                'kategori' => 'beban',
+                'saldo_normal' => 'debit',
+                'saldo_awal' => 0,
+                'deskripsi' => 'Biaya publikasi informasi penerimaan murid baru, brosur profil lembaga, dan kegiatan kemitraan',
+                'urutan' => 48,
+            ],
+            [
+                'kode_akun' => '5110',
+                'nama_akun' => 'Beban Kegiatan Pembelajaran Luar Kelas & Outing',
+                'kategori' => 'beban',
+                'saldo_normal' => 'debit',
+                'saldo_awal' => 0,
+                'deskripsi' => 'Transportasi edukasi dan operasional kunjungan belajar kontekstual murid di luar kelas',
+                'urutan' => 49,
+            ],
+            [
+                'kode_akun' => '5199',
+                'nama_akun' => 'Beban Operasional Insidental Lainnya',
+                'kategori' => 'beban',
+                'saldo_normal' => 'debit',
+                'saldo_awal' => 0,
+                'deskripsi' => 'Pengeluaran kas operasional tak terduga dan kebutuhan mendesak lembaga lainnya',
+                'urutan' => 50,
             ],
         ];
 
@@ -224,42 +321,6 @@ class KeuanganAkuntansiSeeder extends Seeder
                 ['kode_akun' => $item['kode_akun']],
                 $item
             );
-        }
-
-        // Buat 1 contoh Jurnal Transaksi seimbang jika belum ada
-        if (JurnalTransaksi::count() === 0) {
-            $admin = Pengguna::whereIn('peran', ['super_admin', 'admin'])->first();
-            $kas = AkunKeuangan::where('kode_akun', '1101')->first();
-            $pendapatanSpp = AkunKeuangan::where('kode_akun', '4102')->first();
-
-            if ($kas && $pendapatanSpp) {
-                $jurnal = JurnalTransaksi::create([
-                    'nomor_transaksi' => JurnalTransaksi::buatNomorTransaksi(),
-                    'tanggal' => now()->toDateString(),
-                    'nomor_referensi' => 'KW-2026/001',
-                    'uraian' => 'Penerimaan iuran swadana pembelajaran murid Paket C',
-                    'total_nominal' => 1500000,
-                    'created_by' => $admin?->id,
-                ]);
-
-                // Debit Kas
-                JurnalDetail::create([
-                    'jurnal_transaksi_id' => $jurnal->id,
-                    'akun_keuangan_id' => $kas->id,
-                    'debit' => 1500000,
-                    'kredit' => 0,
-                    'keterangan' => 'Penerimaan kas tunai',
-                ]);
-
-                // Kredit Pendapatan
-                JurnalDetail::create([
-                    'jurnal_transaksi_id' => $jurnal->id,
-                    'akun_keuangan_id' => $pendapatanSpp->id,
-                    'debit' => 0,
-                    'kredit' => 1500000,
-                    'keterangan' => 'Pendapatan iuran swadana Paket C',
-                ]);
-            }
         }
     }
 }

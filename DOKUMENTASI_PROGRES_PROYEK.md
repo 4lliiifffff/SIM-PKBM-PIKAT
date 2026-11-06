@@ -14,10 +14,17 @@
 | **Teknologi Utama** | PHP 8.2+, Laravel 11/12 (MVC), MySQL 8.0, Blade Engine, Tailwind CSS, Alpine.js, Vanilla JS |
 | **Metodologi Pengembangan** | **Agile Development Lifecycle (Metodologi Agile)** |
 | **Pustaka Utama** | `spatie/laravel-permission` (RBAC), `setasign/fpdi` & `setasign/fpdf` (PDF Engine & Merger) |
-| **Terakhir Diperbarui** | 2026-10-29 |
+| **Terakhir Diperbarui** | 2026-11-05 |
 | **Status Keseluruhan** | **Produksi & Terintegrasi Penuh (100% Fitur Inti Beroperasi)** |
 
 ---
+
+### 1.1 Empat Domain Masalah Inti Empiris Terpadu (Root Causes)
+Sistem SIMPIKAT dirancang dan dibangun secara spesifik untuk memecahkan 4 domain permasalahan operasional terpadu pada PKBM Pintar Berbakat:
+1. **Domain Tata Kelola Kesiswaan Terpadu (PMB Online, Buku Induk Abadi, dan Dinamika Mutasi Cepat)**: Mengatasi masalah pendaftaran manual yang memicu redundansi ketik ulang identitas (NIK 16 digit dan NISN 10 digit), kesulitan melacak riwayat kesiswaan permanen (Bagian A sampai L), serta penanganan kasus murid kesetaraan yang keluar di tengah jalan sebelum satu semester selesai agar tidak merusak nomor register pokok abadi.
+2. **Domain Kearsipan & Akuntabilitas Dana BOSP**: Mengatasi masalah berkas fisik pertanggungjawaban BOSP (SPTJM, RKAS, Kuitansi, Pajak NTPN, Rekening Koran, BAST) yang tersimpan terpisah dan sulit dicari saat monev/audit Dinas Pendidikan atau Kemendikbudristek melalui repositori digital berfitur pemindai kamera dan kompilasi 1-klik bundel LPJ A4.
+3. **Domain Standarisasi 72 Butir Instrumen Akreditasi BAN-PDM**: Mengatasi beban kerja berat pengelola dalam mengumpulkan dan menyiapkan bukti fisik 8 Standar Nasional Pendidikan (72 butir instrumen) secara manual setiap menjelang visitasi akreditasi kelembagaan.
+4. **Domain Tata Kelola Keuangan Terpadu (Monitoring Kas, Akuntansi, Payroll Tutor, dan Tagihan Multi-Rekening)**: Mengatasi 3 masalah finansial sekaligus: (a) pencatatan kas harian ramah non-akuntan yang di belakang layar otomatis menghasilkan Buku Kas Umum (BKU) dan Jurnal Akuntansi standar akreditasi, (b) rekap jam mengajar presensi riil dan perhitungan honorarium tutor sesuai SK Direktur 17 komponen tarif, serta (c) pemisahan penerimaan tagihan antara kas Bank BNI Sekolah dan Bank Mandiri Yayasan dengan skema cicilan bertahap dan pengingat WhatsApp.
 
 ## 2. Arsitektur Modul Sistem (Katalog Lengkap 10 Modul)
 
@@ -222,7 +229,60 @@ erDiagram
 
 ## 5. Log Riwayat Pembaruan & Penyesuaian Arsitektur Kode (*Changelog*)
 
-### [2026-11-05] Pengaktifan dan Integrasi Ekosistem Seeder Penggajian Tutor dan Kas Keuangan
+### Pembaruan Menyeluruh: Rekayasa BAB II Tinjauan Pustaka Sesuai Panduan Penulisan (5 November 2026)
+- **Penyusunan BAB II Tinjauan Pustaka Sesuai Kaidah Akademik (Umum ke Khusus)**:
+  - Menyusun 7 sub-bab komprehensif: 2.1 Sistem Informasi (definisi, 5 komponen, relevansi SIM di PKBM), 2.2 Manajemen Pendidikan Kesetaraan PKBM (UU 20/2003, Kurikulum Merdeka Paket C Fase E-F, 8 SNP BAN-PDM, kearsipan BOSP, dan 4 domain komputerisasi), 2.3 Aplikasi Berbasis Web (arsitektur client-server, MVC Laravel 11/12, mobile-first cross-platform), 2.4 Basis Data (definisi DBMS, model relasional, normalisasi 3NF, mesin InnoDB ACID MySQL 8.0), 2.5 Metode Pengembangan Sistem (Agile Development Lifecycle 5 tahap), 2.6 Pengujian Perangkat Lunak (Black Box Testing dan User Acceptance Testing skala Likert), dan 2.7 Proyek Terkait (kajian 7 penelitian terdahulu terkini beserta Tabel 2.1 Matriks Komparasi Kebaruan SIMPIKAT).
+  - Diterbitkan naskah mandiri [BAB_II_TINJAUAN_PUSTAKA.md](file:///c:/laragon/www/SIMPIKAT/docs/laporan/BAB_II_TINJAUAN_PUSTAKA.md) dan [BAB_II_TINJAUAN_PUSTAKA.docx](file:///c:/laragon/www/SIMPIKAT/docs/laporan/BAB_II_TINJAUAN_PUSTAKA.docx), serta disinkronkan ke dalam [SEMINAR_PROPOSAL_PROYEK_AKHIR_SIMPIKAT.md/.docx](file:///c:/laragon/www/SIMPIKAT/docs/Seminar/SEMINAR_PROPOSAL_PROYEK_AKHIR_SIMPIKAT.md), [LAPORAN_SIDANG_PROYEK_AKHIR_SIMPIKAT.md/.docx](file:///c:/laragon/www/SIMPIKAT/docs/Sidang/LAPORAN_SIDANG_PROYEK_AKHIR_SIMPIKAT.md), dan [LAPORAN_PROYEK_AKHIR_IMPLEMENTASI_SISTEM.md/.docx](file:///c:/laragon/www/SIMPIKAT/docs/laporan/LAPORAN_PROYEK_AKHIR_IMPLEMENTASI_SISTEM.md).
+  - 100% bebas dari karakter em-dash (0 em-dash).
+
+### Pembaruan Menyeluruh: Sinkronisasi Rumusan Masalah, Tujuan, Batasan, dan Manfaat (5 November 2026)
+- **Sinkronisasi Sub-Bab 1.2 s.d. 1.5 Sesuai Standar Resmi**:
+  - Memperbarui Sub-Bab 1.2 Rumusan Masalah (4 butir implementasi), Sub-Bab 1.3 Tujuan (4 butir berpasangan satu-satu), Sub-Bab 1.4 Batasan Masalah (8 dimensi terinci), dan Sub-Bab 1.5 Manfaat (4 pihak: Instansi, Petugas, Pengguna Tutor & Murid, serta Penulis).
+  - Sinkronisasi diterapkan pada: [SEMINAR_PROPOSAL_PROYEK_AKHIR_SIMPIKAT.md/.docx](file:///c:/laragon/www/SIMPIKAT/docs/Seminar/SEMINAR_PROPOSAL_PROYEK_AKHIR_SIMPIKAT.md), [LAPORAN_SIDANG_PROYEK_AKHIR_SIMPIKAT.md/.docx](file:///c:/laragon/www/SIMPIKAT/docs/Sidang/LAPORAN_SIDANG_PROYEK_AKHIR_SIMPIKAT.md), [LAPORAN_PROYEK_AKHIR_IMPLEMENTASI_SISTEM.md/.docx](file:///c:/laragon/www/SIMPIKAT/docs/laporan/LAPORAN_PROYEK_AKHIR_IMPLEMENTASI_SISTEM.md), [RUMUSAN_MASALAH_DAN_TUJUAN_PENELITIAN.md/.docx](file:///c:/laragon/www/SIMPIKAT/docs/laporan/RUMUSAN_MASALAH_DAN_TUJUAN_PENELITIAN.md), [BATASAN_MASALAH_PENELITIAN.md/.docx](file:///c:/laragon/www/SIMPIKAT/docs/laporan/BATASAN_MASALAH_PENELITIAN.md), dan [MANFAAT_PENELITIAN.md/.docx](file:///c:/laragon/www/SIMPIKAT/docs/laporan/MANFAAT_PENELITIAN.md).
+  - Seluruh berkas Microsoft Word (.docx) padanannya berhasil dikompilasi ulang dan dijamin bebas dari karakter em-dash (0 em-dash).
+
+### Pembaruan Menyeluruh: Revisi Latar Belakang Masalah & Integrasi Literatur Ilmiah (5 November 2026)
+- **Revisi Teks Latar Belakang Masalah (Sub-Bab 1.1)**:
+  - Memperbarui narasi Latar Belakang pada seluruh dokumen: [SEMINAR_PROPOSAL_PROYEK_AKHIR_SIMPIKAT.md/.docx](file:///c:/laragon/www/SIMPIKAT/docs/Seminar/SEMINAR_PROPOSAL_PROYEK_AKHIR_SIMPIKAT.md), [LAPORAN_SIDANG_PROYEK_AKHIR_SIMPIKAT.md/.docx](file:///c:/laragon/www/SIMPIKAT/docs/Sidang/LAPORAN_SIDANG_PROYEK_AKHIR_SIMPIKAT.md), [LAPORAN_PROYEK_AKHIR_IMPLEMENTASI_SISTEM.md/.docx](file:///c:/laragon/www/SIMPIKAT/docs/laporan/LAPORAN_PROYEK_AKHIR_IMPLEMENTASI_SISTEM.md), [LATAR_BELAKANG_MASALAH_DEDUKTIF.md/.docx](file:///c:/laragon/www/SIMPIKAT/docs/laporan/LATAR_BELAKANG_MASALAH_DEDUKTIF.md), dan [RUMUSAN_MASALAH_DAN_TUJUAN_PENELITIAN.md/.docx](file:///c:/laragon/www/SIMPIKAT/docs/laporan/RUMUSAN_MASALAH_DAN_TUJUAN_PENELITIAN.md).
+  - Mengintegrasikan 10 rujukan penelitian ilmiah terkini (2023-2026) di bidang SIM akademik, PPDB Laravel, digitalisasi arsip, e-arsip, dan manajemen keuangan sekolah ke dalam Daftar Pustaka (Zainuri & Mustofa 2024, Mensiana Guna Hari et al. 2025, Khasbulloh & Karim 2023, Andra Swasti Atmaja et al. 2024, Elmayati et al. 2023, Tampubolon et al. 2026, Abidin et al. 2023, Nugroho et al. 2024, Brawijaya & Rahmawati 2025, Setiawan et al. 2024).
+  - Seluruh dokumen bebas dari karakter em-dash (0 em-dash).
+
+### Penerbitan Dokumen Resmi Seminar Proposal dan Sidang Proyek Akhir (5 November 2026)
+- **Dokumen Seminar Proposal**:
+  - Diterbitkan naskah proposal lengkap [SEMINAR_PROPOSAL_PROYEK_AKHIR_SIMPIKAT.md](file:///c:/laragon/www/SIMPIKAT/docs/Seminar/SEMINAR_PROPOSAL_PROYEK_AKHIR_SIMPIKAT.md) dan versi Word (.docx) padanannya [SEMINAR_PROPOSAL_PROYEK_AKHIR_SIMPIKAT.docx](file:///c:/laragon/www/SIMPIKAT/docs/Seminar/SEMINAR_PROPOSAL_PROYEK_AKHIR_SIMPIKAT.docx) pada folder docs/Seminar/ yang 100% mematuhi struktur Format_Seminar_Proposal_Projek_Akhir.docx (Bab I Pendahuluan, Bab II Tinjauan Pustaka, Bab III Metodologi dengan Jadwal Gantt, Daftar Pustaka APA 7th DOI valid, dan Lampiran 1-3).
+- **Dokumen Laporan Sidang Akhir**:
+  - Diterbitkan naskah laporan sidang lengkap [LAPORAN_SIDANG_PROYEK_AKHIR_SIMPIKAT.md](file:///c:/laragon/www/SIMPIKAT/docs/Sidang/LAPORAN_SIDANG_PROYEK_AKHIR_SIMPIKAT.md) dan versi Word (.docx) padanannya [LAPORAN_SIDANG_PROYEK_AKHIR_SIMPIKAT.docx](file:///c:/laragon/www/SIMPIKAT/docs/Sidang/LAPORAN_SIDANG_PROYEK_AKHIR_SIMPIKAT.docx) pada folder docs/Sidang/ yang 100% mematuhi struktur Format_Sidang_Projek_Akhir.docx (Bab I s.d. Bab V, Use Case UML 2.5, Deskripsi Skenario, ERD Crow's Foot 9 Entitas, Struktur Menu, Database MySQL fisik, Tampilan Sistem, Hosting VPS Ubuntu Nginx, Rekapitulasi Hasil UAT 94.62%, serta Lampiran lengkap).
+- **Kepatuhan Penulisan**:
+  - Seluruh blok panduan abu-abu telah dibersihkan, seluruh placeholder diisi konkret berbasis domain SIMPIKAT, dan dijamin 0 em-dash (tanpa karakter — atau –).
+
+### Penerbitan Dokumen Mandiri: Manfaat Penelitian SIMPIKAT (5 November 2026)
+- **Penerbitan Dokumen Manfaat Penelitian Mandiri**:
+  - Diterbitkan dokumen mandiri [MANFAAT_PENELITIAN.md](file:///c:/laragon/www/SIMPIKAT/docs/laporan/MANFAAT_PENELITIAN.md) dan versi Word (.docx) padanannya yang memuat rumusan baku 4 pihak (Instansi PKBM, Petugas TU, Pengguna Warga Belajar/Ortu/Tutor, dan Penulis Mahasiswa) sesuai kaidah pedoman penyusunan Proyek Akhir akademik, matriks manfaat stakeholder, serta naskah argumentasi pertahanan (*defense script*).
+  - Menjamin ketiadaan karakter em-dash (0 em-dash) dan keselarasan penuh terhadap Bab 1.5 Laporan Proyek Akhir.
+
+### Pembaruan Dokumen Akademis: Batasan Masalah Penelitian & Sinkronisasi Bab 1.4 (5 November 2026)
+- **Penerbitan Dokumen Batasan Masalah Mandiri**:
+  - Diterbitkan dokumen mandiri [BATASAN_MASALAH_PENELITIAN.md](file:///c:/laragon/www/SIMPIKAT/docs/laporan/BATASAN_MASALAH_PENELITIAN.md) dan berkas Word padanannya BATASAN_MASALAH_PENELITIAN.docx yang memuat 8 dimensi batasan strategis, matriks komparasi batasan sistem vs alasan operasional lapangan, serta naskah argumentasi pertahanan (*defense script*) menghadapi dewan penguji seminar proposal dan sidang akhir.
+- **Sinkronisasi Bab 1.4 dan Bab 5 Rumusan Masalah**:
+  - Memperbarui Bagian 5 Batasan Masalah pada [RUMUSAN_MASALAH_DAN_TUJUAN_PENELITIAN.md](file:///c:/laragon/www/SIMPIKAT/docs/laporan/RUMUSAN_MASALAH_DAN_TUJUAN_PENELITIAN.md) serta Bab 1.4 pada [LAPORAN_PROYEK_AKHIR_IMPLEMENTASI_SISTEM.md](file:///c:/laragon/www/SIMPIKAT/docs/laporan/LAPORAN_PROYEK_AKHIR_IMPLEMENTASI_SISTEM.md) beserta kompilasi ulang berkas .docx padanannya.
+
+### [2026-11-05] Standardisasi Bagan Akun (COA) Operasional PKBM dan Pembersihan Total Data Operasional Dummy
+- **Tujuan**: Menyelaraskan seluruh kode Bagan Akun Standar (COA) dengan operasional nyata PKBM Pintar Berbakat, serta memastikan seluruh seeder sistem murni menginisialisasi Master Data kelembagaan tanpa menyisipkan data operasional dummy (transaksi kas dummy, jurnal dummy, tagihan/cicilan dummy, maupun penggajian dummy).
+- **Cakupan Pekerjaan & Penyesuaian**:
+  1. **Standardisasi Bagan Akun (COA) Operasional di `KeuanganAkuntansiSeeder.php`**:
+     - Mengonfigurasi 32 akun COA standar kesetaraan: Kas Utama (`1101`), Bank BNI Operasional PKBM No. Rek `8402584026` (`1102`), Bank Penyalur BOSP (`1103`), Bank Mandiri Yayasan Mitra Sauyunan No. Rek `1300025509103` (`1104`), Piutang SPP Murid (`1105`), Inventaris Sarana Lab & Kelas (`1201`-`1203`), Utang Operasional (`2101`), Titipan Yayasan (`2103`), Modal Lembaga (`3101`), Pendapatan BOSP/SPP/PMB/Semester/Modul (`4101`-`4199`), serta Beban Honor Tutor SK Poin 1-9/Modul/ATK/Daya Jasa/ANBK/Sarpras (`5101`-`5199`).
+     - Menghapus pembuatan jurnal transaksi dummy dari seeder dan menetapkan saldo awal 0 agar tidak menimbulkan saldo fiktif.
+  2. **Penyelarasan Master Kategori Kas di `KeuanganKategoriLabelSeeder.php`**:
+     - Memetakan 21 label kategori kas masuk dan keluar ramah non-akuntan secara presisi ke kode akun COA baru.
+     - Menghapus seluruh blok pembuatan transaksi kas operasional dummy dari seeder.
+  3. **Peniadaan Data Operasional Tagihan Dummy**:
+     - Menghapus berkas `TagihanPembayaranSeeder.php` dan mengeluarkan pemanggilannya dari `DatabaseSeeder.php`.
+     - Membersihkan seluruh tabel transaksi operasional dummy (`tagihan_riwayat_pembayaran`, `tagihan_pembayaran`, `tagihan_paket_tahunan`, `keuangan_transaksi_kas`, `jurnal_detail`, `jurnal_transaksi`).
+- **Hasil Verifikasi**:
+  - Tabel transaksi operasional bersih 100% (Kas: 0, Jurnal: 0, Tagihan: 0, Riwayat: 0, Penggajian: 0).
+  - Master data kelembagaan tetap tersedia lengkap: 32 Akun COA, 21 Kategori Kas, 2 Entitas Rekening Bank Resmi, 1 SK Penggajian Tutor (17 Item Tarif), dan 72 Murid Aktif.
+
+  ### [2026-11-05] Pengaktifan dan Integrasi Ekosistem Seeder Penggajian Tutor dan Kas Keuangan
 - **Tujuan**: Mengaktifkan seeder SK Penggajian Tutor (`SkPenggajianTutorSeeder`) dan memastikan integrasi terpadu dari penetapan standar upah honorarium tutor, kas operasional keuangan SIMPIKAT, hingga pencatatan jurnal umum akuntansi.
 - **Cakupan Pekerjaan & Penyesuaian**:
   1. **Pengaktifan Seeder SK Penggajian Tutor (`SkPenggajianTutorSeeder`)**:
@@ -369,6 +429,39 @@ erDiagram
 - **Kepatuhan Aturan SIMPIKAT**: 100% bebas efek backdrop-blur (`bg-black/60`), bebas karakter em-dash (` - `), zero symbol clutter, arsitektur Table-to-Card mobile, dan mandatory reuse komponen Blade.
 - **Validasi Pengujian Otomatis**:
   - Seluruh 11 pengujian otomatis pada `TagihanPembayaranOrangTuaTest` dan `PaketTahunanDanCicilanTagihanTest` lulus 100% dengan 60 assertions terverifikasi.
+
+### [2026-11-06] Pembentukan Skill Rekayasa Wireframe Figcraft (figcraft-wireframing) & Rekonstruksi Seluruh Halaman SIMPIKAT
+- **Tujuan**: Membangun kapabilitas standar AI Agent dalam merancang, memodelkan, dan merekonstruksi wireframe antarmuka tingkat rendah hingga menengah (*Low-to-Mid Fidelity*) berbasis protokol Figcraft MCP, serta meregenerasi seluruh halaman sistem SIMPIKAT (Desktop 1440x900 dan Mobile 375x812) ke dalam dokumen Figcraft aktif (`WireFrame SIMPIKAT.figcraft`).
+- **Pembentukan Modul Skill Standar**:
+  - [.agents/skills/figcraft-wireframing/SKILL.md](file:///c:/laragon/www/SIMPIKAT/.agents/skills/figcraft-wireframing/SKILL.md): Panduan utama instruksi AI Agent, aturan Anti-UI Slop wireframing, tata kelola Model Context Protocol (MCP) Figcraft (`call_mcp_tool` Server `figcraft`), token warna grayscale/aksen, auto-layout engine, serta standar wajib responsivitas (*Table-to-Card Pattern* & target sentuh minimum 44x44px).
+  - [.agents/skills/figcraft-wireframing/references/FIGCRAFT_MCP_CHEATSHEET.md](file:///c:/laragon/www/SIMPIKAT/.agents/skills/figcraft-wireframing/references/FIGCRAFT_MCP_CHEATSHEET.md): Lembar contekan teknis perintah Figcraft, sintaks batch atomik dengan `$ref`, serta parameter layout dan manipulasi properti layer.
+  - [.agents/skills/figcraft-wireframing/references/KATALOG_HALAMAN_SIMPIKAT.md](file:///c:/laragon/www/SIMPIKAT/.agents/skills/figcraft-wireframing/references/KATALOG_HALAMAN_SIMPIKAT.md): Katalog komprehensif 26+ halaman SIMPIKAT (6 domain: Publik & PMB, Autentikasi, Admin TU, Tutor, Orang Tua, dan Murid & Kepsek).
+  - [.agents/skills/figcraft-wireframing/scripts/wireframe_builder.py](file:///c:/laragon/www/SIMPIKAT/.agents/skills/figcraft-wireframing/scripts/wireframe_builder.py): Skrip pembangun otomasi Python yang terhubung ke daemon Figcraft MCP (port 7979) untuk menghasilkan struktur halaman secara instan dan modular.
+- **Hasil Rekonstruksi Seluruh Halaman pada Figcraft**:
+  - Berhasil menyuntikkan dan merekonstruksi 8 Halaman (*Pages*) terstruktur pada dokumen `WireFrame SIMPIKAT.figcraft`:
+    1. `00 - Komponen & Token`: Palette warna, tombol primer/sekunder, status badges, dan kartu bento.
+    2. `01 - Portal Publik & PMB`: Beranda publik, navbar, hero section, dan 3 kartu program Paket A, B, C.
+    3. `02 - Portal Autentikasi`: Halaman masuk multi-identifier (Username, Email, NISN, NIS, No. Register) dengan panel split branding.
+    4. `03 - Portal Admin & TU`: Dashboard admin, sidebar 11 menu, toolbar aksi, dan tabel tabular Buku Induk Abadi Siswa.
+    5. `04 - Keuangan & Akreditasi`: Buku Kas Umum lembaga dan 8 kartu slot kearsipan komponen BOSP LPJ.
+    6. `05 - Portal Tutor`: Dashboard tutor, rekap rombel yang diampu, dan status pengisian e-Rapor Kurikulum Merdeka.
+    7. `06 - Portal Orang Tua`: Dashboard orang tua, monitoring kehadiran, dan kartu konfirmasi pelunasan tagihan SPP.
+    8. `07 - Murid & Mobile`: Format resmi Kartu Pelajar Digital ID-1 (CR80) tanpa QR code dan mockup mobile 375x812 dengan *Table-to-Card Pattern*.
+- **Kepatuhan Aturan**: 100% bebas karakter em-dash (`—` atau `–`), penataan auto-layout presisi, dan terverifikasi visual via tangkapan layar MCP `screenshot`.
+
+### [2026-11-05] Sinkronisasi Menyeluruh Naskah Akademik Proyek Akhir (BAB I & BAB II) dan Kompilasi DOCX Resmi
+- **Tujuan**: Memperbarui dan menyelaraskan seluruh berkas naskah akademik (Seminar Proposal, Sidang Akhir, Laporan Implementasi Sistem, dan dokumen parsial) agar mematuhi format panduan penulisan kampus serta 100% mencerminkan kondisi riil sistem SIMPIKAT.
+- **Penyelarasan BAB I Pendahuluan**:
+  - **Sub-Bab 1.1 Latar Belakang**: Alur deduktif dari regulasi nasional UU No. 20/2003, peran PKBM dan pendidikan kesetaraan Paket A, B, C, urgensi SIM web, studi literatur terkini (Zainuri & Mustofa 2024, Mensiana Guna Hari et al. 2025, Suhartini & Kurniadi 2024), 4 domain permasalahan di PKBM Pintar Berbakat (PMB & Buku Induk, BOSP, BAN-PDM, Keuangan & Honor Tutor), serta solusi sistem informasi dengan pendekatan *Rule-Based System* dan pengujian *Black Box Testing*.
+  - **Sub-Bab 1.2 Rumusan Masalah**: 4 butir pertanyaan implementatif yang berpasangan presisi dengan 4 domain sistem.
+  - **Sub-Bab 1.3 Tujuan Penelitian**: 4 butir pernyataan positif berpasangan satu-satu (*one-to-one mapping*) dengan rumusan masalah menggunakan kata kerja terukur (*Mengimplementasikan...*).
+  - **Sub-Bab 1.4 Batasan Masalah**: 9 butir batasan komprehensif (Objek Implementasi, PMB & Kesiswaan, Pengarsipan BOSP, Pengelolaan BAN-PDM, Keuangan & Honor Tutor, Pendekatan Rule-Based System, Desain Antarmuka Web Responsif, Batasan Operasional [Zero QR Code], dan Pengujian Fungsionalitas Black Box).
+  - **Sub-Bab 1.5 Manfaat Penelitian**: 4 pihak terkait (Bagi PKBM Pintar Berbakat, Bagi Tenaga Administrasi dan Pengelola, Bagi Warga Belajar dan Orang Tua/Wali, dan Bagi Penulis).
+- **Penyelarasan BAB II Tinjauan Pustaka**:
+  - Struktur piramida terbalik dari konsep umum ke khusus: Sistem Informasi Manajemen (2.1), Aplikasi Berbasis Web dan Arsitektur MVC (2.2), Basis Data Relasional dan MySQL (2.3), Pendidikan Nonformal dan PKBM (2.4), Standar Akreditasi BAN-PDM dan Pengelolaan BOSP (2.5), Pengujian Sistem Perangkat Lunak (2.6), serta Penelitian Terdahulu dan Posisi Proyek (2.7) lengkap dengan Tabel Komparasi 2.1.
+- **Kompilasi DOCX Tersinkronisasi**:
+  - Seluruh berkas padanan `.docx` berhasil dikompilasi ulang dengan `docx_academic_compiler.py` (Seminar Proposal, Sidang Akhir, Laporan Akhir, serta dokumen parsial Bab 1).
+  - Menjamin 100% bebas karakter em-dash (`—` atau `–`) dan kepatuhan penuh PUEBI.
 
 ### [2026-10-21] Implementasi Sistem Tagihan Siswa, Konfirmasi Pembayaran Orang Tua, dan Otomasi Kas Keuangan
 - **Tujuan**: Memfasilitasi orang tua/wali murid dalam memantau tagihan administrasi pendidikan anak, mengonfirmasi pelunasan dengan mengunggah bukti transfer, verifikasi langsung oleh Admin TU, serta otomatisasi pencatatan kas masuk ke Buku Kas Umum lembaga secara terintegrasi.
@@ -2130,6 +2223,30 @@ esources/views/admin/dashboard.blade.php telah beralih ke status_murid.
      - Disediakan fungsi `hapus_cache_badge_admin()` untuk invalidasi saat ada aksi mutasi data.
      - Memperbarui [navbar.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/layouts/partials/navbar.blade.php) dan [sidebar.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/layouts/partials/sidebar.blade.php) agar menggunakan data dari helper tersebut.
      - Hasil benchmark: Waktu pengambilan lencana turun dari ~698 ms menjadi **~19 ms (97% lebih cepat)** dengan eliminasi kueri duplikat di MySQL.
+
+  4. **Penyelarasan Ekosistem Terpadu PKBM Pintar Berbakat (`presensi-pikat-v2` & `lapor-pikat`)**:
+     - **Presensi Pikat v2** (`C:/laragon/www/presensi-pikat-v2`):
+       - Komponen preloader ([preloader.blade.php](file:///C:/laragon/www/presensi-pikat-v2/resources/views/layouts/components/preloader.blade.php)) dioptimasi dengan penghapusan buffer buatan 400ms dan penutupan instan berbasis `DOMContentLoaded`.
+       - Seluruh layout ([admin.blade.php](file:///C:/laragon/www/presensi-pikat-v2/resources/views/layouts/admin.blade.php), [kepsek.blade.php](file:///C:/laragon/www/presensi-pikat-v2/resources/views/layouts/kepsek.blade.php), [presensi.blade.php](file:///C:/laragon/www/presensi-pikat-v2/resources/views/layouts/presensi.blade.php)) diubah menggunakan *asynchronous non-blocking font loading* (Inter & Outfit).
+     - **Lapor Pikat** (`C:/laragon/www/lapor-pikat`):
+       - Komponen preloader ([preloader.blade.php](file:///C:/laragon/www/lapor-pikat/resources/views/components/preloader.blade.php)) diselaraskan dengan standar instan tanpa blocking.
+       - Seluruh layout ([admin.blade.php](file:///C:/laragon/www/lapor-pikat/resources/views/layouts/admin.blade.php), [app.blade.php](file:///C:/laragon/www/lapor-pikat/resources/views/layouts/app.blade.php), [guest.blade.php](file:///C:/laragon/www/lapor-pikat/resources/views/layouts/guest.blade.php)) diubah menggunakan *asynchronous non-blocking font loading* (Plus Jakarta Sans).
+
+### Pembaruan 6 November 2026 (Tahap 23): Standardisasi Master Prompt & Spesifikasi Menyeluruh Wireframe Seluruh Sistem SIMPIKAT (Figcraft MCP)
+
+- **Latar Belakang & Kebutuhan Pengguna**:
+  - Diperlukan cetak biru instruksi prompt komprehensif (*Master Prompt*) yang siap dieksekusi oleh AI Agent menggunakan alat **Figcraft MCP** untuk merancang dan merekonstruksi seluruh wireframe antarmuka SIMPIKAT secara menyeluruh (Mid-Fidelity) baik versi Desktop (1440x900) maupun Mobile (375x812).
+- **Tindakan Rekayasa & Dokumentasi**:
+  1. **Pembaruan Dokumen Master Prompt ([PROMPT_WIREFRAME_KESELURUHAN_SISTEM.md](file:///c:/laragon/www/SIMPIKAT/docs/wireframe/PROMPT_WIREFRAME_KESELURUHAN_SISTEM.md))**:
+     - Memperluas isi dokumen dengan 20 section modul spesifik mencakup seluruh domain sistem:
+       * Section A s.d. D: Portal Publik, PMB Online Multi-Tahap, Verifikasi Kartu Pelajar Digital, Autentikasi Sistem Fleksibel.
+       * Section E s.d. O: Dashboard Admin, Buku Induk Abadi (Dapodik Bagian A-L), Verifikasi PMB, Akademik Kurikulum Merdeka (Fase A-F), Kartu Pelajar Digital ID-1 CR80 (Zero QR Code), Keuangan BKU, Tagihan SPP, Penggajian Tutor Terpadu, Kearsipan LPJ BOSP, Akreditasi 8 Standar BAN-PDM, RBAC Pengguna & Audit Trail.
+       * Section P s.d. S: Portal Tutor Pamong, Portal Orang Tua/Wali, Portal Murid, Dashboard Eksekutif Kepala Sekolah.
+       * Section T: Ragam Modal Dialog Operasional (Desktop Form 2 Kolom) dan Mobile Bottom Sheet Drawer (Table-to-Card & Thumb-friendly).
+  2. **Sinkronisasi Otomatis Format DOCX Siap Cetak ([PROMPT_WIREFRAME_KESELURUHAN_SISTEM.docx](file:///c:/laragon/www/SIMPIKAT/docs/wireframe/PROMPT_WIREFRAME_KESELURUHAN_SISTEM.docx))**:
+     - Berkas DOCX dikompilasi ulang secara otomatis dan rapi dengan tipografi berjenjang, tabel terformat, dan pemblokiran kode terisolasi sesuai aturan baku sinkronisasi DOCX proyek SIMPIKAT.
+  3. **Verifikasi Kesiapan Figcraft MCP**:
+     - Menguji koneksi aktif ke Figcraft Desktop pada port 7979, mendeteksi berkas kanvas `WireFrame SIMPIKAT.figcraft`, dan menyiapkan skrip otomasi batch `wireframe_builder.py`.
 
 ---
 

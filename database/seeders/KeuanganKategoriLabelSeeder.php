@@ -4,22 +4,18 @@ declare(strict_types=1);
 
 namespace Database\Seeders;
 
-use App\Models\AkunKeuangan;
-use App\Models\JurnalDetail;
-use App\Models\JurnalTransaksi;
 use App\Models\KeuanganKategoriLabel;
-use App\Models\KeuanganTransaksiKas;
-use App\Models\Pengguna;
 use Illuminate\Database\Seeder;
 
 class KeuanganKategoriLabelSeeder extends Seeder
 {
     /**
-     * Jalankan database seeder untuk Master Kategori Label Kas Sederhana dan Contoh Transaksi Kas Riil.
+     * Jalankan database seeder untuk Master Kategori Label Kas Sederhana.
+     * Murni menginisialisasi master kategori kas tanpa data operasional dummy.
      */
     public function run(): void
     {
-        // 1. Master Kategori Label Kas Sederhana
+        // 1. Master Kategori Label Kas Sederhana Terintegrasi COA
         $kategoriList = [
             // --- PEMASUKAN (Uang Masuk) ---
             [
@@ -27,7 +23,7 @@ class KeuanganKategoriLabelSeeder extends Seeder
                 'jenis' => 'masuk',
                 'kode_akun_pemetaan' => '4101',
                 'kategori_bosp' => 'BOSP Reguler',
-                'deskripsi' => 'Penerimaan transfer dana Bantuan Operasional Satuan Pendidikan dari Rekening Kas Umum Negara.',
+                'deskripsi' => 'Penerimaan penyaluran dana Bantuan Operasional Satuan Pendidikan (BOSP) Kesetaraan dari Kemendikbudristek.',
                 'urutan' => 1,
             ],
             [
@@ -35,7 +31,7 @@ class KeuanganKategoriLabelSeeder extends Seeder
                 'jenis' => 'masuk',
                 'kode_akun_pemetaan' => '4102',
                 'kategori_bosp' => 'Swadaya Murid',
-                'deskripsi' => 'Penerimaan iuran bulanan atau infak operasional pembelajaran murid Paket A, B, dan C.',
+                'deskripsi' => 'Penerimaan iuran bulanan atau SPP operasional pembelajaran murid Paket A, Paket B, dan Paket C.',
                 'urutan' => 2,
             ],
             [
@@ -43,24 +39,48 @@ class KeuanganKategoriLabelSeeder extends Seeder
                 'jenis' => 'masuk',
                 'kode_akun_pemetaan' => '4103',
                 'kategori_bosp' => 'Penerimaan Murid Baru',
-                'deskripsi' => 'Penerimaan biaya administrasi formulir pendaftaran dan asesmen calon murid baru.',
+                'deskripsi' => 'Penerimaan biaya administrasi formulir pendaftaran dan asesmen minat bakat calon murid baru.',
                 'urutan' => 3,
+            ],
+            [
+                'nama_label' => 'Biaya Semester Ganjil / Genap Yayasan',
+                'jenis' => 'masuk',
+                'kode_akun_pemetaan' => '4104',
+                'kategori_bosp' => 'Iuran Yayasan',
+                'deskripsi' => 'Penerimaan biaya pendaftaran ulang semester melalui rekening Bank Mandiri Yayasan Mitra Sauyunan.',
+                'urutan' => 4,
+            ],
+            [
+                'nama_label' => 'Penggantian Modul Kurikulum Merdeka',
+                'jenis' => 'masuk',
+                'kode_akun_pemetaan' => '4105',
+                'kategori_bosp' => 'Pengembangan Bahan Pembelajaran',
+                'deskripsi' => 'Penerimaan penggantian biaya cetak modul mandiri ajar Kurikulum Merdeka oleh murid.',
+                'urutan' => 5,
+            ],
+            [
+                'nama_label' => 'Biaya Asesmen & Ujian Mandiri',
+                'jenis' => 'masuk',
+                'kode_akun_pemetaan' => '4106',
+                'kategori_bosp' => 'Evaluasi Pembelajaran',
+                'deskripsi' => 'Penerimaan kontribusi evaluasi belajar, ujian, dan simulasi asesmen kesetaraan.',
+                'urutan' => 6,
             ],
             [
                 'nama_label' => 'Sumbangan & Donasi Mitra Pendidikan',
                 'jenis' => 'masuk',
-                'kode_akun_pemetaan' => '4104',
+                'kode_akun_pemetaan' => '4107',
                 'kategori_bosp' => 'Bantuan Mitra/CSR',
-                'deskripsi' => 'Penerimaan hibah kemitraan, donasi yayasan, atau kontribusi sukarela masyarakat peduli pendidikan.',
-                'urutan' => 4,
+                'deskripsi' => 'Penerimaan hibah kemitraan, donasi CSR, atau sumbangan sukarela masyarakat peduli pendidikan.',
+                'urutan' => 7,
             ],
             [
                 'nama_label' => 'Pemasukan Kas Insidental Lainnya',
                 'jenis' => 'masuk',
                 'kode_akun_pemetaan' => '4199',
                 'kategori_bosp' => 'Lain-Lain',
-                'deskripsi' => 'Pemasukan kas operasional non-rutin lainnya.',
-                'urutan' => 5,
+                'deskripsi' => 'Pemasukan kas operasional non-rutin dan penerimaan insidental lainnya.',
+                'urutan' => 8,
             ],
 
             // --- PENGELUARAN (Uang Keluar) ---
@@ -69,40 +89,48 @@ class KeuanganKategoriLabelSeeder extends Seeder
                 'jenis' => 'keluar',
                 'kode_akun_pemetaan' => '5101',
                 'kategori_bosp' => 'Pembayaran Honor PTK',
-                'deskripsi' => 'Pembayaran honorarium mengajar tutorial, asesmen, rapor, dan tugas pendampingan belajar.',
+                'deskripsi' => 'Pembayaran honorarium tutorial tatap muka dan daring tutor berdasarkan log durasi presensi terpadu (Poin 1 & 2 SK).',
                 'urutan' => 10,
+            ],
+            [
+                'nama_label' => 'Honor Tugas Tambahan, Asesmen & Wali Rombel',
+                'jenis' => 'keluar',
+                'kode_akun_pemetaan' => '5102',
+                'kategori_bosp' => 'Pembayaran Honor PTK',
+                'deskripsi' => 'Pembayaran insentif tutor untuk tugas tambahan wali rombel, modul, proktor/pengawas, dan evaluasi hasil belajar (Poin 3 s.d. 9 SK).',
+                'urutan' => 11,
             ],
             [
                 'nama_label' => 'Gaji Staf Tata Usaha & Karyawan',
                 'jenis' => 'keluar',
-                'kode_akun_pemetaan' => '5102',
+                'kode_akun_pemetaan' => '5103',
                 'kategori_bosp' => 'Honor Tenaga Kependidikan',
-                'deskripsi' => 'Pembayaran honor staf tata usaha, operator dapodik, dan staf kebersihan.',
-                'urutan' => 11,
+                'deskripsi' => 'Pembayaran gaji staf tata usaha, operator dapodik, dan petugas kebersihan sarana.',
+                'urutan' => 12,
+            ],
+            [
+                'nama_label' => 'Penggandaan Modul & Bahan Belajar',
+                'jenis' => 'keluar',
+                'kode_akun_pemetaan' => '5104',
+                'kategori_bosp' => 'Pengembangan Bahan Pembelajaran',
+                'deskripsi' => 'Pencetakan modul Kurikulum Merdeka pendidikan kesetaraan Paket A, Paket B, dan Paket C.',
+                'urutan' => 13,
             ],
             [
                 'nama_label' => 'Belanja ATK & Kebutuhan Kantor',
                 'jenis' => 'keluar',
                 'kode_akun_pemetaan' => '5105',
                 'kategori_bosp' => 'Pengadaan Alat Tulis Kantor',
-                'deskripsi' => 'Pembelian kertas HVS, tinta printer, map arsip, buku register, dan perlengkapan kantor.',
-                'urutan' => 12,
+                'deskripsi' => 'Pembelian kertas HVS, tinta printer, map kearsipan register abadi buku induk, dan perlengkapan kantor.',
+                'urutan' => 14,
             ],
             [
                 'nama_label' => 'Tagihan Listrik, Air & Internet WiFi',
                 'jenis' => 'keluar',
-                'kode_akun_pemetaan' => '5104',
+                'kode_akun_pemetaan' => '5106',
                 'kategori_bosp' => 'Langganan Daya & Jasa',
-                'deskripsi' => 'Tagihan rutin bulanan listrik PLN, air PDAM, dan internet WiFi sentral pembelajaran.',
-                'urutan' => 13,
-            ],
-            [
-                'nama_label' => 'Penggandaan Modul & Bahan Belajar',
-                'jenis' => 'keluar',
-                'kode_akun_pemetaan' => '5103',
-                'kategori_bosp' => 'Pengembangan Bahan Pembelajaran',
-                'deskripsi' => 'Pencetakan modul kurikulum merdeka kesetaraan Paket A, Paket B, dan Paket C.',
-                'urutan' => 14,
+                'deskripsi' => 'Tagihan rutin bulanan listrik PLN, air PDAM, dan internet bandwidth sentral pembelajaran.',
+                'urutan' => 15,
             ],
             [
                 'nama_label' => 'Pelaksanaan Ujian & Asesmen Pembelajaran',
@@ -110,39 +138,47 @@ class KeuanganKategoriLabelSeeder extends Seeder
                 'kode_akun_pemetaan' => '5107',
                 'kategori_bosp' => 'Pelaksanaan Kegiatan Evaluasi Pembelajaran',
                 'deskripsi' => 'Biaya perlengkapan, konsumsi proktor, dan penyelenggaraan STS, SAS, SAT, serta ANBK.',
-                'urutan' => 15,
+                'urutan' => 16,
             ],
             [
                 'nama_label' => 'Pemeliharaan Gedung & Sanitasi',
                 'jenis' => 'keluar',
-                'kode_akun_pemetaan' => '5106',
+                'kode_akun_pemetaan' => '5108',
                 'kategori_bosp' => 'Pemeliharaan Sarana & Prasarana',
-                'deskripsi' => 'Pengecatan, perbaikan ringan sanitasi, perbaikan kipas/AC, dan perlengkapan kebersihan.',
-                'urutan' => 16,
+                'deskripsi' => 'Pengecatan, perbaikan instalasi kelistrikan, servis AC/kipas, dan pengadaan perlengkapan sanitasi.',
+                'urutan' => 17,
+            ],
+            [
+                'nama_label' => 'Sosialisasi PMB & Kemitraan',
+                'jenis' => 'keluar',
+                'kode_akun_pemetaan' => '5109',
+                'kategori_bosp' => 'Kegiatan Penerimaan Murid Baru',
+                'deskripsi' => 'Biaya pembuatan spanduk pendaftaran, brosur, publikasi profil lembaga, dan kegiatan kemitraan.',
+                'urutan' => 18,
+            ],
+            [
+                'nama_label' => 'Kegiatan Outing & Kunjungan Belajar',
+                'jenis' => 'keluar',
+                'kode_akun_pemetaan' => '5110',
+                'kategori_bosp' => 'Kegiatan Pembelajaran Luar Kelas',
+                'deskripsi' => 'Biaya sewa transportasi edukasi, tiket masuk tempat belajar kontekstual, dan konsumsi murid.',
+                'urutan' => 19,
             ],
             [
                 'nama_label' => 'Konsumsi Rapat Koordinasi Tutor',
                 'jenis' => 'keluar',
                 'kode_akun_pemetaan' => '5105',
                 'kategori_bosp' => 'Operasional Rapat Kelembagaan',
-                'deskripsi' => 'Konsumsi rapat rutin bulanan tutor dan pengelola PKBM Pintar Berbakat.',
-                'urutan' => 17,
-            ],
-            [
-                'nama_label' => 'Kegiatan Outing & Kunjungan Belajar',
-                'jenis' => 'keluar',
-                'kode_akun_pemetaan' => '5105',
-                'kategori_bosp' => 'Kegiatan Pembelajaran Luar Kelas',
-                'deskripsi' => 'Biaya sewa transportasi edukasi, tiket masuk tempat belajar, dan konsumsi outing murid.',
-                'urutan' => 18,
+                'deskripsi' => 'Konsumsi rapat rutin evaluasi bulanan pendidik dan pengelola PKBM Pintar Berbakat.',
+                'urutan' => 20,
             ],
             [
                 'nama_label' => 'Pengeluaran Kas Insidental Lainnya',
                 'jenis' => 'keluar',
-                'kode_akun_pemetaan' => '5105',
+                'kode_akun_pemetaan' => '5199',
                 'kategori_bosp' => 'Biaya Operasional Lainnya',
-                'deskripsi' => 'Pengeluaran kas operasional tak terduga lainnya.',
-                'urutan' => 19,
+                'deskripsi' => 'Pengeluaran kas operasional tak terduga dan kebutuhan mendesak lembaga lainnya.',
+                'urutan' => 21,
             ],
         ];
 
@@ -151,155 +187,6 @@ class KeuanganKategoriLabelSeeder extends Seeder
                 ['nama_label' => $kat['nama_label'], 'jenis' => $kat['jenis']],
                 $kat
             );
-        }
-
-        // 2. Buat Contoh Transaksi Kas Operasional Riil (Jika Belum Ada Data Transaksi Kas)
-        $admin = Pengguna::where('nama_pengguna', 'natasya.putri')->first()
-            ?? Pengguna::where('peran', 'admin')->first();
-
-        $kasUtama = AkunKeuangan::where('kode_akun', '1101')->first();
-
-        // Hanya buat contoh alur kas jika jumlah transaksi kas kurang dari 5
-        if (KeuanganTransaksiKas::count() <= 2) {
-            $contohTransaksi = [
-                [
-                    'jenis' => 'masuk',
-                    'label_nama' => 'Penerimaan Dana BOSP',
-                    'nominal' => 45000000,
-                    'tanggal' => date('Y-08-10'),
-                    'nama_pihak' => 'Kemendikbudristek RI / Bank Penyalur BOSP',
-                    'keterangan' => 'Penyaluran Dana Bantuan Operasional Satuan Pendidikan (BOSP) Kesetaraan Tahap 1 Tahun Anggaran Berjalan.',
-                ],
-                [
-                    'jenis' => 'masuk',
-                    'label_nama' => 'Iuran & SPP Murid',
-                    'nominal' => 3500000,
-                    'tanggal' => date('Y-09-05'),
-                    'nama_pihak' => 'Perwakilan Orang Tua Murid Paket C',
-                    'keterangan' => 'Penerimaan iuran swadana pembelajaran mandiri murid Paket C bulan September.',
-                ],
-                [
-                    'jenis' => 'masuk',
-                    'label_nama' => 'Biaya Formulir Pendaftaran PMB',
-                    'nominal' => 750000,
-                    'tanggal' => date('Y-09-12'),
-                    'nama_pihak' => 'Calon Murid Baru',
-                    'keterangan' => 'Biaya formulir dan administrasi verifikasi berkas PMB calon murid baru kesetaraan.',
-                ],
-                [
-                    'jenis' => 'masuk',
-                    'label_nama' => 'Sumbangan & Donasi Mitra Pendidikan',
-                    'nominal' => 5000000,
-                    'tanggal' => date('Y-09-20'),
-                    'nama_pihak' => 'Yayasan Mitra Pintar Berbakat',
-                    'keterangan' => 'Bantuan donasi kemitraan untuk penguatan sarana lab komputer dan media pembelajaran.',
-                ],
-                [
-                    'jenis' => 'keluar',
-                    'label_nama' => 'Honorarium Tutor Pengajar',
-                    'nominal' => 3250000,
-                    'tanggal' => date('Y-09-25'),
-                    'nama_pihak' => 'Tim Tutor PKBM Pintar Berbakat',
-                    'keterangan' => 'Pembayaran honorarium mengajar tutorial dan penyusunan modul periode September.',
-                ],
-                [
-                    'jenis' => 'keluar',
-                    'label_nama' => 'Belanja ATK & Kebutuhan Kantor',
-                    'nominal' => 650000,
-                    'tanggal' => date('Y-09-28'),
-                    'nama_pihak' => 'Toko ATK Sinar Harapan',
-                    'keterangan' => 'Pembelian kertas HVS 75gr, tinta printer Epson, map arsip raport, dan spidol whiteboard.',
-                ],
-                [
-                    'jenis' => 'keluar',
-                    'label_nama' => 'Tagihan Listrik, Air & Internet WiFi',
-                    'nominal' => 550000,
-                    'tanggal' => date('Y-10-02'),
-                    'nama_pihak' => 'PT Telkom Indonesia & PLN',
-                    'keterangan' => 'Pembayaran tagihan listrik operasional gedung dan paket internet bandwidth sentral PKBM.',
-                ],
-                [
-                    'jenis' => 'keluar',
-                    'label_nama' => 'Penggandaan Modul & Bahan Belajar',
-                    'nominal' => 1200000,
-                    'tanggal' => date('Y-10-05'),
-                    'nama_pihak' => 'Percetakan Berkah Mandiri',
-                    'keterangan' => 'Penggandaan buku modul Kurikulum Merdeka Paket A dan Paket B untuk semester ganjil.',
-                ],
-            ];
-
-            foreach ($contohTransaksi as $ctx) {
-                $katModel = KeuanganKategoriLabel::where('nama_label', $ctx['label_nama'])->first();
-                if (! $katModel) {
-                    continue;
-                }
-
-                $nomorTrx = KeuanganTransaksiKas::generateNomorTransaksi($ctx['jenis']);
-
-                $trx = KeuanganTransaksiKas::create([
-                    'nomor_transaksi' => $nomorTrx,
-                    'tanggal' => $ctx['tanggal'],
-                    'jenis' => $ctx['jenis'],
-                    'kategori_label_id' => $katModel->id,
-                    'label_kategori' => $katModel->nama_label,
-                    'nominal' => (float) $ctx['nominal'],
-                    'keterangan' => $ctx['keterangan'],
-                    'nama_pihak' => $ctx['nama_pihak'],
-                    'file_bukti' => null,
-                    'created_by' => $admin?->id,
-                ]);
-
-                // Sinkronisasikan secara otomatis ke Jurnal Akuntansi di balik layar
-                if ($kasUtama && $katModel->kode_akun_pemetaan) {
-                    $akunLawan = AkunKeuangan::where('kode_akun', $katModel->kode_akun_pemetaan)->first();
-
-                    if ($akunLawan) {
-                        $jurnal = JurnalTransaksi::create([
-                            'nomor_transaksi' => JurnalTransaksi::buatNomorTransaksi(),
-                            'tanggal' => $ctx['tanggal'],
-                            'nomor_referensi' => $nomorTrx,
-                            'uraian' => $ctx['keterangan'],
-                            'total_nominal' => (float) $ctx['nominal'],
-                            'dokumen_bukti_url' => null,
-                            'created_by' => $admin?->id,
-                        ]);
-
-                        if ($ctx['jenis'] === 'masuk') {
-                            // Debit Kas Utama, Kredit Pendapatan
-                            JurnalDetail::create([
-                                'jurnal_transaksi_id' => $jurnal->id,
-                                'akun_keuangan_id' => $kasUtama->id,
-                                'debit' => (float) $ctx['nominal'],
-                                'kredit' => 0,
-                                'keterangan' => "Kas Masuk ({$nomorTrx}) - {$katModel->nama_label}",
-                            ]);
-                            JurnalDetail::create([
-                                'jurnal_transaksi_id' => $jurnal->id,
-                                'akun_keuangan_id' => $akunLawan->id,
-                                'debit' => 0,
-                                'kredit' => (float) $ctx['nominal'],
-                                'keterangan' => $ctx['keterangan'],
-                            ]);
-                        } else {
-                            // Debit Beban, Kredit Kas Utama
-                            JurnalDetail::create([
-                                'jurnal_transaksi_id' => $jurnal->id,
-                                'akun_keuangan_id' => $akunLawan->id,
-                                'debit' => (float) $ctx['nominal'],
-                                'kredit' => 0,
-                                'keterangan' => $ctx['keterangan'],
-                            ]);
-                            JurnalDetail::create([
-                                'jurnal_transaksi_id' => $jurnal->id,
-                                'akun_keuangan_id' => $kasUtama->id,
-                                'debit' => 0,
-                                'kredit' => (float) $ctx['nominal'],
-                                'keterangan' => "Kas Keluar ({$nomorTrx}) - {$katModel->nama_label}",
-                            ]);
-                        }
-                    }
-                }
-            }
         }
     }
 }

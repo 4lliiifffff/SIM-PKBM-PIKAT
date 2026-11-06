@@ -14,6 +14,7 @@ Dokumen ini mereferensikan dan menegakkan seluruh aturan resmi yang didefinisika
    - **Semua Tabel Data di Mobile Wajib Menjadi Kartu**: Setiap data pada tabel WAJIB 100% ditampilkan sebagai kartu (*card view*) pada tampilan mobile agar pengguna nyaman melihat data tanpa terpotong atau scroll horizontal.
 3. **Memori Proyek SIMPIKAT & Kebaruan Kurikulum**: Memahami secara utuh domain *SIM PKBM Pintar Berbakat* yang berfokus murni pada **Pendidikan Kesetaraan (Paket A, Paket B, dan Paket C)**. Mengikuti regulasi Kurikulum Merdeka terbaru (Permendikbudristek No. 12 Tahun 2024) di mana **sudah tidak ada penjurusan IPA dan IPS pada Paket C**, serta pada PKBM objek penelitian **TIDAK ADA program kecakapan hidup, kursus, maupun pelatihan vokasi**. Seluruh rekayasa perangkat lunak dikembangkan menggunakan metodologi **Agile** (Agile Development Lifecycle).
 
+   - Untuk pembuatan, perancangan, dan rekonstruksi wireframe antarmuka sistem (Desktop & Mobile) menggunakan Figcraft MCP: Aktifkan skill igcraft-wireframing.
 4. **Standarisasi Dokumen SRS, BPMN 2.0, ERD, Diagram UML 2.5, & Naskah Akademik PA (`bpmn-diagramming`, `uml-diagramming`, `erd-diagramming`, `academic-proyek-akhir`)**:
    - Penyusunan, audit, pemeriksaan, dan revisi naskah Seminar Proposal dan Sidang Akhir wajib mengacu pada skill `academic-proyek-akhir`.
    - SRS wajib mengikuti struktur standar IEEE Std 830-1998 / ISO/IEC/IEEE 29148.

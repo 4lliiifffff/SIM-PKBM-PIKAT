@@ -15,6 +15,7 @@ Setiap AI-Agent **WAJIB** melakukan langkah-langkah berikut sebelum memulai penu
    - Untuk audit keamanan dan pentest: Aktifkan skill `strix`.
    - Untuk penyederhanaan / anti-bloat: Aktifkan skill `ponytail`.
    - Untuk pembuatan diagram Proses Bisnis (BPMN 2.0), UML 2.5, dan ERD (Mermaid `.md` maupun Draw.io `.drawio`): Aktifkan skill `bpmn-diagramming`, `uml-diagramming`, dan `erd-diagramming`.
+   - Untuk pembuatan, perancangan, dan rekonstruksi wireframe antarmuka sistem (Desktop & Mobile) menggunakan Figcraft MCP: Aktifkan skill igcraft-wireframing.
    - Untuk penyusunan, pemeriksaan, audit, revisi, validasi referensi/DOI, dan penerbitan dokumen Proyek Akhir (Seminar Proposal dan Sidang Akhir) format Word (.docx): Aktifkan skill `academic-proyek-akhir`.
 3. **Baca Petunjuk `SKILL.md`**: Sebelum mengeksekusi instruksi dari pengguna, baca file `SKILL.md` dari skill terkait menggunakan `view_file` dan patuhi seluruh prinsip di dalamnya.
 
