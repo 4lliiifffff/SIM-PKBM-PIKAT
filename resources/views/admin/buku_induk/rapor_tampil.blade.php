@@ -168,6 +168,64 @@
         </div>
     @endif
 
+    {{-- AUDIT KEHADIRAN BUTIR 16 BAN-PDM (NO-PRINT PANEL AUDIT ADMIN) --}}
+    <div class="bg-white border border-surface-border rounded-2xl p-5 mb-6 max-w-5xl mx-auto shadow-xs no-print">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-4 border-b border-surface-border">
+            <div class="flex items-center gap-2.5">
+                <div class="w-8 h-8 rounded-lg bg-blue-50 text-blue-700 flex items-center justify-center font-bold text-xs shrink-0">
+                    16
+                </div>
+                <div>
+                    <h2 class="text-xs sm:text-sm font-bold text-ink-900 tracking-tight">
+                        E. REKAPITULASI KEHADIRAN (STANDAR BUTIR 16 BAN-PDM)
+                    </h2>
+                    <p class="text-[11px] text-muted-600 font-medium">
+                        Pemenuhan instrumen akreditasi BAN-PDM Butir 16 mengenai kedisiplinan dan rekapitulasi kehadiran murid.
+                    </p>
+                </div>
+            </div>
+            <div class="flex items-center gap-2 self-start sm:self-auto">
+                <span class="text-[10px] font-bold px-2.5 py-1 rounded-full uppercase tracking-wider {{ ($rapor->persentase_kehadiran ?? 0) >= 85 ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : (($rapor->persentase_kehadiran ?? 0) >= 70 ? 'bg-blue-50 text-blue-700 border border-blue-200' : 'bg-amber-50 text-amber-700 border border-amber-200') }}">
+                    Predikat: {{ $rapor->predikat_kehadiran }}
+                </span>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-4 text-xs">
+            <div class="bg-surface-base border border-surface-border rounded-xl p-3">
+                <span class="text-[10px] font-bold text-muted-600 uppercase tracking-wider block">Tingkat Kehadiran Murid</span>
+                <p class="text-base sm:text-lg font-black text-ink-900 mt-0.5">
+                    {{ $rapor->persentase_kehadiran }}%
+                </p>
+                <span class="text-[10px] text-muted-500 font-medium">Target akreditasi min. 85%</span>
+            </div>
+
+            <div class="bg-surface-base border border-surface-border rounded-xl p-3">
+                <span class="text-[10px] font-bold text-muted-600 uppercase tracking-wider block">Hadir (Hari / Sesi)</span>
+                <p class="text-base sm:text-lg font-black text-emerald-700 mt-0.5">
+                    {{ $rapor->hadir ?? 0 }} <span class="text-xs font-normal text-muted-600">Hari</span>
+                </p>
+                <span class="text-[10px] text-muted-500 font-medium">Total: {{ $rapor->total_hari_efektif }} hari efektif</span>
+            </div>
+
+            <div class="bg-surface-base border border-surface-border rounded-xl p-3">
+                <span class="text-[10px] font-bold text-muted-600 uppercase tracking-wider block">Izin & Sakit</span>
+                <p class="text-base sm:text-lg font-black text-amber-700 mt-0.5">
+                    {{ ($rapor->sakit ?? 0) + ($rapor->izin ?? 0) }} <span class="text-xs font-normal text-muted-600">Hari</span>
+                </p>
+                <span class="text-[10px] text-muted-500 font-medium">Sakit: {{ $rapor->sakit ?? 0 }} | Izin: {{ $rapor->izin ?? 0 }}</span>
+            </div>
+
+            <div class="bg-surface-base border border-surface-border rounded-xl p-3">
+                <span class="text-[10px] font-bold text-muted-600 uppercase tracking-wider block">Tanpa Keterangan (Alpa)</span>
+                <p class="text-base sm:text-lg font-black {{ ($rapor->alpa ?? 0) > 0 ? 'text-rose-700' : 'text-slate-700' }} mt-0.5">
+                    {{ $rapor->alpa ?? 0 }} <span class="text-xs font-normal text-muted-600">Hari</span>
+                </p>
+                <span class="text-[10px] text-muted-500 font-medium">Pengurang persentase kehadiran</span>
+            </div>
+        </div>
+    </div>
+
     {{-- STANDARDIZED PAGE SHEET CONTAINER --}}
     <div class="page-sheet-wrapper overflow-x-auto print:overflow-visible pb-12">
         @include('admin.buku_induk.partials.lembar_nilai_semester', [

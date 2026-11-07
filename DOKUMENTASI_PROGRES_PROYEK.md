@@ -266,6 +266,13 @@ erDiagram
 - **Sinkronisasi Bab 1.4 dan Bab 5 Rumusan Masalah**:
   - Memperbarui Bagian 5 Batasan Masalah pada [RUMUSAN_MASALAH_DAN_TUJUAN_PENELITIAN.md](file:///c:/laragon/www/SIMPIKAT/docs/laporan/RUMUSAN_MASALAH_DAN_TUJUAN_PENELITIAN.md) serta Bab 1.4 pada [LAPORAN_PROYEK_AKHIR_IMPLEMENTASI_SISTEM.md](file:///c:/laragon/www/SIMPIKAT/docs/laporan/LAPORAN_PROYEK_AKHIR_IMPLEMENTASI_SISTEM.md) beserta kompilasi ulang berkas .docx padanannya.
 
+### [2026-11-07] Penyelarasan Panel Audit Kehadiran Butir 16 BAN-PDM pada Tampilan Lembar Rapor Buku Induk
+- **Tujuan**: Menyelaraskan tampilan lembar rapor admin (`admin.buku_induk.rapor.tampil`) pasca-refactoring lembar nilai cetak A4 dengan menyematkan panel audit kehadiran Standar Butir 16 BAN-PDM (`no-print`), sehingga memulihkan kelulusan 100% pengujian otomatis dan memberikan visibilitas langsung tingkat kehadiran murid bagi pengelola.
+- **Rincian Perubahan**:
+  - Menyematkan kartu ringkasan audit kehadiran non-cetak (`no-print`) pada [resources/views/admin/buku_induk/rapor_tampil.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/admin/buku_induk/rapor_tampil.blade.php) yang memuat judul `E. REKAPITULASI KEHADIRAN (STANDAR BUTIR 16 BAN-PDM)`, label `Tingkat Kehadiran Murid`, metrik persentase kehadiran, hari efektif, rekapitulasi izin/sakit/alpa, serta badge predikat akreditasi BAN-PDM.
+  - Memastikan lembar dokumen cetak fisik A4 (`lembar_nilai_semester.blade.php`) tetap bersih dan baku sesuai standar nasional tanpa terdistorsi oleh elemen web.
+  - **Hasil Validasi Pengujian**: Seluruh 188 tes otomatis pada sistem SIMPIKAT lulus 100% (188 passed, 812 assertions), termasuk `KehadiranBukuIndukButir16Test`.
+
 ### [2026-11-05] Standardisasi Bagan Akun (COA) Operasional PKBM dan Pembersihan Total Data Operasional Dummy
 - **Tujuan**: Menyelaraskan seluruh kode Bagan Akun Standar (COA) dengan operasional nyata PKBM Pintar Berbakat, serta memastikan seluruh seeder sistem murni menginisialisasi Master Data kelembagaan tanpa menyisipkan data operasional dummy (transaksi kas dummy, jurnal dummy, tagihan/cicilan dummy, maupun penggajian dummy).
 - **Cakupan Pekerjaan & Penyesuaian**:
@@ -429,6 +436,24 @@ erDiagram
 - **Kepatuhan Aturan SIMPIKAT**: 100% bebas efek backdrop-blur (`bg-black/60`), bebas karakter em-dash (` - `), zero symbol clutter, arsitektur Table-to-Card mobile, dan mandatory reuse komponen Blade.
 - **Validasi Pengujian Otomatis**:
   - Seluruh 11 pengujian otomatis pada `TagihanPembayaranOrangTuaTest` dan `PaketTahunanDanCicilanTagihanTest` lulus 100% dengan 60 assertions terverifikasi.
+
+### [2026-11-06] Penyelarasan Menyeluruh BAB II Tinjauan Pustaka Sesuai Proses Aktual SIMPIKAT & Kompilasi DOCX
+- **Tujuan**: Memperbarui dan menyelaraskan seluruh berkas BAB II Tinjauan Pustaka (pada `BAB_II_TINJAUAN_PUSTAKA.md`, `SEMINAR_PROPOSAL_PROYEK_AKHIR_SIMPIKAT.md`, `LAPORAN_SIDANG_PROYEK_AKHIR_SIMPIKAT.md`, dan `LAPORAN_PROYEK_AKHIR_IMPLEMENTASI_SISTEM.md`) agar mematuhi struktur 8 sub-bab terstandarisasi dan mencerminkan 100% kondisi proses bisnis nyata sistem SIMPIKAT.
+- **Rincian Struktur 8 Sub-Bab BAB II yang Diselaraskan**:
+  1. **2.1 Sistem Informasi Manajemen**: Mengintegrasikan 4 pilar operasional utama PKBM (Kesiswaan & PMB ke Buku Induk Abadi, Arsip BOSP 8 komponen, Akreditasi 72 butir BAN-PDM, dan Keuangan BKU + Penggajian Tutor).
+  2. **2.2 Manajemen Administrasi Pendidikan Kesetaraan pada PKBM**:
+     - *2.2.1 PKBM*: Landasan UU No. 20/2003, kesetaraan Paket A, B, C berlandaskan Kurikulum Merdeka (Fase A s.d. F tanpa penjurusan IPA/IPS pada Paket C), serta penegasan ketiadaan program kursus/vokasi.
+     - *2.2.2 PMB & Data Kesiswaan*: Integrasi langsung PMB daring ke Buku Induk Register Abadi Bagian A-L Dapodik, penomoran sequential otomatis `REG-YYYY-XXXX`, mutasi keluar cepat, dan Kartu Pelajar Digital ID-1 resmi tanpa kode QR.
+     - *2.2.3 Pengelolaan Dokumen BOSP*: Pengarsipan fisik digital 8 kategori komponen belanja resmi pemerintah dan layanan penggabung dokumen otomatis (*1-Click PDF Bundler*) format A4.
+     - *2.2.4 Pengelolaan Dokumen Akreditasi PKBM*: Pengacuan resmi pada **Instrumen Akreditasi PKBM_1508725225 dalam kerangka penilaian BAN-PDM** (72 butir instrumen pemenuhan 8 Standar Nasional Pendidikan) dan cetak lembar visitasi A4.
+     - *2.2.5 Administrasi Keuangan & Honorarium Tutor*: Pembukuan Buku Kas Umum (BKU) ramah non-akuntan, dual rekening perbankan (Bank BNI Operasional dan Bank Mandiri Yayasan), skema cicilan SPP, verifikasi bukti bayar transfer atomik, serta mesin hitung honor tutor berbasis durasi jam mengajar riil presensi ditambah poin Surat Keputusan (SK) Direktur.
+  3. **2.3 Teknologi & Arsitektur Aplikasi Berbasis Web**: Model client-server, PHP 8.2+, Laravel 11/12 (MVC), Blade, Tailwind CSS v4, aturan mutlak *Table-to-Card Pattern* di mobile, target sentuh 44x44px, autentikasi multi-identifier, dan sistem wewenang Role-Based Access Control (RBAC) 5 peran.
+  4. **2.4 Perancangan & Pengelolaan Basis Data**: MySQL 8.0 engine InnoDB (prinsip ACID), relasi kunci primer dan kunci asing, Entity Relationship Diagram (ERD) notasi Crow's Foot, dan normalisasi data hingga bentuk normal ketiga (3NF).
+  5. **2.5 Rule-Based System**: Penerapan pola inferensi IF-THEN deterministik pada 5 proses operasional PKBM Pintar Berbakat (validasi NIK/NISN Dapodik, penomoran register sequential, slot kearsipan BOSP & BAN-PDM, formula penggajian tutor, dan pencatatan kas otomatis).
+  6. **2.6 Metode Pengembangan Sistem Agile**: 5 tahapan siklus kerja iteratif dan adaptif (analisis kebutuhan, perancangan sistem, pengodean bertahap, pengujian berkelanjutan, evaluasi pengguna).
+  7. **2.7 Pengujian Perangkat Lunak Menggunakan Black Box Testing**: Penerapan teknik *Equivalence Partitioning* dan *Boundary Value Analysis* pada 7 domain modul sistem SIMPIKAT tanpa audit kode internal.
+  8. **2.8 Penelitian Terdahulu**: Analisis kritis 7 literatur terkait dan penyajian **Tabel 2.1 Matriks Komparasi Penelitian Terdahulu dan Kebaruan SIMPIKAT**.
+- **Kompilasi DOCX Tersinkronisasi**: Seluruh 4 berkas padanan `.docx` berhasil diterbitkan ulang dengan status sukses 100%, menjamin kepatuhan mutlak terhadap PUEBI dan zero em-dash policy.
 
 ### [2026-11-06] Pembentukan Skill Rekayasa Wireframe Figcraft (figcraft-wireframing) & Rekonstruksi Seluruh Halaman SIMPIKAT
 - **Tujuan**: Membangun kapabilitas standar AI Agent dalam merancang, memodelkan, dan merekonstruksi wireframe antarmuka tingkat rendah hingga menengah (*Low-to-Mid Fidelity*) berbasis protokol Figcraft MCP, serta meregenerasi seluruh halaman sistem SIMPIKAT (Desktop 1440x900 dan Mobile 375x812) ke dalam dokumen Figcraft aktif (`WireFrame SIMPIKAT.figcraft`).
