@@ -78,7 +78,8 @@ class MuridDokumenController extends Controller
         $namaAsli = $file->getClientOriginalName();
         $format = $file->getClientOriginalExtension();
 
-        $path = $file->store('dokumen_siswa', 'public');
+        $disk = ($validated['jenis_dokumen'] === 'pasfoto') ? 'public' : 'local';
+        $path = $file->store('dokumen_siswa', $disk);
 
         $dokumen = DokumenMurid::create([
             'murid_id' => $murid->id,
@@ -102,13 +103,7 @@ class MuridDokumenController extends Controller
             abort(403, 'Akses tidak sah ke berkas ini.');
         }
 
-        if (! $dokumen->path_berkas || ! Storage::disk('public')->exists($dokumen->path_berkas)) {
-            return back()->with('error', 'Berkas fisik tidak ditemukan di penyimpanan server.');
-        }
-
-        $namaUnduh = preg_replace('/[^a-zA-Z0-9_-]/', '_', $dokumen->label_jenis_dokumen).'_'.($dokumen->nama_berkas ?: 'dokumen');
-
-        return Storage::disk('public')->download($dokumen->path_berkas, $namaUnduh);
+        return redirect()->route('dokumen_kesiswaan.unduh', $dokumen->id);
     }
 
     /**
@@ -127,8 +122,12 @@ class MuridDokumenController extends Controller
             return back()->with('error', 'Berkas kesiswaan Anda telah dikunci dan disahkan oleh Tata Usaha. Dokumen tidak dapat dihapus.');
         }
 
-        if ($dokumen->path_berkas && Storage::disk('public')->exists($dokumen->path_berkas)) {
-            Storage::disk('public')->delete($dokumen->path_berkas);
+        if ($dokumen->path_berkas) {
+            if (Storage::disk('local')->exists($dokumen->path_berkas)) {
+                Storage::disk('local')->delete($dokumen->path_berkas);
+            } elseif (Storage::disk('public')->exists($dokumen->path_berkas)) {
+                Storage::disk('public')->delete($dokumen->path_berkas);
+            }
         }
 
         $label = $dokumen->label_jenis_dokumen;

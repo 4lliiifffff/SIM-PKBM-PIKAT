@@ -143,7 +143,8 @@ class OrangTuaPendaftaranController extends Controller
                 $file = $request->file($inputName);
                 $namaBerkas = $file->getClientOriginalName();
                 $format = $file->getClientOriginalExtension();
-                $path = $file->store('dokumen_pmb', 'public');
+                $disk = ($jenis === 'pasfoto') ? 'public' : 'local';
+                $path = $file->store('dokumen_pmb', $disk);
 
                 DokumenMurid::create([
                     'pendaftaran_pmb_id' => $pmb->id,
@@ -225,7 +226,8 @@ class OrangTuaPendaftaranController extends Controller
         $format = $file->getClientOriginalExtension();
 
         // Simpan file ke storage public
-        $path = $file->store('dokumen_siswa', 'public');
+        $disk = ($request->jenis_dokumen === 'pasfoto') ? 'public' : 'local';
+        $path = $file->store('dokumen_siswa', $disk);
 
         $dokumenBaru = DokumenMurid::create([
             'murid_id' => $murid->id,
@@ -251,8 +253,12 @@ class OrangTuaPendaftaranController extends Controller
         }
 
         // Hapus file fisik
-        if ($dokumen->path_berkas && Storage::disk('public')->exists($dokumen->path_berkas)) {
-            Storage::disk('public')->delete($dokumen->path_berkas);
+        if ($dokumen->path_berkas) {
+            if (Storage::disk('local')->exists($dokumen->path_berkas)) {
+                Storage::disk('local')->delete($dokumen->path_berkas);
+            } elseif (Storage::disk('public')->exists($dokumen->path_berkas)) {
+                Storage::disk('public')->delete($dokumen->path_berkas);
+            }
         }
 
         $dokumen->delete();

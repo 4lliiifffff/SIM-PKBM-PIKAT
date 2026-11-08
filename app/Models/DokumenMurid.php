@@ -109,6 +109,16 @@ class DokumenMurid extends Model
     }
 
 
+    public function urlBuka(): string
+    {
+        return route('dokumen_kesiswaan.buka', $this->id);
+    }
+
+    public function urlUnduh(): string
+    {
+        return route('dokumen_kesiswaan.unduh', $this->id);
+    }
+
     public function pendaftaranPmb(): BelongsTo
     {
         return $this->belongsTo(PendaftaranPmb::class, 'pendaftaran_pmb_id');

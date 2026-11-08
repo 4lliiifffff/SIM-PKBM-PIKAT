@@ -829,7 +829,7 @@
                                             <td class="px-4 py-3 font-mono uppercase text-[10px]">{{ $dok->format_berkas }}</td>
                                             <td class="px-4 py-3">{{ $dok->created_at ? $dok->created_at->translatedFormat('d M Y H:i') : '-' }}</td>
                                             <td class="px-4 py-3 text-right">
-                                                <a href="{{ asset('storage/' . $dok->path_berkas) }}" target="_blank"
+                                                <a href="{{ $dok->urlBuka() }}" target="_blank"
                                                    class="px-2.5 py-1 bg-surface-muted hover:bg-surface-border text-ink-900 border border-surface-border rounded-md font-semibold text-[11px] transition-colors">
                                                     Unduh / Buka
                                                 </a>
@@ -853,7 +853,7 @@
                                     <p class="text-xs text-muted-600 truncate">{{ $dok->nama_berkas }}</p>
                                     <div class="flex items-center justify-between pt-2 border-t border-surface-border/60">
                                         <span class="text-[10px] text-muted-400">{{ $dok->created_at ? $dok->created_at->translatedFormat('d M Y') : '-' }}</span>
-                                        <a href="{{ asset('storage/' . $dok->path_berkas) }}" target="_blank"
+                                        <a href="{{ $dok->urlBuka() }}" target="_blank"
                                            class="min-h-[44px] px-3 py-2 bg-white text-ink-900 border border-surface-border rounded-lg text-xs font-semibold flex items-center gap-1.5 shadow-2xs">
                                             <x-komponen.ikon nama="arrow-down-tray" kelas="w-3.5 h-3.5" /> Unduh Berkas
                                         </a>
@@ -1111,7 +1111,7 @@
                                         <p class="text-[11px] text-muted-500 font-mono mt-1 truncate max-w-xs">{{ $dok->nama_berkas }}</p>
                                     </div>
                                     <div class="flex items-center gap-2 shrink-0">
-                                        <a href="{{ asset('storage/' . $dok->path_berkas) }}" target="_blank"
+                                        <a href="{{ $dok->urlBuka() }}" target="_blank"
                                            class="px-3 py-1.5 bg-white border border-surface-border hover:border-navy-800 text-ink-900 hover:text-navy-800 rounded-lg text-[10px] font-bold uppercase transition-colors inline-flex items-center gap-1 shadow-2xs">
                                             <x-komponen.ikon nama="arrow-down-tray" kelas="w-3.5 h-3.5" /> Lihat / Unduh
                                         </a>

@@ -6,6 +6,8 @@ namespace Tests\Feature;
 
 use App\Actions\PMB\TerimaPmbKeBukuIndukAction;
 use App\Http\Controllers\Admin\AkreditasiAdminController;
+use App\Jobs\Bosp\KompilasiBundelBospJob;
+use App\Models\BospBundelTahunan;
 use App\Models\DokumenMurid;
 use App\Models\MataPelajaran;
 use App\Models\Murid;
@@ -337,5 +339,272 @@ class SecurityAndBusinessLogicAuditTest extends TestCase
             ->first();
 
         $this->assertNull($nilaiB, 'Nilai untuk murid rombel lain berhasil dicegah dan tidak tertulis.');
+    }
+
+    public function test_private_storage_documents_require_rbac_authorization(): void
+    {
+        Storage::fake('local');
+        Storage::fake('public');
+
+        $fakeContent = '%PDF-1.4 dummy private student document content';
+        $filePath = 'dokumen_murid/kartu_keluarga_privat.pdf';
+        Storage::disk('local')->put($filePath, $fakeContent);
+
+        // Pengguna Murid Pemilik
+        $userMurid = Pengguna::create([
+            'nama' => 'Murid Pemilik Berkas',
+            'nama_pengguna' => 'murid_berkas',
+            'email' => 'murid_berkas@example.com',
+            'kata_sandi' => Hash::make('password123'),
+            'peran' => 'murid',
+            'status' => 'aktif',
+        ]);
+        $userMurid->assignRole('murid');
+
+        // Pengguna Orang Tua Pemilik
+        $userWali = Pengguna::create([
+            'nama' => 'Wali Murid Sah',
+            'nama_pengguna' => 'wali_sah',
+            'email' => 'wali_sah@example.com',
+            'kata_sandi' => Hash::make('password123'),
+            'peran' => 'orang_tua',
+            'status' => 'aktif',
+        ]);
+        $userWali->assignRole('orang_tua');
+
+        // Pengguna Tak Berhak (Orang Tua Lain)
+        $userAsing = Pengguna::create([
+            'nama' => 'Orang Tua Lain',
+            'nama_pengguna' => 'wali_lain',
+            'email' => 'wali_lain@example.com',
+            'kata_sandi' => Hash::make('password123'),
+            'peran' => 'orang_tua',
+            'status' => 'aktif',
+        ]);
+        $userAsing->assignRole('orang_tua');
+
+        // Pengguna Admin
+        $userAdmin = Pengguna::create([
+            'nama' => 'Admin Berwenang',
+            'nama_pengguna' => 'admin_berwenang',
+            'email' => 'admin_berwenang@example.com',
+            'kata_sandi' => Hash::make('password123'),
+            'peran' => 'admin',
+            'status' => 'aktif',
+        ]);
+        $userAdmin->assignRole('admin');
+
+        $murid = Murid::create([
+            'nomor_induk' => '20269988',
+            'nomor_register' => 'REG-2026-9988',
+            'nama_lengkap' => 'Murid Pemilik Berkas',
+            'nama_panggilan' => 'Berkas',
+            'nik' => '3275010101990088',
+            'nisn' => '0099887766',
+            'jenis_kelamin' => 'L',
+            'tempat_lahir' => 'Bandung',
+            'tanggal_lahir' => '2008-01-01',
+            'nomor_wa' => '081234567888',
+            'alamat_lengkap' => 'Jl. Kesiswaan No. 8',
+            'program_pendidikan' => 'Paket C',
+            'tingkat_kelas' => '10',
+            'status_murid' => 'aktif',
+            'status_siswa' => 'aktif',
+            'pengguna_id' => $userMurid->id,
+            'wali_id' => $userWali->id,
+        ]);
+
+        $dokumen = DokumenMurid::create([
+            'murid_id' => $murid->id,
+            'jenis_dokumen' => 'kk',
+            'nama_berkas' => 'kartu_keluarga_privat.pdf',
+            'path_berkas' => $filePath,
+            'format_berkas' => 'pdf',
+        ]);
+
+        // 1. Pengguna asing / unauthorized wajib ditolak HTTP 403 Forbidden
+        $responseAsingBuka = $this->actingAs($userAsing)->get(route('dokumen_kesiswaan.buka', $dokumen->id));
+        $responseAsingBuka->assertStatus(403);
+
+        $responseAsingUnduh = $this->actingAs($userAsing)->get(route('dokumen_kesiswaan.unduh', $dokumen->id));
+        $responseAsingUnduh->assertStatus(403);
+
+        // 2. Tamu tanpa login wajib dialihkan ke rute login
+        auth()->logout();
+        $responseTamu = $this->get(route('dokumen_kesiswaan.buka', $dokumen->id));
+        $responseTamu->assertRedirect(route('auth.masuk'));
+
+        // 3. Murid pemilik berhak membuka dan mengunduh berkasnya sendiri
+        $responseMuridBuka = $this->actingAs($userMurid)->get(route('dokumen_kesiswaan.buka', $dokumen->id));
+        $responseMuridBuka->assertOk();
+        $this->assertStringContainsString('inline', (string) $responseMuridBuka->headers->get('content-disposition'));
+
+        $responseMuridUnduh = $this->actingAs($userMurid)->get(route('dokumen_kesiswaan.unduh', $dokumen->id));
+        $responseMuridUnduh->assertOk();
+        $this->assertStringContainsString('attachment', (string) $responseMuridUnduh->headers->get('content-disposition'));
+
+        // 4. Orang tua / wali murid sah berhak membuka berkas anaknya
+        $responseWaliBuka = $this->actingAs($userWali)->get(route('dokumen_kesiswaan.buka', $dokumen->id));
+        $responseWaliBuka->assertOk();
+
+        // 5. Admin berhak membuka seluruh berkas kesiswaan
+        $responseAdminBuka = $this->actingAs($userAdmin)->get(route('dokumen_kesiswaan.buka', $dokumen->id));
+        $responseAdminBuka->assertOk();
+
+        // 6. Kepala Sekolah berhak membuka seluruh berkas kesiswaan
+        $userKepsek = Pengguna::create([
+            'nama' => 'Kepala Sekolah Berwenang',
+            'nama_pengguna' => 'kepsek_berwenang',
+            'email' => 'kepsek_berwenang@example.com',
+            'kata_sandi' => Hash::make('password123'),
+            'peran' => 'kepala_sekolah',
+            'status' => 'aktif',
+        ]);
+        $userKepsek->assignRole('kepala_sekolah');
+
+        $responseKepsekBuka = $this->actingAs($userKepsek)->get(route('dokumen_kesiswaan.buka', $dokumen->id));
+        $responseKepsekBuka->assertOk();
+
+        // 7. Murid lain yang tidak berhak wajib ditolak HTTP 403 Forbidden
+        $userMuridLain = Pengguna::create([
+            'nama' => 'Murid Lain Berbeda',
+            'nama_pengguna' => 'murid_lain_berbeda',
+            'email' => 'murid_lain_berbeda@example.com',
+            'kata_sandi' => Hash::make('password123'),
+            'peran' => 'murid',
+            'status' => 'aktif',
+        ]);
+        $userMuridLain->assignRole('murid');
+
+        $responseMuridLainBuka = $this->actingAs($userMuridLain)->get(route('dokumen_kesiswaan.buka', $dokumen->id));
+        $responseMuridLainBuka->assertStatus(403);
+
+        // 8. Otorisasi Tutor: Tutor wali rombel aktif murid berhak membuka berkas
+        $userTutorWali = Pengguna::create([
+            'nama' => 'Tutor Wali Rombel',
+            'nama_pengguna' => 'tutor_wali_rombel',
+            'email' => 'tutor_wali_rombel@example.com',
+            'kata_sandi' => Hash::make('password123'),
+            'peran' => 'tutor',
+            'status' => 'aktif',
+        ]);
+        $userTutorWali->assignRole('tutor');
+
+        $userTutorLain = Pengguna::create([
+            'nama' => 'Tutor Kelas Lain',
+            'nama_pengguna' => 'tutor_kelas_lain',
+            'email' => 'tutor_kelas_lain@example.com',
+            'kata_sandi' => Hash::make('password123'),
+            'peran' => 'tutor',
+            'status' => 'aktif',
+        ]);
+        $userTutorLain->assignRole('tutor');
+
+        $ta = TahunAjaran::create([
+            'kode' => '2026-PRIVAT',
+            'nama' => '2026/2027 Privat',
+            'semester' => 'ganjil',
+            'tanggal_mulai' => '2026-07-01',
+            'tanggal_selesai' => '2026-12-31',
+            'is_aktif' => true,
+        ]);
+
+        $rombel = Rombel::create([
+            'nama_rombel' => 'Kelas X Binaan',
+            'program' => 'Paket C',
+            'tingkat' => 'Tingkat 5',
+            'tahun_ajaran_id' => $ta->id,
+            'tutor_id' => $userTutorWali->id,
+        ]);
+
+        RaporAkademik::create([
+            'murid_id' => $murid->id,
+            'rombel_id' => $rombel->id,
+            'tahun_ajaran_id' => $ta->id,
+        ]);
+
+        // Tutor Wali rombel murid berhak mengakses berkas
+        $responseTutorWaliBuka = $this->actingAs($userTutorWali)->get(route('dokumen_kesiswaan.buka', $dokumen->id));
+        $responseTutorWaliBuka->assertOk();
+
+        // Tutor Pengajar mata pelajaran di rombel murid berhak mengakses berkas
+        $userTutorPengajar = Pengguna::create([
+            'nama' => 'Tutor Pengajar Mapel',
+            'nama_pengguna' => 'tutor_pengajar_mapel',
+            'email' => 'tutor_mapel@example.com',
+            'kata_sandi' => Hash::make('password123'),
+            'peran' => 'tutor',
+            'status' => 'aktif',
+        ]);
+        $userTutorPengajar->assignRole('tutor');
+
+        $mapel = MataPelajaran::create([
+            'kode_mapel' => 'BIND-PRIVAT',
+            'nama_mapel' => 'Bahasa Indonesia Privat',
+            'program' => 'Paket C',
+            'kkm' => 75,
+        ]);
+
+        DB::table('rombel_mata_pelajaran')->insert([
+            'rombel_id' => $rombel->id,
+            'mata_pelajaran_id' => $mapel->id,
+            'tutor_id' => $userTutorPengajar->id,
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+
+        $responseTutorPengajarBuka = $this->actingAs($userTutorPengajar)->get(route('dokumen_kesiswaan.buka', $dokumen->id));
+        $responseTutorPengajarBuka->assertOk();
+
+        // Tutor kelas lain yang tidak mengajar rombel murid ditolak HTTP 403 Forbidden
+        $responseTutorLainBuka = $this->actingAs($userTutorLain)->get(route('dokumen_kesiswaan.buka', $dokumen->id));
+        $responseTutorLainBuka->assertStatus(403);
+    }
+
+    public function test_bosp_bundle_compilation_queue_job_execution(): void
+    {
+        Storage::fake('public');
+
+        $tahun = 2026;
+        $mockPayload = [
+            [
+                'path' => 'lampiran_bosp/dummy_lampiran.pdf',
+                'judul' => 'SPJ - Belanja Buku',
+                'kategori' => 'sarpras',
+            ],
+        ];
+        $mockMetadata = [
+            'tahun' => $tahun,
+            'tahap' => 'tahunan',
+            'judul_cover' => 'LPJ BOSP TAHUNAN 2026',
+        ];
+
+        // Buat dummy mock service
+        $mergerMock = $this->createMock(\App\Services\LayananPenggabungPdf::class);
+        $mergerMock->method('gabungkanPdf')
+            ->willReturn([
+                'file_path' => 'bosp_bundel/bundel_2026.pdf',
+                'total_halaman' => 12,
+                'ukuran_byte' => 102400,
+            ]);
+
+        $admin = Pengguna::create([
+            'nama' => 'Admin Kompilator',
+            'nama_pengguna' => 'admin_kompilator',
+            'email' => 'admin_kompilator@example.com',
+            'kata_sandi' => Hash::make('password123'),
+            'peran' => 'admin',
+            'status' => 'aktif',
+        ]);
+        $admin->assignRole('admin');
+
+        $job = new KompilasiBundelBospJob($tahun, $mockPayload, $mockMetadata, $admin->id);
+        $job->handle($mergerMock);
+
+        $bundel = BospBundelTahunan::where('tahun_anggaran', $tahun)->first();
+        $this->assertNotNull($bundel);
+        $this->assertEquals('lengkap', $bundel->status_kelengkapan);
+        $this->assertEquals(12, $bundel->total_halaman);
+        $this->assertEquals('bosp_bundel/bundel_2026.pdf', $bundel->file_bundel_pdf_path);
     }
 }

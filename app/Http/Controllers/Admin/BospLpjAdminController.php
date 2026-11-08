@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Jobs\Bosp\KompilasiBundelBospJob;
 use App\Models\BospBundelTahunan;
 use App\Models\BospKategori;
 use App\Models\BospLampiranPdf;
@@ -552,33 +553,21 @@ class BospLpjAdminController extends Controller
                 'tampilkan_daftar_isi' => $request->has('tampilkan_daftar_isi') ? (bool) $request->input('tampilkan_daftar_isi') : true,
             ];
 
-            // Eksekusi penggabungan berkas dengan cover kustom
-            $hasilKompilasi = $mergerService->gabungkanPdf($berkasPayload, $metadata);
+            // Eksekusi kompilasi via Background Queue Job (atau sinkron jika antrean sync)
+            if (config('queue.default') === 'sync') {
+                KompilasiBundelBospJob::dispatchSync($tahun, $berkasPayload, $metadata, auth()->id());
+                $bundel = BospBundelTahunan::where('tahun_anggaran', $tahun)->first();
+                $totalHal = $bundel ? $bundel->total_halaman : 0;
+                $totalLamp = count($berkasPayload);
 
-            // Simpan ke catatan Bundel
-            $bundel = BospBundelTahunan::updateOrCreate(
-                ['tahun_anggaran' => $tahun],
-                [
-                    'tahap' => 'tahunan',
-                    'nama_bundel' => "Bundel Lengkap LPJ Kesetaraan {$tahun}",
-                    'file_bundel_pdf_path' => $hasilKompilasi['file_path'],
-                    'total_halaman' => $hasilKompilasi['total_halaman'],
-                    'total_lampiran_digabung' => count($berkasPayload),
-                    'ukuran_file_byte' => $hasilKompilasi['ukuran_byte'],
-                    'status_kelengkapan' => 'lengkap',
-                    'metadata_cover' => $metadata,
-                    'tanggal_kompilasi' => now(),
-                    'dikompilasi_oleh' => auth()->id(),
-                ]
-            );
+                return redirect()->route('admin.bosp.index', ['tahun' => $tahun])
+                    ->with('sukses', "Berhasil menggabungkan {$totalLamp} lampiran PDF menjadi 1 File Bundel LPJ Resmi ({$totalHal} Halaman) dengan cover yang disesuaikan.");
+            }
 
-            LogAudit::catat(
-                'gabungkan_bundel_bosp',
-                "Menggabungkan {$bundel->total_lampiran_digabung} lampiran PDF menjadi 1 file bundel LPJ {$tahun} ({$bundel->total_halaman} Halaman) dengan cover dinamis"
-            );
+            KompilasiBundelBospJob::dispatch($tahun, $berkasPayload, $metadata, auth()->id());
 
             return redirect()->route('admin.bosp.index', ['tahun' => $tahun])
-                ->with('sukses', "Berhasil menggabungkan {$bundel->total_lampiran_digabung} lampiran PDF menjadi 1 File Bundel LPJ Resmi ({$bundel->total_halaman} Halaman) dengan cover yang disesuaikan.");
+                ->with('sukses', "Kompilasi ".count($berkasPayload)." lampiran PDF LPJ Tahun {$tahun} telah dimasukkan ke dalam antrean latar belakang.");
         } catch (\Throwable $e) {
             return redirect()->back()
                 ->with('error', 'Gagal menggabungkan berkas PDF: '.$e->getMessage());

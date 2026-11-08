@@ -8,6 +8,9 @@
     'height' => 'h-36',
     'crop' => true,
     'aspectRatio' => null,
+    'compress' => true,
+    'maxDimension' => 1920,
+    'compressionQuality' => 0.82,
 ])
 
 @php
@@ -21,6 +24,7 @@
     $heightClass = $height ?? 'h-36';
     $enableCrop = filter_var($crop ?? true, FILTER_VALIDATE_BOOLEAN) && $isImageOnly;
     $initialAspect = $aspectRatio ?? 'free';
+    $enableAutoCompress = filter_var($compress ?? true, FILTER_VALIDATE_BOOLEAN);
 @endphp
 
 <div x-data="{
@@ -75,6 +79,74 @@
             return `${parseFloat((bytes / Math.pow(k, i)).toFixed(dm))} ${sizes[i]}`;
         },
 
+        compressImage(file, callback) {
+            if (!file || !file.type.startsWith('image/') || file.type === 'image/svg+xml' || file.type === 'image/gif') {
+                callback(file, false);
+                return;
+            }
+
+            const maxDim = {{ (int) ($maxDimension ?? 1920) }};
+            const quality = {{ (float) ($compressionQuality ?? 0.82) }};
+
+            const reader = new FileReader();
+            reader.onload = (readerEvent) => {
+                const image = new Image();
+                image.onload = () => {
+                    let width = image.width;
+                    let height = image.height;
+
+                    const needResize = width > maxDim || height > maxDim;
+                    const needCompress = file.size > 800 * 1024 || needResize;
+
+                    if (!needCompress) {
+                        callback(file, false);
+                        return;
+                    }
+
+                    if (needResize) {
+                        if (width > height) {
+                            height = Math.round((height * maxDim) / width);
+                            width = maxDim;
+                        } else {
+                            width = Math.round((width * maxDim) / height);
+                            height = maxDim;
+                        }
+                    }
+
+                    const canvas = document.createElement('canvas');
+                    canvas.width = width;
+                    canvas.height = height;
+                    const ctx = canvas.getContext('2d');
+                    ctx.imageSmoothingEnabled = true;
+                    ctx.imageSmoothingQuality = 'high';
+                    ctx.drawImage(image, 0, 0, width, height);
+
+                    const mime = file.type === 'image/png' ? 'image/jpeg' : file.type;
+                    const outExt = mime === 'image/jpeg' ? '.jpg' : (file.name.substring(file.name.lastIndexOf('.')) || '.jpg');
+                    let outName = file.name;
+                    if (!outName.toLowerCase().endsWith(outExt.toLowerCase())) {
+                        outName = outName.replace(/\.[^/.]+$/, '') + outExt;
+                    }
+
+                    canvas.toBlob((blob) => {
+                        if (blob && blob.size < file.size) {
+                            const compressedFile = new File([blob], outName, {
+                                type: mime,
+                                lastModified: Date.now()
+                            });
+                            callback(compressedFile, true);
+                        } else {
+                            callback(file, false);
+                        }
+                    }, mime, quality);
+                };
+                image.onerror = () => callback(file, false);
+                image.src = readerEvent.target.result;
+            };
+            reader.onerror = () => callback(file, false);
+            reader.readAsDataURL(file);
+        },
+
         handleDrop(e) {
             this.isHovering = false;
             if (e.dataTransfer.files.length > 0) {
@@ -96,19 +168,35 @@
 
             if (file.type.startsWith('image/')) {
                 this.isDocFile = false;
-                const reader = new FileReader();
-                reader.onload = (e) => {
-                    this.cropImageSrc = e.target.result;
-                    @if($enableCrop)
-                        this.openCropper();
-                    @else
-                        this.previewUrl = e.target.result;
-                        const container = new DataTransfer();
-                        container.items.add(file);
-                        this.$refs.fileInput.files = container.files;
-                    @endif
+                const autoCompress = {{ $enableAutoCompress ? 'true' : 'false' }};
+
+                const proceed = (activeFile, wasCompressed = false) => {
+                    this.fileName = activeFile.name;
+                    this.fileSize = this.formatBytes(activeFile.size) + (wasCompressed ? ' (Dikompresi)' : '');
+                    this.fileType = activeFile.type || '';
+
+                    const reader = new FileReader();
+                    reader.onload = (e) => {
+                        this.cropImageSrc = e.target.result;
+                        @if($enableCrop)
+                            this.openCropper();
+                        @else
+                            this.previewUrl = e.target.result;
+                            const container = new DataTransfer();
+                            container.items.add(activeFile);
+                            this.$refs.fileInput.files = container.files;
+                        @endif
+                    };
+                    reader.readAsDataURL(activeFile);
                 };
-                reader.readAsDataURL(file);
+
+                if (autoCompress) {
+                    this.compressImage(file, (processedFile, wasCompressed) => {
+                        proceed(processedFile, wasCompressed);
+                    });
+                } else {
+                    proceed(file, false);
+                }
             } else {
                 this.isDocFile = true;
                 this.previewUrl = '';
@@ -214,25 +302,29 @@
         applyCrop() {
             if (!this.cropper) return;
             const canvas = this.cropper.getCroppedCanvas({
-                maxWidth: 2048,
-                maxHeight: 2048,
+                maxWidth: 1920,
+                maxHeight: 1920,
                 imageSmoothingEnabled: true,
                 imageSmoothingQuality: 'high'
             });
 
             if (!canvas) return;
 
-            const dataUrl = canvas.toDataURL(this.fileType || 'image/jpeg', 0.92);
+            const mime = (this.fileType === 'image/png') ? 'image/jpeg' : (this.fileType || 'image/jpeg');
+            const dataUrl = canvas.toDataURL(mime, 0.85);
             this.previewUrl = dataUrl;
 
             canvas.toBlob((blob) => {
                 if (blob) {
-                    const croppedFile = new File([blob], this.fileName || 'cropped_image.jpg', { type: this.fileType || 'image/jpeg' });
+                    const cleanName = (this.fileName || 'gambar.jpg').replace(/\.[^/.]+$/, '') + '.jpg';
+                    const croppedFile = new File([blob], cleanName, { type: mime });
+                    this.fileName = cleanName;
+                    this.fileSize = this.formatBytes(blob.size) + ' (Disesuaikan)';
                     const container = new DataTransfer();
                     container.items.add(croppedFile);
                     this.$refs.fileInput.files = container.files;
                 }
-            }, this.fileType || 'image/jpeg', 0.92);
+            }, mime, 0.85);
 
             this.closeCropModal();
         },

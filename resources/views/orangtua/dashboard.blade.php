@@ -184,7 +184,7 @@
                                                             <span class="font-bold text-ink-900 block text-[10px] uppercase tracking-wider">
                                                                 {{ $dok->label_jenis_dokumen }}
                                                             </span>
-                                                            <a href="{{ asset('storage/' . $dok->path_berkas) }}" target="_blank" class="text-slate-800 hover:underline truncate block mt-0.5 font-semibold">
+                                                            <a href="{{ $dok->urlBuka() }}" target="_blank" class="text-slate-800 hover:underline truncate block mt-0.5 font-semibold">
                                                                 {{ $dok->nama_berkas }}
                                                             </a>
                                                         </div>

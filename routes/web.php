@@ -141,3 +141,15 @@ Route::middleware(['auth', 'role:orang_tua'])
     ->name('orangtua.')
     ->group(base_path('routes/orangtua.php'));
 
+/* ============================================================
+   RUTE BERKAS KESISWAAN PRIVAT TEROTORISASI (RBAC)
+   ============================================================ */
+Route::middleware('auth')
+    ->prefix('dokumen-kesiswaan')
+    ->name('dokumen_kesiswaan.')
+    ->group(function () {
+        Route::get('/{dokumen}/buka', [\App\Http\Controllers\Kesiswaan\BerkasKesiswaanController::class, 'buka'])->name('buka');
+        Route::get('/{dokumen}/unduh', [\App\Http\Controllers\Kesiswaan\BerkasKesiswaanController::class, 'unduh'])->name('unduh');
+    });
+
+

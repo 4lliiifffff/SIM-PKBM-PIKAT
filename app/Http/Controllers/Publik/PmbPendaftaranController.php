@@ -82,7 +82,8 @@ class PmbPendaftaranController extends Controller
                 $file = $request->file($inputName);
                 $namaBerkas = $file->getClientOriginalName();
                 $format = $file->getClientOriginalExtension();
-                $path = $file->store('dokumen_pmb', 'public');
+                $disk = ($jenis === 'pasfoto') ? 'public' : 'local';
+                $path = $file->store('dokumen_pmb', $disk);
 
                 DokumenMurid::create([
                     'pendaftaran_pmb_id' => $pmb->id,

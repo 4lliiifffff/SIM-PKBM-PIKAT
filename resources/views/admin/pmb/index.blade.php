@@ -90,7 +90,7 @@
                                 @if($p->dokumen && $p->dokumen->count() > 0)
                                     <div class="flex flex-wrap gap-1.5 mt-1.5">
                                         @foreach($p->dokumen as $doc)
-                                            <a href="{{ asset('storage/' . $doc->path_berkas) }}" target="_blank"
+                                            <a href="{{ $doc->urlBuka() }}" target="_blank"
                                                class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-semibold bg-slate-100 text-slate-700 border border-slate-200 hover:bg-navy-50 hover:text-navy-800 transition-colors"
                                                title="{{ $doc->nama_berkas }}">
                                                  {{ strtoupper(str_replace('_', ' ', $doc->jenis_dokumen)) }}
@@ -183,7 +183,7 @@
                             <span class="text-[10px] uppercase font-bold text-muted-500 tracking-wider block mb-1">Lampiran Berkas:</span>
                             <div class="flex flex-wrap gap-1.5">
                                 @foreach($p->dokumen as $doc)
-                                    <a href="{{ asset('storage/' . $doc->path_berkas) }}" target="_blank"
+                                    <a href="{{ $doc->urlBuka() }}" target="_blank"
                                        class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[10px] font-semibold bg-slate-100 text-slate-700 border border-slate-200 hover:bg-navy-50 hover:text-navy-800 transition-colors">
                                          {{ strtoupper(str_replace('_', ' ', $doc->jenis_dokumen)) }}
                                     </a>

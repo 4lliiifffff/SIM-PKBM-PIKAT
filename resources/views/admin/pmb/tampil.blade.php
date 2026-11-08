@@ -241,7 +241,7 @@
                                 </div>
 
                                 <div class="mt-3 pt-2.5 border-t border-slate-200 flex items-center gap-2">
-                                    <a href="{{ asset('storage/' . $dok->path_berkas) }}" target="_blank" 
+                                    <a href="{{ $dok->urlBuka() }}" target="_blank" 
                                        class="flex-1 py-1.5 px-2.5 bg-white hover:bg-slate-50 text-slate-700 hover:text-navy-800 border border-slate-200 rounded-lg text-xs font-semibold text-center transition-colors flex items-center justify-center gap-1 min-h-[36px]">
                                         <x-komponen.ikon nama="eye" kelas="w-3.5 h-3.5" />
                                         <span>Lihat Berkas</span>

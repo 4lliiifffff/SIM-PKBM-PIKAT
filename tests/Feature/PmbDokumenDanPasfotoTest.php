@@ -54,6 +54,7 @@ class PmbDokumenDanPasfotoTest extends TestCase
     public function test_pendaftaran_pmb_menyimpan_dokumen_rapor_terakhir_dan_pasfoto(): void
     {
         Storage::fake('public');
+        Storage::fake('local');
 
         $filePasfoto = UploadedFile::fake()->image('pasfoto_calon.jpg', 300, 400);
         $fileRapor = UploadedFile::fake()->create('rapor_semester_akhir.pdf', 1024, 'application/pdf');
@@ -83,7 +84,7 @@ class PmbDokumenDanPasfotoTest extends TestCase
             ->first();
         $this->assertNotNull($dokumenRapor);
         $this->assertFalse(str_starts_with($dokumenRapor->path_berkas, 'storage/'));
-        Storage::disk('public')->assertExists($dokumenRapor->path_berkas);
+        Storage::disk('local')->assertExists($dokumenRapor->path_berkas);
 
         // Pastikan dokumen pasfoto tersimpan
         $dokumenPasfoto = DokumenMurid::where('pendaftaran_pmb_id', $pmb->id)
@@ -97,6 +98,7 @@ class PmbDokumenDanPasfotoTest extends TestCase
     public function test_penerimaan_pmb_ke_buku_induk_tidak_menghasilkan_awalan_storage_ganda(): void
     {
         Storage::fake('public');
+        Storage::fake('local');
 
         $pmb = PendaftaranPmb::create([
             'nomor_pendaftaran' => 'PMB-2026-9999',

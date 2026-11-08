@@ -987,7 +987,8 @@ class BukuIndukAdminController extends Controller
         $file = $request->file('berkas');
         $namaBerkas = $file->getClientOriginalName();
         $format = $file->getClientOriginalExtension();
-        $path = $file->store('dokumen_murid', 'public');
+        $disk = ($request->jenis_dokumen === 'pasfoto') ? 'public' : 'local';
+        $path = $file->store('dokumen_murid', $disk);
 
         $dokumen = DokumenMurid::create([
             'murid_id' => $murid->id,
@@ -1019,7 +1020,13 @@ class BukuIndukAdminController extends Controller
         }
 
         $dataLama = $dokumen->toArray();
-        Storage::disk('public')->delete($dokumen->path_berkas);
+        if ($dokumen->path_berkas) {
+            if (Storage::disk('local')->exists($dokumen->path_berkas)) {
+                Storage::disk('local')->delete($dokumen->path_berkas);
+            } elseif (Storage::disk('public')->exists($dokumen->path_berkas)) {
+                Storage::disk('public')->delete($dokumen->path_berkas);
+            }
+        }
         $dokumen->delete();
 
         LogAudit::catat(

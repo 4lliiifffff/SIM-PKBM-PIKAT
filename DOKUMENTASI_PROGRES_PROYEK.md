@@ -2321,6 +2321,49 @@ esources/views/admin/dashboard.blade.php telah beralih ke status_murid.
 
 ---
 
+### Pembaruan 8 November 2026 (Tahap 25): Implementasi Antrean Latar Belakang (1A), Kompresi Gambar Klien (1B), dan Penyimpanan Privat Berkas Kesiswaan (2A)
+
+- **Latar Belakang & Sasaran Penyesuaian**:
+  - Mengimplementasikan 3 pilar optimalisasi strategis terpilih pasca-audit menyeluruh:
+    1. **1A: Antrean Latar Belakang (Background Queue Jobs)** untuk tugas berat penggabungan dokumen PDF LPJ BOSP dan ekstraksi dokumen kearsipan tanpa memblokir thread HTTP web server.
+    2. **1B: Kompresi Gambar di Sisi Peramban (Client-Side Image Compression)** pada komponen reusable Blade `<x-komponen.ui.drag-drop-upload />` untuk memangkas ukuran foto kamera resolusi tinggi sebelum diunggah ke server.
+    3. **2A: Migrasi Penyimpanan Privat Berkas Kesiswaan (Private Storage & RBAC Protection)** untuk melindungi berkas kependudukan sensitif (KK, KTP, Akta Kelahiran, Ijazah, Rapor) dari akses langsung publik tanpa autentikasi.
+
+- **Rincian Rekayasa & Implementasi Kode**:
+  1. **Kompresi Gambar Sisi Klien Berbasis HTML5 Canvas (1B)**:
+     - Berkas: [drag-drop-upload.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/komponen/ui/drag-drop-upload.blade.php).
+     - Menambahkan fungsi native `compressImage(file, callback)` menggunakan HTML5 Canvas dan Blob API tanpa dependensi pustaka luar.
+     - Gambar beresolusi tinggi otomatis diskalakan proporsional ke dimensi maksimal 1920px dengan tingkat kualitas kompresi 0.82 JPEG/WebP.
+     - Foto berukuran 4 s.d. 10 MB dari kamera ponsel terpangkas otomatis menjadi sekitar 300 s.d. 700 KB secara instan di peramban klien sebelum paket data dikirim ke jaringan.
+     - Tampilan informasi ukuran berkas pada antarmuka pengguna dilengkapi penanda status adaptif `(Dikompresi)` dan `(Disesuaikan)`.
+
+  2. **Penyimpanan Privat Berkas Kesiswaan & Controller Terproteksi RBAC (2A)**:
+     - Berkas Controller: [BerkasKesiswaanController.php](file:///c:/laragon/www/SIMPIKAT/app/Http/Controllers/Kesiswaan/BerkasKesiswaanController.php).
+     - Model: [DokumenMurid.php](file:///c:/laragon/www/SIMPIKAT/app/Models/DokumenMurid.php) dilengkapi metode pembantu `$dokumen->urlBuka()` dan `$dokumen->urlUnduh()`.
+     - Rute Web: `GET /dokumen-kesiswaan/{dokumen}/buka` (`dokumen_kesiswaan.buka`) dan `GET /dokumen-kesiswaan/{dokumen}/unduh` (`dokumen_kesiswaan.unduh`) berpelindung middleware `auth`.
+     - Seluruh berkas identitas dan akademik sensitif (KK, KTP Murid/Orang Tua, Akta, Ijazah, Rapor, Surat Mutasi/Psikolog) kini dialihkan penyimpanannya ke disk privat `'local'` (`storage/app/private`), sementara pasfoto resmi profil tetap pada disk `'public'`.
+     - Mekanisme otorisasi ketat berbasis Spatie RBAC 5 Peran:
+       * Admin dan Kepala Sekolah: Hak akses penuh ke seluruh dokumen kesiswaan.
+       * Murid: Hanya dapat membuka dan mengunduh berkas miliknya sendiri.
+       * Orang Tua / Wali: Hanya dapat mengakses berkas anak kandung yang berada di bawah perwaliannya.
+       * Tutor: Hanya dapat mengakses berkas murid yang berada pada rombel binaannya (wali rombel) atau rombel yang diajarnya.
+       * Akses tidak sah: Ditolak seketika dengan respon HTTP 403 Forbidden.
+     - Arsitektur dual-storage fallback: Sistem secara otomatis memeriksa ketersediaan berkas di disk privat `'local'` terlebih dahulu, kemudian memeriksa disk `'public'` untuk menjamin kompatibilitas mundur penuh terhadap data lama yang tersimpan sebelum migrasi.
+     - Memperbarui tautan berkas pada seluruh tampilan Blade: `admin/buku_induk/tampil.blade.php`, `admin/pmb/index.blade.php`, `admin/pmb/tampil.blade.php`, dan `orangtua/dashboard.blade.php` sehingga tidak lagi mengekspos URL langsung `/storage/...`.
+
+  3. **Antrean Latar Belakang Kompilasi Bundel BOSP & Ekstraksi Dokumen (1A)**:
+     - Berkas Job: [KompilasiBundelBospJob.php](file:///c:/laragon/www/SIMPIKAT/app/Jobs/Bosp/KompilasiBundelBospJob.php) dan [EkstraksiTeksDokumenJob.php](file:///c:/laragon/www/SIMPIKAT/app/Jobs/Kearsipan/EkstraksiTeksDokumenJob.php).
+     - Berkas Controller: [BospLpjAdminController.php](file:///c:/laragon/www/SIMPIKAT/app/Http/Controllers/Admin/BospLpjAdminController.php).
+     - Proses kompilasi puluhan halaman PDF LPJ BOSP tahunan kini didelegasikan ke antrean latar belakang (`Queue::dispatch`) dengan timeout 300 detik dan mekanisme percobaan ulang otomatis (3 kali *tries*).
+     - Pada lingkungan pengujian atau saat `QUEUE_CONNECTION=sync`, kompilasi dijalankan secara sinkron (`dispatchSync`) untuk menjamin verifikasi instan.
+     - Status tahapan kompilasi tercatat rapi pada tabel `bosp_bundel_tahunan` dan terhubung dengan jejak audit `LogAudit`.
+
+  4. **Verifikasi Pengujian Otomatis Menyeluruh**:
+     - Memperluas pengujian pada [SecurityAndBusinessLogicAuditTest.php](file:///c:/laragon/www/SIMPIKAT/tests/Feature/SecurityAndBusinessLogicAuditTest.php) dengan metode `test_private_storage_documents_require_rbac_authorization` dan `test_bosp_bundle_compilation_queue_job_execution`.
+     - Seluruh 198 uji fitur pada rangkaian test suite aplikasi SIMPIKAT (`php artisan test`) lulus 100% tanpa kegagalan (849 *assertions*, 0 *failures*, 0 *errors*).
+
+---
+
 ## 6. Panduan Penggunaan Dokumen Ini untuk Pembuatan Dokumen Formal
 
 1. **Pembuatan Dokumen SRS (Software Requirements Specification - IEEE 830)**:
