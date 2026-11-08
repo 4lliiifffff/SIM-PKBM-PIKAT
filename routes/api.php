@@ -13,5 +13,7 @@ use Illuminate\Support\Facades\Route;
 */
 
 Route::prefix('v1')->group(function () {
-    Route::post('/kontak/kirim', [KontakPublikController::class, 'kirim'])->name('api.kontak.kirim');
+    Route::post('/kontak/kirim', [KontakPublikController::class, 'kirim'])
+        ->middleware('throttle:10,1')
+        ->name('api.kontak.kirim');
 });

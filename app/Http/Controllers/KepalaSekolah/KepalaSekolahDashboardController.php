@@ -40,9 +40,7 @@ class KepalaSekolahDashboardController extends Controller
 
         // Statistik Kesiapan Akreditasi 72 Butir (Terintegrasi Penuh)
         $akreditasiCtrl = app(AkreditasiAdminController::class);
-        $reflection = new \ReflectionMethod($akreditasiCtrl, 'hitungStatusAkreditasi');
-        $reflection->setAccessible(true);
-        $statusAkreditasi = $reflection->invoke($akreditasiCtrl);
+        $statusAkreditasi = $akreditasiCtrl->hitungStatusAkreditasi();
 
         $totalButir = $statusAkreditasi['totalButir'];
         $butirTerpenuhi = $statusAkreditasi['totalTerpenuhi'];

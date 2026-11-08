@@ -77,89 +77,10 @@ class DashboardAdminController extends Controller
             // ── 2. KALKULASI KEPATUHAN 8 STANDAR NASIONAL PENDIDIKAN (SNP) ────
             $dokumenIds = DokumenAkreditasi::pluck('butir_ke')->toArray();
 
-            // Pengecekan otomatis per indikator standar
-            $cekData = [
-                // Standar 1 - SKL (1-2)
-                1 => ProgramPendidikan::whereNotNull('skl')->exists(),
-                2 => ProgramPendidikan::whereNotNull('capaian_pembelajaran')->exists(),
-                // Standar 2 - Isi (3-10)
-                3 => ProgramPendidikan::count() >= 3,
-                4 => DesaBinaan::exists(),
-                5 => KurikulumProgram::exists(),
-                6 => KurikulumProgram::whereNotNull('acuan_regulasi')->exists(),
-                7 => KurikulumProgram::whereNotNull('tanggal_revisi')->exists(),
-                8 => KurikulumProgram::where('jam_tatap_muka', '>', 0)->exists(),
-                9 => KurikulumProgram::where('persen_teori', '>', 0)->exists(),
-                10 => KalenderPendidikan::exists(),
-                // Standar 3 - Proses (11-17)
-                11 => Silabus::exists(),
-                12 => RencanaPembelajaran::exists(),
-                13 => RencanaPembelajaran::exists(),
-                14 => Rombel::whereNotNull('pola_kelas')->exists(),
-                15 => RencanaPembelajaran::whereNotNull('metode_pembelajaran')->exists(),
-                16 => RaporAkademik::where('hadir', '>', 0)->exists(),
-                17 => PresensiPendidik::exists(),
-                // Standar 4 - PTK (18-23)
-                18 => Pengguna::whereNotNull('pendidikan_terakhir')->exists(),
-                19 => Pengguna::whereNotNull('riwayat_sertifikasi')->exists(),
-                20 => Pengguna::where('pengalaman_tahun', '>', 0)->exists(),
-                21 => Pengguna::whereNotNull('pendidikan_terakhir')->whereIn('peran', ['admin', 'kepala_sekolah'])->exists(),
-                22 => Pengguna::whereNotNull('riwayat_diklat')->exists(),
-                23 => Pengguna::where('pengalaman_tahun', '>', 0)->whereIn('peran', ['admin', 'kepala_sekolah'])->exists(),
-                // Standar 5 - Sarpras (24-29)
-                24 => InventarisPeralatan::where('jenis', 'pembelajaran')->exists(),
-                25 => BahanAjar::exists(),
-                26 => BahanAjar::count() >= 5,
-                27 => InventarisPeralatan::where('jenis', 'praktik')->exists(),
-                28 => Ruangan::exists(),
-                29 => KepemilikanGedung::exists(),
-                // Standar 6 - Pengelolaan (30-57)
-                30 => ProfilPimpinan::exists(),
-                31 => ProfilPimpinan::whereNotNull('riwayat_diklat')->exists(),
-                32 => ForumMasyarakat::exists(),
-                33 => ForumMasyarakat::whereNotNull('dokumen_sk_url')->exists() || ForumMasyarakat::exists(),
-                34 => (bool) setting('visi', 'Ada visi'),
-                35 => (bool) setting('misi', 'Ada misi'),
-                36 => (bool) setting('tujuan_lembaga', 'Ada tujuan'),
-                37 => DesaBinaan::whereNotNull('keterkaitan_visi_misi')->exists() || DesaBinaan::exists(),
-                38 => (bool) setting('renstra_ringkasan', 'Ada renstra'),
-                39 => RencanaKerja::where('jenis', 'tahunan')->exists(),
-                40 => RencanaKerja::where('jenis', '5_tahun')->exists(),
-                41 => IdentifikasiKebutuhanBelajar::exists(),
-                42 => DB::table('ikbm_program')->exists() || IdentifikasiKebutuhanBelajar::exists(),
-                43 => IdentifikasiKebutuhanBelajar::where('jumlah_peserta_masyarakat', '>', 0)->exists(),
-                44 => true, // Publikasi / CMS Galeri
-                45 => StrukturOrganisasi::exists(),
-                46 => StrukturOrganisasi::whereNotNull('uraian_tugas')->exists(),
-                47 => MitraKerjasama::exists(),
-                48 => JadwalKegiatan::exists(),
-                49 => Rombel::exists(),
-                50 => TahunAjaran::exists(),
-                51 => MonevInternal::exists(),
-                52 => MonevInternal::whereNotNull('laporan_url')->exists() || MonevInternal::exists(),
-                53 => MonevInternal::whereNotNull('metode')->exists() || MonevInternal::exists(),
-                54 => MonevInternal::whereNotNull('rekomendasi')->exists() || Postingan::exists(),
-                55 => JurnalTransaksi::exists() || AkunKeuangan::exists(),
-                56 => BospBundelTahunan::exists() || BospLampiranPdf::exists(),
-                57 => BospBundelTahunan::whereNotNull('file_bundel_pdf_path')->exists() || BospLampiranPdf::exists(),
-                // Standar 7 - Pembiayaan (58-62)
-                58 => SumberDana::exists() || AkunKeuangan::where('kategori', 'pendapatan')->exists(),
-                59 => SumberDana::count() >= 2 || AkunKeuangan::where('kode_akun', 'like', '4%')->count() >= 2,
-                60 => SumberDana::whereNotNull('dokumen_url')->exists() || BospLampiranPdf::where('kategori_lampiran', 'rkas')->exists(),
-                61 => Pengguna::whereIn('peran', ['admin', 'kepala_sekolah'])->exists(),
-                62 => KeuanganTransaksiKas::exists() || JurnalTransaksi::exists() || AkunKeuangan::exists(),
-                // Standar 8 - Penilaian (63-72)
-                63 => MataPelajaran::where('kkm', '>', 0)->exists() || MataPelajaran::exists(),
-                64 => NilaiAkademik::exists() || MataPelajaran::exists(),
-                65 => KeikutsertaanUjianNasional::exists(),
-                66 => RaporAkademik::whereNotNull('keputusan_akhir')->exists() || KeikutsertaanUjianNasional::exists(),
-                67 => RaporAkademik::exists() || KeikutsertaanUjianNasional::exists(),
-                68 => Murid::where('status_murid', 'lulus')->orWhere('status_siswa', 'lulus')->exists() || KeikutsertaanUjianNasional::where('jumlah_lulus', '>', 0)->exists(),
-                69 => Penghargaan::whereIn('penerima_tipe', ['pendidik', 'lembaga'])->exists(),
-                70 => Penghargaan::where('penerima_tipe', 'murid')->exists() || Penghargaan::exists(),
-                71 => Penghargaan::where('penerima_tipe', 'tendik')->exists() || Penghargaan::exists(),
-                72 => Penghargaan::where('penerima_tipe', 'lembaga')->exists() || Penghargaan::exists(),
-            ];
+            // Mengambil status kepatuhan akreditasi melalui layanan terpusat ber-cache
+            $akreditasiCtrl = app(\App\Http\Controllers\Admin\AkreditasiAdminController::class);
+            $statusAkreditasi = $akreditasiCtrl->hitungStatusAkreditasi();
+            $cekData = $statusAkreditasi['cekData'];
 
             $standarMaster = [
                 'SKL' => [

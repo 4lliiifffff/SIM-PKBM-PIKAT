@@ -100,6 +100,7 @@ class SarprasAdminController extends Controller
             'tahun_terbit' => ['nullable', 'integer', 'min:1900', 'max:'.date('Y')],
             'jumlah_eksemplar' => ['nullable', 'integer', 'min:1'],
             'isbn' => ['nullable', 'string', 'max:30'],
+            'file_dokumen' => ['nullable', 'file', 'mimes:pdf,epub,doc,docx,ppt,pptx,zip', 'max:25600'],
         ]);
 
         $dokumenUrl = null;
@@ -125,6 +126,7 @@ class SarprasAdminController extends Controller
             'tahun_terbit' => ['nullable', 'integer', 'min:1900', 'max:'.date('Y')],
             'jumlah_eksemplar' => ['nullable', 'integer', 'min:1'],
             'isbn' => ['nullable', 'string', 'max:30'],
+            'file_dokumen' => ['nullable', 'file', 'mimes:pdf,epub,doc,docx,ppt,pptx,zip', 'max:25600'],
         ]);
 
         if ($request->hasFile('file_dokumen')) {
@@ -209,6 +211,7 @@ class SarprasAdminController extends Controller
             'tanggal_sertifikat' => ['nullable', 'date'],
             'nomor_sertifikat' => ['nullable', 'string', 'max:100'],
             'keterangan' => ['nullable', 'string'],
+            'dokumen' => ['nullable', 'file', 'mimes:pdf,jpg,jpeg,png,webp', 'max:10240'],
         ]);
 
         $dokumenUrl = null;
@@ -234,6 +237,7 @@ class SarprasAdminController extends Controller
             'tanggal_sertifikat' => ['nullable', 'date'],
             'nomor_sertifikat' => ['nullable', 'string', 'max:100'],
             'keterangan' => ['nullable', 'string'],
+            'dokumen' => ['nullable', 'file', 'mimes:pdf,jpg,jpeg,png,webp', 'max:10240'],
         ]);
 
         if ($request->hasFile('dokumen')) {

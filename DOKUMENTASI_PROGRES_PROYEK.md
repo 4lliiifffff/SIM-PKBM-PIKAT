@@ -266,6 +266,20 @@ erDiagram
 - **Sinkronisasi Bab 1.4 dan Bab 5 Rumusan Masalah**:
   - Memperbarui Bagian 5 Batasan Masalah pada [RUMUSAN_MASALAH_DAN_TUJUAN_PENELITIAN.md](file:///c:/laragon/www/SIMPIKAT/docs/laporan/RUMUSAN_MASALAH_DAN_TUJUAN_PENELITIAN.md) serta Bab 1.4 pada [LAPORAN_PROYEK_AKHIR_IMPLEMENTASI_SISTEM.md](file:///c:/laragon/www/SIMPIKAT/docs/laporan/LAPORAN_PROYEK_AKHIR_IMPLEMENTASI_SISTEM.md) beserta kompilasi ulang berkas .docx padanannya.
 
+### [2026-11-07] Audit Menyeluruh Keamanan, Logika Bisnis, Otorisasi, dan Integritas Sistem (Comprehensive System Audit)
+- **Tujuan**: Mengidentifikasi, menganalisis, dan memperbaiki kerentanan keamanan, potensi kegagalan logika bisnis, kebocoran data, pemborosan query database, dan inkonsistensi operasional pada seluruh modul sistem SIMPIKAT.
+- **Rincian Temuan dan Implementasi Perbaikan**:
+  1. **Autentikasi & Error Handling (High)**: Memperbaiki fatal error null-pointer pada `MasukController` saat akun nonaktif/diblokir mencoba masuk, di mana `Auth::logout()` sebelumnya dipanggil sebelum pembacaan properti status akun.
+  2. **Integritas Bisnis & Atomisitas PMB (High)**: Membungkus seluruh alur konversi PMB ke Buku Induk (`TerimaPmbKeBukuIndukAction` dan `PmbAdminController`) dalam transaksi atomik `DB::transaction()` serta menyematkan guard pencegahan double-acceptance agar tidak terjadi duplikasi akun dan nomor register siswa akibat race condition.
+  3. **Keamanan Formulir Publik (Medium)**: Menerapkan rate limiting (`throttle:10,1` dan `throttle:6,1`) pada endpoint POST publik (`/pmb/daftar`, `/kontak`, dan `/api/v1/kontak/kirim`) guna menangkal serangan DoS, spam database, dan pengunggahan berkas berulang.
+  4. **Proteksi Bukti Forensik Audit Log (Medium)**: Menambahkan aturan validasi retensi minimum (`hari >= 30`) pada `LogAuditAdminController::bersihkan` untuk mencegah pembersihan total riwayat audit secara tidak sengaja maupun manipulatif.
+  5. **Validasi Berkas CMS Pengaturan Situs (Medium)**: Menambahkan validasi MIME type dan batasan ukuran berkas (`mimes:jpg,jpeg,png,webp,svg,ico`, `max:3072`) pada `PengaturanSitusAdminController` untuk mencegah injeksi berkas berbahaya.
+  6. **Arsitektur & Optimasi Kinerja Dashboard (Medium)**: Menghapus ketergantungan PHP Reflection pada `KepalaSekolahDashboardController`, mengeliminasi 72 query duplikasi pada `DashboardAdminController`, dan mengintegrasikan caching terpusat 3 menit (`Cache::remember`) pada perhitungan kepatuhan 8 standar akreditasi BAN-PDM.
+  7. **Pencegahan Berkas Sampah Storage Kesiswaan (Low)**: Menambahkan penghapusan fisik berkas pasfoto dan dokumen murid dari `Storage::disk('public')` saat data Buku Induk dihapus pada `BukuIndukAdminController`.
+- **Validasi Pengujian Otomatis**:
+  - Diterbitkan berkas pengujian baru [tests/Feature/SecurityAndBusinessLogicAuditTest.php](file:///c:/laragon/www/SIMPIKAT/tests/Feature/SecurityAndBusinessLogicAuditTest.php).
+  - Seluruh 192 pengujian otomatis pada sistem SIMPIKAT lulus 100% tanpa regresi (192 passed, 0 failed, 826 assertions).
+
 ### [2026-11-07] Penyelarasan Panel Audit Kehadiran Butir 16 BAN-PDM pada Tampilan Lembar Rapor Buku Induk
 - **Tujuan**: Menyelaraskan tampilan lembar rapor admin (`admin.buku_induk.rapor.tampil`) pasca-refactoring lembar nilai cetak A4 dengan menyematkan panel audit kehadiran Standar Butir 16 BAN-PDM (`no-print`), sehingga memulihkan kelulusan 100% pengujian otomatis dan memberikan visibilitas langsung tingkat kehadiran murid bagi pengelola.
 - **Rincian Perubahan**:
@@ -2272,6 +2286,38 @@ esources/views/admin/dashboard.blade.php telah beralih ke status_murid.
      - Berkas DOCX dikompilasi ulang secara otomatis dan rapi dengan tipografi berjenjang, tabel terformat, dan pemblokiran kode terisolasi sesuai aturan baku sinkronisasi DOCX proyek SIMPIKAT.
   3. **Verifikasi Kesiapan Figcraft MCP**:
      - Menguji koneksi aktif ke Figcraft Desktop pada port 7979, mendeteksi berkas kanvas `WireFrame SIMPIKAT.figcraft`, dan menyiapkan skrip otomasi batch `wireframe_builder.py`.
+
+### Pembaruan 8 November 2026 (Tahap 24): Audit Menyeluruh Keamanan, Logika Bisnis, Otorisasi, Validasi Berkas, dan Integritas Sistem
+
+- **Latar Belakang & Sasaran Audit**:
+  - Melakukan audit komprehensif (*comprehensive system audit*) pada seluruh lapisan sistem SIMPIKAT mencakup 10 domain: Keamanan Aplikasi (SQLi, XSS, CSRF, IDOR, Insecure Uploads), Autentikasi dan Otorisasi RBAC 5 Peran, Logika Proses Bisnis, Integritas Basis Data dan Transaksi, Kesiapan Fungsional Kondisi Ekstrem, Validasi Sisi Server (*Server-Side Validation*), Penanganan Pengecualian dan Logging, Kinerja dan N+1 Query Bottleneck, Keamanan Berkas dan Data Sensitif, serta Pengujian Regresi (*Zero Regression*).
+- **Temuan Utama & Tindakan Perbaikan Rekayasa**:
+  1. **Autentikasi & Sesi (MasukController)**:
+     - Mengatasi potensi fatal error *null-pointer dereference* saat pengguna berstatus nonaktif mencoba login. Status akun kini dicatat terlebih dahulu sebelum pemanggilan `Auth::logout()`.
+  2. **Integritas Alur PMB ke Buku Induk (TerimaPmbKeBukuIndukAction & PmbAdminController)**:
+     - Membungkus seluruh proses konversi penerimaan murid baru ke dalam transaksi atomik (`DB::transaction`).
+     - Menerapkan *state guard* tegas untuk mencegah penerimaan ganda (*double-acceptance*) pada pendaftar yang sudah berstatus diterima.
+  3. **Proteksi Anti-Abuse & Brute Force Rate Limiting (routes/web.php & routes/api.php)**:
+     - Menerapkan middleware pembatasan laju (*rate limiting / throttling*) pada formulir publik: `throttle:10,1` untuk formulir kontak dan `throttle:6,1` untuk pendaftaran mandiri PMB online guna mencegah spamming dan eksploitasi penolakan layanan (*denial of service*).
+  4. **Pembersihan Log Audit Aman (LogAuditAdminController)**:
+     - Menambahkan validasi wajib retensi data minimal (`hari >= 30`) untuk mencegah penghapusan log audit secara sembarangan oleh admin yang dapat merusak kepatuhan jejak audit (*audit trail*).
+  5. **Validasi Berkas Unggahan CMS & Akreditasi (PengaturanSitusAdminController, SarprasAdminController, KurikulumAdminController, PengelolaanAdminController)**:
+     - Menegakkan validasi ketat berkas unggahan sisi server (*MIME types* dan batasan ukuran berkas) pada modul CMS, Sarpras (Bahan Ajar, Gedung), Kurikulum (Kurikulum Program, Silabus, RPP), dan Pengelolaan (Rencana Kerja, IKBM, Jadwal Kegiatan, Laporan Monev). Mencegah pengunggahan berkas berbahaya seperti skrip eksekusi liar (.php, .exe, .sh) atau berkas berukuran raksasa.
+  6. **Optimalisasi Kueri Dashboard & Cache Akreditasi (AkreditasiAdminController, DashboardAdminController, KepalaSekolahDashboardController)**:
+     - Membuka akses publik terstandarisasi untuk perhitungan 72 butir instrumen akreditasi dengan sistem *cache layer* berdurasi 3 menit (`Cache::remember`).
+     - Menghapus manipulasi *PHP Reflection* pada dashboard Kepala Sekolah dan mengeliminasi 72 kueri berulang pada dashboard Admin.
+  7. **Pembersihan Berkas Fisik saat Penghapusan Data (BukuIndukAdminController)**:
+     - Menambahkan instruksi penghapusan berkas fisik pasfoto dan dokumen murid dari `Storage::disk('public')` saat data murid dihapus permanen guna mencegah penumpukan berkas yatim (*orphan files*).
+  8. **Keamanan Komunikasi Eksternal API (LayananEkstraksiDokumen)**:
+     - Menegakkan verifikasi sertifikat SSL/TLS pada lingkungan produksi saat melakukan transmisi data kependudukan ke Google Gemini Vision API.
+  9. **Validasi Pemetaan Mata Pelajaran Rombel (AkademikAdminController)**:
+     - Menambahkan validasi integritas ID mata pelajaran pada proses penyimpanan pemetaan rombel guna mencegah error basis data foreign key constraint.
+  10. **Pembuatan Pengujian Otomatis Komprehensif (tests/Feature/SecurityAndBusinessLogicAuditTest.php)**:
+      - Membuat berkas *feature test* baru yang menguji seluruh skenario mitigasi keamanan dan logika bisnis di atas dengan hasil 100% lulus.
+  11. **Penguatan Kunci Integritas Kesiswaan pada Portal Orang Tua (OrangTuaPendaftaranController)**:
+      - Menutup celah pengunggahan atau penghapusan berkas kesiswaan oleh orang tua saat data murid telah dikunci dan disahkan (`$murid->is_dikunci`) oleh Tata Usaha.
+  12. **Mitigasi IDOR & Validasi Nilai Massal Asesmen Tutor (PenilaianTutorController)**:
+      - Memvalidasi kepemilikan seluruh array `rapor_akademik_id` agar terisolasi hanya pada rombel yang ditugaskan kepada tutor tersebut, serta membatasi masukan rentang nilai 0 sampai 100 dan validasi abjad sikap untuk mencegah manipulasi nilai murid kelas lain.
 
 ---
 

@@ -89,9 +89,10 @@ class MasukController extends Controller
 
         // Cek status akun aktif
         if (! Auth::user()->isAktif()) {
+            $statusTeks = Auth::user()->status ?? 'nonaktif';
             Auth::logout();
             throw ValidationException::withMessages([
-                'nama_pengguna' => 'Akun Anda '.Auth::user()->status.'. Hubungi Admin untuk informasi lebih lanjut.',
+                'nama_pengguna' => 'Akun Anda '.$statusTeks.'. Hubungi Admin untuk informasi lebih lanjut.',
             ]);
         }
 

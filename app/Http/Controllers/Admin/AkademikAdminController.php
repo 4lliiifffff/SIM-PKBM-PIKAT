@@ -71,6 +71,11 @@ class AkademikAdminController extends Controller
 
     public function saveMapel(Rombel $rombel, Request $request): RedirectResponse
     {
+        $request->validate([
+            'mapel' => ['nullable', 'array'],
+            'mapel.*' => ['exists:mata_pelajaran,id'],
+        ]);
+
         $syncData = [];
         if ($request->has('mapel')) {
             foreach ($request->input('mapel') as $mapelId) {

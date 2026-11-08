@@ -42,6 +42,7 @@ class PengelolaanAdminController extends Controller
             'judul' => ['required', 'string', 'max:255'],
             'isi_rencana' => ['nullable', 'array'],
             'anggaran_total' => ['nullable', 'integer', 'min:0'],
+            'dokumen' => ['nullable', 'file', 'mimes:pdf,doc,docx,xls,xlsx,odt', 'max:20480'],
         ]);
 
         $dokumenUrl = null;
@@ -63,6 +64,7 @@ class PengelolaanAdminController extends Controller
             'judul' => ['required', 'string', 'max:255'],
             'isi_rencana' => ['nullable', 'array'],
             'anggaran_total' => ['nullable', 'integer', 'min:0'],
+            'dokumen' => ['nullable', 'file', 'mimes:pdf,doc,docx,xls,xlsx,odt', 'max:20480'],
         ]);
 
         if ($request->hasFile('dokumen')) {
@@ -101,6 +103,7 @@ class PengelolaanAdminController extends Controller
             'program_ditetapkan' => ['nullable', 'array'],
             'jumlah_peserta_masyarakat' => ['nullable', 'integer', 'min:0'],
             'keterangan' => ['nullable', 'string'],
+            'dokumen' => ['nullable', 'file', 'mimes:pdf,doc,docx,xls,xlsx,odt,jpg,jpeg,png', 'max:20480'],
             'program_ids' => ['nullable', 'array'],
             'program_ids.*' => ['exists:program_pendidikan,id'],
         ]);
@@ -133,6 +136,7 @@ class PengelolaanAdminController extends Controller
             'program_ditetapkan' => ['nullable', 'array'],
             'jumlah_peserta_masyarakat' => ['nullable', 'integer', 'min:0'],
             'keterangan' => ['nullable', 'string'],
+            'dokumen' => ['nullable', 'file', 'mimes:pdf,doc,docx,xls,xlsx,odt,jpg,jpeg,png', 'max:20480'],
         ]);
 
         if ($request->hasFile('dokumen')) {
@@ -172,6 +176,7 @@ class PengelolaanAdminController extends Controller
             'penanggung_jawab' => ['nullable', 'string', 'max:255'],
             'lokasi' => ['nullable', 'string', 'max:255'],
             'keterangan' => ['nullable', 'string'],
+            'dokumentasi' => ['nullable', 'file', 'mimes:pdf,jpg,jpeg,png,webp', 'max:10240'],
         ]);
 
         $dokumentasiUrl = null;
@@ -195,6 +200,7 @@ class PengelolaanAdminController extends Controller
             'penanggung_jawab' => ['nullable', 'string', 'max:255'],
             'lokasi' => ['nullable', 'string', 'max:255'],
             'keterangan' => ['nullable', 'string'],
+            'dokumentasi' => ['nullable', 'file', 'mimes:pdf,jpg,jpeg,png,webp', 'max:10240'],
         ]);
 
         if ($request->hasFile('dokumentasi')) {
@@ -233,6 +239,7 @@ class PengelolaanAdminController extends Controller
             'petugas_monev' => ['nullable', 'string', 'max:255'],
             'temuan' => ['nullable', 'string'],
             'rekomendasi' => ['nullable', 'string'],
+            'laporan' => ['nullable', 'file', 'mimes:pdf,doc,docx,xls,xlsx,odt', 'max:20480'],
         ]);
 
         $laporanUrl = null;
@@ -256,6 +263,7 @@ class PengelolaanAdminController extends Controller
             'petugas_monev' => ['nullable', 'string', 'max:255'],
             'temuan' => ['nullable', 'string'],
             'rekomendasi' => ['nullable', 'string'],
+            'laporan' => ['nullable', 'file', 'mimes:pdf,doc,docx,xls,xlsx,odt', 'max:20480'],
         ]);
 
         if ($request->hasFile('laporan')) {

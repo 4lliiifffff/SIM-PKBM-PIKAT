@@ -55,6 +55,7 @@ class KurikulumAdminController extends Controller
             'tanggal_penetapan' => ['nullable', 'date'],
             'tanggal_revisi' => ['nullable', 'date', 'after_or_equal:tanggal_penetapan'],
             'is_aktif' => ['nullable', 'boolean'],
+            'dokumen' => ['nullable', 'file', 'mimes:pdf,doc,docx,odt', 'max:20480'],
         ]);
 
         $dokumenUrl = null;
@@ -82,6 +83,7 @@ class KurikulumAdminController extends Controller
             'tanggal_penetapan' => ['nullable', 'date'],
             'tanggal_revisi' => ['nullable', 'date', 'after_or_equal:tanggal_penetapan'],
             'is_aktif' => ['nullable', 'boolean'],
+            'dokumen' => ['nullable', 'file', 'mimes:pdf,doc,docx,odt', 'max:20480'],
         ]);
 
         if ($request->hasFile('dokumen')) {
@@ -121,6 +123,7 @@ class KurikulumAdminController extends Controller
             'kompetensi_dasar' => ['nullable', 'string'],
             'materi_pembelajaran' => ['nullable', 'array'],
             'alokasi_waktu' => ['nullable', 'integer', 'min:0'],
+            'dokumen' => ['nullable', 'file', 'mimes:pdf,doc,docx,odt', 'max:20480'],
         ]);
 
         $dokumenUrl = null;
@@ -144,6 +147,7 @@ class KurikulumAdminController extends Controller
             'kompetensi_dasar' => ['nullable', 'string'],
             'materi_pembelajaran' => ['nullable', 'array'],
             'alokasi_waktu' => ['nullable', 'integer', 'min:0'],
+            'dokumen' => ['nullable', 'file', 'mimes:pdf,doc,docx,odt', 'max:20480'],
         ]);
 
         if ($request->hasFile('dokumen')) {
@@ -185,6 +189,7 @@ class KurikulumAdminController extends Controller
             'alokasi_waktu' => ['nullable', 'integer', 'min:1'],
             'langkah_pembelajaran' => ['nullable', 'string'],
             'penilaian' => ['nullable', 'string'],
+            'dokumen' => ['nullable', 'file', 'mimes:pdf,doc,docx,odt', 'max:20480'],
         ]);
 
         if (! empty($validated['metode_pembelajaran']) && is_string($validated['metode_pembelajaran'])) {
@@ -217,6 +222,7 @@ class KurikulumAdminController extends Controller
             'alokasi_waktu' => ['nullable', 'integer', 'min:1'],
             'langkah_pembelajaran' => ['nullable', 'string'],
             'penilaian' => ['nullable', 'string'],
+            'dokumen' => ['nullable', 'file', 'mimes:pdf,doc,docx,odt', 'max:20480'],
         ]);
 
         if (! empty($validated['metode_pembelajaran']) && is_string($validated['metode_pembelajaran'])) {

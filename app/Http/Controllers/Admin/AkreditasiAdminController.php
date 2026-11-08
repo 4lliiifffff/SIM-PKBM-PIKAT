@@ -207,7 +207,20 @@ class AkreditasiAdminController extends Controller
     /**
      * Hitung kesiapan 8 standar akreditasi dan identifikasi butir tertunda.
      */
-    private function hitungStatusAkreditasi(): array
+    /**
+     * Hitung kesiapan 8 standar akreditasi dan identifikasi butir tertunda.
+     * Dilengkapi cache cerdas untuk efisiensi beban basis data.
+     */
+    public function hitungStatusAkreditasi(bool $useCache = true): array
+    {
+        if ($useCache) {
+            return \Illuminate\Support\Facades\Cache::remember('akreditasi_status_komprehensif', 180, fn () => $this->kalkulasiStatusAkreditasi());
+        }
+
+        return $this->kalkulasiStatusAkreditasi();
+    }
+
+    private function kalkulasiStatusAkreditasi(): array
     {
         // Deteksi otomatis status per standar berdasarkan keberadaan data
         $cekData = [

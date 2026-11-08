@@ -83,6 +83,10 @@ class PmbAdminController extends Controller
 
     public function terima(PendaftaranPmb $pmb, TerimaPmbKeBukuIndukAction $action): RedirectResponse
     {
+        if ($pmb->status === 'diterima') {
+            return back()->with('error', 'Calon murid ini sudah berstatus diterima di Buku Induk sebelumnya.');
+        }
+
         $murid = $action->eksekusi($pmb);
 
         return redirect()->route('admin.buku_induk.tampil', $murid->id)

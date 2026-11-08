@@ -62,6 +62,15 @@ class LogAuditAdminController extends Controller
      */
     public function bersihkan(Request $request): RedirectResponse
     {
+        $request->validate([
+            'hari' => ['required', 'integer', 'min:30', 'max:3650'],
+        ], [
+            'hari.required' => 'Rentang hari pembersihan log audit wajib ditentukan.',
+            'hari.integer' => 'Rentang hari harus berupa bilangan bulat.',
+            'hari.min' => 'Pembersihan riwayat audit log minimal untuk data yang lebih lama dari 30 hari.',
+            'hari.max' => 'Rentang hari melebihi batas retensi maksimum.',
+        ]);
+
         $hari = (int) $request->input('hari', 90);
         $batasWaktu = now()->subDays($hari);
 

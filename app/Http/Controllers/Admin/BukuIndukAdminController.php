@@ -539,6 +539,17 @@ class BukuIndukAdminController extends Controller
 
             $dataLama = $murid->toArray();
 
+            // Hapus berkas fisik pasfoto dan dokumen kesiswaan dari penyimpanan
+            if ($murid->pasfoto_url && \Illuminate\Support\Facades\Storage::disk('public')->exists($murid->pasfoto_url)) {
+                \Illuminate\Support\Facades\Storage::disk('public')->delete($murid->pasfoto_url);
+            }
+
+            foreach ($murid->dokumen as $dokumen) {
+                if ($dokumen->path_berkas && \Illuminate\Support\Facades\Storage::disk('public')->exists($dokumen->path_berkas)) {
+                    \Illuminate\Support\Facades\Storage::disk('public')->delete($dokumen->path_berkas);
+                }
+            }
+
             // Hapus pengguna jika terhubung
             if ($murid->pengguna) {
                 $murid->pengguna->delete();

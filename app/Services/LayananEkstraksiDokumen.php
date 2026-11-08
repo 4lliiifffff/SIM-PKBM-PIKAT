@@ -68,7 +68,8 @@ class LayananEkstraksiDokumen
         try {
             $url = "https://generativelanguage.googleapis.com/v1beta/models/{$modelAktif}:generateContent?key={$kunci}";
 
-            $response = Http::withoutVerifying()->timeout(15)->post($url, [
+            $client = (app()->isProduction() || config('services.gemini.verify_ssl', false)) ? Http::timeout(15) : Http::withoutVerifying()->timeout(15);
+            $response = $client->post($url, [
                 'contents' => [
                     [
                         'parts' => [
@@ -182,7 +183,8 @@ PROMPT;
         try {
             $url = "https://generativelanguage.googleapis.com/v1beta/models/{$model}:generateContent?key={$apiKey}";
 
-            $response = Http::withoutVerifying()->timeout(45)->post($url, [
+            $client = (app()->isProduction() || config('services.gemini.verify_ssl', false)) ? Http::timeout(45) : Http::withoutVerifying()->timeout(45);
+            $response = $client->post($url, [
                 'contents' => [
                     [
                         'parts' => [

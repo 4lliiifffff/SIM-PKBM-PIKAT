@@ -43,7 +43,8 @@ Route::group([], function () {
 
     // Halaman Kontak & Widget Form
     Route::get('/kontak', [KontakPublikController::class, 'index'])->name('kontak');
-    Route::post('/kontak', [KontakPublikController::class, 'kirim'])->name('kontak.kirim');
+    Route::post('/kontak', [KontakPublikController::class, 'kirim'])->name('kontak.kirim')
+        ->middleware('throttle:10,1');
 
     // Halaman Galeri Foto Publik
     Route::get('/galeri', [GaleriPublikController::class, 'index'])->name('galeri.index');
@@ -53,7 +54,8 @@ Route::group([], function () {
 
     // Pendaftaran PMB Publik (Calon Murid)
     Route::get('/pmb/daftar', [PmbPendaftaranController::class, 'index'])->name('pmb.daftar');
-    Route::post('/pmb/daftar', [PmbPendaftaranController::class, 'simpan'])->name('pmb.daftar.simpan');
+    Route::post('/pmb/daftar', [PmbPendaftaranController::class, 'simpan'])->name('pmb.daftar.simpan')
+        ->middleware('throttle:6,1');
 });
 
 /* ============================================================

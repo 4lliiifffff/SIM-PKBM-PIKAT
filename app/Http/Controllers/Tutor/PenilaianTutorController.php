@@ -112,12 +112,34 @@ class PenilaianTutorController extends Controller
             abort(403, 'Anda tidak ditugaskan untuk mengajar mata pelajaran ini di kelas tersebut.');
         }
 
+        $request->validate([
+            'nilai_pengetahuan' => ['nullable', 'array'],
+            'nilai_pengetahuan.*' => ['nullable', 'numeric', 'min:0', 'max:100'],
+            'nilai_keterampilan' => ['nullable', 'array'],
+            'nilai_keterampilan.*' => ['nullable', 'numeric', 'min:0', 'max:100'],
+            'nilai_sikap' => ['nullable', 'array'],
+            'nilai_sikap.*' => ['nullable', 'string', 'in:A,B,C,D'],
+            'deskripsi_capaian' => ['nullable', 'array'],
+            'deskripsi_capaian.*' => ['nullable', 'string', 'max:1000'],
+        ]);
+
+        $validRaporIds = RaporAkademik::where('rombel_id', $rombel->id)
+            ->where('tahun_ajaran_id', $rombel->tahun_ajaran_id)
+            ->pluck('id')
+            ->map(fn ($id) => (int) $id)
+            ->toArray();
+
         $nilaiPengetahuan = $request->input('nilai_pengetahuan', []);
         $nilaiKeterampilan = $request->input('nilai_keterampilan', []);
         $nilaiSikap = $request->input('nilai_sikap', []);
         $deskripsiCapaian = $request->input('deskripsi_capaian', []);
 
         foreach ($nilaiPengetahuan as $raporId => $pengetahuan) {
+            $raporIdInt = (int) $raporId;
+            if (! in_array($raporIdInt, $validRaporIds, true)) {
+                continue;
+            }
+
             $keterampilan = $nilaiKeterampilan[$raporId] ?? 0;
             $sikap = $nilaiSikap[$raporId] ?? 'B';
             $deskripsi = $deskripsiCapaian[$raporId] ?? '';
@@ -128,7 +150,7 @@ class PenilaianTutorController extends Controller
 
             NilaiAkademik::updateOrCreate(
                 [
-                    'rapor_akademik_id' => (int) $raporId,
+                    'rapor_akademik_id' => $raporIdInt,
                     'mata_pelajaran_id' => $mapel->id,
                 ],
                 [

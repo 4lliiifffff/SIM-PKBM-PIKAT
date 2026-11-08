@@ -203,18 +203,22 @@ class OrangTuaPendaftaranController extends Controller
 
     public function unggahDokumen(Request $request, Murid $murid): RedirectResponse
     {
-        $murid = $murid;
+        // Pastikan murid ini memang anak dari orang tua yang login
+        if ($murid->wali_id !== Auth::id()) {
+            abort(403, 'Akses tidak sah.');
+        }
+
+        // Integrity Locking: Jika berkas sudah disahkan dan dikunci oleh Tata Usaha, dilarang modifikasi
+        if ($murid->is_dikunci) {
+            return back()->with('error', 'Berkas kesiswaan anak Anda telah disahkan dan dikunci oleh Bagian Tata Usaha. Dokumen tidak dapat diubah.');
+        }
+
         $validJenis = implode(',', array_keys(DokumenMurid::DAFTAR_JENIS_DOKUMEN));
 
         $request->validate([
             'jenis_dokumen' => ['required', 'string', 'in:'.$validJenis],
             'berkas' => ['required', 'file', 'mimes:jpg,jpeg,png,webp,pdf,docx', 'max:5120'],
         ]);
-
-        // Pastikan murid ini memang anak dari orang tua yang login
-        if ($murid->wali_id !== Auth::id()) {
-            abort(403, 'Akses tidak sah.');
-        }
 
         $file = $request->file('berkas');
         $namaBerkas = $file->getClientOriginalName();
@@ -239,6 +243,11 @@ class OrangTuaPendaftaranController extends Controller
         // Pastikan dokumen milik murid yang diwalikan oleh orang tua yang login
         if ($dokumen->murid->wali_id !== Auth::id()) {
             abort(403, 'Akses tidak sah.');
+        }
+
+        // Integrity Locking
+        if ($dokumen->murid && $dokumen->murid->is_dikunci) {
+            return back()->with('error', 'Berkas kesiswaan anak Anda telah disahkan dan dikunci oleh Bagian Tata Usaha. Dokumen tidak dapat dihapus.');
         }
 
         // Hapus file fisik
