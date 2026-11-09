@@ -135,9 +135,9 @@ class AkreditasiSeeder extends Seeder
             ['nama_desa' => 'Desa Sukamaju Mandiri'],
             [
                 'nama_desa' => 'Desa Sukamaju Mandiri',
-                'kecamatan' => 'Kecamatan Gambir',
-                'kabupaten' => 'Jakarta Pusat',
-                'provinsi' => 'DKI Jakarta',
+                'kecamatan' => 'Kecamatan Regol',
+                'kabupaten' => 'Kota Bandung',
+                'provinsi' => 'Jawa Barat',
                 'keterkaitan_visi_misi' => 'Mendukung pengentasan buta aksara dan penyediaan akses pendidikan kesetaraan bagi keluarga prasejahtera sesuai visi PKBM yang inklusif.',
                 'program_fokus' => ['Paket A', 'Paket B', 'Keaksaraan Fungsional', 'Pelatihan Sablon & Digital'],
                 'is_aktif' => true,
@@ -148,9 +148,9 @@ class AkreditasiSeeder extends Seeder
             ['nama_desa' => 'Kelurahan Mekar Melati'],
             [
                 'nama_desa' => 'Kelurahan Mekar Melati',
-                'kecamatan' => 'Kecamatan Tanah Abang',
-                'kabupaten' => 'Jakarta Pusat',
-                'provinsi' => 'DKI Jakarta',
+                'kecamatan' => 'Kecamatan Lengkong',
+                'kabupaten' => 'Kota Bandung',
+                'provinsi' => 'Jawa Barat',
                 'keterkaitan_visi_misi' => 'Pemberdayaan ibu rumah tangga dan pemuda putus sekolah dalam pelatihan life skill dan kejar Paket C.',
                 'program_fokus' => ['Paket C', 'Life Skill Menjahit', 'TBM Komunitas'],
                 'is_aktif' => true,
@@ -417,9 +417,9 @@ class AkreditasiSeeder extends Seeder
             $ttr->update([
                 'pendidikan_terakhir' => 'S1',
                 'gelar_akademik' => 'S.Pd.',
-                'institusi_pendidikan' => 'Universitas Negeri Jakarta',
+                'institusi_pendidikan' => 'Universitas Pendidikan Indonesia (UPI) Bandung',
                 'tahun_lulus_pendidikan' => 2020,
-                'nomor_nuptk' => '1234567890123456',
+                'nomor_nuptk' => $ttr->nomor_nuptk ?: '3948756281900031',
                 'pengalaman_tahun' => 5,
                 'riwayat_sertifikasi' => ['Sertifikat Pendidik PNF (Kemdikbud)', 'Sertifikasi Kompetensi Pendidik'],
                 'riwayat_diklat' => ['Diklat Metodologi Pembelajaran Andragogi', 'Bimtek Kurikulum Merdeka'],
@@ -488,12 +488,12 @@ class AkreditasiSeeder extends Seeder
             ['nama_gedung' => 'Gedung Pusat Belajar PKBM Pintar Berbakat'],
             [
                 'nama_gedung' => 'Gedung Pusat Belajar PKBM Pintar Berbakat',
-                'alamat' => 'Jl. Pendidikan No. 1, Kel. Gambir, Kec. Gambir, Jakarta Pusat',
+                'alamat' => 'Jl. Terusan Buah Batu No. 25, Kel. Ciseureuh, Kec. Regol, Kota Bandung, Jawa Barat',
                 'status' => 'milik_sendiri',
                 'luas_tanah_m2' => 450.0,
                 'luas_bangunan_m2' => 320.0,
                 'tanggal_sertifikat' => '2015-08-17',
-                'nomor_sertifikat' => 'SHM No. 04512/Gambir/2015',
+                'nomor_sertifikat' => 'SHM No. 04512/Bandung/2015',
                 'keterangan' => 'Sertifikat Hak Milik (SHM) atas nama Yayasan Pintar Berbakat Indonesia.',
             ]
         );
@@ -531,7 +531,7 @@ class AkreditasiSeeder extends Seeder
                 'keterangan' => 'Pelaksanaan penguatan keterampilan mandiri bagi murid PKBM.',
             ],
             [
-                'nama_mitra' => 'Puskesmas Kecamatan Gambir',
+                'nama_mitra' => 'Puskesmas Kecamatan Regol Kota Bandung',
                 'jenis_kerjasama' => 'Pemeriksaan Kesehatan Berkala & Penyuluhan',
                 'tanggal_mou' => '2024-02-10',
                 'tanggal_berakhir' => '2026-02-10',
@@ -578,10 +578,10 @@ class AkreditasiSeeder extends Seeder
 
         // IKBM (Butir 40, 41)
         $ikbm = IdentifikasiKebutuhanBelajar::firstOrCreate(
-            ['wilayah' => 'Kelurahan Gambir & Petojo Selatan'],
+            ['wilayah' => 'Kelurahan Ciseureuh & Pasirluyu, Kecamatan Regol'],
             [
                 'tanggal_pelaksanaan' => '2025-05-20',
-                'wilayah' => 'Kelurahan Gambir & Petojo Selatan',
+                'wilayah' => 'Kelurahan Ciseureuh & Pasirluyu, Kecamatan Regol',
                 'metode' => 'survei',
                 'hasil_identifikasi' => 'Ditemukan 45 warga usia 18-35 tahun membutuhkan ijazah Paket C untuk melamar kerja dan peningkatan karir serta 30 murid meminati penguatan literasi digital.',
                 'program_ditetapkan' => ['Paket C Kelas Sore/Malam', 'Paket B Kelas Siang'],
@@ -674,7 +674,7 @@ class AkreditasiSeeder extends Seeder
                 'total_pemasukan' => 65000000,
                 'total_pengeluaran' => 62500000,
                 'saldo_akhir' => 2500000,
-                'penerima_laporan' => ['Dinas Pendidikan Provinsi DKI Jakarta', 'Kementerian Pendidikan, Kebudayaan, Riset, dan Teknologi'],
+                'penerima_laporan' => ['Dinas Pendidikan Kota Bandung', 'Kementerian Pendidikan, Kebudayaan, Riset, dan Teknologi'],
                 'catatan' => 'Laporan telah diaudit internal dan diverifikasi oleh Dinas Pendidikan.',
             ]
         );
@@ -687,8 +687,8 @@ class AkreditasiSeeder extends Seeder
             [
                 'penerima_tipe' => 'lembaga',
                 'nama_penerima' => 'PKBM Pintar Berbakat',
-                'nama_penghargaan' => 'Juara 1 PKBM Berprestasi Tingkat Provinsi DKI Jakarta',
-                'pemberi' => 'Dinas Pendidikan Provinsi DKI Jakarta',
+                'nama_penghargaan' => 'Juara 1 PKBM Berprestasi Tingkat Provinsi Jawa Barat',
+                'pemberi' => 'Dinas Pendidikan Provinsi Jawa Barat',
                 'tingkat' => 'regional',
                 'tahun' => 2024,
                 'tanggal' => '2024-05-02',
@@ -708,7 +708,7 @@ class AkreditasiSeeder extends Seeder
                 'penerima_tipe' => 'peserta_didik',
                 'nama_penerima' => 'Budi Santoso',
                 'nama_penghargaan' => 'Juara 2 Lomba Kompetensi Murid (LKM) Kesetaraan Bidang Desain Grafis',
-                'pemberi' => 'Suku Dinas Pendidikan Jakarta Pusat',
+                'pemberi' => 'Dinas Pendidikan Kota Bandung',
                 'tingkat' => 'lokal',
                 'tahun' => 2024,
                 'tanggal' => '2024-08-14',
@@ -764,7 +764,7 @@ class AkreditasiSeeder extends Seeder
                 'penerima_tipe' => 'tendik',
                 'nama_penerima' => 'Natasya Dwi Putri',
                 'nama_penghargaan' => 'Tenaga Administrasi PNF Teladan Tingkat Kota',
-                'pemberi' => 'Suku Dinas Pendidikan Jakarta Pusat',
+                'pemberi' => 'Dinas Pendidikan Kota Bandung',
                 'tingkat' => 'lokal',
                 'tahun' => 2024,
                 'tanggal' => '2024-11-20',

@@ -266,7 +266,7 @@
 
                         <div>
                             <label class="block text-[10px] font-bold text-muted-600 uppercase tracking-wider mb-1.5">Misi Lembaga (Tuliskan per baris / poin)</label>
-                            <textarea name="misi" rows="4" class="w-full px-3 py-2 text-xs border border-surface-border rounded-lg bg-white text-ink-900 focus:outline-none focus:border-ink-900 font-sans" placeholder="1. Menyelenggarakan pendidikan kesetaraan...&#10;2. Mengembangkan keterampilan vokasi...">{{ setting('misi') }}</textarea>
+                            <textarea name="misi" rows="4" class="w-full px-3 py-2 text-xs border border-surface-border rounded-lg bg-white text-ink-900 focus:outline-none focus:border-ink-900 font-sans" placeholder="1. Menyelenggarakan pendidikan kesetaraan...&#10;2. Mengembangkan keterampilan kemandirian...">{{ setting('misi') }}</textarea>
                         </div>
 
                         <div>
@@ -469,7 +469,7 @@
                         </div>
                         <h3 class="text-base font-bold text-ink-900 mb-1">Program Layanan Pendidikan</h3>
                         <p class="text-xs text-muted-600 leading-relaxed mb-4">
-                            Kelola deskripsi ringkas & lengkap untuk Paket A (SD), Paket B (SMP), Paket C (SMA), dan kursus/keahlian vokasi PKBM.
+                            Kelola deskripsi ringkas & lengkap untuk Paket A (SD), Paket B (SMP), dan Paket C (SMA) pendidikan kesetaraan PKBM.
                         </p>
                     </div>
                     <a href="{{ route('admin.cms.program.index') }}" class="inline-flex items-center gap-1.5 text-xs font-bold text-purple-600 hover:underline">

@@ -326,7 +326,7 @@
                         <p class="text-[11px] text-muted-600 mt-1 leading-relaxed">
                             Hubungi layanan Tata Usaha PKBM Pintar Berbakat untuk konsultasi berkas Dapodik atau kendala teknis administrasi.
                         </p>
-                        <a href="https://wa.me/6281234567890?text=Halo%20Admin%20PKBM%20Pintar%20Berbakat%2C%20saya%20orang%20tua%20murid%20ingin%20berkonsultasi." target="_blank" class="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-700 hover:underline mt-2">
+                        <a href="https://wa.me/{{ setting('wa_admin_phone', '6281234567890') }}?text={{ urlencode('Halo Admin PKBM Pintar Berbakat, saya orang tua murid ingin berkonsultasi.') }}" target="_blank" class="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-700 hover:underline mt-2">
                             <x-komponen.ikon nama="whatsapp" kelas="w-3.5 h-3.5" />
                             WhatsApp Layanan Orang Tua
                         </a>

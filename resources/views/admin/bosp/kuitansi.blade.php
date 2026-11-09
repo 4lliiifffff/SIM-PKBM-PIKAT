@@ -111,7 +111,7 @@
     <div class="kop-kuitansi">
         <h1>KEMENTERIAN PENDIDIKAN, KEBUDAYAAN, RISET, DAN TEKNOLOGI</h1>
         <h2>{{ setting('nama_lembaga', 'PKBM PINTAR BERBAKAT') }}</h2>
-        <p>{{ setting('alamat_lembaga', 'Jl. Percetakan Negara No. 12, Jakarta') }} • NPSN: {{ setting('npsn', 'P9962804') }}</p>
+        <p>{{ setting('alamat_lembaga', 'Jl. Terusan Buah Batu No. 25, Kota Bandung, Jawa Barat') }} • NPSN: {{ setting('npsn', 'P9997451') }}</p>
     </div>
 
     <div class="kwitansi-title">K W I T A N S I / B U K T I  P E M B A Y A R A N</div>
@@ -160,7 +160,7 @@
             <span>NIP/NIK: {{ $transaksi->lpj->nip_nik_kepala ?? '-' }}</span>
         </div>
         <div class="ttd-col">
-            Jakarta, {{ $transaksi->tanggal->translatedFormat('d F Y') }}<br>
+            {{ setting('site_city', 'Kota Bandung') }}, {{ $transaksi->tanggal->translatedFormat('d F Y') }}<br>
             <strong>Yang Menerima Pembayaran,</strong>
             <div class="ttd-space"></div>
             <strong><u>{{ $transaksi->penerima_pembayar ?? 'Rekanan / Penerima' }}</u></strong><br>

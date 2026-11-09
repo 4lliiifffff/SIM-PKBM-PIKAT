@@ -347,7 +347,7 @@
                             <option value="10" selected>Kelas 10 (Paket C)</option>
                             <option value="11">Kelas 11 (Paket C)</option>
                             <option value="12">Kelas 12 (Paket C)</option>
-                            <option value="Vokasi">Kursus / Vokasi</option>
+
                         </select>
                     </div>
                     <div class="sm:col-span-2">

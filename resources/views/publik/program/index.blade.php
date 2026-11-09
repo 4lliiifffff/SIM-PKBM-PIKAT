@@ -1,7 +1,7 @@
 @extends('layouts.publik')
 
 @section('judul', 'Program Pendidikan - ' . setting('nama_lembaga', 'PKBM Pintar Berbakat'))
-@section('deskripsi', 'Tersedia Program Paket A (setara SD), Paket B (setara SMP), Paket C (setara SMA), dan Kursus Vokasi di ' . setting('nama_lembaga', 'PKBM Pintar Berbakat'))
+@section('deskripsi', 'Tersedia Program Pendidikan Kesetaraan Paket A (setara SD), Paket B (setara SMP), dan Paket C (setara SMA) di ' . setting('nama_lembaga', 'PKBM Pintar Berbakat'))
 
 @section('konten')
 

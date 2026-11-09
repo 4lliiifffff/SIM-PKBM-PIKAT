@@ -157,7 +157,7 @@
     <div class="header">
         <h1>Pusat Kegiatan Belajar Masyarakat (PKBM)</h1>
         <h2>{{ setting('nama_lembaga', 'PKBM PINTAR BERBAKAT') }}</h2>
-        <p>{{ setting('alamat_lembaga', 'Jl. Manunggal 2, Palembang, Sumatera Selatan') }} | Telp: {{ setting('telepon_lembaga', '0812-3456-7890') }} | NPSN: {{ setting('npsn', 'P9962888') }}</p>
+        <p>{{ setting('alamat_lembaga', 'Jl. Terusan Buah Batu No. 25, Kota Bandung, Jawa Barat') }} | Telp: {{ setting('telepon_lembaga', '(022) 730-1234') }} | NPSN: {{ setting('npsn', 'P9997451') }}</p>
     </div>
 
     {{-- JUDUL DOKUMEN --}}
@@ -267,7 +267,7 @@
                 NIP/NIY: {{ nip_kepala_sekolah() }}
             </td>
             <td>
-                Palembang, {{ \Carbon\Carbon::now()->translatedFormat('d F Y') }}<br>
+                {{ setting('site_city', 'Kota Bandung') }}, {{ \Carbon\Carbon::now()->translatedFormat('d F Y') }}<br>
                 Ketua Tim Akreditasi Lembaga
                 <div class="ttd-space"></div>
                 <strong>{{ auth()->user()?->name ?? 'Tim Tata Usaha' }}</strong><br>

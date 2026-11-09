@@ -225,14 +225,14 @@
                 {{ setting('nama_lembaga', 'PKBM PINTAR BERBAKAT') }}
             </div>
             <div style="font-size: 11pt; margin-top: 5px;">
-                NPSN: <strong>{{ setting('npsn', 'P9962804') }}</strong> • Izin Operasional: {{ setting('no_izin_operasional', '421.9/001/PKBM/2022') }}
+                NPSN: <strong>{{ setting('npsn', 'P9997451') }}</strong> • Izin Operasional: {{ setting('no_izin_operasional', '421.9/015/DISDIK-PNFI/2020') }}
             </div>
         </div>
 
         <div style="margin-top: 40px; font-size: 11pt;">
             <strong>KEMENTERIAN PENDIDIKAN, KEBUDAYAAN, RISET, DAN TEKNOLOGI</strong><br>
-            DINAS PENDIDIKAN PROVINSI DKI JAKARTA<br>
-            <span style="font-size: 10pt;">{{ setting('alamat_lembaga', 'Jl. Percetakan Negara No. 12, Jakarta Pusat') }}</span><br>
+            DINAS PENDIDIKAN KOTA BANDUNG<br>
+            <span style="font-size: 10pt;">{{ setting('alamat_lembaga', 'Jl. Terusan Buah Batu No. 25, Kota Bandung, Jawa Barat') }}</span><br>
             <strong>TAHUN {{ $lpj->tahun_anggaran }}</strong>
         </div>
     </div>
@@ -244,7 +244,7 @@
         <div class="kop-surat">
             <h1>PUSAT KEGIATAN BELAJAR MASYARAKAT</h1>
             <h2>{{ setting('nama_lembaga', 'PKBM PINTAR BERBAKAT') }}</h2>
-            <p>{{ setting('alamat_lembaga', 'Jl. Percetakan Negara No. 12, Jakarta') }} • Telp: {{ setting('telepon_lembaga', '0812-3456-7890') }} • Email: {{ setting('email_lembaga', 'info@pkbmpintarberbakat.sch.id') }}</p>
+            <p>{{ setting('alamat_lembaga', 'Jl. Terusan Buah Batu No. 25, Kota Bandung, Jawa Barat') }} • Telp: {{ setting('telepon_lembaga', '(022) 730-1234') }} • Email: {{ setting('email_lembaga', 'info@pkbmpintarberbakat.sch.id') }}</p>
         </div>
 
         <table class="info-noborder" style="margin-bottom: 25px;">
@@ -252,7 +252,7 @@
                 <td style="width: 80px;">Nomor</td>
                 <td style="width: 15px;">:</td>
                 <td>{{ $lpj->nomor_surat_pengantar ?? '421.9/088/PKBM-PB/'.date('Y') }}</td>
-                <td class="text-right" style="width: 200px;">Jakarta, {{ $lpj->tanggal_pengesahan->translatedFormat('d F Y') }}</td>
+                <td class="text-right" style="width: 200px;">{{ setting('site_city', 'Kota Bandung') }}, {{ $lpj->tanggal_pengesahan->translatedFormat('d F Y') }}</td>
             </tr>
             <tr>
                 <td>Lampiran</td>
@@ -268,7 +268,7 @@
 
         <div style="margin-bottom: 20px;">
             Kepada Yth.<br>
-            <strong>Kepala Dinas Pendidikan Provinsi DKI Jakarta</strong><br>
+            <strong>Kepala Dinas Pendidikan Kota Bandung</strong><br>
             Cq. Pejabat Pembuat Komitmen (PPK) BOSP Kesetaraan<br>
             di Tempat
         </div>
@@ -305,10 +305,10 @@
             Puji dan syukur senantiasa kami panjatkan ke hadirat Tuhan Yang Maha Esa atas limpahan rahmat dan karunia-Nya, sehingga Laporan Pertanggungjawaban (LPJ) Penggunaan Dana Bantuan Operasional Satuan Pendidikan (BOSP) Kesetaraan {{ strtoupper(str_replace('_', ' ', $lpj->tahap)) }} Tahun Anggaran {{ $lpj->tahun_anggaran }} dapat diselesaikan dengan baik.
         </p>
         <p>
-            Laporan ini disusun sebagai bentuk pertanggungjawaban administratif, teknis, dan finansial atas penerimaan dan pendayagunaan dana BOSP Kesetaraan pada PKBM Pintar Berbakat. Alokasi dana tersebut telah dimanfaatkan secara optimal untuk pembiayaan kegiatan pembelajaran murid Paket A, Paket B, dan Paket C, pengadaan modul ajar Kurikulum Merdeka, penyediaan bahan praktik vokasi, langganan daya dan jasa, serta pemeliharaan sarana dan prasarana belajar.
+            Laporan ini disusun sebagai bentuk pertanggungjawaban administratif, teknis, dan finansial atas penerimaan dan pendayagunaan dana BOSP Kesetaraan pada PKBM Pintar Berbakat. Alokasi dana tersebut telah dimanfaatkan secara optimal untuk pembiayaan kegiatan pembelajaran murid Paket A, Paket B, dan Paket C, pengadaan modul ajar Kurikulum Merdeka, penyediaan bahan pembelajaran mandiri, langganan daya dan jasa, serta pemeliharaan sarana dan prasarana belajar.
         </p>
         <p>
-            Kami menyampaikan ucapan terima kasih dan apresiasi yang setinggi-tingginya kepada Kementerian Pendidikan, Kebudayaan, Riset, dan Teknologi, Dinas Pendidikan Provinsi DKI Jakarta, para Tutor/Pendidik, Tenaga Kependidikan, serta seluruh pihak yang telah mendukung kelancaran penyelenggaraan pendidikan kesetaraan ini.
+            Kami menyampaikan ucapan terima kasih dan apresiasi yang setinggi-tingginya kepada Kementerian Pendidikan, Kebudayaan, Riset, dan Teknologi, Dinas Pendidikan Kota Bandung, para Tutor/Pendidik, Tenaga Kependidikan, serta seluruh pihak yang telah mendukung kelancaran penyelenggaraan pendidikan kesetaraan ini.
         </p>
         <p>
             Kami menyadari laporan ini masih memiliki ruang penyempurnaan. Oleh karena itu, masukan konstruktif senantiasa kami harapkan demi peningkatan mutu layanan pendidikan di masa mendatang.
@@ -317,7 +317,7 @@
         <div class="tanda-tangan-grid avoid-break" style="margin-top: 25px;">
             <div class="ttd-box-left"></div>
             <div class="ttd-box-right">
-                Jakarta, {{ $lpj->tanggal_pengesahan->translatedFormat('d F Y') }}<br>
+                {{ setting('site_city', 'Kota Bandung') }}, {{ $lpj->tanggal_pengesahan->translatedFormat('d F Y') }}<br>
                 <strong>Kepala Lembaga,</strong>
                 <div class="ttd-space" style="height: 50px;"></div>
                 <strong><u>{{ $lpj->nama_kepala }}</u></strong>
@@ -366,7 +366,7 @@
         <div class="kop-surat">
             <h1>PUSAT KEGIATAN BELAJAR MASYARAKAT</h1>
             <h2>{{ setting('nama_lembaga', 'PKBM PINTAR BERBAKAT') }}</h2>
-            <p>{{ setting('alamat_lembaga', 'Jl. Percetakan Negara No. 12, Jakarta') }} • Telp: {{ setting('telepon_lembaga', '0812-3456-7890') }}</p>
+            <p>{{ setting('alamat_lembaga', 'Jl. Terusan Buah Batu No. 25, Kota Bandung, Jawa Barat') }} • Telp: {{ setting('telepon_lembaga', '(022) 730-1234') }}</p>
         </div>
 
         <h2 class="section-title">SURAT PERNYATAAN TANGGUNG JAWAB MUTLAK (SPTJM)<br>PENGGUNAAN DANA BOSP KESETARAAN</h2>
@@ -380,8 +380,8 @@
             <tr><td>NIP / NIK</td><td>:</td><td>{{ $lpj->nip_nik_kepala ?? '-' }}</td></tr>
             <tr><td>Jabatan</td><td>:</td><td>Kepala Satuan Pendidikan Nonformal</td></tr>
             <tr><td>Nama Satuan Pendidikan</td><td>:</td><td class="font-bold">{{ setting('nama_lembaga', 'PKBM Pintar Berbakat') }}</td></tr>
-            <tr><td>NPSN</td><td>:</td><td>{{ setting('npsn', 'P9962804') }}</td></tr>
-            <tr><td>Alamat Lembaga</td><td>:</td><td>{{ setting('alamat_lembaga', 'Jl. Percetakan Negara No. 12, Jakarta') }}</td></tr>
+            <tr><td>NPSN</td><td>:</td><td>{{ setting('npsn', 'P9997451') }}</td></tr>
+            <tr><td>Alamat Lembaga</td><td>:</td><td>{{ setting('alamat_lembaga', 'Jl. Terusan Buah Batu No. 25, Kota Bandung, Jawa Barat') }}</td></tr>
         </table>
 
         <p class="no-indent">Dengan ini menyatakan dengan sesungguhnya bahwa:</p>
@@ -397,7 +397,7 @@
         <div class="tanda-tangan-grid avoid-break" style="margin-top: 30px;">
             <div class="ttd-box-left"></div>
             <div class="ttd-box-right">
-                Jakarta, {{ $lpj->tanggal_pengesahan->translatedFormat('d F Y') }}<br>
+                {{ setting('site_city', 'Kota Bandung') }}, {{ $lpj->tanggal_pengesahan->translatedFormat('d F Y') }}<br>
                 Kepala {{ setting('nama_lembaga', 'PKBM Pintar Berbakat') }},
                 <div style="height: 20px;"></div>
                 <div style="border: 1px dashed #999; width: 85px; height: 40px; margin: 0 auto; line-height: 40px; font-size: 9pt; color: #666;">
@@ -426,7 +426,7 @@
             </tr>
             <tr>
                 <td style="background: #f9f9f9;" class="font-bold">2. Nomor Pokok Sekolah Nasional (NPSN)</td>
-                <td class="font-mono font-bold">{{ setting('npsn', 'P9962804') }}</td>
+                <td class="font-mono font-bold">{{ setting('npsn', 'P9997451') }}</td>
             </tr>
             <tr>
                 <td style="background: #f9f9f9;" class="font-bold">3. SK Ijin Operasional Satuan</td>
@@ -442,11 +442,11 @@
             </tr>
             <tr>
                 <td style="background: #f9f9f9;" class="font-bold">6. Rekening Bank BOP Kesetaraan</td>
-                <td class="font-mono">{{ setting('no_rekening', 'Bank DKI: 105.23.09876.1 a.n. PKBM Pintar Berbakat') }}</td>
+                <td class="font-mono">{{ setting('no_rekening', 'Bank BJB: 0012345678901 a.n. PKBM Pintar Berbakat') }}</td>
             </tr>
             <tr>
                 <td style="background: #f9f9f9;" class="font-bold">7. Alamat Lengkap Lembaga</td>
-                <td>{{ setting('alamat_lembaga', 'Jl. Percetakan Negara No. 12, Kel. Johar Baru, Jakarta Pusat') }}</td>
+                <td>{{ setting('alamat_lembaga', 'Jl. Terusan Buah Batu No. 25, Kecamatan Regol, Kota Bandung, Jawa Barat') }}</td>
             </tr>
             <tr>
                 <td style="background: #f9f9f9;" class="font-bold">8. Kepala Satuan PKBM</td>
@@ -920,7 +920,7 @@
                 <span>NIK: {{ $lpj->nip_nik_bendahara ?? '-' }}</span>
             </div>
             <div class="ttd-box-right">
-                Jakarta, {{ $lpj->tanggal_pengesahan->translatedFormat('d F Y') }}<br>
+                {{ setting('site_city', 'Kota Bandung') }}, {{ $lpj->tanggal_pengesahan->translatedFormat('d F Y') }}<br>
                 <strong>Kepala {{ setting('nama_lembaga', 'PKBM Pintar Berbakat') }},</strong>
                 <div class="ttd-space"></div>
                 <strong><u>{{ $lpj->nama_kepala }}</u></strong><br>

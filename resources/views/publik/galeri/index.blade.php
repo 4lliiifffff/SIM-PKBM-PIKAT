@@ -1,4 +1,4 @@
-﻿@extends('layouts.publik')
+@extends('layouts.publik')
 
 @section('judul', 'Galeri Foto & Dokumentasi Kegiatan - ' . setting('nama_lembaga', 'PKBM Pintar Berbakat'))
 @section('deskripsi', 'Dokumentasi foto kegiatan pembelajaran, event, kelulusan, dan aktivitas murid di ' . setting('nama_lembaga', 'PKBM Pintar Berbakat'))
@@ -14,7 +14,7 @@
                 Galeri Foto <span class="font-serif text-muted-600 italic font-normal tracking-normal">Kegiatan PKBM</span>
             </h1>
             <p class="text-sm md:text-base text-muted-600 mt-3 leading-relaxed">
-                Momen-momen berharga dalam perjalanan pembelajaran, pelatihan vokasi, kegiatan sosial, dan kebersamaan murid kami.
+                Momen-momen berharga dalam perjalanan pembelajaran, pemberdayaan kemandirian, kegiatan sosial, dan kebersamaan murid kami.
             </p>
         </div>
     </div>

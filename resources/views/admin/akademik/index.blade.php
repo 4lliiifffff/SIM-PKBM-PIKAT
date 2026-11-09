@@ -716,7 +716,7 @@
 
                     <div>
                         <label class="block text-xs font-bold uppercase tracking-wider text-muted-600 mb-2">Nama Paket / Program</label>
-                        <input type="text" name="judul" x-model="paketJudul" required placeholder="Contoh: Paket A, Paket B, Paket C, Vokasi"
+                        <input type="text" name="judul" x-model="paketJudul" required placeholder="Contoh: Paket A, Paket B, Paket C"
                                class="w-full px-4 py-3 border border-surface-border rounded-2xl text-sm text-ink-900 bg-white focus:border-navy-800 focus:ring-4 focus:ring-navy-800/5 outline-none transition-all duration-300 font-medium">
                     </div>
 

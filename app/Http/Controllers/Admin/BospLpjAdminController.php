@@ -548,7 +548,7 @@ class BospLpjAdminController extends Controller
                 'nomor_sptjm' => ! empty($validated['nomor_sptjm']) ? $validated['nomor_sptjm'] : ("SPTJM-LPJ/{$tahun}/TAHUNAN"),
                 'nama_kepala' => ! empty($validated['nama_kepala']) ? $validated['nama_kepala'] : nama_kepala_sekolah(),
                 'nip_nik_kepala' => $validated['nip_nik_kepala'] ?? null,
-                'tempat_tanggal_pengesahan' => ! empty($validated['tempat_tanggal_pengesahan']) ? $validated['tempat_tanggal_pengesahan'] : ('Bekasi, '.now()->translatedFormat('d F Y')),
+                'tempat_tanggal_pengesahan' => ! empty($validated['tempat_tanggal_pengesahan']) ? $validated['tempat_tanggal_pengesahan'] : (setting('site_city', 'Kota Bandung').', '.now()->translatedFormat('d F Y')),
                 'catatan_kaki_cover' => ! empty($validated['catatan_kaki_cover']) ? $validated['catatan_kaki_cover'] : 'Disusun dan Disahkan untuk Keperluan Audit Dinas Pendidikan & Visitasi Tim Akreditasi BAN-PDM',
                 'tampilkan_daftar_isi' => $request->has('tampilkan_daftar_isi') ? (bool) $request->input('tampilkan_daftar_isi') : true,
             ];

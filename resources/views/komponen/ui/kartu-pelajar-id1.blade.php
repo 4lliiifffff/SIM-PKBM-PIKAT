@@ -10,8 +10,8 @@
     $k = $kartu ?? ($m ? $m->kartuPelajar : null);
     $wrapperId = $idWrapper ?? ('kartu-id1-' . ($k ? $k->id : ($m ? $m->id : uniqid())));
     $namaLembaga = setting('nama_lembaga', 'PKBM Pintar Berbakat');
-    $alamatLembaga = setting('alamat_lembaga', 'Jl. Pendidikan No. 1, Kota Jakarta Pusat');
-    $telpLembaga = setting('telepon_lembaga', '(021) 1234-5678');
+    $alamatLembaga = setting('alamat_lembaga', 'Jl. Terusan Buah Batu No. 25, Kota Bandung, Jawa Barat');
+    $telpLembaga = setting('telepon_lembaga', '(022) 730-1234');
     $logoPath = 'PKBM Pintar Berbakat.jpg.jpeg';
     $hasLogo = file_exists(storage_path('app/public/' . $logoPath));
     $logoUrl = $hasLogo ? asset('storage/' . $logoPath) : null;

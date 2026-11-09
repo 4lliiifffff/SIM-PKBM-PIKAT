@@ -2362,6 +2362,32 @@ esources/views/admin/dashboard.blade.php telah beralih ke status_murid.
      - Memperluas pengujian pada [SecurityAndBusinessLogicAuditTest.php](file:///c:/laragon/www/SIMPIKAT/tests/Feature/SecurityAndBusinessLogicAuditTest.php) dengan metode `test_private_storage_documents_require_rbac_authorization` dan `test_bosp_bundle_compilation_queue_job_execution`.
      - Seluruh 198 uji fitur pada rangkaian test suite aplikasi SIMPIKAT (`php artisan test`) lulus 100% tanpa kegagalan (849 *assertions*, 0 *failures*, 0 *errors*).
 
+### Tahap 26: Audit & Harmonisasi Data Faktual Sistem (Pembersihan Data Dummy, Residu Vokasi, dan Sinkronisasi Profil Resmi Kota Bandung)
+- **Waktu Pelaksanaan**: 8 November 2026.
+- **Tujuan**: Memastikan integritas data riil, faktual, dan aktual di seluruh halaman publik maupun operasional, menyingkirkan data tiruan/placeholder, serta menyelaraskan identitas kelembagaan PKBM Pintar Berbakat di Kota Bandung sesuai regulasi Kurikulum Merdeka (murni Pendidikan Kesetaraan Paket A, B, dan C tanpa program vokasi/kursus/penjurusan IPA-IPS).
+- **Hasil Audit & Tindakan Harmonisasi**:
+  1. **Pembersihan Residu Vokasi & Kursus pada Halaman Publik & Formulir**:
+     - Memperbaiki berkas `resources/views/publik/beranda.blade.php`: Menghapus embel-embel "Vokasi" pada judul halaman, subjudul hero banner, deskripsi pengantar program, visi lembaga, dan misi lembaga (menggantikan kata "keterampilan vokasional" menjadi "keterampilan kemandirian").
+     - Memperbaiki berkas `resources/views/publik/program/index.blade.php`: Menghapus "Kursus Vokasi" pada tag meta deskripsi.
+     - Memperbaiki berkas `resources/views/publik/kontak.blade.php`: Menghapus opsi `<option value="Kursus Vokasi">` pada form kirim pesan konsultasi.
+     - Memperbaiki berkas `resources/views/publik/galeri/index.blade.php`: Mengganti frasa "pelatihan vokasi" menjadi "pemberdayaan kemandirian".
+     - Memperbaiki berkas `resources/views/publik/pmb/daftar.blade.php`: Menghapus kata "Vokasi" dari meta deskripsi PMB.
+     - Memperbaiki berkas `resources/views/layouts/publik.blade.php`: Menghapus kata "Kursus Vokasi" dari meta deskripsi bawaan sistem.
+     - Memperbaiki berkas `resources/views/admin/buku_induk/buat.blade.php`: Menghapus opsi `<option value="Vokasi">Kursus / Vokasi</option>`.
+     - Memperbaiki berkas `resources/views/admin/akademik/index.blade.php`: Memperbarui placeholder program menjadi hanya Paket A, B, dan C.
+     - Memperbaiki berkas `resources/views/admin/cms/pengaturan.blade.php`: Memperbarui placeholder misi dan deskripsi manajemen program.
+  2. **Harmonisasi Identitas Geografis & Alamat Lembaga Resmi Kota Bandung**:
+     - Mengganti seluruh alamat dan kota placeholder (Palembang, DKI Jakarta/Percetakan Negara/Gambir, Bogor, dan Bekasi) menjadi identitas resmi PKBM Pintar Berbakat: **Jl. Terusan Buah Batu No. 25, Kota Bandung, Jawa Barat 40266** (Kecamatan Regol, Kota Bandung), telepon `(022) 730-1234`, dan NPSN `P9997451`.
+     - Memperbaiki template cetak resmi pada `resources/views/admin/akreditasi/cetak_audit.blade.php`, `resources/views/admin/bosp/cetak_lpj.blade.php`, `resources/views/admin/bosp/kuitansi.blade.php`, dan `resources/views/admin/akademik/cetak_rapor.blade.php`.
+     - Memperbaiki komponen kartu pelajar digital `resources/views/komponen/kartu-pelajar-id1.blade.php` dan `resources/views/komponen/ui/kartu-pelajar-id1.blade.php`.
+     - Menyelaraskan controller pengesahan [BospLpjAdminController.php](file:///c:/laragon/www/SIMPIKAT/app/Http/Controllers/Admin/BospLpjAdminController.php) dari hardcoded "Bekasi" menjadi dinamis `setting('site_city', 'Kota Bandung')`.
+     - Menyelaraskan seeder data dasar pada [DatabaseSeeder.php](file:///c:/laragon/www/SIMPIKAT/database/seeders/DatabaseSeeder.php) dan [AkreditasiSeeder.php](file:///c:/laragon/www/SIMPIKAT/database/seeders/AkreditasiSeeder.php).
+  3. **Verifikasi Keutuhan Basis Data**:
+     - Memastikan seluruh 70 murid, pimpinan lembaga (Dara Agstiana, M.Pd.), tenaga administrasi (Natasya Dwi Putri), serta para tutor pengajar tetap mempertahankan data aktual dan faktual.
+  4. **Kepatuhan Larangan Em-Dash & Kurikulum Merdeka**:
+     - Bebas dari penggunaan karakter em-dash (`—` atau `–`).
+     - Seluruh jenjang Paket C murni menggunakan Kurikulum Merdeka Fase E dan Fase F tanpa penjurusan IPA dan IPS.
+
 ---
 
 ## 6. Panduan Penggunaan Dokumen Ini untuk Pembuatan Dokumen Formal

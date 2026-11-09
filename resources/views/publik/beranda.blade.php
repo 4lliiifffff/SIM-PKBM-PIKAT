@@ -1,6 +1,6 @@
-﻿@extends('layouts.publik')
+@extends('layouts.publik')
 
-@section('judul', setting('nama_lembaga', 'PKBM Pintar Berbakat') . ' - Pendidikan Kesetaraan Paket A, B, C & Vokasi')
+@section('judul', setting('nama_lembaga', 'PKBM Pintar Berbakat') . ' - Pendidikan Kesetaraan Paket A, Paket B, dan Paket C')
 @section('deskripsi', setting('deskripsi_singkat', 'Pusat Kegiatan Belajar Masyarakat yang berkomitmen menghadirkan pendidikan berkualitas, inklusif, dan terjangkau.'))
 
 @section('konten')
@@ -35,7 +35,7 @@
                 $slides[] = [
                     'gambar' => $img ?: $defaultImages[$i],
                     'judul' => $judul ?: ($i === 1 ? setting('hero_judul', 'Raih Ijazah Kesetaraan, Buka Pintu Masa Depan') : 'Belajar Tanpa Batas, Raih Impian Anda'),
-                    'deskripsi' => $deskripsi ?: ($i === 1 ? setting('hero_subjudul', 'Program Paket A, B, C, dan Kursus Vokasi tersedia untuk semua usia.') : 'Pusat Kegiatan Belajar Masyarakat terakreditasi resmi nasional.'),
+                    'deskripsi' => $deskripsi ?: ($i === 1 ? setting('hero_subjudul', 'Program Pendidikan Kesetaraan Paket A, Paket B, dan Paket C tersedia untuk semua usia.') : 'Pusat Kegiatan Belajar Masyarakat terakreditasi resmi nasional.'),
                     'link' => null,
                 ];
             }
@@ -169,7 +169,7 @@
                 Pilih Program <span class="font-serif text-muted-600 italic font-normal">Sesuai Kebutuhan</span> Anda
             </h2>
             <p class="anim-fade-up delay-200 text-muted-600 max-w-[32rem] mx-auto mt-4 text-sm leading-relaxed">
-                Jalur pendidikan fleksibel dan resmi yang dirancang untuk memenuhi beragam kebutuhan masyarakat dari kesetaraan hingga pelatihan vokasi.
+                Jalur pendidikan fleksibel dan resmi yang dirancang untuk memenuhi beragam kebutuhan masyarakat melalui program pendidikan kesetaraan resmi berstandar nasional.
             </p>
         </div>
 
@@ -371,7 +371,7 @@
                     <span class="text-[10px] font-bold text-muted-400 uppercase tracking-widest block mb-1">Arah Masa Depan</span>
                     <h3 class="h-card text-ink-900 mb-4">Visi Lembaga</h3>
                     <p class="text-muted-600 text-sm leading-relaxed font-medium">
-                        {{ setting('visi', 'Menjadi pusat kegiatan belajar masyarakat yang unggul, adaptif, berkarakter, dan berdaya saing global melalui pendidikan kesetaraan dan vokasi berbasis teknologi.') }}
+                        {{ setting('visi', 'Menjadi pusat kegiatan belajar masyarakat yang unggul, adaptif, berkarakter, dan berdaya saing melalui pendidikan kesetaraan berbasis teknologi.') }}
                     </p>
                 </div>
             </div>
@@ -385,7 +385,7 @@
                     <span class="text-[10px] font-bold text-muted-400 uppercase tracking-widest block mb-1">Langkah Strategis</span>
                     <h3 class="h-card text-ink-900 mb-4">Misi Lembaga</h3>
                     <div class="text-muted-600 text-sm leading-relaxed space-y-2 font-medium">
-                        {!! nl2br(e(setting('misi', "1. Menyelenggarakan pendidikan kesetaraan Paket A, B, dan C yang bermutu dan fleksibel.\n2. Mengembangkan keterampilan vokasional dan kewirausahaan yang relevan dengan dunia kerja.\n3. Menerapkan digitalisasi manajemen dan pembelajaran inklusif bagi seluruh lapisan masyarakat."))) !!}
+                        {!! nl2br(e(setting('misi', "1. Menyelenggarakan pendidikan kesetaraan Paket A, Paket B, dan Paket C yang bermutu dan fleksibel.\n2. Mengembangkan keterampilan kemandirian dan kewirausahaan yang relevan dengan kebutuhan murid.\n3. Menerapkan digitalisasi manajemen dan pembelajaran inklusif bagi seluruh lapisan masyarakat."))) !!}
                     </div>
                 </div>
             </div>

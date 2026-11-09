@@ -1,7 +1,7 @@
-﻿@extends('layouts.publik')
+@extends('layouts.publik')
 
 @section('judul', 'Pendaftaran Murid Baru (PMB) - ' . setting('nama_lembaga', 'PKBM Pintar Berbakat'))
-@section('deskripsi', 'Formulir pendaftaran Penerimaan Murid Baru (PMB) kesetaraan Paket A, B, C, dan Vokasi.')
+@section('deskripsi', 'Formulir pendaftaran Penerimaan Murid Baru (PMB) kesetaraan Paket A, Paket B, dan Paket C.')
 
 @section('konten')
 <section class="py-16 bg-surface-base border-b border-surface-border relative overflow-hidden">

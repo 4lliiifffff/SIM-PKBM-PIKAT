@@ -27,7 +27,7 @@
 
     <div class="header">
         <h1>{{ setting('nama_lembaga', 'PKBM PINTAR BERBAKAT') }}</h1>
-        <p>{{ setting('alamat_lembaga', 'Jl. Pendidikan No. 1, Jakarta Pusat') }} | Telp: {{ setting('telepon_lembaga', '(021) 1234-5678') }}</p>
+        <p>{{ setting('alamat_lembaga', 'Jl. Terusan Buah Batu No. 25, Kota Bandung, Jawa Barat') }} | Telp: {{ setting('telepon_lembaga', '(022) 730-1234') }}</p>
         <p style="font-weight: bold; margin-top: 0.5rem; text-transform: uppercase;">LAPORAN HASIL BELAJAR KESETARAAN (E-RAPOR)</p>
     </div>
 

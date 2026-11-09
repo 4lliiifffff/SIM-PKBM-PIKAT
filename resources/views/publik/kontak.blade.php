@@ -1,4 +1,4 @@
-﻿@extends('layouts.publik')
+@extends('layouts.publik')
 
 @section('judul', 'Hubungi Kami - ' . setting('nama_lembaga', 'PKBM Pintar Berbakat'))
 @section('deskripsi', 'Kirim pesan atau pertanyaan Anda kepada tim ' . setting('nama_lembaga', 'PKBM Pintar Berbakat') . '. Kami akan merespon melalui WhatsApp dalam waktu cepat.')
@@ -143,7 +143,6 @@
                             <option value="Paket A" {{ old('tujuan_program') === 'Paket A' ? 'selected' : '' }}>Paket A (Setara SD)</option>
                             <option value="Paket B" {{ old('tujuan_program') === 'Paket B' ? 'selected' : '' }}>Paket B (Setara SMP)</option>
                             <option value="Paket C" {{ old('tujuan_program') === 'Paket C' ? 'selected' : '' }}>Paket C (Setara SMA)</option>
-                            <option value="Kursus Vokasi" {{ old('tujuan_program') === 'Kursus Vokasi' ? 'selected' : '' }}>Kursus Vokasi</option>
                             <option value="Lainnya" {{ old('tujuan_program') === 'Lainnya' ? 'selected' : '' }}>Lainnya / Belum Tahu</option>
                         </select>
                         @error('tujuan_program') <p class="teks-error">{{ $message }}</p> @enderror
