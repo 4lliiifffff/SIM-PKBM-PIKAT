@@ -1,4 +1,4 @@
-﻿<nav class="nav-publik" role="navigation" aria-label="Navigasi Utama">
+<nav class="nav-publik" role="navigation" aria-label="Navigasi Utama">
     {{-- Brand / Logo --}}
     <div class="flex-1 flex items-center justify-start min-w-0">
         <a href="{{ route('beranda') }}" class="nav-logo" aria-label="{{ setting('nama_lembaga', 'PKBM Pintar Berbakat') }}">

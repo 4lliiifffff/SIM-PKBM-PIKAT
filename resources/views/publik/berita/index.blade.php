@@ -1,4 +1,4 @@
-﻿@extends('layouts.publik')
+@extends('layouts.publik')
 
 @section('judul', 'Berita & Pengumuman - ' . setting('nama_lembaga', 'PKBM Pintar Berbakat'))
 @section('deskripsi', 'Informasi terkini, berita, dan pengumuman dari ' . setting('nama_lembaga', 'PKBM Pintar Berbakat'))
@@ -9,7 +9,7 @@
 <section class="py-8 sm:py-12 md:py-16 border-b border-surface-border relative overflow-hidden" aria-label="Header Berita">
     <div class="absolute inset-0 bg-[radial-gradient(circle_at_50%_-20%,rgba(30,58,138,0.02)_0%,transparent_60%)] z-1 pointer-events-none"></div>
     <div class="wadah relative z-2">
-        <h1 class="h-hero aniamsi-masuk delay-100 text-ink-900 font-extrabold tracking-tight">
+        <h1 class="h-hero animasi-masuk delay-100 text-ink-900 font-extrabold tracking-tight">
             Berita & <span class="font-serif text-muted-600 italic font-normal tracking-normal">Pengumuman</span>
         </h1>
     </div>
@@ -19,7 +19,7 @@
     <div class="wadah">
 
         {{-- Filter Kategori & Pencarian --}}
-        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 sm:gap-6 mb-8 sm:mb-12 aniamsi-masuk">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 sm:gap-6 mb-8 sm:mb-12 animasi-masuk">
             <div class="flex gap-1.5 sm:gap-2 overflow-x-auto pb-1 md:pb-0 scrollbar-none flex-nowrap sm:flex-wrap" role="group" aria-label="Filter kategori">
                 <a href="{{ route('berita.index', array_filter(['cari' => $cari])) }}"
                    class="btn {{ !$kategori ? 'btn-primer' : 'btn-kaca' }} btn-sm text-decoration-none">
@@ -68,7 +68,7 @@
             @endphp
             <div class="{{ $postGridClass }}">
                 @foreach($postingan as $index => $post)
-                    <article class="kartu aniamsi-masuk delay-{{ ($index % 6 + 1) * 100 }} overflow-hidden flex flex-col justify-between">
+                    <article class="kartu animasi-masuk delay-{{ ($index % 6 + 1) * 100 }} overflow-hidden flex flex-col justify-between">
                         <div>
                             <div class="w-full h-[180px] sm:h-[200px] overflow-hidden bg-surface-base border-b border-surface-border">
                                 <img src="{{ $post->gambar_url }}"
@@ -111,14 +111,14 @@
 
             {{-- Pagination --}}
             @if($postingan->hasPages())
-                <div class="mt-14 aniamsi-masuk">
+                <div class="mt-14 animasi-masuk">
                     {{ $postingan->appends(request()->query())->links() }}
                 </div>
             @endif
 
         @else
             {{-- Empty State --}}
-            <div class="text-center py-24 px-6 aniamsi-masuk">
+            <div class="text-center py-24 px-6 animasi-masuk">
                 <div class="w-14 h-14 mx-auto mb-5 rounded-lg bg-surface-base border border-surface-border flex items-center justify-center text-muted-400">
                     <x-komponen.ikon nama="archive" kelas="w-6 h-6" strokeWidth="1.5" />
                 </div>

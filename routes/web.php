@@ -49,6 +49,12 @@ Route::group([], function () {
     // Halaman Galeri Foto Publik
     Route::get('/galeri', [GaleriPublikController::class, 'index'])->name('galeri.index');
 
+    // Pengalihan Huruf Kapital (Case-Insensitive Aliases)
+    Route::redirect('/Berita', '/berita', 301);
+    Route::redirect('/Kontak', '/kontak', 301);
+    Route::redirect('/Program', '/program', 301);
+    Route::redirect('/Galeri', '/galeri', 301);
+
     // Verifikasi Keabsahan Kartu Pelajar Digital
     Route::get('/verifikasi/kartu/{token}', [VerifikasiKartuController::class, 'verifikasi'])->name('verifikasi.kartu');
 

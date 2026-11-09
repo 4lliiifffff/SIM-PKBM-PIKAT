@@ -229,6 +229,17 @@ erDiagram
 
 ## 5. Log Riwayat Pembaruan & Penyesuaian Arsitektur Kode (*Changelog*)
 
+### [2026-11-09] Optimalisasi Posisi, Proporsi Viewport, dan Pencegahan CLS Banner Halaman Publik
+- **Akar Masalah**:
+  - Pada halaman beranda, kontainer `<main>` sebelumnya mengecualikan `padding-top: var(--navbar-h)`, sementara banner disetel statis menggunakan `h-screen h-[100svh]`. Kondisi ini menyebabkan banner terpotong oleh navbar tetap (*fixed navbar*), atau ketika bergeser ke bawah, total tinggi layar pertama melebihi viewport (`var(--navbar-h) + 100svh = 100svh + 72px`), memicu scroll vertikal yang tidak diperlukan serta memotong indikator titik dan tombol di bagian bawah.
+  - Terdapat karakter UTF-8 Byte Order Mark (BOM) pada `navbar.blade.php` yang menciptakan node teks inline tak terlihat di atas `<main>`, mendorong layout ke bawah pada *initial page load*.
+- **Solusi dan Rekayasa Arsitektur**:
+  - **Penghapusan UTF-8 BOM**: Membersihkan karakter BOM dari `resources/views/komponen/publik/navbar.blade.php`.
+  - **Standardisasi Layout Main**: Menghapus perkecualian pada `resources/views/layouts/publik.blade.php` sehingga `<main id="main-content">` konsisten memiliki `style="padding-top: var(--navbar-h);"` di seluruh halaman.
+  - **Perhitungan Dimensi Viewport Tepat (Zero Scroll Initial Load)**: Mengubah dimensi banner pada `resources/views/publik/beranda.blade.php` dan `resources/css/app.css` (.hero-banner-publik) menjadi `height: calc(100svh - var(--navbar-h)); height: calc(100dvh - var(--navbar-h)); min-height: 480px;`. Dengan rumus ini, tinggi navbar ditambah tinggi banner bernilai persis 100% viewport (`100svh`), memastikan banner tampil utuh dari batas bawah navbar hingga batas bawah layar tanpa terpotong dan tanpa scroll.
+  - **Pencegahan Cumulative Layout Shift (CLS)**: Menetapkan `height: var(--navbar-h)` dan `max-height: var(--navbar-h)` pada `.nav-publik` di desktop dan mobile (`4.5rem` / `4.125rem`), serta menambahkan `fetchpriority="high"` dan decoding asynchronous pada gambar banner latar belakang agar perenderan stabil seketika saat DOM dimuat.
+  - **Proporsi Konten Ergonomis Mobile**: Memperbarui padding vertikal konten, batas baris deskripsi (`line-clamp-3 sm:line-clamp-none`), target sentuh tombol minimal 44x44px (`min-h-[44px]`), dan posisi indikator navigasi slider.
+
 ### Pembaruan Menyeluruh: Rekayasa BAB II Tinjauan Pustaka Sesuai Panduan Penulisan (5 November 2026)
 - **Penyusunan BAB II Tinjauan Pustaka Sesuai Kaidah Akademik (Umum ke Khusus)**:
   - Menyusun 7 sub-bab komprehensif: 2.1 Sistem Informasi (definisi, 5 komponen, relevansi SIM di PKBM), 2.2 Manajemen Pendidikan Kesetaraan PKBM (UU 20/2003, Kurikulum Merdeka Paket C Fase E-F, 8 SNP BAN-PDM, kearsipan BOSP, dan 4 domain komputerisasi), 2.3 Aplikasi Berbasis Web (arsitektur client-server, MVC Laravel 11/12, mobile-first cross-platform), 2.4 Basis Data (definisi DBMS, model relasional, normalisasi 3NF, mesin InnoDB ACID MySQL 8.0), 2.5 Metode Pengembangan Sistem (Agile Development Lifecycle 5 tahap), 2.6 Pengujian Perangkat Lunak (Black Box Testing dan User Acceptance Testing skala Likert), dan 2.7 Proyek Terkait (kajian 7 penelitian terdahulu terkini beserta Tabel 2.1 Matriks Komparasi Kebaruan SIMPIKAT).
@@ -2387,6 +2398,30 @@ esources/views/admin/dashboard.blade.php telah beralih ke status_murid.
   4. **Kepatuhan Larangan Em-Dash & Kurikulum Merdeka**:
      - Bebas dari penggunaan karakter em-dash (`—` atau `–`).
      - Seluruh jenjang Paket C murni menggunakan Kurikulum Merdeka Fase E dan Fase F tanpa penjurusan IPA dan IPS.
+
+### Tahap 27: Penyempurnaan Komprehensif Seluruh Halaman Publik (UI/UX Konsisten, Mobile-First, Pembersihan Placeholder, dan Tombol WA Ikon Murni)
+- **Waktu Pelaksanaan**: 9 November 2026.
+- **Tujuan**: Menyempurnakan seluruh halaman publik (`resources/views/publik/*`, layouts, navbar, dan footer) agar memenuhi standar konsistensi visual Tricolor PKBM Pintar Berbakat, responsivitas mobile-first, integritas data murni tanpa dummy/unsplash, dan penyederhanaan tombol WhatsApp mengambang menjadi ikon murni.
+- **Tindakan Penyempurnaan yang Diterapkan**:
+  1. **Penyederhanaan Tombol WhatsApp Mengambang (Floating WA)**:
+     - Mengubah tombol floating WhatsApp di [resources/views/layouts/publik.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/layouts/publik.blade.php) menjadi tombol ikon lingkaran murni tanpa teks/label pendamping "Bantuan WA".
+     - Menggunakan ikon resmi WhatsApp Ionicons dengan styling lingkaran proporsional (52x52px, melampaui standar target sentuh minimum 44x44px).
+     - Menghubungkan redirect chat secara otomatis ke nomor dan pesan pembuka resmi yang terkonfigurasi di `setting('wa_admin_phone')` dan `setting('wa_message_template')`.
+     - Memperbarui aturan CSS `.whatsapp-float` di [resources/css/app.css](file:///c:/laragon/www/SIMPIKAT/resources/css/app.css).
+  2. **Pembersihan Total Gambar Dummy Unsplash & Rekonstruksi Hero Banner**:
+     - Menghapus seluruh tautan gambar eksternal Unsplash dummy dari [resources/views/publik/beranda.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/publik/beranda.blade.php).
+     - Jika belum ada slide hero aktif di tabel `galeri_media`, sistem otomatis beralih menampilkan banner branding kelembagaan lokal berkualitas tinggi yang dipadukan dengan identitas resmi PKBM Pintar Berbakat, lencana NPSN, akreditasi BAN-PDM, Kurikulum Merdeka Fase A s.d. F, dan tombol CTA ganda yang proporsional.
+  3. **Penyelarasan Peta Lokasi Faktual Kota Bandung**:
+     - Memperbaiki komponen peta di [resources/views/publik/kontak.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/publik/kontak.blade.php): Menghapus iframe koordinat statis Jakarta dan menggantinya dengan pemetaan dinamis berbasis alamat aktual PKBM Pintar Berbakat di Kota Bandung (`Jl. Terusan Buah Batu No. 25, Kota Bandung, Jawa Barat 40266`).
+  4. **Eksekusi Seeder Pengaturan & FAQ Resmi**:
+     - Mengaktifkan dan menjalankan `PengaturanSitusSeeder` dan `FaqSeeder` di [DatabaseSeeder.php](file:///c:/laragon/www/SIMPIKAT/database/seeders/DatabaseSeeder.php) sehingga 6 butir FAQ resmi dan parameter pengaturan situs (alamat, nomor telepon, email, jam operasional) tersimpan utuh di basis data MySQL.
+  5. **Standardisasi Responsivitas & Target Sentuh Ergonomis**:
+     - Memastikan target sentuh minimal 44x44px pada `.nav-hamburger` (44x44px), `.back-to-top` (44x44px), dan tombol aksi.
+     - Memperbaiki typo kelas transisi `.aniamsi-masuk` menjadi `.animasi-masuk` di seluruh view publik dan mendefinisikannya secara aman di `app.css`.
+     - Menghapus efek `backdrop-filter: blur(...)` pada tombol floating sesuai aturan anti-blur.
+  6. **Verifikasi Jalur Rute Publik**:
+     - Seluruh rute publik (`/`, `/program`, `/program/{slug}`, `/berita`, `/galeri`, `/kontak`, `/pmb/daftar`) terverifikasi sukses merespon HTTP Status 200 OK tanpa error.
+     - 100% bebas dari karakter em-dash (`—` atau `–`).
 
 ---
 

@@ -20,10 +20,10 @@
             </ol>
         </nav>
 
-        <h1 class="h-hero aniamsi-masuk delay-100 text-ink-900 font-extrabold tracking-tight">
+        <h1 class="h-hero animasi-masuk delay-100 text-ink-900 font-extrabold tracking-tight">
             {{ $program->judul }}
         </h1>
-        <div class="aniamsi-masuk delay-300 flex flex-col sm:flex-row flex-wrap gap-3 sm:gap-3.5 mt-6 sm:mt-8 w-full sm:w-auto">
+        <div class="animasi-masuk delay-300 flex flex-col sm:flex-row flex-wrap gap-3 sm:gap-3.5 mt-6 sm:mt-8 w-full sm:w-auto">
             <a href="https://api.whatsapp.com/send?phone={{ setting('wa_admin_phone', '6281234567890') }}&text={{ urlencode('Halo Admin PKBM, saya tertarik mendaftar program ' . $program->judul . ' di PKBM Pintar Berbakat.') }}"
                target="_blank" rel="noopener noreferrer" class="btn btn-primer btn-xl w-full sm:w-auto justify-center">
                 Daftar Program Ini
@@ -41,7 +41,7 @@
             {{-- Konten Utama --}}
             <div class="space-y-6">
                 {{-- Deskripsi --}}
-                <div class="kartu aniamsi-masuk p-5 sm:p-8 md:p-10">
+                <div class="kartu animasi-masuk p-5 sm:p-8 md:p-10">
                     <h2 class="h-card mb-5 text-ink-900">Tentang Program</h2>
                     <div class="text-muted-600 leading-relaxed text-[15px] space-y-4">
                         {!! $program->deskripsi_lengkap !!}
@@ -50,7 +50,7 @@
 
                 {{-- Kurikulum Resmi & Regulasi (Integrasi Data Akreditasi BAN-PDM) --}}
                 @if($kurikulumUtama)
-                    <div class="kartu aniamsi-masuk delay-100 p-5 sm:p-8 md:p-10 border-navy-800/15 bg-gradient-to-br from-white via-surface-subtle/50 to-navy-800/5">
+                    <div class="kartu animasi-masuk delay-100 p-5 sm:p-8 md:p-10 border-navy-800/15 bg-gradient-to-br from-white via-surface-subtle/50 to-navy-800/5">
                         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6 pb-4 border-b border-surface-border">
                             <div>
                                 <span class="px-2.5 py-1 rounded-full text-[10px] font-mono font-bold uppercase tracking-wider bg-navy-800/10 text-navy-800 border border-navy-800/20">
@@ -108,7 +108,7 @@
 
                 {{-- Standar Kompetensi Lulusan (SKL) --}}
                 @if(!empty($program->skl))
-                    <div class="kartu aniamsi-masuk delay-150 p-5 sm:p-8 md:p-10 border-surface-border">
+                    <div class="kartu animasi-masuk delay-150 p-5 sm:p-8 md:p-10 border-surface-border">
                         <div class="flex items-center gap-2 mb-3">
                             <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
                             <span class="text-[11px] font-mono font-bold uppercase tracking-wider text-muted-400">Standar 1 BAN-PDM</span>
@@ -122,7 +122,7 @@
 
                 {{-- Persyaratan --}}
                 @if($program->syarat_json)
-                    <div class="kartu aniamsi-masuk delay-200 p-5 sm:p-8 md:p-10">
+                    <div class="kartu animasi-masuk delay-200 p-5 sm:p-8 md:p-10">
                         <h2 class="h-card mb-6 text-ink-900">Persyaratan Pendaftaran</h2>
                         <ul class="flex flex-col gap-3.5 list-none">
                             @foreach($program->syarat_json as $syarat)

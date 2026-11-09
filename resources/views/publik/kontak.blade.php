@@ -10,7 +10,7 @@
     <div class="absolute inset-0 bg-[radial-gradient(circle_at_50%_-20%,rgba(30,58,138,0.02)_0%,transparent_60%)] z-1 pointer-events-none"></div>
     <div class="wadah relative z-2">
         <div class="max-w-[42rem]">
-            <h1 class="h-hero aniamsi-masuk delay-100 text-ink-900 font-extrabold tracking-tight">
+            <h1 class="h-hero animasi-masuk delay-100 text-ink-900 font-extrabold tracking-tight">
                 Ada Pertanyaan? <span class="font-serif text-muted-600 italic font-normal tracking-normal">Kami Siap Membantu</span>
             </h1>
         </div>
@@ -22,7 +22,7 @@
         <div class="grid grid-cols-1 lg:grid-cols-[1.5fr_1fr] gap-8 lg:gap-10 items-start">
 
             {{-- ========= FORMULIR KONTAK ========= --}}
-            <div class="aniamsi-masuk kartu p-4.5 sm:p-6 md:p-8">
+            <div class="animasi-masuk kartu p-4.5 sm:p-6 md:p-8">
                 <h2 class="text-xl font-bold text-ink-900 mb-5 tracking-tight">
                     Kirim Pesan
                 </h2>
@@ -266,7 +266,7 @@
         </div>
 
         {{-- ========= PETA LOKASI GOOGLE MAPS ========= --}}
-        <div class="mt-8 md:mt-10 aniamsi-masuk">
+        <div class="mt-8 md:mt-10 animasi-masuk">
             <div class="kartu p-4 sm:p-5 md:p-7">
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 mb-4 sm:mb-5 pb-4 border-b border-surface-border">
                     <div>
@@ -288,23 +288,25 @@
                 </div>
 
                 <div class="w-full h-64 sm:h-80 md:h-96 rounded-xl overflow-hidden border border-surface-border bg-surface-subtle relative peta-lokasi-wrapper">
-                    @if(setting('peta_iframe'))
-                        @if(str_contains(setting('peta_iframe'), '<iframe'))
-                            {!! setting('peta_iframe') !!}
-                        @else
-                            <iframe src="{{ setting('peta_iframe') }}" 
-                                    class="w-full h-full border-0" 
-                                    allowfullscreen="" 
-                                    loading="lazy" 
-                                    referrerpolicy="no-referrer-when-downgrade"></iframe>
-                        @endif
+                    @php
+                        $petaIframe = setting('peta_iframe') ?: setting('gmaps_embed_url');
+                        if (!$petaIframe) {
+                            $alamatPeta = urlencode(setting('alamat_lembaga', 'Jl. Terusan Buah Batu No. 25, Kota Bandung'));
+                            $petaUrl = "https://maps.google.com/maps?q={$alamatPeta}&t=&z=15&ie=UTF8&iwloc=&output=embed";
+                        } else {
+                            $petaUrl = $petaIframe;
+                        }
+                    @endphp
+
+                    @if(str_contains($petaUrl, '<iframe'))
+                        {!! $petaUrl !!}
                     @else
-                        {{-- Default Google Maps Fallback Embed --}}
-                        <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3966.521260322283!2d106.81956135000001!3d-6.194741399999999!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x2e69f5390cbe2b7d%3A0x401576d14fed9b0!2sJakarta!5e0!3m2!1sid!2sid!4v1700000000000!5m2!1sid!2sid" 
+                        <iframe src="{{ $petaUrl }}" 
                                 class="w-full h-full border-0" 
                                 allowfullscreen="" 
                                 loading="lazy" 
-                                referrerpolicy="no-referrer-when-downgrade"></iframe>
+                                referrerpolicy="no-referrer-when-downgrade"
+                                title="Peta Lokasi PKBM Pintar Berbakat"></iframe>
                     @endif
                 </div>
             </div>

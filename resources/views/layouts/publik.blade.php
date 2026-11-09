@@ -174,21 +174,19 @@
     </div>
 
     {{-- ===== HALAMAN UTAMA ===== --}}
-    <main id="main-content" role="main" @unless(request()->routeIs('beranda')) style="padding-top: var(--navbar-h);" @endunless>
+    <main id="main-content" role="main" style="padding-top: var(--navbar-h);">
         {{-- Pop-up Notifikasi Floating Terpadu --}}
         @include('komponen.ui.notifikasi-alert')
 
         @yield('konten')
     </main>
 
-    {{-- ===== MODAL PENCARIAN GLOBAL ===== --}}
-    @include('publik.partials._modal_pencarian')
-
-    {{-- Modal Konfirmasi Global Terpadu SIMPIKAT --}}
-    <x-komponen.ui.modal-konfirmasi id="global-konfirmasi" />
-
     {{-- ===== FOOTER ===== --}}
     @include('komponen.publik.footer')
+
+    {{-- ===== MODAL DIALOGS (Fixed Overlays) ===== --}}
+    @include('publik.partials._modal_pencarian')
+    <x-komponen.ui.modal-konfirmasi id="global-konfirmasi" />
 
     {{-- ===== FLOATING ACTION BUTTONS ===== --}}
     <div class="floating-actions">
@@ -198,14 +196,13 @@
 
         @php
             $waPhoneFloat   = setting('wa_admin_phone', '6281234567890');
-            $waPesanFloat   = urlencode(setting('wa_message_template', 'Halo, saya ingin bertanya tentang pendaftaran PKBM.'));
+            $waPesanFloat   = urlencode(setting('wa_message_template', 'Halo Admin PKBM Pintar Berbakat, saya ingin berkonsultasi mengenai program pendidikan kesetaraan.'));
         @endphp
         @if($waPhoneFloat)
             <a href="https://api.whatsapp.com/send?phone={{ $waPhoneFloat }}&text={{ $waPesanFloat }}"
                target="_blank" rel="noopener noreferrer"
-               class="whatsapp-float" aria-label="Chat WhatsApp Admin">
-                <x-komponen.ikon nama="whatsapp" kelas="w-6 h-6" />
-                <span class="whatsapp-float-label">Bantuan WA</span>
+               class="whatsapp-float" aria-label="Konsultasi via WhatsApp">
+                <x-komponen.ikon nama="whatsapp" kelas="w-7 h-7" />
             </a>
         @endif
     </div>

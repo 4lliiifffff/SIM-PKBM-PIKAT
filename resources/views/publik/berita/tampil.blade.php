@@ -1,4 +1,4 @@
-﻿@extends('layouts.publik')
+@extends('layouts.publik')
 
 @section('judul', $postingan->judul . ' - ' . setting('nama_lembaga', 'PKBM Pintar Berbakat'))
 @section('deskripsi', $postingan->ringkasan_otomatis)
@@ -20,7 +20,7 @@
         </nav>
 
         {{-- Meta --}}
-        <div class="flex items-center gap-3 flex-wrap mb-6 aniamsi-masuk">
+        <div class="flex items-center gap-3 flex-wrap mb-6 animasi-masuk">
             <span class="lencana lencana-biru text-[10px]">{{ $postingan->label_kategori }}</span>
             <time datetime="{{ $postingan->dipublikasikan_pada?->toDateString() }}"
                   class="text-xs text-muted-600">
@@ -33,14 +33,14 @@
             </span>
         </div>
 
-        <h1 class="h-hero aniamsi-masuk delay-100 mb-6 max-w-[54rem] text-ink-900 font-extrabold tracking-tight leading-tight">
+        <h1 class="h-hero animasi-masuk delay-100 mb-6 max-w-[54rem] text-ink-900 font-extrabold tracking-tight leading-tight">
             {{ $postingan->judul }}
         </h1>
 
 
         {{-- Penulis --}}
         @if($postingan->penulis)
-            <div class="aniamsi-masuk delay-300 flex items-center gap-3.5 mt-8 pt-6 border-t border-surface-border">
+            <div class="animasi-masuk delay-300 flex items-center gap-3.5 mt-8 pt-6 border-t border-surface-border">
                 <img src="{{ $postingan->penulis->foto_url }}" alt="{{ $postingan->penulis->nama }}"
                      class="w-9 h-9 rounded-full object-cover border border-surface-border">
                 <div>
@@ -60,19 +60,19 @@
             <div>
                 {{-- Gambar Utama --}}
                 @if($postingan->gambar_utama)
-                    <div class="w-full rounded-xl sm:rounded-2xl overflow-hidden mb-6 sm:mb-10 border border-surface-border aniamsi-masuk">
+                    <div class="w-full rounded-xl sm:rounded-2xl overflow-hidden mb-6 sm:mb-10 border border-surface-border animasi-masuk">
                         <img src="{{ $postingan->gambar_url }}" alt="{{ $postingan->judul }}"
                              class="w-full max-h-[480px] object-cover">
                     </div>
                 @endif
 
                 {{-- Konten HTML --}}
-                <article class="aniamsi-masuk prose-konten text-ink-800 text-[15px] leading-relaxed">
+                <article class="animasi-masuk prose-konten text-ink-800 text-[15px] leading-relaxed">
                     {!! $postingan->konten !!}
                 </article>
 
                 {{-- Share --}}
-                <div class="mt-8 sm:mt-14 pt-6 sm:pt-8 border-t border-surface-border flex flex-col sm:flex-row sm:items-center gap-3 flex-wrap aniamsi-masuk">
+                <div class="mt-8 sm:mt-14 pt-6 sm:pt-8 border-t border-surface-border flex flex-col sm:flex-row sm:items-center gap-3 flex-wrap animasi-masuk">
                     <p class="text-[11px] font-bold text-muted-400 tracking-widest uppercase mr-2">Bagikan:</p>
                     <a href="https://api.whatsapp.com/send?text={{ urlencode($postingan->judul . ' - ' . request()->url()) }}"
                        target="_blank" rel="noopener noreferrer" class="btn btn-kaca btn-sm text-decoration-none inline-flex items-center justify-center gap-1.5 w-full sm:w-auto">

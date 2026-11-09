@@ -1,4 +1,4 @@
-﻿@php
+@php
     // Modal Pencarian Global (Berita & Program)
 @endphp
 <div x-data="{

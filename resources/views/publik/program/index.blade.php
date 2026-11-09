@@ -9,7 +9,7 @@
 <section class="py-8 sm:py-12 md:py-16 border-b border-surface-border relative overflow-hidden" aria-label="Program Pendidikan">
     <div class="absolute inset-0 bg-[radial-gradient(circle_at_50%_-20%,rgba(5,150,105,0.02)_0%,transparent_60%)] z-1 pointer-events-none"></div>
     <div class="wadah relative z-2">
-        <h1 class="h-hero aniamsi-masuk delay-100 text-ink-900 font-extrabold tracking-tight">
+        <h1 class="h-hero animasi-masuk delay-100 text-ink-900 font-extrabold tracking-tight">
             Pilih Program <span class="font-serif text-muted-600 italic font-normal tracking-normal">yang Tepat</span>
         </h1>
     </div>
@@ -18,7 +18,7 @@
 <section class="py-10 sm:py-16" aria-label="Daftar Program">
     <div class="wadah">
         {{-- Pencarian Program --}}
-        <div class="flex justify-end mb-8 sm:mb-12 aniamsi-masuk">
+        <div class="flex justify-end mb-8 sm:mb-12 animasi-masuk">
             <form action="{{ route('program.index') }}" method="GET" class="relative max-w-full sm:max-w-xs w-full">
                 <input type="text" name="cari" value="{{ $cari ?? '' }}" placeholder="Cari program..." class="w-full px-3.5 py-2 pl-9 text-xs border border-surface-border rounded-lg bg-white text-ink-900 focus:outline-none focus:border-navy-800 focus:ring-1 focus:ring-navy-800">
                 <span class="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400">
@@ -49,7 +49,7 @@
             @endphp
             <div class="{{ $pGridClass }}">
                 @foreach($program as $index => $p)
-                    <article class="kartu aniamsi-masuk delay-{{ ($index+1)*150 }} p-5 sm:p-7 md:p-9 flex flex-col gap-5 sm:gap-6 justify-between h-full">
+                    <article class="kartu animasi-masuk delay-{{ ($index+1)*150 }} p-5 sm:p-7 md:p-9 flex flex-col gap-5 sm:gap-6 justify-between h-full">
                         {{-- Icon --}}
                         <div class="w-10 h-10 rounded-lg bg-surface-base border border-surface-border flex items-center justify-center text-ink-900 shrink-0">
                             <x-komponen.ikon :nama="$programIconNames[$index % 4]" kelas="w-5 h-5" strokeWidth="1.75" />
@@ -92,7 +92,7 @@
             </div>
         @else
             {{-- Empty State --}}
-            <div class="text-center py-20 px-6 aniamsi-masuk w-full">
+            <div class="text-center py-20 px-6 animasi-masuk w-full">
                 <div class="w-14 h-14 mx-auto mb-5 rounded-lg bg-surface-base border border-surface-border flex items-center justify-center text-muted-400">
                     <x-komponen.ikon nama="search" kelas="w-6 h-6" strokeWidth="1.5" />
                 </div>

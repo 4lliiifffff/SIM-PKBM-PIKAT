@@ -45,9 +45,11 @@ class DatabaseSeeder extends Seeder
             KeuanganKategoriLabelSeeder::class, // Kategori Label Kas Sederhana (Termasuk Honorarium Tutor)
             SkPenggajianTutorSeeder::class,     // Master SK & 17 Komponen Tarif Honorarium Penggajian Tutor
 
+            // Ekosistem Pengaturan Situs dan FAQ Resmi
+            PengaturanSitusSeeder::class,
+            FaqSeeder::class,
+
             // Seeder yang masih dinonaktifkan:
-            // PengaturanSitusSeeder::class,
-            // FaqSeeder::class,
             // AkreditasiSeeder::class,
             // BospSeeder::class,
         ]);

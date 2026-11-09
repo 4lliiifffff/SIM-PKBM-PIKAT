@@ -9,7 +9,7 @@
     <div class="wadah max-w-[32rem] mx-auto text-center">
 
         @if($kartu && $kartu->status === 'aktif')
-            <div class="kartu aniamsi-masuk p-5 sm:p-8 md:p-10 text-center bg-[radial-gradient(ellipse_at_top_right,rgba(16,185,129,0.01),rgba(59,130,246,0.01))]">
+            <div class="kartu animasi-masuk p-5 sm:p-8 md:p-10 text-center bg-[radial-gradient(ellipse_at_top_right,rgba(16,185,129,0.01),rgba(59,130,246,0.01))]">
                 <div class="w-16 h-16 rounded-full bg-status-success-bg color-status-success flex items-center justify-center mx-auto mb-6 border border-status-success-border">
                     <x-komponen.ikon nama="check-circle" kelas="w-8 h-8" strokeWidth="2.5" />
                 </div>
@@ -68,7 +68,7 @@
                 </a>
             </div>
         @else
-            <div class="kartu aniamsi-masuk p-5 sm:p-8 md:p-10 text-center">
+            <div class="kartu animasi-masuk p-5 sm:p-8 md:p-10 text-center">
                 <div class="w-16 h-16 rounded-full bg-status-crimson-bg color-status-crimson flex items-center justify-center mx-auto mb-6 border border-rose-200">
                     <x-komponen.ikon nama="alert" kelas="w-8 h-8" />
                 </div>

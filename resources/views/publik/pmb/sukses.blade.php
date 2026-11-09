@@ -1,4 +1,4 @@
-﻿@extends('layouts.publik')
+@extends('layouts.publik')
 
 @section('judul', 'Pendaftaran Berhasil - ' . setting('nama_lembaga', 'PKBM Pintar Berbakat'))
 
@@ -41,10 +41,15 @@
         </p>
 
         <div class="flex flex-col gap-3">
-            <a href="https://wa.me/{{ preg_replace('/[^0-9]/', '', setting('nomor_telepon', '08123456789')) }}?text=Halo%20Admin%20PKBM,%20saya%20telah%20mendaftar%20PMB%20dengan%20Nomor%3A%20{{ $pmb->nomor_pendaftaran }}" 
-               target="_blank"
-               class="w-full py-3.5 bg-brand-wa hover:bg-brand-wa-hover text-white font-bold uppercase tracking-wider text-xs sm:text-sm rounded-xl sm:rounded-2xl transition-all shadow-md active:scale-[0.99] min-h-[46px] flex items-center justify-center gap-2">
-                Hubungi Admin via WhatsApp
+            @php
+                $waPmbPhone = preg_replace('/[^0-9]/', '', setting('wa_admin_phone', '6281234567890'));
+                $waPmbText  = urlencode("Halo Admin PKBM Pintar Berbakat, saya telah mendaftar PMB dengan Nomor Pendaftaran: " . $pmb->nomor_pendaftaran . " atas nama " . $pmb->nama_lengkap);
+            @endphp
+            <a href="https://api.whatsapp.com/send?phone={{ $waPmbPhone }}&text={{ $waPmbText }}" 
+               target="_blank" rel="noopener noreferrer"
+               class="w-full py-3.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold uppercase tracking-wider text-xs sm:text-sm rounded-xl sm:rounded-2xl transition-all shadow-md active:scale-[0.99] min-h-[46px] flex items-center justify-center gap-2">
+                <x-komponen.ikon nama="whatsapp" kelas="w-4 h-4" />
+                <span>Konfirmasi via WhatsApp</span>
             </a>
             <a href="{{ route('beranda') }}" 
                class="w-full py-3.5 bg-transparent border border-surface-border hover:bg-surface-muted text-muted-600 hover:text-ink-900 font-bold uppercase tracking-wider text-xs sm:text-sm rounded-xl sm:rounded-2xl transition-all duration-200 min-h-[46px] flex items-center justify-center">

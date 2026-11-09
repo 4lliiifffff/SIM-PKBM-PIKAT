@@ -187,8 +187,9 @@ Alpine.start();
 /* ============================================================
    1. INTERSECTION OBSERVER — Rich Scroll Animation Engine
    ============================================================ */
-(function initScrollAnimations() {
+function initScrollAnimations() {
     const SELECTORS = [
+        '.animasi-masuk',
         '.aniamsi-masuk',
         '.animasi-masuk-kiri',
         '.animasi-masuk-kanan',
@@ -236,11 +237,19 @@ Alpine.start();
             }
         });
     }, {
-        threshold: 0.06,
-        rootMargin: '0px 0px -40px 0px',
+        threshold: 0.02,
+        rootMargin: '50px 0px 50px 0px',
     });
 
-    toObserve.forEach((el) => observer.observe(el));
+    toObserve.forEach((el) => {
+        // Jika elemen sudah berada dalam viewport saat halaman dimuat, tampilkan langsung
+        const rect = el.getBoundingClientRect();
+        if (rect.top < (window.innerHeight || document.documentElement.clientHeight) + 100 && rect.bottom > -50) {
+            el.classList.add('terlihat');
+        } else {
+            observer.observe(el);
+        }
+    });
 
     // Subtle parallax for hero decorative elements
     const parallaxEls = document.querySelectorAll('[data-parallax]');
@@ -253,7 +262,13 @@ Alpine.start();
             });
         }, { passive: true });
     }
-})();
+}
+
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initScrollAnimations);
+} else {
+    initScrollAnimations();
+}
 
 
 
@@ -869,7 +884,10 @@ Alpine.start();
     // Set --navbar-h to actual rendered height so main padding-top is exact
     function setNavbarHeight() {
         if (nav) {
-            document.documentElement.style.setProperty('--navbar-h', nav.offsetHeight + 'px');
+            const h = nav.offsetHeight || nav.getBoundingClientRect().height;
+            if (h > 0) {
+                document.documentElement.style.setProperty('--navbar-h', h + 'px');
+            }
         }
     }
 
@@ -897,6 +915,8 @@ Alpine.start();
 
     window.addEventListener('scroll', checkScroll, { passive: true });
     window.addEventListener('resize', setNavbarHeight, { passive: true });
+    document.addEventListener('DOMContentLoaded', setNavbarHeight);
+    window.addEventListener('load', setNavbarHeight);
     setNavbarHeight();
     checkScroll();
 })();

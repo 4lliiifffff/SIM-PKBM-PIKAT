@@ -57,7 +57,8 @@
 {{-- ================================================================
      HERO SLIDESHOW SECTION
      ================================================================ --}}
-<section class="relative overflow-hidden w-full bg-slate-950 h-screen h-[100svh] min-h-[500px] border-b border-navy-100" 
+<section class="hero-banner-publik border-b border-navy-100" 
+         style="height: calc(100vh - var(--navbar-h)); height: calc(100svh - var(--navbar-h)); height: calc(100dvh - var(--navbar-h));"
          x-data="{
              slideAktif: 0,
              total: {{ count($slides) }},
@@ -81,17 +82,18 @@
              <div class="h-full relative flex-shrink-0" :style="'width: ' + (100 / total) + '%'">
                  {{-- Gambar Background (Opacity Rendah) --}}
                  <img src="{{ $slide['gambar'] }}" alt="{{ $slide['judul'] }}"
-                      class="absolute inset-0 h-full w-full object-cover object-center opacity-30" loading="eager" decoding="async">
+                      class="absolute inset-0 h-full w-full object-cover object-center opacity-30 select-none pointer-events-none" 
+                      loading="eager" fetchpriority="high" decoding="async">
                  
                  {{-- Gradient Overlay Gelap (Premium Navy-Black) --}}
                  <div class="absolute inset-0 bg-gradient-to-b from-slate-950/85 via-navy-950/65 to-slate-950/95 z-1"></div>
 
                  {{-- Konten Utama Banner --}}
-                 <div class="absolute inset-0 flex items-center justify-center z-10 px-6 sm:px-8">
-                     <div class="max-w-4xl text-center flex flex-col items-center">
+                 <div class="absolute inset-0 flex items-center justify-center z-10 px-4 sm:px-6 md:px-8 py-6">
+                     <div class="max-w-4xl text-center flex flex-col items-center w-full">
                          
                          {{-- Judul Banner --}}
-                         <h1 class="text-2xl sm:text-4xl md:text-5xl lg:text-6xl font-extrabold text-white leading-tight tracking-tight mb-4 sm:mb-6 drop-shadow-md">
+                         <h1 class="text-2xl sm:text-4xl md:text-5xl lg:text-5xl font-extrabold text-white leading-tight tracking-tight mb-3 sm:mb-4 md:mb-5 drop-shadow-md">
                              <span>{{ Str::before($slide['judul'], ',') }}</span>
                              @if(Str::contains($slide['judul'], ','))
                                  <br>
@@ -100,24 +102,24 @@
                          </h1>
 
                          {{-- Deskripsi Banner --}}
-                         <p class="text-xs sm:text-base lg:text-lg text-slate-200 mb-8 max-w-2xl leading-relaxed drop-shadow-sm">
+                         <p class="text-xs sm:text-base lg:text-lg text-slate-200 mb-6 sm:mb-8 max-w-2xl leading-relaxed drop-shadow-sm line-clamp-3 sm:line-clamp-none">
                              {{ $slide['deskripsi'] }}
                          </p>
 
                          {{-- CTA Buttons --}}
-                         <div class="flex flex-col sm:flex-row flex-wrap gap-3 sm:gap-3.5 justify-center w-full sm:w-auto px-4 sm:px-0">
+                         <div class="flex flex-col sm:flex-row flex-wrap gap-2.5 sm:gap-3.5 justify-center w-full sm:w-auto px-2 sm:px-0">
                              @php
                                  $waPhone   = setting('wa_admin_phone', '6281234567890');
                                  $waMessage = urlencode(setting('wa_message_template', 'Halo Admin PKBM Pintar Berbakat, saya ingin berkonsultasi mengenai program pendidikan.'));
                              @endphp
                              <a href="https://api.whatsapp.com/send?phone={{ $waPhone }}&text={{ $waMessage }}"
                                 target="_blank" rel="noopener noreferrer"
-                                class="btn btn-merah btn-xl shadow-lg active:scale-95 transition-transform w-full sm:w-auto justify-center"
+                                class="btn btn-merah btn-xl shadow-lg active:scale-95 transition-transform w-full sm:w-auto justify-center min-h-[44px]"
                                 id="hero-cta-wa">
                                  {{ setting('hero_teks_cta', 'Konsultasi Gratis via WA') }}
                                  <span class="btn-icon-trail" aria-hidden="true">↗</span>
                              </a>
-                             <a href="{{ route('program.index') }}" class="btn btn-kaca btn-xl border border-white/20 text-white hover:bg-white/10 active:scale-95 transition-transform w-full sm:w-auto justify-center">
+                             <a href="{{ route('program.index') }}" class="btn btn-kaca btn-xl border border-white/20 text-white hover:bg-white/10 active:scale-95 transition-transform w-full sm:w-auto justify-center min-h-[44px]">
                                  {{ setting('hero_teks_cta2', 'Pelajari Program Kami') }}
                              </a>
                          </div>
@@ -145,7 +147,7 @@
 
     {{-- Bullet Dots Indicator --}}
     <template x-if="total > 1">
-        <div class="absolute bottom-6 left-0 right-0 flex justify-center gap-2 z-20">
+        <div class="absolute bottom-4 sm:bottom-6 left-0 right-0 flex justify-center gap-2 z-20">
             <template x-for="i in total" :key="i">
                 <button @click="slideAktif = i - 1" 
                         class="h-2 rounded-full transition-all duration-300 cursor-pointer"
@@ -561,9 +563,9 @@
 {{-- ================================================================
      CTA SECTION - Tricolor Brand Close
      ================================================================ --}}
-<section class="py-14 sm:py-20 md:py-24 relative overflow-hidden" aria-label="Ajakan Daftar">
+<section class="py-14 sm:py-20 md:py-24 relative overflow-hidden bg-[#0d2045]" aria-label="Ajakan Daftar">
     {{-- Elegant deep navy brand gradient backdrop --}}
-    <div class="absolute inset-0" style="background: linear-gradient(135deg, #1B3A78 0%, #0d2045 100%); opacity: 0.98;"></div>
+    <div class="absolute inset-0" style="background: linear-gradient(135deg, #1B3A78 0%, #0d2045 100%);"></div>
     <div class="absolute inset-0 bg-[radial-gradient(circle_at_70%_50%,rgba(255,255,255,0.06)_0%,transparent_60%)] pointer-events-none"></div>
     {{-- Elegant soft glowing backdrop blobs --}}
     <div data-parallax="0.05" class="absolute top-10 left-[15%] w-72 h-72 rounded-full bg-white/[0.03] blur-2xl pointer-events-none"></div>
