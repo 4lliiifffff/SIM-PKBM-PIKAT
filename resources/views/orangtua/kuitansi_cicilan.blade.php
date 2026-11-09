@@ -4,6 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Kuitansi Tanda Terima Angsuran #{{ $riwayat->nomor_transaksi_bayar }} - SIMPIKAT</title>
+    {{-- Favicon Standar Terpadu SIMPIKAT --}}
+    @include('komponen.meta-favicon')
     @vite(['resources/css/app.css'])
     <style>
         @media print {

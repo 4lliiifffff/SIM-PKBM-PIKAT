@@ -22,8 +22,8 @@
     <meta property="og:site_name" content="{{ setting('nama_lembaga', 'PKBM Pintar Berbakat') }}">
     <meta property="og:locale" content="id_ID">
 
-    {{-- Favicon --}}
-    <link rel="icon" type="image/x-icon" href="{{ favicon_situs() }}">
+    {{-- Favicon Standar Terpadu SIMPIKAT --}}
+    @include('komponen.meta-favicon')
 
     {{-- Vite Assets (CSS + JS) --}}
     @vite(['resources/css/app.css', 'resources/js/app.js'])

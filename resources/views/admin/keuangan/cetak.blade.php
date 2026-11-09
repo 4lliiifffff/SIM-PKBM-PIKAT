@@ -4,6 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Laporan Keuangan {{ strtoupper(str_replace('_', ' ', $jenis)) }} - {{ $labelPeriode }}</title>
+    {{-- Favicon Standar Terpadu SIMPIKAT --}}
+    @include('komponen.meta-favicon')
     <style>
         @page { size: A4 portrait; margin: 15mm 15mm 15mm 15mm; }
         body { font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; font-size: 9.5pt; line-height: 1.4; color: #1e293b; margin: 0; padding: 0; }

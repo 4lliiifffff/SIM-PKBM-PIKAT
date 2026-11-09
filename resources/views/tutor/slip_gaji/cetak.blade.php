@@ -4,6 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Slip Gaji - {{ $penggajian->tutor ? $penggajian->tutor->nama : 'Tutor' }} - {{ date('F Y', mktime(0, 0, 0, $penggajian->periode_bulan, 1, $penggajian->periode_tahun)) }}</title>
+    {{-- Favicon Standar Terpadu SIMPIKAT --}}
+    @include('komponen.meta-favicon')
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     <style>
         @media print {

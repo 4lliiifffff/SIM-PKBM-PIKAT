@@ -4,6 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Kwitansi {{ $transaksi->nomor_bukti }} - {{ setting('nama_lembaga', 'PKBM Pintar Berbakat') }}</title>
+    {{-- Favicon Standar Terpadu SIMPIKAT --}}
+    @include('komponen.meta-favicon')
     <style>
         @page {
             size: A4 portrait;

@@ -45,16 +45,35 @@ if (! function_exists('logo_situs')) {
 
 if (! function_exists('favicon_situs')) {
     /**
-     * Ambil URL favicon situs dari CMS pengaturan dengan fallback otomatis.
+     * Ambil URL favicon situs dari CMS pengaturan dengan fallback otomatis dan pencegahan cache usang.
      */
     function favicon_situs(): string
     {
         $fav = setting('favicon_situs');
+        $icoPath = public_path('favicon.ico');
+        $v = file_exists($icoPath) ? filemtime($icoPath) : '1';
+
         if (! $fav) {
-            return asset('favicon.ico');
+            return asset('favicon.ico') . '?v=' . $v;
         }
 
-        return str_starts_with($fav, '/') ? $fav : asset('storage/'.$fav);
+        // Jika path berupa URL penuh
+        if (str_starts_with($fav, 'http://') || str_starts_with($fav, 'https://')) {
+            return $fav;
+        }
+
+        // Verifikasi keberadaan file fisik di storage atau public
+        $cleanPath = ltrim(str_replace('/storage/', '', $fav), '/');
+        $exists = \Illuminate\Support\Facades\Storage::disk('public')->exists($cleanPath)
+            || file_exists(public_path(ltrim($fav, '/')));
+
+        if (! $exists) {
+            return asset('favicon.ico') . '?v=' . $v;
+        }
+
+        $url = str_starts_with($fav, '/') ? $fav : asset('storage/' . $fav);
+        $fileHash = substr(md5($fav), 0, 8);
+        return $url . (str_contains($url, '?') ? '&' : '?') . 'v=' . $fileHash;
     }
 }
 

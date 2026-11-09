@@ -229,6 +229,16 @@ erDiagram
 
 ## 5. Log Riwayat Pembaruan & Penyesuaian Arsitektur Kode (*Changelog*)
 
+### [2026-11-09] Audit & Standardisasi Favicon Terpusat Lintas Halaman Aplikasi
+- **Akar Masalah**:
+  - Berkas bawaan `public/favicon.ico` memiliki ukuran 0 byte (kosong) sehingga browser yang meminta favicon standar menerima respons kosong, memicu tampilan ikon bola dunia bawaan browser atau ikon usang dari cache.
+  - Tiga berkas layout utama (`publik.blade.php`, `admin.blade.php`, `auth.blade.php`) hanya mendeklarasikan satu tag `<link rel="icon" type="image/x-icon">` tanpa metadata modern (Apple Touch Icon, Web App Manifest, varian ukuran 16x16 dan 32x32).
+  - Sebanyak 15 berkas halaman cetak/mandiri (*printable views*) sama sekali tidak memiliki tag favicon, sehingga saat dibuka pada tab baru menampilkan ikon yang berbeda atau rusak.
+- **Solusi dan Rekayasa Arsitektur**:
+  - **Generasi Aset Favicon Resmi Multi-Resolusi**: Dihasilkan kembali aset favicon resmi dari logo master PKBM Pintar Berbakat ke dalam format multi-ukuran: `public/favicon.ico` (multi-frame 16x16, 32x32, 48x48), `public/favicon-16x16.png`, `public/favicon-32x32.png`, `public/apple-touch-icon.png` (180x180), `public/android-chrome-192x192.png`, dan `public/android-chrome-512x512.png` beserta `public/site.webmanifest`.
+  - **Komponen Blade Terpusat**: Dibuat komponen terpusat [resources/views/komponen/meta-favicon.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/komponen/meta-favicon.blade.php) yang memuat deklarasi standar favicon lengkap dan terintegrasi ke seluruh 18 berkas layout serta tampilan mandiri.
+  - **Anti-Cache Stale di Helper**: Diperbarui fungsi `favicon_situs()` pada `app/Helpers/helper.php` dengan validasi keberadaan berkas fisik serta penyisipan parameter versi query string (`?v=...`) otomatis untuk memaksa browser merefresh cache favicon lama.
+
 ### [2026-11-09] Optimalisasi Posisi, Proporsi Viewport, dan Pencegahan CLS Banner Halaman Publik
 - **Akar Masalah**:
   - Pada halaman beranda, kontainer `<main>` sebelumnya mengecualikan `padding-top: var(--navbar-h)`, sementara banner disetel statis menggunakan `h-screen h-[100svh]`. Kondisi ini menyebabkan banner terpotong oleh navbar tetap (*fixed navbar*), atau ketika bergeser ke bawah, total tinggi layar pertama melebihi viewport (`var(--navbar-h) + 100svh = 100svh + 72px`), memicu scroll vertikal yang tidak diperlukan serta memotong indikator titik dan tombol di bagian bawah.

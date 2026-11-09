@@ -4,6 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Lembar Data Nilai Murid - {{ $murid->nomor_induk ?? $murid->nomor_register }} - {{ $murid->nama_lengkap }}</title>
+    {{-- Favicon Standar Terpadu SIMPIKAT --}}
+    @include('komponen.meta-favicon')
     
     {{-- Google Fonts: Inter & Times New Roman Fallback --}}
     <link rel="preconnect" href="https://fonts.googleapis.com">

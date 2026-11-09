@@ -6,7 +6,8 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('judul', 'Masuk') - {{ setting('nama_lembaga', 'PKBM Pintar Berbakat') }}</title>
     <meta name="robots" content="noindex, nofollow">
-    <link rel="icon" type="image/x-icon" href="{{ favicon_situs() }}">
+    {{-- Favicon Standar Terpadu SIMPIKAT --}}
+    @include('komponen.meta-favicon')
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="bg-mesh antialiased">
