@@ -2488,6 +2488,33 @@ esources/views/admin/dashboard.blade.php telah beralih ke status_murid.
      - Pengujian regresi `KontakPublikTest` dan `LoginFleksibelSiswaTest`: **9/9 tests PASSED (100% lolos, 35 assertions)**.
      - 100% patuh aturan: bebas karakter em-dash (`—` atau `–`), Bahasa Indonesia baku, dan tata letak mobile-first.
 
+
+### Tahap 30: Audit Menyeluruh Sistem (Keamanan Siber, Integritas Relasional Basis Data, Autentikasi, Otorisasi RBAC, dan Validasi Logika Bisnis)
+- **Waktu Pelaksanaan**: 10 November 2026.
+- **Tujuan**: Melaksanakan pemeriksaan menyeluruh (comprehensive system audit) pada 10 area audit arsitektur perangkat lunak SIMPIKAT: (1) Security Audit, (2) Authentication & Authorization, (3) Logic & Business Process Audit, (4) Database Integrity, (5) Functional & Operational Audit, (6) Frontend & Backend Validation, (7) Error & Exception Handling, (8) Performance & Reliability, (9) File & Data Security, dan (10) Regression Audit.
+- **Tindakan Perbaikan & Penguatan yang Diterapkan**:
+  1. **Remediasi Keamanan & Validasi Relasi Dokumen Orang Tua (`OrangTuaPendaftaranController.php`)**:
+     - Memperbaiki verifikasi otorisasi pada method `unggahDokumen` dan `hapusDokumen`: menambahkan pengecekan keamanan bertingkat `! $dokumen->murid || (int) $dokumen->murid->wali_id !== (int) Auth::id()` untuk mencegah fatal null-pointer crash (`TypeError`) dan celah IDOR (Insecure Direct Object Reference) apabila relasi murid bernilai null.
+  2. **Proteksi Integritas Relasional Cascading Data Akademik (`AkademikAdminController.php`)**:
+     - Memperkuat method `hapusRombel`: menambahkan pemeriksaan relasi `if ($rombel->rapor()->exists())` sebelum penghapusan dilakukan, guna mencegah terhapusnya riwayat nilai dan transkrip rapor siswa secara tidak sengaja melalui cascade database.
+     - Memperkuat method `hapusMapel`: menambahkan pemeriksaan relasi `if ($mapel->nilaiAkademik()->exists())` guna mengunci mata pelajaran yang telah memiliki catatan nilai siswa.
+     - Memperkuat method `hapusTahunAjaran`: menambahkan validasi proteksi terhadap tahun ajaran aktif serta tahun ajaran yang telah memiliki rombel atau rapor terkait.
+     - Mengamankan method `aktifkanTahunAjaran` dengan transaksi database terisolasi (`DB::transaction`).
+  3. **Proteksi Integritas Relasional Penghapusan Akun Pengguna (`PenggunaAdminController.php`)**:
+     - Memperkuat method `hapus`: menambahkan validasi pra-penghapusan untuk memastikan akun tidak terhubung dengan data aktif kesiswaan (`Murid`), perwalian aktif (`Wali`), rombel aktif tutor, maupun riwayat penggajian resmi (`PenggajianTutor`).
+     - Membungkus proses `delete()` dalam blok `try-catch` terisolasi dengan penanganan galat `QueryException` dan `Exception` yang rapi guna menghindari error 500 mentah ke antarmuka pengguna.
+  4. **Proteksi Rate Limiting Titik Masuk Publik (`routes/web.php`)**:
+     - Menambahkan middleware pembatas laju permintaan `throttle:30,1` pada rute verifikasi kartu pelajar publik `/verifikasi/kartu/{token}` guna mencegah serangan enumerasi token, brute-force, dan Denial-of-Service (DoS).
+  5. **Penyempurnaan Navigasi Redirection Buku Induk (`BukuIndukAdminController.php`)**:
+     - Membersihkan redundansi deklarasi parameter array pada redirect pengalihan rute detail kesiswaan.
+  6. **Pengembangan Test Suite Otomatis & Pengujian Regresi Zero-Regression**:
+     - Membangun suite pengujian otomatis komprehensif `tests/Feature/AuditKeamananDanIntegritasSistemTest.php` mencakup 6 skenario inti pengujian celah IDOR orang tua, perlindungan cascading delete rombel, mapel, dan tahun ajaran, perlindungan integritas akun tutor bergaji, serta isolasi multi-role RBAC.
+     - Hasil uji suite audit: **6/6 tests PASSED (100% lolos, 13 assertions)**.
+     - Hasil uji gabungan audit keamanan dan logika bisnis `SecurityAndBusinessLogicAuditTest.php`: **16/16 tests PASSED (100% lolos, 55 assertions)**.
+     - Hasil uji validasi komprehensif `AuditValidasiFormulirAplikasiTest.php`: **8/8 tests PASSED (100% lolos, 30 assertions)**.
+     - Total pengujian audit: **24/24 tests PASSED (100% hijau, 85 assertions)** tanpa regresi sama sekali.
+     - 100% patuh aturan: bebas karakter em-dash (`—` atau `–`), Bahasa Indonesia baku, dan tata letak mobile-first.
+
 ---
 
 ## 6. Panduan Penggunaan Dokumen Ini untuk Pembuatan Dokumen Formal

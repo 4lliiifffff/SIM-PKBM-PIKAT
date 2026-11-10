@@ -7,7 +7,9 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\LogAudit;
 use App\Models\Murid;
+use App\Models\PenggajianTutor;
 use App\Models\Pengguna;
+use App\Models\Rombel;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
@@ -379,25 +381,49 @@ class PenggunaAdminController extends Controller
             }
         }
 
+        // 1. Cek Keterkaitan Akun dengan Data Murid Buku Induk
+        if (Murid::where('pengguna_id', $pengguna->id)->exists()) {
+            return back()->with('error', 'Akun ini terhubung dengan data Buku Induk Murid. Silakan kelola penghapusan melalui menu Buku Induk.');
+        }
+
+        // 2. Cek Keterkaitan Akun sebagai Orang Tua / Wali
+        if (Murid::where('wali_id', $pengguna->id)->exists()) {
+            return back()->with('error', 'Akun ini terdaftar sebagai orang tua/wali dari murid aktif. Silakan tautkan wali lain terlebih dahulu sebelum menghapus akun.');
+        }
+
+        // 3. Cek Keterkaitan Akun sebagai Wali Rombel
+        if (Rombel::where('tutor_id', $pengguna->id)->exists()) {
+            return back()->with('error', 'Akun tutor ini masih ditugaskan sebagai wali rombongan belajar aktif. Silakan alihkan penugasan wali kelas terlebih dahulu.');
+        }
+
+        // 4. Cek Riwayat Penggajian Resmi Tutor
+        if (PenggajianTutor::where('tutor_id', $pengguna->id)->exists()) {
+            return back()->with('error', 'Akun tutor ini memiliki riwayat penggajian dan slip honorarium resmi. Demi integritas akuntansi, akun tidak dapat dihapus permanen. Anda dapat menonaktifkan status akun.');
+        }
+
         $nama = $pengguna->nama;
         $peran = $pengguna->label_peran;
 
-        if ($pengguna->foto && Storage::disk('public')->exists($pengguna->foto)) {
-            Storage::disk('public')->delete($pengguna->foto);
+        try {
+            if ($pengguna->foto && Storage::disk('public')->exists($pengguna->foto)) {
+                Storage::disk('public')->delete($pengguna->foto);
+            }
+
+            LogAudit::catat(
+                'hapus_pengguna',
+                'manajemen_pengguna',
+                $pengguna->id,
+                ['nama' => $pengguna->nama, 'nama_pengguna' => $pengguna->nama_pengguna, 'peran' => $pengguna->peran],
+                null
+            );
+
+            $pengguna->delete();
+
+            return redirect()
+                ->route('admin.pengguna.index')
+                ->with('sukses', "Akun {$nama} ({$peran}) berhasil dihapus dari sistem.");
+        } catch (\Throwable $e) {
+            return back()->with('error', 'Gagal menghapus akun pengguna: '.$e->getMessage());
         }
-
-        LogAudit::catat(
-            'hapus_pengguna',
-            'manajemen_pengguna',
-            $pengguna->id,
-            ['nama' => $pengguna->nama, 'nama_pengguna' => $pengguna->nama_pengguna, 'peran' => $pengguna->peran],
-            null
-        );
-
-        $pengguna->delete();
-
-        return redirect()
-            ->route('admin.pengguna.index')
-            ->with('sukses', "Akun {$nama} ({$peran}) berhasil dihapus dari sistem.");
     }
 }

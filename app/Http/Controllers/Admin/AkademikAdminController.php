@@ -14,6 +14,7 @@ use App\Models\Rombel;
 use App\Models\TahunAjaran;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
 
@@ -152,6 +153,11 @@ class AkademikAdminController extends Controller
 
     public function hapusRombel(Rombel $rombel): RedirectResponse
     {
+        if ($rombel->rapor()->exists()) {
+            return redirect()->route('admin.akademik.index')
+                ->with('error', 'Tidak dapat menghapus Rombongan Belajar karena sudah memiliki data riwayat rapor dan penilaian murid terdaftar.');
+        }
+
         $rombel->delete();
 
         return redirect()->route('admin.akademik.index')
@@ -204,6 +210,11 @@ class AkademikAdminController extends Controller
 
     public function hapusMapel(MataPelajaran $mapel): RedirectResponse
     {
+        if ($mapel->nilaiAkademik()->exists()) {
+            return redirect()->route('admin.akademik.index')
+                ->with('error', 'Tidak dapat menghapus mata pelajaran karena sudah memiliki riwayat penilaian rapor murid.');
+        }
+
         $mapel->delete();
 
         return redirect()->route('admin.akademik.index')
@@ -302,6 +313,16 @@ class AkademikAdminController extends Controller
 
     public function hapusTahunAjaran(TahunAjaran $tahunAjaran): RedirectResponse
     {
+        if ($tahunAjaran->is_aktif) {
+            return redirect()->route('admin.akademik.index')
+                ->with('error', 'Tidak dapat menghapus Tahun Ajaran yang sedang berstatus aktif.');
+        }
+
+        if ($tahunAjaran->rombel()->exists() || $tahunAjaran->rapor()->exists()) {
+            return redirect()->route('admin.akademik.index')
+                ->with('error', 'Tidak dapat menghapus Tahun Ajaran karena sudah memiliki data rombel atau riwayat rapor terkait.');
+        }
+
         $tahunAjaran->delete();
 
         return redirect()->route('admin.akademik.index')
@@ -310,11 +331,13 @@ class AkademikAdminController extends Controller
 
     public function aktifkanTahunAjaran(TahunAjaran $tahunAjaran): RedirectResponse
     {
-        // Nonaktifkan semua Tahun Ajaran lainnya
-        TahunAjaran::where('id', '!=', $tahunAjaran->id)->update(['is_aktif' => false]);
+        DB::transaction(function () use ($tahunAjaran) {
+            // Nonaktifkan semua Tahun Ajaran lainnya
+            TahunAjaran::where('id', '!=', $tahunAjaran->id)->update(['is_aktif' => false]);
 
-        // Aktifkan Tahun Ajaran terpilih
-        $tahunAjaran->update(['is_aktif' => true]);
+            // Aktifkan Tahun Ajaran terpilih
+            $tahunAjaran->update(['is_aktif' => true]);
+        });
 
         return redirect()->route('admin.akademik.index')
             ->with('sukses', 'Tahun Ajaran '.$tahunAjaran->kode.' berhasil diaktifkan secara global.');

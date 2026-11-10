@@ -58,7 +58,8 @@ Route::group([], function () {
     Route::redirect('/Galeri', '/galeri', 301);
 
     // Verifikasi Keabsahan Kartu Pelajar Digital
-    Route::get('/verifikasi/kartu/{token}', [VerifikasiKartuController::class, 'verifikasi'])->name('verifikasi.kartu');
+    Route::get('/verifikasi/kartu/{token}', [VerifikasiKartuController::class, 'verifikasi'])->name('verifikasi.kartu')
+        ->middleware('throttle:30,1');
 
     // Pendaftaran PMB Publik (Calon Murid)
     Route::get('/pmb/daftar', [PmbPendaftaranController::class, 'index'])->name('pmb.daftar');

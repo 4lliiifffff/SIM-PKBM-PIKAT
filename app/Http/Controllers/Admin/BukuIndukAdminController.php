@@ -1005,7 +1005,7 @@ class BukuIndukAdminController extends Controller
             baru: $dokumen->toArray()
         );
 
-        return redirect()->route('admin.buku_induk.tampil', ['murid' => $murid, 'murid' => $murid->id, 'tab' => 'inspeksi'])
+        return redirect()->route('admin.buku_induk.tampil', ['murid' => $murid->id, 'tab' => 'inspeksi'])
             ->with('sukses', 'Dokumen '.$dokumen->label_jenis_dokumen.' berhasil diunggah.');
     }
 
@@ -1036,7 +1036,7 @@ class BukuIndukAdminController extends Controller
             lama: $dataLama
         );
 
-        return redirect()->route('admin.buku_induk.tampil', ['murid' => $murid, 'murid' => $murid->id, 'tab' => 'inspeksi'])
+        return redirect()->route('admin.buku_induk.tampil', ['murid' => $murid->id, 'tab' => 'inspeksi'])
             ->with('sukses', 'Dokumen pendukung berhasil dihapus.');
     }
 

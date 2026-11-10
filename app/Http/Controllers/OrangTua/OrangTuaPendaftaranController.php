@@ -205,7 +205,7 @@ class OrangTuaPendaftaranController extends Controller
     public function unggahDokumen(Request $request, Murid $murid): RedirectResponse
     {
         // Pastikan murid ini memang anak dari orang tua yang login
-        if ($murid->wali_id !== Auth::id()) {
+        if ((int) $murid->wali_id !== (int) Auth::id()) {
             abort(403, 'Akses tidak sah.');
         }
 
@@ -243,7 +243,7 @@ class OrangTuaPendaftaranController extends Controller
     public function hapusDokumen(DokumenMurid $dokumen): RedirectResponse
     {
         // Pastikan dokumen milik murid yang diwalikan oleh orang tua yang login
-        if ($dokumen->murid->wali_id !== Auth::id()) {
+        if (! $dokumen->murid || (int) $dokumen->murid->wali_id !== (int) Auth::id()) {
             abort(403, 'Akses tidak sah.');
         }
 
