@@ -43,6 +43,24 @@ class GaleriMedia extends Model
         'is_aktif' => 'boolean',
     ];
 
+    protected static function booted(): void
+    {
+        static::saved(function () {
+            try {
+                \Illuminate\Support\Facades\Cache::forget('beranda_hero_slides');
+                \Illuminate\Support\Facades\Cache::forget('beranda_foto_galeri');
+            } catch (\Throwable) {
+            }
+        });
+        static::deleted(function () {
+            try {
+                \Illuminate\Support\Facades\Cache::forget('beranda_hero_slides');
+                \Illuminate\Support\Facades\Cache::forget('beranda_foto_galeri');
+            } catch (\Throwable) {
+            }
+        });
+    }
+
     /**
      * Scope item aktif.
      */

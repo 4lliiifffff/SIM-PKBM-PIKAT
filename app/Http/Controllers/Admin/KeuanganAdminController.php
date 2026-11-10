@@ -70,16 +70,23 @@ class KeuanganAdminController extends Controller
         $kategoriKeluar = KeuanganKategoriLabel::pengeluaran()->orderBy('urutan')->get();
         $daftarSemuaKategori = KeuanganKategoriLabel::with('akunPemetaan')->orderBy('jenis')->orderBy('urutan')->get();
 
-        // Statistik Kas Operasional
+        // Statistik Kas Operasional Terkonsolidasi (1 Single Efficient Aggregation Query)
         $baseStatistik = KeuanganTransaksiKas::whereYear('tanggal', $tahun);
         if ($bulan) {
             $baseStatistik->whereMonth('tanggal', $bulan);
         }
 
-        $totalKasMasuk = (float) (clone $baseStatistik)->where('jenis', 'masuk')->sum('nominal');
-        $totalKasKeluar = (float) (clone $baseStatistik)->where('jenis', 'keluar')->sum('nominal');
-        $jumlahTransaksiMasuk = (int) (clone $baseStatistik)->where('jenis', 'masuk')->count();
-        $jumlahTransaksiKeluar = (int) (clone $baseStatistik)->where('jenis', 'keluar')->count();
+        $statKas = (clone $baseStatistik)->selectRaw("
+            SUM(CASE WHEN jenis = 'masuk' THEN nominal ELSE 0 END) as total_masuk,
+            SUM(CASE WHEN jenis = 'keluar' THEN nominal ELSE 0 END) as total_keluar,
+            SUM(CASE WHEN jenis = 'masuk' THEN 1 ELSE 0 END) as count_masuk,
+            SUM(CASE WHEN jenis = 'keluar' THEN 1 ELSE 0 END) as count_keluar
+        ")->first();
+
+        $totalKasMasuk = (float) ($statKas->total_masuk ?? 0);
+        $totalKasKeluar = (float) ($statKas->total_keluar ?? 0);
+        $jumlahTransaksiMasuk = (int) ($statKas->count_masuk ?? 0);
+        $jumlahTransaksiKeluar = (int) ($statKas->count_keluar ?? 0);
         $saldoKasHarian = $totalKasMasuk - $totalKasKeluar;
 
         // 2. Data Laporan Akuntansi di Belakang Layar (Buku Besar & COA)

@@ -87,6 +87,22 @@ class ProgramPendidikan extends Model
                 $program->slug = Str::slug($program->judul);
             }
         });
+
+        static::saved(function () {
+            try {
+                \Illuminate\Support\Facades\Cache::forget('beranda_program_pendidikan');
+                \Illuminate\Support\Facades\Cache::forget('footer_program_list');
+            } catch (\Throwable) {
+            }
+        });
+
+        static::deleted(function () {
+            try {
+                \Illuminate\Support\Facades\Cache::forget('beranda_program_pendidikan');
+                \Illuminate\Support\Facades\Cache::forget('footer_program_list');
+            } catch (\Throwable) {
+            }
+        });
     }
 
     // =========================================================

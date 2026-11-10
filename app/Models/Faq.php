@@ -33,6 +33,22 @@ class Faq extends Model
         ];
     }
 
+    protected static function booted(): void
+    {
+        static::saved(function () {
+            try {
+                \Illuminate\Support\Facades\Cache::forget('beranda_faqs');
+            } catch (\Throwable) {
+            }
+        });
+        static::deleted(function () {
+            try {
+                \Illuminate\Support\Facades\Cache::forget('beranda_faqs');
+            } catch (\Throwable) {
+            }
+        });
+    }
+
     public function scopeAktif($query)
     {
         return $query->where('is_aktif', true)->orderBy('urutan');

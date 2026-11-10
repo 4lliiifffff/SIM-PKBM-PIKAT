@@ -58,15 +58,25 @@ class Postingan extends Model
         ];
     }
 
-    // =========================================================
-    // BOOT - Auto-generate slug
-    // =========================================================
-
     protected static function booted(): void
     {
         static::creating(function (Postingan $postingan) {
             if (empty($postingan->slug)) {
                 $postingan->slug = Str::slug($postingan->judul);
+            }
+        });
+
+        static::saved(function () {
+            try {
+                \Illuminate\Support\Facades\Cache::forget('beranda_berita_terbaru');
+            } catch (\Throwable) {
+            }
+        });
+
+        static::deleted(function () {
+            try {
+                \Illuminate\Support\Facades\Cache::forget('beranda_berita_terbaru');
+            } catch (\Throwable) {
             }
         });
     }

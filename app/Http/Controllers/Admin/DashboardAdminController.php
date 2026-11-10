@@ -170,13 +170,23 @@ class DashboardAdminController extends Controller
 
             // ── 3. DATA CHART DISTRIBUSI MURID PER PROGRAM ───────────────────
             $programList = ProgramPendidikan::where('is_aktif', true)->orderBy('urutan')->get();
+            $semuaMuridCounts = Murid::selectRaw('program_pendidikan, count(*) as total')
+                ->groupBy('program_pendidikan')
+                ->pluck('total', 'program_pendidikan');
             $chartProgramLabels = [];
             $chartProgramData = [];
             foreach ($programList as $prog) {
                 $chartProgramLabels[] = $prog->nama;
-                $count = Murid::where('program_pendidikan', 'like', '%'.$prog->nama.'%')
-                    ->orWhere('program_pendidikan', 'like', '%'.$prog->kode_program.'%')
-                    ->count();
+                $count = 0;
+                foreach ($semuaMuridCounts as $progName => $total) {
+                    if (str_contains(strtolower((string) $progName), strtolower($prog->nama)) ||
+                        ($prog->kode_program && str_contains(strtolower((string) $progName), strtolower($prog->kode_program)))) {
+                        $count += (int) $total;
+                    }
+                }
+
+
+
                 $chartProgramData[] = (int) $count;
             }
 

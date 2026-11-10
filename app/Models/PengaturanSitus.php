@@ -32,14 +32,26 @@ class PengaturanSitus extends Model
 
     /**
      * Ambil nilai pengaturan berdasarkan kunci.
-     * Menggunakan cache in-memory agar tidak query berulang.
+     * Menggunakan cache aplikasi persistent (86400 detik) dan in-memory agar efisien.
      *
      * @param  string  $kunci  Kunci pengaturan (misal: 'wa_admin_phone')
      * @param  mixed  $bawaan  Nilai fallback jika kunci tidak ditemukan
      */
     public static function ambil(string $kunci, mixed $bawaan = null): mixed
     {
-        if (! isset(static::$cache[$kunci])) {
+        if (empty(static::$cache)) {
+            try {
+                static::$cache = \Illuminate\Support\Facades\Cache::remember(
+                    'pengaturan_situs_map',
+                    86400,
+                    fn () => static::pluck('nilai', 'kunci')->all()
+                );
+            } catch (\Throwable) {
+                static::$cache = [];
+            }
+        }
+
+        if (! array_key_exists($kunci, static::$cache)) {
             $setting = static::where('kunci', $kunci)->first();
             static::$cache[$kunci] = $setting?->nilai ?? $bawaan;
         }
@@ -59,6 +71,10 @@ class PengaturanSitus extends Model
 
         // Invalidate cache
         unset(static::$cache[$kunci]);
+        try {
+            \Illuminate\Support\Facades\Cache::forget('pengaturan_situs_map');
+        } catch (\Throwable) {
+        }
 
         return $setting;
     }
@@ -69,6 +85,10 @@ class PengaturanSitus extends Model
     public static function bersihkanCache(): void
     {
         static::$cache = [];
+        try {
+            \Illuminate\Support\Facades\Cache::forget('pengaturan_situs_map');
+        } catch (\Throwable) {
+        }
     }
 
     /**

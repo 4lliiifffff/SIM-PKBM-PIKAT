@@ -11,6 +11,7 @@ use App\Models\Postingan;
 use App\Models\ProgramPendidikan;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\View\View;
 
 /**
@@ -20,22 +21,33 @@ class BerandaController extends Controller
 {
     /**
      * Tampilkan halaman beranda.
+     * Menggunakan caching cerdas untuk memaksimalkan TTFB dan meminimalkan query database berulang.
      */
     public function index(): View
     {
-        $programPendidikan = ProgramPendidikan::aktif()->get();
+        $programPendidikan = Cache::remember('beranda_program_pendidikan', 3600, function () {
+            return ProgramPendidikan::aktif()->get();
+        });
 
-        $beritaTerbaru = Postingan::terbit()
-            ->with('penulis')
-            ->orderByDesc('dipublikasikan_pada')
-            ->limit(3)
-            ->get();
+        $beritaTerbaru = Cache::remember('beranda_berita_terbaru', 1800, function () {
+            return Postingan::terbit()
+                ->with('penulis')
+                ->orderByDesc('dipublikasikan_pada')
+                ->limit(3)
+                ->get();
+        });
 
-        $faqs = Faq::aktif()->limit(6)->get();
+        $faqs = Cache::remember('beranda_faqs', 3600, function () {
+            return Faq::aktif()->limit(6)->get();
+        });
 
         try {
-            $heroSlides = GaleriMedia::aktif()->heroSlide()->get();
-            $fotoGaleri = GaleriMedia::aktif()->fotoGaleri()->limit(8)->get();
+            $heroSlides = Cache::remember('beranda_hero_slides', 3600, function () {
+                return GaleriMedia::aktif()->heroSlide()->get();
+            });
+            $fotoGaleri = Cache::remember('beranda_foto_galeri', 3600, function () {
+                return GaleriMedia::aktif()->fotoGaleri()->limit(8)->get();
+            });
         } catch (\Throwable $e) {
             $heroSlides = collect();
             $fotoGaleri = collect();

@@ -64,10 +64,16 @@ class BukuIndukAdminController extends Controller
             }
 
             $daftarMurid = $query->paginate(15);
+            $statMurid = Murid::selectRaw("
+                COUNT(*) as total,
+                SUM(CASE WHEN status_murid = 'aktif' THEN 1 ELSE 0 END) as aktif,
+                SUM(CASE WHEN status_murid = 'lulus' THEN 1 ELSE 0 END) as lulus
+            ")->first();
+
             $jumlahStat = [
-                'total' => Murid::count(),
-                'aktif' => Murid::where('status_murid', 'aktif')->count(),
-                'lulus' => Murid::where('status_murid', 'lulus')->count(),
+                'total' => (int) ($statMurid->total ?? 0),
+                'aktif' => (int) ($statMurid->aktif ?? 0),
+                'lulus' => (int) ($statMurid->lulus ?? 0),
             ];
             $programList = ProgramPendidikan::orderBy('urutan')->get();
         } catch (\Throwable $e) {

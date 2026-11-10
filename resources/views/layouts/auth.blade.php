@@ -8,6 +8,12 @@
     <meta name="robots" content="noindex, nofollow">
     {{-- Favicon Standar Terpadu SIMPIKAT --}}
     @include('komponen.meta-favicon')
+
+    {{-- Preconnect Font CDNs (Optimasi DNS & TLS Handshake) --}}
+    <link rel="preconnect" href="https://api.fontshare.com" crossorigin>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="bg-mesh antialiased">

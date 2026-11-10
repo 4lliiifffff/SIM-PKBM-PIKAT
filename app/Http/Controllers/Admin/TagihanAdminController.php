@@ -66,15 +66,20 @@ class TagihanAdminController extends Controller
             ->paginate(20)
             ->withQueryString();
 
-        // Statistik Cepat untuk Bento Card
-        $totalDiterbitkan = TagihanPembayaran::whereYear('tanggal_tagihan', $tahun)->count();
+        // Statistik Cepat Terkonsolidasi untuk Bento Card (1 Query Efisien)
+        $statTahunan = TagihanPembayaran::whereYear('tanggal_tagihan', $tahun)
+            ->selectRaw("
+                COUNT(*) as total_diterbitkan,
+                SUM(CASE WHEN status = 'lunas' THEN 1 ELSE 0 END) as total_lunas,
+                SUM(CASE WHEN status IN ('belum_dibayar', 'dicicil', 'menunggu_konfirmasi', 'ditolak') THEN nominal_tagihan ELSE 0 END) as nominal_tertunggak,
+                SUM(total_terbayar) as nominal_terbayar
+            ")->first();
+
+        $totalDiterbitkan = (int) ($statTahunan->total_diterbitkan ?? 0);
+        $totalLunas = (int) ($statTahunan->total_lunas ?? 0);
+        $nominalTertunggak = (float) ($statTahunan->nominal_tertunggak ?? 0);
+        $nominalTerbayar = (float) ($statTahunan->nominal_terbayar ?? 0);
         $totalMenungguVerifikasi = TagihanPembayaran::where('status', 'menunggu_konfirmasi')->count();
-        $totalLunas = TagihanPembayaran::whereYear('tanggal_tagihan', $tahun)->where('status', 'lunas')->count();
-        $nominalTertunggak = (float) TagihanPembayaran::whereYear('tanggal_tagihan', $tahun)
-            ->whereIn('status', ['belum_dibayar', 'dicicil', 'menunggu_konfirmasi', 'ditolak'])
-            ->sum('nominal_tagihan');
-        $nominalTerbayar = (float) TagihanPembayaran::whereYear('tanggal_tagihan', $tahun)
-            ->sum('total_terbayar');
 
         // Referensi untuk Modal Form Pembuatan Tagihan
         $daftarMurid = Murid::with('wali')
