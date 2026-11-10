@@ -51,10 +51,15 @@ return Application::configure(basePath: dirname(__DIR__))
                 return route('beranda');
             }
         );
+        $middleware->web(append: [
+            \App\Http\Middleware\WajibGantiPasswordMiddleware::class,
+        ]);
+
         $middleware->alias([
             'role' => RoleMiddleware::class,
             'permission' => PermissionMiddleware::class,
             'role_or_permission' => RoleOrPermissionMiddleware::class,
+            'wajib_ganti_password' => \App\Http\Middleware\WajibGantiPasswordMiddleware::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

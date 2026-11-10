@@ -1233,11 +1233,28 @@ class BukuIndukAdminController extends Controller
         }
 
         try {
-            $passwordBaru = 'password123';
+            $passwordBaru = 'Pikat#' . strtoupper(Str::random(6));
             $wali->update([
                 'kata_sandi' => Hash::make($passwordBaru),
                 'status' => 'aktif',
+                'wajib_ganti_password' => true,
             ]);
+
+            \App\Models\LogAudit::catat(
+                'reset_password_wali',
+                'buku_induk',
+                $wali->id,
+                null,
+                [
+                    'target_wali_id' => $wali->id,
+                    'target_username' => $wali->nama_pengguna,
+                    'murid_id' => $murid->id,
+                    'murid_nama' => $murid->nama_lengkap,
+                    'admin_id' => auth()->id(),
+                    'wajib_ganti_password' => true,
+                    'metode' => 'permohonan_whatsapp_admin',
+                ]
+            );
 
             session()->flash('kredensial_dibuat', [
                 'murid' => [
@@ -1249,11 +1266,11 @@ class BukuIndukAdminController extends Controller
                     'nama' => $wali->nama,
                     'username' => $wali->nama_pengguna,
                     'password' => $passwordBaru,
-                    'tipe' => 'Kata Sandi Berhasil Direset',
+                    'tipe' => 'Kata Sandi Sementara Diterbitkan',
                 ],
             ]);
 
-            return back()->with('sukses', "Kata sandi akun orang tua ({$wali->nama_pengguna}) berhasil direset menjadi 'password123'.");
+            return back()->with('sukses', "Kata sandi sementara akun orang tua ({$wali->nama_pengguna}) berhasil dibuat: {$passwordBaru}. Pengguna wajib mengganti kata sandi saat pertama kali masuk.");
         } catch (\Throwable $e) {
             return back()->with('error', 'Gagal mereset kata sandi: ' . $e->getMessage());
         }

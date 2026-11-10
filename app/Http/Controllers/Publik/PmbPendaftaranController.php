@@ -24,14 +24,14 @@ class PmbPendaftaranController extends Controller
     {
         $request->validate([
             'nama_lengkap' => ['required', 'string', 'max:255'],
-            'nomor_wa' => ['required', 'string', 'max:50'],
+            'nomor_wa' => ['required', 'string', 'min:9', 'max:20', 'regex:/^[0-9+\s\-()]+$/'],
             'kategori_pendaftar' => ['required', 'in:calon_murid,calon_siswa,orang_tua'],
             'tujuan_program' => ['required', 'string', 'max:255'],
             'daerah_asal' => ['required', 'string', 'max:255'],
             'domisili_saat_ini' => ['required', 'string', 'max:255'],
-            'tanggal_lahir' => ['required', 'date'],
+            'tanggal_lahir' => ['required', 'date', 'before:today'],
             'apakah_luar_negeri' => ['nullable', 'boolean'],
-            'catatan_pmb' => ['nullable', 'string'],
+            'catatan_pmb' => ['nullable', 'string', 'max:2000'],
             'berkas_pasfoto' => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
             'berkas_kk' => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp,pdf', 'max:5120'],
             'berkas_akta' => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp,pdf', 'max:5120'],
@@ -43,6 +43,19 @@ class PmbPendaftaranController extends Controller
             'berkas_ijazah' => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp,pdf', 'max:5120'],
             'berkas_rapor' => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp,pdf', 'max:5120'],
             'berkas_surat_psikolog' => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp,pdf', 'max:5120'],
+        ], [
+            'nama_lengkap.required' => 'Nama lengkap calon murid wajib diisi.',
+            'nomor_wa.required' => 'Nomor WhatsApp aktif wajib diisi.',
+            'nomor_wa.regex' => 'Format nomor WhatsApp tidak valid. Masukkan nomor telepon yang benar.',
+            'nomor_wa.min' => 'Nomor WhatsApp minimal 9 digit.',
+            'kategori_pendaftar.required' => 'Pilih kategori pendaftar (calon murid atau orang tua/wali).',
+            'tujuan_program.required' => 'Pilih program pendidikan yang dituju.',
+            'daerah_asal.required' => 'Daerah asal wajib diisi.',
+            'domisili_saat_ini.required' => 'Domisili saat ini wajib diisi.',
+            'tanggal_lahir.required' => 'Tanggal lahir calon murid wajib diisi.',
+            'tanggal_lahir.before' => 'Tanggal lahir harus sebelum hari ini.',
+            'berkas_pasfoto.mimes' => 'Pasfoto harus berformat JPG, JPEG, PNG, atau WebP.',
+            'berkas_pasfoto.max' => 'Ukuran berkas pasfoto maksimal 5 MB.',
         ]);
 
         $nomorPendaftaran = PendaftaranPmb::buatNomorPendaftaranUnik();

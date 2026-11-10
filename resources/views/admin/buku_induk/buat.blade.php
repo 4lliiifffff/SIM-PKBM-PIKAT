@@ -30,8 +30,27 @@
             </a>
         </div>
 
+        {{-- Banner Pesan Validasi --}}
+        @if ($errors->any())
+            <div class="mb-6 p-4 rounded-xl bg-rose-50 border border-rose-200 text-rose-950">
+                <div class="flex items-start gap-3">
+                    <x-komponen.ikon nama="silang" kelas="w-5 h-5 text-rose-600 shrink-0 mt-0.5" />
+                    <div class="space-y-1">
+                        <p class="font-bold text-sm">Terdapat kesalahan pengisian formulir:</p>
+                        <ul class="list-disc list-inside text-xs space-y-0.5 text-rose-800">
+                            @foreach ($errors->all() as $error)
+                                <li>{{ $error }}</li>
+                            @endforeach
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        @endif
+
         {{-- Form --}}
-        <form method="POST" action="{{ route('admin.buku_induk.simpan') }}" enctype="multipart/form-data" class="space-y-6">
+        <form method="POST" action="{{ route('admin.buku_induk.simpan') }}" enctype="multipart/form-data"
+              onsubmit="if (this.dataset.submitting === 'true') { return false; } this.dataset.submitting = 'true'; const btn = this.querySelector('button[type=submit]'); if (btn) { btn.disabled = true; btn.classList.add('opacity-75', 'cursor-not-allowed'); }"
+              class="space-y-6">
             @csrf
 
             {{-- Card Pindai Dokumen Otomatis (Vision AI) --}}
@@ -201,17 +220,17 @@
                 </h3>
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
-                        <label class="block text-xs font-semibold text-muted-600 mb-1.5">Nama Pengguna (Username untuk login)*</label>
+                        <label class="block text-xs font-semibold text-muted-600 mb-1.5">Nama Pengguna (Username untuk login) <span class="text-rose-500 font-bold">*</span></label>
                         <input type="text" name="nama_pengguna" value="{{ old('nama_pengguna') }}" required placeholder="Contoh: nisn atau nama_pendek"
-                               class="w-full px-3 py-2 text-xs border border-surface-border rounded-lg bg-surface-base focus:outline-none focus:border-ink-900 @error('nama_pengguna') border-rose-500 @enderror">
+                               class="w-full px-3 py-2 text-xs border border-surface-border rounded-lg bg-surface-base focus:outline-none focus:border-ink-900 @error('nama_pengguna') border-rose-500 ring-1 ring-rose-500 @enderror">
                         @error('nama_pengguna')
                             <p class="text-rose-500 text-[10px] mt-1">{{ $message }}</p>
                         @enderror
                     </div>
                     <div>
-                        <label class="block text-xs font-semibold text-muted-600 mb-1.5">Alamat Email*</label>
+                        <label class="block text-xs font-semibold text-muted-600 mb-1.5">Alamat Email <span class="text-rose-500 font-bold">*</span></label>
                         <input type="email" name="email" value="{{ old('email') }}" required placeholder="Contoh: murid@simpikat.test"
-                               class="w-full px-3 py-2 text-xs border border-surface-border rounded-lg bg-surface-base focus:outline-none focus:border-ink-900 @error('email') border-rose-500 @enderror">
+                               class="w-full px-3 py-2 text-xs border border-surface-border rounded-lg bg-surface-base focus:outline-none focus:border-ink-900 @error('email') border-rose-500 ring-1 ring-rose-500 @enderror">
                         @error('email')
                             <p class="text-rose-500 text-[10px] mt-1">{{ $message }}</p>
                         @enderror
@@ -257,9 +276,12 @@
                 </h3>
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div class="sm:col-span-2">
-                        <label class="block text-xs font-semibold text-muted-600 mb-1.5">Nama Lengkap*</label>
+                        <label class="block text-xs font-semibold text-muted-600 mb-1.5">Nama Lengkap <span class="text-rose-500 font-bold">*</span></label>
                         <input type="text" name="nama_lengkap" value="{{ old('nama_lengkap') }}" required placeholder="Nama lengkap sesuai akta / ijazah"
-                               class="w-full px-3 py-2 text-xs border border-surface-border rounded-lg bg-surface-base focus:outline-none focus:border-ink-900">
+                               class="w-full px-3 py-2 text-xs border border-surface-border rounded-lg bg-surface-base focus:outline-none focus:border-ink-900 @error('nama_lengkap') border-rose-500 ring-1 ring-rose-500 @enderror">
+                        @error('nama_lengkap')
+                            <p class="text-rose-500 text-[10px] mt-1">{{ $message }}</p>
+                        @enderror
                     </div>
                     <div>
                         <label class="block text-xs font-semibold text-muted-600 mb-1.5">Nama Panggilan</label>
@@ -267,21 +289,30 @@
                                class="w-full px-3 py-2 text-xs border border-surface-border rounded-lg bg-surface-base focus:outline-none focus:border-ink-900">
                     </div>
                     <div>
-                        <label class="block text-xs font-semibold text-muted-600 mb-1.5">Jenis Kelamin*</label>
-                        <select name="jenis_kelamin" required class="w-full px-3 py-2 text-xs border border-surface-border rounded-lg bg-surface-base focus:outline-none focus:border-ink-900">
+                        <label class="block text-xs font-semibold text-muted-600 mb-1.5">Jenis Kelamin <span class="text-rose-500 font-bold">*</span></label>
+                        <select name="jenis_kelamin" required class="w-full px-3 py-2 text-xs border border-surface-border rounded-lg bg-surface-base focus:outline-none focus:border-ink-900 @error('jenis_kelamin') border-rose-500 ring-1 ring-rose-500 @enderror">
                             <option value="L" {{ old('jenis_kelamin') == 'L' ? 'selected' : '' }}>Laki-laki</option>
                             <option value="P" {{ old('jenis_kelamin') == 'P' ? 'selected' : '' }}>Perempuan</option>
                         </select>
+                        @error('jenis_kelamin')
+                            <p class="text-rose-500 text-[10px] mt-1">{{ $message }}</p>
+                        @enderror
                     </div>
                     <div>
-                        <label class="block text-xs font-semibold text-muted-600 mb-1.5">Tempat Lahir*</label>
+                        <label class="block text-xs font-semibold text-muted-600 mb-1.5">Tempat Lahir <span class="text-rose-500 font-bold">*</span></label>
                         <input type="text" name="tempat_lahir" value="{{ old('tempat_lahir') }}" required placeholder="Contoh: Jakarta"
-                               class="w-full px-3 py-2 text-xs border border-surface-border rounded-lg bg-surface-base focus:outline-none focus:border-ink-900">
+                               class="w-full px-3 py-2 text-xs border border-surface-border rounded-lg bg-surface-base focus:outline-none focus:border-ink-900 @error('tempat_lahir') border-rose-500 ring-1 ring-rose-500 @enderror">
+                        @error('tempat_lahir')
+                            <p class="text-rose-500 text-[10px] mt-1">{{ $message }}</p>
+                        @enderror
                     </div>
                     <div>
-                        <label class="block text-xs font-semibold text-muted-600 mb-1.5">Tanggal Lahir*</label>
+                        <label class="block text-xs font-semibold text-muted-600 mb-1.5">Tanggal Lahir <span class="text-rose-500 font-bold">*</span></label>
                         <input type="date" name="tanggal_lahir" value="{{ old('tanggal_lahir') }}" required
-                               class="w-full px-3 py-2 text-xs border border-surface-border rounded-lg bg-surface-base focus:outline-none focus:border-ink-900">
+                               class="w-full px-3 py-2 text-xs border border-surface-border rounded-lg bg-surface-base focus:outline-none focus:border-ink-900 @error('tanggal_lahir') border-rose-500 ring-1 ring-rose-500 @enderror">
+                        @error('tanggal_lahir')
+                            <p class="text-rose-500 text-[10px] mt-1">{{ $message }}</p>
+                        @enderror
                     </div>
                     <div>
                         <label class="block text-xs font-semibold text-muted-600 mb-1.5">Nomor Induk Murid (NIS Lokal PKBM - Opsional)</label>
@@ -318,23 +349,29 @@
                 </h3>
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
-                        <label class="block text-xs font-semibold text-muted-600 mb-1.5">Nomor WhatsApp / HP*</label>
+                        <label class="block text-xs font-semibold text-muted-600 mb-1.5">Nomor WhatsApp / HP <span class="text-rose-500 font-bold">*</span></label>
                         <input type="text" name="nomor_wa" value="{{ old('nomor_wa') }}" required placeholder="Contoh: 0812xxxxxxxx"
-                               class="w-full px-3 py-2 text-xs border border-surface-border rounded-lg bg-surface-base focus:outline-none focus:border-ink-900">
+                               class="w-full px-3 py-2 text-xs border border-surface-border rounded-lg bg-surface-base focus:outline-none focus:border-ink-900 @error('nomor_wa') border-rose-500 ring-1 ring-rose-500 @enderror">
+                        @error('nomor_wa')
+                            <p class="text-rose-500 text-[10px] mt-1">{{ $message }}</p>
+                        @enderror
                     </div>
                     <div>
-                        <label class="block text-xs font-semibold text-muted-600 mb-1.5">Program Pendidikan*</label>
-                        <select name="program_pendidikan" required class="w-full px-3 py-2 text-xs border border-surface-border rounded-lg bg-surface-base focus:outline-none focus:border-ink-900">
+                        <label class="block text-xs font-semibold text-muted-600 mb-1.5">Program Pendidikan <span class="text-rose-500 font-bold">*</span></label>
+                        <select name="program_pendidikan" required class="w-full px-3 py-2 text-xs border border-surface-border rounded-lg bg-surface-base focus:outline-none focus:border-ink-900 @error('program_pendidikan') border-rose-500 ring-1 ring-rose-500 @enderror">
                             @foreach($paketList as $paket)
                                 <option value="{{ $paket->judul }}" {{ old('program_pendidikan') == $paket->judul ? 'selected' : '' }}>
                                     {{ $paket->judul }}
                                 </option>
                             @endforeach
                         </select>
+                        @error('program_pendidikan')
+                            <p class="text-rose-500 text-[10px] mt-1">{{ $message }}</p>
+                        @enderror
                     </div>
                     <div>
-                        <label class="block text-xs font-semibold text-muted-600 mb-1.5">Tingkat Kelas Penempatan*</label>
-                        <select name="tingkat_kelas" required class="w-full px-3 py-2 text-xs border border-surface-border rounded-lg bg-surface-base focus:outline-none focus:border-ink-900">
+                        <label class="block text-xs font-semibold text-muted-600 mb-1.5">Tingkat Kelas Penempatan <span class="text-rose-500 font-bold">*</span></label>
+                        <select name="tingkat_kelas" required class="w-full px-3 py-2 text-xs border border-surface-border rounded-lg bg-surface-base focus:outline-none focus:border-ink-900 @error('tingkat_kelas') border-rose-500 ring-1 ring-rose-500 @enderror">
                             <option value="1">Kelas 1 (Paket A)</option>
                             <option value="2">Kelas 2 (Paket A)</option>
                             <option value="3">Kelas 3 (Paket A)</option>
@@ -347,8 +384,11 @@
                             <option value="10" selected>Kelas 10 (Paket C)</option>
                             <option value="11">Kelas 11 (Paket C)</option>
                             <option value="12">Kelas 12 (Paket C)</option>
-
                         </select>
+                        @error('tingkat_kelas')
+                            <p class="text-rose-500 text-[10px] mt-1">{{ $message }}</p>
+                        @enderror
+                    </div>
                     </div>
                     <div class="sm:col-span-2">
                         <div class="mb-4">

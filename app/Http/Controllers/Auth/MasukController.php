@@ -98,6 +98,13 @@ class MasukController extends Controller
 
         $request->session()->regenerate();
 
+        // Cek apakah akun diwajibkan ganti kata sandi sementara
+        if (Auth::user()->wajib_ganti_password) {
+            return redirect()
+                ->route('auth.ganti-kata-sandi-wajib')
+                ->with('peringatan', 'Demi keamanan akun, Anda wajib mengganti kata sandi sementara saat login pertama.');
+        }
+
         $targetUrl = $this->getIntendedUrlValidUntukPeran(Auth::user());
 
         return redirect()->to($targetUrl);

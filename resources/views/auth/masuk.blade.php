@@ -40,7 +40,7 @@
     {{-- Nama Pengguna / Email / NISN --}}
     <div style="margin-bottom:1.25rem;">
         <label for="nama_pengguna" class="label-form">
-            Username / Email / NISN
+            Username / Email / NISN <span style="color:var(--color-rose-500); font-weight:bold;">*</span>
         </label>
         <div class="grup-input">
             <span class="ikon-input" aria-hidden="true">
@@ -70,7 +70,7 @@
     <div style="margin-bottom:1.25rem;">
         <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:0.5rem;">
             <label for="kata_sandi" class="label-form" style="margin-bottom:0;">
-                Kata Sandi
+                Kata Sandi <span style="color:var(--color-rose-500); font-weight:bold;">*</span>
             </label>
             <a href="{{ route('auth.lupa-kata-sandi') }}"
                style="font-size:0.75rem; color:#1B3A78; text-decoration:none; font-weight:600; transition:opacity 200ms ease;"
@@ -151,6 +151,22 @@
                     passwordInput.type = 'password';
                     eyeOpen.style.display = 'block';
                     eyeClosed.style.display = 'none';
+                }
+            });
+        }
+
+        const loginForm = document.getElementById('form-login');
+        if (loginForm) {
+            loginForm.addEventListener('submit', function(e) {
+                const btnSubmit = loginForm.querySelector('.btn-login');
+                if (btnSubmit) {
+                    if (btnSubmit.dataset.submitting === 'true') {
+                        e.preventDefault();
+                        return false;
+                    }
+                    btnSubmit.dataset.submitting = 'true';
+                    btnSubmit.classList.add('opacity-75');
+                    btnSubmit.innerHTML = 'Memproses Masuk...';
                 }
             });
         }

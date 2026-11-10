@@ -14,7 +14,7 @@
 | **Teknologi Utama** | PHP 8.2+, Laravel 11/12 (MVC), MySQL 8.0, Blade Engine, Tailwind CSS, Alpine.js, Vanilla JS |
 | **Metodologi Pengembangan** | **Agile Development Lifecycle (Metodologi Agile)** |
 | **Pustaka Utama** | `spatie/laravel-permission` (RBAC), `setasign/fpdi` & `setasign/fpdf` (PDF Engine & Merger) |
-| **Terakhir Diperbarui** | 2026-11-05 |
+| **Terakhir Diperbarui** | 2026-11-10 |
 | **Status Keseluruhan** | **Produksi & Terintegrasi Penuh (100% Fitur Inti Beroperasi)** |
 
 ---
@@ -2432,6 +2432,61 @@ esources/views/admin/dashboard.blade.php telah beralih ke status_murid.
   6. **Verifikasi Jalur Rute Publik**:
      - Seluruh rute publik (`/`, `/program`, `/program/{slug}`, `/berita`, `/galeri`, `/kontak`, `/pmb/daftar`) terverifikasi sukses merespon HTTP Status 200 OK tanpa error.
      - 100% bebas dari karakter em-dash (`—` atau `–`).
+
+### Tahap 28: Revisi Fitur Lupa Password via WhatsApp Admin Resmi & Penegakan Rotasi Kredensial Wajib (Zero Email Token & Mandatory Password Rotation)
+- **Waktu Pelaksanaan**: 10 November 2026.
+- **Tujuan**: Menghapus seluruh mekanisme pemulihan kata sandi berbasis tautan konfirmasi email dan menggantinya dengan alur resmi kontak langsung ke WhatsApp Admin terverifikasi, disertai penegakan keamanan rotasi kredensial wajib (`wajib_ganti_password`) pada saat login pertama kali.
+- **Tindakan Penyempurnaan yang Diterapkan**:
+  1. **Migrasi Skema Basis Data & Model Pengguna**:
+     - Membuat migrasi `database/migrations/2026_11_10_000001_tambah_kolom_wajib_ganti_password.php` untuk menambahkan kolom `wajib_ganti_password` (boolean, default false) pada tabel `pengguna`.
+     - Memperbarui model [Pengguna.php](file:///c:/laragon/www/SIMPIKAT/app/Models/Pengguna.php) dengan mendaftarkan `'wajib_ganti_password'` pada `$fillable` dan `$casts`.
+  2. **Pengembangan Middleware Keamanan Rotasi Kredensial**:
+     - Membangun [WajibGantiPasswordMiddleware.php](file:///c:/laragon/www/SIMPIKAT/app/Http/Middleware/WajibGantiPasswordMiddleware.php) yang mencegat setiap request dari akun terautentikasi yang memiliki status `wajib_ganti_password === true`, dan memaksanya tetap berada di antarmuka pembaruan kata sandi wajib hingga kata sandi baru tersimpan.
+     - Mendaftarkan middleware ke dalam pipeline web dan alias route pada [bootstrap/app.php](file:///c:/laragon/www/SIMPIKAT/bootstrap/app.php).
+  3. **Pengembangan Kontroler Autentikasi Baru**:
+     - Membangun [LupaKataSandiController.php](file:///c:/laragon/www/SIMPIKAT/app/Http/Controllers/Auth/LupaKataSandiController.php) untuk merender antarmuka panduan pemulihan via WhatsApp dengan nomor telepon admin terpusat dari konfigurasi `setting('wa_admin_phone')` dan template permohonan dinamis.
+     - Membangun [GantiKataSandiWajibController.php](file:///c:/laragon/www/SIMPIKAT/app/Http/Controllers/Auth/GantiKataSandiWajibController.php) untuk menangani validasi kata sandi sementara, input kata sandi baru (minimal 8 karakter alfanumerik), reset flag `wajib_ganti_password = false`, dan redirect otomatis ke dashboard peran terkait.
+     - Memperbarui [MasukController.php](file:///c:/laragon/www/SIMPIKAT/app/Http/Controllers/Auth/MasukController.php) agar mendeteksi status `wajib_ganti_password` segera setelah login berhasil.
+  4. **Pembaruan Fitur Reset Kata Sandi Administrator**:
+     - Memperbarui [PenggunaAdminController.php](file:///c:/laragon/www/SIMPIKAT/app/Http/Controllers/Admin/PenggunaAdminController.php) pada method `gantiPassword()` dengan dua opsi: pembuatan otomatis kata sandi sementara yang aman (format `Pikat#XXXXXX`) atau penentuan kata sandi sementara manual.
+     - Mengaktifkan penanda `wajib_ganti_password = true`, mencatat eksekusi ke `LogAudit::catat()`, dan mem-flash kredensial sementara sekali lihat ke session.
+     - Memperbarui antarmuka [resources/views/admin/pengguna/index.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/admin/pengguna/index.blade.php) dengan banner pop-up kredensial sementara berfitur salin 1-klik (`navigator.clipboard`) serta modal reset adaptif.
+     - Menyelaraskan [BukuIndukAdminController.php](file:///c:/laragon/www/SIMPIKAT/app/Http/Controllers/Admin/BukuIndukAdminController.php) pada method `resetPasswordWali()`.
+  5. **Standardisasi Tampilan Antarmuka Pengguna**:
+     - Membangun ulang [resources/views/auth/lupa-kata-sandi.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/auth/lupa-kata-sandi.blade.php) dengan generator permohonan WhatsApp interaktif Alpine.js, tombol resmi WhatsApp Ionicons, 4 langkah alur terverifikasi, dan bebas formulir email.
+     - Membangun [resources/views/auth/ganti-kata-sandi-wajib.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/auth/ganti-kata-sandi-wajib.blade.php) dengan indikator kekuatan kata sandi, toggle penglihatan mata, dan responsivitas mobile-first.
+  6. **Pengujian Menyeluruh (Automated Feature Testing)**:
+     - Membuat suite pengujian [tests/Feature/PemulihanKataSandiWhatsAppDanRotasiWajibTest.php](file:///c:/laragon/www/SIMPIKAT/tests/Feature/PemulihanKataSandiWhatsAppDanRotasiWajibTest.php) mencakup 5 skenario inti.
+     - Hasil uji: **5/5 tests PASSED (100% lolos)**.
+     - 100% bebas dari karakter em-dash (`—` atau `–`).
+
+### Tahap 29: Audit Menyeluruh & Penguatan Sistem Validasi Komprehensif (Frontend, Backend, Integritas Relasional, dan Proteksi Pengiriman Ganda)
+- **Waktu Pelaksanaan**: 10 November 2026.
+- **Tujuan**: Mengaudit dan menyempurnakan seluruh sistem validasi formulir di seluruh tingkatan aplikasi (frontend, server-side, relasional/integritas, otorisasi peran, penanda visual asterisk wajib, pelestarian input lama, kamus bahasa Indonesia baku, dan pencegahan pengiriman ganda).
+- **Tindakan Penyempurnaan yang Diterapkan**:
+  1. **Pengayaan Kamus Atribut Bahasa Indonesia (`lang/id/validation.php`)**:
+     - Mendaftarkan lebih dari 60 atribut lokal ke dalam array `attributes` (seperti `nama_lengkap`, `nama_pengguna`, `nomor_wa`, `tujuan_program`, `tingkat_kelas`, `nominal`, `tanggal_lahir`, `file_bukti`, `pasfoto`, `kategori_id`, `rombel_id`, `tutor_id`, dsb.).
+     - Menghilangkan nama kolom basis data mentah pada pesan galat validasi Laravel sehingga pesan otomatis terbaca ramah dan formal bagi pengguna akhir.
+  2. **Validasi Formulir PMB Publik (`PmbPendaftaranController.php` & `daftar.blade.php`)**:
+     - Menambahkan aturan ketat `before:today` pada tanggal lahir dan pola regex `pattern="[0-9+\s\-()]{9,20}"` pada nomor WhatsApp.
+     - Menambahkan penanda visual required `<span class="text-status-crimson font-bold">*</span>` pada seluruh label wajib.
+     - Menambahkan highlight garis merah `@error(...)` dan pesan kesalahan inline yang spesifik.
+     - Menerapkan perlindungan anti-double submit berbasis status Alpine.js `sedangKirim`.
+  3. **Validasi Kontak Publik (`FormKontakRequest.php`)**:
+     - Menyelaraskan aturan `tujuan_program` dengan domain murni PKBM Pintar Berbakat (`Paket A, Paket B, Paket C, Lainnya`) dan menghapus opsi kursus vokasi yang tidak relevan.
+  4. **Pencegahan Pengiriman Ganda Global pada Modal Operasional (`modal-operasional.blade.php`)**:
+     - Memperbarui wrapper form modal dengan pencegahan double submission otomatis: tombol submit dinonaktifkan (`disabled = true`, `opacity-75`, `cursor-not-allowed`) setelah klik pertama untuk mencegah duplikasi data transaksi kas, tagihan, atau mutasi siswa.
+  5. **Penguatan Validasi Formulir Buku Induk (`buat.blade.php` & `edit.blade.php`)**:
+     - Menyediakan banner ringkasan kesalahan `@if($errors->any())` di bagian atas formulir.
+     - Menambahkan smart auto-switching tab pada `edit.blade.php` berbasis `$errors->hasAny([...])` sehingga jika terjadi kegagalan validasi pada tab Sehat & Didik, Orang Tua & Wali, atau Hobi, formulir otomatis berpindah ke tab yang memuat kesalahan disertai indikator titik merah berdenyut pada tab navigasi.
+     - Menambahkan penanda asterisk visual `<span class="text-rose-500 font-bold">*</span>` dan highlight garis merah `@error` pada seluruh input wajib.
+  6. **Penguatan Validasi Profil dan Ganti Password (`profil.blade.php` Admin, Tutor, Murid, Orang Tua)**:
+     - Menerapkan penanda required asterisk, pesan error inline, dan pencegahan double-submit pada seluruh formulir pembaruan profil dan rotasi kata sandi di 4 portal peran.
+  7. **Pengujian Otomatis Komprehensif (`AuditValidasiFormulirAplikasiTest.php`)**:
+     - Mengembangkan suite pengujian yang mencakup 8 skenario pengujian kritis: penolakan form PMB kosong, penolakan tanggal lahir masa depan & format WA non-numerik, penolakan form kontak tanpa kategori, penolakan program non-kesetaraan, penolakan login kredensial kosong, penolakan username & email duplikat pada Buku Induk, penolakan nominal nol/negatif pada kas keuangan, dan pemblokiran akses rute admin bagi pengguna tanpa otorisasi.
+     - Hasil pengujian: **8/8 tests PASSED (100% lolos, 30 assertions)**.
+     - Pengujian regresi `KontakPublikTest` dan `LoginFleksibelSiswaTest`: **9/9 tests PASSED (100% lolos, 35 assertions)**.
+     - 100% patuh aturan: bebas karakter em-dash (`—` atau `–`), Bahasa Indonesia baku, dan tata letak mobile-first.
 
 ---
 

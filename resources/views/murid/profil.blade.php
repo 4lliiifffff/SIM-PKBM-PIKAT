@@ -40,7 +40,9 @@
                     Informasi Akun
                 </h3>
 
-                <form action="{{ route('murid.profil.perbarui') }}" method="POST" enctype="multipart/form-data" class="space-y-5">
+                <form action="{{ route('murid.profil.perbarui') }}" method="POST" enctype="multipart/form-data"
+                      onsubmit="if (this.dataset.submitting === 'true') { return false; } this.dataset.submitting = 'true'; const btn = this.querySelector('button[type=submit]'); if (btn) { btn.disabled = true; btn.classList.add('opacity-75', 'cursor-not-allowed'); }"
+                      class="space-y-5">
                     @csrf
                     @method('PUT')
 
@@ -97,7 +99,9 @@
                     Ganti Kata Sandi
                 </h3>
 
-                <form action="{{ route('murid.profil.ganti-password') }}" method="POST" class="space-y-4">
+                <form action="{{ route('murid.profil.ganti-password') }}" method="POST"
+                      onsubmit="if (this.dataset.submitting === 'true') { return false; } this.dataset.submitting = 'true'; const btn = this.querySelector('button[type=submit]'); if (btn) { btn.disabled = true; btn.classList.add('opacity-75', 'cursor-not-allowed'); }"
+                      class="space-y-4">
                     @csrf
                     @method('PUT')
 

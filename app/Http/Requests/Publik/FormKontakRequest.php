@@ -41,7 +41,7 @@ class FormKontakRequest extends FormRequest
                 'domisili_saat_ini' => ['nullable', 'string', 'max:100'],
                 'tanggal_lahir' => ['nullable', 'date', 'before:today'],
                 'apakah_luar_negeri' => ['sometimes', 'boolean'],
-                'tujuan_program' => ['required', 'string', 'in:Paket A,Paket B,Paket C,Kursus Vokasi,Lainnya'],
+                'tujuan_program' => ['required', 'string', 'in:Paket A,Paket B,Paket C,Lainnya'],
             ]);
         }
 

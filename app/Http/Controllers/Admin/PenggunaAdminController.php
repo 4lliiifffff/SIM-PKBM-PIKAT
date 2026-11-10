@@ -12,6 +12,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
 use Illuminate\View\View;
@@ -266,6 +267,7 @@ class PenggunaAdminController extends Controller
 
     /**
      * Reset kata sandi pengguna secara langsung oleh Administrator / Admin.
+     * Menerapkan kebijakan kredensial sementara dan rotasi wajib pada login pertama.
      */
     public function gantiPassword(Request $request, Pengguna $pengguna): RedirectResponse
     {
@@ -273,15 +275,25 @@ class PenggunaAdminController extends Controller
             return back()->with('error', 'Hanya Administrator Utama yang berwenang mereset kata sandi akun Administrator.');
         }
 
-        $request->validate([
-            'kata_sandi_baru' => ['required', 'string', Password::min(6)],
-        ], [
-            'kata_sandi_baru.required' => 'Kata sandi baru wajib diisi.',
-            'kata_sandi_baru.min' => 'Kata sandi minimal 6 karakter.',
-        ]);
+        $modeReset = $request->input('mode_reset', 'otomatis');
+
+        if ($modeReset === 'manual' || $request->filled('kata_sandi_baru')) {
+            $request->validate([
+                'kata_sandi_baru' => ['required', 'string', Password::min(6)],
+            ], [
+                'kata_sandi_baru.required' => 'Kata sandi baru wajib diisi apabila memilih input manual.',
+                'kata_sandi_baru.min' => 'Kata sandi minimal 6 karakter.',
+            ]);
+
+            $kataSandiSementara = $request->kata_sandi_baru;
+        } else {
+            // Pembuatan kata sandi sementara yang aman secara otomatis
+            $kataSandiSementara = 'Pikat#' . Str::random(6);
+        }
 
         $pengguna->update([
-            'kata_sandi' => Hash::make($request->kata_sandi_baru),
+            'kata_sandi' => Hash::make($kataSandiSementara),
+            'wajib_ganti_password' => true,
         ]);
 
         LogAudit::catat(
@@ -289,10 +301,29 @@ class PenggunaAdminController extends Controller
             'manajemen_pengguna',
             $pengguna->id,
             null,
-            ['target' => $pengguna->nama_pengguna]
+            [
+                'target_id' => $pengguna->id,
+                'target_nama_pengguna' => $pengguna->nama_pengguna,
+                'target_nama' => $pengguna->nama,
+                'target_peran' => $pengguna->peran,
+                'admin_eksekutor' => auth()->user()->nama_pengguna,
+                'mode_reset' => $modeReset,
+                'wajib_ganti_password' => true,
+            ]
         );
 
-        return back()->with('sukses', "Kata sandi untuk pengguna {$pengguna->nama_pengguna} ({$pengguna->nama}) berhasil direset.");
+        $kredensialSementara = [
+            'nama' => $pengguna->nama,
+            'nama_pengguna' => $pengguna->nama_pengguna,
+            'peran' => $pengguna->label_peran,
+            'email' => $pengguna->email,
+            'kata_sandi_sementara' => $kataSandiSementara,
+            'waktu' => now()->translatedFormat('d F Y, H:i:s'),
+        ];
+
+        return back()
+            ->with('sukses', "Kata sandi untuk pengguna {$pengguna->nama_pengguna} ({$pengguna->nama}) berhasil direset. Pengguna wajib mengganti kata sandi pada login berikutnya.")
+            ->with('kredensial_sementara_dibuat', $kredensialSementara);
     }
 
     /**

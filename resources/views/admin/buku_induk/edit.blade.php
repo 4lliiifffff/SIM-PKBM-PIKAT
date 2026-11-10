@@ -13,7 +13,19 @@
 @endsection
 
 @section('konten')
-    <div class="max-w-5xl mx-auto" x-data="{ tab: 'diri' }">
+    @php
+        $tabAwal = 'diri';
+        if ($errors->hasAny(['tinggi_badan', 'berat_badan', 'golongan_darah', 'penyakit_pernah_diderita', 'kelainan_jasmani', 'pendidikan_sebelumnya_lulusan', 'pendidikan_sebelumnya_tanggal_ijazah', 'pendidikan_sebelumnya_nomor_ijazah', 'pendidikan_sebelumnya_lama_belajar'])) {
+            $tabAwal = 'kesehatan';
+        } elseif ($errors->hasAny(['nama_ayah', 'nama_ibu', 'nama_wali', 'wali_id', 'hubungan_wali', 'pekerjaan_ayah', 'pekerjaan_ibu', 'penghasilan_ayah', 'penghasilan_ibu', 'telepon_ayah', 'telepon_ibu', 'telepon_wali'])) {
+            $tabAwal = 'keluarga';
+        } elseif ($errors->hasAny(['kesenian', 'olahraga', 'kemasyarakatan', 'organisasi', 'melanjutkan_ke', 'bekerja_pada'])) {
+            $tabAwal = 'kegemaran';
+        } elseif ($errors->hasAny(['beasiswa', 'prestasi', 'meninggalkan_alasan', 'meninggalkan_tanggal'])) {
+            $tabAwal = 'prestasi';
+        }
+    @endphp
+    <div class="max-w-5xl mx-auto" x-data="{ tab: '{{ $tabAwal }}' }">
         {{-- Header Halaman --}}
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-8">
             <div>
@@ -32,8 +44,27 @@
             </div>
         </div>
 
+        {{-- Banner Pesan Validasi --}}
+        @if ($errors->any())
+            <div class="mb-6 p-4 rounded-xl bg-rose-50 border border-rose-200 text-rose-950">
+                <div class="flex items-start gap-3">
+                    <x-komponen.ikon nama="silang" kelas="w-5 h-5 text-rose-600 shrink-0 mt-0.5" />
+                    <div class="space-y-1">
+                        <p class="font-bold text-sm">Terdapat kesalahan pengisian formulir:</p>
+                        <ul class="list-disc list-inside text-xs space-y-0.5 text-rose-800">
+                            @foreach ($errors->all() as $error)
+                                <li>{{ $error }}</li>
+                            @endforeach
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        @endif
+
         {{-- Form Edit --}}
-        <form method="POST" action="{{ route('admin.buku_induk.update', $murid->id) }}" enctype="multipart/form-data" class="space-y-8">
+        <form method="POST" action="{{ route('admin.buku_induk.update', $murid->id) }}" enctype="multipart/form-data"
+              onsubmit="if (this.dataset.submitting === 'true') { return false; } this.dataset.submitting = 'true'; const btn = this.querySelector('button[type=submit]'); if (btn) { btn.disabled = true; btn.classList.add('opacity-75', 'cursor-not-allowed'); }"
+              class="space-y-8">
             @csrf
             @method('PUT')
 
@@ -205,24 +236,39 @@
             {{-- Tab Navigation --}}
             <div class="flex flex-wrap border-b border-surface-border gap-2 mb-6">
                 <button type="button" @click="tab = 'diri'" :class="tab === 'diri' ? 'border-ink-900 text-ink-900' : 'border-transparent text-muted-600 hover:text-ink-900'"
-                        class="px-4 py-2 text-xs font-bold uppercase tracking-wider border-b-2 transition-all">
-                    A-B. Diri & Tinggal
+                        class="px-4 py-2 text-xs font-bold uppercase tracking-wider border-b-2 transition-all flex items-center gap-1.5">
+                    <span>A-B. Diri & Tinggal</span>
+                    @if($errors->hasAny(['nama_lengkap', 'nama_panggilan', 'nomor_induk', 'nik', 'nisn', 'jenis_kelamin', 'tempat_lahir', 'tanggal_lahir', 'agama', 'kewarganegaraan', 'anak_keberapa', 'status_yatim', 'bahasa_harian', 'alamat_lengkap', 'nomor_wa', 'email', 'tinggal_dengan', 'jarak_sekolah']))
+                        <span class="w-2 h-2 rounded-full bg-rose-500 inline-block animate-pulse"></span>
+                    @endif
                 </button>
                 <button type="button" @click="tab = 'kesehatan'" :class="tab === 'kesehatan' ? 'border-ink-900 text-ink-900' : 'border-transparent text-muted-600 hover:text-ink-900'"
-                        class="px-4 py-2 text-xs font-bold uppercase tracking-wider border-b-2 transition-all">
-                    C-D. Sehat & Didik
+                        class="px-4 py-2 text-xs font-bold uppercase tracking-wider border-b-2 transition-all flex items-center gap-1.5">
+                    <span>C-D. Sehat & Didik</span>
+                    @if($errors->hasAny(['golongan_darah', 'tinggi_badan', 'berat_badan', 'penyakit_diderita', 'kelainan_jasmani', 'pendidikan_sebelumnya_lulusan', 'pendidikan_sebelumnya_tanggal_sttb', 'pendidikan_sebelumnya_nomor_sttb', 'pendidikan_sebelumnya_lama_belajar', 'pindahan_dari_sekolah', 'pindahan_alasan', 'nomor_surat_pernyataan', 'tingkat_kelas_pengajuan']))
+                        <span class="w-2 h-2 rounded-full bg-rose-500 inline-block animate-pulse"></span>
+                    @endif
                 </button>
                 <button type="button" @click="tab = 'keluarga'" :class="tab === 'keluarga' ? 'border-ink-900 text-ink-900' : 'border-transparent text-muted-600 hover:text-ink-900'"
-                        class="px-4 py-2 text-xs font-bold uppercase tracking-wider border-b-2 transition-all">
-                    E-G. Orang Tua & Wali
+                        class="px-4 py-2 text-xs font-bold uppercase tracking-wider border-b-2 transition-all flex items-center gap-1.5">
+                    <span>E-G. Orang Tua & Wali</span>
+                    @if($errors->hasAny(['nama_ayah', 'nama_ibu', 'nama_wali', 'wali_id', 'hubungan_wali', 'pekerjaan_ayah', 'pekerjaan_ibu', 'penghasilan_ayah', 'penghasilan_ibu', 'telepon_ayah', 'telepon_ibu', 'telepon_wali']))
+                        <span class="w-2 h-2 rounded-full bg-rose-500 inline-block animate-pulse"></span>
+                    @endif
                 </button>
                 <button type="button" @click="tab = 'kegemaran'" :class="tab === 'kegemaran' ? 'border-ink-900 text-ink-900' : 'border-transparent text-muted-600 hover:text-ink-900'"
-                        class="px-4 py-2 text-xs font-bold uppercase tracking-wider border-b-2 transition-all">
-                    H-J. Hobi & Rencana
+                        class="px-4 py-2 text-xs font-bold uppercase tracking-wider border-b-2 transition-all flex items-center gap-1.5">
+                    <span>H-J. Hobi & Rencana</span>
+                    @if($errors->hasAny(['kesenian', 'olahraga', 'kemasyarakatan', 'organisasi', 'melanjutkan_ke', 'bekerja_pada']))
+                        <span class="w-2 h-2 rounded-full bg-rose-500 inline-block animate-pulse"></span>
+                    @endif
                 </button>
                 <button type="button" @click="tab = 'prestasi'" :class="tab === 'prestasi' ? 'border-ink-900 text-ink-900' : 'border-transparent text-muted-600 hover:text-ink-900'"
-                        class="px-4 py-2 text-xs font-bold uppercase tracking-wider border-b-2 transition-all">
-                    K-L. Prestasi & Lain
+                        class="px-4 py-2 text-xs font-bold uppercase tracking-wider border-b-2 transition-all flex items-center gap-1.5">
+                    <span>K-L. Prestasi & Lain</span>
+                    @if($errors->hasAny(['beasiswa', 'prestasi', 'meninggalkan_alasan', 'meninggalkan_tanggal']))
+                        <span class="w-2 h-2 rounded-full bg-rose-500 inline-block animate-pulse"></span>
+                    @endif
                 </button>
             </div>
 
@@ -232,8 +278,11 @@
                     <h3 class="text-sm font-bold text-ink-900 uppercase tracking-wider border-b border-surface-border pb-2 mb-4">A. Keterangan Tentang Diri Murid</h3>
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div>
-                            <label class="block text-xs font-semibold text-muted-600 mb-1">Nama Lengkap*</label>
-                            <input type="text" name="nama_lengkap" value="{{ old('nama_lengkap', $murid->nama_lengkap) }}" required class="w-full px-3 py-2 text-xs border border-surface-border rounded-lg bg-surface-base focus:outline-none">
+                            <label class="block text-xs font-semibold text-muted-600 mb-1">Nama Lengkap <span class="text-rose-500 font-bold">*</span></label>
+                            <input type="text" name="nama_lengkap" value="{{ old('nama_lengkap', $murid->nama_lengkap) }}" required class="w-full px-3 py-2 text-xs border border-surface-border rounded-lg bg-surface-base focus:outline-none @error('nama_lengkap') border-rose-500 ring-1 ring-rose-500 @enderror">
+                            @error('nama_lengkap')
+                                <p class="text-rose-500 text-[10px] mt-1">{{ $message }}</p>
+                            @enderror
                         </div>
                         <div>
                             <label class="block text-xs font-semibold text-muted-600 mb-1">Nama Panggilan</label>
@@ -245,26 +294,41 @@
                         </div>
                         <div>
                             <label class="block text-xs font-semibold text-muted-600 mb-1">Nomor Induk Kependudukan (NIK 16 Digit)</label>
-                            <input type="text" name="nik" value="{{ old('nik', $murid->nik) }}" maxlength="16" placeholder="Contoh: 3273010108000002" class="w-full px-3 py-2 text-xs font-mono border border-surface-border rounded-lg bg-surface-base focus:outline-none">
+                            <input type="text" name="nik" value="{{ old('nik', $murid->nik) }}" maxlength="16" placeholder="Contoh: 3273010108000002" class="w-full px-3 py-2 text-xs font-mono border border-surface-border rounded-lg bg-surface-base focus:outline-none @error('nik') border-rose-500 ring-1 ring-rose-500 @enderror">
+                            @error('nik')
+                                <p class="text-rose-500 text-[10px] mt-1">{{ $message }}</p>
+                            @enderror
                         </div>
                         <div>
                             <label class="block text-xs font-semibold text-muted-600 mb-1">NISN (Nomor Induk Murid Nasional Kemendikbud)</label>
-                            <input type="text" name="nisn" value="{{ old('nisn', $murid->nisn) }}" maxlength="10" placeholder="10 Digit NISN (atau kosongkan jika antrean baru)" class="w-full px-3 py-2 text-xs font-mono border border-surface-border rounded-lg bg-surface-base focus:outline-none">
+                            <input type="text" name="nisn" value="{{ old('nisn', $murid->nisn) }}" maxlength="10" placeholder="10 Digit NISN (atau kosongkan jika antrean baru)" class="w-full px-3 py-2 text-xs font-mono border border-surface-border rounded-lg bg-surface-base focus:outline-none @error('nisn') border-rose-500 ring-1 ring-rose-500 @enderror">
+                            @error('nisn')
+                                <p class="text-rose-500 text-[10px] mt-1">{{ $message }}</p>
+                            @enderror
                         </div>
                         <div>
-                            <label class="block text-xs font-semibold text-muted-600 mb-1">Jenis Kelamin*</label>
-                            <select name="jenis_kelamin" required class="w-full px-3 py-2 text-xs border border-surface-border rounded-lg bg-surface-base focus:outline-none">
-                                <option value="L" {{ $murid->jenis_kelamin == 'L' ? 'selected' : '' }}>Laki-laki</option>
-                                <option value="P" {{ $murid->jenis_kelamin == 'P' ? 'selected' : '' }}>Perempuan</option>
+                            <label class="block text-xs font-semibold text-muted-600 mb-1">Jenis Kelamin <span class="text-rose-500 font-bold">*</span></label>
+                            <select name="jenis_kelamin" required class="w-full px-3 py-2 text-xs border border-surface-border rounded-lg bg-surface-base focus:outline-none @error('jenis_kelamin') border-rose-500 ring-1 ring-rose-500 @enderror">
+                                <option value="L" {{ old('jenis_kelamin', $murid->jenis_kelamin) == 'L' ? 'selected' : '' }}>Laki-laki</option>
+                                <option value="P" {{ old('jenis_kelamin', $murid->jenis_kelamin) == 'P' ? 'selected' : '' }}>Perempuan</option>
                             </select>
+                            @error('jenis_kelamin')
+                                <p class="text-rose-500 text-[10px] mt-1">{{ $message }}</p>
+                            @enderror
                         </div>
                         <div>
-                            <label class="block text-xs font-semibold text-muted-600 mb-1">Tempat Lahir*</label>
-                            <input type="text" name="tempat_lahir" value="{{ old('tempat_lahir', $murid->tempat_lahir) }}" required class="w-full px-3 py-2 text-xs border border-surface-border rounded-lg bg-surface-base focus:outline-none">
+                            <label class="block text-xs font-semibold text-muted-600 mb-1">Tempat Lahir <span class="text-rose-500 font-bold">*</span></label>
+                            <input type="text" name="tempat_lahir" value="{{ old('tempat_lahir', $murid->tempat_lahir) }}" required class="w-full px-3 py-2 text-xs border border-surface-border rounded-lg bg-surface-base focus:outline-none @error('tempat_lahir') border-rose-500 ring-1 ring-rose-500 @enderror">
+                            @error('tempat_lahir')
+                                <p class="text-rose-500 text-[10px] mt-1">{{ $message }}</p>
+                            @enderror
                         </div>
                         <div>
-                            <label class="block text-xs font-semibold text-muted-600 mb-1">Tanggal Lahir*</label>
-                            <input type="date" name="tanggal_lahir" value="{{ old('tanggal_lahir', $murid->tanggal_lahir ? $murid->tanggal_lahir->toDateString() : '') }}" required class="w-full px-3 py-2 text-xs border border-surface-border rounded-lg bg-surface-base focus:outline-none">
+                            <label class="block text-xs font-semibold text-muted-600 mb-1">Tanggal Lahir <span class="text-rose-500 font-bold">*</span></label>
+                            <input type="date" name="tanggal_lahir" value="{{ old('tanggal_lahir', $murid->tanggal_lahir ? $murid->tanggal_lahir->toDateString() : '') }}" required class="w-full px-3 py-2 text-xs border border-surface-border rounded-lg bg-surface-base focus:outline-none @error('tanggal_lahir') border-rose-500 ring-1 ring-rose-500 @enderror">
+                            @error('tanggal_lahir')
+                                <p class="text-rose-500 text-[10px] mt-1">{{ $message }}</p>
+                            @enderror
                         </div>
                         <div>
                             <label class="block text-xs font-semibold text-muted-600 mb-1">Agama</label>
@@ -325,8 +389,11 @@
                             <textarea name="alamat_lengkap" rows="3" class="w-full px-3 py-2 text-xs border border-surface-border rounded-lg bg-surface-base focus:outline-none resize-none">{{ old('alamat_lengkap', $murid->alamat_lengkap) }}</textarea>
                         </div>
                         <div>
-                            <label class="block text-xs font-semibold text-muted-600 mb-1">Nomor Telepon / WhatsApp*</label>
-                            <input type="text" name="nomor_wa" value="{{ old('nomor_wa', $murid->nomor_wa) }}" required class="w-full px-3 py-2 text-xs border border-surface-border rounded-lg bg-surface-base focus:outline-none">
+                            <label class="block text-xs font-semibold text-muted-600 mb-1">Nomor Telepon / WhatsApp <span class="text-rose-500 font-bold">*</span></label>
+                            <input type="text" name="nomor_wa" value="{{ old('nomor_wa', $murid->nomor_wa) }}" required class="w-full px-3 py-2 text-xs border border-surface-border rounded-lg bg-surface-base focus:outline-none @error('nomor_wa') border-rose-500 ring-1 ring-rose-500 @enderror">
+                            @error('nomor_wa')
+                                <p class="text-rose-500 text-[10px] mt-1">{{ $message }}</p>
+                            @enderror
                         </div>
                         <div>
                             <label class="block text-xs font-semibold text-muted-600 mb-1">Email</label>

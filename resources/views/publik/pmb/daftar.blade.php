@@ -22,62 +22,107 @@
         <div class="bg-white rounded-2xl sm:rounded-3xl border border-surface-border p-4 sm:p-7 md:p-10 shadow-xs">
             @if($errors->any())
                 <div class="mb-6 p-4 bg-merah-50 border border-merah-100 rounded-2xl text-xs text-merah-700 space-y-1">
+                    <p class="font-bold text-merah-800 flex items-center gap-1.5 mb-1.5">
+                        <x-komponen.ikon nama="silang" kelas="w-4 h-4 text-merah-600" />
+                        Terdapat isian formulir yang belum memenuhi persyaratan:
+                    </p>
                     @foreach ($errors->all() as $error)
-                        <p class="font-bold">• {{ $error }}</p>
+                        <p class="font-medium">• {{ $error }}</p>
                     @endforeach
                 </div>
             @endif
 
-            <form action="{{ route('pmb.daftar.simpan') }}" method="POST" enctype="multipart/form-data" class="space-y-6">
+            <form action="{{ route('pmb.daftar.simpan') }}"
+                  method="POST"
+                  enctype="multipart/form-data"
+                  x-data="{ sedangKirim: false }"
+                  @submit="if(sedangKirim){ $event.preventDefault(); return; } sedangKirim = true"
+                  class="space-y-6">
                 @csrf
 
                 {{-- Kategori Pendaftar --}}
                 <div>
-                    <label class="block text-xs font-bold uppercase tracking-wider text-muted-600 mb-2.5">Kategori Pendaftar</label>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-muted-600 mb-2.5">
+                        Kategori Pendaftar <span class="text-status-crimson font-bold">*</span>
+                    </label>
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
                         <label class="flex items-center gap-3 p-3.5 sm:p-4 border border-surface-border rounded-xl sm:rounded-2xl cursor-pointer hover:bg-surface-base transition-colors">
-                            <input type="radio" name="kategori_pendaftar" value="calon_murid" checked required class="text-navy-800 focus:ring-navy-800">
+                            <input type="radio" name="kategori_pendaftar" value="calon_murid" {{ old('kategori_pendaftar', 'calon_murid') === 'calon_murid' ? 'checked' : '' }} required class="text-navy-800 focus:ring-navy-800">
                             <div>
                                 <span class="text-sm font-bold text-ink-900 block">Calon Murid</span>
                                 <span class="text-[10px] text-muted-600 font-medium">Mendaftar sendiri</span>
                             </div>
                         </label>
                         <label class="flex items-center gap-3 p-3.5 sm:p-4 border border-surface-border rounded-xl sm:rounded-2xl cursor-pointer hover:bg-surface-base transition-colors">
-                            <input type="radio" name="kategori_pendaftar" value="orang_tua" required class="text-navy-800 focus:ring-navy-800">
+                            <input type="radio" name="kategori_pendaftar" value="orang_tua" {{ old('kategori_pendaftar') === 'orang_tua' ? 'checked' : '' }} required class="text-navy-800 focus:ring-navy-800">
                             <div>
                                 <span class="text-sm font-bold text-ink-900 block">Orang Tua / Wali</span>
                                 <span class="text-[10px] text-muted-600 font-medium">Mendaftarkan anak</span>
                             </div>
                         </label>
                     </div>
+                    @error('kategori_pendaftar')
+                        <p class="text-xs text-status-crimson font-medium mt-1">{{ $message }}</p>
+                    @enderror
                 </div>
 
                 {{-- Nama Lengkap --}}
                 <div>
-                    <label class="block text-xs font-bold uppercase tracking-wider text-muted-600 mb-2">Nama Lengkap Calon Murid</label>
-                    <input type="text" name="nama_lengkap" value="{{ old('nama_lengkap') }}" required placeholder="Contoh: Budi Santoso"
-                           class="w-full px-4 py-3 border border-surface-border rounded-2xl text-sm text-ink-900 bg-white focus:border-navy-800 focus:ring-4 focus:ring-navy-800/5 outline-none transition-all duration-300 font-medium">
+                    <label class="block text-xs font-bold uppercase tracking-wider text-muted-600 mb-2">
+                        Nama Lengkap Calon Murid <span class="text-status-crimson font-bold">*</span>
+                    </label>
+                    <input type="text"
+                           name="nama_lengkap"
+                           value="{{ old('nama_lengkap') }}"
+                           required
+                           placeholder="Contoh: Budi Santoso"
+                           class="w-full px-4 py-3 border rounded-2xl text-sm text-ink-900 bg-white focus:border-navy-800 focus:ring-4 focus:ring-navy-800/5 outline-none transition-all duration-300 font-medium @error('nama_lengkap') border-status-crimson-border ring-1 ring-status-crimson @else border-surface-border @enderror">
+                    @error('nama_lengkap')
+                        <p class="text-xs text-status-crimson font-medium mt-1">{{ $message }}</p>
+                    @enderror
                 </div>
 
                 {{-- Wa & Tanggal Lahir --}}
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
-                        <label class="block text-xs font-bold uppercase tracking-wider text-muted-600 mb-2">Nomor WhatsApp Aktif</label>
-                        <input type="text" name="nomor_wa" value="{{ old('nomor_wa') }}" required placeholder="Contoh: 08123456789"
-                               class="w-full px-4 py-3 border border-surface-border rounded-2xl text-sm text-ink-900 bg-white focus:border-navy-800 focus:ring-4 focus:ring-navy-800/5 outline-none transition-all duration-300 font-medium">
+                        <label class="block text-xs font-bold uppercase tracking-wider text-muted-600 mb-2">
+                            Nomor WhatsApp Aktif <span class="text-status-crimson font-bold">*</span>
+                        </label>
+                        <input type="tel"
+                               name="nomor_wa"
+                               value="{{ old('nomor_wa') }}"
+                               required
+                               pattern="[0-9+\s\-()]{9,20}"
+                               placeholder="Contoh: 08123456789"
+                               class="w-full px-4 py-3 border rounded-2xl text-sm text-ink-900 bg-white focus:border-navy-800 focus:ring-4 focus:ring-navy-800/5 outline-none transition-all duration-300 font-medium @error('nomor_wa') border-status-crimson-border ring-1 ring-status-crimson @else border-surface-border @enderror">
+                        @error('nomor_wa')
+                            <p class="text-xs text-status-crimson font-medium mt-1">{{ $message }}</p>
+                        @enderror
                     </div>
                     <div>
-                        <label class="block text-xs font-bold uppercase tracking-wider text-muted-600 mb-2">Tanggal Lahir</label>
-                        <input type="date" name="tanggal_lahir" value="{{ old('tanggal_lahir') }}" required
-                               class="w-full px-4 py-3 border border-surface-border rounded-2xl text-sm text-ink-900 bg-white focus:border-navy-800 focus:ring-4 focus:ring-navy-800/5 outline-none transition-all duration-300 font-medium">
+                        <label class="block text-xs font-bold uppercase tracking-wider text-muted-600 mb-2">
+                            Tanggal Lahir <span class="text-status-crimson font-bold">*</span>
+                        </label>
+                        <input type="date"
+                               name="tanggal_lahir"
+                               value="{{ old('tanggal_lahir') }}"
+                               max="{{ date('Y-m-d') }}"
+                               required
+                               class="w-full px-4 py-3 border rounded-2xl text-sm text-ink-900 bg-white focus:border-navy-800 focus:ring-4 focus:ring-navy-800/5 outline-none transition-all duration-300 font-medium @error('tanggal_lahir') border-status-crimson-border ring-1 ring-status-crimson @else border-surface-border @enderror">
+                        @error('tanggal_lahir')
+                            <p class="text-xs text-status-crimson font-medium mt-1">{{ $message }}</p>
+                        @enderror
                     </div>
                 </div>
 
                 {{-- Program Tujuan --}}
                 <div>
-                    <label class="block text-xs font-bold uppercase tracking-wider text-muted-600 mb-2">Tujuan Program Pendidikan</label>
-                    <select name="tujuan_program" required
-                            class="w-full px-4 py-3 border border-surface-border rounded-2xl text-sm text-ink-900 bg-white focus:border-navy-800 focus:ring-4 focus:ring-navy-800/5 outline-none transition-all duration-300 font-medium">
+                    <label class="block text-xs font-bold uppercase tracking-wider text-muted-600 mb-2">
+                        Tujuan Program Pendidikan <span class="text-status-crimson font-bold">*</span>
+                    </label>
+                    <select name="tujuan_program"
+                            required
+                            class="w-full px-4 py-3 border rounded-2xl text-sm text-ink-900 bg-white focus:border-navy-800 focus:ring-4 focus:ring-navy-800/5 outline-none transition-all duration-300 font-medium @error('tujuan_program') border-status-crimson-border ring-1 ring-status-crimson @else border-surface-border @enderror">
                         <option value="">-- Pilih Program --</option>
                         @foreach($programs as $prog)
                             <option value="{{ $prog->judul }}" {{ old('tujuan_program') == $prog->judul ? 'selected' : '' }}>
@@ -85,19 +130,40 @@
                             </option>
                         @endforeach
                     </select>
+                    @error('tujuan_program')
+                        <p class="text-xs text-status-crimson font-medium mt-1">{{ $message }}</p>
+                    @enderror
                 </div>
 
                 {{-- Asal & Domisili --}}
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
-                        <label class="block text-xs font-bold uppercase tracking-wider text-muted-600 mb-2">Daerah Asal</label>
-                        <input type="text" name="daerah_asal" value="{{ old('daerah_asal') }}" required placeholder="Contoh: Bandung, Jawa Barat"
-                               class="w-full px-4 py-3 border border-surface-border rounded-2xl text-sm text-ink-900 bg-white focus:border-navy-800 focus:ring-4 focus:ring-navy-800/5 outline-none transition-all duration-300 font-medium">
+                        <label class="block text-xs font-bold uppercase tracking-wider text-muted-600 mb-2">
+                            Daerah Asal <span class="text-status-crimson font-bold">*</span>
+                        </label>
+                        <input type="text"
+                               name="daerah_asal"
+                               value="{{ old('daerah_asal') }}"
+                               required
+                               placeholder="Contoh: Bandung, Jawa Barat"
+                               class="w-full px-4 py-3 border rounded-2xl text-sm text-ink-900 bg-white focus:border-navy-800 focus:ring-4 focus:ring-navy-800/5 outline-none transition-all duration-300 font-medium @error('daerah_asal') border-status-crimson-border ring-1 ring-status-crimson @else border-surface-border @enderror">
+                        @error('daerah_asal')
+                            <p class="text-xs text-status-crimson font-medium mt-1">{{ $message }}</p>
+                        @enderror
                     </div>
                     <div>
-                        <label class="block text-xs font-bold uppercase tracking-wider text-muted-600 mb-2">Domisili Saat Ini</label>
-                        <input type="text" name="domisili_saat_ini" value="{{ old('domisili_saat_ini') }}" required placeholder="Contoh: Jakarta Selatan"
-                               class="w-full px-4 py-3 border border-surface-border rounded-2xl text-sm text-ink-900 bg-white focus:border-navy-800 focus:ring-4 focus:ring-navy-800/5 outline-none transition-all duration-300 font-medium">
+                        <label class="block text-xs font-bold uppercase tracking-wider text-muted-600 mb-2">
+                            Domisili Saat Ini <span class="text-status-crimson font-bold">*</span>
+                        </label>
+                        <input type="text"
+                               name="domisili_saat_ini"
+                               value="{{ old('domisili_saat_ini') }}"
+                               required
+                               placeholder="Contoh: Jakarta Selatan"
+                               class="w-full px-4 py-3 border rounded-2xl text-sm text-ink-900 bg-white focus:border-navy-800 focus:ring-4 focus:ring-navy-800/5 outline-none transition-all duration-300 font-medium @error('domisili_saat_ini') border-status-crimson-border ring-1 ring-status-crimson @else border-surface-border @enderror">
+                        @error('domisili_saat_ini')
+                            <p class="text-xs text-status-crimson font-medium mt-1">{{ $message }}</p>
+                        @enderror
                     </div>
                 </div>
 
@@ -123,6 +189,7 @@
                                     'hint' => 'Rasio 3:4. Format: JPG, PNG, WebP (Maks. 5MB)',
                                     'height' => 'h-32'
                                 ])
+                                @error('berkas_pasfoto') <p class="text-xs text-status-crimson font-medium mt-1">{{ $message }}</p> @enderror
                             </div>
                             <div>
                                 @include('komponen.ui.drag-drop-upload', [
@@ -132,6 +199,7 @@
                                     'hint' => 'Format: PDF, JPG, PNG (Maks. 5MB)',
                                     'height' => 'h-32'
                                 ])
+                                @error('berkas_kk') <p class="text-xs text-status-crimson font-medium mt-1">{{ $message }}</p> @enderror
                             </div>
                             <div>
                                 @include('komponen.ui.drag-drop-upload', [
@@ -141,6 +209,7 @@
                                     'hint' => 'Format: PDF, JPG, PNG (Maks. 5MB)',
                                     'height' => 'h-32'
                                 ])
+                                @error('berkas_akta') <p class="text-xs text-status-crimson font-medium mt-1">{{ $message }}</p> @enderror
                             </div>
                             <div>
                                 @include('komponen.ui.drag-drop-upload', [
@@ -150,6 +219,7 @@
                                     'hint' => 'Opsional: Kosongkan jika murid belum memiliki KTP/KIA',
                                     'height' => 'h-32'
                                 ])
+                                @error('berkas_ktp_murid') <p class="text-xs text-status-crimson font-medium mt-1">{{ $message }}</p> @enderror
                             </div>
                             <div>
                                 @include('komponen.ui.drag-drop-upload', [
@@ -159,6 +229,7 @@
                                     'hint' => 'Scan/foto KTP Ayah Kandung (Maks. 5MB)',
                                     'height' => 'h-32'
                                 ])
+                                @error('berkas_ktp_ayah') <p class="text-xs text-status-crimson font-medium mt-1">{{ $message }}</p> @enderror
                             </div>
                             <div>
                                 @include('komponen.ui.drag-drop-upload', [
@@ -168,6 +239,7 @@
                                     'hint' => 'Scan/foto KTP Ibu Kandung (Maks. 5MB)',
                                     'height' => 'h-32'
                                 ])
+                                @error('berkas_ktp_ibu') <p class="text-xs text-status-crimson font-medium mt-1">{{ $message }}</p> @enderror
                             </div>
                             <div class="sm:col-span-2">
                                 @include('komponen.ui.drag-drop-upload', [
@@ -177,6 +249,7 @@
                                     'hint' => 'Hanya diisi jika murid diasuh oleh wali, bukan orang tua kandung',
                                     'height' => 'h-28'
                                 ])
+                                @error('berkas_ktp_wali') <p class="text-xs text-status-crimson font-medium mt-1">{{ $message }}</p> @enderror
                             </div>
                         </div>
                     </div>
@@ -193,6 +266,7 @@
                                     'hint' => 'Ijazah jenjang sebelumnya (SD/SMP) atau SKL (Maks. 5MB)',
                                     'height' => 'h-32'
                                 ])
+                                @error('berkas_ijazah') <p class="text-xs text-status-crimson font-medium mt-1">{{ $message }}</p> @enderror
                             </div>
                             <div>
                                 @include('komponen.ui.drag-drop-upload', [
@@ -202,6 +276,7 @@
                                     'hint' => 'Scan/foto buku rapor semester/jenjang terakhir (Maks. 5MB)',
                                     'height' => 'h-32'
                                 ])
+                                @error('berkas_rapor') <p class="text-xs text-status-crimson font-medium mt-1">{{ $message }}</p> @enderror
                             </div>
                             <div class="sm:col-span-2">
                                 @include('komponen.ui.drag-drop-upload', [
@@ -211,6 +286,7 @@
                                     'hint' => 'Khusus murid berkebutuhan khusus (ABK) atau rekomendasi asesmen psikolog',
                                     'height' => 'h-28'
                                 ])
+                                @error('berkas_surat_psikolog') <p class="text-xs text-status-crimson font-medium mt-1">{{ $message }}</p> @enderror
                             </div>
                         </div>
                     </div>
@@ -229,12 +305,16 @@
                 <div>
                     <label class="block text-xs font-bold uppercase tracking-wider text-muted-600 mb-2">Catatan Tambahan (Opsional)</label>
                     <textarea name="catatan_pmb" rows="3" placeholder="Informasi pendukung, riwayat sekolah, dll..."
-                              class="w-full px-4 py-3 border border-surface-border rounded-2xl text-sm text-ink-900 bg-white focus:border-navy-800 focus:ring-4 focus:ring-navy-800/5 outline-none transition-all duration-300 font-medium resize-none">{{ old('catatan_pmb') }}</textarea>
+                              class="w-full px-4 py-3 border border-surface-border rounded-2xl text-sm text-ink-900 bg-white focus:border-navy-800 focus:ring-4 focus:ring-navy-800/5 outline-none transition-all duration-300 font-medium resize-none @error('catatan_pmb') border-status-crimson-border @enderror">{{ old('catatan_pmb') }}</textarea>
+                    @error('catatan_pmb') <p class="text-xs text-status-crimson font-medium mt-1">{{ $message }}</p> @enderror
                 </div>
 
                 <div class="pt-4 border-t border-surface-border">
-                    <button type="submit" class="w-full py-3.5 bg-navy-800 hover:bg-navy-700 text-white font-bold uppercase tracking-wider text-xs sm:text-sm rounded-xl sm:rounded-2xl transition-all shadow-md active:scale-[0.99] min-h-[46px] flex items-center justify-center">
-                        Kirim Pendaftaran Murid Baru
+                    <button type="submit"
+                            :disabled="sedangKirim"
+                            :class="sedangKirim ? 'opacity-70 cursor-not-allowed' : ''"
+                            class="w-full py-3.5 bg-navy-800 hover:bg-navy-700 text-white font-bold uppercase tracking-wider text-xs sm:text-sm rounded-xl sm:rounded-2xl transition-all shadow-md active:scale-[0.99] min-h-[46px] flex items-center justify-center cursor-pointer">
+                        <span x-text="sedangKirim ? 'Memproses Pendaftaran...' : 'Kirim Pendaftaran Murid Baru'"></span>
                     </button>
                 </div>
             </form>

@@ -107,7 +107,7 @@
         <form action="{{ $formAction }}"
               method="{{ strtoupper($formMethod) === 'GET' ? 'GET' : 'POST' }}"
               @if($target) target="{{ $target }}" @endif
-              @if($target === '_blank') onsubmit="setTimeout(() => this.closest('dialog').close(), 150)" @endif
+              onsubmit="if (this.dataset.submitting === 'true') { return false; } if ('{{ $target }}' !== '_blank') { this.dataset.submitting = 'true'; const btn = this.querySelector('button[type=submit]'); if (btn) { btn.disabled = true; btn.classList.add('opacity-75', 'cursor-not-allowed'); } } else { setTimeout(() => this.closest('dialog').close(), 150); }"
               @if($idForm) id="{{ $idForm }}" @endif
               @if($enctype) enctype="{{ $enctype }}" @endif
               class="flex flex-col w-full max-w-full overflow-x-hidden">

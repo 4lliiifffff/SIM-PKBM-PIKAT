@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+use App\Http\Controllers\Auth\GantiKataSandiWajibController;
+use App\Http\Controllers\Auth\LupaKataSandiController;
 use App\Http\Controllers\Auth\MasukController;
 use App\Http\Controllers\Auth\SsoController;
 use App\Http\Controllers\Publik\BerandaController;
@@ -78,21 +80,26 @@ Route::prefix('portal')->name('auth.')->group(function () {
     Route::post('/keluar', [MasukController::class, 'keluar'])->name('keluar')
         ->middleware('auth');
 
-    // Lupa kata sandi
-    Route::get('/lupa-kata-sandi', function () {
-        return view('auth.lupa-kata-sandi');
-    })->name('lupa-kata-sandi')->middleware('guest');
+    // Lupa kata sandi (dialihkan via WhatsApp Admin resmi)
+    Route::get('/lupa-kata-sandi', [LupaKataSandiController::class, 'index'])
+        ->name('lupa-kata-sandi')->middleware('guest');
 
-    Route::post('/lupa-kata-sandi', function () {
-        return back()->with('status', 'Tautan pemulihan kata sandi telah dikirim jika email terdaftar.');
-    })->name('lupa-kata-sandi.proses')->middleware('guest');
+    Route::post('/lupa-kata-sandi', [LupaKataSandiController::class, 'proses'])
+        ->name('lupa-kata-sandi.proses')->middleware('guest');
+
+    // Pembaruan kata sandi wajib (untuk akun dengan penanda wajib_ganti_password)
+    Route::middleware('auth')->group(function () {
+        Route::get('/ganti-kata-sandi-wajib', [GantiKataSandiWajibController::class, 'index'])
+            ->name('ganti-kata-sandi-wajib');
+        Route::post('/ganti-kata-sandi-wajib', [GantiKataSandiWajibController::class, 'proses'])
+            ->name('ganti-kata-sandi-wajib.proses');
+    });
 });
 
 // Alias rute autentikasi standar Laravel
 Route::get('/login', fn () => redirect()->route('auth.masuk'))->name('login');
-Route::post('/lupa-kata-sandi', function () {
-    return back()->with('status', 'Tautan pemulihan kata sandi telah dikirim jika email terdaftar.');
-})->name('password.email')->middleware('guest');
+Route::get('/forgot-password', fn () => redirect()->route('auth.lupa-kata-sandi'))->name('password.request');
+Route::post('/forgot-password', [LupaKataSandiController::class, 'proses'])->name('password.email');
 
 /* ============================================================
    RUTE SINGLE SIGN-ON (SSO) TERPADU

@@ -81,6 +81,7 @@ class Pengguna extends Authenticatable
         'pengalaman_tahun',
         'riwayat_sertifikasi',
         'riwayat_diklat',
+        'wajib_ganti_password',
     ];
 
     /**
@@ -102,6 +103,7 @@ class Pengguna extends Authenticatable
             'riwayat_diklat' => 'array',
             'pengalaman_tahun' => 'integer',
             'tahun_lulus_pendidikan' => 'integer',
+            'wajib_ganti_password' => 'boolean',
         ];
     }
 
