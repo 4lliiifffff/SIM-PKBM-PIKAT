@@ -101,12 +101,14 @@ class PengaturanSitusAdminController extends Controller
 
         $dataPengaturan = $request->except(['_token', '_method']);
 
-        // 1. Simpan input teks/textarea biasa
+        // 1. Simpan input teks/textarea biasa (hanya nilai skalar string/numerik)
+        $kunciFileDiizinkan = ['logo_situs', 'favicon_situs', 'hero_banner'];
+
         foreach ($dataPengaturan as $kunci => $nilai) {
-            if ($request->hasFile($kunci)) {
+            if (! is_string($kunci) || $request->hasFile($kunci) || in_array($kunci, $kunciFileDiizinkan, true)) {
                 continue;
             }
-            if ($nilai !== null) {
+            if (is_scalar($nilai)) {
                 $grup = 'umum';
                 if (str_starts_with($kunci, 'hero_')) {
                     $grup = 'hero';
@@ -119,15 +121,15 @@ class PengaturanSitusAdminController extends Controller
                 PengaturanSitus::updateOrCreate(
                     ['kunci' => $kunci],
                     [
-                        'nilai' => $nilai,
+                        'nilai' => (string) $nilai,
                         'grup' => $grup,
                     ]
                 );
             }
         }
 
-        // 2. Simpan input file gambar (Logo, Favicon, dll) dengan konversi WebP
-        foreach ($request->files->all() as $kunci => $file) {
+        // 2. Simpan input file gambar tervalidasi (Logo, Favicon, Hero Banner) dengan konversi WebP
+        foreach ($kunciFileDiizinkan as $kunci) {
             if ($request->hasFile($kunci) && $request->file($kunci)->isValid()) {
                 $uploadedFile = $request->file($kunci);
 

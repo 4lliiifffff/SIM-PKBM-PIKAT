@@ -542,7 +542,8 @@
                             <button type="button"
                                     @click="showPassword = !showPassword"
                                     class="absolute right-2 top-1/2 -translate-y-1/2 text-muted-400 hover:text-ink-900 p-1 min-h-[36px] min-w-[36px] inline-flex items-center justify-center">
-                                <x-komponen.ikon :nama="showPassword ? 'eye-off' : 'eye'" kelas="w-4 h-4" />
+                                <span x-show="!showPassword"><x-komponen.ikon nama="eye" kelas="w-4 h-4" /></span>
+                                <span x-show="showPassword" x-cloak><x-komponen.ikon nama="eye-off" kelas="w-4 h-4" /></span>
                             </button>
                         </div>
                         <p class="text-[10px] text-muted-400 mt-1">Kata sandi minimal 6 karakter. Kata sandi akan langsung di-hash.</p>

@@ -55,7 +55,7 @@
     </div>
 
     {{-- Form Penilaian --}}
-    <div x-data="{ studentSearch: '' }" class="bg-white rounded-2xl border border-surface-border overflow-hidden shadow-xs mb-8">
+    <div x-data="{ studentSearch: '', isMobile: window.innerWidth < 768 }" @resize.window="isMobile = window.innerWidth < 768" class="bg-white rounded-2xl border border-surface-border overflow-hidden shadow-xs mb-8">
         <div class="px-5 py-4 border-b border-surface-border flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 bg-slate-50/50">
             <div>
                 <h3 class="font-bold text-ink-900 text-sm sm:text-base">Matriks Asesmen Murid</h3>
@@ -78,7 +78,7 @@
             @csrf
 
             {{-- 1. Tampilan Desktop (Tabel Tabular) --}}
-            <div class="hidden md:block overflow-x-auto -mx-6">
+            <fieldset :disabled="isMobile" class="hidden md:block overflow-x-auto -mx-6 border-0 p-0 m-0 min-w-0">
                 <table class="w-full text-left text-sm text-muted-600 border-collapse">
                     <thead class="bg-surface-base text-[10px] font-bold uppercase tracking-wider text-muted-600 border-b border-surface-border">
                         <tr>
@@ -162,10 +162,10 @@
                         @endforelse
                     </tbody>
                 </table>
-            </div>
+            </fieldset>
 
             {{-- 2. Tampilan Mobile (Table-to-Card Pattern Ergonomis) --}}
-            <div class="block md:hidden space-y-4">
+            <fieldset disabled :disabled="!isMobile" class="block md:hidden space-y-4 border-0 p-0 m-0 min-w-0">
                 @forelse($raporMurid as $rapor)
                     @php
                         $nilai = $existingNilai->get($rapor->id);
@@ -246,7 +246,7 @@
                         Belum ada murid terdaftar.
                     </div>
                 @endforelse
-            </div>
+            </fieldset>
 
             {{-- Tombol Aksi Simpan --}}
             <div class="pt-4 border-t border-surface-border flex flex-col sm:flex-row items-center justify-end gap-3">

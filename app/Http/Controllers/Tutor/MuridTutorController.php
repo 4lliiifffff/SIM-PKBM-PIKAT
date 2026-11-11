@@ -195,16 +195,6 @@ class MuridTutorController extends Controller
     {
         $user = Auth::user();
 
-        // Verifikasi Otorisasi
-        $isAuthorized = ($murid->tutor_id === $user->id) ||
-            ($murid->rombel && $murid->rombel->tutor_id === $user->id) ||
-            $murid->rapor()->whereHas('rombel', fn ($r) => $r->where('tutor_id', $user->id))->exists() ||
-            $murid->rapor()->whereHas('rombel.mataPelajaran', fn ($m) => $m->where('rombel_mata_pelajaran.tutor_id', $user->id))->exists();
-
-        if (! $isAuthorized) {
-            abort(403, 'Anda tidak memiliki hak otorisasi untuk menilai murid ini.');
-        }
-
         $validated = $request->validate([
             'rapor_akademik_id' => 'required|exists:rapor_akademik,id',
             'mata_pelajaran_id' => 'required|exists:mata_pelajaran,id',
@@ -217,6 +207,21 @@ class MuridTutorController extends Controller
         // Pastikan rapor_akademik_id milik murid ini
         $rapor = $murid->rapor()->where('id', $validated['rapor_akademik_id'])->firstOrFail();
         $mapel = MataPelajaran::findOrFail($validated['mata_pelajaran_id']);
+
+        // Verifikasi Otorisasi: wali kelas, atau tutor pengampu mata pelajaran terkait pada rombel rapor
+        $isWaliKelas = ($murid->tutor_id === $user->id) ||
+            ($murid->rombel && $murid->rombel->tutor_id === $user->id) ||
+            ($rapor->rombel && $rapor->rombel->tutor_id === $user->id);
+
+        $isPengajarMapel = $murid->rapor()
+            ->whereHas('rombel.mataPelajaran', fn ($m) => $m
+                ->where('rombel_mata_pelajaran.tutor_id', $user->id)
+                ->where('rombel_mata_pelajaran.mata_pelajaran_id', $mapel->id))
+            ->exists();
+
+        if (! $isWaliKelas && ! $isPengajarMapel) {
+            abort(403, 'Anda tidak memiliki hak otorisasi untuk menilai mata pelajaran ini pada murid tersebut.');
+        }
 
         // Hitung predikat otomatis berdasarkan KKM
         $predikatPengetahuan = NilaiAkademik::HitungPredikat((int) $validated['nilai_pengetahuan'], $mapel->kkm ?? 75);

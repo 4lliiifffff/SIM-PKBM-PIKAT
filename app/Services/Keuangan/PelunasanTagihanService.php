@@ -21,22 +21,37 @@ class PelunasanTagihanService
      */
     public function ajukanCicilan(TagihanPembayaran $tagihan, array $payload, Pengguna $wali): TagihanRiwayatPembayaran
     {
-        if ($tagihan->status === 'lunas') {
-            throw new Exception('Tagihan ini sudah berstatus lunas.');
-        }
-
-        $sisaSaatIni = $tagihan->sisa_tagihan > 0 ? (float) $tagihan->sisa_tagihan : (float) $tagihan->nominal_tagihan;
         $nominalBayar = (float) $payload['nominal_dibayar'];
 
-        if ($nominalBayar <= 0) {
-            throw new Exception('Nominal pembayaran harus lebih besar dari Rp 0.');
-        }
-
-        if ($nominalBayar > $sisaSaatIni) {
-            throw new Exception('Nominal pembayaran (Rp '.number_format($nominalBayar, 0, ',', '.').') melebihi sisa kewajiban tagihan (Rp '.number_format($sisaSaatIni, 0, ',', '.').').');
-        }
-
         return DB::transaction(function () use ($tagihan, $payload, $wali, $nominalBayar) {
+            // Kunci baris tagihan agar pengecekan sisa tidak dapat dilompati oleh pengajuan paralel
+            $tagihan = TagihanPembayaran::where('id', $tagihan->id)->lockForUpdate()->firstOrFail();
+
+            if ($tagihan->status === 'lunas') {
+                throw new Exception('Tagihan ini sudah berstatus lunas.');
+            }
+
+            $sisaSaatIni = $tagihan->sisa_tagihan > 0 ? (float) $tagihan->sisa_tagihan : (float) $tagihan->nominal_tagihan;
+
+            if ($nominalBayar <= 0) {
+                throw new Exception('Nominal pembayaran harus lebih besar dari Rp 0.');
+            }
+
+            if ($nominalBayar > $sisaSaatIni) {
+                throw new Exception('Nominal pembayaran (Rp '.number_format($nominalBayar, 0, ',', '.').') melebihi sisa kewajiban tagihan (Rp '.number_format($sisaSaatIni, 0, ',', '.').').');
+            }
+
+            // Pengajuan yang masih menunggu konfirmasi tetap memegang porsi sisa kewajiban
+            $totalMenunggu = (float) $tagihan->riwayatPembayaran()
+                ->where('status', 'menunggu_konfirmasi')
+                ->sum('nominal_bayar');
+
+            if ($nominalBayar + $totalMenunggu > $sisaSaatIni + 0.001) {
+                $sisaTersedia = max(0.0, $sisaSaatIni - $totalMenunggu);
+
+                throw new Exception('Masih ada pengajuan pembayaran menunggu konfirmasi sebesar Rp '.number_format($totalMenunggu, 0, ',', '.').'. Sisa nominal yang dapat diajukan adalah Rp '.number_format($sisaTersedia, 0, ',', '.').'.');
+            }
+
             $urutanCicilan = $tagihan->riwayatPembayaran()->count() + 1;
             $nomorTransaksi = TagihanRiwayatPembayaran::generateNomorTransaksi();
 
@@ -175,6 +190,17 @@ class PelunasanTagihanService
     public function tolakCicilan(TagihanRiwayatPembayaran $riwayat, Pengguna $admin, string $alasanPenolakan): TagihanRiwayatPembayaran
     {
         return DB::transaction(function () use ($riwayat, $admin, $alasanPenolakan) {
+            // Kunci baris dan pastikan hanya pengajuan menunggu konfirmasi yang boleh ditolak
+            $riwayat = TagihanRiwayatPembayaran::where('id', $riwayat->id)->lockForUpdate()->firstOrFail();
+
+            if ($riwayat->status === 'diterima') {
+                throw new Exception('Pembayaran ini sudah disetujui. Gunakan pembatalan persetujuan agar jurnal kas ikut direversi.');
+            }
+
+            if ($riwayat->status !== 'menunggu_konfirmasi') {
+                throw new Exception('Hanya pengajuan pembayaran yang berstatus menunggu konfirmasi yang dapat ditolak.');
+            }
+
             $riwayat->update([
                 'status' => 'ditolak',
                 'catatan_admin' => $alasanPenolakan,

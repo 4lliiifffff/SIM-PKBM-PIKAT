@@ -67,9 +67,9 @@
                 <form action="{{ route('admin.akademik.rombel.mapel.save', $rombel->id) }}" method="POST" class="p-6 space-y-6">
                     @csrf
 
-                    <div x-data="{ mapelStatus: {} }">
+                    <div x-data="{ mapelStatus: {}, isMobile: window.innerWidth < 768 }" @resize.window="isMobile = window.innerWidth < 768">
                         {{-- TAMPILAN DESKTOP (TABEL) --}}
-                        <div class="hidden md:block overflow-x-auto -mx-6">
+                        <fieldset :disabled="isMobile" class="hidden md:block overflow-x-auto -mx-6 border-0 p-0 m-0 min-w-0">
                             <table class="w-full text-left text-sm text-muted-600">
                                 <thead class="bg-surface-base text-[10px] font-bold uppercase tracking-wider text-muted-600 border-b border-surface-border">
                                     <tr>
@@ -114,10 +114,10 @@
                                     @endforelse
                                 </tbody>
                             </table>
-                        </div>
+                        </fieldset>
 
                         {{-- TAMPILAN MOBILE (CARD VIEW) --}}
-                        <div class="block md:hidden divide-y divide-surface-border -mx-6 -my-6">
+                        <fieldset disabled :disabled="!isMobile" class="block md:hidden divide-y divide-surface-border -mx-6 -my-6 border-0 p-0 m-0 min-w-0">
                             @forelse($mataPelajaran as $m)
                                 @php
                                     $isMapped = array_key_exists($m->id, $mappedMapel);
@@ -151,7 +151,7 @@
                             @empty
                                 <div class="p-6 text-center text-muted-400 text-xs font-medium">Belum ada mata pelajaran untuk program {{ $rombel->program }}.</div>
                             @endforelse
-                        </div>
+                        </fieldset>
                     </div>
 
                     <div class="pt-4 border-t border-surface-border flex items-center justify-end gap-3">

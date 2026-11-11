@@ -35,6 +35,20 @@ class LayananKonversiWebp
             }
         }
 
+        $ekstensiAsli = strtolower($file->getClientOriginalExtension() ?: '');
+        if ($ekstensiAsli === 'svg') {
+            $svgRaw = (string) file_get_contents($file->getRealPath());
+            // Sanitasi konten SVG dari script aktif dan event handler XSS
+            $svgBersih = preg_replace('#<script\b[^>]*>.*?</script>#is', '', $svgRaw) ?? '';
+            $svgBersih = preg_replace('#<foreignObject\b[^>]*>.*?</foreignObject>#is', '', $svgBersih) ?? '';
+            $svgBersih = preg_replace('/\bon[a-z]+\s*=\s*(["\']).*?\1/is', '', $svgBersih) ?? '';
+            $svgBersih = preg_replace('/javascript\s*:/i', '', $svgBersih) ?? '';
+
+            Storage::disk('public')->put($pathTujuan, $svgBersih);
+
+            return $pathTujuan;
+        }
+
         // Fallback langsung simpan jika GD tidak aktif
         $pathSimpan = $file->storeAs($direktori, $namaUnik, 'public');
 

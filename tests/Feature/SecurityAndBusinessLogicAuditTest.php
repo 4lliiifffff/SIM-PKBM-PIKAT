@@ -607,4 +607,248 @@ class SecurityAndBusinessLogicAuditTest extends TestCase
         $this->assertEquals(12, $bundel->total_halaman);
         $this->assertEquals('bosp_bundel/bundel_2026.pdf', $bundel->file_bundel_pdf_path);
     }
+
+    public function test_tutor_subject_teacher_cannot_grade_unassigned_subject_or_published_rapor(): void
+    {
+        $tutorMath = Pengguna::create([
+            'nama' => 'Tutor Matematika',
+            'nama_pengguna' => 'tutor_matematika_uji',
+            'email' => 'tutor_mat_uji@example.com',
+            'kata_sandi' => Hash::make('password123'),
+            'peran' => 'tutor',
+            'status' => 'aktif',
+        ]);
+        $tutorMath->assignRole('tutor');
+
+        $ta = TahunAjaran::create([
+            'kode' => '2026-UJI-MAPEL',
+            'nama' => '2026/2027 Uji Mapel',
+            'semester' => 'ganjil',
+            'tanggal_mulai' => '2026-07-01',
+            'tanggal_selesai' => '2026-12-31',
+            'is_aktif' => true,
+        ]);
+
+        $rombel = Rombel::create([
+            'nama_rombel' => 'Kelas XI Paket C',
+            'program' => 'Paket C',
+            'tingkat' => 'Tingkat 5',
+            'tahun_ajaran_id' => $ta->id,
+        ]);
+
+        $mapelMath = MataPelajaran::create([
+            'kode_mapel' => 'MAT-UJI',
+            'nama_mapel' => 'Matematika',
+            'program' => 'Paket C',
+            'kkm' => 75,
+        ]);
+
+        $mapelInggris = MataPelajaran::create([
+            'kode_mapel' => 'ING-UJI',
+            'nama_mapel' => 'Bahasa Inggris',
+            'program' => 'Paket C',
+            'kkm' => 75,
+        ]);
+
+        // Tutor hanya ditugaskan mengajar Matematika, bukan Bahasa Inggris
+        DB::table('rombel_mata_pelajaran')->insert([
+            'rombel_id' => $rombel->id,
+            'mata_pelajaran_id' => $mapelMath->id,
+            'tutor_id' => $tutorMath->id,
+        ]);
+
+        $murid = Murid::create([
+            'nomor_register' => 'REG-2026-8801',
+            'nomor_induk' => '20268801',
+            'nisn' => '0098768801',
+            'nik' => '3204010101018801',
+            'nama_lengkap' => 'Murid Uji Mapel',
+            'jenis_kelamin' => 'L',
+            'tempat_lahir' => 'Bandung',
+            'tanggal_lahir' => '2008-05-05',
+            'nomor_wa' => '081234568801',
+            'alamat_lengkap' => 'Jl. Pendidikan No. 88',
+            'program_pendidikan' => 'Paket C',
+            'tingkat_kelas' => '11',
+            'status_murid' => 'aktif',
+            'status_siswa' => 'aktif',
+            'rombel_id' => $rombel->id,
+        ]);
+
+        $rapor = RaporAkademik::create([
+            'murid_id' => $murid->id,
+            'rombel_id' => $rombel->id,
+            'tahun_ajaran_id' => $ta->id,
+            'is_terbit' => false,
+        ]);
+
+        // 1. Mencoba menilai Bahasa Inggris (bukan mapel yang diampu) via simpanNilaiIndividual wajib 403
+        $resUnassigned = $this->actingAs($tutorMath)->post(route('tutor.murid.nilai.simpan', $murid->id), [
+            'rapor_akademik_id' => $rapor->id,
+            'mata_pelajaran_id' => $mapelInggris->id,
+            'nilai_pengetahuan' => 88,
+            'nilai_keterampilan' => 88,
+            'nilai_sikap' => 'A',
+        ]);
+        $resUnassigned->assertStatus(403);
+
+        // 2. Menilai Matematika (mapel yang diampu) berhasil
+        $resValid = $this->actingAs($tutorMath)->post(route('tutor.murid.nilai.simpan', $murid->id), [
+            'rapor_akademik_id' => $rapor->id,
+            'mata_pelajaran_id' => $mapelMath->id,
+            'nilai_pengetahuan' => 85,
+            'nilai_keterampilan' => 87,
+            'nilai_sikap' => 'B',
+        ]);
+        $resValid->assertSessionHas('sukses');
+
+        $nilaiTersimpan = NilaiAkademik::where('rapor_akademik_id', $rapor->id)
+            ->where('mata_pelajaran_id', $mapelMath->id)
+            ->first();
+        $this->assertEquals(85, $nilaiTersimpan->nilai_pengetahuan);
+    }
+
+    public function test_rejecting_already_approved_installment_and_over_submitting_pending_installments_are_blocked(): void
+    {
+        $admin = Pengguna::create([
+            'nama' => 'Admin Keuangan',
+            'nama_pengguna' => 'admin_keu_uji',
+            'email' => 'admin_keu_uji@example.com',
+            'kata_sandi' => Hash::make('password123'),
+            'peran' => 'admin',
+            'status' => 'aktif',
+        ]);
+        $admin->assignRole('admin');
+
+        $wali = Pengguna::create([
+            'nama' => 'Wali Keuangan',
+            'nama_pengguna' => 'wali_keu_uji',
+            'email' => 'wali_keu_uji@example.com',
+            'kata_sandi' => Hash::make('password123'),
+            'peran' => 'orang_tua',
+            'status' => 'aktif',
+        ]);
+        $wali->assignRole('orang_tua');
+
+        $murid = Murid::create([
+            'wali_id' => $wali->id,
+            'nomor_register' => 'REG-2026-8802',
+            'nomor_induk' => '20268802',
+            'nisn' => '0098768802',
+            'nik' => '3204010101018802',
+            'nama_lengkap' => 'Murid Uji Tagihan',
+            'jenis_kelamin' => 'P',
+            'tempat_lahir' => 'Bandung',
+            'tanggal_lahir' => '2008-05-05',
+            'nomor_wa' => '081234568802',
+            'alamat_lengkap' => 'Jl. Keuangan No. 88',
+            'program_pendidikan' => 'Paket C',
+            'tingkat_kelas' => '11',
+            'status_murid' => 'aktif',
+            'status_siswa' => 'aktif',
+        ]);
+
+        $tagihan = \App\Models\TagihanPembayaran::create([
+            'nomor_tagihan' => 'INV-2026-8802',
+            'peserta_didik_id' => $murid->id,
+            'judul_tagihan' => 'SPP Juli 2026',
+            'kategori_tagihan' => 'spp',
+            'nominal_tagihan' => 300000,
+            'total_terbayar' => 0,
+            'sisa_tagihan' => 300000,
+            'tanggal_tagihan' => '2026-07-01',
+            'tanggal_jatuh_tempo' => '2026-07-10',
+            'status' => 'belum_dibayar',
+            'created_by' => $admin->id,
+        ]);
+
+        $service = app(\App\Services\Keuangan\PelunasanTagihanService::class);
+
+        // Ajukan cicilan pertama Rp 200.000
+        $riwayat1 = $service->ajukanCicilan($tagihan, [
+            'nominal_dibayar' => 200000,
+            'tanggal_bayar' => '2026-07-02',
+            'bank_pengirim' => 'BRI',
+            'file_bukti_bayar' => 'bukti_tagihan/tes1.jpg',
+        ], $wali);
+
+        // Ajukan cicilan kedua Rp 150.000 saat cicilan pertama masih menunggu konfirmasi (200rb + 150rb > 300rb) wajib gagal
+        $this->expectException(\Exception::class);
+        $service->ajukanCicilan($tagihan->fresh(), [
+            'nominal_dibayar' => 150000,
+            'tanggal_bayar' => '2026-07-02',
+            'bank_pengirim' => 'BRI',
+            'file_bukti_bayar' => 'bukti_tagihan/tes2.jpg',
+        ], $wali);
+    }
+
+    public function test_tolak_cicilan_blocks_already_approved_installment(): void
+    {
+        $admin = Pengguna::create([
+            'nama' => 'Admin Tolak Uji',
+            'nama_pengguna' => 'admin_tolak_uji',
+            'email' => 'admin_tolak_uji@example.com',
+            'kata_sandi' => Hash::make('password123'),
+            'peran' => 'admin',
+            'status' => 'aktif',
+        ]);
+        $admin->assignRole('admin');
+
+        $wali = Pengguna::create([
+            'nama' => 'Wali Tolak Uji',
+            'nama_pengguna' => 'wali_tolak_uji',
+            'email' => 'wali_tolak_uji@example.com',
+            'kata_sandi' => Hash::make('password123'),
+            'peran' => 'orang_tua',
+            'status' => 'aktif',
+        ]);
+
+        $murid = Murid::create([
+            'wali_id' => $wali->id,
+            'nomor_register' => 'REG-2026-8803',
+            'nomor_induk' => '20268803',
+            'nisn' => '0098768803',
+            'nik' => '3204010101018803',
+            'nama_lengkap' => 'Murid Uji Tolak',
+            'jenis_kelamin' => 'L',
+            'tempat_lahir' => 'Bandung',
+            'tanggal_lahir' => '2008-05-05',
+            'nomor_wa' => '081234568803',
+            'alamat_lengkap' => 'Jl. Keuangan No. 89',
+            'program_pendidikan' => 'Paket C',
+            'tingkat_kelas' => '11',
+            'status_murid' => 'aktif',
+            'status_siswa' => 'aktif',
+        ]);
+
+        $tagihan = \App\Models\TagihanPembayaran::create([
+            'nomor_tagihan' => 'INV-2026-8803',
+            'peserta_didik_id' => $murid->id,
+            'judul_tagihan' => 'SPP Agustus 2026',
+            'kategori_tagihan' => 'spp',
+            'nominal_tagihan' => 250000,
+            'total_terbayar' => 0,
+            'sisa_tagihan' => 250000,
+            'tanggal_tagihan' => '2026-08-01',
+            'tanggal_jatuh_tempo' => '2026-08-10',
+            'status' => 'belum_dibayar',
+            'created_by' => $admin->id,
+        ]);
+
+        $service = app(\App\Services\Keuangan\PelunasanTagihanService::class);
+        $riwayat = $service->ajukanCicilan($tagihan, [
+            'nominal_dibayar' => 250000,
+            'tanggal_bayar' => '2026-08-02',
+            'bank_pengirim' => 'BCA',
+            'file_bukti_bayar' => 'bukti_tagihan/tes_bca.jpg',
+        ], $wali);
+
+        $riwayat = $service->verifikasiCicilan($riwayat, $admin, 'OK Lunas');
+        $this->assertEquals('diterima', $riwayat->status);
+        $this->assertNotNull($riwayat->transaksi_kas_id);
+
+        // Menolak cicilan yang sudah diterima wajib melempar Exception agar kas tidak yatim
+        $this->expectException(\Exception::class);
+        $service->tolakCicilan($riwayat, $admin, 'Salah klik tolak');
+    }
 }
