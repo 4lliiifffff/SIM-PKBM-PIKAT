@@ -267,3 +267,59 @@ if (! function_exists('hapus_cache_badge_admin')) {
         } catch (\Throwable) {}
     }
 }
+
+if (! function_exists('cache_koleksi_aman')) {
+    /**
+     * Simpan dan muat koleksi Eloquent melalui cache tanpa serialisasi objek PHP
+     * agar 100% kompatibel dengan Laravel 13 (serializable_classes = false)
+     * sekaligus otomatis menyembuhkan entri cache lama yang korup (__PHP_Incomplete_Class).
+     *
+     * @template TModel of \Illuminate\Database\Eloquent\Model
+     *
+     * @param  class-string<TModel>  $modelClass
+     * @param  callable(): \Illuminate\Database\Eloquent\Collection<int, TModel>  $callback
+     * @return \Illuminate\Database\Eloquent\Collection<int, TModel>
+     */
+    function cache_koleksi_aman(string $key, int $ttl, string $modelClass, callable $callback): \Illuminate\Database\Eloquent\Collection
+    {
+        try {
+            $cached = \Illuminate\Support\Facades\Cache::get($key);
+
+            if (is_array($cached)) {
+                $semuaArray = true;
+                foreach ($cached as $item) {
+                    if (! is_array($item)) {
+                        $semuaArray = false;
+                        break;
+                    }
+                }
+
+                if ($semuaArray) {
+                    return $modelClass::hydrate($cached);
+                }
+            }
+
+            if ($cached !== null) {
+                \Illuminate\Support\Facades\Cache::forget($key);
+            }
+
+            $koleksi = $callback();
+            $baris = $koleksi->map(static function ($model): array {
+                $attrs = $model->getAttributes();
+                foreach ($attrs as $k => $v) {
+                    if ($v instanceof \DateTimeInterface) {
+                        $attrs[$k] = $v->format('Y-m-d H:i:s');
+                    }
+                }
+
+                return $attrs;
+            })->values()->all();
+
+            \Illuminate\Support\Facades\Cache::put($key, $baris, $ttl);
+
+            return $koleksi;
+        } catch (\Throwable) {
+            return $callback();
+        }
+    }
+}

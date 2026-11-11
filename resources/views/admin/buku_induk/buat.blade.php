@@ -85,11 +85,12 @@
                         method: 'POST',
                         headers: {
                             'X-CSRF-TOKEN': '{{ csrf_token() }}',
+                            'X-Requested-With': 'XMLHttpRequest',
                             'Accept': 'application/json'
                         },
                         body: fd
                     })
-                    .then(res => res.json().then(data => ({ status: res.status, body: data })))
+                    .then(res => window.parseJsonResponAman(res))
                     .then(res => {
                         this.memindai = false;
                         if (res.status === 200 && res.body.sukses) {

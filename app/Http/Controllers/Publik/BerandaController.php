@@ -25,29 +25,43 @@ class BerandaController extends Controller
      */
     public function index(): View
     {
-        $programPendidikan = Cache::remember('beranda_program_pendidikan', 3600, function () {
-            return ProgramPendidikan::aktif()->get();
-        });
+        $programPendidikan = cache_koleksi_aman(
+            'beranda_program_pendidikan',
+            3600,
+            ProgramPendidikan::class,
+            fn () => ProgramPendidikan::aktif()->get()
+        );
 
-        $beritaTerbaru = Cache::remember('beranda_berita_terbaru', 1800, function () {
-            return Postingan::terbit()
-                ->with('penulis')
+        $beritaTerbaru = cache_koleksi_aman(
+            'beranda_berita_terbaru',
+            1800,
+            Postingan::class,
+            fn () => Postingan::terbit()
                 ->orderByDesc('dipublikasikan_pada')
                 ->limit(3)
-                ->get();
-        });
+                ->get()
+        );
 
-        $faqs = Cache::remember('beranda_faqs', 3600, function () {
-            return Faq::aktif()->limit(6)->get();
-        });
+        $faqs = cache_koleksi_aman(
+            'beranda_faqs',
+            3600,
+            Faq::class,
+            fn () => Faq::aktif()->limit(6)->get()
+        );
 
         try {
-            $heroSlides = Cache::remember('beranda_hero_slides', 3600, function () {
-                return GaleriMedia::aktif()->heroSlide()->get();
-            });
-            $fotoGaleri = Cache::remember('beranda_foto_galeri', 3600, function () {
-                return GaleriMedia::aktif()->fotoGaleri()->limit(8)->get();
-            });
+            $heroSlides = cache_koleksi_aman(
+                'beranda_hero_slides',
+                3600,
+                GaleriMedia::class,
+                fn () => GaleriMedia::aktif()->heroSlide()->get()
+            );
+            $fotoGaleri = cache_koleksi_aman(
+                'beranda_foto_galeri',
+                3600,
+                GaleriMedia::class,
+                fn () => GaleriMedia::aktif()->fotoGaleri()->limit(8)->get()
+            );
         } catch (\Throwable $e) {
             $heroSlides = collect();
             $fotoGaleri = collect();

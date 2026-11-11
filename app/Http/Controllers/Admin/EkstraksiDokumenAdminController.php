@@ -28,7 +28,21 @@ class EkstraksiDokumenAdminController extends Controller
         ]);
 
         $berkas = $request->file('dokumen');
-        $hasil = $layanan->ekstrakDokumen($berkas);
+        if (! $berkas || ! $berkas->isValid()) {
+            return response()->json([
+                'sukses' => false,
+                'pesan' => 'Berkas dokumen gagal diunggah ke server. Periksa ukuran berkas (maks. 5 MB) lalu coba lagi.',
+            ], 422);
+        }
+
+        try {
+            $hasil = $layanan->ekstrakDokumen($berkas);
+        } catch (\Throwable $e) {
+            return response()->json([
+                'sukses' => false,
+                'pesan' => 'Terjadi kesalahan saat memproses dokumen: ' . $e->getMessage(),
+            ], 500);
+        }
 
         if (! $hasil['sukses']) {
             return response()->json([
@@ -49,12 +63,22 @@ class EkstraksiDokumenAdminController extends Controller
      */
     public function ujiKoneksi(Request $request, LayananEkstraksiDokumen $layanan): JsonResponse
     {
-        $apiKey = $request->input('api_key');
-        $model = $request->input('model');
+        try {
+            $apiKey = $request->input('api_key');
+            $model = $request->input('model');
 
-        $hasil = $layanan->ujiKoneksi($apiKey, $model);
+            $hasil = $layanan->ujiKoneksi(
+                is_string($apiKey) ? $apiKey : null,
+                is_string($model) ? $model : null
+            );
 
-        return response()->json($hasil, $hasil['sukses'] ? 200 : 422);
+            return response()->json($hasil, $hasil['sukses'] ? 200 : 422);
+        } catch (\Throwable $e) {
+            return response()->json([
+                'sukses' => false,
+                'pesan' => 'Terjadi kesalahan saat menguji koneksi AI: ' . $e->getMessage(),
+            ], 500);
+        }
     }
 }
 

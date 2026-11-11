@@ -179,6 +179,8 @@ Route::prefix('pengguna')->name('pengguna.')->group(function () {
     Route::delete('/{pengguna}', [PenggunaAdminController::class, 'hapus'])->name('hapus');
     Route::put('/{pengguna}/ganti-password', [PenggunaAdminController::class, 'gantiPassword'])->name('ganti_password');
     Route::patch('/{pengguna}/toggle-status', [PenggunaAdminController::class, 'toggleStatus'])->name('toggle_status');
+    Route::post('/tiket-reset/{tiket}/selesaikan', [PenggunaAdminController::class, 'selesaikanTiketReset'])->name('tiket_reset.selesaikan');
+    Route::post('/tiket-reset/{tiket}/tolak', [PenggunaAdminController::class, 'tolakTiketReset'])->name('tiket_reset.tolak');
 });
 
 /* ============================================================

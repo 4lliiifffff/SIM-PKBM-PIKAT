@@ -349,13 +349,29 @@ class Murid extends Model
     public static function buatNomorRegisterAbadi(): string
     {
         $prefix = 'REG-'.date('Y').'-';
-        $terakhir = self::where('nomor_register', 'like', $prefix.'%')
-            ->orderBy('id', 'desc')
-            ->first();
+        $daftarNomor = self::where('nomor_register', 'like', $prefix.'%')
+            ->lockForUpdate()
+            ->pluck('nomor_register');
 
-        $urutan = $terakhir ? ((int) substr($terakhir->nomor_register, -5)) + 1 : 1;
+        $maxUrutan = 0;
+        foreach ($daftarNomor as $nomor) {
+            if (preg_match('/^REG-\d{4}-(\d+)$/', (string) $nomor, $m)) {
+                $angka = (int) $m[1];
+                if ($angka > $maxUrutan) {
+                    $maxUrutan = $angka;
+                }
+            }
+        }
 
-        return $prefix.str_pad((string) $urutan, 5, '0', STR_PAD_LEFT);
+        $urutan = $maxUrutan + 1;
+        $kandidat = $prefix.str_pad((string) $urutan, 5, '0', STR_PAD_LEFT);
+
+        while (self::where('nomor_register', $kandidat)->exists()) {
+            $urutan++;
+            $kandidat = $prefix.str_pad((string) $urutan, 5, '0', STR_PAD_LEFT);
+        }
+
+        return $kandidat;
     }
 
     /**
@@ -371,8 +387,10 @@ class Murid extends Model
         $tanggal = $tanggalPendaftaran ?? now();
         $prefix = $tanggal->format('ym');
 
-        // Cari nomor urut murid tertinggi dari seluruh NIS 8 digit di database
-        $daftarNis = self::whereNotNull('nomor_induk')->pluck('nomor_induk');
+        // Cari nomor urut murid tertinggi dari seluruh NIS 8 digit di database dengan row lock
+        $daftarNis = self::whereNotNull('nomor_induk')
+            ->lockForUpdate()
+            ->pluck('nomor_induk');
         $maxUrutan = 0;
         foreach ($daftarNis as $nis) {
             if (preg_match('/^\d{8}$/', (string) $nis)) {

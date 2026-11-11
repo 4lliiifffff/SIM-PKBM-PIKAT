@@ -214,10 +214,27 @@ class AkreditasiAdminController extends Controller
     public function hitungStatusAkreditasi(bool $useCache = true): array
     {
         if ($useCache) {
-            return \Illuminate\Support\Facades\Cache::remember('akreditasi_status_komprehensif', 180, fn () => $this->kalkulasiStatusAkreditasi());
+            $cacheKey = 'akreditasi_status_komprehensif';
+            $cached = \Illuminate\Support\Facades\Cache::get($cacheKey);
+
+            // Tolak & bersihkan cache lama jika bukan array murni atau masih mengandung objek Model (dokumenPerButir)
+            if (! is_array($cached) || array_key_exists('dokumenPerButir', $cached)) {
+                if ($cached !== null) {
+                    \Illuminate\Support\Facades\Cache::forget($cacheKey);
+                }
+                $cached = $this->kalkulasiStatusAkreditasi();
+                \Illuminate\Support\Facades\Cache::put($cacheKey, $cached, 180);
+            }
+
+            $cached['dokumenPerButir'] = DokumenAkreditasi::with('pengunggah')->get()->keyBy('butir_ke');
+
+            return $cached;
         }
 
-        return $this->kalkulasiStatusAkreditasi();
+        $hasil = $this->kalkulasiStatusAkreditasi();
+        $hasil['dokumenPerButir'] = DokumenAkreditasi::with('pengunggah')->get()->keyBy('butir_ke');
+
+        return $hasil;
     }
 
     private function kalkulasiStatusAkreditasi(): array
@@ -351,9 +368,6 @@ class AkreditasiAdminController extends Controller
             ];
         }
 
-        // Ambil data dokumen fisik terunggah dikelompokkan per butir
-        $dokumenPerButir = DokumenAkreditasi::with('pengunggah')->get()->keyBy('butir_ke');
-
         $subModulMap = [
             1 => ['nama' => 'Kurikulum & SKL (Tab SKL)', 'url' => route('admin.akreditasi.kurikulum.index', ['tab' => 'skl']), 'modul' => 'Kurikulum (SKL)'],
             2 => ['nama' => 'Kurikulum & SKL (Tab SKL)', 'url' => route('admin.akreditasi.kurikulum.index', ['tab' => 'skl']), 'modul' => 'Kurikulum (SKL)'],
@@ -465,7 +479,6 @@ class AkreditasiAdminController extends Controller
             'labelStandar' => $labelStandar,
             'progressStandar' => $progressStandar,
             'dokumenAda' => $dokumenAda,
-            'dokumenPerButir' => $dokumenPerButir,
             'subModulMap' => $subModulMap,
             'totalTerpenuhi' => $totalTerpenuhi,
             'totalBelumLengkap' => $totalBelumLengkap,

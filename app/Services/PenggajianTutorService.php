@@ -78,8 +78,8 @@ class PenggajianTutorService
         $rombelIds = Rombel::where('tutor_id', $tutor->id)->pluck('id');
         $jumlahMurid = RaporAkademik::whereIn('rombel_id', $rombelIds)
             ->where('is_terbit', true)
-            ->distinct('peserta_didik_id')
-            ->count('peserta_didik_id');
+            ->distinct('murid_id')
+            ->count('murid_id');
 
         // Hapus rincian poin rapor lama jika ada dari sumber sistem_rapor
         $payroll->details()->where('jenis_kegiatan', 'rapor')->where('sumber_data', 'sistem_rapor')->delete();

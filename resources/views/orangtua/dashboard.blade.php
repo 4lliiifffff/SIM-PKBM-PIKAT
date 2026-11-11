@@ -145,6 +145,37 @@
                             </div>
                         </div>
 
+                        {{-- Indikator Kelengkapan Dokumen Wajib & Status e-Rapor (REC-08) --}}
+                        @php
+                            $jenisTerunggah = $anak->dokumen->pluck('jenis_dokumen')->toArray();
+                            $dokWajib = [
+                                'kk' => 'Kartu Keluarga (KK)',
+                                'akta' => 'Akta Kelahiran',
+                                'pasfoto' => 'Pasfoto Resmi',
+                                'ijazah_terakhir' => 'Ijazah / SKL',
+                            ];
+                            $raporAnakTerbaru = $anak->rapor->sortByDesc('created_at')->first();
+                        @endphp
+                        <div class="mb-4 p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-2.5">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <span class="text-[11px] font-bold text-slate-700 uppercase tracking-wider">Kelengkapan Dokumen Pokok</span>
+                                @if($raporAnakTerbaru)
+                                    <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold {{ ($raporAnakTerbaru->status_pengesahan_kepsek === 'disahkan') ? 'bg-emerald-100 text-emerald-800' : 'bg-indigo-100 text-indigo-800' }}">
+                                        e-Rapor: {{ ($raporAnakTerbaru->status_pengesahan_kepsek === 'disahkan') ? 'Disahkan Kepsek' : ($raporAnakTerbaru->is_terbit ? 'Terbit Semester' : 'Proses Penilaian') }}
+                                    </span>
+                                @endif
+                            </div>
+                            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                                @foreach($dokWajib as $kodeDok => $labelDok)
+                                    @php $sudahAda = in_array($kodeDok, $jenisTerunggah, true); @endphp
+                                    <div class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border text-[11px] font-semibold {{ $sudahAda ? 'bg-emerald-50/70 border-emerald-200 text-emerald-900' : 'bg-amber-50/70 border-amber-200 text-amber-900' }}">
+                                        <span class="w-2 h-2 rounded-full shrink-0 {{ $sudahAda ? 'bg-emerald-500' : 'bg-amber-500' }}"></span>
+                                        <span class="truncate">{{ $labelDok }}</span>
+                                    </div>
+                                @endforeach
+                            </div>
+                        </div>
+
                         {{-- Aksi Cepat Kartu --}}
                         <div class="pt-4 border-t border-surface-border flex flex-wrap items-center justify-between gap-3">
                             <div class="flex items-center gap-2">
@@ -207,27 +238,28 @@
                                     <form action="{{ route('orangtua.dokumen.unggah', $anak->id) }}" method="POST" enctype="multipart/form-data" class="p-4 bg-surface-base rounded-2xl border border-surface-border space-y-4">
                                         @csrf
                                         <div>
-                                            <label class="block text-xs font-bold text-ink-900 mb-1.5">Pilih Jenis Dokumen</label>
-                                            <select name="jenis_dokumen" required class="w-full px-3 py-2.5 border border-surface-border rounded-xl text-xs text-ink-900 bg-white outline-none focus:ring-2 focus:ring-navy-600">
-                                                <optgroup label="Identitas & Kependudukan">
-                                                    <option value="kk">Kartu Keluarga (KK)</option>
-                                                    <option value="akta">Akta Kelahiran</option>
-                                                    <option value="ktp_murid">KTP / KIA Murid</option>
-                                                    <option value="ktp_ayah">KTP Ayah Kandung</option>
-                                                    <option value="ktp_ibu">KTP Ibu Kandung</option>
-                                                    <option value="ktp_wali">KTP Wali Murid</option>
-                                                </optgroup>
-                                                <optgroup label="Akademik & Layanan Khusus">
-                                                    <option value="pasfoto">Pasfoto Resmi (3x4 / 4x6)</option>
-                                                    <option value="ijazah_terakhir">Ijazah Terakhir / SKL</option>
-                                                    <option value="rapor_sebelumnya">Rapor / Transkrip Nilai Terakhir</option>
-                                                    <option value="surat_mutasi">Surat Keterangan Pindah / Mutasi</option>
-                                                    <option value="surat_psikolog">Surat Keterangan / Asesmen Psikolog (ABK)</option>
-                                                    <option value="keterangan_medis">Surat Keterangan Riwayat Medis</option>
-                                                    <option value="kartu_bantuan">Kartu Bantuan (KIP / PKH / KKS / SKTM)</option>
-                                                    <option value="lainnya">Dokumen Pendukung Lainnya</option>
-                                                </optgroup>
-                                            </select>
+                                            <x-komponen.ui.dropdown-searchable
+                                                name="jenis_dokumen"
+                                                label="Pilih Jenis Dokumen"
+                                                placeholder="Cari dan pilih jenis dokumen..."
+                                                :required="true"
+                                                :options="[
+                                                    'kk' => 'Kartu Keluarga (KK)',
+                                                    'akta' => 'Akta Kelahiran',
+                                                    'ktp_murid' => 'KTP / KIA Murid',
+                                                    'ktp_ayah' => 'KTP Ayah Kandung',
+                                                    'ktp_ibu' => 'KTP Ibu Kandung',
+                                                    'ktp_wali' => 'KTP Wali Murid',
+                                                    'pasfoto' => 'Pasfoto Resmi (3x4 / 4x6)',
+                                                    'ijazah_terakhir' => 'Ijazah Terakhir / SKL',
+                                                    'rapor_sebelumnya' => 'Rapor / Transkrip Nilai Terakhir',
+                                                    'surat_mutasi' => 'Surat Keterangan Pindah / Mutasi',
+                                                    'surat_psikolog' => 'Surat Keterangan / Asesmen Psikolog (ABK)',
+                                                    'keterangan_medis' => 'Surat Keterangan Riwayat Medis',
+                                                    'kartu_bantuan' => 'Kartu Bantuan (KIP / PKH / KKS / SKTM)',
+                                                    'lainnya' => 'Dokumen Pendukung Lainnya',
+                                                ]"
+                                            />
                                         </div>
 
                                         <div>

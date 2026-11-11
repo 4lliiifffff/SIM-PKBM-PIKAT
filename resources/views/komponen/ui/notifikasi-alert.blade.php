@@ -47,9 +47,14 @@
         @endif
 
         {{-- Validasi Kesalahan Formulir Laravel ($errors) --}}
-        @if(isset($errors) && $errors->any())
+        @if(isset($errors) && $errors instanceof \Illuminate\Support\ViewErrorBag && $errors->any())
             @php
                 $pesanErrorGabungan = implode(' • ', $errors->all());
+            @endphp
+            tambah('error', {{ Js::from($pesanErrorGabungan) }}, 'Kesalahan Validasi Formulir', 7000);
+        @elseif(isset($errors) && is_array($errors) && !empty($errors))
+            @php
+                $pesanErrorGabungan = implode(' • ', \Illuminate\Support\Arr::flatten($errors));
             @endphp
             tambah('error', {{ Js::from($pesanErrorGabungan) }}, 'Kesalahan Validasi Formulir', 7000);
         @endif

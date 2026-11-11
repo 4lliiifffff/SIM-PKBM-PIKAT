@@ -17,6 +17,24 @@ class SimpanTagihanRequest extends FormRequest
     }
 
     /**
+     * Siapkan kompatibilitas nama input antara murid_id dan peserta_didik_id.
+     */
+    protected function prepareForValidation(): void
+    {
+        if (! $this->filled('peserta_didik_id') && $this->filled('murid_id')) {
+            $this->merge(['peserta_didik_id' => $this->input('murid_id')]);
+        }
+
+        if (! $this->filled('murid_id') && $this->filled('peserta_didik_id')) {
+            $this->merge(['murid_id' => $this->input('peserta_didik_id')]);
+        }
+
+        if (! $this->filled('tipe_target') && ($this->filled('murid_id') || $this->filled('peserta_didik_id'))) {
+            $this->merge(['tipe_target' => 'single']);
+        }
+    }
+
+    /**
      * Aturan validasi untuk pembuatan atau pembaruan tagihan.
      *
      * @return array<string, mixed>
@@ -27,7 +45,8 @@ class SimpanTagihanRequest extends FormRequest
 
         return [
             'tipe_target' => $isUpdate ? ['nullable', 'in:single'] : ['required', 'in:single,rombel'],
-            'peserta_didik_id' => ['required_if:tipe_target,single', 'nullable', 'exists:peserta_didik,id'],
+            'murid_id' => ['nullable', 'exists:murid,id'],
+            'peserta_didik_id' => ['required_if:tipe_target,single', 'nullable', 'exists:murid,id'],
             'rombel_id' => ['required_if:tipe_target,rombel', 'nullable', 'exists:rombel,id'],
             'judul_tagihan' => ['required', 'string', 'max:150'],
             'kategori_label_id' => ['nullable', 'exists:keuangan_kategori_label,id'],

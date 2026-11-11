@@ -52,6 +52,9 @@ class TagihanPembayaran extends Model
         'catatan_pembayar',
         'dikonfirmasi_oleh',
         'dikonfirmasi_pada',
+        'terakhir_diingatkan_wa_pada',
+        'jumlah_pengingat_wa',
+        'diingatkan_wa_oleh',
         'transaksi_kas_id',
         'created_by',
     ];
@@ -65,6 +68,8 @@ class TagihanPembayaran extends Model
         'sisa_tagihan' => 'float',
         'nominal_dibayar' => 'float',
         'dikonfirmasi_pada' => 'datetime',
+        'terakhir_diingatkan_wa_pada' => 'datetime',
+        'jumlah_pengingat_wa' => 'integer',
         'periode_bulan' => 'integer',
         'periode_tahun' => 'integer',
         'nomor_urut' => 'integer',
@@ -247,21 +252,34 @@ class TagihanPembayaran extends Model
     }
 
     /**
-     * Helper pembuat nomor tagihan otomatis (TAG-YYYYMM-XXXX).
+     * Helper pembuat nomor tagihan otomatis (TAG-YYYYMM-XXXX) secara atomik dan bebas duplikasi.
      */
     public static function generateNomorTagihan(): string
     {
         $bulanTahun = date('Ym');
-        $terakhir = static::where('nomor_tagihan', 'like', "TAG-{$bulanTahun}-%")
-            ->orderByDesc('nomor_tagihan')
-            ->value('nomor_tagihan');
+        $prefix = "TAG-{$bulanTahun}-";
+        $daftarNomor = static::where('nomor_tagihan', 'like', $prefix.'%')
+            ->lockForUpdate()
+            ->pluck('nomor_tagihan');
 
-        if ($terakhir) {
-            $urutan = (int) substr($terakhir, -4) + 1;
-        } else {
-            $urutan = 1;
+        $maxUrutan = 0;
+        foreach ($daftarNomor as $nomor) {
+            if (preg_match('/^TAG-\d{6}-(\d+)$/', (string) $nomor, $m)) {
+                $angka = (int) $m[1];
+                if ($angka > $maxUrutan) {
+                    $maxUrutan = $angka;
+                }
+            }
         }
 
-        return sprintf('TAG-%s-%04d', $bulanTahun, $urutan);
+        $urutan = $maxUrutan + 1;
+        $kandidat = sprintf('TAG-%s-%04d', $bulanTahun, $urutan);
+
+        while (static::where('nomor_tagihan', $kandidat)->exists()) {
+            $urutan++;
+            $kandidat = sprintf('TAG-%s-%04d', $bulanTahun, $urutan);
+        }
+
+        return $kandidat;
     }
 }

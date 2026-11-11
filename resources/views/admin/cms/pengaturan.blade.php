@@ -595,7 +595,7 @@
             statusUji: null,
             lihatKey: false,
             apiKeyInput: '{{ setting('gemini_api_key', config('services.gemini.api_key', '')) }}',
-            modelInput: '{{ setting('gemini_model', config('services.gemini.model', 'gemini-3.5-flash')) }}',
+            modelInput: '{{ \App\Services\LayananEkstraksiDokumen::ambilModel() }}',
             ujiKoneksi() {
                 this.sedangMenguji = true;
                 this.pesanUji = null;
@@ -606,6 +606,7 @@
                     headers: {
                         'Content-Type': 'application/json',
                         'X-CSRF-TOKEN': '{{ csrf_token() }}',
+                        'X-Requested-With': 'XMLHttpRequest',
                         'Accept': 'application/json'
                     },
                     body: JSON.stringify({
@@ -613,7 +614,7 @@
                         model: this.modelInput
                     })
                 })
-                .then(res => res.json().then(data => ({ status: res.status, body: data })))
+                .then(res => window.parseJsonResponAman(res))
                 .then(res => {
                     this.sedangMenguji = false;
                     this.statusUji = res.body.sukses ? 'sukses' : 'gagal';
@@ -677,8 +678,8 @@
                             <select name="gemini_model"
                                     x-model="modelInput"
                                     class="w-full sm:w-80 px-3.5 py-2.5 text-xs border border-surface-border rounded-lg bg-surface-base text-ink-900 focus:outline-none focus:border-ink-900">
-                                <option value="gemini-3.5-flash">Gemini 3.5 Flash (Sangat Cepat, Cerdas, Rekomendasi Utama)</option>
-                                <option value="gemini-3.8-flash">Gemini 3.8 Flash (Generasi Terbaru)</option>
+                                <option value="gemini-3.8-flash">Gemini 3.8 Flash (Generasi Terbaru, Rekomendasi Utama)</option>
+                                <option value="gemini-3.5-flash">Gemini 3.5 Flash (Cepat &amp; Cerdas)</option>
                                 <option value="gemini-3.5-flash-lite">Gemini 3.5 Flash Lite (Paling Ringan dan Cepat)</option>
                             </select>
                             <p class="text-[11px] text-muted-500 mt-1.5">

@@ -99,8 +99,20 @@
         </div>
     </div>
 
-    {{-- Tombol WhatsApp Resmi --}}
-    <div class="mb-5">
+    {{-- Tombol Pengajuan Tiket & WhatsApp Resmi (REC-09) --}}
+    <div class="mb-5 space-y-2.5">
+        <form action="{{ route('auth.lupa-kata-sandi.proses') }}" method="POST">
+            @csrf
+            <input type="hidden" name="nama_pemohon" :value="nama">
+            <input type="hidden" name="peran_pemohon" :value="peran">
+            <input type="hidden" name="identitas_input" :value="identitas">
+            <button type="submit"
+                    class="inline-flex items-center justify-center gap-2 w-full px-4 py-2.5 rounded-xl bg-navy-700 hover:bg-navy-800 text-white font-bold text-xs shadow-xs transition-all min-h-[44px]">
+                <x-komponen.ikon nama="lock" kelas="w-4 h-4 text-white shrink-0" />
+                <span>Ajukan Tiket Reset ke Dashboard Admin</span>
+            </button>
+        </form>
+
         <a :href="linkWa"
            target="_blank"
            rel="noopener noreferrer"

@@ -127,8 +127,8 @@ Route::middleware(['auth', 'role:admin'])
     ->name('admin.')
     ->group(base_path('routes/admin.php'));
 
-// 2. Role: Kepala Sekolah / Pimpinan PKBM
-Route::middleware(['auth', 'role:kepala_sekolah|admin'])
+// 2. Role: Kepala Sekolah / Pimpinan PKBM (Eksklusif peran kepala_sekolah)
+Route::middleware(['auth', 'role:kepala_sekolah'])
     ->prefix('kepala-sekolah')
     ->name('kepala_sekolah.')
     ->group(base_path('routes/kepala_sekolah.php'));

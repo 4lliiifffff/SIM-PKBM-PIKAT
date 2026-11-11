@@ -10,11 +10,18 @@ use App\Models\AkunKeuangan;
 use App\Models\BospBundelTahunan;
 use App\Models\DokumenAkreditasi;
 use App\Models\JurnalTransaksi;
-use App\Models\Pengguna;
+use App\Models\LogAudit;
 use App\Models\Murid;
+use App\Models\PenggajianTutor;
+use App\Models\Pengguna;
+use App\Models\RaporAkademik;
 use App\Models\Rombel;
 use App\Models\TahunAjaran;
+use App\Services\PenggajianTutorService;
 use Illuminate\Contracts\View\View;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 
 /**
  * Controller Dashboard Eksekutif Kepala Sekolah / Pimpinan PKBM.
@@ -56,6 +63,28 @@ class KepalaSekolahDashboardController extends Controller
         // Berkas Bundel BOSP Terbaru
         $bundelBosp = BospBundelTahunan::latest()->take(5)->get();
 
+        // Antrean Pengesahan Eksekutif Kepala Sekolah (REC-07)
+        $raporMenungguPengesahan = RaporAkademik::with(['murid', 'rombel', 'tahunAjaran'])
+            ->where('is_terbit', true)
+            ->where(function ($q) {
+                $q->whereNull('status_pengesahan_kepsek')
+                    ->orWhere('status_pengesahan_kepsek', 'menunggu');
+            })
+            ->latest()
+            ->take(10)
+            ->get();
+
+        $gajiMenungguPersetujuan = PenggajianTutor::with(['tutor', 'sk'])
+            ->where('status', 'draft')
+            ->latest()
+            ->take(10)
+            ->get();
+
+        $bospMenungguPengesahan = BospBundelTahunan::where(function ($q) {
+            $q->whereNull('status_pengesahan_kepsek')
+                ->orWhere('status_pengesahan_kepsek', 'menunggu');
+        })->latest()->take(10)->get();
+
         return view('kepala-sekolah.dashboard', compact(
             'tahunAjaranAktif',
             'totalMurid',
@@ -71,7 +100,10 @@ class KepalaSekolahDashboardController extends Controller
             'totalPengeluaran',
             'bundelBosp',
             'butirBelumLengkap',
-            'progressStandar'
+            'progressStandar',
+            'raporMenungguPengesahan',
+            'gajiMenungguPersetujuan',
+            'bospMenungguPengesahan'
         ));
     }
 
@@ -108,5 +140,132 @@ class KepalaSekolahDashboardController extends Controller
         $butirTerpenuhi = DokumenAkreditasi::distinct('butir_ke')->count('butir_ke');
 
         return view('kepala-sekolah.akreditasi', compact('dokumenList', 'butirTerpenuhi'));
+    }
+
+    /**
+     * Sahkan e-Rapor Murid secara digital oleh Kepala Sekolah (REC-07).
+     */
+    public function sahkanRapor(Request $request, RaporAkademik $rapor): RedirectResponse
+    {
+        $lama = $rapor->toArray();
+        $rapor->update([
+            'status_pengesahan_kepsek' => 'disahkan',
+            'disahkan_kepsek_oleh' => Auth::id(),
+            'disahkan_kepsek_pada' => now(),
+            'catatan_kepsek' => $request->input('catatan_kepsek'),
+        ]);
+
+        LogAudit::catat(
+            tindakan: 'sahkan_rapor_kepsek',
+            modul: 'akademik',
+            targetId: $rapor->id,
+            lama: $lama,
+            baru: $rapor->fresh()->toArray()
+        );
+
+        return back()->with('sukses', 'e-Rapor murid berhasil disahkan oleh Kepala Sekolah.');
+    }
+
+    /**
+     * Kembalikan e-Rapor untuk revisi oleh Wali Rombel / Admin (REC-07).
+     */
+    public function revisiRapor(Request $request, RaporAkademik $rapor): RedirectResponse
+    {
+        $request->validate([
+            'catatan_kepsek' => ['required', 'string', 'max:1000'],
+        ]);
+
+        $lama = $rapor->toArray();
+        $rapor->update([
+            'status_pengesahan_kepsek' => 'revisi',
+            'disahkan_kepsek_oleh' => Auth::id(),
+            'disahkan_kepsek_pada' => now(),
+            'catatan_kepsek' => $request->input('catatan_kepsek'),
+        ]);
+
+        LogAudit::catat(
+            tindakan: 'revisi_rapor_kepsek',
+            modul: 'akademik',
+            targetId: $rapor->id,
+            lama: $lama,
+            baru: $rapor->fresh()->toArray()
+        );
+
+        return back()->with('sukses', 'Catatan revisi e-Rapor telah dikirimkan kembali ke tim akademik.');
+    }
+
+    /**
+     * Setujui Slip Gaji Tutor dari Dashboard Eksekutif Kepala Sekolah (REC-07).
+     */
+    public function setujuiPenggajian(PenggajianTutor $penggajian, PenggajianTutorService $service): RedirectResponse
+    {
+        if ($penggajian->status === 'disetujui') {
+            return back()->with('info', 'Slip penggajian tutor ini sudah disetujui sebelumnya.');
+        }
+
+        $lama = $penggajian->toArray();
+        $service->setujuiDanCatatKas($penggajian, (int) Auth::id());
+
+        LogAudit::catat(
+            tindakan: 'setujui_penggajian_kepsek',
+            modul: 'penggajian',
+            targetId: $penggajian->id,
+            lama: $lama,
+            baru: $penggajian->fresh()->toArray()
+        );
+
+        return back()->with('sukses', "Slip gaji {$penggajian->nomor_slip} berhasil disetujui dan dicatat ke Buku Kas Umum.");
+    }
+
+    /**
+     * Sahkan Bundel LPJ BOSP Tahunan oleh Kepala Sekolah (REC-07).
+     */
+    public function sahkanBundelBosp(Request $request, BospBundelTahunan $bundel): RedirectResponse
+    {
+        $lama = $bundel->toArray();
+        $bundel->update([
+            'status_pengesahan_kepsek' => 'disahkan',
+            'disahkan_kepsek_oleh' => Auth::id(),
+            'disahkan_kepsek_pada' => now(),
+            'catatan_kepsek' => $request->input('catatan_kepsek'),
+        ]);
+
+        LogAudit::catat(
+            tindakan: 'sahkan_bundel_bosp_kepsek',
+            modul: 'keuangan_bosp',
+            targetId: $bundel->id,
+            lama: $lama,
+            baru: $bundel->fresh()->toArray()
+        );
+
+        return back()->with('sukses', "Bundel LPJ BOSP Tahun {$bundel->tahun_anggaran} berhasil disahkan oleh Kepala Sekolah.");
+    }
+
+    /**
+     * Kembalikan Bundel LPJ BOSP Tahunan untuk revisi (REC-07).
+     */
+    public function revisiBundelBosp(Request $request, BospBundelTahunan $bundel): RedirectResponse
+    {
+        $request->validate([
+            'catatan_kepsek' => ['required', 'string', 'max:1000'],
+        ]);
+
+        $lama = $bundel->toArray();
+        $bundel->update([
+            'status_pengesahan_kepsek' => 'revisi',
+            'disahkan_kepsek_oleh' => Auth::id(),
+            'disahkan_kepsek_pada' => now(),
+            'catatan_kepsek' => $request->input('catatan_kepsek'),
+        ]);
+
+        LogAudit::catat(
+            tindakan: 'revisi_bundel_bosp_kepsek',
+            modul: 'keuangan_bosp',
+            targetId: $bundel->id,
+            lama: $lama,
+            baru: $bundel->fresh()->toArray()
+        );
+
+        return back()->with('sukses', "Catatan revisi Bundel LPJ BOSP Tahun {$bundel->tahun_anggaran} berhasil disimpan.");
     }
 }

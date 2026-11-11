@@ -134,6 +134,52 @@
         />
     </div>
 
+    {{-- Antrean Tagihan Jatuh Tempo & Pengingat WhatsApp (REC-10) --}}
+    @if(isset($tagihanJatuhTempo) && $tagihanJatuhTempo->isNotEmpty())
+        <div class="p-4 bg-red-50/70 border border-red-200 rounded-2xl shadow-xs space-y-3">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                    <span class="w-2.5 h-2.5 rounded-full bg-red-500 animate-pulse"></span>
+                    <h3 class="font-bold text-xs uppercase tracking-wider text-red-900">
+                        Antrean Tagihan Jatuh Tempo / Lewat Waktu ({{ $tagihanJatuhTempo->count() }})
+                    </h3>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+                @foreach($tagihanJatuhTempo as $jt)
+                    <div class="p-3 bg-white rounded-xl border border-red-100 flex flex-col justify-between gap-2.5">
+                        <div>
+                            <div class="flex items-start justify-between gap-2">
+                                <span class="font-mono text-[11px] font-bold text-ink-900">{{ $jt->nomor_tagihan }}</span>
+                                <span class="text-[10px] font-bold text-red-700 bg-red-100 px-2 py-0.5 rounded-full">
+                                    {{ $jt->tanggal_jatuh_tempo ? \Carbon\Carbon::parse($jt->tanggal_jatuh_tempo)->translatedFormat('d M Y') : 'Tanpa Tempo' }}
+                                </span>
+                            </div>
+                            <p class="text-xs font-bold text-ink-900 mt-1">{{ $jt->murid?->nama_lengkap ?? '-' }}</p>
+                            <p class="text-[11px] text-muted-600 truncate">{{ $jt->judul_tagihan }}</p>
+                            <p class="text-xs font-black text-red-600 mt-1 font-mono">
+                                Sisa: Rp {{ number_format((float) $jt->sisa_tagihan, 0, ',', '.') }}
+                            </p>
+                            @if($jt->jumlah_pengingat_wa)
+                                <p class="text-[10px] text-emerald-700 font-semibold mt-1 flex items-center gap-1">
+                                    <x-komponen.ikon nama="whatsapp" kelas="w-3 h-3 text-emerald-600" />
+                                    Diingatkan {{ $jt->jumlah_pengingat_wa }}x ({{ \Carbon\Carbon::parse($jt->terakhir_diingatkan_wa_pada)->diffForHumans() }})
+                                </p>
+                            @endif
+                        </div>
+                        <a href="{{ route('admin.keuangan.tagihan.wa_pengingat', $jt->id) }}"
+                           target="_blank"
+                           class="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-[#25D366] hover:bg-[#20bd5a] text-white text-xs font-bold transition min-h-[38px]">
+                            <x-komponen.ikon nama="whatsapp" kelas="w-4 h-4 text-white" />
+                            Kirim Pengingat WA
+                        </a>
+                    </div>
+                @endforeach
+            </div>
+        </div>
+    @endif
+
     {{-- Antrean Verifikasi Cicilan yang Masuk --}}
     @if($antreanCicilan->isNotEmpty())
         <div class="p-4 bg-amber-50/80 border border-amber-200 rounded-2xl shadow-xs space-y-3">

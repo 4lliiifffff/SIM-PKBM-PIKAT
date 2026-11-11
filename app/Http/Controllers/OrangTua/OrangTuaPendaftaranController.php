@@ -22,7 +22,7 @@ class OrangTuaPendaftaranController extends Controller
     public function dashboard(): View
     {
         $waliId = Auth::id();
-        $anakList = Murid::with(['rombel', 'dokumen'])
+        $anakList = Murid::with(['rombel', 'dokumen', 'rapor.tahunAjaran'])
             ->where('wali_id', $waliId)
             ->get();
 
@@ -36,22 +36,28 @@ class OrangTuaPendaftaranController extends Controller
         $tagihanAktifList = collect();
 
         if (! empty($anakIds)) {
-            $totalKewajiban = (float) TagihanPembayaran::whereIn('murid_id', $anakIds)
+            $totalKewajiban = (float) TagihanPembayaran::where(function ($q) use ($anakIds) {
+                $q->whereIn('murid_id', $anakIds)->orWhereIn('peserta_didik_id', $anakIds);
+            })
                 ->where('status', '!=', 'tidak_aktif')
                 ->sum('nominal_tagihan');
 
-            $totalTerbayar = (float) TagihanPembayaran::whereIn('murid_id', $anakIds)
+            $totalTerbayar = (float) TagihanPembayaran::where(function ($q) use ($anakIds) {
+                $q->whereIn('murid_id', $anakIds)->orWhereIn('peserta_didik_id', $anakIds);
+            })
                 ->where('status', '!=', 'tidak_aktif')
                 ->sum('total_terbayar');
 
             $totalBelumDibayar = max(0.0, $totalKewajiban - $totalTerbayar);
 
             $totalMenungguKonfirmasi = TagihanRiwayatPembayaran::whereHas('tagihan', function ($q) use ($anakIds) {
-                $q->whereIn('murid_id', $anakIds);
+                $q->whereIn('murid_id', $anakIds)->orWhereIn('peserta_didik_id', $anakIds);
             })->where('status', 'menunggu_konfirmasi')->count();
 
             $tagihanAktifList = TagihanPembayaran::with(['murid', 'kategoriLabel'])
-                ->whereIn('murid_id', $anakIds)
+                ->where(function ($q) use ($anakIds) {
+                    $q->whereIn('murid_id', $anakIds)->orWhereIn('peserta_didik_id', $anakIds);
+                })
                 ->whereIn('status', ['belum_dibayar', 'dicicil', 'menunggu_konfirmasi'])
                 ->orderBy('tanggal_jatuh_tempo')
                 ->take(5)
@@ -169,18 +175,28 @@ class OrangTuaPendaftaranController extends Controller
         $selectedAnakId = $request->query('anak_id', $anakList->first()?->id);
         $selectedAnak = $anakList->firstWhere('id', (int) $selectedAnakId) ?? $anakList->first();
 
+        $raporList = collect();
         $raporTerbaru = null;
         if ($selectedAnak) {
-            $raporTerbaru = $selectedAnak->rapor()
-                ->with(['tahunAjaran', 'rombel', 'nilaiAkademik.mataPelajaran', 'nilaiAkademik.tutor'])
+            $raporList = $selectedAnak->rapor()
+                ->with(['tahunAjaran', 'rombel', 'nilaiAkademik.mataPelajaran', 'nilaiAkademik.tutor', 'pengesahKepsek'])
                 ->latest()
-                ->first();
+                ->get();
+
+            $selectedRaporId = $request->query('rapor_id');
+            if ($selectedRaporId) {
+                $raporTerbaru = $raporList->firstWhere('id', (int) $selectedRaporId);
+            }
+            if (! $raporTerbaru) {
+                $raporTerbaru = $raporList->first();
+            }
         }
 
         return view('orangtua.perkembangan', [
             'anakList' => $anakList,
             'selectedAnak' => $selectedAnak,
             'rapor' => $raporTerbaru,
+            'raporList' => $raporList,
         ]);
     }
 

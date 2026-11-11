@@ -253,10 +253,10 @@
             </div>
         @endif
 
-        {{-- Modal Payload Inspector --}}
+        {{-- Modal Payload Inspector (REC-12 Diff Inspector) --}}
         <div x-show="modalPayload"
              x-cloak
-             class="fixed inset-0 z-[500] flex items-center justify-center p-4 bg-black/50"
+             class="fixed inset-0 z-[500] flex items-center justify-center p-4 bg-black/60"
              x-transition:enter="transition ease-out duration-200"
              x-transition:enter-start="opacity-0"
              x-transition:enter-end="opacity-100"
@@ -265,37 +265,51 @@
              x-transition:leave-end="opacity-0">
 
             <div @click.outside="modalPayload = false"
-                 class="bg-white rounded-xl border border-surface-border max-w-2xl w-full p-6 shadow-xl max-h-[85vh] flex flex-col"
+                 class="bg-white rounded-xl border border-surface-border max-w-3xl w-full p-6 shadow-xl max-h-[85vh] flex flex-col"
                  x-transition:enter="transition ease-out duration-200"
                  x-transition:enter-start="opacity-0 scale-95"
                  x-transition:enter-end="opacity-100 scale-100">
 
                 <div class="flex items-center justify-between pb-3 border-b border-surface-border mb-4">
                     <div>
-                        <h3 class="text-sm font-bold text-ink-900">Inspeksi Data Perubahan (Payload)</h3>
+                        <h3 class="text-sm font-bold text-ink-900">Inspeksi Data Audit Trail (Before vs After Diff)</h3>
                         <p class="text-[11px] text-muted-600" x-text="payloadTitle"></p>
                     </div>
                     <button @click="modalPayload = false" class="text-muted-600 hover:text-ink-900 p-1 rounded-lg hover:bg-surface-subtle transition-colors"><x-komponen.ikon nama="silang" kelas="w-5 h-5" /></button>
                 </div>
 
                 <div class="flex-1 overflow-y-auto space-y-4 pr-1">
-                    <template x-if="payloadLama">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
                         <div>
-                            <p class="text-[10px] font-bold text-red-800 uppercase tracking-wider mb-1">Data Sebelumnya (Lama)</p>
-                            <pre class="p-3 bg-merah-50 border border-status-danger-bg rounded-lg text-xs font-mono text-red-800 overflow-x-auto whitespace-pre-wrap" x-text="JSON.stringify(payloadLama, null, 2)"></pre>
+                            <p class="text-[10px] font-bold text-red-800 uppercase tracking-wider mb-1 flex items-center gap-1.5">
+                                <span class="w-2 h-2 rounded-full bg-red-500"></span>
+                                Data Sebelumnya (Before / Old)
+                            </p>
+                            <template x-if="payloadLama">
+                                <pre class="p-3 bg-red-50/70 border border-red-200 rounded-lg text-[11px] font-mono text-red-900 overflow-x-auto whitespace-pre-wrap max-h-72" x-text="JSON.stringify(payloadLama, null, 2)"></pre>
+                            </template>
+                            <template x-if="!payloadLama">
+                                <div class="p-3 bg-slate-50 border border-slate-200 rounded-lg text-xs text-muted-400 italic">Tidak ada snapshot data lama (rekam baru)</div>
+                            </template>
                         </div>
-                    </template>
 
-                    <template x-if="payloadBaru">
                         <div>
-                            <p class="text-[10px] font-bold text-emerald-800 uppercase tracking-wider mb-1">Data Baru (Tersimpan)</p>
-                            <pre class="p-3 bg-emerald-50 border border-emerald-100 rounded-lg text-xs font-mono text-emerald-800 overflow-x-auto whitespace-pre-wrap" x-text="JSON.stringify(payloadBaru, null, 2)"></pre>
+                            <p class="text-[10px] font-bold text-emerald-800 uppercase tracking-wider mb-1 flex items-center gap-1.5">
+                                <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                                Data Terkini (After / New)
+                            </p>
+                            <template x-if="payloadBaru">
+                                <pre class="p-3 bg-emerald-50/70 border border-emerald-200 rounded-lg text-[11px] font-mono text-emerald-900 overflow-x-auto whitespace-pre-wrap max-h-72" x-text="JSON.stringify(payloadBaru, null, 2)"></pre>
+                            </template>
+                            <template x-if="!payloadBaru">
+                                <div class="p-3 bg-slate-50 border border-slate-200 rounded-lg text-xs text-muted-400 italic">Tidak ada snapshot data baru (rekam hapus)</div>
+                            </template>
                         </div>
-                    </template>
+                    </div>
                 </div>
 
                 <div class="pt-4 border-t border-surface-border mt-4 flex justify-end">
-                    <button @click="modalPayload = false" type="button" class="px-4 py-2 bg-ink-900 hover:bg-ink-800 text-white text-xs font-semibold rounded-lg">
+                    <button @click="modalPayload = false" type="button" class="w-full sm:w-auto px-4 py-2 bg-ink-900 hover:bg-ink-800 text-white text-xs font-semibold rounded-lg min-h-[44px]">
                         Tutup
                     </button>
                 </div>

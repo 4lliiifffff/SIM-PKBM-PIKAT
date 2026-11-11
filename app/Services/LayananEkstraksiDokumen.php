@@ -16,6 +16,38 @@ use Illuminate\Support\Facades\Log;
  */
 class LayananEkstraksiDokumen
 {
+    public const MODEL_DEFAULT = 'gemini-3.8-flash';
+
+    /**
+     * Daftar model lama yang dibatasi / dihentikan oleh Google AI dan harus dialihkan otomatis ke model aktif terbaru.
+     *
+     * @var array<int, string>
+     */
+    private const MODEL_USANG = [
+        'gemini-2.5-flash',
+        'gemini-2.5-flash-lite',
+        'gemini-2.0-flash',
+        'gemini-1.5-flash',
+    ];
+
+    /**
+     * Normalisasi nama model Gemini agar terhindar dari model usang/terbatas.
+     */
+    public static function normalisasiModel(?string $model): string
+    {
+        $modelBersih = trim((string) $model);
+
+        if (str_starts_with($modelBersih, 'models/')) {
+            $modelBersih = substr($modelBersih, 7);
+        }
+
+        if ($modelBersih === '' || in_array($modelBersih, self::MODEL_USANG, true)) {
+            return self::MODEL_DEFAULT;
+        }
+
+        return $modelBersih;
+    }
+
     /**
      * Ambil Kunci API Gemini dari Database (PengaturanSitus) atau file .env.
      */
@@ -35,16 +67,18 @@ class LayananEkstraksiDokumen
     }
 
     /**
-     * Ambil nama model AI yang aktif (default: gemini-2.5-flash).
+     * Ambil nama model AI yang aktif (default: gemini-3.8-flash).
      */
     public static function ambilModel(): string
     {
         $modelDb = PengaturanSitus::ambil('gemini_model');
         if (! empty($modelDb) && is_string($modelDb)) {
-            return trim($modelDb);
+            return self::normalisasiModel($modelDb);
         }
 
-        return config('services.gemini.model', 'gemini-3.5-flash');
+        $modelConfig = (string) config('services.gemini.model', self::MODEL_DEFAULT);
+
+        return self::normalisasiModel($modelConfig);
     }
 
     /**
@@ -54,8 +88,8 @@ class LayananEkstraksiDokumen
      */
     public function ujiKoneksi(?string $apiKey = null, ?string $model = null): array
     {
-        $kunci = $apiKey ?: self::ambilApiKey();
-        $modelAktif = $model ?: self::ambilModel();
+        $kunci = $apiKey ? trim($apiKey) : self::ambilApiKey();
+        $modelAktif = $model ? self::normalisasiModel($model) : self::ambilModel();
 
         if (empty($kunci)) {
             return [
@@ -66,18 +100,12 @@ class LayananEkstraksiDokumen
         }
 
         try {
-            $url = "https://generativelanguage.googleapis.com/v1beta/models/{$modelAktif}:generateContent?key={$kunci}";
+            $response = $this->kirimUjiKoneksi($kunci, $modelAktif);
 
-            $client = (app()->isProduction() || config('services.gemini.verify_ssl', false)) ? Http::timeout(15) : Http::withoutVerifying()->timeout(15);
-            $response = $client->post($url, [
-                'contents' => [
-                    [
-                        'parts' => [
-                            ['text' => 'Halo! Balas hanya dengan kata: AKTIF'],
-                        ],
-                    ],
-                ],
-            ]);
+            if (! $response->successful() && $modelAktif !== self::MODEL_DEFAULT && $this->adalahErrorModelTidakTersedia($response)) {
+                $modelAktif = self::MODEL_DEFAULT;
+                $response = $this->kirimUjiKoneksi($kunci, $modelAktif);
+            }
 
             if ($response->successful()) {
                 return [
@@ -122,9 +150,6 @@ class LayananEkstraksiDokumen
                 'pesan' => 'Kunci API Gemini belum dikonfigurasi. Hubungi Administrator untuk mengatur API Key di menu Pengaturan Situs.',
             ];
         }
-
-        $mimeType = $berkas->getMimeType() ?: 'image/jpeg';
-        $kontenBase64 = base64_encode(file_get_contents($berkas->getRealPath()));
 
         $prompt = <<<PROMPT
 Anda adalah asisten cerdas spesialis arsip pendidikan dan kependudukan Indonesia di PKBM Pintar Berbakat.
@@ -181,28 +206,36 @@ Kembalikan HANYA format JSON valid tanpa teks pengantar dan tanpa blok markdown 
 PROMPT;
 
         try {
-            $url = "https://generativelanguage.googleapis.com/v1beta/models/{$model}:generateContent?key={$apiKey}";
+            if (function_exists('set_time_limit')) {
+                @set_time_limit(90);
+            }
 
-            $client = (app()->isProduction() || config('services.gemini.verify_ssl', false)) ? Http::timeout(45) : Http::withoutVerifying()->timeout(45);
-            $response = $client->post($url, [
-                'contents' => [
-                    [
-                        'parts' => [
-                            ['text' => $prompt],
-                            [
-                                'inline_data' => [
-                                    'mime_type' => $mimeType,
-                                    'data' => $kontenBase64,
-                                ],
-                            ],
-                        ],
-                    ],
-                ],
-                'generationConfig' => [
-                    'response_mime_type' => 'application/json',
-                    'temperature' => 0.1,
-                ],
-            ]);
+            if (! $berkas->isValid()) {
+                return [
+                    'sukses' => false,
+                    'pesan' => 'Berkas dokumen tidak valid atau gagal diunggah ke server.',
+                ];
+            }
+
+            $realPath = $berkas->getRealPath();
+            $isiBerkas = ($realPath !== false && is_file($realPath)) ? @file_get_contents($realPath) : false;
+
+            if ($isiBerkas === false || $isiBerkas === '') {
+                return [
+                    'sukses' => false,
+                    'pesan' => 'Berkas dokumen tidak dapat dibaca oleh server.',
+                ];
+            }
+
+            $mimeType = $berkas->getMimeType() ?: 'image/jpeg';
+            $kontenBase64 = base64_encode($isiBerkas);
+
+            $response = $this->kirimPermintaanEkstraksi($apiKey, $model, $prompt, $mimeType, $kontenBase64);
+
+            if (! $response->successful() && $model !== self::MODEL_DEFAULT && $this->adalahErrorModelTidakTersedia($response)) {
+                $model = self::MODEL_DEFAULT;
+                $response = $this->kirimPermintaanEkstraksi($apiKey, $model, $prompt, $mimeType, $kontenBase64);
+            }
 
             if (! $response->successful()) {
                 $errorBody = $response->json();
@@ -216,7 +249,8 @@ PROMPT;
             }
 
             $hasilRaw = $response->json();
-            $teksJson = $hasilRaw['candidates'][0]['content']['parts'][0]['text'] ?? '{}';
+            $teksJson = (string) ($hasilRaw['candidates'][0]['content']['parts'][0]['text'] ?? '{}');
+            $teksJson = preg_replace('/^```(?:json)?\s*|\s*```$/i', '', trim($teksJson)) ?: '{}';
 
             $dataEkstrak = json_decode($teksJson, true);
             if (! is_array($dataEkstrak) || empty($dataEkstrak)) {
@@ -255,6 +289,65 @@ PROMPT;
                 'pesan' => 'Terjadi kesalahan sistem saat memproses berkas: ' . $e->getMessage(),
             ];
         }
+    }
+
+    private function kirimUjiKoneksi(string $apiKey, string $model): \Illuminate\Http\Client\Response
+    {
+        $url = "https://generativelanguage.googleapis.com/v1beta/models/{$model}:generateContent";
+
+        $client = (app()->isProduction() || config('services.gemini.verify_ssl', false))
+            ? Http::timeout(15)->withHeaders(['x-goog-api-key' => $apiKey])
+            : Http::withoutVerifying()->timeout(15)->withHeaders(['x-goog-api-key' => $apiKey]);
+
+        return $client->post($url, [
+            'contents' => [
+                [
+                    'parts' => [
+                        ['text' => 'Halo! Balas hanya dengan kata: AKTIF'],
+                    ],
+                ],
+            ],
+        ]);
+    }
+
+    private function kirimPermintaanEkstraksi(string $apiKey, string $model, string $prompt, string $mimeType, string $kontenBase64): \Illuminate\Http\Client\Response
+    {
+        $url = "https://generativelanguage.googleapis.com/v1beta/models/{$model}:generateContent";
+
+        $client = (app()->isProduction() || config('services.gemini.verify_ssl', false))
+            ? Http::connectTimeout(10)->timeout(25)->withHeaders(['x-goog-api-key' => $apiKey])
+            : Http::withoutVerifying()->connectTimeout(10)->timeout(25)->withHeaders(['x-goog-api-key' => $apiKey]);
+
+        return $client->post($url, [
+            'contents' => [
+                [
+                    'parts' => [
+                        ['text' => $prompt],
+                        [
+                            'inline_data' => [
+                                'mime_type' => $mimeType,
+                                'data' => $kontenBase64,
+                            ],
+                        ],
+                    ],
+                ],
+            ],
+            'generationConfig' => [
+                'response_mime_type' => 'application/json',
+                'temperature' => 0.1,
+            ],
+        ]);
+    }
+
+    private function adalahErrorModelTidakTersedia(\Illuminate\Http\Client\Response $response): bool
+    {
+        $errorBody = $response->json();
+        $pesan = strtolower((string) ($errorBody['error']['message'] ?? ''));
+
+        return $response->status() === 404
+            || str_contains($pesan, 'no longer available')
+            || str_contains($pesan, 'not found')
+            || str_contains($pesan, 'deprecated');
     }
 }
 

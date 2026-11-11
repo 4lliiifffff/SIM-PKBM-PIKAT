@@ -17,19 +17,50 @@ class WajibGantiPasswordMiddleware
      */
     public function handle(Request $request, Closure $next): Response
     {
-        if (Auth::check() && Auth::user()->wajib_ganti_password) {
-            $ruteDiizinkan = [
-                'auth.ganti-kata-sandi-wajib',
-                'auth.ganti-kata-sandi-wajib.proses',
-                'auth.keluar',
-            ];
+        if (Auth::check()) {
+            $pengguna = Auth::user();
 
-            $namaRute = $request->route()?->getName();
+            // Putuskan sesi secara instan apabila akun pengguna dinonaktifkan atau diblokir oleh Admin
+            if (method_exists($pengguna, 'isAktif') && ! $pengguna->isAktif()) {
+                Auth::logout();
+                if ($request->hasSession()) {
+                    $request->session()->invalidate();
+                    $request->session()->regenerateToken();
+                }
 
-            if (! in_array($namaRute, $ruteDiizinkan, true)) {
+                if ($request->expectsJson()) {
+                    return response()->json([
+                        'sukses' => false,
+                        'pesan' => 'Akun Anda telah dinonaktifkan oleh Administrator.',
+                    ], 401);
+                }
+
                 return redirect()
-                    ->route('auth.ganti-kata-sandi-wajib')
-                    ->with('peringatan', 'Demi keamanan akun Anda, Anda wajib memperbarui kata sandi sementara sebelum melanjutkan.');
+                    ->route('auth.masuk')
+                    ->withErrors(['nama_pengguna' => 'Akun Anda telah dinonaktifkan oleh Administrator.']);
+            }
+
+            if ($pengguna->wajib_ganti_password) {
+                $ruteDiizinkan = [
+                    'auth.ganti-kata-sandi-wajib',
+                    'auth.ganti-kata-sandi-wajib.proses',
+                    'auth.keluar',
+                ];
+
+                $namaRute = $request->route()?->getName();
+
+                if (! in_array($namaRute, $ruteDiizinkan, true)) {
+                    if ($request->expectsJson()) {
+                        return response()->json([
+                            'sukses' => false,
+                            'pesan' => 'Anda wajib memperbarui kata sandi sementara sebelum menggunakan fitur ini.',
+                        ], 403);
+                    }
+
+                    return redirect()
+                        ->route('auth.ganti-kata-sandi-wajib')
+                        ->with('peringatan', 'Demi keamanan akun Anda, Anda wajib memperbarui kata sandi sementara sebelum melanjutkan.');
+                }
             }
         }
 

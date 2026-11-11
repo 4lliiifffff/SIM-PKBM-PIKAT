@@ -178,11 +178,10 @@ class Pengguna extends Authenticatable
 
     /**
      * Cek apakah pengguna adalah Kepala Sekolah / Pimpinan PKBM.
-     * Administrator juga memiliki otoritas Kepala Sekolah.
      */
     public function isKepalaSekolah(): bool
     {
-        return $this->isAdmin() || $this->peran === 'kepala_sekolah' || $this->hasRole('kepala_sekolah');
+        return $this->peran === 'kepala_sekolah' || $this->hasRole('kepala_sekolah');
     }
 
     /**

@@ -44,6 +44,7 @@ class AuditLogikaKeuanganDanPayrollTest extends TestCase
             'email' => 'admin.keuangan@pikat.test',
             'kata_sandi' => bcrypt('password'),
             'peran' => 'admin',
+            'status' => 'aktif',
             'is_aktif' => true,
         ]);
 
@@ -53,6 +54,7 @@ class AuditLogikaKeuanganDanPayrollTest extends TestCase
             'email' => 'tutor.math@pikat.test',
             'kata_sandi' => bcrypt('password'),
             'peran' => 'tutor',
+            'status' => 'aktif',
             'is_aktif' => true,
         ]);
 
@@ -62,6 +64,7 @@ class AuditLogikaKeuanganDanPayrollTest extends TestCase
             'email' => 'wali.murid@pikat.test',
             'kata_sandi' => bcrypt('password'),
             'peran' => 'orang_tua',
+            'status' => 'aktif',
             'is_aktif' => true,
         ]);
 

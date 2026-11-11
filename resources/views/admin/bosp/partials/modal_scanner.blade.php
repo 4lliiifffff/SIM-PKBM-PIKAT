@@ -581,14 +581,16 @@ async function eksekusiSimpanScanPdf(event) {
             method: 'POST',
             headers: {
                 'X-CSRF-TOKEN': '{{ csrf_token() }}',
+                'X-Requested-With': 'XMLHttpRequest',
                 'Accept': 'application/json'
             },
             body: formData
         });
 
-        const result = await response.json();
+        const parsed = await window.parseJsonResponAman(response);
+        const result = parsed.body;
 
-        if (response.ok && result.sukses) {
+        if (parsed.status >= 200 && parsed.status < 300 && result.sukses) {
             tutupModalScannerBosp();
             window.location.reload();
         } else {

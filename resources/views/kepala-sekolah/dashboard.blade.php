@@ -181,4 +181,116 @@
             </div>
         </div>
     </div>
+
+    {{-- Pusat Pengesahan & Persetujuan Digital Kepala Sekolah (REC-07 Executive Approval Workflow) --}}
+    <div class="bg-white border border-surface-border rounded-3xl p-6 shadow-xs mb-8">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6">
+            <div>
+                <h3 class="text-base font-bold text-ink-900 flex items-center gap-2">
+                    <x-komponen.ikon nama="badge-check" kelas="w-5 h-5 text-navy-700" />
+                    Pusat Pengesahan Digital Pimpinan
+                </h3>
+                <p class="text-xs text-muted-600 mt-1">
+                    Verifikasi dan sahkan penerbitan e-Rapor murid, pencairan slip honorarium tutor, serta kompilasi bundel LPJ BOSP.
+                </p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2 text-xs font-bold">
+                <span class="px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-800 border border-indigo-200">
+                    {{ isset($raporMenungguPengesahan) ? $raporMenungguPengesahan->count() : 0 }} e-Rapor Menunggu
+                </span>
+                <span class="px-2.5 py-1 rounded-full bg-amber-50 text-amber-900 border border-amber-200">
+                    {{ isset($gajiMenungguPersetujuan) ? $gajiMenungguPersetujuan->count() : 0 }} Slip Gaji Draft
+                </span>
+                <span class="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200">
+                    {{ isset($bospMenungguPengesahan) ? $bospMenungguPengesahan->count() : 0 }} LPJ BOSP
+                </span>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            {{-- Kolom 1: Pengesahan e-Rapor --}}
+            <div class="border border-slate-200 rounded-2xl p-4 bg-slate-50/50 flex flex-col justify-between">
+                <div>
+                    <h4 class="text-xs font-bold uppercase tracking-wider text-slate-700 mb-3">Antrean Pengesahan e-Rapor</h4>
+                    @if(isset($raporMenungguPengesahan) && $raporMenungguPengesahan->isNotEmpty())
+                        <div class="space-y-2.5">
+                            @foreach($raporMenungguPengesahan as $raporItem)
+                                <div class="p-3 bg-white rounded-xl border border-slate-200 flex flex-col gap-2">
+                                    <div>
+                                        <span class="text-xs font-bold text-ink-900 block">{{ $raporItem->murid?->nama_lengkap ?? 'Murid' }}</span>
+                                        <span class="text-[11px] text-muted-500">{{ $raporItem->rombel?->nama_rombel ?? '-' }} • {{ $raporItem->tahunAjaran?->nama_tahun ?? '-' }}</span>
+                                    </div>
+                                    <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+                                        <form action="{{ route('kepala_sekolah.persetujuan.rapor.sahkan', $raporItem->id) }}" method="POST" class="w-full sm:w-auto">
+                                            @csrf
+                                            <button type="submit" class="w-full sm:w-auto min-h-[44px] px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition">
+                                                Sahkan Rapor
+                                            </button>
+                                        </form>
+                                    </div>
+                                </div>
+                            @endforeach
+                        </div>
+                    @else
+                        <p class="text-xs text-muted-500 py-4 text-center">Seluruh e-Rapor terbit telah disahkan.</p>
+                    @endif
+                </div>
+            </div>
+
+            {{-- Kolom 2: Persetujuan Slip Gaji Tutor --}}
+            <div class="border border-slate-200 rounded-2xl p-4 bg-slate-50/50 flex flex-col justify-between">
+                <div>
+                    <h4 class="text-xs font-bold uppercase tracking-wider text-slate-700 mb-3">Persetujuan Honorarium Tutor</h4>
+                    @if(isset($gajiMenungguPersetujuan) && $gajiMenungguPersetujuan->isNotEmpty())
+                        <div class="space-y-2.5">
+                            @foreach($gajiMenungguPersetujuan as $gajiItem)
+                                <div class="p-3 bg-white rounded-xl border border-slate-200 flex flex-col gap-2">
+                                    <div class="flex items-center justify-between gap-2">
+                                        <span class="text-xs font-bold text-ink-900">{{ $gajiItem->tutor?->nama ?? 'Tutor' }}</span>
+                                        <span class="text-xs font-mono font-bold text-emerald-700">Rp {{ number_format((float) $gajiItem->total_diterima, 0, ',', '.') }}</span>
+                                    </div>
+                                    <span class="text-[11px] text-muted-500 font-mono">{{ $gajiItem->nomor_slip }}</span>
+                                    <form action="{{ route('kepala_sekolah.persetujuan.penggajian.setujui', $gajiItem->id) }}" method="POST" class="w-full">
+                                        @csrf
+                                        <button type="submit" class="w-full min-h-[44px] px-3 py-2 rounded-xl bg-navy-700 hover:bg-navy-800 text-white text-xs font-bold transition">
+                                            Setujui & Catat Kas
+                                        </button>
+                                    </form>
+                                </div>
+                            @endforeach
+                        </div>
+                    @else
+                        <p class="text-xs text-muted-500 py-4 text-center">Tidak ada draft slip gaji yang menunggu persetujuan.</p>
+                    @endif
+                </div>
+            </div>
+
+            {{-- Kolom 3: Pengesahan Bundel LPJ BOSP --}}
+            <div class="border border-slate-200 rounded-2xl p-4 bg-slate-50/50 flex flex-col justify-between">
+                <div>
+                    <h4 class="text-xs font-bold uppercase tracking-wider text-slate-700 mb-3">Pengesahan Bundel LPJ BOSP</h4>
+                    @if(isset($bospMenungguPengesahan) && $bospMenungguPengesahan->isNotEmpty())
+                        <div class="space-y-2.5">
+                            @foreach($bospMenungguPengesahan as $bospItem)
+                                <div class="p-3 bg-white rounded-xl border border-slate-200 flex flex-col gap-2">
+                                    <div>
+                                        <span class="text-xs font-bold text-ink-900 block">{{ $bospItem->nama_bundel ?? ('LPJ BOSP ' . $bospItem->tahun_anggaran) }}</span>
+                                        <span class="text-[11px] text-muted-500">Tahun {{ $bospItem->tahun_anggaran }} • {{ $bospItem->total_halaman }} Halaman</span>
+                                    </div>
+                                    <form action="{{ route('kepala_sekolah.persetujuan.bosp.sahkan', $bospItem->id) }}" method="POST" class="w-full">
+                                        @csrf
+                                        <button type="submit" class="w-full min-h-[44px] px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition">
+                                            Sahkan LPJ BOSP
+                                        </button>
+                                    </form>
+                                </div>
+                            @endforeach
+                        </div>
+                    @else
+                        <p class="text-xs text-muted-500 py-4 text-center">Seluruh bundel LPJ BOSP telah disahkan.</p>
+                    @endif
+                </div>
+            </div>
+        </div>
+    </div>
 @endsection

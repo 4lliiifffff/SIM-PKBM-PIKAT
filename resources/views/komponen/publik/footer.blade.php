@@ -73,9 +73,12 @@
                 </p>
                 <div class="footer-nav-list">
                     @php
-                        $footerProgramList = \Illuminate\Support\Facades\Cache::remember('footer_program_list', 3600, function () {
-                            return \App\Models\ProgramPendidikan::where('is_aktif', true)->orderBy('urutan')->get();
-                        });
+                        $footerProgramList = cache_koleksi_aman(
+                            'footer_program_list',
+                            3600,
+                            \App\Models\ProgramPendidikan::class,
+                            fn () => \App\Models\ProgramPendidikan::where('is_aktif', true)->orderBy('urutan')->get()
+                        );
                     @endphp
                     @forelse($footerProgramList as $fp)
                         <a href="{{ route('program.tampil', $fp->slug) }}" class="footer-link">

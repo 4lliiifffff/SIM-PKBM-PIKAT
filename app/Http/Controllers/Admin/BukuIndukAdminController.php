@@ -6,6 +6,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\SimpanBukuIndukRequest;
+use App\Http\Requests\Admin\UpdateBukuIndukRequest;
 use App\Models\DokumenMurid;
 use App\Models\LogAudit;
 use App\Models\MataPelajaran;
@@ -18,6 +19,7 @@ use App\Models\ProgramPendidikan;
 use App\Models\RaporAkademik;
 use App\Models\Rombel;
 use App\Models\TahunAjaran;
+use App\Services\BukuIndukService;
 use App\Services\LayananKonversiWebp;
 use App\Services\Meilisearch\LayananMeilisearch;
 use Illuminate\Http\RedirectResponse;
@@ -103,180 +105,34 @@ class BukuIndukAdminController extends Controller
         ]);
     }
 
-    public function simpan(SimpanBukuIndukRequest $request): RedirectResponse
+    public function simpan(SimpanBukuIndukRequest $request, BukuIndukService $bukuIndukService): RedirectResponse
     {
         try {
-            DB::beginTransaction();
+            $hasil = $bukuIndukService->buatMuridBaru($request);
+            $murid = $hasil['murid'];
 
-            $nomorRegister = Murid::buatNomorRegisterAbadi();
-
-            // Buat akun pengguna
-            $pengguna = Pengguna::create([
-                'nama' => $request->nama_lengkap,
-                'nama_pengguna' => $request->nama_pengguna,
-                'email' => $request->email,
-                'kata_sandi' => Hash::make($request->kata_sandi ?? 'password123'),
-                'peran' => 'murid',
-                'status' => 'aktif',
-            ]);
-            $pengguna->syncRoles(['murid']);
-
-            // Handle pasfoto upload
-            $pasfotoUrl = null;
-            if ($request->hasFile('pasfoto')) {
-                $service = new LayananKonversiWebp;
-                $pasfotoUrl = $service->konversiDanSimpan($request->file('pasfoto'), 'pasfoto');
-            }
-
-            // Penanganan Kelas Murid Pindahan Sesuai Regulasi Dapodik
-            $tingkatPengajuan = $request->tingkat_kelas_pengajuan ?: ($request->diterima_di_tingkat ?: $request->tingkat_kelas);
-            $statusDapodik = $request->status_konfirmasi_dapodik;
-
-            if ($request->filled('pindahan_dari_sekolah')) {
-                if (empty($statusDapodik)) {
-                    $statusDapodik = 'belum_dikonfirmasi';
-                }
-                // Tingkat kelas langsung sesuai rombel/kelas yang dituju, dengan status berlabel belum diverifikasi
-                $tingkatEfektif = $tingkatPengajuan ?: $request->tingkat_kelas;
-            } else {
-                $statusDapodik = 'bukan_pindahan';
-                $tingkatPengajuan = null;
-                $tingkatEfektif = $request->tingkat_kelas;
-            }
-
-            // Buat data Buku Induk
-            $murid = Murid::create([
-                'pengguna_id' => $pengguna->id,
-                'nomor_register' => $nomorRegister,
-                'nomor_induk' => $request->filled('nomor_induk') ? $request->nomor_induk : Murid::buatNomorInduk(),
-                'nisn' => $request->nisn,
-                'nik' => $request->nik,
-                'nama_lengkap' => $request->nama_lengkap,
-                'nama_panggilan' => $request->nama_panggilan,
-                'jenis_kelamin' => $request->jenis_kelamin,
-                'tempat_lahir' => $request->tempat_lahir,
-                'tanggal_lahir' => $request->tanggal_lahir,
-                'agama' => $request->agama ?? 'Islam',
-                'kewarganegaraan' => $request->kewarganegaraan ?? 'WNI',
-                'anak_keberapa' => $request->anak_keberapa ? (int) $request->anak_keberapa : null,
-                'jumlah_saudara_kandung' => $request->jumlah_saudara_kandung ? (int) $request->jumlah_saudara_kandung : 0,
-                'jumlah_saudara_tiri' => $request->jumlah_saudara_tiri ? (int) $request->jumlah_saudara_tiri : 0,
-                'jumlah_saudara_angkat' => $request->jumlah_saudara_angkat ? (int) $request->jumlah_saudara_angkat : 0,
-                'status_yatim' => $request->status_yatim,
-                'bahasa_harian' => $request->bahasa_harian,
-                'nomor_wa' => $request->nomor_wa,
-                'email' => $request->email,
-                'alamat_lengkap' => $request->alamat_lengkap ?? 'Alamat Belum Diisi',
-                'tinggal_dengan' => $request->tinggal_dengan,
-                'jarak_sekolah' => $request->jarak_sekolah,
-                'program_pendidikan' => $request->program_pendidikan,
-                'tingkat_kelas' => $tingkatEfektif,
-                'tingkat_kelas_pengajuan' => $tingkatPengajuan,
-                'status_konfirmasi_dapodik' => $statusDapodik,
-                'nomor_surat_pernyataan' => $request->nomor_surat_pernyataan,
-                'pindahan_dari_sekolah' => $request->pindahan_dari_sekolah,
-                'pindahan_alasan' => $request->pindahan_alasan,
-                'diterima_di_tingkat' => $request->diterima_di_tingkat,
-                'status_murid' => 'aktif',
-                'is_dikunci' => false,
-                'pasfoto_url' => $pasfotoUrl,
-                'tutor_id' => $request->filled('tutor_id') ? $request->tutor_id : null,
-            ]);
-
-            // Pembuatan atau Penautan Akun Orang Tua / Wali
-            $waliInfo = null;
-            if ($request->boolean('buat_akun_wali', true)) {
-                $namaWali = $request->nama_wali ?: ($request->nama_ayah ?: 'Orang Tua dari ' . $murid->nama_lengkap);
-                $cleanSlug = strtolower(preg_replace('/[^a-zA-Z0-9]/', '', Str::slug($murid->nama_lengkap, '')));
-                if (empty($cleanSlug)) {
-                    $cleanSlug = 'murid';
-                }
-
-                $baseUserWali = 'ortu.' . ($request->nama_pengguna ?: $cleanSlug);
-                $usernameWali = $baseUserWali;
-                $counter = 1;
-                while (Pengguna::where('nama_pengguna', $usernameWali)->exists()) {
-                    $usernameWali = $baseUserWali . $counter;
-                    $counter++;
-                }
-
-                $emailWali = 'ortu.' . ($request->email ?: ($usernameWali . '@pkbmpikat.com'));
-                if (Pengguna::where('email', $emailWali)->exists()) {
-                    $emailWali = 'ortu.' . rand(100, 999) . '.' . ($request->email ?: 'wali@pkbmpikat.com');
-                }
-
-                $passwordWali = $request->kata_sandi_wali ?: 'password123';
-
-                $penggunaWali = Pengguna::create([
-                    'nama' => $namaWali,
-                    'nama_pengguna' => $usernameWali,
-                    'email' => $emailWali,
-                    'kata_sandi' => Hash::make($passwordWali),
-                    'peran' => 'orang_tua',
-                    'status' => 'aktif',
-                ]);
-                $penggunaWali->syncRoles(['orang_tua']);
-
-                $murid->update(['wali_id' => $penggunaWali->id]);
-
-                $waliInfo = [
-                    'nama' => $namaWali,
-                    'username' => $usernameWali,
-                    'password' => $passwordWali,
-                    'tipe' => 'Akun Orang Tua Diterbitkan Otomatis',
-                ];
-            } elseif ($request->filled('wali_id')) {
-                $murid->update(['wali_id' => $request->wali_id]);
-                $waliAkun = Pengguna::find($request->wali_id);
-                if ($waliAkun) {
-                    $waliInfo = [
-                        'nama' => $waliAkun->nama,
-                        'username' => $waliAkun->nama_pengguna,
-                        'tipe' => 'Tertaut ke Akun Wali Terdaftar',
-                    ];
-                }
-            }
-
-            LogAudit::catat(
-                tindakan: 'buat_buku_induk',
-                modul: 'buku_induk',
-                targetId: $murid->id,
-                baru: $murid->toArray()
-            );
-
-            session()->flash('kredensial_dibuat', [
-                'murid' => [
-                    'nama' => $murid->nama_lengkap,
-                    'username' => $pengguna->nama_pengguna,
-                    'password' => $request->kata_sandi ?: 'password123',
-                ],
-                'wali' => $waliInfo,
-            ]);
-
-            DB::commit();
+            session()->flash('kredensial_dibuat', $hasil['kredensial']);
 
             return redirect()->route('admin.buku_induk.tampil', $murid->id)
                 ->with('sukses', "Murid {$murid->nama_lengkap} berhasil ditambahkan ke Buku Induk dengan Nomor Register: {$murid->nomor_register}.");
         } catch (\Throwable $e) {
-            DB::rollBack();
-
             return back()->withInput()->with('error', 'Gagal menambahkan murid: '.$e->getMessage());
         }
     }
 
-    public function tampil(Murid $murid): View
+    public function tampil(Murid $murid, BukuIndukService $bukuIndukService): View
     {
-        $murid = $murid;
         $murid->load(['pemeriksaanBukuInduk.pemeriksa', 'dokumen', 'kartuPelajar', 'rapor.tahunAjaran', 'rapor.rombel', 'wali', 'tutorPembimbing']);
+        $kelengkapan = $bukuIndukService->hitungKelengkapan($murid);
 
         return view('admin.buku_induk.tampil', [
-            'murid' => $murid, 'murid' => $murid,
+            'murid' => $murid,
+            'kelengkapan' => $kelengkapan,
         ]);
     }
 
     public function cetak(Murid $murid): View
     {
-        $murid = $murid;
         $murid->load([
             'pengguna',
             'wali',
@@ -302,237 +158,41 @@ class BukuIndukAdminController extends Controller
         ];
 
         return view('admin.buku_induk.cetak', [
-            'murid' => $murid, 'murid' => $murid,
+            'murid' => $murid,
             'pengaturan' => $pengaturan,
         ]);
     }
 
-    public function edit(Murid $murid): View
+    public function edit(Murid $murid, BukuIndukService $bukuIndukService): View
     {
         $murid->load('wali');
         $paketList = ProgramPendidikan::orderBy('urutan')->get();
         $daftarWali = Pengguna::role('orang_tua')->orderBy('nama')->get();
         $daftarTutor = Pengguna::role('tutor')->orderBy('nama')->get(['id', 'nama', 'nama_pengguna']);
+        $kelengkapan = $bukuIndukService->hitungKelengkapan($murid);
 
         return view('admin.buku_induk.edit', [
             'murid' => $murid,
             'paketList' => $paketList,
             'daftarWali' => $daftarWali,
             'daftarTutor' => $daftarTutor,
+            'kelengkapan' => $kelengkapan,
         ]);
     }
 
-    public function update(Request $request, Murid $murid): RedirectResponse
+    public function update(UpdateBukuIndukRequest $request, Murid $murid, BukuIndukService $bukuIndukService): RedirectResponse
     {
-        $murid = $murid;
-        $request->validate([
-            'nama_lengkap' => ['required', 'string', 'max:255'],
-            'jenis_kelamin' => ['required', 'in:L,P'],
-            'tempat_lahir' => ['required', 'string', 'max:255'],
-            'tanggal_lahir' => ['required', 'date'],
-            'nomor_wa' => ['required', 'string', 'max:50'],
-            'program_pendidikan' => ['required', 'string'],
-            'tingkat_kelas' => ['required', 'string'],
-            'pasfoto' => ['nullable', 'image', 'mimes:jpeg,png,webp', 'max:2048'],
-            'anak_keberapa' => ['nullable', 'integer', 'min:1'],
-            'jumlah_saudara_kandung' => ['nullable', 'integer', 'min:0'],
-            'jumlah_saudara_tiri' => ['nullable', 'integer', 'min:0'],
-            'jumlah_saudara_angkat' => ['nullable', 'integer', 'min:0'],
-            'tinggi_badan' => ['nullable', 'integer', 'min:0', 'max:300'],
-            'berat_badan' => ['nullable', 'integer', 'min:0', 'max:500'],
-            'wali_id' => ['nullable', 'exists:pengguna,id'],
-            'tutor_id' => ['nullable', 'exists:pengguna,id'],
-        ]);
-
         try {
-            DB::beginTransaction();
+            $bukuIndukService->perbaruiMurid($request, $murid);
 
-            $dataLama = $murid->toArray();
-
-            // Handle pasfoto upload
-            $pasfotoUrl = $murid->pasfoto_url;
-            if ($request->hasFile('pasfoto')) {
-                if ($murid->pasfoto_url && Storage::disk('public')->exists($murid->pasfoto_url)) {
-                    Storage::disk('public')->delete($murid->pasfoto_url);
-                }
-                $service = new LayananKonversiWebp;
-                $pasfotoUrl = $service->konversiDanSimpan($request->file('pasfoto'), 'pasfoto');
+            if ($request->filled('bagian_parsial')) {
+                return redirect()->route('admin.buku_induk.edit', ['murid' => $murid->id, 'bagian' => $request->input('bagian_parsial')])
+                    ->with('sukses', 'Bagian '.$request->input('bagian_parsial').' Buku Induk berhasil disimpan.');
             }
-
-            // Kumpulkan data prestasi jika ada
-            $prestasiList = [];
-            if ($request->has('prestasi_nama')) {
-                foreach ($request->prestasi_nama as $idx => $nama) {
-                    if (trim((string) $nama) !== '') {
-                        $prestasiList[] = [
-                            'nama' => $nama,
-                            'tahun' => $request->prestasi_tahun[$idx] ?? '',
-                            'keterangan' => $request->prestasi_keterangan[$idx] ?? '',
-                        ];
-                    }
-                }
-            }
-
-            // Penanganan Kelas Murid Pindahan Sesuai Regulasi Dapodik
-            $tingkatPengajuan = $request->tingkat_kelas_pengajuan ?: ($request->diterima_di_tingkat ?: $request->tingkat_kelas);
-            $statusDapodik = $request->status_konfirmasi_dapodik ?: ($murid->status_konfirmasi_dapodik ?: 'belum_dikonfirmasi');
-
-            if ($request->filled('pindahan_dari_sekolah')) {
-                if ($statusDapodik === 'bukan_pindahan') {
-                    $statusDapodik = 'belum_dikonfirmasi';
-                }
-                if ($statusDapodik === 'belum_dikonfirmasi') {
-                    $tingkatEfektif = Murid::getKelasAwalProgram($request->program_pendidikan);
-                } else {
-                    $tingkatEfektif = $tingkatPengajuan;
-                }
-            } else {
-                $statusDapodik = 'bukan_pindahan';
-                $tingkatPengajuan = null;
-                $tingkatEfektif = $request->tingkat_kelas;
-            }
-
-            $murid->update([
-                'nomor_induk' => $request->nomor_induk,
-                'nisn' => $request->nisn,
-                'nik' => $request->nik,
-                'nama_lengkap' => $request->nama_lengkap,
-                'nama_panggilan' => $request->nama_panggilan,
-                'jenis_kelamin' => $request->jenis_kelamin,
-                'tempat_lahir' => $request->tempat_lahir,
-                'tanggal_lahir' => $request->tanggal_lahir,
-                'agama' => $request->agama,
-                'kewarganegaraan' => $request->kewarganegaraan,
-                'anak_keberapa' => $request->anak_keberapa ? (int) $request->anak_keberapa : null,
-                'jumlah_saudara_kandung' => $request->jumlah_saudara_kandung ? (int) $request->jumlah_saudara_kandung : 0,
-                'jumlah_saudara_tiri' => $request->jumlah_saudara_tiri ? (int) $request->jumlah_saudara_tiri : 0,
-                'jumlah_saudara_angkat' => $request->jumlah_saudara_angkat ? (int) $request->jumlah_saudara_angkat : 0,
-                'status_yatim' => $request->status_yatim,
-                'bahasa_harian' => $request->bahasa_harian,
-                'nomor_wa' => $request->nomor_wa,
-                'email' => $request->email,
-                'alamat_lengkap' => $request->alamat_lengkap,
-                'tinggal_dengan' => $request->tinggal_dengan,
-                'jarak_sekolah' => $request->jarak_sekolah,
-                'program_pendidikan' => $request->program_pendidikan,
-                'tingkat_kelas' => $tingkatEfektif,
-                'tingkat_kelas_pengajuan' => $tingkatPengajuan,
-                'status_konfirmasi_dapodik' => $statusDapodik,
-                'nomor_surat_pernyataan' => $request->nomor_surat_pernyataan,
-                'nomor_surat_konfirmasi_dapodik' => $request->nomor_surat_konfirmasi_dapodik,
-                'tanggal_konfirmasi_dapodik' => $request->tanggal_konfirmasi_dapodik,
-                'catatan_konfirmasi_dapodik' => $request->catatan_konfirmasi_dapodik,
-
-                // Kesehatan
-                'golongan_darah' => $request->golongan_darah,
-                'penyakit_diderita' => $request->penyakit_diderita,
-                'kelainan_jasmani' => $request->kelainan_jasmani,
-                'tinggi_badan' => $request->tinggi_badan ? (int) $request->tinggi_badan : null,
-                'berat_badan' => $request->berat_badan ? (int) $request->berat_badan : null,
-
-                // Pendidikan Sebelumnya
-                'pendidikan_sebelumnya_lulusan' => $request->pendidikan_sebelumnya_lulusan,
-                'pendidikan_sebelumnya_tanggal_sttb' => $request->pendidikan_sebelumnya_tanggal_sttb,
-                'pendidikan_sebelumnya_nomor_sttb' => $request->pendidikan_sebelumnya_nomor_sttb,
-                'pendidikan_sebelumnya_lama_belajar' => $request->pendidikan_sebelumnya_lama_belajar,
-                'pindahan_dari_sekolah' => $request->pindahan_dari_sekolah,
-                'pindahan_alasan' => $request->pindahan_alasan,
-                'diterima_di_tingkat' => $request->diterima_di_tingkat,
-                'diterima_di_kelompok' => $request->diterima_di_kelompok,
-                'diterima_di_jurusan' => $request->diterima_di_jurusan,
-                'diterima_di_tanggal' => $request->diterima_di_tanggal,
-
-                // Ayah
-                'nama_ayah' => $request->nama_ayah,
-                'tempat_lahir_ayah' => $request->tempat_lahir_ayah,
-                'tanggal_lahir_ayah' => $request->tanggal_lahir_ayah,
-                'agama_ayah' => $request->agama_ayah,
-                'kewarganegaraan_ayah' => $request->kewarganegaraan_ayah,
-                'pendidikan_ayah' => $request->pendidikan_ayah,
-                'pekerjaan_ayah' => $request->pekerjaan_ayah,
-                'penghasilan_ayah' => $request->penghasilan_ayah,
-                'alamat_ayah' => $request->alamat_ayah,
-                'telepon_ayah' => $request->telepon_ayah,
-                'status_hidup_ayah' => $request->status_hidup_ayah,
-
-                // Ibu
-                'nama_ibu' => $request->nama_ibu,
-                'tempat_lahir_ibu' => $request->tempat_lahir_ibu,
-                'tanggal_lahir_ibu' => $request->tanggal_lahir_ibu,
-                'agama_ibu' => $request->agama_ibu,
-                'kewarganegaraan_ibu' => $request->kewarganegaraan_ibu,
-                'pendidikan_ibu' => $request->pendidikan_ibu,
-                'pekerjaan_ibu' => $request->pekerjaan_ibu,
-                'penghasilan_ibu' => $request->penghasilan_ibu,
-                'alamat_ibu' => $request->alamat_ibu,
-                'telepon_ibu' => $request->telepon_ibu,
-                'status_hidup_ibu' => $request->status_hidup_ibu,
-
-                // Wali
-                'nama_wali' => $request->nama_wali,
-                'tempat_lahir_wali' => $request->tempat_lahir_wali,
-                'tanggal_lahir_wali' => $request->tanggal_lahir_wali,
-                'agama_wali' => $request->agama_wali,
-                'kewarganegaraan_wali' => $request->kewarganegaraan_wali,
-                'pendidikan_wali' => $request->pendidikan_wali,
-                'pekerjaan_wali' => $request->pekerjaan_wali,
-                'penghasilan_wali' => $request->penghasilan_wali,
-                'alamat_wali' => $request->alamat_wali,
-                'telepon_wali' => $request->telepon_wali,
-                'nomor_wa_orangtua' => $request->nomor_wa_orangtua,
-                'wali_id' => $request->filled('wali_id') ? $request->wali_id : null,
-                'tutor_id' => $request->filled('tutor_id') ? $request->tutor_id : null,
-
-                // Hobi
-                'hobi_kesenian' => $request->hobi_kesenian,
-                'hobi_olahraga' => $request->hobi_olahraga,
-                'hobi_organisasi' => $request->hobi_organisasi,
-                'hobi_lainnya' => $request->hobi_lainnya,
-
-                // Perkembangan
-                'perkembangan_beasiswa' => $request->perkembangan_beasiswa,
-                'meninggalkan_sekolah_tanggal' => $request->meninggalkan_sekolah_tanggal,
-                'meninggalkan_sekolah_alasan' => $request->meninggalkan_sekolah_alasan,
-                'akhir_pendidikan_tamat' => $request->akhir_pendidikan_tamat,
-                'akhir_pendidikan_nomor_sttb' => $request->akhir_pendidikan_nomor_sttb,
-
-                // Selesai
-                'selesai_melanjutkan_di' => $request->selesai_melanjutkan_di,
-                'selesai_bekerja_tanggal' => $request->selesai_bekerja_tanggal,
-                'selesai_bekerja_perusahaan' => $request->selesai_bekerja_perusahaan,
-                'selesai_bekerja_penghasilan' => $request->selesai_bekerja_penghasilan,
-
-                'catatan_prestasi' => $prestasiList,
-                'status_murid' => $request->status_murid ?? 'aktif',
-                'status_siswa' => $request->status_murid ?? 'aktif',
-                'pasfoto_url' => $pasfotoUrl,
-                'tutor_id' => $request->filled('tutor_id') ? $request->tutor_id : null,
-                'lain_lain' => $request->lain_lain,
-            ]);
-
-            // Sync ke akun pengguna
-            if ($murid->pengguna) {
-                $murid->pengguna->update([
-                    'nama' => $murid->nama_lengkap,
-                    'email' => $murid->email,
-                ]);
-            }
-
-            LogAudit::catat(
-                tindakan: 'update_buku_induk',
-                modul: 'buku_induk',
-                targetId: $murid->id,
-                lama: $dataLama,
-                baru: $murid->toArray()
-            );
-
-            DB::commit();
 
             return redirect()->route('admin.buku_induk.tampil', $murid->id)
                 ->with('sukses', 'Data Buku Induk register berhasil diperbarui.');
         } catch (\Throwable $e) {
-            DB::rollBack();
-
             return back()->withInput()->with('error', 'Gagal memperbarui data: '.$e->getMessage());
         }
     }
@@ -627,18 +287,16 @@ class BukuIndukAdminController extends Controller
 
     public function indexRapor(Murid $murid): View
     {
-        $murid = $murid;
         $murid->load(['rapor.tahunAjaran', 'rapor.rombel']);
 
         return view('admin.buku_induk.tampil', [
-            'murid' => $murid, 'murid' => $murid,
+            'murid' => $murid,
             'tab' => 'rapor',
         ]);
     }
 
     public function buatRapor(Murid $murid): View
     {
-        $murid = $murid;
         $tahunAjaran = TahunAjaran::orderBy('is_aktif', 'desc')->latest()->get();
         $rombel = Rombel::where('program', $murid->program_pendidikan)->latest()->get();
 
@@ -647,7 +305,7 @@ class BukuIndukAdminController extends Controller
         }
 
         return view('admin.buku_induk.rapor_buat', [
-            'murid' => $murid, 'murid' => $murid,
+            'murid' => $murid,
             'tahunAjaran' => $tahunAjaran,
             'rombel' => $rombel,
         ]);
@@ -790,16 +448,15 @@ class BukuIndukAdminController extends Controller
         $tutors = Pengguna::where('peran', 'tutor')->where('status', 'aktif')->orderBy('nama')->get();
 
         return view('admin.buku_induk.rapor_edit', [
-            'murid' => $murid, 'murid' => $murid,
+            'murid' => $murid,
             'rapor' => $rapor,
             'tutors' => $tutors,
         ]);
     }
 
-    public function updateRapor(Request $request, Murid $murid, mixed $rapor): RedirectResponse
+    public function updateRapor(Request $request, Murid $murid, mixed $rapor, BukuIndukService $bukuIndukService): RedirectResponse
     {
         $rapor = $rapor instanceof RaporAkademik ? $rapor : RaporAkademik::findOrFail($rapor);
-        $murid = $murid;
         $request->validate([
             'hadir' => ['required', 'integer', 'min:0'],
             'izin' => ['required', 'integer', 'min:0'],
@@ -834,119 +491,10 @@ class BukuIndukAdminController extends Controller
             }
         }
 
-        try {
-            DB::beginTransaction();
+        $bukuIndukService->perbaruiRaporMurid($request, $rapor);
 
-            $dataLama = $rapor->toArray();
-
-            // 1. Update Rapor utama
-            $rapor->update([
-                'hadir' => (int) $request->hadir,
-                'izin' => (int) $request->izin,
-                'sakit' => (int) $request->sakit,
-                'alpa' => (int) $request->alpa,
-                'catatan_wali' => $request->catatan_wali,
-                'keputusan_akhir' => $request->keputusan_akhir,
-                'kenaikan_keputusan' => $request->kenaikan_keputusan,
-                'kenaikan_kelas_tujuan' => $request->kenaikan_kelas_tujuan,
-                'kenaikan_tanggal' => $request->kenaikan_tanggal,
-                'is_terbit' => $request->has('is_terbit'),
-                'tanggal_terbit' => $request->has('is_terbit') ? ($request->tanggal_terbit ?? now()->toDateString()) : null,
-            ]);
-
-            // 2. Simpan nilai mata pelajaran
-            if ($request->has('nilai')) {
-                foreach ($request->nilai as $mapelId => $item) {
-                    $nilaiPengetahuan = (int) ($item['pengetahuan'] ?? 0);
-                    $nilaiKeterampilan = (int) ($item['keterampilan'] ?? 0);
-                    $sikapDalamMapel = $item['sikap_dalam_mapel'] ?? 'B';
-                    $sikapAntarMapel = $item['sikap_antar_mapel'] ?? 'B';
-                    $deskripsi = $item['deskripsi_capaian'] ?? '';
-                    $tutorId = $item['tutor_id'] ?? null;
-
-                    $mapel = MataPelajaran::find($mapelId);
-                    $kkm = $mapel ? $mapel->kkm : 75;
-
-                    $predikatPengetahuan = NilaiAkademik::HitungPredikat($nilaiPengetahuan, $kkm);
-                    $predikatKeterampilan = NilaiAkademik::HitungPredikat($nilaiKeterampilan, $kkm);
-
-                    NilaiAkademik::updateOrCreate(
-                        [
-                            'rapor_akademik_id' => $rapor->id,
-                            'mata_pelajaran_id' => (int) $mapelId,
-                        ],
-                        [
-                            'nilai_pengetahuan' => $nilaiPengetahuan,
-                            'predikat_pengetahuan' => $predikatPengetahuan,
-                            'nilai_keterampilan' => $nilaiKeterampilan,
-                            'predikat_keterampilan' => $predikatKeterampilan,
-                            'nilai_sikap' => $sikapDalamMapel,
-                            'sikap_dalam_mapel' => $sikapDalamMapel,
-                            'sikap_antar_mapel' => $sikapAntarMapel,
-                            'deskripsi_capaian' => $deskripsi,
-                            'tutor_id' => $tutorId ?: null,
-                        ]
-                    );
-                }
-            }
-
-            // 3. Simpan Ekstrakurikuler
-            $ekskulList = [];
-            if ($request->has('ekskul_nama')) {
-                foreach ($request->ekskul_nama as $index => $nama) {
-                    if (trim((string) $nama) !== '') {
-                        $ekskulList[] = [
-                            'nama' => $nama,
-                            'nilai' => $request->ekskul_nilai[$index] ?? '',
-                            'keterangan' => $request->ekskul_keterangan[$index] ?? '',
-                        ];
-                    }
-                }
-            }
-            $rapor->ekstrakurikuler = $ekskulList;
-
-            // 4. Simpan Prestasi
-            $prestasiList = [];
-            if ($request->has('prestasi_nama')) {
-                foreach ($request->prestasi_nama as $index => $nama) {
-                    if (trim((string) $nama) !== '') {
-                        $prestasiList[] = [
-                            'nama' => $nama,
-                            'nilai' => $request->prestasi_nilai[$index] ?? '',
-                            'keterangan' => $request->prestasi_keterangan[$index] ?? '',
-                        ];
-                    }
-                }
-            }
-            $rapor->prestasi = $prestasiList;
-
-            // 5. Simpan Akhlak & Keterampilan Non-Akademik
-            $rapor->update([
-                'akhlak_nilai' => $request->akhlak_nilai,
-                'akhlak_keterangan' => $request->akhlak_keterangan,
-                'keterampilan_nilai' => $request->keterampilan_nilai,
-                'keterampilan_keterangan' => $request->keterampilan_keterangan,
-            ]);
-
-            $rapor->save();
-
-            LogAudit::catat(
-                tindakan: 'update_rapor_akademik',
-                modul: 'akademik',
-                targetId: $rapor->id,
-                lama: $dataLama,
-                baru: $rapor->toArray()
-            );
-
-            DB::commit();
-
-            return redirect()->route('admin.buku_induk.rapor.tampil', ['murid' => $murid->id, 'rapor' => $rapor->id])
-                ->with('sukses', 'Data Nilai Rapor murid berhasil disimpan.');
-        } catch (\Throwable $e) {
-            DB::rollBack();
-
-            throw $e;
-        }
+        return redirect()->route('admin.buku_induk.rapor.tampil', ['murid' => $murid->id, 'rapor' => $rapor->id])
+            ->with('sukses', 'Data Nilai Rapor murid berhasil disimpan.');
     }
 
     public function hapusRapor(Murid $murid, mixed $rapor): RedirectResponse
@@ -1109,7 +657,7 @@ class BukuIndukAdminController extends Controller
 
             DB::commit();
 
-            return redirect()->route('admin.buku_induk.tampil', ['murid' => $murid, 'murid' => $murid->id, 'tab' => 'dapodik'])
+            return redirect()->route('admin.buku_induk.tampil', ['murid' => $murid->id, 'tab' => 'dapodik'])
                 ->with('sukses', "Kesesuaian Dapodik berhasil dikonfirmasi. Murid resmi tercatat di Kelas {$murid->tingkat_kelas}.");
         } catch (\Throwable $e) {
             DB::rollBack();
@@ -1123,7 +671,6 @@ class BukuIndukAdminController extends Controller
      */
     public function batalkanKonfirmasiDapodik(Murid $murid): RedirectResponse
     {
-        $murid = $murid;
         try {
             DB::beginTransaction();
 
@@ -1147,7 +694,7 @@ class BukuIndukAdminController extends Controller
 
             DB::commit();
 
-            return redirect()->route('admin.buku_induk.tampil', ['murid' => $murid, 'murid' => $murid->id, 'tab' => 'dapodik'])
+            return redirect()->route('admin.buku_induk.tampil', ['murid' => $murid->id, 'tab' => 'dapodik'])
                 ->with('sukses', "Status verifikasi Dapodik dikembalikan ke status belum terverifikasi (Murid tetap tercatat di Kelas {$tingkatTetap}).");
         } catch (\Throwable $e) {
             DB::rollBack();
@@ -1159,43 +706,15 @@ class BukuIndukAdminController extends Controller
     /**
      * Terbitkan akun login orang tua baru dan tautkan ke murid (1-klik dari panel admin).
      */
-    public function terbitkanAkunWali(Murid $murid): RedirectResponse
+    public function terbitkanAkunWali(Murid $murid, BukuIndukService $bukuIndukService): RedirectResponse
     {
         try {
             DB::beginTransaction();
 
-            $cleanSlug = strtolower(preg_replace('/[^a-zA-Z0-9]/', '', Str::slug($murid->nama_lengkap, '')));
-            if (empty($cleanSlug)) {
-                $cleanSlug = 'murid';
-            }
-
-            $baseUserWali = 'ortu.' . ($murid->pengguna?->nama_pengguna ?: $cleanSlug);
-            $usernameWali = $baseUserWali;
-            $counter = 1;
-            while (Pengguna::where('nama_pengguna', $usernameWali)->exists()) {
-                $usernameWali = $baseUserWali . $counter;
-                $counter++;
-            }
-
-            $emailWali = 'ortu.' . ($murid->email ?: ($usernameWali . '@pkbmpikat.com'));
-            if (Pengguna::where('email', $emailWali)->exists()) {
-                $emailWali = 'ortu.' . rand(100, 999) . '.' . ($murid->email ?: 'wali@pkbmpikat.com');
-            }
-
-            $passwordWali = 'password123';
-            $namaWali = $murid->nama_wali ?: ($murid->nama_ayah ?: 'Orang Tua dari ' . $murid->nama_lengkap);
-
-            $penggunaWali = Pengguna::create([
-                'nama' => $namaWali,
-                'nama_pengguna' => $usernameWali,
-                'email' => $emailWali,
-                'kata_sandi' => Hash::make($passwordWali),
-                'peran' => 'orang_tua',
-                'status' => 'aktif',
-            ]);
-            $penggunaWali->syncRoles(['orang_tua']);
-
-            $murid->update(['wali_id' => $penggunaWali->id]);
+            $hasil = $bukuIndukService->buatDanTautkanAkunWali($murid);
+            $penggunaWali = $hasil['pengguna'];
+            $usernameWali = $penggunaWali->nama_pengguna;
+            $passwordWali = $hasil['password'];
 
             LogAudit::catat(
                 tindakan: 'terbitkan_akun_wali',
@@ -1211,7 +730,7 @@ class BukuIndukAdminController extends Controller
                     'password' => 'Tetap / Tidak Berubah',
                 ],
                 'wali' => [
-                    'nama' => $namaWali,
+                    'nama' => $penggunaWali->nama,
                     'username' => $usernameWali,
                     'password' => $passwordWali,
                     'tipe' => 'Akun Orang Tua Baru Diterbitkan',

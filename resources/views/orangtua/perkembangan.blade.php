@@ -71,17 +71,32 @@
         </div>
     @else
         {{-- Card Header Rapor Anak --}}
+        @if(isset($raporList) && $raporList->count() > 1)
+            <div class="bg-white rounded-2xl border border-surface-border p-4 shadow-xs mb-6 flex flex-wrap items-center gap-2">
+                <span class="text-xs font-bold text-muted-500 uppercase tracking-wider mr-2">Semester / Tahun Ajaran:</span>
+                @foreach($raporList as $itemRapor)
+                    <a href="{{ route('orangtua.perkembangan', ['anak_id' => $selectedAnak->id, 'rapor_id' => $itemRapor->id]) }}"
+                       class="px-3.5 py-2 rounded-xl text-xs font-bold transition {{ $rapor->id === $itemRapor->id ? 'bg-navy-700 text-white' : 'bg-surface-base text-ink-900 border border-surface-border hover:bg-slate-100' }}">
+                        {{ $itemRapor->tahunAjaran->nama_tahun ?? ($itemRapor->tahunAjaran->nama ?? 'Semester') }} ({{ ucfirst($itemRapor->tahunAjaran->semester ?? '-') }})
+                    </a>
+                @endforeach
+            </div>
+        @endif
+
         <div class="bg-white rounded-2xl border border-surface-border p-6 sm:p-8 shadow-xs mb-8">
             <div class="flex flex-wrap items-center justify-between gap-4 border-b border-surface-border pb-6 mb-6">
                 <div>
-                    <span class="text-[10px] font-bold text-muted-400 uppercase tracking-wider block">Murid / Murid</span>
+                    <span class="text-[10px] font-bold text-muted-400 uppercase tracking-wider block">Identitas Murid</span>
                     <h2 class="text-xl font-bold text-ink-900 mt-0.5">{{ $selectedAnak->nama_lengkap }}</h2>
                     <span class="text-xs text-muted-600 block mt-0.5 font-mono">NISN: {{ $selectedAnak->nisn ?? '-' }} · Reg: {{ $selectedAnak->nomor_register }}</span>
                 </div>
                 <div class="text-right">
                     <span class="text-[10px] font-bold text-muted-400 uppercase tracking-wider block">Tahun Ajaran & Kelas</span>
-                    <span class="text-sm font-bold text-ink-900 block mt-0.5">{{ $rapor->tahunAjaran->nama ?? '-' }} ({{ ucfirst($rapor->tahunAjaran->semester ?? '-') }})</span>
+                    <span class="text-sm font-bold text-ink-900 block mt-0.5">{{ $rapor->tahunAjaran->nama_tahun ?? ($rapor->tahunAjaran->nama ?? '-') }} ({{ ucfirst($rapor->tahunAjaran->semester ?? '-') }})</span>
                     <span class="text-xs text-muted-600 font-semibold block">{{ $rapor->rombel->nama_rombel ?? '-' }}</span>
+                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold mt-1 {{ $rapor->status_pengesahan_kepsek === 'disahkan' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800' }}">
+                        {{ $rapor->status_pengesahan_kepsek === 'disahkan' ? 'Disahkan Kepala Sekolah' : 'Semester Berjalan' }}
+                    </span>
                 </div>
             </div>
 

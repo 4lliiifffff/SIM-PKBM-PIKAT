@@ -165,8 +165,57 @@
     {{-- Modal Konfirmasi Global Terpadu SIMPIKAT --}}
     <x-komponen.ui.modal-konfirmasi id="global-konfirmasi" />
 
-    {{-- Global Auto-Validation for Date Ranges --}}
+    {{-- Global Auto-Validation & Safe JSON Fetch Helper --}}
     <script>
+        window.parseJsonResponAman = async (res) => {
+            const rawText = await res.text();
+            let parsed = null;
+            try {
+                parsed = rawText ? JSON.parse(rawText) : {};
+            } catch (e) {
+                if (res.redirected && res.url && res.url.includes('/masuk')) {
+                    return {
+                        status: 401,
+                        body: { sukses: false, pesan: 'Sesi login Anda telah berakhir. Silakan muat ulang halaman dan masuk kembali.' }
+                    };
+                }
+                if (res.status === 413) {
+                    return {
+                        status: 413,
+                        body: { sukses: false, pesan: 'Ukuran berkas terlalu besar untuk diproses server (HTTP 413). Gunakan berkas di bawah 5 MB.' }
+                    };
+                }
+                if (res.status === 419) {
+                    return {
+                        status: 419,
+                        body: { sukses: false, pesan: 'Sesi halaman (token CSRF) telah kedaluwarsa. Silakan muat ulang halaman lalu coba lagi.' }
+                    };
+                }
+                if (res.status === 502 || res.status === 504) {
+                    return {
+                        status: res.status,
+                        body: { sukses: false, pesan: `Waktu pemrosesan server habis atau gateway bermasalah (HTTP ${res.status}). Silakan coba lagi.` }
+                    };
+                }
+                return {
+                    status: res.status || 500,
+                    body: { sukses: false, pesan: `Server mengembalikan respons non-JSON (HTTP ${res.status}). Silakan muat ulang halaman atau periksa konfigurasi server.` }
+                };
+            }
+
+            if (parsed && !parsed.pesan && parsed.message) {
+                parsed.pesan = parsed.message;
+            }
+            if (parsed && parsed.errors && typeof parsed.errors === 'object') {
+                const firstErr = Object.values(parsed.errors).flat()[0];
+                if (firstErr) {
+                    parsed.pesan = firstErr;
+                }
+            }
+
+            return { status: res.status, body: parsed || {} };
+        };
+
         document.addEventListener('DOMContentLoaded', () => {
             const syncDatePairs = [
                 { start: 'tanggal_mulai', end: 'tanggal_selesai' },

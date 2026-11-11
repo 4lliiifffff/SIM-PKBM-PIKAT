@@ -9,6 +9,7 @@ use App\Models\LogAudit;
 use App\Models\Murid;
 use App\Models\PenggajianTutor;
 use App\Models\Pengguna;
+use App\Models\PermintaanResetKataSandi;
 use App\Models\Rombel;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -81,7 +82,13 @@ class PenggunaAdminController extends Controller
             'diblokir' => Pengguna::where('status', 'diblokir')->count(),
         ];
 
-        return view('admin.pengguna.index', compact('penggunaList', 'statistik'));
+        $tiketResetList = PermintaanResetKataSandi::with('pengguna')
+            ->where('status', 'menunggu')
+            ->latest()
+            ->take(10)
+            ->get();
+
+        return view('admin.pengguna.index', compact('penggunaList', 'statistik', 'tiketResetList'));
     }
 
     /**
@@ -425,5 +432,79 @@ class PenggunaAdminController extends Controller
         } catch (\Throwable $e) {
             return back()->with('error', 'Gagal menghapus akun pengguna: '.$e->getMessage());
         }
+    }
+
+    /**
+     * Selesaikan tiket permohonan reset kata sandi dan terbitkan kata sandi sementara (REC-09).
+     */
+    public function selesaikanTiketReset(Request $request, PermintaanResetKataSandi $tiket): RedirectResponse
+    {
+        if (! $tiket->pengguna) {
+            $tiket->update([
+                'status' => 'ditolak',
+                'diproses_oleh' => auth()->id(),
+                'diproses_pada' => now(),
+                'catatan_admin' => 'Akun pengguna tidak ditemukan.',
+            ]);
+
+            return back()->with('error', 'Tiket tidak terhubung dengan akun pengguna terdaftar.');
+        }
+
+        $pengguna = $tiket->pengguna;
+        $kataSandiSementara = 'Pikat#' . Str::random(6);
+
+        $pengguna->update([
+            'kata_sandi' => Hash::make($kataSandiSementara),
+            'wajib_ganti_password' => true,
+        ]);
+
+        $tiket->update([
+            'status' => 'diselesaikan',
+            'diproses_oleh' => auth()->id(),
+            'diproses_pada' => now(),
+            'catatan_admin' => $request->input('catatan_admin', 'Kata sandi sementara diterbitkan oleh Admin.'),
+        ]);
+
+        LogAudit::catat(
+            'selesaikan_tiket_reset_password',
+            'manajemen_pengguna',
+            $pengguna->id,
+            ['tiket_id' => $tiket->id, 'status' => 'menunggu'],
+            ['tiket_id' => $tiket->id, 'status' => 'diselesaikan', 'wajib_ganti_password' => true]
+        );
+
+        return back()
+            ->with('sukses', "Tiket reset kata sandi untuk {$pengguna->nama} berhasil diproses.")
+            ->with('kredensial_sementara_dibuat', [
+                'nama' => $pengguna->nama,
+                'nama_pengguna' => $pengguna->nama_pengguna,
+                'peran' => $pengguna->label_peran,
+                'email' => $pengguna->email,
+                'kata_sandi_sementara' => $kataSandiSementara,
+                'waktu' => now()->translatedFormat('d F Y, H:i:s'),
+            ]);
+    }
+
+    /**
+     * Tolak tiket permohonan reset kata sandi (REC-09).
+     */
+    public function tolakTiketReset(Request $request, PermintaanResetKataSandi $tiket): RedirectResponse
+    {
+        $tiket->update([
+            'status' => 'ditolak',
+            'diproses_oleh' => auth()->id(),
+            'diproses_pada' => now(),
+            'catatan_admin' => $request->input('catatan_admin', 'Permohonan ditolak karena identitas tidak sesuai.'),
+        ]);
+
+        LogAudit::catat(
+            'tolak_tiket_reset_password',
+            'manajemen_pengguna',
+            $tiket->id,
+            ['status' => 'menunggu'],
+            ['status' => 'ditolak']
+        );
+
+        return back()->with('sukses', 'Tiket permohonan reset kata sandi telah ditolak.');
     }
 }

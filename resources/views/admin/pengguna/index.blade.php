@@ -117,6 +117,50 @@
         </div>
     </div>
 
+    {{-- Antrean Tiket Permintaan Reset Kata Sandi (REC-09) --}}
+    @if(isset($tiketResetList) && $tiketResetList->isNotEmpty())
+        <div class="bg-white p-4 sm:p-5 rounded-xl border border-amber-300 mb-6 shadow-xs">
+            <div class="flex items-center justify-between gap-3 mb-3">
+                <div class="flex items-center gap-2">
+                    <x-komponen.ikon nama="lock" kelas="w-4 h-4 text-amber-700" />
+                    <h3 class="text-xs sm:text-sm font-bold text-ink-900">Antrean Tiket Permohonan Reset Kata Sandi ({{ $tiketResetList->count() }})</h3>
+                </div>
+            </div>
+            <div class="space-y-2.5">
+                @foreach($tiketResetList as $tiket)
+                    <div class="p-3 rounded-xl bg-amber-50/60 border border-amber-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div>
+                            <p class="text-xs font-bold text-ink-900">
+                                {{ $tiket->nama_pemohon ?: ($tiket->pengguna?->nama ?? 'Pemohon') }}
+                                <span class="font-mono text-[11px] text-muted-600">({{ $tiket->identitas_input }})</span>
+                            </p>
+                            <p class="text-[11px] text-muted-600 mt-0.5">
+                                Peran: {{ $tiket->peran_pemohon ?? ($tiket->pengguna?->label_peran ?? '-') }} •
+                                Status Akun: {{ $tiket->pengguna ? 'Terverifikasi (@' . $tiket->pengguna->nama_pengguna . ')' : 'Identitas Belum Cocok' }}
+                            </p>
+                        </div>
+                        <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+                            @if($tiket->pengguna)
+                                <form action="{{ route('admin.pengguna.tiket_reset.selesaikan', $tiket->id) }}" method="POST">
+                                    @csrf
+                                    <button type="submit" class="w-full sm:w-auto min-h-[44px] px-3 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition">
+                                        Terbitkan Sandi Sementara
+                                    </button>
+                                </form>
+                            @endif
+                            <form action="{{ route('admin.pengguna.tiket_reset.tolak', $tiket->id) }}" method="POST">
+                                @csrf
+                                <button type="submit" class="w-full sm:w-auto min-h-[44px] px-3 py-2 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-bold transition">
+                                    Tolak
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                @endforeach
+            </div>
+        </div>
+    @endif
+
     {{-- Filter & Pencarian --}}
     <div class="bg-white p-4 rounded-lg border border-surface-border mb-6">
         <form method="GET" action="{{ route('admin.pengguna.index') }}" class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-center">

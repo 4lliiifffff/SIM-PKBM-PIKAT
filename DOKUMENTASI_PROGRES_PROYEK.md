@@ -14,8 +14,8 @@
 | **Teknologi Utama** | PHP 8.2+, Laravel 11/12 (MVC), MySQL 8.0, Blade Engine, Tailwind CSS, Alpine.js, Vanilla JS |
 | **Metodologi Pengembangan** | **Agile Development Lifecycle (Metodologi Agile)** |
 | **Pustaka Utama** | `spatie/laravel-permission` (RBAC), `setasign/fpdi` & `setasign/fpdf` (PDF Engine & Merger) |
-| **Terakhir Diperbarui** | 2026-11-10 |
-| **Status Keseluruhan** | **Produksi & Terintegrasi Penuh (100% Fitur Inti Beroperasi)** |
+| **Terakhir Diperbarui** | 2026-11-11 |
+| **Status Keseluruhan** | **Produksi & Terintegrasi Penuh (Implementasi Lengkap REC-01 s.d REC-12 Terverifikasi)** |
 
 ---
 
@@ -2547,6 +2547,55 @@ esources/views/admin/dashboard.blade.php telah beralih ke status_murid.
   6. **Hasil Pengujian & Verifikasi Kinerja**:
      - Eksekusi unit test `tests/Unit`: 9/9 tests PASSED dengan peningkatan waktu eksekusi dari 12.1 detik menjadi 2.1 detik (kecepatan meningkat 82%).
      - Uji regresi feature tests: `GaleriPublikTest` (2/2 PASSED), `KontakPublikTest` (3/3 PASSED), `LoginFleksibelSiswaTest` (6/6 PASSED), `KeuanganDualModeTest` (4/4 PASSED), `TagihanPembayaranOrangTuaTest` (6/6 PASSED) 100% hijau tanpa celah regresi.
+
+---
+
+### 5.25 Implementasi Lengkap Rekomendasi Peningkatan Sistem (REC-01 s.d REC-12) (2026-11-11)
+- **Konteks & Sasaran**:
+  - Merealisasikan 12 rekomendasi arsitektural dan operasional tingkat tinggi hasil Deep System Analysis secara berurutan sesuai fase roadmap (Phase 1 P0: `REC-01` s.d `REC-03`, Phase 2 P1: `REC-04` s.d `REC-07`, Phase 3 P2: `REC-08` s.d `REC-12`, mengecualikan `REC-13`).
+- **Rincian Implementasi per Rekomendasi**:
+  1. **REC-01 (Phase 1 - P0): Atomic Sequence Generator & DB Concurrency Locking**:
+     - Memperbarui seluruh generator dokumen sekuensial pada model `Murid` (`buatNomorRegisterAbadi()`, `buatNomorIndukMurid()`), `TagihanPembayaran` (`generateNomorTagihan()`), `TagihanRiwayatPembayaran` (`generateNomorTransaksi()`), dan `KeuanganTransaksiKas` (`generateNomorTransaksi()`).
+     - Mengganti pola hitung rentan race condition `count() + 1` dengan kueri urutan maksimum terkunci `lockForUpdate()`, ekstraksi nilai numerik via regex, dan loop `exists()` fallback untuk menjamin zero collision dan zero duplicate numbering pada kondisi beban konkurensi tinggi.
+  2. **REC-02 (Phase 1 - P0): Hardening Keamanan TLS/SSL, Header API Key Gemini, & Middleware Akun Aktif**:
+     - Memperbarui `config/services.php`, `LayananEkstraksiDokumen.php`, dan `LayananMeilisearch.php` dengan TLS verify kondisional aman `(app()->isProduction() || config('services.gemini.verify_ssl', false))`.
+     - Memindahkan transmisi API key Gemini dari query parameter URL (`?key=`) ke header aman `x-goog-api-key` guna mencegah kebocoran kredensial pada server access logs maupun error traces.
+     - Memperkuat `WajibGantiPasswordMiddleware.php` dengan validasi akun aktif instan pada setiap request terautentikasi (`! $pengguna->isAktif()`) yang langsung memutus sesi pengguna non-aktif.
+  3. **REC-03 (Phase 1 - P0): Pembaruan Default Model Gemini Vision AI & Normalisasi Skema**:
+     - Mengubah konfigurasi default model Gemini di `config/services.php` dari versi usang `gemini-3.5-flash` ke model produksi aktif Google AI `****gemini-2****.5-flash`.
+     - Menambahkan fallback normalisasi otomatis pada `LayananEkstraksiDokumen::ambilModel()`.
+  4. **REC-04 (Phase 2 - P1): Proteksi Integritas Relasi Kas Harian terhadap Sub-Ledger (Two-Way Guard)**:
+     - Menambahkan relasi `riwayatPembayaranTagihan()`, `penggajianTutor()`, dan helper `sumberSubLedgerTerkait()` pada `KeuanganTransaksiKas`.
+     - Memproteksi `hapusKasSederhana()` dan `hapusJurnal()` di `KeuanganAdminController` agar menolak mutasi/penghapusan sepihak terhadap transaksi kas yang bersumber dari pelunasan tagihan murid atau slip gaji tutor, mewajibkan pembatalan melalui sub-ledger asalnya.
+  5. **REC-05 (Phase 2 - P1): Pembersihan Orphan Controller & Penyelarasan Kolom Legacy**:
+     - Menyelaraskan penanganan input `murid_id` dan `peserta_didik_id` secara dual-support pada `SimpanTagihanRequest`, `TagihanAdminController`, dan `PenggajianTutorService`.
+     - Memperbaiki kueri distinct peserta didik pada `RaporAkademik` di `PenggajianTutorService`.
+  6. **REC-06 (Phase 2 - P1): Dekomposisi BukuIndukAdminController ke FormRequest & Service Terpusat**:
+     - Membuat `app/Http/Requests/Admin/UpdateBukuIndukRequest.php` dan `app/Services/BukuIndukService.php`.
+     - Merefaktorisasi `BukuIndukAdminController` sehingga metode `simpan()`, `perbarui()`, `updateRapor()`, dan penerbitan akun wali didelegasikan secara terstruktur ke Service class dengan transaksi database yang aman.
+  7. **REC-07 (Phase 2 - P1): Alur Persetujuan Digital Kepala Sekolah (Executive Approval Workflow)**:
+     - Membuat migrasi `2026_11_11_000001_tambah_fitur_peningkatan_operasional_simpikat.php` yang menambahkan kolom persetujuan Kepala Sekolah (`status_pengesahan_kepsek`, `disahkan_kepsek_oleh`, `disahkan_kepsek_pada`, `catatan_kepsek`) pada `rapor_akademik` dan `bosp_bundel_tahunan`.
+     - Menambahkan 6 rute pengesahan/revisi di `routes/kepala_sekolah.php`, method terkait di `KepalaSekolahDashboardController`, dan antarmuka Pusat Pengesahan Digital di dashboard Kepala Sekolah.
+  8. **REC-08 (Phase 3 - P2): Perluasan Portal Orang Tua**:
+     - Memperluas `OrangTuaPendaftaranController`, `dashboard.blade.php`, dan `perkembangan.blade.php` pada Portal Orang Tua dengan pemantauan status e-Rapor, kelengkapan berkas wajib (KK, Akta, Pasfoto, Ijazah/SKL), opsi unggah dokumen lanjutan, pemilih multi-semester, dan badge pengesahan Kepala Sekolah.
+  9. **REC-09 (Phase 3 - P2): Sistem Tiket Permintaan Reset Kata Sandi Terkelola**:
+     - Membuat tabel dan model `PermintaanResetKataSandi`.
+     - Memperbarui `LupaKataSandiController` dan antarmuka publik lupa kata sandi untuk mencatat tiket reset ke basis data.
+     - Menambahkan rute dan aksi di `PenggunaAdminController` serta antarmuka antrean tiket reset di dashboard pengguna Admin untuk penerbitan sandi sementara secara 1-klik.
+  10. **REC-10 (Phase 3 - P2): Pelacak Pengiriman Pengingat WhatsApp & Antrean Tagihan Jatuh Tempo**:
+      - Menambahkan kolom pelacak WA (`terakhir_diingatkan_wa_pada`, `jumlah_pengingat_wa`, `diingatkan_wa_oleh`) pada tabel `tagihan_pembayaran`.
+      - Memperbarui `TagihanAdminController::waPengingatPos()` agar otomatis mencatat riwayat pengingat saat admin membuka tautan WhatsApp pengingat.
+      - Menambahkan antrean visual interaktif tagihan jatuh tempo (<= 7 hari atau lewat waktu) pada halaman utama Tagihan Admin.
+  11. **REC-11 (Phase 3 - P2): Indikator Kelengkapan Buku Induk (Bagian A-L) & Penyimpanan Parsial per Tab**:
+      - Mengintegrasikan kalkulasi persentase kelengkapan Bagian A sampai L dari `BukuIndukService::hitungKelengkapan()` ke tampilan edit dan detail Buku Induk.
+      - Menambahkan tombol simpan parsial per tab aktif pada formulir Buku Induk melalui `UpdateBukuIndukRequest`.
+  12. **REC-12 (Phase 3 - P2): Audit Trail Komprehensif (Before/After Diff) untuk Aksi Sensitif**:
+      - Memperbarui `LogAudit::catat()` dengan mekanisme sanitasi otomatis data sensitif (kata sandi, token, kunci API).
+      - Menyempurnakan antarmuka modal inspeksi di `resources/views/admin/log_audit/index.blade.php` dengan tampilan perbandingan komparatif Before (Data Lama) vs After (Data Baru) berdampingan secara responsif.
+- **Hasil Pengujian & Verifikasi Menyeluruh**:
+  - Migrasi skema database dieksekusi sukses (`2026_11_11_000001_tambah_fitur_peningkatan_operasional_simpikat`).
+  - Bundel aset Vite frontend (`npm run build`) berhasil dikompilasi tanpa galat.
+  - Seluruh test suite PHPUnit dieksekusi: **220 tests, 220 passed, 925 assertions (100% PASSED)**.
 
 ---
 

@@ -5,6 +5,9 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
+use App\Models\Murid;
+use App\Models\Pengguna;
+use App\Models\PermintaanResetKataSandi;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -33,13 +36,56 @@ class LupaKataSandiController extends Controller
     }
 
     /**
-     * Alihkan percobaan pengiriman form email tradisional ke WhatsApp Admin.
+     * Catat tiket permohonan reset kata sandi ke database agar terlacak di Dashboard Admin (REC-09).
      */
     public function proses(Request $request): RedirectResponse
     {
+        if (! $request->filled('identitas_input') && ! $request->filled('identitas')) {
+            return redirect()
+                ->route('auth.lupa-kata-sandi')
+                ->with('info', 'Permohonan pemulihan kata sandi dilakukan secara aman melalui verifikasi WhatsApp Admin.');
+        }
+
+        $request->validate([
+            'identitas_input' => ['nullable', 'string', 'max:150'],
+            'identitas' => ['nullable', 'string', 'max:150'],
+            'nama_pemohon' => ['nullable', 'string', 'max:150'],
+            'peran_pemohon' => ['nullable', 'string', 'max:50'],
+            'nomor_wa' => ['nullable', 'string', 'max:50'],
+            'keterangan' => ['nullable', 'string', 'max:500'],
+        ]);
+
+        $identitas = trim((string) ($request->input('identitas_input') ?: $request->input('identitas')));
+
+        // Cari akun pengguna yang cocok berdasarkan username, email, NISN, NIS, atau Nomor Register
+        $pengguna = Pengguna::where('nama_pengguna', $identitas)
+            ->orWhere('email', $identitas)
+            ->first();
+
+        if (! $pengguna) {
+            $murid = Murid::where('nisn', $identitas)
+                ->orWhere('nomor_induk', $identitas)
+                ->orWhere('nomor_register', $identitas)
+                ->first();
+            if ($murid && $murid->pengguna_id) {
+                $pengguna = Pengguna::find($murid->pengguna_id);
+            }
+        }
+
+        PermintaanResetKataSandi::create([
+            'pengguna_id' => $pengguna?->id,
+            'identitas_input' => $identitas,
+            'nama_pemohon' => $request->input('nama_pemohon') ?: $pengguna?->nama,
+            'peran_pemohon' => $request->input('peran_pemohon') ?: $pengguna?->peran,
+            'nomor_wa' => $request->input('nomor_wa'),
+            'keterangan' => $request->input('keterangan'),
+            'status' => 'menunggu',
+            'ip_address' => $request->ip(),
+        ]);
+
         return redirect()
             ->route('auth.lupa-kata-sandi')
-            ->with('info', 'Permohonan pemulihan kata sandi dilakukan secara aman melalui verifikasi WhatsApp Admin.');
+            ->with('info', 'Permohonan pemulihan kata sandi Anda telah tercatat di antrean Admin. Silakan lanjutkan konfirmasi melalui WhatsApp.');
     }
 }
 

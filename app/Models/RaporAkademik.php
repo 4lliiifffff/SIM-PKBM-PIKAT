@@ -48,15 +48,25 @@ class RaporAkademik extends Model
         'kenaikan_tanggal',
         'is_terbit',
         'tanggal_terbit',
+        'status_pengesahan_kepsek',
+        'disahkan_kepsek_oleh',
+        'disahkan_kepsek_pada',
+        'catatan_kepsek',
     ];
 
     protected $casts = [
         'is_terbit' => 'boolean',
         'tanggal_terbit' => 'date',
+        'disahkan_kepsek_pada' => 'datetime',
         'kenaikan_tanggal' => 'date',
         'ekstrakurikuler' => 'array',
         'prestasi' => 'array',
     ];
+
+    public function pengesahKepsek(): BelongsTo
+    {
+        return $this->belongsTo(Pengguna::class, 'disahkan_kepsek_oleh');
+    }
 
     public function murid(): BelongsTo
     {

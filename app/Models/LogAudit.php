@@ -34,15 +34,42 @@ class LogAudit extends Model
         return $this->belongsTo(Pengguna::class, 'pengguna_id');
     }
 
-    public static function catat(string $tindakan, string $modul, ?int $targetId = null, ?array $lama = null, ?array $baru = null): self
+    public static function catat(string $tindakan, string|array|null $modul = null, ?int $targetId = null, ?array $lama = null, ?array $baru = null): self
     {
+        // Kompatibilitas tanda tangan lama: catat('aksi', 'Pesan deskripsi...')
+        $namaModul = is_string($modul) ? $modul : 'sistem';
+        $dataLama = $lama;
+        $dataBaru = $baru;
+
+        if (is_array($modul)) {
+            $namaModul = 'sistem';
+            $dataBaru = $modul;
+        }
+
+        // Sanitasi kunci sensitif agar tidak tercatat pada log (kata sandi, token, cookie)
+        $filterSensitif = static function (?array $data): ?array {
+            if ($data === null) {
+                return null;
+            }
+            $sensitif = ['password', 'kata_sandi', 'remember_token', 'token', 'secret', 'api_key'];
+            $hasil = [];
+            foreach ($data as $k => $v) {
+                if (in_array(strtolower((string) $k), $sensitif, true)) {
+                    $hasil[$k] = '********';
+                } else {
+                    $hasil[$k] = $v;
+                }
+            }
+            return $hasil;
+        };
+
         return self::create([
             'pengguna_id' => auth()->id(),
             'tindakan' => $tindakan,
-            'modul' => $modul,
+            'modul' => $namaModul,
             'target_id' => $targetId,
-            'data_lama' => $lama,
-            'data_baru' => $baru,
+            'data_lama' => $filterSensitif($dataLama),
+            'data_baru' => $filterSensitif($dataBaru),
             'alamat_ip' => request()->ip(),
         ]);
     }

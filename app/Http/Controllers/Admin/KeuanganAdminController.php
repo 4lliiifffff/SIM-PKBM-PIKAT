@@ -242,13 +242,23 @@ class KeuanganAdminController extends Controller
 
     /**
      * Hapus Transaksi Kas Sederhana beserta sinkronisasi jurnal di balik layar.
+     * Dilengkapi proteksi Two-Way Guard agar kas dari sub-ledger (Tagihan / Gaji Tutor) tidak terhapus yatim.
      */
     public function hapusKasSederhana(KeuanganTransaksiKas $transaksi): RedirectResponse
     {
+        $sumberTerkait = $transaksi->sumberSubLedgerTerkait();
+        if ($sumberTerkait !== null) {
+            return redirect()->back()->with(
+                'error',
+                "Transaksi kas {$transaksi->nomor_transaksi} terhubung otomatis dengan {$sumberTerkait}"
+            );
+        }
+
         try {
             DB::beginTransaction();
 
             $nomorTrx = $transaksi->nomor_transaksi;
+            $dataLama = $transaksi->toArray();
 
             // Hapus file bukti fisik jika ada
             if ($transaksi->file_bukti && Storage::disk('public')->exists($transaksi->file_bukti)) {
@@ -260,7 +270,12 @@ class KeuanganAdminController extends Controller
 
             $transaksi->delete();
 
-            LogAudit::catat('hapus_kas', "Menghapus Transaksi Kas {$nomorTrx}");
+            LogAudit::catat(
+                tindakan: 'hapus_kas',
+                modul: 'keuangan',
+                targetId: $dataLama['id'] ?? null,
+                lama: $dataLama
+            );
 
             DB::commit();
 
@@ -335,11 +350,32 @@ class KeuanganAdminController extends Controller
 
     /**
      * Hapus Transaksi Jurnal.
+     * Dilengkapi proteksi terhadap jurnal otomatis dari Kas Harian / Tagihan / Penggajian.
      */
     public function hapusJurnal(JurnalTransaksi $jurnal): RedirectResponse
     {
+        if (! empty($jurnal->nomor_referensi)) {
+            $kasTerkait = KeuanganTransaksiKas::where('nomor_transaksi', $jurnal->nomor_referensi)->first();
+            if ($kasTerkait) {
+                $sumberSubLedger = $kasTerkait->sumberSubLedgerTerkait();
+                if ($sumberSubLedger !== null) {
+                    return redirect()->back()->with(
+                        'error',
+                        "Jurnal {$jurnal->nomor_transaksi} berasal dari {$sumberSubLedger}"
+                    );
+                }
+
+                return redirect()->back()->with(
+                    'error',
+                    "Jurnal {$jurnal->nomor_transaksi} terhubung otomatis dengan Transaksi Kas Harian #{$kasTerkait->nomor_transaksi}. Hapus dari tab Buku Kas Harian agar saldo tetap sinkron."
+                );
+            }
+        }
+
         try {
             DB::beginTransaction();
+
+            $dataLama = $jurnal->toArray();
 
             if ($jurnal->dokumen_bukti_url && Storage::disk('public')->exists($jurnal->dokumen_bukti_url)) {
                 Storage::disk('public')->delete($jurnal->dokumen_bukti_url);
@@ -348,7 +384,12 @@ class KeuanganAdminController extends Controller
             $nomor = $jurnal->nomor_transaksi;
             $jurnal->delete();
 
-            LogAudit::catat('hapus_jurnal', "Menghapus Jurnal Transaksi {$nomor}");
+            LogAudit::catat(
+                tindakan: 'hapus_jurnal',
+                modul: 'keuangan',
+                targetId: $dataLama['id'] ?? null,
+                lama: $dataLama
+            );
 
             DB::commit();
 

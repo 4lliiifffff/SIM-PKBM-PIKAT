@@ -42,6 +42,10 @@ class BospBundelTahunan extends Model
         'metadata_cover',
         'tanggal_kompilasi',
         'dikompilasi_oleh',
+        'status_pengesahan_kepsek',
+        'disahkan_kepsek_oleh',
+        'disahkan_kepsek_pada',
+        'catatan_kepsek',
     ];
 
     protected function casts(): array
@@ -53,12 +57,18 @@ class BospBundelTahunan extends Model
             'ukuran_file_byte' => 'integer',
             'metadata_cover' => 'array',
             'tanggal_kompilasi' => 'datetime',
+            'disahkan_kepsek_pada' => 'datetime',
         ];
     }
 
     public function kompilator(): BelongsTo
     {
         return $this->belongsTo(Pengguna::class, 'dikompilasi_oleh');
+    }
+
+    public function pengesahKepsek(): BelongsTo
+    {
+        return $this->belongsTo(Pengguna::class, 'disahkan_kepsek_oleh');
     }
 
     public function getUkuranFormattedAttribute(): string

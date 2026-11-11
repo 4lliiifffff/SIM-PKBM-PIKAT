@@ -114,6 +114,13 @@ class TagihanAdminController extends Controller
             ->orderBy('tanggal_bayar')
             ->get();
 
+        $tagihanJatuhTempo = TagihanPembayaran::with(['murid.wali', 'entitasTujuan'])
+            ->whereIn('status', ['belum_dibayar', 'dicicil'])
+            ->where('tanggal_jatuh_tempo', '<=', now()->addDays(7))
+            ->orderBy('tanggal_jatuh_tempo')
+            ->limit(10)
+            ->get();
+
         return view('admin.keuangan.tagihan.index', compact(
             'daftarTagihan',
             'status',
@@ -133,7 +140,8 @@ class TagihanAdminController extends Controller
             'semuaEntitas',
             'tahunAjaranAktif',
             'daftarPaket',
-            'antreanCicilan'
+            'antreanCicilan',
+            'tagihanJatuhTempo'
         ));
     }
 
@@ -143,9 +151,8 @@ class TagihanAdminController extends Controller
     public function store(SimpanTagihanRequest $request): RedirectResponse
     {
         $validasi = $request->validated();
-        $bulanTahun = date('Ym');
-        $urutan = TagihanPembayaran::where('nomor_tagihan', 'like', "TAG-{$bulanTahun}-%")->count() + 1;
-        $nomorTagihan = sprintf('TAG-%s-%04d', $bulanTahun, $urutan);
+        $muridId = (int) ($validasi['murid_id'] ?? $validasi['peserta_didik_id']);
+        $nomorTagihan = TagihanPembayaran::generateNomorTagihan();
 
         $nominal = (float) $validasi['nominal_tagihan'];
         $entitasId = $request->input('entitas_tujuan_id');
@@ -158,7 +165,8 @@ class TagihanAdminController extends Controller
 
         TagihanPembayaran::create([
             'nomor_tagihan' => $nomorTagihan,
-            'peserta_didik_id' => $validasi['peserta_didik_id'],
+            'murid_id' => $muridId,
+            'peserta_didik_id' => $muridId,
             'kategori_label_id' => $validasi['kategori_label_id'] ?? null,
             'entitas_tujuan_id' => $entitasId,
             'judul_tagihan' => $validasi['judul_tagihan'],
@@ -185,9 +193,14 @@ class TagihanAdminController extends Controller
      */
     public function storePaketTahunan(Request $request): RedirectResponse
     {
+        if (! $request->filled('peserta_didik_id') && $request->filled('murid_id')) {
+            $request->merge(['peserta_didik_id' => $request->input('murid_id')]);
+        }
+
         $request->validate([
             'mode_paket' => ['required', 'in:murid,siswa,keluarga'],
-            'peserta_didik_id' => ['required_if:mode_paket,murid', 'required_if:mode_paket,siswa', 'nullable', 'exists:peserta_didik,id'],
+            'murid_id' => ['nullable', 'exists:murid,id'],
+            'peserta_didik_id' => ['required_if:mode_paket,murid', 'required_if:mode_paket,siswa', 'nullable', 'exists:murid,id'],
             'wali_id' => ['required_if:mode_paket,keluarga', 'nullable', 'exists:pengguna,id'],
             'tahun_ajaran_id' => ['nullable', 'exists:tahun_ajaran,id'],
             'tanggal_surat' => ['required', 'date'],
@@ -203,7 +216,8 @@ class TagihanAdminController extends Controller
         $muridList = [];
 
         if ($mode === 'murid' || $mode === 'siswa') {
-            $murid = Murid::findOrFail((int) $request->input('peserta_didik_id'));
+            $targetMuridId = (int) ($request->input('murid_id') ?: $request->input('peserta_didik_id'));
+            $murid = Murid::findOrFail($targetMuridId);
             $muridList[] = $murid;
         } else {
             $wali = Pengguna::findOrFail((int) $request->input('wali_id'));
@@ -260,15 +274,9 @@ class TagihanAdminController extends Controller
                 ];
 
                 $totalPaket = 0;
-                $bulanTahun = date('Ym');
-                $terakhirTagihan = TagihanPembayaran::where('nomor_tagihan', 'like', "TAG-{$bulanTahun}-%")
-                    ->orderByDesc('nomor_tagihan')
-                    ->value('nomor_tagihan');
-                $counterTagihan = $terakhirTagihan ? ((int) substr($terakhirTagihan, -4)) : 0;
 
                 foreach ($template14 as $item) {
-                    $counterTagihan++;
-                    $nomorTagihan = sprintf('TAG-%s-%04d', $bulanTahun, $counterTagihan);
+                    $nomorTagihan = TagihanPembayaran::generateNomorTagihan();
 
                     $nominal = (float) $item['nominal'];
                     $status = $item['aktif'] ? 'belum_dibayar' : 'tidak_aktif';
@@ -276,6 +284,7 @@ class TagihanAdminController extends Controller
                     TagihanPembayaran::create([
                         'nomor_tagihan' => $nomorTagihan,
                         'paket_tahunan_id' => $paket->id,
+                        'murid_id' => $murid->id,
                         'peserta_didik_id' => $murid->id,
                         'entitas_tujuan_id' => $item['entitas'],
                         'nomor_urut' => $item['no'],
@@ -338,7 +347,9 @@ class TagihanAdminController extends Controller
         $anakIds = $daftarAnak->pluck('id')->toArray();
 
         $tagihanSemua = TagihanPembayaran::with(['entitasTujuan', 'murid'])
-            ->whereIn('peserta_didik_id', $anakIds)
+            ->where(function ($q) use ($anakIds) {
+                $q->whereIn('murid_id', $anakIds)->orWhereIn('peserta_didik_id', $anakIds);
+            })
             ->orderBy('tanggal_jatuh_tempo')
             ->get();
 
@@ -400,6 +411,12 @@ class TagihanAdminController extends Controller
             return redirect()->back()->with('error', 'Nomor WhatsApp orang tua / murid tidak ditemukan atau tidak valid.');
         }
 
+        $tagihan->update([
+            'terakhir_diingatkan_wa_pada' => now(),
+            'jumlah_pengingat_wa' => (int) ($tagihan->jumlah_pengingat_wa ?? 0) + 1,
+            'diingatkan_wa_oleh' => auth()->id(),
+        ]);
+
         return redirect()->away($url);
     }
 
@@ -430,8 +447,11 @@ class TagihanAdminController extends Controller
         $nominal = (float) $validasi['nominal_tagihan'];
         $sisa = max(0, $nominal - (float) $tagihan->total_terbayar);
 
+        $muridTargetId = (int) ($validasi['murid_id'] ?? $validasi['peserta_didik_id'] ?? $tagihan->murid_id ?? $tagihan->peserta_didik_id);
+
         $tagihan->update([
-            'peserta_didik_id' => $validasi['peserta_didik_id'] ?? $tagihan->peserta_didik_id,
+            'murid_id' => $muridTargetId,
+            'peserta_didik_id' => $muridTargetId,
             'kategori_label_id' => $validasi['kategori_label_id'] ?? null,
             'entitas_tujuan_id' => $request->input('entitas_tujuan_id', $tagihan->entitas_tujuan_id),
             'judul_tagihan' => $validasi['judul_tagihan'],

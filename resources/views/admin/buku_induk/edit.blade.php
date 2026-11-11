@@ -44,8 +44,36 @@
             </div>
         </div>
 
+        {{-- Indikator Kelengkapan Data Buku Induk Bagian A-L (REC-11) --}}
+        @if(isset($kelengkapan))
+            <div class="mb-6 p-4 rounded-xl bg-white border border-surface-border shadow-xs">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-2">
+                    <div class="flex items-center gap-2">
+                        <x-komponen.ikon nama="clipboard-document-check" kelas="w-5 h-5 text-navy-700" />
+                        <h3 class="text-xs sm:text-sm font-bold text-ink-900">Kelengkapan Data Register Abadi (Bagian A–L)</h3>
+                    </div>
+                    <span class="text-xs font-mono font-bold px-2.5 py-1 rounded-full {{ $kelengkapan['persentase'] >= 80 ? 'bg-emerald-100 text-emerald-800' : ($kelengkapan['persentase'] >= 50 ? 'bg-amber-100 text-amber-800' : 'bg-rose-100 text-rose-800') }}">
+                        {{ $kelengkapan['persentase'] }}% Terisi ({{ $kelengkapan['terisi'] }}/{{ $kelengkapan['total_kolom'] }} Data Pokok)
+                    </span>
+                </div>
+                <div class="w-full bg-slate-100 rounded-full h-2 overflow-hidden mb-3">
+                    <div class="bg-navy-700 h-2 rounded-full transition-all duration-500" style="width: {{ $kelengkapan['persentase'] }}%"></div>
+                </div>
+                <div class="grid grid-cols-2 sm:grid-cols-5 gap-2 text-[11px]">
+                    @foreach($kelengkapan['rincian_bagian'] ?? [] as $kodeBagian => $infoBagian)
+                        <div class="p-2 rounded-lg bg-surface-base border border-surface-border flex items-center justify-between">
+                            <span class="font-bold text-ink-900 truncate">Bagian {{ $kodeBagian }}</span>
+                            <span class="font-mono font-semibold {{ $infoBagian['persentase'] == 100 ? 'text-emerald-700' : 'text-amber-700' }}">
+                                {{ $infoBagian['persentase'] }}%
+                            </span>
+                        </div>
+                    @endforeach
+                </div>
+            </div>
+        @endif
+
         {{-- Banner Pesan Validasi --}}
-        @if ($errors->any())
+        @if ($errors && method_exists($errors, 'any') && $errors->any())
             <div class="mb-6 p-4 rounded-xl bg-rose-50 border border-rose-200 text-rose-950">
                 <div class="flex items-start gap-3">
                     <x-komponen.ikon nama="silang" kelas="w-5 h-5 text-rose-600 shrink-0 mt-0.5" />
@@ -100,11 +128,12 @@
                         method: 'POST',
                         headers: {
                             'X-CSRF-TOKEN': '{{ csrf_token() }}',
+                            'X-Requested-With': 'XMLHttpRequest',
                             'Accept': 'application/json'
                         },
                         body: fd
                     })
-                    .then(res => res.json().then(data => ({ status: res.status, body: data })))
+                    .then(res => window.parseJsonResponAman(res))
                     .then(res => {
                         this.memindai = false;
                         if (res.status === 200 && res.body.sukses) {
@@ -883,13 +912,25 @@
             </div>
 
             {{-- Submit --}}
-            <div class="flex flex-col-reverse sm:flex-row items-center justify-end gap-2 pt-4 border-t border-surface-border">
+            <div class="flex flex-col-reverse sm:flex-row items-center justify-between gap-3 pt-4 border-t border-surface-border">
                 <x-komponen.ui.tombol tautan="{{ route('admin.buku_induk.tampil', $murid->id) }}" varian="secondary" ukuran="sm" ikon="arrow-left" kelas="w-full sm:w-auto">
-                    Batalkan
+                    Kembali ke Detail
                 </x-komponen.ui.tombol>
-                <x-komponen.ui.tombol tipe="submit" varian="primary" ukuran="sm" ikon="check" kelas="w-full sm:w-auto">
-                    Simpan Perubahan
-                </x-komponen.ui.tombol>
+
+                <div class="flex flex-col sm:flex-row items-center gap-2.5 w-full sm:w-auto">
+                    {{-- Simpan Parsial per Bagian Tab Aktif (REC-11) --}}
+                    <button type="submit"
+                            name="bagian_parsial"
+                            :value="tab"
+                            class="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold transition min-h-[44px]">
+                        <x-komponen.ikon nama="bookmark" kelas="w-4 h-4 text-slate-600" />
+                        <span>Simpan Tab Ini Saja</span>
+                    </button>
+
+                    <x-komponen.ui.tombol tipe="submit" varian="primary" ukuran="sm" ikon="check" kelas="w-full sm:w-auto min-h-[44px]">
+                        Simpan Seluruh Data
+                    </x-komponen.ui.tombol>
+                </div>
             </div>
         </form>
     </div>

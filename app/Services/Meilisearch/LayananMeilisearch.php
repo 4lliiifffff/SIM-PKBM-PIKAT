@@ -48,7 +48,9 @@ class LayananMeilisearch
      */
     protected function client()
     {
-        $req = Http::timeout($this->timeout)->withoutVerifying()->asJson()->acceptJson();
+        $req = (app()->isProduction() || config('meilisearch.verify_ssl', false))
+            ? Http::timeout($this->timeout)->asJson()->acceptJson()
+            : Http::timeout($this->timeout)->withoutVerifying()->asJson()->acceptJson();
 
         if (! empty($this->apiKey)) {
             $req->withToken($this->apiKey);

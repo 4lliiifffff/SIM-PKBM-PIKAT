@@ -59,6 +59,49 @@ class KeuanganTransaksiKas extends Model
     }
 
     /**
+     * Relasi ke riwayat pembayaran cicilan tagihan murid.
+     */
+    public function riwayatPembayaranTagihan(): HasOne
+    {
+        return $this->hasOne(TagihanRiwayatPembayaran::class, 'transaksi_kas_id');
+    }
+
+    /**
+     * Relasi ke slip penggajian tutor jika transaksi berasal dari pembayaran gaji.
+     */
+    public function penggajianTutor(): HasOne
+    {
+        return $this->hasOne(PenggajianTutor::class, 'nomor_transaksi_kas', 'nomor_transaksi');
+    }
+
+    /**
+     * Periksa apakah transaksi kas ini terhubung ke sub-ledger (Tagihan Murid atau Penggajian Tutor).
+     */
+    public function sumberSubLedgerTerkait(): ?string
+    {
+        $riwayat = $this->riwayatPembayaranTagihan()->with('tagihan')->first();
+        if ($riwayat) {
+            $noTagihan = $riwayat->tagihan?->nomor_tagihan ?? '#'.$riwayat->tagihan_pembayaran_id;
+
+            return "Pembayaran Cicilan #{$riwayat->nomor_transaksi_bayar} (Tagihan {$noTagihan}). Silakan gunakan tombol Batalkan Persetujuan pada menu Tagihan Pendidikan.";
+        }
+
+        $tagihan = $this->tagihan()->first();
+        if ($tagihan) {
+            return "Tagihan Pendidikan #{$tagihan->nomor_tagihan}. Silakan gunakan fitur Batalkan Pelunasan pada menu Tagihan Pendidikan.";
+        }
+
+        $payroll = $this->penggajianTutor()->with('tutor')->first();
+        if ($payroll) {
+            $namaTutor = $payroll->tutor?->nama ?? 'Tutor';
+
+            return "Slip Penggajian Tutor ({$namaTutor} - {$payroll->nama_periode}). Silakan gunakan tombol Buka Kunci / Revisi pada menu Penggajian Tutor.";
+        }
+
+        return null;
+    }
+
+    /**
      * Scope filter pemasukan.
      */
     public function scopePemasukan($query)
@@ -81,9 +124,12 @@ class KeuanganTransaksiKas extends Model
     {
         $prefix = ($jenis === 'masuk') ? 'KM' : 'KK'; // Kas Masuk / Kas Keluar
         $tgl = date('Ymd');
-        $random = strtoupper(bin2hex(random_bytes(2)));
+        do {
+            $random = strtoupper(bin2hex(random_bytes(2)));
+            $kandidat = "{$prefix}-{$tgl}-{$random}";
+        } while (static::where('nomor_transaksi', $kandidat)->exists());
 
-        return "{$prefix}-{$tgl}-{$random}";
+        return $kandidat;
     }
 
     /**
