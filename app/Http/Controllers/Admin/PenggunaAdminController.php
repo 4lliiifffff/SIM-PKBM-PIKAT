@@ -435,10 +435,88 @@ class PenggunaAdminController extends Controller
     }
 
     /**
+     * Tampilkan halaman khusus manajemen & bantuan pengajuan tiket lupa kata sandi.
+     */
+    public function tiketResetIndex(Request $request): View
+    {
+        $statusFilter = (string) $request->query('status', '');
+        $cari = trim((string) $request->query('q', ''));
+
+        $query = PermintaanResetKataSandi::with(['pengguna', 'pemroses'])->latest();
+
+        if ($statusFilter !== '' && in_array($statusFilter, ['menunggu', 'diselesaikan', 'ditolak'], true)) {
+            $query->where('status', $statusFilter);
+        }
+
+        if ($cari !== '') {
+            $query->where(function ($sub) use ($cari) {
+                $sub->where('identitas_input', 'like', "%{$cari}%")
+                    ->orWhere('nama_pemohon', 'like', "%{$cari}%")
+                    ->orWhere('nomor_wa', 'like', "%{$cari}%")
+                    ->orWhereHas('pengguna', function ($u) use ($cari) {
+                        $u->where('nama', 'like', "%{$cari}%")
+                            ->orWhere('nama_pengguna', 'like', "%{$cari}%")
+                            ->orWhere('email', 'like', "%{$cari}%");
+                    });
+            });
+        }
+
+        $daftarTiket = $query->paginate(15)->withQueryString();
+
+        $statistikTiket = [
+            'total' => PermintaanResetKataSandi::count(),
+            'menunggu' => PermintaanResetKataSandi::where('status', 'menunggu')->count(),
+            'diselesaikan' => PermintaanResetKataSandi::where('status', 'diselesaikan')->count(),
+            'ditolak' => PermintaanResetKataSandi::where('status', 'ditolak')->count(),
+            'tanpa_akun' => PermintaanResetKataSandi::where('status', 'menunggu')->whereNull('pengguna_id')->count(),
+        ];
+
+        $daftarPenggunaAktif = Pengguna::where('status', 'aktif')
+            ->orderBy('nama')
+            ->get(['id', 'nama', 'nama_pengguna', 'peran', 'email']);
+
+        return view('admin.pengguna.tiket_reset', compact(
+            'daftarTiket',
+            'statistikTiket',
+            'statusFilter',
+            'cari',
+            'daftarPenggunaAktif'
+        ));
+    }
+
+    /**
+     * Tautkan tiket permohonan reset kata sandi ke akun pengguna terdaftar sebelum diproses.
+     */
+    public function tautkanAkunTiketReset(Request $request, PermintaanResetKataSandi $tiket): RedirectResponse
+    {
+        $validated = $request->validate([
+            'pengguna_id' => ['required', 'exists:pengguna,id'],
+        ]);
+
+        $pengguna = Pengguna::findOrFail((int) $validated['pengguna_id']);
+
+        $tiket->update([
+            'pengguna_id' => $pengguna->id,
+            'nama_pemohon' => $tiket->nama_pemohon ?: $pengguna->nama,
+            'peran_pemohon' => $tiket->peran_pemohon ?: $pengguna->peran,
+        ]);
+
+        return back()->with('sukses', "Tiket #RST-{$tiket->id} berhasil ditautkan ke akun {$pengguna->nama} (@{$pengguna->nama_pengguna}).");
+    }
+
+    /**
      * Selesaikan tiket permohonan reset kata sandi dan terbitkan kata sandi sementara (REC-09).
      */
     public function selesaikanTiketReset(Request $request, PermintaanResetKataSandi $tiket): RedirectResponse
     {
+        if (! $tiket->pengguna && $request->filled('pengguna_id')) {
+            $akunPilihan = Pengguna::find((int) $request->input('pengguna_id'));
+            if ($akunPilihan) {
+                $tiket->update(['pengguna_id' => $akunPilihan->id]);
+                $tiket->refresh();
+            }
+        }
+
         if (! $tiket->pengguna) {
             $tiket->update([
                 'status' => 'ditolak',
@@ -465,6 +543,8 @@ class PenggunaAdminController extends Controller
             'catatan_admin' => $request->input('catatan_admin', 'Kata sandi sementara diterbitkan oleh Admin.'),
         ]);
 
+        hapus_cache_badge_admin();
+
         LogAudit::catat(
             'selesaikan_tiket_reset_password',
             'manajemen_pengguna',
@@ -480,6 +560,8 @@ class PenggunaAdminController extends Controller
                 'nama_pengguna' => $pengguna->nama_pengguna,
                 'peran' => $pengguna->label_peran,
                 'email' => $pengguna->email,
+                'nomor_wa' => $tiket->nomor_wa,
+                'tiket_id' => $tiket->id,
                 'kata_sandi_sementara' => $kataSandiSementara,
                 'waktu' => now()->translatedFormat('d F Y, H:i:s'),
             ]);
@@ -496,6 +578,8 @@ class PenggunaAdminController extends Controller
             'diproses_pada' => now(),
             'catatan_admin' => $request->input('catatan_admin', 'Permohonan ditolak karena identitas tidak sesuai.'),
         ]);
+
+        hapus_cache_badge_admin();
 
         LogAudit::catat(
             'tolak_tiket_reset_password',

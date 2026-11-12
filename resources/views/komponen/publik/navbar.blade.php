@@ -60,7 +60,7 @@
                      x-transition:leave="transition ease-in duration-150"
                      x-transition:leave-start="opacity-100 scale-100 translate-y-0"
                      x-transition:leave-end="opacity-0 scale-95 -translate-y-2"
-                     class="nav-user-menu">
+                     class="nav-user-menu max-w-[calc(100vw-1.5rem)]">
 
                     {{-- User Profile Info Header --}}
                     <div class="nav-user-header">

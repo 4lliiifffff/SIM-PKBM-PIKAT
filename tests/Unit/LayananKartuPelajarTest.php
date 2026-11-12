@@ -14,5 +14,13 @@ class LayananKartuPelajarTest extends TestCase
         $this->assertIsString($token);
         $this->assertEquals(32, strlen($token));
     }
+
+    public function test_model_kartu_pelajar_digital_bersih_dari_atribut_qr(): void
+    {
+        $kartu = new KartuPelajarDigital();
+
+        $this->assertNotContains('token_qr', $kartu->getFillable());
+        $this->assertFalse(method_exists(KartuPelajarDigital::class, 'buatTokenQrUnik'));
+    }
 }
 

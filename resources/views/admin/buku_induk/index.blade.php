@@ -31,26 +31,355 @@
         </div>
     </div>
 
-    {{-- Filter & Pencarian --}}
+    {{-- Kartu Statistik Pemantauan Buku Induk --}}
     @php
+        $stat = $jumlahStat ?? [];
+        $totalMurid = (int) ($stat['total'] ?? 0);
+        $aktifMurid = (int) ($stat['aktif'] ?? 0);
+        $lulusMurid = (int) ($stat['lulus'] ?? 0);
+        $dikunciMurid = (int) ($stat['dikunci'] ?? 0);
+        $drafMurid = (int) ($stat['draf'] ?? 0);
+        $identitasLengkap = (int) ($stat['identitas_lengkap'] ?? 0);
+        $identitasBelumLengkap = (int) ($stat['identitas_belum_lengkap'] ?? 0);
+        $persenLengkap = (float) ($stat['persen_lengkap'] ?? 0);
+        $persenDikunci = (float) ($stat['persen_dikunci'] ?? 0);
+
         $opsiProgram = [];
         foreach($programList as $prog) {
             $opsiProgram[$prog->judul] = $prog->judul;
         }
+
+        $opsiStatusMurid = [
+            'aktif' => 'Murid Aktif',
+            'lulus' => 'Lulus / Alumni',
+            'pindah' => 'Pindah Satuan',
+            'keluar' => 'Mengundurkan Diri',
+        ];
+
+        $opsiStatusKunci = [
+            'dikunci' => 'Dikunci & Sah',
+            'draf' => 'Draft (Belum Dikunci)',
+        ];
+
+        $opsiKelengkapan = [
+            'lengkap' => 'Identitas Utama Lengkap (NIK, NISN, NIS, Foto)',
+            'belum_lengkap' => 'Identitas Belum Lengkap',
+            'tanpa_nik' => 'Belum Ada NIK (16 Digit)',
+            'tanpa_nisn' => 'Belum Ada NISN (10 Digit)',
+            'tanpa_nis' => 'Belum Ada NIS Lokal PKBM',
+            'tanpa_pasfoto' => 'Belum Ada Pasfoto Resmi',
+            'tanpa_ortu' => 'Data Orang Tua Belum Lengkap',
+        ];
+
+        $filterAktif = request()->filled('q')
+            || request()->filled('program')
+            || request()->filled('status')
+            || request()->filled('status_kunci')
+            || request()->filled('kelengkapan');
     @endphp
 
-    @include('komponen.ui.search-filter', [
-        'actionUrl' => route('admin.buku_induk.index'),
-        'nameCari' => 'q',
-        'nilaiCari' => request('q'),
-        'nilaiKategori' => request('program'),
-        'nameKategori' => 'program',
-        'labelCari' => 'Cari Nama, No. Register, atau NISN...',
-        'opsiKategori' => $opsiProgram,
-        'labelKategori' => 'Semua Program',
-        'totalHasil' => $daftarMurid->total(),
-        'filterAktif' => request()->filled('q') || request()->filled('program'),
-    ])
+    <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3.5 mb-6">
+        <x-komponen.ui.kartu-statistik
+            judul="Total Register"
+            :nilai="number_format($totalMurid)"
+            subteks="Seluruh arsip buku induk"
+            warna="slate"
+            icon="users"
+            :url="route('admin.buku_induk.index')"
+        />
+        <x-komponen.ui.kartu-statistik
+            judul="Murid Aktif"
+            :nilai="number_format($aktifMurid)"
+            subteks="{{ number_format($lulusMurid) }} alumni lulus"
+            warna="sky"
+            icon="check-circle"
+            :url="route('admin.buku_induk.index', ['status' => 'aktif'])"
+        />
+        <x-komponen.ui.kartu-statistik
+            judul="Dikunci & Sah"
+            :nilai="number_format($dikunciMurid)"
+            subteks="{{ $persenDikunci }}% tervalidasi kunci"
+            warna="emerald"
+            icon="lock"
+            :url="route('admin.buku_induk.index', ['status_kunci' => 'dikunci'])"
+        />
+        <x-komponen.ui.kartu-statistik
+            judul="Status Draft"
+            :nilai="number_format($drafMurid)"
+            subteks="Perlu penguncian berkas"
+            warna="amber"
+            icon="edit"
+            :url="route('admin.buku_induk.index', ['status_kunci' => 'draf'])"
+        />
+        <x-komponen.ui.kartu-statistik
+            judul="Identitas Lengkap"
+            :nilai="number_format($identitasLengkap)"
+            subteks="{{ $persenLengkap }}% siap Dapodik"
+            warna="indigo"
+            icon="shield-check"
+            :url="route('admin.buku_induk.index', ['kelengkapan' => 'lengkap'])"
+        />
+        <x-komponen.ui.kartu-statistik
+            judul="Perlu Dilengkapi"
+            :nilai="number_format($identitasBelumLengkap)"
+            subteks="NIK / NISN / NIS / Foto"
+            warna="rose"
+            icon="alert-circle"
+            :url="route('admin.buku_induk.index', ['kelengkapan' => 'belum_lengkap'])"
+        />
+    </div>
+
+    {{-- Chart Visual & Matriks Pemantauan Kelengkapan Buku Induk --}}
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 mb-6">
+        {{-- Chart 1: Komposisi Penguncian & Validitas Register --}}
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-2xs flex flex-col justify-between">
+            <div>
+                <div class="flex items-center justify-between gap-2 mb-1">
+                    <h2 class="text-xs font-bold uppercase tracking-wider text-slate-500">Grafik Penguncian & Keabsahan</h2>
+                    <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                        {{ $persenDikunci }}% Sah
+                    </span>
+                </div>
+                <p class="text-xs text-slate-500 mb-4">Proporsi buku induk yang telah dikunci permanen terhadap draf.</p>
+
+                {{-- Stacked Progress Bar Chart --}}
+                <div class="w-full h-4 rounded-full bg-slate-100 overflow-hidden flex border border-slate-200/80 mb-3">
+                    <div class="bg-emerald-600 h-full transition-all duration-500" style="width: {{ $persenDikunci }}%" title="Dikunci & Sah: {{ $dikunciMurid }}"></div>
+                    <div class="bg-amber-400 h-full transition-all duration-500" style="width: {{ max(0, 100 - $persenDikunci) }}%" title="Draft: {{ $drafMurid }}"></div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-2.5 text-xs mt-3">
+                    <a href="{{ route('admin.buku_induk.index', ['status_kunci' => 'dikunci']) }}" class="p-2.5 rounded-xl border border-emerald-200/80 bg-emerald-50/50 hover:bg-emerald-50 transition-colors flex items-center justify-between">
+                        <span class="inline-flex items-center gap-1.5 font-semibold text-emerald-900">
+                            <span class="w-2.5 h-2.5 rounded-full bg-emerald-600"></span> Dikunci
+                        </span>
+                        <span class="font-mono font-bold text-emerald-800">{{ number_format($dikunciMurid) }}</span>
+                    </a>
+                    <a href="{{ route('admin.buku_induk.index', ['status_kunci' => 'draf']) }}" class="p-2.5 rounded-xl border border-amber-200/80 bg-amber-50/50 hover:bg-amber-50 transition-colors flex items-center justify-between">
+                        <span class="inline-flex items-center gap-1.5 font-semibold text-amber-900">
+                            <span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span> Draft
+                        </span>
+                        <span class="font-mono font-bold text-amber-800">{{ number_format($drafMurid) }}</span>
+                    </a>
+                </div>
+            </div>
+
+            {{-- Distribusi per Program Pendidikan --}}
+            <div class="mt-4 pt-3.5 border-t border-slate-100">
+                <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 block mb-2">Distribusi Program Kesetaraan</span>
+                <div class="space-y-2">
+                    @forelse(($distribusiProgram ?? []) as $namaProg => $jmlProg)
+                        @php
+                            $persenProg = $totalMurid > 0 ? round(($jmlProg / $totalMurid) * 100, 1) : 0;
+                        @endphp
+                        <div>
+                            <div class="flex items-center justify-between text-xs mb-1">
+                                <a href="{{ route('admin.buku_induk.index', ['program' => $namaProg]) }}" class="font-semibold text-slate-700 hover:text-ink-900 truncate">{{ $namaProg }}</a>
+                                <span class="font-mono text-[11px] font-bold text-slate-600">{{ number_format($jmlProg) }} ({{ $persenProg }}%)</span>
+                            </div>
+                            <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
+                                <div class="h-full bg-navy-700 rounded-full" style="width: {{ $persenProg }}%"></div>
+                            </div>
+                        </div>
+                    @empty
+                        <p class="text-xs text-slate-400">Belum ada distribusi program.</p>
+                    @endforelse
+                </div>
+            </div>
+        </div>
+
+        {{-- Chart 2: Grafik Kelengkapan Atribut Identitas (NIK, NISN, NIS, Foto, Ortu) --}}
+        <div class="lg:col-span-2 bg-white rounded-2xl border border-slate-200 p-5 shadow-2xs flex flex-col justify-between">
+            <div>
+                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-4">
+                    <div>
+                        <h2 class="text-xs font-bold uppercase tracking-wider text-slate-500">Grafik Kelengkapan Identitas Buku Induk & Dapodik</h2>
+                        <p class="text-xs text-slate-500 mt-0.5">Klik indikator atribut di bawah untuk memfilter murid yang datanya masih kosong.</p>
+                    </div>
+                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-indigo-50 text-indigo-700 border border-indigo-200 self-start sm:self-auto">
+                        Skor Kelengkapan: {{ $persenLengkap }}%
+                    </span>
+                </div>
+
+                @php
+                    $barisKelengkapan = [
+                        [
+                            'label' => 'NIK Kependudukan (16 Digit)',
+                            'terisi' => (int) ($stat['ada_nik'] ?? 0),
+                            'kosong' => (int) ($stat['tanpa_nik'] ?? 0),
+                            'filter_kosong' => 'tanpa_nik',
+                            'warna_bar' => 'bg-emerald-600',
+                        ],
+                        [
+                            'label' => 'NISN Nasional Dapodik (10 Digit)',
+                            'terisi' => (int) ($stat['ada_nisn'] ?? 0),
+                            'kosong' => (int) ($stat['tanpa_nisn'] ?? 0),
+                            'filter_kosong' => 'tanpa_nisn',
+                            'warna_bar' => 'bg-sky-600',
+                        ],
+                        [
+                            'label' => 'NIS Lokal Satuan PKBM',
+                            'terisi' => (int) ($stat['ada_nis'] ?? 0),
+                            'kosong' => (int) ($stat['tanpa_nis'] ?? 0),
+                            'filter_kosong' => 'tanpa_nis',
+                            'warna_bar' => 'bg-indigo-600',
+                        ],
+                        [
+                            'label' => 'Pasfoto Resmi Buku Induk & Kartu',
+                            'terisi' => (int) ($stat['ada_pasfoto'] ?? 0),
+                            'kosong' => (int) ($stat['tanpa_pasfoto'] ?? 0),
+                            'filter_kosong' => 'tanpa_pasfoto',
+                            'warna_bar' => 'bg-amber-500',
+                        ],
+                        [
+                            'label' => 'Identitas Orang Tua (Ayah & Ibu)',
+                            'terisi' => (int) ($stat['ada_ortu'] ?? 0),
+                            'kosong' => (int) ($stat['tanpa_ortu'] ?? 0),
+                            'filter_kosong' => 'tanpa_ortu',
+                            'warna_bar' => 'bg-teal-600',
+                        ],
+                    ];
+                @endphp
+
+                <div class="space-y-3">
+                    @foreach($barisKelengkapan as $itemBar)
+                        @php
+                            $persenBar = $totalMurid > 0 ? round(($itemBar['terisi'] / $totalMurid) * 100, 1) : 0;
+                        @endphp
+                        <div class="p-2.5 rounded-xl border border-slate-100 hover:border-slate-200 bg-slate-50/50 transition-colors">
+                            <div class="flex flex-wrap items-center justify-between gap-2 text-xs mb-1.5">
+                                <span class="font-semibold text-slate-800">{{ $itemBar['label'] }}</span>
+                                <div class="flex items-center gap-2">
+                                    <span class="font-mono text-[11px] font-bold text-slate-700">
+                                        {{ number_format($itemBar['terisi']) }}/{{ number_format($totalMurid) }} ({{ $persenBar }}%)
+                                    </span>
+                                    @if($itemBar['kosong'] > 0)
+                                        <a href="{{ route('admin.buku_induk.index', ['kelengkapan' => $itemBar['filter_kosong']]) }}"
+                                           class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100 transition-colors">
+                                            {{ number_format($itemBar['kosong']) }} Belum Terisi
+                                        </a>
+                                    @else
+                                        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                                            100% Lengkap
+                                        </span>
+                                    @endif
+                                </div>
+                            </div>
+                            <div class="w-full h-2 bg-slate-200/80 rounded-full overflow-hidden">
+                                <div class="h-full {{ $itemBar['warna_bar'] }} rounded-full transition-all duration-500" style="width: {{ $persenBar }}%"></div>
+                            </div>
+                        </div>
+                    @endforeach
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {{-- Panel Filter Multi-Dimensi & Pencarian --}}
+    <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 mb-6 shadow-xs">
+        <form method="GET" action="{{ route('admin.buku_induk.index') }}" class="space-y-3">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-3">
+                {{-- Kotak Pencarian Kata Kunci --}}
+                <div class="relative lg:col-span-1">
+                    <span class="absolute inset-y-0 left-3 flex items-center pointer-events-none text-slate-400">
+                        <x-komponen.ikon nama="search" kelas="w-4 h-4" />
+                    </span>
+                    <input type="text"
+                           name="q"
+                           value="{{ request('q') }}"
+                           placeholder="Cari Nama, No. Reg, NIK, NISN..."
+                           class="w-full pl-9 pr-4 py-2 text-xs border border-slate-200 rounded-xl bg-white text-slate-900 focus:outline-none focus:border-slate-900 focus:ring-2 focus:ring-slate-900/10 placeholder-slate-400 min-h-[44px] transition-all">
+                </div>
+
+                {{-- Filter Program Pendidikan --}}
+                <div>
+                    <x-komponen.ui.dropdown-searchable
+                        name="program"
+                        :value="request('program')"
+                        placeholder="Semua Program"
+                        :opsi="$opsiProgram"
+                        :clearable="true"
+                        searchPlaceholder="Cari program..."
+                        ukuran="sm"
+                    />
+                </div>
+
+                {{-- Filter Status Kelengkapan Identitas --}}
+                <div>
+                    <x-komponen.ui.dropdown-searchable
+                        name="kelengkapan"
+                        :value="request('kelengkapan')"
+                        placeholder="Semua Kelengkapan Identitas"
+                        :opsi="$opsiKelengkapan"
+                        :clearable="true"
+                        searchPlaceholder="Filter NIK, NISN, NIS..."
+                        ukuran="sm"
+                    />
+                </div>
+
+                {{-- Filter Status Penguncian --}}
+                <div>
+                    <x-komponen.ui.dropdown-searchable
+                        name="status_kunci"
+                        :value="request('status_kunci')"
+                        placeholder="Semua Status Penguncian"
+                        :opsi="$opsiStatusKunci"
+                        :clearable="true"
+                        searchPlaceholder="Pilih status kunci..."
+                        ukuran="sm"
+                    />
+                </div>
+
+                {{-- Filter Status Keaktifan Murid --}}
+                <div>
+                    <x-komponen.ui.dropdown-searchable
+                        name="status"
+                        :value="request('status')"
+                        placeholder="Semua Status Murid"
+                        :opsi="$opsiStatusMurid"
+                        :clearable="true"
+                        searchPlaceholder="Pilih status murid..."
+                        ukuran="sm"
+                    />
+                </div>
+            </div>
+
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 pt-2 border-t border-slate-100">
+                <div class="flex items-center gap-2 flex-wrap text-xs">
+                    @if($filterAktif)
+                        <span class="inline-flex items-center gap-1 px-2.5 py-0.5 bg-amber-50 border border-amber-200 text-amber-700 rounded-full text-[10px] font-bold uppercase tracking-wider">
+                            <x-komponen.ikon nama="filter" kelas="w-3 h-3" />
+                            Filter Aktif
+                        </span>
+                    @endif
+                    <span class="text-slate-500 font-medium">
+                        Menampilkan <strong class="text-slate-900 font-bold">{{ number_format($daftarMurid->total()) }}</strong> data murid
+                    </span>
+                </div>
+
+                <div class="flex flex-col sm:flex-row sm:items-center gap-2.5 w-full sm:w-auto">
+                    <x-komponen.ui.tombol
+                        tipe="submit"
+                        varian="primary"
+                        ukuran="sm"
+                        ikon="search"
+                        label="Terapkan Filter"
+                        kelas="w-full sm:w-auto justify-center min-h-[44px]"
+                    />
+                    @if($filterAktif)
+                        <x-komponen.ui.tombol
+                            tautan="{{ route('admin.buku_induk.index') }}"
+                            varian="secondary"
+                            ukuran="sm"
+                            ikon="rotate-ccw"
+                            label="Reset Filter"
+                            kelas="w-full sm:w-auto justify-center min-h-[44px]"
+                        />
+                    @endif
+                </div>
+            </div>
+        </form>
+    </div>
 
     {{-- Tabel & Kartu Mobile Buku Induk --}}
     <div class="bg-white rounded-lg border border-surface-border overflow-hidden shadow-xs">
@@ -211,14 +540,14 @@
                     </div>
 
                     {{-- Aksi Mobile: Tombol Ramah Sentuh --}}
-                    <div class="flex items-center gap-2 pt-1 border-t border-slate-100">
-                        <x-komponen.ui.tombol tautan="{{ route('admin.buku_induk.cetak', $s->id) }}" target="_blank" varian="secondary" ukuran="sm" ikon="printer">
+                    <div class="flex flex-wrap items-center gap-2 pt-1 border-t border-slate-100">
+                        <x-komponen.ui.tombol tautan="{{ route('admin.buku_induk.cetak', $s->id) }}" target="_blank" varian="secondary" ukuran="sm" ikon="printer" kelas="flex-1 min-w-[80px] justify-center min-h-[44px]">
                             Cetak
                         </x-komponen.ui.tombol>
-                        <x-komponen.ui.tombol tautan="{{ route('admin.buku_induk.tampil', $s->id) }}" varian="secondary" ukuran="sm" ikon="eye" kelas="flex-1">
+                        <x-komponen.ui.tombol tautan="{{ route('admin.buku_induk.tampil', $s->id) }}" varian="secondary" ukuran="sm" ikon="eye" kelas="flex-1 min-w-[80px] justify-center min-h-[44px]">
                             Detail
                         </x-komponen.ui.tombol>
-                        <x-komponen.ui.tombol tautan="{{ route('admin.buku_induk.edit', $s->id) }}" varian="secondary" ukuran="sm" ikon="edit" kelas="flex-1">
+                        <x-komponen.ui.tombol tautan="{{ route('admin.buku_induk.edit', $s->id) }}" varian="secondary" ukuran="sm" ikon="edit" kelas="flex-1 min-w-[80px] justify-center min-h-[44px]">
                             Edit
                         </x-komponen.ui.tombol>
                         <form method="POST" action="{{ route('admin.buku_induk.hapus', $s->id) }}"
@@ -226,7 +555,7 @@
                               class="inline-block">
                             @csrf
                             @method('DELETE')
-                            <x-komponen.ui.tombol tipe="submit" varian="danger" ukuran="sm" ikon="trash" hanyaIkon title="Hapus" />
+                            <x-komponen.ui.tombol tipe="submit" varian="danger" ukuran="sm" ikon="trash" hanyaIkon title="Hapus" kelas="min-h-[44px] min-w-[44px]" />
                         </form>
                     </div>
                 </div>

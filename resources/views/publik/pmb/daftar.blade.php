@@ -16,6 +16,12 @@
             <p class="text-sm sm:text-base text-muted-600 mt-3 font-medium max-w-md mx-auto leading-relaxed">
                 Silakan lengkapi data diri Anda secara jujur untuk mendaftar sebagai murid baru.
             </p>
+            <div class="mt-4">
+                <a href="{{ route('pmb.status') }}" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white border border-surface-border hover:border-navy-300 text-xs font-bold text-navy-800 shadow-2xs transition-colors">
+                    <x-komponen.ikon nama="search" kelas="w-3.5 h-3.5" />
+                    <span>Sudah Mendaftar? Cek Status Pendaftaran PMB</span>
+                </a>
+            </div>
         </div>
 
         {{-- Form Card --}}

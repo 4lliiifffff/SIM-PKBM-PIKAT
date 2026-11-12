@@ -284,4 +284,13 @@ class PenggajianTutorService
             Log::info("[Payroll SIMPIKAT] Gaji tutor ID {$payroll->tutor_id} disetujui. TRX: {$nomorTrx}, Nominal: Rp {$payroll->grand_total_diterima}");
         });
     }
+
+    /**
+     * Alias kompatibilitas untuk persetujuan langsung dari Dashboard Kepala Sekolah.
+     */
+    public function setujuiDanCatatKas(PenggajianTutor $payroll, int $approverId, ?string $catatan = null): void
+    {
+        $approver = Pengguna::findOrFail($approverId);
+        $this->finalisasiDanBukuKas($payroll, $approver, $catatan);
+    }
 }

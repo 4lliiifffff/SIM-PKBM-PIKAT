@@ -1799,14 +1799,25 @@ select.input-form {
 .nav-user-menu {
     position: absolute;
     right: 0;
-    top: calc(100% + 0.5rem);
-    width: 17.5rem;
-    background: #FFFFFF;
-    border: 1px solid #E2E8F0;
-    border-radius: 1.125rem;
-    box-shadow: 0 20px 45px -12px rgba(15, 23, 42, 0.2), 0 0 0 1px rgba(15, 23, 42, 0.04);
-    padding: 0.625rem;
+    top: calc(100% + 0.625rem);
+    width: min(17.5rem, calc(100vw - 1.5rem));
+    background: #ffffff;
+    border: 1px solid rgba(15, 23, 42, 0.08);
+    border-radius: 1rem;
+    padding: 0.5rem;
+    box-shadow: 0 20px 25px -5px rgba(15, 23, 42, 0.1), 0 8px 10px -6px rgba(15, 23, 42, 0.05);
     z-index: 60;
+}
+
+@media (max-width: 639px) {
+    .nav-user-menu {
+        position: fixed;
+        top: 4.25rem;
+        left: 0.75rem;
+        right: 0.75rem;
+        width: auto;
+        max-width: calc(100vw - 1.5rem);
+    }
 }
 
 @media (min-width: 1024px) {

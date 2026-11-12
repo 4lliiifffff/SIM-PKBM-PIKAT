@@ -180,6 +180,19 @@ class PelunasanTagihanService
             // Rekalkulasi akumulasi pembayaran dan status tagihan
             $tagihan->rekalkulasiCicilan();
 
+            try {
+                $waliIdNotif = $tagihan->wali_id ?? $tagihan->murid?->wali_id;
+                if ($waliIdNotif) {
+                    $waliUser = Pengguna::find($waliIdNotif);
+                    $waliUser?->notify(new \App\Notifications\NotifikasiSistem(
+                        judul: 'Pembayaran Tagihan Diterima',
+                        pesan: "Angsuran ke-{$riwayat->cicilan_ke} untuk tagihan {$tagihan->judul_tagihan} sebesar Rp " . number_format((float) $riwayat->nominal_dibayar, 0, ',', '.') . " telah dikonfirmasi.",
+                        tautan: route('orangtua.tagihan.show', $tagihan->id),
+                        kategori: 'keuangan'
+                    ));
+                }
+            } catch (\Throwable) {}
+
             return $riwayat->fresh();
         });
     }

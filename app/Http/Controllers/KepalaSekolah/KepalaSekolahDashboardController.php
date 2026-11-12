@@ -75,7 +75,7 @@ class KepalaSekolahDashboardController extends Controller
             ->get();
 
         $gajiMenungguPersetujuan = PenggajianTutor::with(['tutor', 'sk'])
-            ->where('status', 'draft')
+            ->whereIn('status', ['draf', 'draft'])
             ->latest()
             ->take(10)
             ->get();
@@ -199,8 +199,12 @@ class KepalaSekolahDashboardController extends Controller
      */
     public function setujuiPenggajian(PenggajianTutor $penggajian, PenggajianTutorService $service): RedirectResponse
     {
-        if ($penggajian->status === 'disetujui') {
+        if (in_array($penggajian->status, ['disetujui', 'dibayarkan'], true)) {
             return back()->with('info', 'Slip penggajian tutor ini sudah disetujui sebelumnya.');
+        }
+
+        if ($penggajian->status !== 'draf') {
+            $penggajian->update(['status' => 'draf']);
         }
 
         $lama = $penggajian->toArray();
@@ -215,6 +219,50 @@ class KepalaSekolahDashboardController extends Controller
         );
 
         return back()->with('sukses', "Slip gaji {$penggajian->nomor_slip} berhasil disetujui dan dicatat ke Buku Kas Umum.");
+    }
+
+    /**
+     * Kembalikan / tolak draf Slip Gaji Tutor untuk revisi oleh Admin Keuangan (R7).
+     */
+    public function revisiPenggajian(Request $request, PenggajianTutor $penggajian): RedirectResponse
+    {
+        $catatanInput = $request->input('catatan_kepsek') ?? $request->input('catatan_revisi');
+        $request->merge(['catatan_kepsek' => $catatanInput]);
+
+        $validated = $request->validate([
+            'catatan_kepsek' => ['required', 'string', 'max:1000'],
+        ]);
+
+        if (in_array($penggajian->status, ['disetujui', 'dibayarkan'], true)) {
+            return back()->with('error', 'Slip gaji yang sudah dicairkan tidak dapat dikembalikan langsung.');
+        }
+
+        $lama = $penggajian->toArray();
+        $catatanRevisi = '[Revisi Kepala Sekolah] ' . trim($validated['catatan_kepsek']);
+
+        $penggajian->update([
+            'status' => 'draf',
+            'catatan_admin' => $catatanRevisi,
+        ]);
+
+        try {
+            $penggajian->tutor?->notify(new \App\Notifications\NotifikasiSistem(
+                judul: 'Revisi Slip Gaji Periode ' . $penggajian->nama_periode,
+                pesan: $catatanRevisi,
+                tautan: route('tutor.slip_gaji.index'),
+                kategori: 'keuangan'
+            ));
+        } catch (\Throwable) {}
+
+        LogAudit::catat(
+            tindakan: 'revisi_penggajian_kepsek',
+            modul: 'penggajian',
+            targetId: $penggajian->id,
+            lama: $lama,
+            baru: $penggajian->fresh()->toArray()
+        );
+
+        return back()->with('sukses', "Catatan revisi untuk slip gaji {$penggajian->nomor_slip} berhasil dikirim ke Admin Keuangan.");
     }
 
     /**

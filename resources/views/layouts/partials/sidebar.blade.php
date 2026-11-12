@@ -67,15 +67,37 @@
                 <h3 x-show="!sidebarMinimized" class="px-3 text-[10px] font-bold text-muted-400 uppercase tracking-[0.2em] mb-2 mt-5 flex items-center gap-1.5">
                     SDM & Pengguna
                 </h3>
+                @php
+                    $lencanaAdmin = hitung_badge_admin();
+                    $tiketResetMenungguBadge = $lencanaAdmin['tiket_reset'] ?? 0;
+                @endphp
                 <a href="{{ route('admin.pengguna.index') }}" :class="sidebarMinimized ? 'justify-center !px-0' : ''" @class([
                     'flex items-center px-3.5 py-2.5 text-xs font-semibold rounded-xl transition-all duration-200 group relative',
-                    'bg-navy-950 text-white font-bold shadow-xs' => request()->routeIs('admin.pengguna.*'),
-                    'text-muted-600 hover:bg-surface-muted hover:text-ink-900' => !request()->routeIs('admin.pengguna.*'),
+                    'bg-navy-950 text-white font-bold shadow-xs' => request()->routeIs('admin.pengguna.*') && !request()->routeIs('admin.pengguna.tiket_reset.*'),
+                    'text-muted-600 hover:bg-surface-muted hover:text-ink-900' => !(request()->routeIs('admin.pengguna.*') && !request()->routeIs('admin.pengguna.tiket_reset.*')),
                 ])>
                     <div class="flex-shrink-0 w-5 h-5 flex items-center justify-center">
                         <x-komponen.ikon nama="users" kelas="w-5 h-5 transition-transform duration-300 group-hover:scale-105" />
                     </div>
                     <span x-show="!sidebarMinimized" class="ml-3 whitespace-nowrap">SDM & Pengguna</span>
+                </a>
+
+                <a href="{{ route('admin.pengguna.tiket_reset.index') }}" :class="sidebarMinimized ? 'justify-center !px-0' : ''" @class([
+                    'flex items-center px-3.5 py-2.5 text-xs font-semibold rounded-xl transition-all duration-200 group relative',
+                    'bg-navy-950 text-white font-bold shadow-xs' => request()->routeIs('admin.pengguna.tiket_reset.*'),
+                    'text-muted-600 hover:bg-surface-muted hover:text-ink-900' => !request()->routeIs('admin.pengguna.tiket_reset.*'),
+                ])>
+                    <div class="flex-shrink-0 w-5 h-5 flex items-center justify-center">
+                        <x-komponen.ikon nama="key" kelas="w-5 h-5 transition-transform duration-300 group-hover:scale-105" />
+                    </div>
+                    <span x-show="!sidebarMinimized" class="ml-3 whitespace-nowrap flex-1 flex items-center justify-between">
+                        Tiket Lupa Sandi
+                        @if($tiketResetMenungguBadge > 0)
+                            <span class="ml-2 text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-500 text-white animate-pulse">
+                                {{ $tiketResetMenungguBadge }}
+                            </span>
+                        @endif
+                    </span>
                 </a>
 
                 <h3 x-show="!sidebarMinimized" class="px-3 text-[10px] font-bold text-status-purple uppercase tracking-[0.2em] mb-2 mt-5 flex items-center gap-1.5">

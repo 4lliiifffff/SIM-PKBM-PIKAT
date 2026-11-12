@@ -851,4 +851,149 @@ class SecurityAndBusinessLogicAuditTest extends TestCase
         $this->expectException(\Exception::class);
         $service->tolakCicilan($riwayat, $admin, 'Salah klik tolak');
     }
+
+    public function test_halaman_cek_status_lupa_kata_sandi_dan_manajemen_tiket_admin(): void
+    {
+        $admin = Pengguna::create([
+            'nama' => 'Admin Tiket Reset',
+            'nama_pengguna' => 'admin_tiket_reset',
+            'email' => 'admin_tiket_reset@example.com',
+            'kata_sandi' => Hash::make('password123'),
+            'peran' => 'admin',
+            'status' => 'aktif',
+        ]);
+        $admin->assignRole('admin');
+
+        $muridUser = Pengguna::create([
+            'nama' => 'Murid Lupa Sandi',
+            'nama_pengguna' => 'murid_lupa_sandi',
+            'email' => 'murid_lupa@example.com',
+            'nomor_wa' => '081299887766',
+            'kata_sandi' => Hash::make('password123'),
+            'peran' => 'murid',
+            'status' => 'aktif',
+        ]);
+        $muridUser->assignRole('murid');
+
+        $tiket = \App\Models\PermintaanResetKataSandi::create([
+            'pengguna_id' => null,
+            'identitas_input' => 'murid_lupa_sandi',
+            'nama_pemohon' => 'Murid Lupa Sandi',
+            'peran_pemohon' => 'murid',
+            'nomor_wa' => '081299887766',
+            'status' => 'menunggu',
+            'ip_address' => '127.0.0.1',
+        ]);
+
+        // Publik cek status pengajuan lupa kata sandi
+        $resPublik = $this->get(route('auth.lupa-kata-sandi.status', ['identitas' => 'murid_lupa_sandi']));
+        $resPublik->assertOk();
+        $resPublik->assertSee('Menunggu');
+
+        // Admin membuka halaman manajemen tiket lupa sandi & menautkan akun
+        $resAdmin = $this->actingAs($admin)->get(route('admin.pengguna.tiket_reset.index'));
+        $resAdmin->assertOk();
+        $resAdmin->assertSee('Murid Lupa Sandi');
+
+        $resTaut = $this->actingAs($admin)->post(route('admin.pengguna.tiket_reset.tautkan', $tiket->id), [
+            'pengguna_id' => $muridUser->id,
+        ]);
+        $resTaut->assertSessionHas('sukses');
+        $this->assertEquals($muridUser->id, $tiket->fresh()->pengguna_id);
+    }
+
+    public function test_tutor_tidak_bisa_cetak_slip_gaji_berstatus_draf_dan_kepsek_bisa_revisi(): void
+    {
+        $tutor = Pengguna::create([
+            'nama' => 'Tutor Slip Uji',
+            'nama_pengguna' => 'tutor_slip_uji',
+            'email' => 'tutor_slip_uji@example.com',
+            'kata_sandi' => Hash::make('password123'),
+            'peran' => 'tutor',
+            'status' => 'aktif',
+        ]);
+        $tutor->assignRole('tutor');
+
+        $kepsek = Pengguna::create([
+            'nama' => 'Kepala Sekolah Uji',
+            'nama_pengguna' => 'kepsek_uji_slip',
+            'email' => 'kepsek_uji_slip@example.com',
+            'kata_sandi' => Hash::make('password123'),
+            'peran' => 'kepala_sekolah',
+            'status' => 'aktif',
+        ]);
+        $kepsek->assignRole('kepala_sekolah');
+
+        $servicePayroll = app(\App\Services\PenggajianTutorService::class);
+        $slip = $servicePayroll->getOrCreateDrafPayroll($tutor, 11, 2026);
+
+        // Tutor dilarang mencetak slip gaji yang masih berstatus draf (R2)
+        $resCetak = $this->actingAs($tutor)->get(route('tutor.slip_gaji.cetak', $slip->id));
+        $resCetak->assertForbidden();
+
+        // Kepala Sekolah mengembalikan draf dengan catatan revisi (R7)
+        $resRevisi = $this->actingAs($kepsek)->post(route('kepala_sekolah.persetujuan.penggajian.revisi', $slip->id), [
+            'catatan_kepsek' => 'Mohon periksa kembali jam mengajar komunitas.',
+        ]);
+        $resRevisi->assertSessionHas('sukses');
+        $this->assertStringContainsString('[Revisi Kepala Sekolah]', (string) $slip->fresh()->catatan_admin);
+    }
+
+    public function test_buku_induk_admin_filter_kelengkapan_dan_status_kunci(): void
+    {
+        $admin = Pengguna::create([
+            'nama' => 'Admin Buku Induk Filter',
+            'nama_pengguna' => 'admin_bi_filter',
+            'email' => 'admin_bi_filter@example.com',
+            'kata_sandi' => Hash::make('password123'),
+            'peran' => 'admin',
+            'status' => 'aktif',
+        ]);
+        $admin->assignRole('admin');
+
+        Murid::create([
+            'nomor_register' => 'REG-2026-9101',
+            'nomor_induk' => '20269101',
+            'nisn' => '0098769101',
+            'nik' => '3204010101019101',
+            'nama_lengkap' => 'Murid Lengkap Dikunci',
+            'jenis_kelamin' => 'L',
+            'tempat_lahir' => 'Bandung',
+            'tanggal_lahir' => '2008-01-01',
+            'nomor_wa' => '081234569101',
+            'alamat_lengkap' => 'Jl. Lengkap No. 1',
+            'program_pendidikan' => 'Paket C',
+            'tingkat_kelas' => '10',
+            'pasfoto_url' => 'pasfoto/lengkap.webp',
+            'status_murid' => 'aktif',
+            'is_dikunci' => true,
+        ]);
+
+        Murid::create([
+            'nomor_register' => 'REG-2026-9102',
+            'nomor_induk' => '20269102',
+            'nisn' => null,
+            'nik' => '3204010101019102',
+            'nama_lengkap' => 'Murid Tanpa NISN Draft',
+            'jenis_kelamin' => 'P',
+            'tempat_lahir' => 'Bandung',
+            'tanggal_lahir' => '2009-02-02',
+            'nomor_wa' => '081234569102',
+            'alamat_lengkap' => 'Jl. Draft No. 2',
+            'program_pendidikan' => 'Paket B',
+            'tingkat_kelas' => '8',
+            'status_murid' => 'aktif',
+            'is_dikunci' => false,
+        ]);
+
+        $resTanpaNisn = $this->actingAs($admin)->get(route('admin.buku_induk.index', ['kelengkapan' => 'tanpa_nisn']));
+        $resTanpaNisn->assertOk();
+        $resTanpaNisn->assertSee('Murid Tanpa NISN Draft');
+        $resTanpaNisn->assertDontSee('Murid Lengkap Dikunci');
+
+        $resDikunci = $this->actingAs($admin)->get(route('admin.buku_induk.index', ['status_kunci' => 'dikunci']));
+        $resDikunci->assertOk();
+        $resDikunci->assertSee('Murid Lengkap Dikunci');
+        $resDikunci->assertDontSee('Murid Tanpa NISN Draft');
+    }
 }

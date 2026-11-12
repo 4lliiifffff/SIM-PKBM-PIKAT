@@ -178,6 +178,18 @@ class TerimaPmbKeBukuIndukAction
 
             hapus_cache_badge_admin();
 
+            try {
+                if ($waliId) {
+                    $waliUser = Pengguna::find($waliId);
+                    $waliUser?->notify(new \App\Notifications\NotifikasiSistem(
+                        judul: 'Pendaftaran PMB Diterima: ' . $murid->nama_lengkap,
+                        pesan: "Calon murid telah resmi diterima di {$murid->program_pendidikan} dengan Nomor Register {$murid->nomor_register}.",
+                        tautan: route('orangtua.pendaftaran'),
+                        kategori: 'pmb'
+                    ));
+                }
+            } catch (\Throwable) {}
+
             // Simpan flash kredensial untuk ditampilkan ke admin
             session()->flash('kredensial_dibuat', [
                 'murid' => [

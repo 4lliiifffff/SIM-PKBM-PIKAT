@@ -30,7 +30,6 @@ class KartuPelajarDigital extends Model
         'murid_id',
         'peserta_didik_id',
         'nomor_kartu',
-        'token_qr',
         'tanggal_terbit',
         'tanggal_kadaluarsa',
         'status',
@@ -71,10 +70,5 @@ class KartuPelajarDigital extends Model
     public static function buatTokenUnik(): string
     {
         return Str::random(32);
-    }
-
-    public static function buatTokenQrUnik(): string
-    {
-        return self::buatTokenUnik();
     }
 }

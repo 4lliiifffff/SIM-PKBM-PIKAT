@@ -51,6 +51,11 @@
                 <x-komponen.ikon nama="whatsapp" kelas="w-4 h-4" />
                 <span>Konfirmasi via WhatsApp</span>
             </a>
+            <a href="{{ route('pmb.status', ['nomor_pendaftaran' => $pmb->nomor_pendaftaran]) }}" 
+               class="w-full py-3.5 bg-navy-900 hover:bg-navy-950 text-white font-bold uppercase tracking-wider text-xs sm:text-sm rounded-xl sm:rounded-2xl transition-all duration-200 min-h-[46px] flex items-center justify-center gap-2">
+                <x-komponen.ikon nama="search" kelas="w-4 h-4" />
+                <span>Pantau Status Pendaftaran</span>
+            </a>
             <a href="{{ route('beranda') }}" 
                class="w-full py-3.5 bg-transparent border border-surface-border hover:bg-surface-muted text-muted-600 hover:text-ink-900 font-bold uppercase tracking-wider text-xs sm:text-sm rounded-xl sm:rounded-2xl transition-all duration-200 min-h-[46px] flex items-center justify-center">
                 Kembali ke Beranda

@@ -6,13 +6,13 @@ use App\Http\Controllers\Auth\GantiKataSandiWajibController;
 use App\Http\Controllers\Auth\LupaKataSandiController;
 use App\Http\Controllers\Auth\MasukController;
 use App\Http\Controllers\Auth\SsoController;
+use App\Http\Controllers\NotifikasiController;
 use App\Http\Controllers\Publik\BerandaController;
 use App\Http\Controllers\Publik\BeritaPublikController;
 use App\Http\Controllers\Publik\GaleriPublikController;
 use App\Http\Controllers\Publik\KontakPublikController;
 use App\Http\Controllers\Publik\PmbPendaftaranController;
 use App\Http\Controllers\Publik\ProgramPublikController;
-use App\Http\Controllers\Publik\VerifikasiKartuController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -57,14 +57,12 @@ Route::group([], function () {
     Route::redirect('/Program', '/program', 301);
     Route::redirect('/Galeri', '/galeri', 301);
 
-    // Verifikasi Keabsahan Kartu Pelajar Digital
-    Route::get('/verifikasi/kartu/{token}', [VerifikasiKartuController::class, 'verifikasi'])->name('verifikasi.kartu')
-        ->middleware('throttle:30,1');
-
-    // Pendaftaran PMB Publik (Calon Murid)
+    // Pendaftaran PMB Publik & Cek Status Pendaftaran (Calon Murid)
     Route::get('/pmb/daftar', [PmbPendaftaranController::class, 'index'])->name('pmb.daftar');
     Route::post('/pmb/daftar', [PmbPendaftaranController::class, 'simpan'])->name('pmb.daftar.simpan')
         ->middleware('throttle:6,1');
+    Route::get('/pmb/status', [PmbPendaftaranController::class, 'cekStatus'])->name('pmb.status')
+        ->middleware('throttle:30,1');
 });
 
 /* ============================================================
@@ -81,12 +79,15 @@ Route::prefix('portal')->name('auth.')->group(function () {
     Route::post('/keluar', [MasukController::class, 'keluar'])->name('keluar')
         ->middleware('auth');
 
-    // Lupa kata sandi (dialihkan via WhatsApp Admin resmi)
+    // Lupa kata sandi & Cek Status Bantuan Pengajuan
     Route::get('/lupa-kata-sandi', [LupaKataSandiController::class, 'index'])
         ->name('lupa-kata-sandi')->middleware('guest');
 
     Route::post('/lupa-kata-sandi', [LupaKataSandiController::class, 'proses'])
-        ->name('lupa-kata-sandi.proses')->middleware('guest');
+        ->name('lupa-kata-sandi.proses')->middleware(['guest', 'throttle:5,1']);
+
+    Route::get('/lupa-kata-sandi/status', [LupaKataSandiController::class, 'statusPengajuan'])
+        ->name('lupa-kata-sandi.status')->middleware('throttle:20,1');
 
     // Pembaruan kata sandi wajib (untuk akun dengan penanda wajib_ganti_password)
     Route::middleware('auth')->group(function () {
@@ -100,7 +101,15 @@ Route::prefix('portal')->name('auth.')->group(function () {
 // Alias rute autentikasi standar Laravel
 Route::get('/login', fn () => redirect()->route('auth.masuk'))->name('login');
 Route::get('/forgot-password', fn () => redirect()->route('auth.lupa-kata-sandi'))->name('password.request');
-Route::post('/forgot-password', [LupaKataSandiController::class, 'proses'])->name('password.email');
+Route::post('/forgot-password', [LupaKataSandiController::class, 'proses'])
+    ->middleware(['guest', 'throttle:5,1'])
+    ->name('password.email');
+
+// Notifikasi Sistem In-App Lintas Peran (R10)
+Route::middleware('auth')->prefix('notifikasi')->name('notifikasi.')->group(function () {
+    Route::post('/{id}/baca', [NotifikasiController::class, 'baca'])->name('baca');
+    Route::post('/baca-semua', [NotifikasiController::class, 'bacaSemua'])->name('baca_semua');
+});
 
 /* ============================================================
    RUTE SINGLE SIGN-ON (SSO) TERPADU

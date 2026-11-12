@@ -26,6 +26,7 @@ Route::get('/akreditasi', [KepalaSekolahDashboardController::class, 'akreditasi'
 Route::post('/persetujuan/rapor/{rapor}/sahkan', [KepalaSekolahDashboardController::class, 'sahkanRapor'])->name('persetujuan.rapor.sahkan');
 Route::post('/persetujuan/rapor/{rapor}/revisi', [KepalaSekolahDashboardController::class, 'revisiRapor'])->name('persetujuan.rapor.revisi');
 Route::post('/persetujuan/penggajian/{penggajian}/setujui', [KepalaSekolahDashboardController::class, 'setujuiPenggajian'])->name('persetujuan.penggajian.setujui');
+Route::post('/persetujuan/penggajian/{penggajian}/revisi', [KepalaSekolahDashboardController::class, 'revisiPenggajian'])->name('persetujuan.penggajian.revisi');
 Route::post('/persetujuan/bosp/{bundel}/sahkan', [KepalaSekolahDashboardController::class, 'sahkanBundelBosp'])->name('persetujuan.bosp.sahkan');
 Route::post('/persetujuan/bosp/{bundel}/revisi', [KepalaSekolahDashboardController::class, 'revisiBundelBosp'])->name('persetujuan.bosp.revisi');
 

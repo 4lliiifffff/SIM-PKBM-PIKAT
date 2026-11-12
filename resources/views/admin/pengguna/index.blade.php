@@ -25,8 +25,11 @@
                 Kelola seluruh akun pengguna, hak akses peran, status aktif, dan pengaturan kata sandi.
             </p>
         </div>
-        <div>
-            <x-komponen.ui.tombol tautan="{{ route('admin.pengguna.buat') }}" varian="primary" ukuran="sm" ikon="plus" kelas="w-full sm:w-auto">
+        <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 w-full sm:w-auto">
+            <x-komponen.ui.tombol tautan="{{ route('admin.pengguna.tiket_reset.index') }}" varian="secondary" ukuran="sm" ikon="key" kelas="w-full sm:w-auto justify-center">
+                Tiket Lupa Sandi ({{ isset($tiketResetMenunggu) ? $tiketResetMenunggu->count() : 0 }})
+            </x-komponen.ui.tombol>
+            <x-komponen.ui.tombol tautan="{{ route('admin.pengguna.buat') }}" varian="primary" ukuran="sm" ikon="plus" kelas="w-full sm:w-auto justify-center">
                 Tambah Pengguna
             </x-komponen.ui.tombol>
         </div>
@@ -540,7 +543,7 @@
                     {{-- Pilihan Mode Pembuatan Kata Sandi --}}
                     <div class="mb-4">
                         <label class="block text-xs font-semibold text-ink-900 mb-2">Metode Kata Sandi Sementara</label>
-                        <div class="grid grid-cols-2 gap-2">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
                             <button type="button"
                                     @click="modeReset = 'otomatis'"
                                     class="p-2.5 rounded-lg border text-xs font-medium text-left transition-all min-h-[44px] flex items-center gap-2 cursor-pointer"

@@ -256,6 +256,17 @@
                                             Setujui & Catat Kas
                                         </button>
                                     </form>
+                                    <form action="{{ route('kepala_sekolah.persetujuan.penggajian.revisi', $gajiItem->id) }}" method="POST" class="w-full flex flex-col gap-1.5 pt-1 border-t border-slate-100">
+                                        @csrf
+                                        <input type="text"
+                                               name="catatan_kepsek"
+                                               required
+                                               placeholder="Catatan koreksi / revisi untuk Admin..."
+                                               class="w-full px-2.5 py-1.5 text-[11px] rounded-lg border border-slate-200 bg-slate-50 text-slate-800">
+                                        <button type="submit" class="w-full min-h-[44px] px-3 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 text-xs font-bold transition">
+                                            Minta Revisi Slip
+                                        </button>
+                                    </form>
                                 </div>
                             @endforeach
                         </div>

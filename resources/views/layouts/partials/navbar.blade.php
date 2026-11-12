@@ -24,10 +24,10 @@
         </div>
 
         {{-- Right Side --}}
-        <div class="flex items-center gap-3 sm:gap-4">
+        <div class="flex items-center gap-2 sm:gap-4">
 
             {{-- Mobile Quick Search Button --}}
-            <button @click="$dispatch('buka-spotlight')" type="button" class="lg:hidden p-2 rounded-lg text-muted-600 hover:bg-surface-muted" title="Pencarian Dokumen & Data">
+            <button @click="$dispatch('buka-spotlight')" type="button" class="lg:hidden w-10 h-10 flex items-center justify-center rounded-lg text-muted-600 hover:bg-surface-muted border border-surface-border transition-all active:scale-95" title="Pencarian Dokumen & Data">
                 <x-komponen.ikon nama="search" kelas="w-5 h-5" />
             </button>
 
@@ -37,6 +37,83 @@
                 <x-komponen.ikon nama="external-link" kelas="w-4 h-4" />
                 <span>Website Publik</span>
             </a>
+
+            {{-- Notifikasi Sistem In-App (R10) --}}
+            @php
+                $notifikasiBelumDibaca = collect();
+                $jumlahNotifikasiBelumDibaca = 0;
+                try {
+                    if (auth()->check() && \Illuminate\Support\Facades\Schema::hasTable('notifications')) {
+                        $jumlahNotifikasiBelumDibaca = auth()->user()->unreadNotifications()->count();
+                        $notifikasiBelumDibaca = auth()->user()->notifications()->latest()->take(6)->get();
+                    }
+                } catch (\Throwable) {
+                    $notifikasiBelumDibaca = collect();
+                }
+            @endphp
+            <div class="relative" x-data="{ openNotif: false }" @click.outside="openNotif = false" @keydown.escape.window="openNotif = false">
+                <button @click="openNotif = !openNotif"
+                    type="button"
+                    title="Notifikasi Sistem"
+                    aria-label="Notifikasi Sistem"
+                    class="relative w-10 h-10 flex items-center justify-center rounded-lg bg-transparent text-muted-600 hover:text-ink-900 transition-all duration-200 border border-surface-border hover:bg-surface-muted active:scale-95">
+                    <x-komponen.ikon nama="bell" kelas="w-5 h-5" />
+                    @if($jumlahNotifikasiBelumDibaca > 0)
+                        <span class="absolute -top-1 -right-1 h-4 min-w-[16px] px-1 bg-amber-500 text-white text-[10px] font-bold rounded-full flex items-center justify-center border border-surface-border">
+                            {{ $jumlahNotifikasiBelumDibaca > 9 ? '9+' : $jumlahNotifikasiBelumDibaca }}
+                        </span>
+                    @endif
+                </button>
+
+                <div x-show="openNotif" x-cloak
+                    x-transition:enter="transition ease-out duration-150"
+                    x-transition:enter-start="opacity-0 translate-y-2 scale-95"
+                    x-transition:enter-end="opacity-100 translate-y-0 scale-100"
+                    x-transition:leave="transition ease-in duration-100"
+                    x-transition:leave-start="opacity-100 translate-y-0 scale-100"
+                    x-transition:leave-end="opacity-0 translate-y-2 scale-95"
+                    class="fixed inset-x-3 top-[4.25rem] sm:absolute sm:inset-x-auto sm:right-0 sm:top-auto z-[70] sm:mt-3 w-auto sm:w-96 max-w-[calc(100vw-1.5rem)] rounded-2xl sm:rounded-xl shadow-xl border border-surface-border bg-white overflow-hidden ring-1 ring-black/5">
+                    <div class="px-4 py-3 border-b border-surface-border flex items-center justify-between gap-2 bg-surface-base">
+                        <div class="min-w-0">
+                            <h4 class="text-xs font-bold text-ink-900 truncate">Notifikasi Sistem</h4>
+                            <p class="text-[10px] text-muted-500">{{ $jumlahNotifikasiBelumDibaca }} belum dibaca</p>
+                        </div>
+                        <div class="flex items-center gap-2 shrink-0">
+                            @if($jumlahNotifikasiBelumDibaca > 0)
+                                <form action="{{ route('notifikasi.baca_semua') }}" method="POST">
+                                    @csrf
+                                    <button type="submit" class="text-[11px] font-bold text-navy-700 hover:text-navy-900 py-1 px-1.5 rounded">
+                                        Tandai Semua Dibaca
+                                    </button>
+                                </form>
+                            @endif
+                            <button type="button" @click="openNotif = false" class="sm:hidden p-1 text-slate-400 hover:text-slate-700 rounded-lg" aria-label="Tutup notifikasi">
+                                <x-komponen.ikon nama="x" kelas="w-4 h-4" />
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="max-h-[65vh] sm:max-h-80 overflow-y-auto divide-y divide-surface-border overscroll-contain">
+                        @forelse($notifikasiBelumDibaca as $notifItem)
+                            <form action="{{ route('notifikasi.baca', $notifItem->id) }}" method="POST">
+                                @csrf
+                                <button type="submit" class="w-full text-left px-4 py-3 hover:bg-surface-muted transition-colors flex items-start gap-3 {{ is_null($notifItem->read_at) ? 'bg-amber-50/40' : '' }}">
+                                    <span class="w-2 h-2 rounded-full mt-1.5 flex-shrink-0 {{ is_null($notifItem->read_at) ? 'bg-amber-500' : 'bg-slate-300' }}"></span>
+                                    <div class="flex-1 min-w-0">
+                                        <p class="text-xs font-bold text-ink-900 break-words">{{ $notifItem->data['judul'] ?? 'Pemberitahuan' }}</p>
+                                        <p class="text-[11px] text-muted-600 line-clamp-2 mt-0.5 break-words">{{ $notifItem->data['pesan'] ?? '' }}</p>
+                                        <span class="text-[10px] text-muted-400 block mt-1">{{ $notifItem->created_at?->diffForHumans() }}</span>
+                                    </div>
+                                </button>
+                            </form>
+                        @empty
+                            <div class="px-4 py-6 text-center text-xs text-muted-400">
+                                Belum ada notifikasi terbaru.
+                            </div>
+                        @endforelse
+                    </div>
+                </div>
+            </div>
 
             {{-- Notifikasi Pesan Inbox --}}
             @if(auth()->user()->isAdmin())
@@ -56,8 +133,8 @@
             @endif
 
             {{-- Profile Dropdown --}}
-            <div class="relative" x-data="{ open: false }" @click.outside="open = false" @close.stop="open = false">
-                <button @click="open = !open" class="flex items-center gap-3 focus:outline-none group">
+            <div class="relative" x-data="{ open: false }" @click.outside="open = false" @close.stop="open = false" @keydown.escape.window="open = false">
+                <button @click="open = !open" class="flex items-center gap-2.5 sm:gap-3 focus:outline-none group min-h-[40px]">
                     <div class="text-right hidden sm:block">
                         <p
                             class="text-xs font-semibold text-ink-900 group-hover:text-ink-900 transition-colors leading-none mb-1">
@@ -86,7 +163,7 @@
                     x-transition:leave="transition ease-in duration-75"
                     x-transition:leave-start="opacity-100 translate-y-0 scale-100"
                     x-transition:leave-end="opacity-0 translate-y-2 scale-95"
-                    class="absolute right-0 z-[60] mt-3 w-60 rounded-lg shadow-[0_4px_12px_rgba(0,0,0,0.05)] border border-surface-border bg-white overflow-hidden p-2 ring-1 ring-black/5">
+                    class="fixed right-3 left-3 sm:left-auto sm:absolute sm:right-0 top-[4.25rem] sm:top-auto z-[70] sm:mt-3 w-auto sm:w-60 max-w-[calc(100vw-1.5rem)] rounded-2xl sm:rounded-lg shadow-xl sm:shadow-[0_4px_12px_rgba(0,0,0,0.05)] border border-surface-border bg-white overflow-hidden p-2 ring-1 ring-black/5">
 
                     <div class="px-4 py-2.5 mb-1 border-b border-surface-border">
                         <p class="text-[10px] font-bold text-muted-400 uppercase tracking-wider mb-0.5">Sesi {{ auth()->user()->label_peran ?? 'Pengguna' }}</p>

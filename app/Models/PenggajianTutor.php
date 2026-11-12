@@ -98,6 +98,24 @@ class PenggajianTutor extends Model
     }
 
     /**
+     * Nomor slip gaji terstandarisasi (contoh: SLIP-202610-0012).
+     */
+    public function getNomorSlipAttribute(): string
+    {
+        $ym = sprintf('%04d%02d', (int) $this->periode_tahun, (int) $this->periode_bulan);
+
+        return 'SLIP-' . $ym . '-' . str_pad((string) $this->id, 4, '0', STR_PAD_LEFT);
+    }
+
+    /**
+     * Alias total diterima agar kompatibel lintas view.
+     */
+    public function getTotalDiterimaAttribute(): float
+    {
+        return (float) ($this->grand_total_diterima ?? 0);
+    }
+
+    /**
      * Accessor alias untuk total honor tutorial (sesi mengajar Poin 1 & 2).
      */
     public function getTotalHonorMengajarAttribute(): float

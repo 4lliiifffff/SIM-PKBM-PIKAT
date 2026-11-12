@@ -147,10 +147,15 @@
         </p>
     </div>
 
-    {{-- Tautan Kembali --}}
-    <div style="text-align:center;">
+    {{-- Tautan Kembali & Cek Status Pengajuan --}}
+    <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5 pt-2">
+        <a href="{{ route('auth.lupa-kata-sandi.status', session('identitas_terakhir') ? ['identitas' => session('identitas_terakhir')] : []) }}"
+           class="inline-flex items-center justify-center sm:justify-start gap-1.5 text-xs text-navy-700 hover:text-navy-900 font-bold transition-colors py-2 sm:py-0 min-h-[40px] sm:min-h-0">
+            <x-komponen.ikon nama="search" kelas="w-3.5 h-3.5" />
+            <span>Sudah mengajukan? Cek Status & Bantuan</span>
+        </a>
         <a href="{{ route('auth.masuk') }}"
-           class="inline-flex items-center gap-1.5 text-xs text-slate-600 hover:text-slate-900 font-semibold transition-colors">
+           class="inline-flex items-center justify-center sm:justify-end gap-1.5 text-xs text-slate-600 hover:text-slate-900 font-semibold transition-colors py-2 sm:py-0 min-h-[40px] sm:min-h-0">
             <x-komponen.ikon nama="chevron-left" kelas="w-3.5 h-3.5" />
             <span>Kembali ke halaman masuk</span>
         </a>

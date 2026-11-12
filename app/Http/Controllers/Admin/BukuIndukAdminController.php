@@ -47,6 +47,61 @@ class BukuIndukAdminController extends Controller
                 $query->where('status_murid', $statusVal);
             }
 
+            if ($request->filled('status_kunci')) {
+                if ($request->status_kunci === 'dikunci') {
+                    $query->where('is_dikunci', true);
+                } elseif ($request->status_kunci === 'draf') {
+                    $query->where(function ($sub) {
+                        $sub->where('is_dikunci', false)->orWhereNull('is_dikunci');
+                    });
+                }
+            }
+
+            if ($request->filled('kelengkapan')) {
+                switch ($request->kelengkapan) {
+                    case 'lengkap':
+                        $query->whereNotNull('nik')->where('nik', '!=', '')
+                            ->whereNotNull('nisn')->where('nisn', '!=', '')
+                            ->whereNotNull('nomor_induk')->where('nomor_induk', '!=', '')
+                            ->whereNotNull('pasfoto_url')->where('pasfoto_url', '!=', '');
+                        break;
+                    case 'belum_lengkap':
+                        $query->where(function ($sub) {
+                            $sub->whereNull('nik')->orWhere('nik', '')
+                                ->orWhereNull('nisn')->orWhere('nisn', '')
+                                ->orWhereNull('nomor_induk')->orWhere('nomor_induk', '')
+                                ->orWhereNull('pasfoto_url')->orWhere('pasfoto_url', '');
+                        });
+                        break;
+                    case 'tanpa_nik':
+                        $query->where(function ($sub) {
+                            $sub->whereNull('nik')->orWhere('nik', '');
+                        });
+                        break;
+                    case 'tanpa_nisn':
+                        $query->where(function ($sub) {
+                            $sub->whereNull('nisn')->orWhere('nisn', '');
+                        });
+                        break;
+                    case 'tanpa_nis':
+                        $query->where(function ($sub) {
+                            $sub->whereNull('nomor_induk')->orWhere('nomor_induk', '');
+                        });
+                        break;
+                    case 'tanpa_pasfoto':
+                        $query->where(function ($sub) {
+                            $sub->whereNull('pasfoto_url')->orWhere('pasfoto_url', '');
+                        });
+                        break;
+                    case 'tanpa_ortu':
+                        $query->where(function ($sub) {
+                            $sub->whereNull('nama_ayah')->orWhere('nama_ayah', '')
+                                ->orWhereNull('nama_ibu')->orWhere('nama_ibu', '');
+                        });
+                        break;
+                }
+            }
+
             if ($request->filled('q')) {
                 $q = trim((string) $request->q);
                 $service = app(LayananMeilisearch::class);
@@ -65,22 +120,79 @@ class BukuIndukAdminController extends Controller
                 }
             }
 
-            $daftarMurid = $query->paginate(15);
+            $daftarMurid = $query->paginate(15)->withQueryString();
             $statMurid = Murid::selectRaw("
                 COUNT(*) as total,
                 SUM(CASE WHEN status_murid = 'aktif' THEN 1 ELSE 0 END) as aktif,
-                SUM(CASE WHEN status_murid = 'lulus' THEN 1 ELSE 0 END) as lulus
+                SUM(CASE WHEN status_murid = 'lulus' THEN 1 ELSE 0 END) as lulus,
+                SUM(CASE WHEN is_dikunci = 1 THEN 1 ELSE 0 END) as dikunci,
+                SUM(CASE WHEN is_dikunci = 0 OR is_dikunci IS NULL THEN 1 ELSE 0 END) as draf,
+                SUM(CASE WHEN nik IS NOT NULL AND nik != '' THEN 1 ELSE 0 END) as ada_nik,
+                SUM(CASE WHEN nisn IS NOT NULL AND nisn != '' THEN 1 ELSE 0 END) as ada_nisn,
+                SUM(CASE WHEN nomor_induk IS NOT NULL AND nomor_induk != '' THEN 1 ELSE 0 END) as ada_nis,
+                SUM(CASE WHEN pasfoto_url IS NOT NULL AND pasfoto_url != '' THEN 1 ELSE 0 END) as ada_pasfoto,
+                SUM(CASE WHEN nama_ayah IS NOT NULL AND nama_ayah != '' AND nama_ibu IS NOT NULL AND nama_ibu != '' THEN 1 ELSE 0 END) as ada_ortu,
+                SUM(CASE WHEN nik IS NOT NULL AND nik != '' AND nisn IS NOT NULL AND nisn != '' AND nomor_induk IS NOT NULL AND nomor_induk != '' AND pasfoto_url IS NOT NULL AND pasfoto_url != '' THEN 1 ELSE 0 END) as identitas_lengkap
             ")->first();
 
+            $totalMurid = (int) ($statMurid->total ?? 0);
+            $identitasLengkap = (int) ($statMurid->identitas_lengkap ?? 0);
+
             $jumlahStat = [
-                'total' => (int) ($statMurid->total ?? 0),
+                'total' => $totalMurid,
                 'aktif' => (int) ($statMurid->aktif ?? 0),
                 'lulus' => (int) ($statMurid->lulus ?? 0),
+                'dikunci' => (int) ($statMurid->dikunci ?? 0),
+                'draf' => (int) ($statMurid->draf ?? 0),
+                'ada_nik' => (int) ($statMurid->ada_nik ?? 0),
+                'tanpa_nik' => max(0, $totalMurid - (int) ($statMurid->ada_nik ?? 0)),
+                'ada_nisn' => (int) ($statMurid->ada_nisn ?? 0),
+                'tanpa_nisn' => max(0, $totalMurid - (int) ($statMurid->ada_nisn ?? 0)),
+                'ada_nis' => (int) ($statMurid->ada_nis ?? 0),
+                'tanpa_nis' => max(0, $totalMurid - (int) ($statMurid->ada_nis ?? 0)),
+                'ada_pasfoto' => (int) ($statMurid->ada_pasfoto ?? 0),
+                'tanpa_pasfoto' => max(0, $totalMurid - (int) ($statMurid->ada_pasfoto ?? 0)),
+                'ada_ortu' => (int) ($statMurid->ada_ortu ?? 0),
+                'tanpa_ortu' => max(0, $totalMurid - (int) ($statMurid->ada_ortu ?? 0)),
+                'identitas_lengkap' => $identitasLengkap,
+                'identitas_belum_lengkap' => max(0, $totalMurid - $identitasLengkap),
+                'persen_lengkap' => $totalMurid > 0 ? round(($identitasLengkap / $totalMurid) * 100, 1) : 0,
+                'persen_dikunci' => $totalMurid > 0 ? round(((int) ($statMurid->dikunci ?? 0) / $totalMurid) * 100, 1) : 0,
             ];
+
+            $distribusiProgram = Murid::selectRaw('program_pendidikan, COUNT(*) as jumlah')
+                ->whereNotNull('program_pendidikan')
+                ->where('program_pendidikan', '!=', '')
+                ->groupBy('program_pendidikan')
+                ->orderByDesc('jumlah')
+                ->pluck('jumlah', 'program_pendidikan')
+                ->toArray();
+
             $programList = ProgramPendidikan::orderBy('urutan')->get();
         } catch (\Throwable $e) {
             $daftarMurid = new LengthAwarePaginator([], 0, 15);
-            $jumlahStat = ['total' => 0, 'aktif' => 0, 'lulus' => 0];
+            $jumlahStat = [
+                'total' => 0,
+                'aktif' => 0,
+                'lulus' => 0,
+                'dikunci' => 0,
+                'draf' => 0,
+                'ada_nik' => 0,
+                'tanpa_nik' => 0,
+                'ada_nisn' => 0,
+                'tanpa_nisn' => 0,
+                'ada_nis' => 0,
+                'tanpa_nis' => 0,
+                'ada_pasfoto' => 0,
+                'tanpa_pasfoto' => 0,
+                'ada_ortu' => 0,
+                'tanpa_ortu' => 0,
+                'identitas_lengkap' => 0,
+                'identitas_belum_lengkap' => 0,
+                'persen_lengkap' => 0,
+                'persen_dikunci' => 0,
+            ];
+            $distribusiProgram = [];
             $programList = collect();
         }
 
@@ -88,6 +200,7 @@ class BukuIndukAdminController extends Controller
             'daftarMurid' => $daftarMurid,
             'murid' => $daftarMurid,
             'jumlahStat' => $jumlahStat,
+            'distribusiProgram' => $distribusiProgram,
             'programList' => $programList,
         ]);
     }

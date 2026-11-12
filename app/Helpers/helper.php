@@ -231,6 +231,7 @@ if (! function_exists('hitung_badge_admin')) {
                 $pmb = 0;
                 $tagihan = 0;
                 $pesan = 0;
+                $tiket_reset = 0;
 
                 try {
                     $pmb = \App\Models\PendaftaranPmb::whereIn('status', ['baru', 'menunggu'])->count();
@@ -244,14 +245,19 @@ if (! function_exists('hitung_badge_admin')) {
                     $pesan = \App\Models\PesanMasuk::where('status', 'belum_dibalas')->count();
                 } catch (\Throwable) {}
 
+                try {
+                    $tiket_reset = \App\Models\PermintaanResetKataSandi::where('status', 'menunggu')->count();
+                } catch (\Throwable) {}
+
                 return [
                     'pmb' => $pmb,
                     'tagihan' => $tagihan,
                     'pesan' => $pesan,
+                    'tiket_reset' => $tiket_reset,
                 ];
             });
         } catch (\Throwable) {
-            return ['pmb' => 0, 'tagihan' => 0, 'pesan' => 0];
+            return ['pmb' => 0, 'tagihan' => 0, 'pesan' => 0, 'tiket_reset' => 0];
         }
     }
 }

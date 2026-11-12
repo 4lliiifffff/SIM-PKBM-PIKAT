@@ -44,6 +44,11 @@ class SlipGajiTutorController extends Controller
             abort(403, 'Anda tidak memiliki hak akses untuk lembar slip gaji ini.');
         }
 
+        // Pastikan Tutor hanya dapat mencetak slip yang sudah disetujui atau dibayarkan
+        if (! $user->isAdmin() && ! in_array($penggajian->status, ['disetujui', 'dibayarkan'], true)) {
+            abort(403, 'Slip gaji belum disetujui sehingga belum dapat dicetak.');
+        }
+
         $penggajian->load(['tutor', 'sk.items', 'details.skItem', 'approver']);
 
         return view('tutor.slip_gaji.cetak', compact('penggajian'));
