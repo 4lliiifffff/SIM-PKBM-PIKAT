@@ -118,15 +118,15 @@
          x-transition:leave="transition ease-in duration-200 transform" 
          x-transition:leave-start="opacity-100 translate-y-0 scale-100"
          x-transition:leave-end="opacity-0 -translate-y-10 scale-95"
-         class="relative w-full max-w-2xl bg-white rounded-xl sm:rounded-2xl shadow-[0_20px_60px_-15px_rgba(0,0,0,0.2)] overflow-hidden flex flex-col max-h-[85vh] sm:max-h-[80vh] border border-surface-border">
-        
+         class="relative w-full max-w-2xl bg-white rounded-xl sm:rounded-2xl shadow-[0_20px_60px_-15px_rgba(0,0,0,0.2)] overflow-hidden flex flex-col max-h-[92vh] sm:max-h-[85vh] border border-surface-border">
+    
         {{-- Search Input Area --}}
         <div class="relative flex-none border-b border-gray-100 p-2">
-            <form x-ref="searchForm" action="{{ route('berita.index') }}" method="GET" @submit.prevent="chooseSelected" class="relative flex items-center">
-                <span class="absolute left-4 pointer-events-none text-gray-400">
+            <form x-ref="searchForm" action="{{ route('berita.index') }}" method="GET" @submit.prevent="chooseSelected" class="relative flex items-center gap-2">
+                <span class="pointer-events-none text-gray-400">
                     <x-komponen.ikon nama="search" kelas="w-5 h-5" strokeWidth="2.5" />
                 </span>
-                
+            
                 <input x-ref="searchInput" 
                        type="text" 
                        name="cari" 
@@ -134,16 +134,16 @@
                        @input.debounce.300ms="fetchSuggestions()"
                        @keydown.arrow-up.prevent="selectPrevious()"
                        @keydown.arrow-down.prevent="selectNext()"
-                       class="w-full bg-transparent border-0 text-sm sm:text-base text-ink-900 pl-12 pr-12 py-4 focus:ring-0 placeholder-gray-400 outline-none border-none"
+                       class="flex-1 bg-transparent border-0 text-sm sm:text-base text-ink-900 pl-3 mr-12 py-3 min-h-[44px] focus:ring-0 placeholder-gray-400 outline-none border-none"
                        placeholder="Cari berita, pengumuman, atau program..." 
                        autocomplete="off">
-                
+            
                 {{-- Loading Spinner --}}
-                <div x-show="loading" class="absolute right-14" style="display: none;">
-                    <x-komponen.ikon nama="refresh" kelas="animate-spin w-5 h-5 text-navy-800" />
+                <div x-show="loading" class="text-navy-800" style="display: none;">
+                    <x-komponen.ikon nama="refresh" kelas="animate-spin w-5 h-5" />
                 </div>
 
-                <button type="button" @click="tutupModal()" class="absolute right-3 p-2 text-gray-400 hover:text-red-500 hover:bg-red-50 rounded-lg transition-colors cursor-pointer">
+                <button type="button" @click="tutupModal()" class="absolute right-3 top-1/2 -translate-y-1/2 min-h-[44px] min-w-[44px] flex items-center justify-center rounded-lg bg-gray-100 hover:bg-gray-200 transition-colors cursor-pointer focus:outline-none">
                     <x-komponen.ikon nama="x" kelas="w-5 h-5" strokeWidth="2.5" />
                 </button>
             </form>

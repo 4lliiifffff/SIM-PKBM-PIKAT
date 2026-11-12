@@ -162,7 +162,7 @@
                     @input="ketikKueri()"
                     type="text"
                     placeholder="Cari murid, NIK, kuitansi BOSP, berkas SPJ, MoU, kas..."
-                    class="w-full bg-transparent border-0 focus:outline-none focus:ring-0 text-slate-800 placeholder-slate-400 text-base sm:text-sm font-medium leading-normal pr-2"
+                    class="w-full bg-transparent border-0 focus:outline-none focus:ring-0 text-slate-800 placeholder-slate-400 text-base sm:text-sm font-medium leading-normal pr-8 mr-3 min-h-[44px]"
                 />
 
                 {{-- Indikator Animasi Memuat (Spinner) --}}
@@ -191,7 +191,7 @@
                 <button
                     @click="tutupModal()"
                     type="button"
-                    class="px-2.5 py-1.5 sm:px-2 sm:py-1 text-xs font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-lg border border-slate-200 transition-colors shrink-0 flex items-center gap-1 min-h-[38px] sm:min-h-0"
+                    class="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-lg bg-gray-100 hover:bg-gray-200 transition-colors"
                 >
                     <span class="sm:hidden">Tutup</span>
                     <span class="hidden sm:inline">ESC</span>
