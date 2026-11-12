@@ -47,6 +47,39 @@
                                class="w-full px-3 py-2.5 border border-surface-border rounded-xl text-xs text-ink-900 focus:border-navy-800 focus:ring-4 focus:ring-navy-800/5 outline-none font-medium">
                     </div>
 
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-[10px] font-bold uppercase tracking-wider text-muted-600 mb-1.5">NIK Anak (16 Digit)</label>
+                            <input type="text" name="nik" value="{{ old('nik') }}" maxlength="16" inputmode="numeric" placeholder="Opsional 16 digit"
+                                   class="w-full px-3 py-2.5 border border-surface-border rounded-xl text-xs font-mono text-ink-900 focus:border-navy-800 focus:ring-4 focus:ring-navy-800/5 outline-none font-medium">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-bold uppercase tracking-wider text-muted-600 mb-1.5">NISN Anak (10 Digit)</label>
+                            <input type="text" name="nisn" value="{{ old('nisn') }}" maxlength="10" inputmode="numeric" placeholder="Opsional 10 digit"
+                                   class="w-full px-3 py-2.5 border border-surface-border rounded-xl text-xs font-mono text-ink-900 focus:border-navy-800 focus:ring-4 focus:ring-navy-800/5 outline-none font-medium">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-[10px] font-bold uppercase tracking-wider text-muted-600 mb-1.5">Jenis Kelamin</label>
+                            <x-komponen.ui.dropdown-searchable
+                                name="jenis_kelamin"
+                                id="ortu_jenis_kelamin"
+                                placeholder="Pilih..."
+                                :opsi="['L' => 'Laki-laki', 'P' => 'Perempuan']"
+                                :value="old('jenis_kelamin')"
+                                ukuran="sm"
+                                clearable="true"
+                            />
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-bold uppercase tracking-wider text-muted-600 mb-1.5">Tempat Lahir</label>
+                            <input type="text" name="tempat_lahir" value="{{ old('tempat_lahir') }}" placeholder="Kota / Kabupaten"
+                                   class="w-full px-3 py-2.5 border border-surface-border rounded-xl text-xs text-ink-900 focus:border-navy-800 focus:ring-4 focus:ring-navy-800/5 outline-none font-medium">
+                        </div>
+                    </div>
+
                     <div class="grid grid-cols-2 gap-3">
                         <div>
                             <label class="block text-[10px] font-bold uppercase tracking-wider text-muted-600 mb-1.5">WhatsApp Anak</label>
@@ -62,15 +95,28 @@
 
                     <div>
                         <label class="block text-[10px] font-bold uppercase tracking-wider text-muted-600 mb-1.5">Program Pendidikan</label>
-                        <select name="tujuan_program" required
-                                class="w-full px-3 py-2.5 border border-surface-border rounded-xl text-xs text-ink-900 bg-white focus:border-navy-800 focus:ring-4 focus:ring-navy-800/5 outline-none font-medium">
-                            <option value="">-- Pilih Program --</option>
-                            @foreach($programs as $prog)
-                                <option value="{{ $prog->judul }}" {{ old('tujuan_program') == $prog->judul ? 'selected' : '' }}>
-                                    {{ $prog->judul }}
-                                </option>
-                            @endforeach
-                        </select>
+                        <x-komponen.ui.dropdown-searchable
+                            name="tujuan_program"
+                            id="ortu_tujuan_program"
+                            placeholder="-- Pilih Program --"
+                            :opsi="$programs->pluck('judul', 'judul')->toArray()"
+                            :value="old('tujuan_program')"
+                            required="true"
+                            ukuran="sm"
+                        />
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-[10px] font-bold uppercase tracking-wider text-muted-600 mb-1.5">Nama Ayah Kandung</label>
+                            <input type="text" name="nama_ayah" value="{{ old('nama_ayah') }}" placeholder="Opsional"
+                                   class="w-full px-3 py-2.5 border border-surface-border rounded-xl text-xs text-ink-900 focus:border-navy-800 focus:ring-4 focus:ring-navy-800/5 outline-none font-medium">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-bold uppercase tracking-wider text-muted-600 mb-1.5">Nama Ibu Kandung</label>
+                            <input type="text" name="nama_ibu" value="{{ old('nama_ibu') }}" placeholder="Opsional"
+                                   class="w-full px-3 py-2.5 border border-surface-border rounded-xl text-xs text-ink-900 focus:border-navy-800 focus:ring-4 focus:ring-navy-800/5 outline-none font-medium">
+                        </div>
                     </div>
 
                     <div class="grid grid-cols-2 gap-3">

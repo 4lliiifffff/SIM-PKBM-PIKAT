@@ -24,11 +24,18 @@ class PmbPendaftaranController extends Controller
     {
         $request->validate([
             'nama_lengkap' => ['required', 'string', 'max:255'],
+            'nik' => ['nullable', 'digits:16'],
+            'nisn' => ['nullable', 'digits:10'],
+            'jenis_kelamin' => ['nullable', 'in:L,P'],
+            'tempat_lahir' => ['nullable', 'string', 'max:100'],
             'nomor_wa' => ['required', 'string', 'min:9', 'max:20', 'regex:/^[0-9+\s\-()]+$/'],
             'kategori_pendaftar' => ['required', 'in:calon_murid,calon_siswa,orang_tua'],
             'tujuan_program' => ['required', 'string', 'max:255'],
             'daerah_asal' => ['required', 'string', 'max:255'],
             'domisili_saat_ini' => ['required', 'string', 'max:255'],
+            'nama_ayah' => ['nullable', 'string', 'max:150'],
+            'nama_ibu' => ['nullable', 'string', 'max:150'],
+            'nama_wali' => ['nullable', 'string', 'max:150'],
             'tanggal_lahir' => ['required', 'date', 'before:today'],
             'apakah_luar_negeri' => ['nullable', 'boolean'],
             'catatan_pmb' => ['nullable', 'string', 'max:2000'],
@@ -45,6 +52,9 @@ class PmbPendaftaranController extends Controller
             'berkas_surat_psikolog' => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp,pdf', 'max:5120'],
         ], [
             'nama_lengkap.required' => 'Nama lengkap calon murid wajib diisi.',
+            'nik.digits' => 'NIK calon murid harus terdiri dari tepat 16 digit angka.',
+            'nisn.digits' => 'NISN harus terdiri dari tepat 10 digit angka.',
+            'jenis_kelamin.in' => 'Pilih jenis kelamin Laki-laki (L) atau Perempuan (P).',
             'nomor_wa.required' => 'Nomor WhatsApp aktif wajib diisi.',
             'nomor_wa.regex' => 'Format nomor WhatsApp tidak valid. Masukkan nomor telepon yang benar.',
             'nomor_wa.min' => 'Nomor WhatsApp minimal 9 digit.',
@@ -63,11 +73,18 @@ class PmbPendaftaranController extends Controller
         $pmb = PendaftaranPmb::create([
             'nomor_pendaftaran' => $nomorPendaftaran,
             'nama_lengkap' => $request->nama_lengkap,
+            'nik' => $request->nik ?: null,
+            'nisn' => $request->nisn ?: null,
+            'jenis_kelamin' => $request->jenis_kelamin ?: null,
+            'tempat_lahir' => $request->tempat_lahir ?: null,
             'nomor_wa' => $request->nomor_wa,
             'kategori_pendaftar' => $request->kategori_pendaftar,
             'tujuan_program' => $request->tujuan_program,
             'daerah_asal' => $request->daerah_asal,
             'domisili_saat_ini' => $request->domisili_saat_ini,
+            'nama_ayah' => $request->nama_ayah ?: null,
+            'nama_ibu' => $request->nama_ibu ?: null,
+            'nama_wali' => $request->nama_wali ?: null,
             'tanggal_lahir' => $request->tanggal_lahir,
             'apakah_luar_negeri' => $request->boolean('apakah_luar_negeri'),
             'catatan_pmb' => $request->catatan_pmb,
@@ -107,6 +124,8 @@ class PmbPendaftaranController extends Controller
                 ]);
             }
         }
+
+        hapus_cache_badge_admin();
 
         return view('publik.pmb.sukses', compact('pmb'));
     }

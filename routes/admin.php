@@ -87,12 +87,13 @@ Route::get('/postingan', [PostinganAdminController::class, 'index'])->name('post
 Route::get('/pesan-masuk', [InboxPesanAdminController::class, 'index'])->name('pesan-masuk');
 Route::get('/inbox-alias', [InboxPesanAdminController::class, 'index'])->name('inbox');
 
-// PMB & Buku Induk Register Abadi
-Route::get('/pmb', [PmbAdminController::class, 'index'])->name('pmb.index');
-Route::get('/pmb/{pmb}', [PmbAdminController::class, 'tampil'])->name('pmb.tampil');
-Route::patch('/pmb/{pmb}/status', [PmbAdminController::class, 'updateStatus'])->name('pmb.status');
-Route::post('/pmb/{pmb}/terima', [PmbAdminController::class, 'terima'])->name('pmb.terima');
-Route::delete('/pmb/{pmb}', [PmbAdminController::class, 'hapus'])->name('pmb.hapus');
+        // PMB & Buku Induk Register Abadi
+        Route::get('/pmb', [PmbAdminController::class, 'index'])->name('pmb.index');
+        Route::get('/pmb/{pmb}', [PmbAdminController::class, 'tampil'])->name('pmb.tampil');
+        Route::patch('/pmb/{pmb}/status', [PmbAdminController::class, 'updateStatus'])->name('pmb.status');
+        Route::post('/pmb/{pmb}/ekstrak-dokumen/{dokumen}', [PmbAdminController::class, 'ekstrakDokumenPmb'])->name('pmb.ekstrak_dokumen');
+        Route::post('/pmb/{pmb}/terima', [PmbAdminController::class, 'terima'])->name('pmb.terima');
+        Route::delete('/pmb/{pmb}', [PmbAdminController::class, 'hapus'])->name('pmb.hapus');
 
 Route::prefix('buku-induk')->name('buku_induk.')->group(function () {
     Route::get('/', [BukuIndukAdminController::class, 'index'])->name('index');

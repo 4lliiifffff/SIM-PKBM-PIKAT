@@ -30,6 +30,7 @@ class KonversiPesanKePmbAction
         ]);
 
         $pesan->update(['status' => 'dikonversi_pmb']);
+        hapus_cache_badge_admin();
 
         LogAudit::catat(
             tindakan: 'konversi_pesan_ke_pmb',

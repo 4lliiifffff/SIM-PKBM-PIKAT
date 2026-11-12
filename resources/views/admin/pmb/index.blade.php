@@ -29,22 +29,26 @@
     </div>
 
     {{-- Quick Stats (Bento Style) --}}
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
-        <div class="bg-white rounded-lg border border-surface-border p-6 transition-all duration-200 hover:border-surface-border-strong">
+    <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4 sm:gap-6 mb-8">
+        <div class="bg-white rounded-lg border border-surface-border p-5 transition-all duration-200 hover:border-surface-border-strong">
             <div class="text-3xl font-bold font-mono text-ink-900 tracking-tight">{{ $jumlahStat['semua'] }}</div>
             <div class="text-[10px] font-bold text-muted-400 uppercase tracking-wider mt-1.5">Total Pendaftar</div>
         </div>
-        <div class="bg-white rounded-lg border border-surface-border p-6 transition-all duration-200 hover:border-surface-border-strong">
+        <div class="bg-white rounded-lg border border-surface-border p-5 transition-all duration-200 hover:border-surface-border-strong">
             <div class="text-3xl font-bold font-mono text-status-warning tracking-tight">{{ $jumlahStat['baru'] }}</div>
             <div class="text-[10px] font-bold text-muted-400 uppercase tracking-wider mt-1.5">Pendaftar Baru</div>
         </div>
-        <div class="bg-white rounded-lg border border-surface-border p-6 transition-all duration-200 hover:border-surface-border-strong">
+        <div class="bg-white rounded-lg border border-surface-border p-5 transition-all duration-200 hover:border-surface-border-strong">
             <div class="text-3xl font-bold font-mono text-status-info tracking-tight">{{ $jumlahStat['diproses'] }}</div>
             <div class="text-[10px] font-bold text-muted-400 uppercase tracking-wider mt-1.5">Sedang Diproses</div>
         </div>
-        <div class="bg-white rounded-lg border border-surface-border p-6 transition-all duration-200 hover:border-surface-border-strong">
+        <div class="bg-white rounded-lg border border-surface-border p-5 transition-all duration-200 hover:border-surface-border-strong">
             <div class="text-3xl font-bold font-mono text-status-success tracking-tight">{{ $jumlahStat['diterima'] }}</div>
             <div class="text-[10px] font-bold text-muted-400 uppercase tracking-wider mt-1.5">Resmi Diterima</div>
+        </div>
+        <div class="bg-white rounded-lg border border-surface-border p-5 transition-all duration-200 hover:border-surface-border-strong col-span-2 sm:col-span-1">
+            <div class="text-3xl font-bold font-mono text-rose-600 tracking-tight">{{ $jumlahStat['ditolak'] ?? 0 }}</div>
+            <div class="text-[10px] font-bold text-muted-400 uppercase tracking-wider mt-1.5">Ditolak</div>
         </div>
     </div>
 
@@ -55,11 +59,12 @@
         'nilaiCari' => request('q'),
         'nilaiKategori' => request('status'),
         'nameKategori' => 'status',
-        'labelCari' => 'Cari Nama, No. Pendaftaran, atau WA...',
+        'labelCari' => 'Cari Nama, NIK, NISN, No. Pendaftaran, atau WA...',
         'opsiKategori' => [
             'baru' => 'Baru',
             'diproses' => 'Sedang Diproses',
             'diterima' => 'Diterima',
+            'ditolak' => 'Ditolak',
         ],
         'labelKategori' => 'Semua Status',
         'totalHasil' => $pendaftarPmb->total(),
@@ -110,6 +115,8 @@
                                     <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-status-success-bg text-status-success border border-status-success-border">Diterima</span>
                                 @elseif($p->status === 'diproses')
                                     <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-status-info-bg text-status-info border border-blue-200">Diproses</span>
+                                @elseif($p->status === 'ditolak')
+                                    <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-rose-50 text-rose-700 border border-rose-200">Ditolak</span>
                                 @else
                                     <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-status-warning-bg text-status-warning border border-status-warning-border">Baru</span>
                                 @endif
@@ -122,8 +129,10 @@
                                             @csrf
                                             <x-komponen.ui.tombol tipe="submit" varian="primary" ukuran="xs" ikon="check" label="Terima" />
                                         </form>
+                                    @elseif($p->murid)
+                                        <x-komponen.ui.tombol tautan="{{ route('admin.buku_induk.tampil', $p->murid->id) }}" varian="secondary" ukuran="xs" ikon="external-link" label="Buku Induk" />
                                     @else
-                                        <x-komponen.ui.tombol tautan="{{ route('admin.buku_induk.tampil', $p->murid?->id ?? 1) }}" varian="secondary" ukuran="xs" ikon="external-link" label="Buku Induk" />
+                                        <span class="px-2 py-1 rounded text-[10px] font-semibold bg-slate-100 text-slate-500">Arsip Murid Tidak Ditemukan</span>
                                     @endif
                                 </div>
                             </td>
@@ -156,6 +165,8 @@
                                 <span class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-status-success-bg text-status-success border border-status-success-border">Diterima</span>
                             @elseif($p->status === 'diproses')
                                 <span class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-status-info-bg text-status-info border border-blue-200">Diproses</span>
+                            @elseif($p->status === 'ditolak')
+                                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-rose-50 text-rose-700 border border-rose-200">Ditolak</span>
                             @else
                                 <span class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-status-warning-bg text-status-warning border border-status-warning-border">Baru</span>
                             @endif
@@ -200,8 +211,8 @@
                                 @csrf
                                 <x-komponen.ui.tombol tipe="submit" varian="primary" ukuran="md" ikon="check" label="Terima Murid" kelas="w-full justify-center min-h-[44px]" />
                             </form>
-                        @else
-                            <x-komponen.ui.tombol tautan="{{ route('admin.buku_induk.tampil', $p->murid?->id ?? 1) }}" varian="secondary" ukuran="md" ikon="external-link" label="Buku Induk" kelas="w-full sm:flex-1 justify-center min-h-[44px]" />
+                        @elseif($p->murid)
+                            <x-komponen.ui.tombol tautan="{{ route('admin.buku_induk.tampil', $p->murid->id) }}" varian="secondary" ukuran="md" ikon="external-link" label="Buku Induk" kelas="w-full sm:flex-1 justify-center min-h-[44px]" />
                         @endif
                     </div>
                 </div>

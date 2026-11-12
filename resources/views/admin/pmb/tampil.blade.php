@@ -42,10 +42,7 @@
             @if($pmb->status !== 'diterima')
                 <x-komponen.ui.tombol tipe="button" onclick="bukaModalStatus()" varian="secondary" ukuran="sm" ikon="edit" label="Ubah Status" kelas="w-full sm:w-auto justify-center min-h-[44px]" />
 
-                <form method="POST" action="{{ route('admin.pmb.terima', $pmb->id) }}" class="w-full sm:w-auto">
-                    @csrf
-                    <x-komponen.ui.tombol tipe="submit" varian="primary" ukuran="sm" ikon="check" label="Terima ke Buku Induk" kelas="w-full justify-center min-h-[44px]" />
-                </form>
+                <x-komponen.ui.tombol tautan="#panel-verifikasi-buku-induk" varian="primary" ukuran="sm" ikon="check" label="Terima ke Buku Induk" kelas="w-full sm:w-auto justify-center min-h-[44px]" />
 
                 <form method="POST" action="{{ route('admin.pmb.hapus', $pmb->id) }}" class="w-full sm:w-auto" onsubmit="return confirm('Apakah Anda yakin ingin menghapus data pendaftaran ini? Berkas dokumen terunggah juga akan dihapus permanen.')">
                     @csrf
@@ -101,8 +98,8 @@
                 <div class="flex flex-col sm:flex-row items-center sm:items-start gap-5 p-4 bg-slate-50 border border-slate-200 rounded-xl mb-6">
                     @if($dokumenPasfoto)
                         <div class="relative flex-shrink-0">
-                            <img src="{{ asset('storage/' . $dokumenPasfoto->path_berkas) }}" 
-                                 alt="Pasfoto {{ $pmb->nama_lengkap }}" 
+                            <img src="{{ $dokumenPasfoto->urlBuka() }}"
+                                 alt="Pasfoto {{ $pmb->nama_lengkap }}"
                                  class="w-24 h-32 object-cover rounded-xl border border-slate-300 shadow-sm bg-white">
                             <span class="absolute -bottom-2 -right-2 px-2 py-0.5 bg-navy-800 text-white text-[9px] font-bold rounded-md uppercase tracking-wider shadow-xs">
                                 3x4 Resmi
@@ -147,13 +144,46 @@
                     </div>
 
                     <div class="p-3 bg-white rounded-lg border border-slate-200">
-                        <span class="text-[10px] uppercase font-bold text-muted-400 tracking-wider block">Tanggal Lahir & Usia</span>
+                        <span class="text-[10px] uppercase font-bold text-muted-400 tracking-wider block">Tempat & Tanggal Lahir</span>
                         <span class="text-ink-900 font-medium mt-0.5 block">
+                            @if($pmb->tempat_lahir)
+                                {{ $pmb->tempat_lahir }},
+                            @endif
                             @if($pmb->tanggal_lahir)
-                                {{ $pmb->tanggal_lahir->translatedFormat('d F Y') }} 
+                                {{ $pmb->tanggal_lahir->translatedFormat('d F Y') }}
                                 <span class="text-muted-500 font-semibold">({{ $pmb->tanggal_lahir->age }} Tahun)</span>
                             @else
                                 <span class="text-slate-400 italic">Belum diisi</span>
+                            @endif
+                        </span>
+                    </div>
+
+                    <div class="p-3 bg-white rounded-lg border border-slate-200">
+                        <span class="text-[10px] uppercase font-bold text-muted-400 tracking-wider block">NIK / NISN</span>
+                        <span class="text-ink-900 font-mono font-semibold mt-0.5 block">
+                            {{ $pmb->nik ?: '-' }} / {{ $pmb->nisn ?: '-' }}
+                        </span>
+                    </div>
+
+                    <div class="p-3 bg-white rounded-lg border border-slate-200">
+                        <span class="text-[10px] uppercase font-bold text-muted-400 tracking-wider block">Jenis Kelamin</span>
+                        <span class="text-ink-900 font-medium mt-0.5 block">
+                            @if($pmb->jenis_kelamin === 'L')
+                                Laki-laki (L)
+                            @elseif($pmb->jenis_kelamin === 'P')
+                                Perempuan (P)
+                            @else
+                                <span class="text-slate-400 italic">Belum diisi</span>
+                            @endif
+                        </span>
+                    </div>
+
+                    <div class="p-3 bg-white rounded-lg border border-slate-200">
+                        <span class="text-[10px] uppercase font-bold text-muted-400 tracking-wider block">Orang Tua / Wali</span>
+                        <span class="text-ink-900 font-medium mt-0.5 block">
+                            Ayah: {{ $pmb->nama_ayah ?: '-' }} | Ibu: {{ $pmb->nama_ibu ?: '-' }}
+                            @if($pmb->nama_wali)
+                                <br>Wali: {{ $pmb->nama_wali }}
                             @endif
                         </span>
                     </div>
@@ -240,12 +270,21 @@
                                     </p>
                                 </div>
 
-                                <div class="mt-3 pt-2.5 border-t border-slate-200 flex items-center gap-2">
-                                    <a href="{{ $dok->urlBuka() }}" target="_blank" 
+                                <div class="mt-3 pt-2.5 border-t border-slate-200 flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+                                    <a href="{{ $dok->urlBuka() }}" target="_blank"
                                        class="flex-1 py-1.5 px-2.5 bg-white hover:bg-slate-50 text-slate-700 hover:text-navy-800 border border-slate-200 rounded-lg text-xs font-semibold text-center transition-colors flex items-center justify-center gap-1 min-h-[36px]">
                                         <x-komponen.ikon nama="eye" kelas="w-3.5 h-3.5" />
                                         <span>Lihat Berkas</span>
                                     </a>
+                                    @if($pmb->status !== 'diterima' && $dok->jenis_dokumen !== 'pasfoto')
+                                        <button type="button"
+                                                onclick="pindaiDokumenPmb({{ $dok->id }}, '{{ route('admin.pmb.ekstrak_dokumen', [$pmb->id, $dok->id]) }}', {{ json_encode($dok->label_jenis_dokumen) }})"
+                                                data-pindai-dok-id="{{ $dok->id }}"
+                                                class="flex-1 py-1.5 px-2.5 bg-navy-800 hover:bg-navy-700 text-white rounded-lg text-xs font-semibold text-center transition-colors flex items-center justify-center gap-1 min-h-[36px] cursor-pointer">
+                                            <x-komponen.ikon nama="search" kelas="w-3.5 h-3.5" />
+                                            <span>Pindai AI</span>
+                                        </button>
+                                    @endif
                                 </div>
                             </div>
                         @endforeach
@@ -260,6 +299,156 @@
                     </div>
                 @endif
             </div>
+
+            {{-- Kartu 3 (Kiri): Panel Verifikasi Identitas & Konversi ke Buku Induk --}}
+            @if($pmb->status !== 'diterima')
+                <div id="panel-verifikasi-buku-induk" class="bg-white rounded-xl border border-surface-border p-5 sm:p-6 shadow-xs">
+                    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between border-b border-surface-border pb-3 mb-5 gap-2">
+                        <div>
+                            <h2 class="text-xs font-bold uppercase tracking-wider text-navy-800 flex items-center gap-2">
+                                <x-komponen.ikon nama="check" kelas="w-4 h-4 text-navy-800" />
+                                <span>Verifikasi Identitas Sebelum Masuk Buku Induk</span>
+                            </h2>
+                            <p class="text-[11px] text-muted-500 mt-0.5">
+                                Gunakan tombol Pindai AI pada berkas KK/Akta/KTP di atas atau lengkapi data di bawah sebelum menerbitkan Nomor Register Abadi.
+                            </p>
+                        </div>
+                    </div>
+
+                    @if($errors->any())
+                        <div class="mb-4 p-3.5 bg-rose-50 border border-rose-200 rounded-xl text-xs text-rose-700 space-y-1">
+                            <p class="font-bold text-rose-900">Verifikasi penerimaan belum dapat diproses:</p>
+                            @foreach($errors->all() as $error)
+                                <p>• {{ $error }}</p>
+                            @endforeach
+                        </div>
+                    @endif
+
+                    {{-- Status Pemindaian Vision AI --}}
+                    <div id="status-vision-pmb" class="hidden mb-4 p-3.5 rounded-xl border text-xs"></div>
+
+                    {{-- Pemilih Anggota Kartu Keluarga (Muncul jika berkas KK berisi beberapa anggota) --}}
+                    <div id="pemilih-anggota-kk-pmb" class="hidden mb-5 p-4 bg-slate-50 border border-slate-200 rounded-xl space-y-3">
+                        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 border-b border-slate-200 pb-2">
+                            <div>
+                                <h3 class="text-xs font-bold text-navy-800 uppercase tracking-wider">Pilih Anggota Keluarga dari Kartu Keluarga</h3>
+                                <p class="text-[11px] text-slate-600">Sistem membaca seluruh anggota pada KK (termasuk Kepala Keluarga, Istri, Suami, maupun Anak). Klik anggota yang mendaftar.</p>
+                            </div>
+                        </div>
+                        <div id="daftar-anggota-kk-pmb" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+                    </div>
+
+                    <form id="form-verifikasi-pmb" method="POST" action="{{ route('admin.pmb.terima', $pmb->id) }}" class="space-y-4">
+                        @csrf
+                        <input type="hidden" name="form_verifikasi" value="1">
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-[10px] font-bold uppercase tracking-wider text-muted-600 mb-1.5">Nama Lengkap Sesuai Dokumen <span class="text-rose-600">*</span></label>
+                                <input type="text" id="verif_nama_lengkap" name="nama_lengkap" value="{{ old('nama_lengkap', $pmb->nama_lengkap) }}" required
+                                       class="w-full px-3.5 py-2.5 border border-surface-border rounded-xl text-xs text-ink-900 bg-white focus:border-navy-800 focus:ring-4 focus:ring-navy-800/5 outline-none font-medium">
+                            </div>
+                            <div>
+                                <label class="block text-[10px] font-bold uppercase tracking-wider text-muted-600 mb-1.5">Jenis Kelamin</label>
+                                <x-komponen.ui.dropdown-searchable
+                                    name="jenis_kelamin"
+                                    id="verif_jenis_kelamin"
+                                    placeholder="Pilih Jenis Kelamin..."
+                                    :opsi="['L' => 'Laki-laki (L)', 'P' => 'Perempuan (P)']"
+                                    :value="old('jenis_kelamin', $pmb->jenis_kelamin)"
+                                    ukuran="sm"
+                                />
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-[10px] font-bold uppercase tracking-wider text-muted-600 mb-1.5">NIK (16 Digit)</label>
+                                <input type="text" id="verif_nik" name="nik" value="{{ old('nik', $pmb->nik) }}" maxlength="16" inputmode="numeric" placeholder="16 digit NIK"
+                                       class="w-full px-3.5 py-2.5 border border-surface-border rounded-xl text-xs font-mono text-ink-900 bg-white focus:border-navy-800 focus:ring-4 focus:ring-navy-800/5 outline-none font-medium">
+                            </div>
+                            <div>
+                                <label class="block text-[10px] font-bold uppercase tracking-wider text-muted-600 mb-1.5">NISN (10 Digit)</label>
+                                <input type="text" id="verif_nisn" name="nisn" value="{{ old('nisn', $pmb->nisn) }}" maxlength="10" inputmode="numeric" placeholder="Kosongkan jika belum ada"
+                                       class="w-full px-3.5 py-2.5 border border-surface-border rounded-xl text-xs font-mono text-ink-900 bg-white focus:border-navy-800 focus:ring-4 focus:ring-navy-800/5 outline-none font-medium">
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                            <div>
+                                <label class="block text-[10px] font-bold uppercase tracking-wider text-muted-600 mb-1.5">Tempat Lahir</label>
+                                <input type="text" id="verif_tempat_lahir" name="tempat_lahir" value="{{ old('tempat_lahir', $pmb->tempat_lahir ?: $pmb->daerah_asal) }}"
+                                       class="w-full px-3.5 py-2.5 border border-surface-border rounded-xl text-xs text-ink-900 bg-white focus:border-navy-800 focus:ring-4 focus:ring-navy-800/5 outline-none font-medium">
+                            </div>
+                            <div>
+                                <label class="block text-[10px] font-bold uppercase tracking-wider text-muted-600 mb-1.5">Tanggal Lahir</label>
+                                <input type="date" id="verif_tanggal_lahir" name="tanggal_lahir" value="{{ old('tanggal_lahir', optional($pmb->tanggal_lahir)->format('Y-m-d')) }}" max="{{ date('Y-m-d') }}"
+                                       class="w-full px-3.5 py-2.5 border border-surface-border rounded-xl text-xs text-ink-900 bg-white focus:border-navy-800 focus:ring-4 focus:ring-navy-800/5 outline-none font-medium">
+                            </div>
+                            <div>
+                                <label class="block text-[10px] font-bold uppercase tracking-wider text-muted-600 mb-1.5">Agama</label>
+                                <x-komponen.ui.dropdown-searchable
+                                    name="agama"
+                                    id="verif_agama"
+                                    placeholder="Pilih Agama..."
+                                    :opsi="[
+                                        'Islam' => 'Islam',
+                                        'Kristen' => 'Kristen',
+                                        'Katolik' => 'Katolik',
+                                        'Hindu' => 'Hindu',
+                                        'Buddha' => 'Buddha',
+                                        'Konghucu' => 'Konghucu',
+                                    ]"
+                                    :value="old('agama', 'Islam')"
+                                    ukuran="sm"
+                                />
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-[10px] font-bold uppercase tracking-wider text-muted-600 mb-1.5">Alamat Lengkap Domisili / KK</label>
+                            <textarea id="verif_alamat_lengkap" name="alamat_lengkap" rows="2"
+                                      class="w-full px-3.5 py-2.5 border border-surface-border rounded-xl text-xs text-ink-900 bg-white focus:border-navy-800 focus:ring-4 focus:ring-navy-800/5 outline-none font-medium resize-none">{{ old('alamat_lengkap', $pmb->domisili_saat_ini) }}</textarea>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                            <div>
+                                <label class="block text-[10px] font-bold uppercase tracking-wider text-muted-600 mb-1.5">Nama Ayah Kandung</label>
+                                <input type="text" id="verif_nama_ayah" name="nama_ayah" value="{{ old('nama_ayah', $pmb->nama_ayah) }}"
+                                       class="w-full px-3.5 py-2.5 border border-surface-border rounded-xl text-xs text-ink-900 bg-white focus:border-navy-800 focus:ring-4 focus:ring-navy-800/5 outline-none font-medium">
+                            </div>
+                            <div>
+                                <label class="block text-[10px] font-bold uppercase tracking-wider text-muted-600 mb-1.5">Nama Ibu Kandung</label>
+                                <input type="text" id="verif_nama_ibu" name="nama_ibu" value="{{ old('nama_ibu', $pmb->nama_ibu) }}"
+                                       class="w-full px-3.5 py-2.5 border border-surface-border rounded-xl text-xs text-ink-900 bg-white focus:border-navy-800 focus:ring-4 focus:ring-navy-800/5 outline-none font-medium">
+                            </div>
+                            <div>
+                                <label class="block text-[10px] font-bold uppercase tracking-wider text-muted-600 mb-1.5">Nama Wali (Opsional)</label>
+                                <input type="text" id="verif_nama_wali" name="nama_wali" value="{{ old('nama_wali', $pmb->nama_wali) }}"
+                                       class="w-full px-3.5 py-2.5 border border-surface-border rounded-xl text-xs text-ink-900 bg-white focus:border-navy-800 focus:ring-4 focus:ring-navy-800/5 outline-none font-medium">
+                            </div>
+                        </div>
+
+                        <div class="p-3 bg-slate-50 border border-slate-200 rounded-xl">
+                            <label class="flex items-start gap-2.5 cursor-pointer">
+                                <input type="checkbox"
+                                       name="buat_akun_wali"
+                                       value="1"
+                                       {{ old('buat_akun_wali', $pmb->kategori_pendaftar === 'orang_tua') ? 'checked' : '' }}
+                                       class="mt-0.5 text-navy-800 focus:ring-navy-800 rounded">
+                                <span class="text-xs text-slate-700 leading-relaxed">
+                                    <strong class="block text-ink-900">Buatkan / Tautkan Akun Orang Tua (Wali)</strong>
+                                    Matikan centang ini jika calon murid adalah peserta didik dewasa / mandiri yang tidak membutuhkan akun login Orang Tua terpisah.
+                                </span>
+                            </label>
+                        </div>
+
+                        <div class="pt-2 flex flex-col sm:flex-row sm:justify-end gap-2.5">
+                            <x-komponen.ui.tombol tipe="submit" varian="primary" ukuran="md" ikon="check" label="Verifikasi & Masukkan ke Buku Induk" kelas="w-full sm:w-auto justify-center min-h-[44px]" />
+                        </div>
+                    </form>
+                </div>
+            @endif
         </div>
 
         {{-- Kolom Kanan: Status & Panel Aksi Tindak Lanjut (1 Kolom di Desktop) --}}
@@ -348,15 +537,12 @@
 
                 <div class="space-y-3">
                     @if($pmb->status !== 'diterima')
-                        <form method="POST" action="{{ route('admin.pmb.terima', $pmb->id) }}" class="w-full">
-                            @csrf
-                            <x-komponen.ui.tombol tipe="submit" varian="primary" ukuran="md" ikon="check" label="Terima & Masukkan ke Buku Induk" kelas="w-full justify-center min-h-[44px]" />
-                        </form>
+                        <x-komponen.ui.tombol tipe="button" onclick="document.getElementById('form-verifikasi-pmb')?.requestSubmit()" varian="primary" ukuran="md" ikon="check" label="Terima & Masukkan ke Buku Induk" kelas="w-full justify-center min-h-[44px]" />
 
                         <x-komponen.ui.tombol tipe="button" onclick="bukaModalStatus()" varian="secondary" ukuran="md" ikon="edit" label="Ubah Status Verifikasi" kelas="w-full justify-center min-h-[44px]" />
 
                         <div class="p-3 bg-amber-50 border border-amber-200 rounded-lg text-xs text-amber-900">
-                            <strong>Petunjuk:</strong> Menekan tombol <em>Terima</em> akan membuat akun murid, menghubungkan dokumen ke Buku Induk, dan menghasilkan nomor register abadi.
+                            <strong>Petunjuk:</strong> Pastikan hasil pemindaian AI dan formulir verifikasi di sebelah kiri sudah sesuai sebelum menekan tombol Terima. Status Buku Induk awal adalah draf agar Bagian A sampai L dapat dilengkapi sebelum dikunci.
                         </div>
                     @else
                         <div class="p-3 bg-emerald-50 border border-emerald-200 rounded-lg text-xs text-emerald-900">
@@ -434,6 +620,174 @@
             modal.showModal();
         } else {
             window.dispatchEvent(new CustomEvent('buka-modal-ubah-status'));
+        }
+    }
+
+    function setDropdownPmb(containerId, nilai) {
+        if (!nilai) return;
+        const el = document.getElementById(containerId);
+        if (!el || !window.Alpine) return;
+        const data = window.Alpine.$data(el);
+        if (!data || !Array.isArray(data.daftarOpsi)) return;
+        const target = String(nilai).trim().toLowerCase();
+        const cocok = data.daftarOpsi.find(o => String(o.value).trim().toLowerCase() === target || String(o.label).trim().toLowerCase() === target);
+        if (cocok && typeof data.pilih === 'function') {
+            data.pilih(cocok);
+        }
+    }
+
+    function terapkanDataEkstraksiPmb(data) {
+        if (!data || typeof data !== 'object') return;
+        const isiJikaAda = (id, nilai) => {
+            if (nilai === null || nilai === undefined || String(nilai).trim() === '') return;
+            const input = document.getElementById(id);
+            if (input) input.value = String(nilai).trim();
+        };
+
+        isiJikaAda('verif_nama_lengkap', data.nama_lengkap);
+        isiJikaAda('verif_nik', data.nik);
+        isiJikaAda('verif_nisn', data.nisn);
+        isiJikaAda('verif_tempat_lahir', data.tempat_lahir);
+        isiJikaAda('verif_tanggal_lahir', data.tanggal_lahir);
+        isiJikaAda('verif_alamat_lengkap', data.alamat_lengkap);
+        isiJikaAda('verif_nama_ayah', data.nama_ayah);
+        isiJikaAda('verif_nama_ibu', data.nama_ibu);
+        isiJikaAda('verif_nama_wali', data.nama_wali);
+
+        if (data.jenis_kelamin) {
+            setDropdownPmb('verif_jenis_kelamin', data.jenis_kelamin);
+        }
+        if (data.agama) {
+            setDropdownPmb('verif_agama', data.agama);
+        }
+    }
+
+    function tampilkanStatusVisionPmb(sukses, pesan) {
+        const box = document.getElementById('status-vision-pmb');
+        if (!box) return;
+        box.classList.remove('hidden', 'bg-emerald-50', 'border-emerald-200', 'text-emerald-800', 'bg-rose-50', 'border-rose-200', 'text-rose-800');
+        if (sukses) {
+            box.classList.add('bg-emerald-50', 'border-emerald-200', 'text-emerald-800');
+        } else {
+            box.classList.add('bg-rose-50', 'border-rose-200', 'text-rose-800');
+        }
+        box.textContent = pesan;
+    }
+
+    function renderAnggotaKkPmb(anggotaList, dataUtama) {
+        const wadah = document.getElementById('pemilih-anggota-kk-pmb');
+        const listEl = document.getElementById('daftar-anggota-kk-pmb');
+        if (!wadah || !listEl) return;
+
+        listEl.innerHTML = '';
+        if (!Array.isArray(anggotaList) || anggotaList.length === 0) {
+            wadah.classList.add('hidden');
+            return;
+        }
+
+        const alamatKk = [
+            dataUtama?.alamat_lengkap,
+            dataUtama?.rt && dataUtama?.rw ? `RT ${dataUtama.rt}/RW ${dataUtama.rw}` : null,
+            dataUtama?.kelurahan_desa,
+            dataUtama?.kecamatan,
+            dataUtama?.kota_kabupaten,
+        ].filter(Boolean).join(', ');
+
+        anggotaList.forEach((anggota, idx) => {
+            const kartu = document.createElement('button');
+            kartu.type = 'button';
+            const cocok = Boolean(anggota.cocok_target);
+            kartu.className = 'text-left p-3 rounded-xl border transition-all cursor-pointer ' + (
+                cocok
+                    ? 'bg-emerald-50 border-emerald-400 ring-2 ring-emerald-500/20'
+                    : 'bg-white border-slate-200 hover:border-navy-400'
+            );
+
+            const judul = document.createElement('div');
+            judul.className = 'flex items-center justify-between gap-2 mb-1';
+            const namaSpan = document.createElement('span');
+            namaSpan.className = 'font-bold text-xs text-ink-900 truncate';
+            namaSpan.textContent = anggota.nama_lengkap || `Anggota #${idx + 1}`;
+            const statusSpan = document.createElement('span');
+            statusSpan.className = 'px-1.5 py-0.5 rounded text-[9px] font-bold uppercase ' + (cocok ? 'bg-emerald-600 text-white' : 'bg-slate-100 text-slate-700');
+            statusSpan.textContent = cocok ? 'Cocok Pendaftar' : (anggota.status_hubungan || 'ANGGOTA');
+            judul.appendChild(namaSpan);
+            judul.appendChild(statusSpan);
+
+            const detail = document.createElement('div');
+            detail.className = 'text-[11px] text-slate-600 space-y-0.5 font-mono';
+            detail.textContent = `NIK: ${anggota.nik || '-'} | TTL: ${anggota.tempat_lahir || '-'}, ${anggota.tanggal_lahir || '-'}`;
+
+            const ortu = document.createElement('div');
+            ortu.className = 'text-[10px] text-slate-500 mt-1';
+            ortu.textContent = `Status: ${anggota.status_hubungan || '-'} | Ayah: ${anggota.nama_ayah || '-'} | Ibu: ${anggota.nama_ibu || '-'}`;
+
+            kartu.appendChild(judul);
+            kartu.appendChild(detail);
+            kartu.appendChild(ortu);
+
+            kartu.addEventListener('click', () => {
+                terapkanDataEkstraksiPmb({
+                    ...anggota,
+                    alamat_lengkap: alamatKk || dataUtama?.alamat_lengkap || null,
+                });
+                tampilkanStatusVisionPmb(true, `Data anggota keluarga "${anggota.nama_lengkap || '-'}" (${anggota.status_hubungan || 'Anggota KK'}) berhasil diisikan ke formulir verifikasi.`);
+            });
+
+            listEl.appendChild(kartu);
+        });
+
+        wadah.classList.remove('hidden');
+    }
+
+    async function pindaiDokumenPmb(dokId, urlEndpoint, labelDokumen) {
+        const tombol = document.querySelector(`[data-pindai-dok-id="${dokId}"]`);
+        const labelAsli = tombol ? tombol.innerHTML : '';
+        if (tombol) {
+            tombol.disabled = true;
+            tombol.textContent = 'Memindai AI...';
+        }
+
+        try {
+            const csrf = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+            const targetNama = document.getElementById('verif_nama_lengkap')?.value || '';
+            const targetNik = document.getElementById('verif_nik')?.value || '';
+            const targetTanggalLahir = document.getElementById('verif_tanggal_lahir')?.value || '';
+
+            const respon = await fetch(urlEndpoint, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Accept': 'application/json',
+                    'X-CSRF-TOKEN': csrf,
+                },
+                body: JSON.stringify({
+                    target_nama: targetNama,
+                    target_nik: targetNik,
+                    target_tanggal_lahir: targetTanggalLahir,
+                }),
+            });
+
+            const hasil = await respon.json();
+            if (!respon.ok || !hasil.sukses) {
+                tampilkanStatusVisionPmb(false, hasil.pesan || `Gagal memindai dokumen ${labelDokumen}.`);
+                document.getElementById('panel-verifikasi-buku-induk')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                return;
+            }
+
+            const data = hasil.data || {};
+            renderAnggotaKkPmb(data.daftar_anggota_keluarga || [], data);
+            terapkanDataEkstraksiPmb(data);
+
+            tampilkanStatusVisionPmb(true, `Pemindaian ${labelDokumen} berhasil: ${hasil.pesan || 'Data berhasil diekstrak ke formulir verifikasi.'}`);
+            document.getElementById('panel-verifikasi-buku-induk')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        } catch (err) {
+            tampilkanStatusVisionPmb(false, `Terjadi gangguan jaringan saat memindai ${labelDokumen}.`);
+        } finally {
+            if (tombol) {
+                tombol.disabled = false;
+                tombol.innerHTML = labelAsli;
+            }
         }
     }
 </script>

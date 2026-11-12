@@ -66,20 +66,88 @@
                     @enderror
                 </div>
 
-                {{-- Nama Lengkap --}}
-                <div>
-                    <label class="block text-xs font-bold uppercase tracking-wider text-muted-600 mb-2">
-                        Nama Lengkap Calon Murid <span class="text-status-crimson font-bold">*</span>
-                    </label>
-                    <input type="text"
-                           name="nama_lengkap"
-                           value="{{ old('nama_lengkap') }}"
-                           required
-                           placeholder="Contoh: Budi Santoso"
-                           class="w-full px-4 py-3 border rounded-2xl text-sm text-ink-900 bg-white focus:border-navy-800 focus:ring-4 focus:ring-navy-800/5 outline-none transition-all duration-300 font-medium @error('nama_lengkap') border-status-crimson-border ring-1 ring-status-crimson @else border-surface-border @enderror">
-                    @error('nama_lengkap')
-                        <p class="text-xs text-status-crimson font-medium mt-1">{{ $message }}</p>
-                    @enderror
+                {{-- Nama Lengkap & Jenis Kelamin --}}
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div class="sm:col-span-2">
+                        <label class="block text-xs font-bold uppercase tracking-wider text-muted-600 mb-2">
+                            Nama Lengkap Calon Murid <span class="text-status-crimson font-bold">*</span>
+                        </label>
+                        <input type="text"
+                               name="nama_lengkap"
+                               value="{{ old('nama_lengkap') }}"
+                               required
+                               placeholder="Contoh: Budi Santoso"
+                               class="w-full px-4 py-3 border rounded-2xl text-sm text-ink-900 bg-white focus:border-navy-800 focus:ring-4 focus:ring-navy-800/5 outline-none transition-all duration-300 font-medium @error('nama_lengkap') border-status-crimson-border ring-1 ring-status-crimson @else border-surface-border @enderror">
+                        @error('nama_lengkap')
+                            <p class="text-xs text-status-crimson font-medium mt-1">{{ $message }}</p>
+                        @enderror
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-muted-600 mb-2">
+                            Jenis Kelamin
+                        </label>
+                        <x-komponen.ui.dropdown-searchable
+                            name="jenis_kelamin"
+                            id="pmb_jenis_kelamin"
+                            placeholder="Pilih..."
+                            :opsi="['L' => 'Laki-laki', 'P' => 'Perempuan']"
+                            :value="old('jenis_kelamin')"
+                            ukuran="md"
+                            clearable="true"
+                        />
+                        @error('jenis_kelamin')
+                            <p class="text-xs text-status-crimson font-medium mt-1">{{ $message }}</p>
+                        @enderror
+                    </div>
+                </div>
+
+                {{-- Identitas Kependudukan (Opsional saat daftar, wajib untuk Buku Induk) --}}
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-muted-600 mb-2">
+                            NIK (16 Digit)
+                        </label>
+                        <input type="text"
+                               name="nik"
+                               value="{{ old('nik') }}"
+                               maxlength="16"
+                               inputmode="numeric"
+                               pattern="[0-9]{16}"
+                               placeholder="16 digit NIK"
+                               class="w-full px-4 py-3 border rounded-2xl text-sm font-mono text-ink-900 bg-white focus:border-navy-800 focus:ring-4 focus:ring-navy-800/5 outline-none transition-all duration-300 font-medium @error('nik') border-status-crimson-border ring-1 ring-status-crimson @else border-surface-border @enderror">
+                        @error('nik')
+                            <p class="text-xs text-status-crimson font-medium mt-1">{{ $message }}</p>
+                        @enderror
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-muted-600 mb-2">
+                            NISN (10 Digit)
+                        </label>
+                        <input type="text"
+                               name="nisn"
+                               value="{{ old('nisn') }}"
+                               maxlength="10"
+                               inputmode="numeric"
+                               pattern="[0-9]{10}"
+                               placeholder="Jika sudah punya"
+                               class="w-full px-4 py-3 border rounded-2xl text-sm font-mono text-ink-900 bg-white focus:border-navy-800 focus:ring-4 focus:ring-navy-800/5 outline-none transition-all duration-300 font-medium @error('nisn') border-status-crimson-border ring-1 ring-status-crimson @else border-surface-border @enderror">
+                        @error('nisn')
+                            <p class="text-xs text-status-crimson font-medium mt-1">{{ $message }}</p>
+                        @enderror
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-muted-600 mb-2">
+                            Tempat Lahir
+                        </label>
+                        <input type="text"
+                               name="tempat_lahir"
+                               value="{{ old('tempat_lahir') }}"
+                               placeholder="Kota / Kabupaten"
+                               class="w-full px-4 py-3 border rounded-2xl text-sm text-ink-900 bg-white focus:border-navy-800 focus:ring-4 focus:ring-navy-800/5 outline-none transition-all duration-300 font-medium @error('tempat_lahir') border-status-crimson-border ring-1 ring-status-crimson @else border-surface-border @enderror">
+                        @error('tempat_lahir')
+                            <p class="text-xs text-status-crimson font-medium mt-1">{{ $message }}</p>
+                        @enderror
+                    </div>
                 </div>
 
                 {{-- Wa & Tanggal Lahir --}}
@@ -120,19 +188,52 @@
                     <label class="block text-xs font-bold uppercase tracking-wider text-muted-600 mb-2">
                         Tujuan Program Pendidikan <span class="text-status-crimson font-bold">*</span>
                     </label>
-                    <select name="tujuan_program"
-                            required
-                            class="w-full px-4 py-3 border rounded-2xl text-sm text-ink-900 bg-white focus:border-navy-800 focus:ring-4 focus:ring-navy-800/5 outline-none transition-all duration-300 font-medium @error('tujuan_program') border-status-crimson-border ring-1 ring-status-crimson @else border-surface-border @enderror">
-                        <option value="">-- Pilih Program --</option>
-                        @foreach($programs as $prog)
-                            <option value="{{ $prog->judul }}" {{ old('tujuan_program') == $prog->judul ? 'selected' : '' }}>
-                                {{ $prog->judul }}
-                            </option>
-                        @endforeach
-                    </select>
+                    <x-komponen.ui.dropdown-searchable
+                        name="tujuan_program"
+                        id="pmb_tujuan_program"
+                        placeholder="-- Pilih Program --"
+                        :opsi="$programs->pluck('judul', 'judul')->toArray()"
+                        :value="old('tujuan_program')"
+                        required="true"
+                        ukuran="md"
+                    />
                     @error('tujuan_program')
                         <p class="text-xs text-status-crimson font-medium mt-1">{{ $message }}</p>
                     @enderror
+                </div>
+
+                {{-- Data Orang Tua / Wali (Opsional) --}}
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-muted-600 mb-2">
+                            Nama Ayah Kandung
+                        </label>
+                        <input type="text"
+                               name="nama_ayah"
+                               value="{{ old('nama_ayah') }}"
+                               placeholder="Opsional"
+                               class="w-full px-4 py-3 border border-surface-border rounded-2xl text-sm text-ink-900 bg-white focus:border-navy-800 focus:ring-4 focus:ring-navy-800/5 outline-none transition-all duration-300 font-medium">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-muted-600 mb-2">
+                            Nama Ibu Kandung
+                        </label>
+                        <input type="text"
+                               name="nama_ibu"
+                               value="{{ old('nama_ibu') }}"
+                               placeholder="Opsional"
+                               class="w-full px-4 py-3 border border-surface-border rounded-2xl text-sm text-ink-900 bg-white focus:border-navy-800 focus:ring-4 focus:ring-navy-800/5 outline-none transition-all duration-300 font-medium">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-muted-600 mb-2">
+                            Nama Wali (Jika Ada)
+                        </label>
+                        <input type="text"
+                               name="nama_wali"
+                               value="{{ old('nama_wali') }}"
+                               placeholder="Opsional"
+                               class="w-full px-4 py-3 border border-surface-border rounded-2xl text-sm text-ink-900 bg-white focus:border-navy-800 focus:ring-4 focus:ring-navy-800/5 outline-none transition-all duration-300 font-medium">
+                    </div>
                 </div>
 
                 {{-- Asal & Domisili --}}

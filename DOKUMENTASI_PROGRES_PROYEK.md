@@ -229,6 +229,16 @@ erDiagram
 
 ## 5. Log Riwayat Pembaruan & Penyesuaian Arsitektur Kode (*Changelog*)
 
+### [2026-11-12] Perbaikan Menyeluruh Modul PMB (Poin 1-7): Konsistensi Status, Identitas Asli, Pembersihan Storage, dan Integrasi Vision AI
+- **Cakupan Perbaikan**:
+  1. **Sinkronisasi Status & Guard Relasi**: Memperbarui `DashboardAdminController` agar menghitung status PMB `baru` dan `menunggu` (`whereIn`), menambahkan badge & counter status `ditolak` di `admin/pmb/index.blade.php`, serta menambah guard `@elseif($p->murid)` agar tidak terjadi tautan fallback ke murid ID 1.
+  2. **Invalidasi Cache Lencana Admin**: Menambahkan `hapus_cache_badge_admin()` pada `PmbPendaftaranController::simpan`, `OrangTuaPendaftaranController::simpan`, `PmbAdminController::updateStatus`, `PmbAdminController::hapus`, dan `KonversiPesanKePmbAction`.
+  3. **Pembersihan Berkas Lintas Disk**: Memastikan `PmbAdminController::hapus` menghapus file fisik dokumen PMB baik pada disk `local` maupun `public`.
+  4. **Kolom & Input Identitas Resmi PMB**: Menambahkan migrasi `2026_11_12_000001_tambah_identitas_di_pendaftaran_pmb.php` (`nik`, `nisn`, `jenis_kelamin`, `tempat_lahir`, `nama_ayah`, `nama_ibu`, `nama_wali`) serta input pada `PmbPendaftaranController`, `OrangTuaPendaftaranController`, `publik/pmb/daftar.blade.php`, dan `orangtua/pendaftaran.blade.php` dengan komponen `<x-komponen.ui.dropdown-searchable>`.
+  5. **Penghapusan NISN Acak & Hardcode Gender di Konversi Buku Induk**: Memperbarui `TerimaPmbKeBukuIndukAction::eksekusi` dan `PmbAdminController::terima` agar memvalidasi data verifikasi admin, menggunakan identitas asli (`nisn` nullable, `jenis_kelamin` valid atau null), serta opsi `buat_akun_wali` untuk peserta didik dewasa/mandiri.
+  6. **Integrasi Vision AI Pemindaian Berkas PMB**: Menambahkan `LayananEkstraksiDokumen::ekstrakDariDokumenTersimpan`, endpoint `POST /admin/pmb/{pmb}/ekstrak-dokumen/{dokumen}` (`admin.pmb.ekstrak_dokumen`), serta panel verifikasi & pemilih anggota KK pada `resources/views/admin/pmb/tampil.blade.php`.
+  7. **Validasi Formulir & Pengujian Otomatis**: Memperketat validasi tanggal lahir (`before:today`), format nomor WhatsApp, dan menambahkan pengujian komprehensif pada `tests/Feature/PmbDokumenDanPasfotoTest.php` (238 tests, 1048 assertions lulus).
+
 ### [2026-11-09] Audit & Standardisasi Favicon Terpusat Lintas Halaman Aplikasi
 - **Akar Masalah**:
   - Berkas bawaan `public/favicon.ico` memiliki ukuran 0 byte (kosong) sehingga browser yang meminta favicon standar menerima respons kosong, memicu tampilan ikon bola dunia bawaan browser atau ikon usang dari cache.

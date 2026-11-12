@@ -60,7 +60,7 @@ class DashboardAdminController extends Controller
             $totalTutor = Pengguna::where('peran', 'tutor')->count();
             $totalProgram = ProgramPendidikan::where('is_aktif', true)->count();
             $pesanBelumDibaca = PesanMasuk::where('status', 'belum_dibalas')->count();
-            $pmbBaru = PendaftaranPmb::where('status', 'menunggu')->count();
+            $pmbBaru = PendaftaranPmb::whereIn('status', ['baru', 'menunggu'])->count();
             $totalPenghargaan = Penghargaan::count();
             $totalRuangan = Ruangan::count();
             $totalAlat = InventarisPeralatan::sum('jumlah');

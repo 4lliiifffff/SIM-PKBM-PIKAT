@@ -92,13 +92,20 @@ class OrangTuaPendaftaranController extends Controller
     {
         $request->validate([
             'nama_lengkap' => ['required', 'string', 'max:255'],
-            'nomor_wa' => ['required', 'string', 'max:50'],
+            'nik' => ['nullable', 'digits:16'],
+            'nisn' => ['nullable', 'digits:10'],
+            'jenis_kelamin' => ['nullable', 'in:L,P'],
+            'tempat_lahir' => ['nullable', 'string', 'max:100'],
+            'nomor_wa' => ['required', 'string', 'min:9', 'max:20', 'regex:/^[0-9+\s\-()]+$/'],
             'tujuan_program' => ['required', 'string', 'max:255'],
             'daerah_asal' => ['required', 'string', 'max:255'],
             'domisili_saat_ini' => ['required', 'string', 'max:255'],
-            'tanggal_lahir' => ['required', 'date'],
+            'nama_ayah' => ['nullable', 'string', 'max:150'],
+            'nama_ibu' => ['nullable', 'string', 'max:150'],
+            'nama_wali' => ['nullable', 'string', 'max:150'],
+            'tanggal_lahir' => ['required', 'date', 'before:today'],
             'apakah_luar_negeri' => ['nullable', 'boolean'],
-            'catatan_pmb' => ['nullable', 'string'],
+            'catatan_pmb' => ['nullable', 'string', 'max:2000'],
             'berkas_pasfoto' => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
             'berkas_kk' => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp,pdf', 'max:5120'],
             'berkas_akta' => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp,pdf', 'max:5120'],
@@ -110,6 +117,12 @@ class OrangTuaPendaftaranController extends Controller
             'berkas_ijazah' => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp,pdf', 'max:5120'],
             'berkas_rapor' => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp,pdf', 'max:5120'],
             'berkas_surat_psikolog' => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp,pdf', 'max:5120'],
+        ], [
+            'nik.digits' => 'NIK calon murid harus terdiri dari tepat 16 digit angka.',
+            'nisn.digits' => 'NISN harus terdiri dari tepat 10 digit angka.',
+            'jenis_kelamin.in' => 'Pilih jenis kelamin Laki-laki (L) atau Perempuan (P).',
+            'nomor_wa.regex' => 'Format nomor WhatsApp tidak valid.',
+            'tanggal_lahir.before' => 'Tanggal lahir harus sebelum hari ini.',
         ]);
 
         $nomorPendaftaran = PendaftaranPmb::buatNomorPendaftaranUnik();
@@ -117,11 +130,18 @@ class OrangTuaPendaftaranController extends Controller
         $pmb = PendaftaranPmb::create([
             'nomor_pendaftaran' => $nomorPendaftaran,
             'nama_lengkap' => $request->nama_lengkap,
+            'nik' => $request->nik ?: null,
+            'nisn' => $request->nisn ?: null,
+            'jenis_kelamin' => $request->jenis_kelamin ?: null,
+            'tempat_lahir' => $request->tempat_lahir ?: null,
             'nomor_wa' => $request->nomor_wa,
             'kategori_pendaftar' => 'orang_tua',
             'tujuan_program' => $request->tujuan_program,
             'daerah_asal' => $request->daerah_asal,
             'domisili_saat_ini' => $request->domisili_saat_ini,
+            'nama_ayah' => $request->nama_ayah ?: null,
+            'nama_ibu' => $request->nama_ibu ?: null,
+            'nama_wali' => $request->nama_wali ?: null,
             'tanggal_lahir' => $request->tanggal_lahir,
             'apakah_luar_negeri' => $request->boolean('apakah_luar_negeri'),
             'catatan_pmb' => $request->catatan_pmb,
@@ -161,6 +181,8 @@ class OrangTuaPendaftaranController extends Controller
                 ]);
             }
         }
+
+        hapus_cache_badge_admin();
 
         return redirect()->route('orangtua.pendaftaran')
             ->with('sukses', 'Pendaftaran anak Anda berhasil dikirim dengan Nomor: '.$nomorPendaftaran.'.');

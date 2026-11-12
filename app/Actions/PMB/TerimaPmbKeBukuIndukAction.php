@@ -15,17 +15,51 @@ use Illuminate\Support\Str;
 
 class TerimaPmbKeBukuIndukAction
 {
-    public function eksekusi(PendaftaranPmb $pmb): Murid
+    /**
+     * Menerima pendaftar PMB menjadi data resmi di Buku Induk Register Murid.
+     *
+     * @param  array{
+     *     nama_lengkap?: string|null,
+     *     nik?: string|null,
+     *     nisn?: string|null,
+     *     jenis_kelamin?: string|null,
+     *     tempat_lahir?: string|null,
+     *     tanggal_lahir?: string|null,
+     *     agama?: string|null,
+     *     alamat_lengkap?: string|null,
+     *     nama_ayah?: string|null,
+     *     nama_ibu?: string|null,
+     *     nama_wali?: string|null,
+     *     buat_akun_wali?: bool|null
+     * }  $dataTambahan
+     */
+    public function eksekusi(PendaftaranPmb $pmb, array $dataTambahan = []): Murid
     {
         if ($pmb->status === 'diterima') {
             throw new \InvalidArgumentException('Pendaftar ini sudah diterima ke Buku Induk sebelumnya.');
         }
 
-        return DB::transaction(function () use ($pmb) {
+        return DB::transaction(function () use ($pmb, $dataTambahan) {
             $nomorRegister = Murid::buatNomorRegisterAbadi();
 
+            $namaLengkap = trim((string) ($dataTambahan['nama_lengkap'] ?? '')) ?: $pmb->nama_lengkap;
+            $nik = preg_replace('/\D/', '', (string) ($dataTambahan['nik'] ?? $pmb->nik ?? '')) ?: null;
+            $nisn = preg_replace('/\D/', '', (string) ($dataTambahan['nisn'] ?? $pmb->nisn ?? '')) ?: null;
+            $jenisKelaminInput = strtoupper(trim((string) ($dataTambahan['jenis_kelamin'] ?? $pmb->jenis_kelamin ?? '')));
+            $jenisKelamin = in_array($jenisKelaminInput, ['L', 'P'], true) ? $jenisKelaminInput : 'L';
+            $tempatLahir = trim((string) ($dataTambahan['tempat_lahir'] ?? $pmb->tempat_lahir ?? ''))
+                ?: (trim((string) ($pmb->daerah_asal ?? '')) ?: 'Indonesia');
+            $tanggalLahir = trim((string) ($dataTambahan['tanggal_lahir'] ?? ''))
+                ?: ($pmb->tanggal_lahir ? $pmb->tanggal_lahir->format('Y-m-d') : now()->subYears(16)->toDateString());
+            $agama = trim((string) ($dataTambahan['agama'] ?? '')) ?: 'Islam';
+            $alamatLengkap = trim((string) ($dataTambahan['alamat_lengkap'] ?? ''))
+                ?: (trim((string) ($pmb->domisili_saat_ini ?? '')) ?: 'Alamat Belum Diisi');
+            $namaAyah = trim((string) ($dataTambahan['nama_ayah'] ?? $pmb->nama_ayah ?? '')) ?: null;
+            $namaIbu = trim((string) ($dataTambahan['nama_ibu'] ?? $pmb->nama_ibu ?? '')) ?: null;
+            $namaWali = trim((string) ($dataTambahan['nama_wali'] ?? $pmb->nama_wali ?? '')) ?: null;
+
             // 1. Buat akun pengguna Murid
-            $slugNama = strtolower(preg_replace('/[^a-zA-Z0-9]/', '', Str::slug($pmb->nama_lengkap, '')));
+            $slugNama = strtolower(preg_replace('/[^a-zA-Z0-9]/', '', Str::slug($namaLengkap, '')));
             if (empty($slugNama)) {
                 $slugNama = 'murid';
             }
@@ -33,7 +67,7 @@ class TerimaPmbKeBukuIndukAction
             $passwordMurid = 'password123';
 
             $penggunaMurid = Pengguna::create([
-                'nama' => $pmb->nama_lengkap,
+                'nama' => $namaLengkap,
                 'nama_pengguna' => $usernameMurid,
                 'email' => $usernameMurid.'@simpikat.test',
                 'kata_sandi' => Hash::make($passwordMurid),
@@ -42,9 +76,12 @@ class TerimaPmbKeBukuIndukAction
             ]);
             $penggunaMurid->syncRoles(['murid']);
 
-            // 2. Kelola akun Orang Tua / Wali
+            // 2. Kelola akun Orang Tua / Wali (opsional untuk pendaftar dewasa / mandiri)
             $waliId = null;
             $waliInfo = null;
+            $perluBuatAkunWali = array_key_exists('buat_akun_wali', $dataTambahan)
+                ? (bool) $dataTambahan['buat_akun_wali']
+                : ($pmb->kategori_pendaftar === 'orang_tua');
 
             if ($pmb->pengguna_id) {
                 // Orang tua mendaftar saat login di portal orang tua
@@ -57,13 +94,13 @@ class TerimaPmbKeBukuIndukAction
                         'tipe' => 'Akun Orang Tua Sudah Ada (Tertaut)',
                     ];
                 }
-            } elseif ($pmb->kategori_pendaftar === 'orang_tua') {
+            } elseif ($perluBuatAkunWali) {
                 // Pendaftar dari form publik berkategori orang tua -> Otomatis buatkan Akun Orang Tua
                 $usernameWali = 'wali_'.$slugNama.rand(10, 99);
                 $passwordWali = 'password123';
 
                 $penggunaWali = Pengguna::create([
-                    'nama' => 'Wali dari '.$pmb->nama_lengkap,
+                    'nama' => 'Wali dari '.$namaLengkap,
                     'nama_pengguna' => $usernameWali,
                     'email' => $usernameWali.'@simpikat.test',
                     'kata_sandi' => Hash::make($passwordWali),
@@ -83,28 +120,33 @@ class TerimaPmbKeBukuIndukAction
                 ];
             }
 
-            // 3. Buat data Buku Induk Register Murid
+            // 3. Buat data Buku Induk Register Murid (status awal draf agar TU dapat melengkapi Bagian A-L sebelum dikunci)
             $murid = Murid::create([
                 'pengguna_id' => $penggunaMurid->id,
                 'pendaftaran_pmb_id' => $pmb->id,
                 'nomor_register' => $nomorRegister,
                 'nomor_induk' => Murid::buatNomorInduk($pmb->created_at ?? now()),
-                'nisn' => (string) rand(1000000000, 9999999999),
-                'nama_lengkap' => $pmb->nama_lengkap,
-                'jenis_kelamin' => 'L',
-                'tempat_lahir' => $pmb->daerah_asal ?? 'Indonesia',
-                'tanggal_lahir' => $pmb->tanggal_lahir ?? now()->subYears(16)->toDateString(),
+                'nik' => $nik,
+                'nisn' => $nisn,
+                'nama_lengkap' => $namaLengkap,
+                'jenis_kelamin' => $jenisKelamin,
+                'tempat_lahir' => $tempatLahir,
+                'tanggal_lahir' => $tanggalLahir,
+                'agama' => $agama,
                 'nomor_wa' => $pmb->nomor_wa,
-                'nomor_wa_orangtua' => $pmb->kategori_pendaftar === 'orang_tua' ? $pmb->nomor_wa : null,
+                'nomor_wa_orangtua' => $perluBuatAkunWali ? $pmb->nomor_wa : null,
                 'email' => $penggunaMurid->email,
-                'alamat_lengkap' => $pmb->domisili_saat_ini ?? 'Alamat Belum Diisi',
+                'alamat_lengkap' => $alamatLengkap,
                 'daerah_asal' => $pmb->daerah_asal,
                 'apakah_luar_negeri' => (bool) ($pmb->apakah_luar_negeri ?? false),
                 'program_pendidikan' => $pmb->tujuan_program,
                 'tingkat_kelas' => str_contains(strtolower($pmb->tujuan_program ?? ''), 'paket c') ? '10' : (str_contains(strtolower($pmb->tujuan_program ?? ''), 'paket b') ? '7' : '1'),
+                'nama_ayah' => $namaAyah,
+                'nama_ibu' => $namaIbu,
+                'nama_wali' => $namaWali,
                 'status_murid' => 'aktif',
-                'is_dikunci' => true,
-                'dikunci_pada' => now(),
+                'is_dikunci' => false,
+                'dikunci_pada' => null,
                 'wali_id' => $waliId,
             ]);
 
@@ -121,7 +163,20 @@ class TerimaPmbKeBukuIndukAction
                 $murid->update(['pasfoto_url' => $cleanPasfoto]);
             }
 
-            $pmb->update(['status' => 'diterima']);
+            $pmb->update([
+                'nama_lengkap' => $namaLengkap,
+                'nik' => $nik,
+                'nisn' => $nisn,
+                'jenis_kelamin' => $jenisKelamin,
+                'tempat_lahir' => $tempatLahir,
+                'tanggal_lahir' => $tanggalLahir,
+                'nama_ayah' => $namaAyah,
+                'nama_ibu' => $namaIbu,
+                'nama_wali' => $namaWali,
+                'status' => 'diterima',
+            ]);
+
+            hapus_cache_badge_admin();
 
             // Simpan flash kredensial untuk ditampilkan ke admin
             session()->flash('kredensial_dibuat', [

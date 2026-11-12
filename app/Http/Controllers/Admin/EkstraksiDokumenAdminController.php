@@ -21,6 +21,9 @@ class EkstraksiDokumenAdminController extends Controller
     {
         $request->validate([
             'dokumen' => ['required', 'file', 'mimes:jpeg,jpg,png,webp,pdf', 'max:5120'], // Max 5MB
+            'target_nama' => ['nullable', 'string', 'max:255'],
+            'target_nik' => ['nullable', 'string', 'max:32'],
+            'target_tanggal_lahir' => ['nullable', 'string', 'max:20'],
         ], [
             'dokumen.required' => 'Silakan pilih berkas dokumen yang akan dipindai.',
             'dokumen.mimes' => 'Format berkas harus berupa gambar (JPG, PNG, WebP) atau dokumen PDF.',
@@ -35,8 +38,14 @@ class EkstraksiDokumenAdminController extends Controller
             ], 422);
         }
 
+        $konteksTarget = [
+            'nama_lengkap' => $request->input('target_nama'),
+            'nik' => $request->input('target_nik'),
+            'tanggal_lahir' => $request->input('target_tanggal_lahir'),
+        ];
+
         try {
-            $hasil = $layanan->ekstrakDokumen($berkas);
+            $hasil = $layanan->ekstrakDokumen($berkas, $konteksTarget);
         } catch (\Throwable $e) {
             return response()->json([
                 'sukses' => false,
