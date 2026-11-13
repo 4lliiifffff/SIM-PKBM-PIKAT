@@ -33,6 +33,8 @@ class PengaturanSitus extends Model
     /**
      * Ambil nilai pengaturan berdasarkan kunci.
      * Menggunakan cache aplikasi persistent (86400 detik) dan in-memory agar efisien.
+     * Kunci yang belum ada di tabel akan disimpan sebagai null di memori dalam satu request
+     * agar tidak memicu query database berulang (N+1).
      *
      * @param  string  $kunci  Kunci pengaturan (misal: 'wa_admin_phone')
      * @param  mixed  $bawaan  Nilai fallback jika kunci tidak ditemukan
@@ -41,19 +43,19 @@ class PengaturanSitus extends Model
     {
         if (empty(static::$cache)) {
             try {
-                static::$cache = \Illuminate\Support\Facades\Cache::remember(
+                $peta = \Illuminate\Support\Facades\Cache::remember(
                     'pengaturan_situs_map',
                     86400,
                     fn () => static::pluck('nilai', 'kunci')->all()
                 );
+                static::$cache = is_array($peta) ? ($peta + ['__termuat__' => true]) : ['__termuat__' => true];
             } catch (\Throwable) {
-                static::$cache = [];
+                static::$cache = ['__termuat__' => true];
             }
         }
 
         if (! array_key_exists($kunci, static::$cache)) {
-            $setting = static::where('kunci', $kunci)->first();
-            static::$cache[$kunci] = $setting?->nilai ?? $bawaan;
+            static::$cache[$kunci] = null;
         }
 
         return static::$cache[$kunci] ?? $bawaan;

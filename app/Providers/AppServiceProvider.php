@@ -16,7 +16,9 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        // Preload class Vite agar tetap tersedia di memori saat PHP menangani
+        // fatal error (seperti Maximum execution time exceeded) pada fase shutdown.
+        class_exists(\Illuminate\Foundation\Vite::class);
     }
 
     /**
