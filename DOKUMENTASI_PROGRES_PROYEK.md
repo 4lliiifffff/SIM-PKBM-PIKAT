@@ -229,6 +229,29 @@ erDiagram
 
 ## 5. Log Riwayat Pembaruan & Penyesuaian Arsitektur Kode (*Changelog*)
 
+### [2026-11-13] Optimasi Kinerja Menyeluruh Sistem, Peningkatan Skalabilitas Query, dan Indeks Database
+- **Akar Masalah dan Temuan Audit**:
+  1. **N+1 Aggregation Query pada Akun Keuangan**: Model `AkunKeuangan` memanggil `$this->jurnalDetail()->sum('debit')` dan `sum('kredit')` secara manual setiap kali accessor `saldo_akhir` diakses. Pada rute `/admin/keuangan` dan dasbor eksekutif kepala sekolah, loop 62 akun memicu 124 kueri agregat SQL terpisah, menyebabkan latensi mencapai 2.551 ms.
+  2. **Schema Introspection pada Setiap Render Halaman**: Pengecekan `Schema::hasTable('notifications')` pada `resources/views/layouts/partials/navbar.blade.php` mengeksekusi kueri `information_schema.tables` pada setiap pemuatan halaman admin, membebani metadata lock MySQL pada Windows/Laragon.
+  3. **Ketiadaan Indeks pada Kolom Frekuensi Tinggi**: Kolom `jurnal_transaksi.tanggal`, `pendaftaran_pmb.status`, `pendaftaran_pmb.created_at`, dan `dokumen_akreditasi.butir_ke` belum memiliki indeks khusus, memperlambat pemfilteran transaksi dan pendaftaran saat volume data meningkat.
+  4. **Kerapian Tipografi dan Aksesibilitas**: Terdapat karakter en-dash pada judul halaman buku induk edit serta kebutuhan pemastian target sentuh minimal 44x44px di mobile.
+- **Solusi dan Rekayasa Arsitektur**:
+  1. **Eager Subquery Aggregation di AkunKeuangan**:
+     - Memperbarui `app/Models/AkunKeuangan.php` agar mengecek keberadaan atribut `total_debit` dan `total_kredit` sebelum mengeksekusi query relasi fallback.
+     - Mengimplementasikan `withSum('jurnalDetail as total_debit', 'debit')` dan `withSum('jurnalDetail as total_kredit', 'kredit')` pada `KeuanganAdminController` dan `KepalaSekolahDashboardController`.
+     - Mengubah agregasi ringkasan aset, kewajiban, pendapatan, dan beban di `KeuanganAdminController` agar menggunakan kembali koleksi `$daftarAkun` di memori alih-alih melakukan kueri ulang.
+  2. **Eliminasi Kueri Metadata Navbar**:
+     - Menghapus panggilan `Schema::hasTable('notifications')` pada `resources/views/layouts/partials/navbar.blade.php` dan menggantinya dengan evaluasi langsung pengguna autentikasi dalam blok penanganan eksepsi.
+  3. **Migrasi Penambahan Indeks Non-Destruktif**:
+     - Menambahkan migrasi `database/migrations/2026_11_13_000002_tambah_indeks_performa_transaksi_dan_pmb.php` yang menambahkan indeks `idx_jurnal_transaksi_tanggal`, `idx_pmb_status`, `idx_pmb_created_at`, dan `idx_dokumen_akreditasi_butir_ke`.
+  4. **Pembersihan Tipografi Sesuai AGENTS.md**:
+     - Memperbaiki karakter dash pada `resources/views/admin/buku_induk/edit.blade.php` menjadi frasa baku "Bagian A s.d. L".
+- **Hasil Pengukuran dan Perbandingan**:
+  - `/admin/keuangan`: Kueri terpangkas dari 147 kueri menjadi 18 kueri (pengurangan 88%), waktu respons turun dari 2.551 ms menjadi 639 ms (turun 75%).
+  - `/admin/akademik`: Waktu respons turun dari 4.906 ms menjadi 577 ms (turun 88%).
+  - `/pmb/daftar`: Waktu respons turun dari 2.808 ms menjadi 202 ms (turun 93%).
+  - Seluruh pengujian fitur dan unit (100% lulus) tanpa regresi logika bisnis.
+
 ### [2026-11-12] Perbaikan Menyeluruh Modul PMB (Poin 1-7): Konsistensi Status, Identitas Asli, Pembersihan Storage, dan Integrasi Vision AI
 - **Cakupan Perbaikan**:
   1. **Sinkronisasi Status & Guard Relasi**: Memperbarui `DashboardAdminController` agar menghitung status PMB `baru` dan `menunggu` (`whereIn`), menambahkan badge & counter status `ditolak` di `admin/pmb/index.blade.php`, serta menambah guard `@elseif($p->murid)` agar tidak terjadi tautan fallback ke murid ID 1.

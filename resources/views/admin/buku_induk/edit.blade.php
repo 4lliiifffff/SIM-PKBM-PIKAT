@@ -50,7 +50,7 @@
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-2">
                     <div class="flex items-center gap-2">
                         <x-komponen.ikon nama="clipboard-document-check" kelas="w-5 h-5 text-navy-700" />
-                        <h3 class="text-xs sm:text-sm font-bold text-ink-900">Kelengkapan Data Register Abadi (Bagian A–L)</h3>
+                        <h3 class="text-xs sm:text-sm font-bold text-ink-900">Kelengkapan Data Register Abadi (Bagian A s.d. L)</h3>
                     </div>
                     <span class="text-xs font-mono font-bold px-2.5 py-1 rounded-full {{ $kelengkapan['persentase'] >= 80 ? 'bg-emerald-100 text-emerald-800' : ($kelengkapan['persentase'] >= 50 ? 'bg-amber-100 text-amber-800' : 'bg-rose-100 text-rose-800') }}">
                         {{ $kelengkapan['persentase'] }}% Terisi ({{ $kelengkapan['terisi'] }}/{{ $kelengkapan['total_kolom'] }} Data Pokok)

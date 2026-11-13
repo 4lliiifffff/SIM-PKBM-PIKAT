@@ -59,6 +59,10 @@ class AkunKeuangan extends Model
      */
     public function getTotalDebitAttribute(): float
     {
+        if (array_key_exists('total_debit', $this->attributes)) {
+            return (float) $this->attributes['total_debit'];
+        }
+
         return (float) $this->jurnalDetail()->sum('debit');
     }
 
@@ -67,6 +71,10 @@ class AkunKeuangan extends Model
      */
     public function getTotalKreditAttribute(): float
     {
+        if (array_key_exists('total_kredit', $this->attributes)) {
+            return (float) $this->attributes['total_kredit'];
+        }
+
         return (float) $this->jurnalDetail()->sum('kredit');
     }
 

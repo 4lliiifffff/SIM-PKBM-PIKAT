@@ -90,7 +90,10 @@ class KeuanganAdminController extends Controller
         $saldoKasHarian = $totalKasMasuk - $totalKasKeluar;
 
         // 2. Data Laporan Akuntansi di Belakang Layar (Buku Besar & COA)
-        $daftarAkun = AkunKeuangan::orderBy('kode_akun')->get();
+        $daftarAkun = AkunKeuangan::withSum('jurnalDetail as total_debit', 'debit')
+            ->withSum('jurnalDetail as total_kredit', 'kredit')
+            ->orderBy('kode_akun')
+            ->get();
 
         if ($akunId) {
             $akunTerpilih = AkunKeuangan::find($akunId) ?? $daftarAkun->first();
@@ -135,10 +138,10 @@ class KeuanganAdminController extends Controller
             ->orderByDesc('id')
             ->paginate(15, ['*'], 'halaman_jurnal');
 
-        $totalAsetKas = AkunKeuangan::where('kategori', 'aset')->get()->sum(fn ($a) => $a->saldo_akhir);
-        $totalKewajiban = AkunKeuangan::where('kategori', 'kewajiban')->get()->sum(fn ($a) => $a->saldo_akhir);
-        $totalPendapatan = AkunKeuangan::where('kategori', 'pendapatan')->get()->sum(fn ($a) => $a->saldo_akhir);
-        $totalBeban = AkunKeuangan::where('kategori', 'beban')->get()->sum(fn ($a) => $a->saldo_akhir);
+        $totalAsetKas = $daftarAkun->where('kategori', 'aset')->sum(fn ($a) => $a->saldo_akhir);
+        $totalKewajiban = $daftarAkun->where('kategori', 'kewajiban')->sum(fn ($a) => $a->saldo_akhir);
+        $totalPendapatan = $daftarAkun->where('kategori', 'pendapatan')->sum(fn ($a) => $a->saldo_akhir);
+        $totalBeban = $daftarAkun->where('kategori', 'beban')->sum(fn ($a) => $a->saldo_akhir);
         $surplusDefisit = $totalPendapatan - $totalBeban;
 
         $ringkasan = [
@@ -622,11 +625,11 @@ class KeuanganAdminController extends Controller
         $kategoriTerpilih = $kategoriId ? KeuanganKategoriLabel::find($kategoriId) : null;
 
         // Untuk Laporan Akuntansi (Laba Rugi, Neraca Saldo, dll)
-        $akunPendapatan = AkunKeuangan::where('kategori', 'pendapatan')->orderBy('kode_akun')->get();
-        $akunBeban = AkunKeuangan::where('kategori', 'beban')->orderBy('kode_akun')->get();
-        $akunAset = AkunKeuangan::where('kategori', 'aset')->orderBy('kode_akun')->get();
-        $akunKewajiban = AkunKeuangan::where('kategori', 'kewajiban')->orderBy('kode_akun')->get();
-        $akunEkuitas = AkunKeuangan::where('kategori', 'ekuitas')->orderBy('kode_akun')->get();
+        $akunPendapatan = AkunKeuangan::withSum('jurnalDetail as total_debit', 'debit')->withSum('jurnalDetail as total_kredit', 'kredit')->where('kategori', 'pendapatan')->orderBy('kode_akun')->get();
+        $akunBeban = AkunKeuangan::withSum('jurnalDetail as total_debit', 'debit')->withSum('jurnalDetail as total_kredit', 'kredit')->where('kategori', 'beban')->orderBy('kode_akun')->get();
+        $akunAset = AkunKeuangan::withSum('jurnalDetail as total_debit', 'debit')->withSum('jurnalDetail as total_kredit', 'kredit')->where('kategori', 'aset')->orderBy('kode_akun')->get();
+        $akunKewajiban = AkunKeuangan::withSum('jurnalDetail as total_debit', 'debit')->withSum('jurnalDetail as total_kredit', 'kredit')->where('kategori', 'kewajiban')->orderBy('kode_akun')->get();
+        $akunEkuitas = AkunKeuangan::withSum('jurnalDetail as total_debit', 'debit')->withSum('jurnalDetail as total_kredit', 'kredit')->where('kategori', 'ekuitas')->orderBy('kode_akun')->get();
 
         return view('admin.keuangan.cetak', compact(
             'mode',

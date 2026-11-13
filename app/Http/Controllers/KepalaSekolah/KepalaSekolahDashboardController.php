@@ -56,9 +56,12 @@ class KepalaSekolahDashboardController extends Controller
         $progressStandar = $statusAkreditasi['progressStandar'];
 
         // Statistik Keuangan Berjalan
-        $saldoKas = AkunKeuangan::where('kategori', 'aset')->get()->sum(fn ($a) => (float) $a->saldo_akhir);
-        $totalPenerimaan = AkunKeuangan::where('kategori', 'pendapatan')->get()->sum(fn ($a) => (float) $a->saldo_akhir);
-        $totalPengeluaran = AkunKeuangan::where('kategori', 'beban')->get()->sum(fn ($a) => (float) $a->saldo_akhir);
+        $semuaAkun = AkunKeuangan::withSum('jurnalDetail as total_debit', 'debit')
+            ->withSum('jurnalDetail as total_kredit', 'kredit')
+            ->get();
+        $saldoKas = $semuaAkun->where('kategori', 'aset')->sum(fn ($a) => (float) $a->saldo_akhir);
+        $totalPenerimaan = $semuaAkun->where('kategori', 'pendapatan')->sum(fn ($a) => (float) $a->saldo_akhir);
+        $totalPengeluaran = $semuaAkun->where('kategori', 'beban')->sum(fn ($a) => (float) $a->saldo_akhir);
 
         // Berkas Bundel BOSP Terbaru
         $bundelBosp = BospBundelTahunan::latest()->take(5)->get();

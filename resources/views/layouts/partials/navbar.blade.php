@@ -43,9 +43,10 @@
                 $notifikasiBelumDibaca = collect();
                 $jumlahNotifikasiBelumDibaca = 0;
                 try {
-                    if (auth()->check() && \Illuminate\Support\Facades\Schema::hasTable('notifications')) {
-                        $jumlahNotifikasiBelumDibaca = auth()->user()->unreadNotifications()->count();
-                        $notifikasiBelumDibaca = auth()->user()->notifications()->latest()->take(6)->get();
+                    if (auth()->check()) {
+                        $currentUser = auth()->user();
+                        $notifikasiBelumDibaca = $currentUser->notifications()->latest()->take(6)->get();
+                        $jumlahNotifikasiBelumDibaca = $currentUser->unreadNotifications()->count();
                     }
                 } catch (\Throwable) {
                     $notifikasiBelumDibaca = collect();
