@@ -16,4 +16,5 @@
     'ikon' => 'clock',
     'nada' => 'peringatan',
     'catatan' => $catatanTunggu,
+    'aksiLain' => ['label' => 'Coba Muat Ulang', 'muatUlang' => true, 'ikon' => 'refresh'],
 ])

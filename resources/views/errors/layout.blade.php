@@ -91,8 +91,13 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="robots" content="noindex, nofollow">
     <title>{{ $kode }} {{ $judul }} - {{ $namaLembaga }}</title>
-    <link rel="icon" type="image/x-icon" href="{{ asset('favicon.ico') }}">
-    <meta name="theme-color" content="#1B3A78">
+    {{-- Favicon Standar Terpadu SIMPIKAT --}}
+    @include('komponen.meta-favicon')
+
+    {{-- Preconnect Font CDNs (Optimasi DNS & TLS Handshake) --}}
+    <link rel="preconnect" href="https://api.fontshare.com" crossorigin>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     {{-- Muat aset CSS secara defensif tanpa memicu class resolution baru saat shutdown --}}
     @php
         $asetCss = '';

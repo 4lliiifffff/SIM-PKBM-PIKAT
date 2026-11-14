@@ -5,5 +5,6 @@
     'deskripsi' => 'Permintaan tidak dapat diproses karena format atau data yang dikirim tidak sesuai. Periksa kembali isian Anda, lalu coba lagi.',
     'ikon' => 'alert',
     'nada' => 'peringatan',
+    'aksiLain' => ['label' => 'Coba Muat Ulang', 'muatUlang' => true, 'ikon' => 'refresh'],
     'tampilkanDasbor' => true,
 ])
