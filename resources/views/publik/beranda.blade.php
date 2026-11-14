@@ -21,7 +21,7 @@
     } else {
         // Fallback jika belum ada slide di GaleriMedia
         $defaultImages = [
-            1 => 'https://images.unsplash.com/photo-1523050854058-8df90110c9f1?q=80&w=1200&auto=format&fit=crop',
+            1 => 'https://ix-marketing.imgix.net/case-study_tile_rew.png?auto=format,compress&w=1946',
             2 => 'https://images.unsplash.com/photo-1522202176988-66273c2fd55f?q=80&w=1200&auto=format&fit=crop',
             3 => 'https://images.unsplash.com/photo-1516321318423-f06f85e504b3?q=80&w=1200&auto=format&fit=crop',
         ];
@@ -57,20 +57,67 @@
 {{-- ================================================================
      HERO SLIDESHOW SECTION
      ================================================================ --}}
-<section class="hero-banner-publik border-b border-navy-100" 
+<section class="hero-banner-publik border-b border-navy-100 touch-pan-y relative overflow-hidden select-none" 
          style="height: calc(100vh - var(--navbar-h)); height: calc(100svh - var(--navbar-h)); height: calc(100dvh - var(--navbar-h));"
          x-data="{
              slideAktif: 0,
              total: {{ count($slides) }},
-             lanjut() { this.slideAktif = (this.slideAktif + 1) % this.total },
-             kembali() { this.slideAktif = (this.slideAktif - 1 + this.total) % this.total },
+             timer: null,
+             touchStartX: 0,
+             touchStartY: 0,
+             touchEndX: 0,
+             touchEndY: 0,
+             lanjut() { 
+                 this.slideAktif = (this.slideAktif + 1) % this.total;
+                 this.resetTimer();
+             },
+             kembali() { 
+                 this.slideAktif = (this.slideAktif - 1 + this.total) % this.total;
+                 this.resetTimer();
+             },
+             pindahSlide(i) {
+                 this.slideAktif = i;
+                 this.resetTimer();
+             },
              mulaiTimer() { 
                  if (this.total > 1) {
-                     setInterval(() => this.lanjut(), 6500); 
+                     this.timer = setInterval(() => {
+                         this.slideAktif = (this.slideAktif + 1) % this.total;
+                     }, 6500); 
+                 }
+             },
+             resetTimer() {
+                 if (this.timer) {
+                     clearInterval(this.timer);
+                     this.mulaiTimer();
+                 }
+             },
+             handleTouchStart(e) {
+                 if (!e.changedTouches || e.changedTouches.length === 0) return;
+                 this.touchStartX = e.changedTouches[0].clientX;
+                 this.touchStartY = e.changedTouches[0].clientY;
+             },
+             handleTouchEnd(e) {
+                 if (!e.changedTouches || e.changedTouches.length === 0) return;
+                 this.touchEndX = e.changedTouches[0].clientX;
+                 this.touchEndY = e.changedTouches[0].clientY;
+                 this.handleSwipe();
+             },
+             handleSwipe() {
+                 const selisihX = this.touchStartX - this.touchEndX;
+                 const selisihY = this.touchStartY - this.touchEndY;
+                 if (Math.abs(selisihX) > 40 && Math.abs(selisihX) > Math.abs(selisihY)) {
+                     if (selisihX > 0) {
+                         this.lanjut();
+                     } else {
+                         this.kembali();
+                     }
                  }
              }
          }" 
          x-init="mulaiTimer()" 
+         @touchstart.passive="handleTouchStart($event)"
+         @touchend.passive="handleTouchEnd($event)"
          id="beranda" 
          aria-label="Bagian Utama">
     
@@ -86,11 +133,11 @@
                       loading="eager" fetchpriority="high" decoding="async">
                  
                  {{-- Gradient Overlay Gelap (Premium Navy-Black) --}}
-                 <div class="absolute inset-0 bg-gradient-to-b from-slate-950/85 via-navy-950/65 to-slate-950/95 z-1"></div>
+                 <div class="absolute inset-0 bg-gradient-to-b from-slate-950/85 via-navy-950/65 to-slate-950/95 z-1 pointer-events-none"></div>
 
                  {{-- Konten Utama Banner --}}
-                 <div class="absolute inset-0 flex items-center justify-center z-10 px-4 sm:px-6 md:px-8 py-6">
-                     <div class="max-w-4xl text-center flex flex-col items-center w-full">
+                 <div class="absolute inset-0 flex items-center justify-center z-10 px-12 sm:px-16 md:px-20 lg:px-24 py-6 sm:py-8 pointer-events-none">
+                     <div class="max-w-4xl text-center flex flex-col items-center w-full pointer-events-auto">
                          
                          {{-- Judul Banner --}}
                          <h1 class="text-2xl sm:text-4xl md:text-5xl lg:text-5xl font-extrabold text-white leading-tight tracking-tight mb-3 sm:mb-4 md:mb-5 drop-shadow-md">
@@ -132,13 +179,13 @@
     {{-- Kontrol Navigasi Panah --}}
     <template x-if="total > 1">
         <div>
-            <button @click="kembali()"
-                    class="absolute left-2 sm:left-4 top-1/2 -translate-y-1/2 z-20 w-9 h-9 sm:w-11 sm:h-11 rounded-full bg-white/10 hover:bg-white/25 border border-white/15 text-white flex items-center justify-center transition-all duration-200 active:scale-90 cursor-pointer"
+            <button @click.stop="kembali()"
+                    class="absolute left-1.5 sm:left-4 top-1/2 -translate-y-1/2 z-20 w-9 h-9 sm:w-11 sm:h-11 rounded-full bg-slate-950/40 hover:bg-slate-950/70 border border-white/20 text-white flex items-center justify-center transition-all duration-200 active:scale-90 cursor-pointer shadow-md select-none"
                     aria-label="Slide sebelumnya">
                 <x-komponen.ikon nama="chevron-left" kelas="w-4 h-4 sm:w-5 sm:h-5" />
             </button>
-            <button @click="lanjut()"
-                    class="absolute right-2 sm:right-4 top-1/2 -translate-y-1/2 z-20 w-9 h-9 sm:w-11 sm:h-11 rounded-full bg-white/10 hover:bg-white/25 border border-white/15 text-white flex items-center justify-center transition-all duration-200 active:scale-90 cursor-pointer"
+            <button @click.stop="lanjut()"
+                    class="absolute right-1.5 sm:right-4 top-1/2 -translate-y-1/2 z-20 w-9 h-9 sm:w-11 sm:h-11 rounded-full bg-slate-950/40 hover:bg-slate-950/70 border border-white/20 text-white flex items-center justify-center transition-all duration-200 active:scale-90 cursor-pointer shadow-md select-none"
                     aria-label="Slide berikutnya">
                 <x-komponen.ikon nama="chevron-right" kelas="w-4 h-4 sm:w-5 sm:h-5" />
             </button>
@@ -149,7 +196,7 @@
     <template x-if="total > 1">
         <div class="absolute bottom-4 sm:bottom-6 left-0 right-0 flex justify-center gap-2 z-20">
             <template x-for="i in total" :key="i">
-                <button @click="slideAktif = i - 1" 
+                <button @click.stop="pindahSlide(i - 1)" 
                         class="h-2 rounded-full transition-all duration-300 cursor-pointer"
                         :class="slideAktif === i - 1 ? 'w-8 bg-gold-500' : 'w-2.5 bg-white/40'"
                         :aria-label="'Pindah ke slide ' + i">

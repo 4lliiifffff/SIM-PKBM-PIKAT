@@ -880,6 +880,7 @@ if (document.readyState === 'loading') {
 (function initStickyNavbar() {
     const nav = document.querySelector('.nav-publik');
     const backToTopBtn = document.getElementById('back-to-top');
+    const hamburger = document.getElementById('nav-hamburger');
 
     // Set --navbar-h to actual rendered height so main padding-top is exact
     function setNavbarHeight() {
@@ -892,6 +893,11 @@ if (document.readyState === 'loading') {
     }
 
     function checkScroll() {
+        // Abaikan perubahan scrolled jika menu navigasi mobile sedang dibuka
+        if (hamburger && hamburger.classList.contains('terbuka')) {
+            return;
+        }
+
         if (window.scrollY > 25) {
             if (nav) nav.classList.add('nav-scrolled');
         } else {

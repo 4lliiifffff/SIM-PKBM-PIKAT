@@ -51,9 +51,9 @@
                 @foreach($program as $index => $p)
                     <article class="kartu animasi-masuk delay-{{ ($index+1)*150 }} p-5 sm:p-7 md:p-9 flex flex-col gap-5 sm:gap-6 justify-between h-full">
                         {{-- Icon --}}
-                        <div class="w-10 h-10 rounded-lg bg-surface-base border border-surface-border flex items-center justify-center text-ink-900 shrink-0">
+                        <!-- <div class="w-10 h-10 rounded-lg bg-surface-base border border-surface-border flex items-center justify-center text-ink-900 shrink-0">
                             <x-komponen.ikon :nama="$programIconNames[$index % 4]" kelas="w-5 h-5" strokeWidth="1.75" />
-                        </div>
+                        </div> -->
 
                         {{-- Content --}}
                         <div class="flex-1 mt-2">
