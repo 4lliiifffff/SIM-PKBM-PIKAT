@@ -1,4 +1,5 @@
 @props([
+    'id' => null,
     'name' => 'gambar',
     'label' => null,
     'default' => null,
@@ -11,36 +12,61 @@
     'compress' => true,
     'maxDimension' => 1920,
     'compressionQuality' => 0.82,
+    'maxSize' => null,
 ])
 
 @php
     $inputName = ($name !== 'gambar') ? $name : ($attributes->get('nama') ?? $attributes->get('name') ?? 'gambar');
+    $inputId = $id ?? $attributes->get('id') ?? ('dropzone_' . \Illuminate\Support\Str::slug($inputName, '_') . '_' . \Illuminate\Support\Str::random(6));
     $inputLabel = $label ?? $attributes->get('label') ?? null;
     $defaultPreview = $default ?? null;
     $acceptTypes = $accept ?? 'image/*';
-    $isRequired = isset($required) && $required;
+    $isRequired = filter_var($required ?? false, FILTER_VALIDATE_BOOLEAN);
     $isImageOnly = str_contains($acceptTypes, 'image') && !str_contains($acceptTypes, 'pdf') && !str_contains($acceptTypes, 'doc') && !str_contains($acceptTypes, '*/*');
     $hintText = $hint ?? $attributes->get('petunjuk') ?? ($isImageOnly ? 'Format: JPG, PNG, WebP (Maks. 5MB)' : 'Format: PDF, JPG, PNG (Maks. 5MB)');
     $heightClass = $height ?? 'h-36';
     $enableCrop = filter_var($crop ?? true, FILTER_VALIDATE_BOOLEAN) && $isImageOnly;
     $initialAspect = $aspectRatio ?? 'free';
     $enableAutoCompress = filter_var($compress ?? true, FILTER_VALIDATE_BOOLEAN);
+
+    // Deteksi batas ukuran maksimal (MB) dari prop maxSize atau teks hint (misal "Maks. 2MB" / "Max 5MB")
+    $resolvedMaxSizeMb = is_numeric($maxSize) ? (float) $maxSize : null;
+    if ($resolvedMaxSizeMb === null && is_string($hintText) && preg_match('/(?:maks\.?|max\.?)\s*(\d+(?:\.\d+)?)\s*mb/i', $hintText, $matches)) {
+        $resolvedMaxSizeMb = (float) $matches[1];
+    }
+    if ($resolvedMaxSizeMb === null && is_string($inputLabel) && preg_match('/(?:maks\.?|max\.?)\s*(\d+(?:\.\d+)?)\s*mb/i', $inputLabel, $matches)) {
+        $resolvedMaxSizeMb = (float) $matches[1];
+    }
+    $resolvedMaxSizeMb = $resolvedMaxSizeMb ?? 5.0;
 @endphp
 
 <div x-data="{
         isHovering: false,
-        previewUrl: '{{ $defaultPreview }}',
+        previewUrl: @js($defaultPreview ?? ''),
         fileName: '',
         fileSize: '',
         fileType: 'image/jpeg',
         isDocFile: false,
+        errorMsg: '',
+        acceptRule: @js($acceptTypes),
+        maxSizeMb: {{ $resolvedMaxSizeMb }},
+        inputName: @js($inputName),
         showCropModal: false,
         cropper: null,
         cropImageSrc: '',
         zoomLevel: 1,
-        activeAspect: '{{ $initialAspect }}',
+        activeAspect: @js($initialAspect),
         scaleX: 1,
         scaleY: 1,
+
+        bukaDialogFile(e) {
+            if (e && e.target && e.target.closest('button')) {
+                return;
+            }
+            if (this.$refs.fileInput) {
+                this.$refs.fileInput.click();
+            }
+        },
 
         ensureCropperLoaded(callback) {
             if (window.Cropper) {
@@ -77,6 +103,62 @@
             const sizes = ['B', 'KB', 'MB', 'GB'];
             const i = Math.floor(Math.log(bytes) / Math.log(k));
             return `${parseFloat((bytes / Math.pow(k, i)).toFixed(dm))} ${sizes[i]}`;
+        },
+
+        validasiBerkas(file) {
+            this.errorMsg = '';
+            if (!file) return false;
+
+            // 1. Validasi format sesuai atribut accept
+            const rule = (this.acceptRule || '').trim();
+            if (rule && rule !== '*' && rule !== '*/*') {
+                const tokens = rule.split(',').map(t => t.trim().toLowerCase()).filter(Boolean);
+                const mime = (file.type || '').toLowerCase();
+                const ext = file.name.includes('.') ? ('.' + file.name.split('.').pop().toLowerCase()) : '';
+
+                const cocok = tokens.some((token) => {
+                    if (token === '*/*') return true;
+                    if (token.startsWith('.')) return ext === token;
+                    if (token.endsWith('/*')) {
+                        const prefix = token.slice(0, -1);
+                        return mime.startsWith(prefix);
+                    }
+                    if (token === 'image/jpg' && mime === 'image/jpeg') return true;
+                    if (token === 'image/jpeg' && (mime === 'image/jpeg' || ext === '.jpg' || ext === '.jpeg')) return true;
+                    return mime === token;
+                });
+
+                if (!cocok) {
+                    this.errorMsg = 'Format berkas tidak didukung. Mohon unggah berkas sesuai format yang diizinkan.';
+                    return false;
+                }
+            }
+
+            // 2. Validasi ukuran maksimal (MB)
+            const maxBytes = this.maxSizeMb * 1024 * 1024;
+            if (this.maxSizeMb > 0 && file.size > maxBytes) {
+                this.errorMsg = `Ukuran berkas (${this.formatBytes(file.size)}) melebihi batas maksimal ${this.maxSizeMb} MB.`;
+                return false;
+            }
+
+            return true;
+        },
+
+        sinkronkanFileKeInput(activeFile) {
+            if (!this.$refs.fileInput) return;
+            try {
+                const container = new DataTransfer();
+                if (activeFile) {
+                    container.items.add(activeFile);
+                }
+                this.$refs.fileInput.files = container.files;
+            } catch (err) {
+                // Fallback browser lama yang tidak mendukung DataTransfer
+            }
+            this.$dispatch('dropzone-change', {
+                file: activeFile || null,
+                name: this.inputName
+            });
         },
 
         compressImage(file, callback) {
@@ -149,24 +231,31 @@
 
         handleDrop(e) {
             this.isHovering = false;
-            if (e.dataTransfer.files.length > 0) {
-                const file = e.dataTransfer.files[0];
-                this.processFile(file);
+            if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+                this.processFile(e.dataTransfer.files[0]);
             }
         },
 
         handleFileSelect(e) {
-            if (e.target.files.length > 0) {
+            if (e.target && e.target.files && e.target.files.length > 0) {
                 this.processFile(e.target.files[0]);
             }
         },
 
         processFile(file) {
+            if (!this.validasiBerkas(file)) {
+                if (this.$refs.fileInput) {
+                    this.$refs.fileInput.value = '';
+                }
+                this.$dispatch('dropzone-change', { file: null, name: this.inputName });
+                return;
+            }
+
             this.fileName = file.name;
             this.fileSize = this.formatBytes(file.size);
             this.fileType = file.type || '';
 
-            if (file.type.startsWith('image/')) {
+            if (file.type && file.type.startsWith('image/')) {
                 this.isDocFile = false;
                 const autoCompress = {{ $enableAutoCompress ? 'true' : 'false' }};
 
@@ -176,15 +265,15 @@
                     this.fileType = activeFile.type || '';
 
                     const reader = new FileReader();
-                    reader.onload = (e) => {
-                        this.cropImageSrc = e.target.result;
+                    reader.onload = (ev) => {
+                        this.cropImageSrc = ev.target.result;
                         @if($enableCrop)
+                            this.previewUrl = ev.target.result;
+                            this.sinkronkanFileKeInput(activeFile);
                             this.openCropper();
                         @else
-                            this.previewUrl = e.target.result;
-                            const container = new DataTransfer();
-                            container.items.add(activeFile);
-                            this.$refs.fileInput.files = container.files;
+                            this.previewUrl = ev.target.result;
+                            this.sinkronkanFileKeInput(activeFile);
                         @endif
                     };
                     reader.readAsDataURL(activeFile);
@@ -200,9 +289,7 @@
             } else {
                 this.isDocFile = true;
                 this.previewUrl = '';
-                const container = new DataTransfer();
-                container.items.add(file);
-                this.$refs.fileInput.files = container.files;
+                this.sinkronkanFileKeInput(file);
             }
         },
 
@@ -211,6 +298,7 @@
             this.ensureCropperLoaded(() => {
                 this.$nextTick(() => {
                     const img = this.$refs.cropperImg;
+                    if (!img) return;
                     img.src = this.cropImageSrc;
                     if (this.cropper) {
                         this.cropper.destroy();
@@ -229,7 +317,7 @@
                         responsive: true,
                         restore: false,
                         zoomOnWheel: true,
-                        crop: (event) => {
+                        crop: () => {
                             const data = this.cropper.getImageData();
                             if (data && data.naturalWidth) {
                                 this.zoomLevel = Number((data.width / data.naturalWidth).toFixed(2));
@@ -320,9 +408,7 @@
                     const croppedFile = new File([blob], cleanName, { type: mime });
                     this.fileName = cleanName;
                     this.fileSize = this.formatBytes(blob.size) + ' (Disesuaikan)';
-                    const container = new DataTransfer();
-                    container.items.add(croppedFile);
-                    this.$refs.fileInput.files = container.files;
+                    this.sinkronkanFileKeInput(croppedFile);
                 }
             }, mime, 0.85);
 
@@ -338,18 +424,23 @@
         },
 
         removeFile(e) {
-            e.stopPropagation();
+            if (e) e.stopPropagation();
             this.previewUrl = '';
             this.fileName = '';
             this.fileSize = '';
+            this.errorMsg = '';
             this.isDocFile = false;
-            this.$refs.fileInput.value = '';
+            if (this.$refs.fileInput) {
+                this.$refs.fileInput.value = '';
+            }
+            this.$dispatch('dropzone-change', { file: null, name: this.inputName });
         }
     }"
-    class="w-full">
+    class="w-full"
+    data-dropzone-wrapper>
 
     @if($inputLabel)
-        <label class="block text-[11px] font-bold text-muted-600 uppercase tracking-wider mb-1.5">
+        <label for="{{ $inputId }}" class="block text-[11px] font-bold text-muted-600 uppercase tracking-wider mb-1.5 cursor-pointer">
             {{ $inputLabel }}
             @if($isRequired)
                 <span class="text-rose-500">*</span>
@@ -357,48 +448,75 @@
         </label>
     @endif
 
-    <div @dragover.prevent="isHovering = true"
+    {{-- Input file asli disembunyikan 100% lintas browser (sr-only + inline style pengaman) agar tombol native tidak pernah muncul --}}
+    <input type="file"
+           id="{{ $inputId }}"
+           x-ref="fileInput"
+           name="{{ $inputName }}"
+           accept="{{ $acceptTypes }}"
+           @change="handleFileSelect($event)"
+           class="sr-only"
+           style="position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0;opacity:0;pointer-events:none;"
+           {{ $isRequired ? 'required' : '' }}>
+
+    {{-- Area Dropzone Interaktif --}}
+    <div @click="bukaDialogFile($event)"
+         @dragover.prevent="isHovering = true"
          @dragleave.prevent="isHovering = false"
          @drop.prevent="handleDrop($event)"
-         class="relative border-2 border-dashed rounded-2xl p-4 text-center transition-all cursor-pointer overflow-hidden group min-h-[110px] flex flex-col items-center justify-center"
-         :class="isHovering ? 'border-navy-900 bg-navy-50/80 ring-4 ring-navy-900/10 scale-[1.01]' : 'border-surface-border bg-slate-50/70 hover:border-navy-800 hover:bg-slate-100/80'">
+         role="button"
+         tabindex="0"
+         @keydown.enter.prevent="bukaDialogFile($event)"
+         @keydown.space.prevent="bukaDialogFile($event)"
+         class="relative border-2 border-dashed rounded-2xl p-3.5 text-center transition-all cursor-pointer overflow-hidden group min-h-[112px] flex flex-col items-center justify-center"
+         :class="errorMsg
+            ? 'border-rose-400 bg-rose-50/60'
+            : (isHovering
+                ? 'border-navy-900 bg-navy-50/80 ring-4 ring-navy-900/10 scale-[1.01]'
+                : 'border-surface-border bg-slate-50/70 hover:border-navy-800 hover:bg-slate-100/80')">
 
-        <input type="file"
-               x-ref="fileInput"
-               name="{{ $inputName }}"
-               accept="{{ $acceptTypes }}"
-               @change="handleFileSelect($event)"
-               class="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10"
-               {{ $isRequired ? 'required' : '' }}>
-
-        {{-- Preview Gambar --}}
+        {{-- Preview Gambar Terpilih / Bawaan --}}
         <template x-if="previewUrl && !isDocFile">
-            <div class="relative w-full {{ $heightClass }} rounded-xl overflow-hidden border border-surface-border bg-slate-900 shadow-sm group/preview">
-                <img :src="previewUrl" class="w-full h-full object-cover">
-                
-                {{-- Overlay Opsi Foto --}}
-                <div class="absolute inset-0 bg-black/60 flex flex-wrap items-center justify-center gap-2 opacity-0 group-hover/preview:opacity-100 transition-opacity p-2 z-20">
-                    @if($enableCrop)
-                        <button type="button" 
-                                @click.stop="cropImageSrc = previewUrl; openCropper()"
-                                class="min-h-[36px] px-3 py-1.5 bg-navy-800 hover:bg-navy-700 text-white rounded-lg text-xs font-bold shadow-md flex items-center gap-1.5 transition-transform active:scale-95">
-                            <x-komponen.ikon nama="photo" kelas="w-3.5 h-3.5" />
-                            <span>Potong / Edit</span>
+            <div class="w-full space-y-2.5">
+                <div class="relative w-full {{ $heightClass }} rounded-xl overflow-hidden border border-surface-border bg-slate-900 shadow-xs">
+                    <img :src="previewUrl" alt="Pratinjau berkas" class="w-full h-full object-cover">
+                </div>
+
+                {{-- Bar Info Berkas & Tombol Aksi (Selalu terlihat di Desktop & Mobile) --}}
+                <div class="w-full px-3 py-2 bg-white border border-surface-border rounded-xl flex flex-wrap items-center justify-between gap-2 text-left">
+                    <div class="min-w-0 flex-1">
+                        <p class="text-xs font-bold text-ink-900 truncate" x-text="fileName || 'Gambar Terpasang'"></p>
+                        <p class="text-[10px] text-muted-500 font-mono" x-text="fileSize || 'Klik area atau tombol Ganti untuk memperbarui'"></p>
+                    </div>
+                    <div class="flex items-center gap-1.5 shrink-0">
+                        <button type="button"
+                                @click.stop="$refs.fileInput.click()"
+                                class="min-h-[34px] px-2.5 py-1 bg-slate-100 hover:bg-slate-200 text-ink-900 border border-surface-border rounded-lg text-[11px] font-bold transition-colors cursor-pointer">
+                            Ganti
                         </button>
-                    @endif
-                    <button type="button" 
-                            @click.stop="removeFile($event)"
-                            class="min-h-[36px] px-3 py-1.5 bg-rose-600 hover:bg-rose-700 text-white rounded-lg text-xs font-bold shadow-md flex items-center gap-1.5 transition-transform active:scale-95">
-                        <x-komponen.ikon nama="trash" kelas="w-3.5 h-3.5" />
-                        <span>Hapus</span>
-                    </button>
+                        @if($enableCrop)
+                            <button type="button"
+                                    @click.stop="cropImageSrc = previewUrl; openCropper()"
+                                    class="min-h-[34px] px-2.5 py-1 bg-navy-800 hover:bg-navy-700 text-white rounded-lg text-[11px] font-bold inline-flex items-center gap-1 transition-colors cursor-pointer">
+                                <x-komponen.ikon nama="photo" kelas="w-3.5 h-3.5" />
+                                <span>Potong</span>
+                            </button>
+                        @endif
+                        <button type="button"
+                                @click.stop="removeFile($event)"
+                                class="min-h-[34px] px-2.5 py-1 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 rounded-lg text-[11px] font-bold inline-flex items-center gap-1 transition-colors cursor-pointer"
+                                title="Hapus Berkas">
+                            <x-komponen.ikon nama="trash" kelas="w-3.5 h-3.5" />
+                            <span>Hapus</span>
+                        </button>
+                    </div>
                 </div>
             </div>
         </template>
 
         {{-- Preview Dokumen / PDF Terpilih --}}
         <template x-if="fileName && isDocFile">
-            <div class="w-full py-3 px-4 bg-white border border-emerald-200 rounded-xl flex items-center justify-between gap-3 shadow-2xs z-20">
+            <div class="w-full py-2.5 px-3.5 bg-white border border-emerald-200 rounded-xl flex items-center justify-between gap-3 shadow-2xs">
                 <div class="flex items-center gap-3 min-w-0 text-left">
                     <div class="w-9 h-9 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200 flex items-center justify-center flex-shrink-0">
                         <x-komponen.ikon nama="check" kelas="w-5 h-5" />
@@ -408,28 +526,41 @@
                         <p class="text-[10px] text-muted-500 font-mono" x-text="fileSize ? fileSize : 'Dokumen Terlampir'"></p>
                     </div>
                 </div>
-                <button type="button" 
-                        @click.stop="removeFile($event)"
-                        class="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors flex-shrink-0"
-                        title="Hapus Dokumen">
-                    <x-komponen.ikon nama="trash" kelas="w-4 h-4" />
-                </button>
+                <div class="flex items-center gap-1.5 shrink-0">
+                    <button type="button"
+                            @click.stop="$refs.fileInput.click()"
+                            class="min-h-[34px] px-2.5 py-1 bg-slate-100 hover:bg-slate-200 text-ink-900 border border-surface-border rounded-lg text-[11px] font-bold transition-colors cursor-pointer">
+                        Ganti
+                    </button>
+                    <button type="button"
+                            @click.stop="removeFile($event)"
+                            class="min-h-[34px] p-1.5 text-rose-600 hover:bg-rose-50 border border-rose-200 rounded-lg transition-colors flex-shrink-0 cursor-pointer"
+                            title="Hapus Dokumen">
+                        <x-komponen.ikon nama="trash" kelas="w-4 h-4" />
+                    </button>
+                </div>
             </div>
         </template>
 
         {{-- Tampilan Standar Belum Ada File --}}
         <template x-if="!previewUrl && !fileName">
-            <div class="flex flex-col items-center justify-center space-y-2 pointer-events-none">
+            <div class="flex flex-col items-center justify-center space-y-2 pointer-events-none py-1">
                 <div class="w-10 h-10 rounded-full bg-white border border-surface-border flex items-center justify-center text-navy-900 group-hover:scale-110 transition-transform shadow-2xs">
                     <x-komponen.ikon nama="upload" kelas="w-5 h-5 text-navy-900" />
                 </div>
-                <p class="text-xs font-semibold text-ink-900 leading-tight">
-                    <span class="text-navy-900 font-bold">Tarik & Lepas Berkas</span> atau <span class="text-gold-600 underline">Pilih File</span>
+                <p class="text-xs font-semibold text-ink-900 leading-tight" x-show="!isHovering">
+                    <span class="text-navy-900 font-bold">Tarik &amp; Lepas Berkas</span> atau <span class="text-gold-600 underline">Pilih File</span>
                 </p>
-                <p class="text-[10px] text-muted-500 truncate max-w-full px-2" x-text="'{{ $hintText }}'"></p>
+                <p class="text-xs font-bold text-navy-900 leading-tight" x-show="isHovering" x-cloak>
+                    Lepaskan berkas di sini...
+                </p>
+                <p class="text-[10px] text-muted-500 max-w-full px-2 leading-snug">{{ $hintText }}</p>
             </div>
         </template>
     </div>
+
+    {{-- Pesan Error Validasi Client-Side --}}
+    <p x-show="errorMsg" x-cloak x-text="errorMsg" class="text-[11px] font-semibold text-rose-600 mt-1.5"></p>
 
     {{-- CROPPER MODAL (BEBAS DARI BACKDROP BLUR) --}}
     @if($enableCrop)
@@ -442,10 +573,10 @@
              x-transition:leave-start="opacity-100"
              x-transition:leave-end="opacity-0"
              class="fixed inset-0 z-[999] overflow-y-auto bg-slate-950/80 flex items-center justify-center p-4">
-            
+
             <div @click.outside="closeCropModal()"
                  class="bg-white rounded-2xl shadow-2xl border border-surface-border w-full max-w-3xl overflow-hidden flex flex-col max-h-[90vh]">
-                
+
                 {{-- Header --}}
                 <div class="px-5 py-3.5 border-b border-surface-border flex items-center justify-between bg-slate-50">
                     <div class="flex items-center gap-2">
@@ -453,7 +584,7 @@
                             <x-komponen.ikon nama="photo" kelas="w-4 h-4" />
                         </span>
                         <div>
-                            <h3 class="text-sm font-bold text-ink-900">Potong & Atur Gambar</h3>
+                            <h3 class="text-sm font-bold text-ink-900">Potong &amp; Atur Gambar</h3>
                             <p class="text-[10px] text-muted-500">Sesuaikan area potong, tingkat zoom, dan rotasi foto</p>
                         </div>
                     </div>
@@ -469,21 +600,20 @@
 
                 {{-- Toolbar Controls --}}
                 <div class="p-4 bg-slate-50 border-t border-surface-border space-y-3">
-                    
+
                     {{-- Row 1: Zoom Slider & Aspect Ratio --}}
                     <div class="flex flex-wrap items-center justify-between gap-4">
-                        {{-- Zoom Slider --}}
                         <div class="flex items-center gap-2 flex-1 min-w-[240px]">
                             <span class="text-[10px] font-bold text-muted-600 uppercase tracking-wider min-w-[42px]">Zoom</span>
                             <button type="button" @click="zoomOut()" class="p-1.5 bg-white border border-surface-border hover:bg-slate-100 rounded-lg text-slate-700 shadow-2xs">
                                 <x-komponen.ikon nama="x" kelas="w-3.5 h-3.5" />
                             </button>
-                            <input type="range" 
-                                   min="0.1" 
-                                   max="3" 
-                                   step="0.01" 
-                                   :value="zoomLevel" 
-                                   @input="handleZoomSlider($event)" 
+                            <input type="range"
+                                   min="0.1"
+                                   max="3"
+                                   step="0.01"
+                                   :value="zoomLevel"
+                                   @input="handleZoomSlider($event)"
                                    class="w-full accent-navy-800 cursor-pointer h-1.5 bg-slate-200 rounded-lg appearance-none">
                             <button type="button" @click="zoomIn()" class="p-1.5 bg-white border border-surface-border hover:bg-slate-100 rounded-lg text-slate-700 shadow-2xs">
                                 <x-komponen.ikon nama="plus" kelas="w-3.5 h-3.5" />
@@ -491,19 +621,21 @@
                             <span class="text-xs font-mono font-bold text-navy-900 w-10 text-right" x-text="Math.round(zoomLevel * 100) + '%'"></span>
                         </div>
 
-                        {{-- Aspect Ratio Selectors --}}
                         <div class="flex items-center gap-1 bg-white border border-surface-border p-1 rounded-xl shadow-2xs">
                             <span class="text-[9px] font-bold text-muted-500 uppercase px-2">Rasio:</span>
-                            <button type="button" @click="setAspectRatio('free', NaN)" 
+                            <button type="button" @click="setAspectRatio('free', NaN)"
                                     :class="activeAspect === 'free' ? 'bg-navy-800 text-white font-bold' : 'text-slate-600 hover:bg-slate-100'"
                                     class="px-2.5 py-1 rounded-lg text-xs transition-colors">Bebas</button>
-                            <button type="button" @click="setAspectRatio('1:1', 1)" 
+                            <button type="button" @click="setAspectRatio('1:1', 1)"
                                     :class="activeAspect === '1:1' || activeAspect === '1' ? 'bg-navy-800 text-white font-bold' : 'text-slate-600 hover:bg-slate-100'"
                                     class="px-2.5 py-1 rounded-lg text-xs transition-colors">1:1</button>
-                            <button type="button" @click="setAspectRatio('4:3', 4/3)" 
+                            <button type="button" @click="setAspectRatio('3:4', 3/4)"
+                                    :class="activeAspect === '3:4' ? 'bg-navy-800 text-white font-bold' : 'text-slate-600 hover:bg-slate-100'"
+                                    class="px-2.5 py-1 rounded-lg text-xs transition-colors">3:4</button>
+                            <button type="button" @click="setAspectRatio('4:3', 4/3)"
                                     :class="activeAspect === '4:3' ? 'bg-navy-800 text-white font-bold' : 'text-slate-600 hover:bg-slate-100'"
                                     class="px-2.5 py-1 rounded-lg text-xs transition-colors">4:3</button>
-                            <button type="button" @click="setAspectRatio('16:9', 16/9)" 
+                            <button type="button" @click="setAspectRatio('16:9', 16/9)"
                                     :class="activeAspect === '16:9' ? 'bg-navy-800 text-white font-bold' : 'text-slate-600 hover:bg-slate-100'"
                                     class="px-2.5 py-1 rounded-lg text-xs transition-colors">16:9</button>
                         </div>
@@ -512,42 +644,36 @@
                     {{-- Row 2: Rotate & Flip Tools --}}
                     <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-200">
                         <div class="flex items-center gap-1.5">
-                            {{-- Rotate Left --}}
                             <button type="button" @click="rotate(-90)" title="Putar Kiri 90°"
                                     class="px-2.5 py-1.5 bg-white border border-surface-border hover:bg-slate-100 rounded-lg text-xs font-medium text-slate-700 flex items-center gap-1 shadow-2xs">
                                 <x-komponen.ikon nama="arrow-left" kelas="w-3.5 h-3.5" />
                                 <span>-90°</span>
                             </button>
-                            {{-- Rotate Right --}}
                             <button type="button" @click="rotate(90)" title="Putar Kanan 90°"
                                     class="px-2.5 py-1.5 bg-white border border-surface-border hover:bg-slate-100 rounded-lg text-xs font-medium text-slate-700 flex items-center gap-1 shadow-2xs">
                                 <x-komponen.ikon nama="arrow-right" kelas="w-3.5 h-3.5" />
                                 <span>+90°</span>
                             </button>
-                            {{-- Flip X --}}
                             <button type="button" @click="flipX()" title="Cermin Horisontal"
                                     class="px-2.5 py-1.5 bg-white border border-surface-border hover:bg-slate-100 rounded-lg text-xs font-medium text-slate-700 flex items-center gap-1 shadow-2xs">
                                 ↔ Cermin X
                             </button>
-                            {{-- Flip Y --}}
                             <button type="button" @click="flipY()" title="Cermin Vertikal"
                                     class="px-2.5 py-1.5 bg-white border border-surface-border hover:bg-slate-100 rounded-lg text-xs font-medium text-slate-700 flex items-center gap-1 shadow-2xs">
                                 ↕ Cermin Y
                             </button>
-                            {{-- Reset --}}
                             <button type="button" @click="resetCrop()" title="Reset Posisi"
                                     class="px-2.5 py-1.5 bg-amber-50 border border-amber-200 hover:bg-amber-100 rounded-lg text-xs font-semibold text-amber-800 flex items-center gap-1 shadow-2xs">
                                 ↺ Reset
                             </button>
                         </div>
 
-                        {{-- Apply & Cancel Buttons --}}
                         <div class="flex items-center gap-2">
-                            <button type="button" @click="closeCropModal()" 
+                            <button type="button" @click="closeCropModal()"
                                     class="min-h-[44px] px-4 py-2 border border-surface-border hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold transition-colors">
                                 Batal
                             </button>
-                            <button type="button" @click="applyCrop()" 
+                            <button type="button" @click="applyCrop()"
                                     class="min-h-[44px] px-5 py-2 bg-navy-800 hover:bg-navy-700 text-white rounded-xl text-xs font-bold shadow-md transition-transform active:scale-95 flex items-center gap-1.5">
                                 <x-komponen.ikon nama="check" kelas="w-4 h-4" />
                                 <span>Terapkan Potongan</span>

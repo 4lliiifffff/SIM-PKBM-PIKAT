@@ -85,9 +85,11 @@
                     </div>
                     <div>
                         @include('komponen.ui.drag-drop-upload', [
+                            'id' => 'pasfoto_murid_buat',
                             'name' => 'pasfoto',
                             'label' => 'Pasfoto Resmi Murid (JPEG/PNG/WebP, Max 2MB)',
-                            'accept' => 'image/*',
+                            'accept' => 'image/jpeg,image/png,image/webp',
+                            'maxSize' => 2,
                             'aspectRatio' => '3:4',
                             'hint' => 'Rasio 3:4 (Pasfoto). Format: JPG, PNG, WebP (Maks. 2MB)',
                             'height' => 'h-32'

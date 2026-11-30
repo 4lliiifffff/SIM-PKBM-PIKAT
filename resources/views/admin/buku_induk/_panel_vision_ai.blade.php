@@ -263,21 +263,26 @@
         @endif
     </div>
 
-    {{-- Baris Aksi Unggah & Tombol Pindai --}}
-    <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-center">
-        <div class="sm:col-span-8">
-            <input type="file"
-                   @change="pilihBerkas($event)"
-                   accept="image/jpeg,image/png,image/webp,application/pdf"
-                   class="block w-full text-xs text-muted-600 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border file:border-amber-300 file:text-xs file:font-bold file:bg-white file:text-ink-900 hover:file:bg-amber-50 cursor-pointer border border-surface-border rounded-lg bg-white p-1">
-            <span class="text-[10px] text-muted-400 mt-1 block">Format: Foto JPG, PNG, WebP atau berkas PDF (Maks. 5MB)</span>
+    {{-- Baris Aksi Unggah (Drag & Drop Terstandarisasi) & Tombol Pindai --}}
+    <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
+        <div class="sm:col-span-8" @dropzone-change="fileDokumen = $event.detail.file">
+            @include('komponen.ui.drag-drop-upload', [
+                'id' => 'vision_ai_dokumen_' . $modePanel,
+                'name' => 'dokumen_vision_ai',
+                'accept' => 'image/jpeg,image/png,image/webp,application/pdf',
+                'maxSize' => 5,
+                'crop' => false,
+                'compress' => false,
+                'height' => 'h-28',
+                'hint' => 'Format: Foto JPG, PNG, WebP atau berkas PDF (Maks. 5MB)',
+            ])
         </div>
 
         <div class="sm:col-span-4">
             <button type="button"
                     @click="prosesScan()"
                     :disabled="memindai || !fileDokumen"
-                    class="w-full min-h-[44px] inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-ink-900 hover:bg-ink-800 text-white text-xs font-bold transition-all shadow-xs disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer">
+                    class="w-full min-h-[44px] inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-ink-900 hover:bg-ink-800 text-white text-xs font-bold transition-all shadow-xs disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer">
                 <x-komponen.ikon nama="sparkles" kelas="w-4 h-4 text-amber-400" ::class="memindai ? 'animate-spin' : ''" />
                 <span x-text="memindai ? 'Memindai Dokumen...' : 'Pindai & Isi Otomatis'"></span>
             </button>
