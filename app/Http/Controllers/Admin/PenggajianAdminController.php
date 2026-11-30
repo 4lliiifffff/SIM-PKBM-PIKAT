@@ -124,7 +124,7 @@ class PenggajianAdminController extends Controller
         }
 
         $request->validate([
-            'file_presensi' => 'required|file|mimes:csv,txt,json,xlsx,xls|max:5120',
+            'file_presensi' => 'required|file|mimes:csv,txt,json|max:5120',
         ]);
 
         $file = $request->file('file_presensi');
@@ -135,6 +135,34 @@ class PenggajianAdminController extends Controller
             if ($ext === 'json') {
                 $content = file_get_contents($file->getRealPath());
                 $json = json_decode((string) $content, true);
+                if (! is_array($json)) {
+                    return back()->with('error', 'Format berkas JSON presensi tidak valid.');
+                }
+
+                if (($json['jenis_pengeluaran'] ?? null) === 'honor_pegawai') {
+                    return back()->with('error', 'Berkas ini adalah rekap kas pegawai. Silakan impor melalui menu Keuangan > Impor Kas Pegawai Presensi.');
+                }
+
+                // Validasi kecocokan periode bulan & tahun jika tersedia dalam payload JSON
+                if (! empty($json['periode']['bulan']) && ! empty($json['periode']['tahun'])) {
+                    $fileBulan = (int) $json['periode']['bulan'];
+                    $fileTahun = (int) $json['periode']['tahun'];
+                    if ($fileBulan !== (int) $penggajian->periode_bulan || $fileTahun !== (int) $penggajian->periode_tahun) {
+                        return back()->with('error', "Periode berkas presensi ({$fileBulan}/{$fileTahun}) tidak sesuai dengan periode draf penggajian ({$penggajian->periode_bulan}/{$penggajian->periode_tahun}).");
+                    }
+                }
+
+                // Validasi kecocokan identitas tutor jika email tersedia pada kedua sisi
+                $penggajian->loadMissing('tutor');
+                $fileEmail = strtolower(trim((string) ($json['tutor']['email'] ?? '')));
+                $tutorEmail = strtolower(trim((string) ($penggajian->tutor?->email ?? '')));
+                if ($fileEmail !== '' && $tutorEmail !== '' && $fileEmail !== $tutorEmail) {
+                    $fileNama = (string) ($json['tutor']['nama'] ?? $fileEmail);
+                    $tutorNama = (string) ($penggajian->tutor?->nama ?? $tutorEmail);
+
+                    return back()->with('error', "Berkas presensi milik '{$fileNama}' tidak sesuai dengan tutor pada slip gaji ini ('{$tutorNama}').");
+                }
+
                 $daftarSesi = $json['data'] ?? $json['sesi_mengajar'] ?? $json ?? [];
             } else {
                 // Parsing CSV / TXT sederhana

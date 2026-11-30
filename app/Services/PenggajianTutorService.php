@@ -113,8 +113,8 @@ class PenggajianTutorService
      */
     public function importDurasiMengajarPresensi(PenggajianTutor $payroll, array $daftarSesiMengajar): void
     {
-        // Hapus data tutorial lama hasil import presensi
-        $payroll->details()->where('jenis_kegiatan', 'tutorial')->where('sumber_data', 'import_presensi')->delete();
+        // Hapus data lama hasil import presensi (baik sesi mengajar maupun rapat/lembur)
+        $payroll->details()->where('sumber_data', 'import_presensi')->delete();
 
         $skItems = SkPenggajianItem::where('sk_penggajian_tutor_id', $payroll->sk_penggajian_tutor_id)->get();
 
@@ -133,8 +133,16 @@ class PenggajianTutorService
             $volume = 1;
             $tarif = 0.0;
             $deskripsi = 'Tutorial Mengajar';
+            $jenisKegiatan = 'tutorial';
 
-            if ($jenis === 'komunitas') {
+            // 1. Identifikasi Sesi Rapat / Lembur / Tugas Tambahan dari Presensi Pikat
+            if (in_array($jenis, ['rapat', 'lembur', 'tugas_tambahan'], true)) {
+                $matchedItem = $skItems->firstWhere('kode_item', 'RAPAT_KOORDINASI')
+                    ?? $skItems->firstWhere('kode_item', 'TUGAS_TAMBAHAN');
+                $jenisKegiatan = in_array($jenis, ['rapat', 'lembur'], true) ? 'rapat' : 'tugas_tambahan';
+                $deskripsi = $kategoriNama ?: ($matchedItem?->nama_layanan ?? 'Kehadiran Rapat Koordinasi / Lembur');
+                $durasi = $durasi ?: 120;
+            } elseif ($jenis === 'komunitas') {
                 if ($isAbk) {
                     $matchedItem = $skItems->firstWhere('kode_item', 'KOM_2JAM_ABK');
                     $deskripsi = 'Tutorial Komunitas ABK (2 Jam)';
@@ -162,7 +170,7 @@ class PenggajianTutorService
                 }
             }
 
-            // Prioritaskan nominal honor terhitung langsung dari sistem presensi (mendukung Flat Pertemuan, dsb.)
+            // Prioritaskan nominal honor terhitung langsung dari sistem presensi (mendukung Flat Pertemuan, Rapat Sesi, dsb.)
             if ($nominalHonorPresensi !== null) {
                 $tarif = $nominalHonorPresensi;
                 $volume = 1;
@@ -183,7 +191,7 @@ class PenggajianTutorService
                 'penggajian_tutor_id' => $payroll->id,
                 'sk_penggajian_item_id' => $matchedItem?->id,
                 'tanggal_kegiatan' => $tanggal,
-                'jenis_kegiatan' => 'tutorial',
+                'jenis_kegiatan' => $jenisKegiatan,
                 'deskripsi' => $deskripsi.(! empty($sesi['keterangan']) ? " - {$sesi['keterangan']}" : ''),
                 'durasi_menit' => $durasi,
                 'is_abk' => $isAbk,

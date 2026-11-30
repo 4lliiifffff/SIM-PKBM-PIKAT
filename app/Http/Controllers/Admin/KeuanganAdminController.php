@@ -653,4 +653,124 @@ class KeuanganAdminController extends Controller
             'akunEkuitas'
         ));
     }
+
+    /**
+     * Impor rekapitulasi honor kehadiran & lembur pegawai dari Presensi Pikat dan catat otomatis ke Buku Kas Umum.
+     */
+    public function importKasPegawaiPresensi(Request $request): RedirectResponse
+    {
+        $request->validate([
+            'file_rekap_pegawai' => 'required|file|mimes:json,csv,txt|max:5120',
+            'tanggal_pembukuan' => 'nullable|date',
+        ]);
+
+        $file = $request->file('file_rekap_pegawai');
+        $ext = strtolower($file->getClientOriginalExtension());
+        $tanggalTrx = $request->input('tanggal_pembukuan') ?: now()->toDateString();
+        $grandTotal = 0.0;
+        $totalPegawai = 0;
+        $totalHariHadir = 0;
+        $totalSesiLembur = 0;
+        $periodeLabel = Carbon::parse($tanggalTrx)->translatedFormat('F Y');
+
+        try {
+            if ($ext === 'json') {
+                $content = file_get_contents($file->getRealPath());
+                $data = json_decode((string) $content, true);
+                if (! is_array($data)) {
+                    return back()->with('error', 'Format berkas JSON tidak valid.');
+                }
+                if (isset($data['tutor']) || (isset($data['jenis_pengeluaran']) && $data['jenis_pengeluaran'] !== 'honor_pegawai')) {
+                    return back()->with('error', 'Berkas JSON ini bukan rekapitulasi kas pegawai. Pastikan Anda mengunduh dari Tab Honor Pegawai di Presensi Pikat.');
+                }
+                if (! empty($data['ringkasan'])) {
+                    $grandTotal = (float) ($data['ringkasan']['grand_total'] ?? 0);
+                    $totalPegawai = (int) ($data['ringkasan']['total_pegawai'] ?? 0);
+                    $totalHariHadir = (int) ($data['ringkasan']['total_hari_hadir'] ?? 0);
+                    $totalSesiLembur = (int) ($data['ringkasan']['total_sesi_lembur'] ?? 0);
+                    $periodeLabel = $data['periode']['label'] ?? $periodeLabel;
+                } elseif (! empty($data['data'])) {
+                    foreach ($data['data'] as $peg) {
+                        $grandTotal += (float) ($peg['total_honor'] ?? 0);
+                        $totalHariHadir += (int) ($peg['hari_hadir'] ?? 0);
+                        $totalSesiLembur += (int) ($peg['sesi_lembur'] ?? 0);
+                        $totalPegawai++;
+                    }
+                }
+            } else {
+                // Parse CSV
+                $handle = fopen($file->getRealPath(), 'r');
+                $header = fgetcsv($handle, 1000, ',');
+                $headerMap = [];
+                if ($header) {
+                    foreach ($header as $idx => $name) {
+                        $headerMap[strtolower(trim((string) $name))] = $idx;
+                    }
+                }
+                while (($row = fgetcsv($handle, 1000, ',')) !== false) {
+                    if (count($row) >= 5) {
+                        $totalIdx = $headerMap['total_honor'] ?? (count($row) - 1);
+                        $hadirIdx = $headerMap['hari_hadir'] ?? 5;
+                        $lemburIdx = $headerMap['sesi_lembur'] ?? 8;
+                        $grandTotal += (float) ($row[$totalIdx] ?? 0);
+                        $totalHariHadir += (int) ($row[$hadirIdx] ?? 0);
+                        $totalSesiLembur += (int) ($row[$lemburIdx] ?? 0);
+                        $totalPegawai++;
+                    }
+                }
+                fclose($handle);
+            }
+
+            if ($grandTotal <= 0) {
+                return back()->with('error', 'Nominal rekapitulasi honor pegawai kosong atau Rp 0.');
+            }
+
+            // Guard idempotensi: cegah pembukuan ganda untuk periode yang sama
+            $existingKas = KeuanganTransaksiKas::where('jenis', 'keluar')
+                ->where('keterangan', 'like', "Honor Kehadiran Staf & Pimpinan Periode {$periodeLabel} (%")
+                ->first();
+
+            if ($existingKas) {
+                return back()->with('error', "Pengeluaran kas honor pegawai periode {$periodeLabel} sudah pernah dibukukan sebelumnya (#{$existingKas->nomor_transaksi}). Hapus transaksi lama terlebih dahulu jika ingin membukukan ulang.");
+            }
+
+            // Temukan atau buat label kategori "Gaji Staf Tata Usaha & Karyawan"
+            $kategori = KeuanganKategoriLabel::firstOrCreate(
+                ['nama_label' => 'Gaji Staf Tata Usaha & Karyawan', 'jenis' => 'keluar'],
+                [
+                    'kode_akun_pemetaan' => '5103',
+                    'kategori_bosp' => 'Honor Tenaga Kependidikan',
+                    'deskripsi' => 'Pembayaran honor kehadiran harian staf tata usaha dan pimpinan lembaga.',
+                    'urutan' => 12,
+                    'is_aktif' => true,
+                ]
+            );
+
+            $nomorTransaksi = KeuanganTransaksiKas::generateNomorTransaksi('keluar');
+            $keterangan = "Honor Kehadiran Staf & Pimpinan Periode {$periodeLabel} (Presensi Pikat: {$totalPegawai} pegawai, {$totalHariHadir} hari hadir sah, {$totalSesiLembur} sesi lembur)";
+
+            DB::beginTransaction();
+            $kas = KeuanganTransaksiKas::create([
+                'nomor_transaksi' => $nomorTransaksi,
+                'tanggal' => $tanggalTrx,
+                'jenis' => 'keluar',
+                'kategori_label_id' => $kategori->id,
+                'label_kategori' => $kategori->nama_label,
+                'nominal' => $grandTotal,
+                'keterangan' => $keterangan,
+                'nama_pihak' => 'Pegawai & Pimpinan PKBM',
+                'created_by' => auth()->id() ?? 1,
+            ]);
+
+            $kas->sinkronkanJurnal('kas_harian');
+            DB::commit();
+
+            return redirect()->route('admin.keuangan.index', ['tab' => 'kas_harian'])
+                ->with('success', "Pengeluaran kas honor pegawai periode {$periodeLabel} sebesar Rp ".number_format($grandTotal, 0, ',', '.')." berhasil dibukukan ke Buku Kas Umum (#{$nomorTransaksi}).");
+        } catch (\Throwable $e) {
+            DB::rollBack();
+
+            return back()->with('error', 'Gagal memproses file rekap honor pegawai: '.$e->getMessage());
+        }
+    }
 }

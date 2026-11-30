@@ -14,7 +14,7 @@
 | **Teknologi Utama** | PHP 8.2+, Laravel 11/12 (MVC), MySQL 8.0, Blade Engine, Tailwind CSS, Alpine.js, Vanilla JS |
 | **Metodologi Pengembangan** | **Agile Development Lifecycle (Metodologi Agile)** |
 | **Pustaka Utama** | `spatie/laravel-permission` (RBAC), `setasign/fpdi` & `setasign/fpdf` (PDF Engine & Merger) |
-| **Terakhir Diperbarui** | 2026-11-11 |
+| **Terakhir Diperbarui** | 2026-11-16 |
 | **Status Keseluruhan** | **Produksi & Terintegrasi Penuh (Implementasi Lengkap REC-01 s.d REC-12 Terverifikasi)** |
 
 ---
@@ -2629,6 +2629,35 @@ esources/views/admin/dashboard.blade.php telah beralih ke status_murid.
   - Migrasi skema database dieksekusi sukses (`2026_11_11_000001_tambah_fitur_peningkatan_operasional_simpikat`).
   - Bundel aset Vite frontend (`npm run build`) berhasil dikompilasi tanpa galat.
   - Seluruh test suite PHPUnit dieksekusi: **220 tests, 220 passed, 925 assertions (100% PASSED)**.
+
+### 5.26 Penyelarasan Bab III Dokumen Formal: Skema Rule-Based System dan Rencana Pengujian (2026-11-16)
+
+Penyesuaian ini menjawab catatan reviewer Seminar Proposal Proyek Akhir yang meminta penjabaran skema logika *Rule-Based System* pada Bab III, khususnya untuk validasi kesiswaan dan perhitungan honorarium tutor, serta penambahan instrumen *User Acceptance Testing* di samping *Black Box Testing*.
+
+- **Subbab Baru Bab III (3.3 dan 3.4)**: Dokumen `docs/Seminar/SEMINAR_PROPOSAL_PROYEK_AKHIR_SIMPIKAT.md`, `docs/Sidang/LAPORAN_SIDANG_PROYEK_AKHIR_SIMPIKAT.md`, dan `docs/laporan/LAPORAN_PROYEK_AKHIR_IMPLEMENTASI_SISTEM.md` kini memuat Skema Logika Rule-Based System (arsitektur komponen, basis aturan validasi kesiswaan R-KS-01 s.d. R-KS-14, basis aturan perhitungan honorarium R-HN-01 s.d. R-HN-16) serta Rencana Pengujian Sistem (Black Box Testing per lima peran pengguna dan instrumen UAT skala Likert empat tingkat untuk 20 responden).
+- **Sumber Aturan yang Diverifikasi**: `app/Http/Requests/PMB/SimpanPendaftaranPmbRequest.php`, `app/Http/Requests/Admin/UpdateBukuIndukRequest.php`, `app/Actions/PMB/TerimaPmbKeBukuIndukAction.php`, `app/Models/Murid.php` (`buatNomorRegisterAbadi()` dan `buatNomorInduk()`), `app/Services/PenggajianTutorService.php`, `app/Models/PenggajianTutor.php` (`hitungUlangTotal()`), `app/Models/SkPenggajianTutor.php` (`getSkAktif()`), serta `database/seeders/SkPenggajianTutorSeeder.php`.
+- **Penyelarasan Fakta Dokumen**: nomor register diselaraskan menjadi `REG-YYYY-NNNNN` (lima digit urut sesuai `Murid::buatNomorRegisterAbadi()`), batas unggah berkas PMB diselaraskan menjadi 5 MB dengan pasfoto Buku Induk 2 MB, klaim validasi keunikan NIK/NISN diperbaiki menjadi jaminan indeks unik basis data, dan struktur Tabel 4.6 diperbaiki dari `buku_induk_register` menjadi tabel `murid` beserta kolom aktual.
+- **Berkas Pendukung**: `scripts/sisip_bab3_rulebased_uat.py` (penyisipan subbab dan penyelarasan fakta) serta `scripts/md_ke_docx.py` (regenerasi berkas `.docx` dari markdown). Versi `.docx` kedua dokumen utama telah diregenerasi pada tanggal yang sama.
+
+### 5.27 Integrasi Menyeluruh Ekosistem Penggajian & Kas Keuangan Lintas Sistem (`presensi-pikat-v2` -> `SIMPIKAT`) (2026-11-19)
+
+- **Latar Belakang & Kebutuhan Integrasi**:
+  Menyusul rilis fitur presensi lembur/rapat dan honor kehadiran harian pegawai (Rp 25.000/hari) pada sistem `presensi-pikat-v2`, diperlukan integrasi dua arah agar data honorarium tutor dan pengeluaran kas lembaga tercatat otomatis di SIMPIKAT tanpa input manual ganda.
+- **Tindakan Rekayasa & Integrasi Terpadu**:
+  1. **Dukungan Sesi Lembur & Rapat Tutor pada Parser Presensi**:
+     - `app/Services/PenggajianTutorService.php`: Memperbarui `importDurasiMengajarPresensi()` untuk mendeteksi sesi berjenis `'rapat'`, `'lembur'`, atau `'tugas_tambahan'`. Sesi ini otomatis dicocokkan ke item SK Poin 7 (`RAPAT_KOORDINASI`) atau Poin 9 (`TUGAS_TAMBAHAN`) dan dicatat sebagai komponen penambah (`jenis_kegiatan = 'rapat'`) pada `penggajian_tutor_detail` tanpa menggelembungkan total menit mengajar KBM.
+     - `app/Http/Controllers/Admin/PenggajianAdminController.php` & `resources/views/admin/penggajian/detail.blade.php`: Memperbarui modal impor presensi untuk mendukung payload JSON/CSV gabungan KBM dan lembur tutor.
+  2. **Otomasi Pencatatan Kas Pengeluaran Honor Pegawai & Pimpinan (Admin & Kepsek)**:
+     - `app/Http/Controllers/Admin/KeuanganAdminController.php`: Menambahkan method `importKasPegawaiPresensi()` untuk memproses file rekapitulasi honor pegawai hasil ekspor Presensi Pikat (`SIMPIKAT_Kas_Pegawai_YYYY_MM.json` / `.csv`).
+     - Sistem otomatis membukukan transaksi pengeluaran kas (`KeuanganTransaksiKas`) dengan kategori `Gaji Staf Tata Usaha & Karyawan` (kode akun 5103) sebesar grand total honor kehadiran sah dan lembur pegawai, lengkap dengan sinkronisasi jurnal akuntansi berimbang (`sinkronkanJurnal`).
+     - `routes/admin.php`: Menambahkan rute `admin.keuangan.kas_pegawai_presensi.import`.
+     - `resources/views/admin/keuangan/index.blade.php`: Menambahkan tombol aksi *Impor Kas Pegawai Presensi* dan modal operasional unggah berkas rekapitulasi.
+  3. **Koneksi Database Sekunder Presensi Pikat**:
+     - `config/database.php`: Menambahkan konfigurasi koneksi sekunder `'presensi'` (`pkbc5947_smart`) untuk mendukung interkoneksi langsung antar-database pada lingkungan Laragon lokal.
+  4. **Automated Testing Suite & Audit Penguatan Integritas (2026-11-27)**:
+     - Menambahkan guard idempotensi anti-pembukuan ganda per periode dan validasi skema `jenis_pengeluaran === 'honor_pegawai'` pada `KeuanganAdminController@importKasPegawaiPresensi`.
+     - Menambahkan validasi kecocokan identitas tutor (`email`) & periode (`bulan`/`tahun`) serta menghapus ekstensi biner `.xlsx`/`.xls` dari parser CSV pada `PenggajianAdminController@importPresensi`.
+     - Menambahkan unit/feature tests di `tests/Feature/ImportPresensiDurasiPenggajianTest.php` (termasuk `test_import_presensi_rejects_mismatched_period_and_wrong_tutor` dan anti-duplikasi kas pegawai) lulus 100% (**5 tests, 36 assertions**).
 
 ---
 

@@ -56,6 +56,16 @@
                 Kelola Kategori Kas
             </x-komponen.ui.tombol>
 
+            {{-- Tombol Impor Kas Pegawai Presensi Pikat --}}
+            <x-komponen.ui.tombol
+                onclick="document.getElementById('modal-impor-kas-pegawai').showModal()"
+                varian="secondary"
+                ukuran="sm"
+                ikon="arrow-down-tray"
+                kelas="w-full sm:w-auto shadow-xs text-indigo-700 bg-indigo-50/70 border-indigo-200 hover:bg-indigo-100">
+                Impor Kas Pegawai Presensi
+            </x-komponen.ui.tombol>
+
             {{-- Tombol Cetak BKU & Laporan Fleksibel --}}
             <x-komponen.ui.tombol
                 onclick="document.getElementById('modal-cetak-keuangan').showModal()"
@@ -1619,6 +1629,53 @@
                     </span>
                 </div>
             </div>
+        </div>
+    </div>
+</x-komponen.ui.modal-operasional>
+
+{{-- MODAL 7: IMPOR KAS HONOR PEGAWAI DARI PRESENSI PIKAT --}}
+<x-komponen.ui.modal-operasional
+    id="modal-impor-kas-pegawai"
+    judul="Impor Rekap Kas Honor Pegawai"
+    subjudul="Integrasi otomatis pembukuan honor kehadiran & lembur pegawai dari Presensi Pikat"
+    ikon="arrow-down-tray"
+    warnaIkon="indigo"
+    lebar="lg"
+    :formAction="route('admin.keuangan.kas_pegawai_presensi.import')"
+    formMethod="POST"
+    enctype="multipart/form-data"
+    teksSubmit="Proses & Catat ke Buku Kas"
+    varianSubmit="primary">
+
+    <div class="space-y-4">
+        {{-- Banner Edukasi Integrasi --}}
+        <div class="p-3.5 rounded-xl bg-indigo-50/80 border border-indigo-200 text-xs text-indigo-900 flex items-start gap-3">
+            <x-komponen.ikon nama="information-circle" kelas="w-5 h-5 text-indigo-600 shrink-0 mt-0.5" />
+            <div class="space-y-1">
+                <p class="font-bold">Integrasi Ekosistem Presensi Pikat</p>
+                <p class="text-slate-600 leading-relaxed">
+                    Unggah berkas rekapitulasi honor pegawai (JSON atau CSV) yang diunduh dari sistem Presensi Pikat (Menu Payroll &gt; Tab Pegawai). Total pengeluaran honor kehadiran harian sah (Rp 25.000/hari) dan sesi lembur/rapat pegawai akan langsung dicatat ke Buku Kas Umum dengan kategori <strong>Gaji Staf Tata Usaha & Karyawan</strong>.
+                </p>
+            </div>
+        </div>
+
+        {{-- Tanggal Pembukuan Transaksi Kas --}}
+        <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Tanggal Pembukuan Kas <span class="text-rose-500">*</span></label>
+            <input type="date" name="tanggal_pembukuan" value="{{ date('Y-m-d') }}" required class="w-full text-xs rounded-xl border-slate-200 focus:border-indigo-600 focus:ring-indigo-600 py-2.5 min-h-[44px]">
+        </div>
+
+        {{-- Unggah File JSON/CSV Rekapitulasi Pegawai --}}
+        <div>
+            <x-komponen.ui.drag-drop-upload
+                name="file_rekap_pegawai"
+                label="Berkas Rekapitulasi Pegawai (JSON / CSV)"
+                accept=".json,.csv,text/csv,application/json"
+                :required="true"
+                hint="Format: JSON atau CSV hasil ekspor Presensi Pikat (Maks. 5MB)"
+                height="h-28"
+                :crop="false"
+            />
         </div>
     </div>
 </x-komponen.ui.modal-operasional>

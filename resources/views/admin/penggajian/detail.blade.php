@@ -468,8 +468,8 @@
 {{-- MODAL 1: Impor Berkas Presensi Pikat --}}
 <x-komponen.ui.modal-operasional
     id="modal-import-presensi"
-    judul="Impor Data Presensi Mengajar (Poin 1 & 2)"
-    subjudul="Integrasi durasi mengajar riil dari presensi-pikat-v2"
+    judul="Impor Data Presensi Mengajar & Lembur (Poin 1, 2, & 7)"
+    subjudul="Integrasi durasi mengajar riil dan sesi rapat/lembur dari presensi-pikat-v2"
     ikon="arrow-down-tray"
     warnaIkon="navy"
     lebar="lg"
@@ -481,8 +481,9 @@
 
     <div class="text-xs text-slate-600 bg-slate-50 p-3.5 rounded-xl border border-slate-200 leading-relaxed">
         <div class="font-bold text-slate-800 mb-1">Format Berkas yang Didukung:</div>
-        <p>1. <strong>JSON File</strong>: Ekspor data sesi presensi mengajar dari <code>presensi-pikat-v2</code>.</p>
-        <p>2. <strong>CSV File</strong>: Format kolom: <code>tanggal, jenis (komunitas/distance_learning), durasi_menit, is_abk (0/1), jumlah_rombel, keterangan</code></p>
+        <p>1. <strong>JSON File</strong>: Ekspor data sesi mengajar &amp; lembur tutor dari <code>presensi-pikat-v2</code>.</p>
+        <p>2. <strong>CSV File</strong>: Format kolom: <code>tanggal, jenis (komunitas/dl/rapat/lembur), durasi_menit, is_abk, jumlah_rombel, keterangan, nominal_honor, kategori_nama</code></p>
+        <p class="mt-1 text-[11px] text-slate-500">Sesi tutorial mengajar otomatis masuk ke Poin 1 &amp; 2, sedangkan sesi rapat dinas/lembur otomatis tercatat ke Tugas Tambahan / Poin 7 SK.</p>
     </div>
 
     <div>

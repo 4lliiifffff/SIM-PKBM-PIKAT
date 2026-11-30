@@ -87,13 +87,13 @@ Route::get('/postingan', [PostinganAdminController::class, 'index'])->name('post
 Route::get('/pesan-masuk', [InboxPesanAdminController::class, 'index'])->name('pesan-masuk');
 Route::get('/inbox-alias', [InboxPesanAdminController::class, 'index'])->name('inbox');
 
-        // PMB & Buku Induk Register Abadi
-        Route::get('/pmb', [PmbAdminController::class, 'index'])->name('pmb.index');
-        Route::get('/pmb/{pmb}', [PmbAdminController::class, 'tampil'])->name('pmb.tampil');
-        Route::patch('/pmb/{pmb}/status', [PmbAdminController::class, 'updateStatus'])->name('pmb.status');
-        Route::post('/pmb/{pmb}/ekstrak-dokumen/{dokumen}', [PmbAdminController::class, 'ekstrakDokumenPmb'])->name('pmb.ekstrak_dokumen');
-        Route::post('/pmb/{pmb}/terima', [PmbAdminController::class, 'terima'])->name('pmb.terima');
-        Route::delete('/pmb/{pmb}', [PmbAdminController::class, 'hapus'])->name('pmb.hapus');
+// PMB & Buku Induk Register Abadi
+Route::get('/pmb', [PmbAdminController::class, 'index'])->name('pmb.index');
+Route::get('/pmb/{pmb}', [PmbAdminController::class, 'tampil'])->name('pmb.tampil');
+Route::patch('/pmb/{pmb}/status', [PmbAdminController::class, 'updateStatus'])->name('pmb.status');
+Route::post('/pmb/{pmb}/ekstrak-dokumen/{dokumen}', [PmbAdminController::class, 'ekstrakDokumenPmb'])->name('pmb.ekstrak_dokumen');
+Route::post('/pmb/{pmb}/terima', [PmbAdminController::class, 'terima'])->name('pmb.terima');
+Route::delete('/pmb/{pmb}', [PmbAdminController::class, 'hapus'])->name('pmb.hapus');
 
 Route::prefix('buku-induk')->name('buku_induk.')->group(function () {
     Route::get('/', [BukuIndukAdminController::class, 'index'])->name('index');
@@ -315,6 +315,7 @@ Route::prefix('akreditasi')->name('akreditasi.')->group(function () {
 Route::prefix('keuangan')->name('keuangan.')->group(function () {
     Route::get('/', [KeuanganAdminController::class, 'index'])->name('index');
     Route::post('/kas-sederhana', [KeuanganAdminController::class, 'simpanKasSederhana'])->name('kas_sederhana.simpan');
+    Route::post('/kas-pegawai-presensi', [KeuanganAdminController::class, 'importKasPegawaiPresensi'])->name('kas_pegawai_presensi.import');
     Route::delete('/kas-sederhana/{transaksi}', [KeuanganAdminController::class, 'hapusKasSederhana'])->name('kas_sederhana.hapus');
     Route::post('/jurnal', [KeuanganAdminController::class, 'simpanJurnal'])->name('jurnal.simpan');
     Route::delete('/jurnal/{jurnal}', [KeuanganAdminController::class, 'hapusJurnal'])->name('jurnal.hapus');

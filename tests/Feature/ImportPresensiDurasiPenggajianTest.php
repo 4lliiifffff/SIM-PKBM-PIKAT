@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Feature;
 
+use App\Models\KeuanganTransaksiKas;
 use App\Models\PenggajianTutor;
 use App\Models\Pengguna;
 use App\Models\SkPenggajianItem;
@@ -183,5 +184,186 @@ class ImportPresensiDurasiPenggajianTest extends TestCase
         $viewResponse->assertOk();
         $viewResponse->assertSee('120 Menit');
         $viewResponse->assertSee('2 Jam');
+    }
+
+    public function test_import_presensi_with_rapat_and_lembur_assigns_to_honor_tambahan(): void
+    {
+        SkPenggajianItem::create([
+            'sk_penggajian_tutor_id' => $this->sk->id,
+            'kode_item' => 'RAPAT_KOORDINASI',
+            'kategori' => 'kegiatan',
+            'nama_layanan' => 'Kehadiran Rapat Koordinasi Lembaga',
+            'durasi_menit' => 120,
+            'satuan' => 'pertemuan',
+            'nominal_tarif' => 50000,
+            'urutan' => 15,
+        ]);
+
+        $payload = [
+            'sumber' => 'presensi-pikat-v2',
+            'tutor' => ['id' => $this->tutor->id, 'nama' => $this->tutor->nama],
+            'data' => [
+                [
+                    'tanggal' => '2026-10-10',
+                    'jenis' => 'komunitas',
+                    'durasi_menit' => 120,
+                    'is_abk' => false,
+                    'jumlah_rombel' => 1,
+                    'nominal_honor' => 75000,
+                    'keterangan' => 'Sesi Tatap Muka Matematika',
+                ],
+                [
+                    'tanggal' => '2026-10-20',
+                    'jenis' => 'rapat',
+                    'durasi_menit' => 120,
+                    'is_abk' => false,
+                    'jumlah_rombel' => 1,
+                    'nominal_honor' => 50000,
+                    'kategori_nama' => 'Rapat Guru & Evaluasi Bulanan',
+                    'keterangan' => 'Rapat Koordinasi Evaluasi Belajar',
+                ],
+            ],
+        ];
+
+        $jsonFile = UploadedFile::fake()->createWithContent(
+            'SIMPIKAT_Presensi_Ahmad_2026_10.json',
+            json_encode($payload)
+        );
+
+        $response = $this->actingAs($this->admin)->post(
+            route('admin.penggajian.import_presensi', $this->penggajian->id),
+            ['file_presensi' => $jsonFile]
+        );
+
+        $response->assertSessionHas('success');
+        $this->penggajian->refresh();
+
+        $this->assertCount(2, $this->penggajian->details);
+        $kbmDetail = $this->penggajian->details->firstWhere('jenis_kegiatan', 'tutorial');
+        $rapatDetail = $this->penggajian->details->firstWhere('jenis_kegiatan', 'rapat');
+
+        $this->assertNotNull($kbmDetail);
+        $this->assertNotNull($rapatDetail);
+        $this->assertEquals(75000, $kbmDetail->subtotal);
+        $this->assertEquals(50000, $rapatDetail->subtotal);
+
+        // KBM masuk ke total_honor_tutorial, Rapat masuk ke total_honor_tambahan
+        $this->assertEquals(75000, $this->penggajian->total_honor_tutorial);
+        $this->assertEquals(50000, $this->penggajian->total_honor_tambahan);
+        $this->assertEquals(125000, $this->penggajian->grand_total_diterima);
+    }
+
+    public function test_import_kas_pegawai_presensi_creates_transaksi_kas_keluar(): void
+    {
+        $payloadPegawai = [
+            'sumber' => 'presensi-pikat-v2',
+            'jenis_pengeluaran' => 'honor_pegawai',
+            'periode' => [
+                'bulan' => 10,
+                'tahun' => 2026,
+                'label' => 'Oktober 2026',
+            ],
+            'ringkasan' => [
+                'total_pegawai' => 2,
+                'total_hari_hadir' => 40,
+                'total_honor_kehadiran' => 1000000,
+                'total_sesi_lembur' => 2,
+                'total_honor_lembur' => 100000,
+                'grand_total' => 1100000,
+                'formatted_grand_total' => 'Rp 1.100.000',
+            ],
+            'data' => [
+                [
+                    'user_id' => 1,
+                    'nama' => 'Admin Sekolah',
+                    'role' => 'admin',
+                    'hari_hadir' => 20,
+                    'tarif_harian' => 25000,
+                    'subtotal_kehadiran' => 500000,
+                    'sesi_lembur' => 1,
+                    'subtotal_lembur' => 50000,
+                    'total_honor' => 550000,
+                ],
+                [
+                    'user_id' => 2,
+                    'nama' => 'Kepala Sekolah',
+                    'role' => 'kepala_sekolah',
+                    'hari_hadir' => 20,
+                    'tarif_harian' => 25000,
+                    'subtotal_kehadiran' => 500000,
+                    'sesi_lembur' => 1,
+                    'subtotal_lembur' => 50000,
+                    'total_honor' => 550000,
+                ],
+            ],
+        ];
+
+        $jsonFile = UploadedFile::fake()->createWithContent(
+            'SIMPIKAT_Kas_Pegawai_2026_10.json',
+            json_encode($payloadPegawai)
+        );
+
+        $response = $this->actingAs($this->admin)->post(
+            route('admin.keuangan.kas_pegawai_presensi.import'),
+            [
+                'file_rekap_pegawai' => $jsonFile,
+                'tanggal_pembukuan' => '2026-10-31',
+            ]
+        );
+
+        $response->assertRedirect(route('admin.keuangan.index', ['tab' => 'kas_harian']));
+        $response->assertSessionHas('success');
+
+        $this->assertDatabaseHas('keuangan_transaksi_kas', [
+            'jenis' => 'keluar',
+            'nominal' => 1100000,
+            'label_kategori' => 'Gaji Staf Tata Usaha & Karyawan',
+        ]);
+
+        // H-05: Impor ulang untuk periode yang sama harus ditolak (anti duplikasi kas)
+        $duplicateFile = UploadedFile::fake()->createWithContent(
+            'SIMPIKAT_Kas_Pegawai_2026_10.json',
+            json_encode($payloadPegawai)
+        );
+        $dupResponse = $this->actingAs($this->admin)->post(
+            route('admin.keuangan.kas_pegawai_presensi.import'),
+            [
+                'file_rekap_pegawai' => $duplicateFile,
+                'tanggal_pembukuan' => '2026-10-31',
+            ]
+        );
+        $dupResponse->assertSessionHas('error');
+        $this->assertEquals(1, KeuanganTransaksiKas::where('jenis', 'keluar')->where('nominal', 1100000)->count());
+    }
+
+    public function test_import_presensi_rejects_mismatched_period_and_wrong_tutor(): void
+    {
+        // Periode tidak cocok (file bulan 11, draf bulan 10)
+        $wrongPeriod = [
+            'sumber' => 'presensi-pikat-v2',
+            'tutor' => ['id' => $this->tutor->id, 'nama' => $this->tutor->nama, 'email' => $this->tutor->email],
+            'periode' => ['bulan' => 11, 'tahun' => 2026],
+            'data' => [
+                ['tanggal' => '2026-11-10', 'jenis' => 'komunitas', 'durasi_menit' => 120, 'nominal_honor' => 75000],
+            ],
+        ];
+        $file1 = UploadedFile::fake()->createWithContent('wrong_period.json', json_encode($wrongPeriod));
+        $this->actingAs($this->admin)
+            ->post(route('admin.penggajian.import_presensi', $this->penggajian->id), ['file_presensi' => $file1])
+            ->assertSessionHas('error');
+
+        // Email tutor tidak cocok
+        $wrongTutor = [
+            'sumber' => 'presensi-pikat-v2',
+            'tutor' => ['id' => 999, 'nama' => 'Tutor Lain', 'email' => 'oranglain@example.com'],
+            'periode' => ['bulan' => 10, 'tahun' => 2026],
+            'data' => [
+                ['tanggal' => '2026-10-10', 'jenis' => 'komunitas', 'durasi_menit' => 120, 'nominal_honor' => 75000],
+            ],
+        ];
+        $file2 = UploadedFile::fake()->createWithContent('wrong_tutor.json', json_encode($wrongTutor));
+        $this->actingAs($this->admin)
+            ->post(route('admin.penggajian.import_presensi', $this->penggajian->id), ['file_presensi' => $file2])
+            ->assertSessionHas('error');
     }
 }
