@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="id" class="admin-app-shell">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -30,7 +30,7 @@
     @stack('styles')
     @stack('head')
 </head>
-<body class="font-sans antialiased bg-[var(--surface-bg)] text-[var(--text-primary)]"
+<body class="admin-app-shell h-dvh overflow-hidden font-sans antialiased bg-[var(--surface-bg)] text-[var(--text-primary)]"
       x-data="{
           sidebarOpen: false,
           sidebarMinimized: localStorage.getItem('adminSidebarMinimized') === 'true',
@@ -116,7 +116,7 @@
     {{-- Preloader Premium PKBM Pikat --}}
     @include('komponen.preloader', ['subtitle' => 'Sistem Informasi Manajemen'])
 
-    <div class="flex h-screen overflow-hidden">
+    <div class="flex h-full min-h-0 overflow-hidden">
 
         {{-- Mobile Sidebar Backdrop --}}
         <div x-show="sidebarOpen"
@@ -135,7 +135,7 @@
         @include('layouts.partials.sidebar')
 
         {{-- Main Content Wrapper --}}
-        <div class="flex-1 flex flex-col overflow-hidden"
+        <div class="flex-1 flex flex-col min-w-0 min-h-0 overflow-hidden"
              :class="[
                 sidebarMinimized ? 'lg:pl-20' : 'lg:pl-64',
                 loaded ? 'transition-all duration-300' : ''
@@ -144,8 +144,8 @@
             {{-- Navbar --}}
             @include('layouts.partials.navbar')
 
-            {{-- Main Content --}}
-            <main class="flex-1 overflow-x-hidden overflow-y-auto bg-[var(--surface-bg)] p-4 sm:p-8">
+            {{-- Main Content (Satu-satunya scroll container vertikal pada App Shell) --}}
+            <main class="flex-1 min-h-0 overflow-x-clip overflow-y-auto overscroll-y-contain bg-[var(--surface-bg)] p-4 sm:p-8">
 
                 {{-- Flash Notifications Terpadu --}}
                 @include('komponen.ui.notifikasi-alert')

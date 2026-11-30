@@ -1,4 +1,4 @@
-<header class="bg-surface-base border-b border-surface-border sticky top-0 z-40 transition-all duration-300">
+<header class="shrink-0 bg-surface-base border-b border-surface-border sticky top-0 z-40 transition-all duration-300">
     <div class="flex items-center justify-between px-4 sm:px-8 h-16">
 
         {{-- Sidebar Toggle (Mobile) --}}
