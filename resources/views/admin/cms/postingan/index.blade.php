@@ -75,7 +75,7 @@
                             <td class="px-6 py-4">
                                 <span class="lencana lencana-emerald">Terbit</span>
                             </td>
-                            <td class="px-6 py-4 text-xs font-medium text-muted-600 font-mono">{{ $p->dipublikasikan_pada ? $p->dipublikasikan_pada->format('d/m/Y') : $p->created_at->format('d/m/Y') }}</td>
+                            <td class="px-6 py-4 text-xs font-medium text-muted-600 font-mono">{{ $p->dipublikasikan_pada?->format('d/m/Y') ?? $p->created_at?->format('d/m/Y') ?? '-' }}</td>
                             <td class="px-6 py-4 text-right">
                                 <div class="inline-flex items-center gap-1.5">
                                     <x-komponen.ui.tombol tautan="{{ route('admin.cms.postingan.edit', $p->id) }}" varian="action-edit" ukuran="xs" hanyaIkon title="Edit Berita" />
@@ -117,7 +117,7 @@
 
                     <div class="text-xs py-2 px-3 bg-surface-base rounded-xl border border-surface-border flex items-center justify-between">
                         <span class="text-[10px] font-bold uppercase text-muted-400">Tanggal Terbit</span>
-                        <span class="font-mono font-medium text-slate-700">{{ $p->dipublikasikan_pada ? $p->dipublikasikan_pada->format('d/m/Y') : $p->created_at->format('d/m/Y') }}</span>
+                        <span class="font-mono font-medium text-slate-700">{{ $p->dipublikasikan_pada?->format('d/m/Y') ?? $p->created_at?->format('d/m/Y') ?? '-' }}</span>
                     </div>
 
                     <div class="flex items-center gap-2 pt-1">

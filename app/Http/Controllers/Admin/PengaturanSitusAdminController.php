@@ -12,6 +12,7 @@ use App\Models\PesanMasuk;
 use App\Models\Postingan;
 use App\Models\ProgramPendidikan;
 use App\Services\LayananKonversiWebp;
+use App\Services\LayananUrutan;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -27,13 +28,16 @@ class PengaturanSitusAdminController extends Controller
     public static function ambilDataCmsTerpadu(): array
     {
         try {
+            LayananUrutan::pastikanUnikDanRapat(GaleriMedia::class, ['tipe' => 'hero_slide']);
+
             $pengaturanSemua = PengaturanSitus::all()->groupBy('grup');
-            $heroSlides = GaleriMedia::heroSlide()->get();
+            $heroSlides = GaleriMedia::heroSlide()->orderBy('id')->get();
+            $urutanHeroBerikutnya = LayananUrutan::urutanBerikutnya(GaleriMedia::class, ['tipe' => 'hero_slide']);
             $totalPostingan = Postingan::count();
             $postinganTerbit = Postingan::where('status', 'terbit')->count();
             $totalProgram = ProgramPendidikan::count();
             $totalFaq = Faq::count();
-            $totalHeroSlide = GaleriMedia::heroSlide()->count();
+            $totalHeroSlide = $heroSlides->count();
             $totalFotoGaleri = GaleriMedia::fotoGaleri()->count();
             $pesanBelumDibalas = PesanMasuk::where('status', 'belum_dibalas')->count();
             $totalPengaturan = PengaturanSitus::count();
@@ -43,6 +47,7 @@ class PengaturanSitusAdminController extends Controller
         } catch (\Throwable $e) {
             $pengaturanSemua = collect();
             $heroSlides = collect();
+            $urutanHeroBerikutnya = 1;
             $totalPostingan = 0;
             $postinganTerbit = 0;
             $totalProgram = 0;
@@ -58,6 +63,7 @@ class PengaturanSitusAdminController extends Controller
         return compact(
             'pengaturanSemua',
             'heroSlides',
+            'urutanHeroBerikutnya',
             'totalPostingan',
             'postinganTerbit',
             'totalProgram',

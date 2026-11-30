@@ -13,9 +13,11 @@ use App\Models\LogAudit;
 use App\Services\Kearsipan\LayananEkstraksiDokumenTerpadu;
 use App\Services\LayananPemindaiDokumenBosp;
 use App\Services\LayananPenggabungPdf;
+use App\Services\LayananUrutan;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
@@ -675,20 +677,22 @@ class BospLpjAdminController extends Controller
                 ->with('error', "Kode kategori '{$kode}' sudah digunakan. Silakan gunakan nama/kode lain.");
         }
 
-        $urutan = ! empty($validated['urutan'])
-            ? (int) $validated['urutan']
-            : ((BospKategori::max('urutan') ?? 0) + 1);
+        $urutanDiminta = ! empty($validated['urutan']) ? (int) $validated['urutan'] : null;
 
-        $kategori = BospKategori::create([
-            'kode' => $kode,
-            'label' => $validated['label'],
-            'deskripsi' => $validated['deskripsi'] ?? null,
-            'wajib' => $request->has('wajib') ? (bool) $request->input('wajib') : false,
-            'urutan' => $urutan,
-            'icon' => ! empty($validated['icon']) ? $validated['icon'] : 'folder',
-            'is_bawaan' => false,
-            'is_aktif' => true,
-        ]);
+        $kategori = DB::transaction(function () use ($request, $validated, $kode, $urutanDiminta): BospKategori {
+            $urutanFinal = LayananUrutan::siapkanUrutanSimpan(BospKategori::class, $urutanDiminta);
+
+            return BospKategori::create([
+                'kode' => $kode,
+                'label' => $validated['label'],
+                'deskripsi' => $validated['deskripsi'] ?? null,
+                'wajib' => $request->has('wajib') ? (bool) $request->input('wajib') : false,
+                'urutan' => $urutanFinal,
+                'icon' => ! empty($validated['icon']) ? $validated['icon'] : 'folder',
+                'is_bawaan' => false,
+                'is_aktif' => true,
+            ]);
+        });
 
         LogAudit::catat('tambah_kategori_bosp', "Menambahkan kategori lampiran BOSP baru: '{$kategori->label}' [{$kategori->kode}]");
 
@@ -712,13 +716,22 @@ class BospLpjAdminController extends Controller
             'urutan.required' => 'Nomor urutan wajib diisi.',
         ]);
 
-        $kategori->update([
-            'label' => $validated['label'],
-            'deskripsi' => $validated['deskripsi'] ?? null,
-            'wajib' => $request->has('wajib') ? (bool) $request->input('wajib') : false,
-            'urutan' => (int) $validated['urutan'],
-            'icon' => ! empty($validated['icon']) ? $validated['icon'] : $kategori->icon,
-        ]);
+        DB::transaction(function () use ($request, $kategori, $validated): void {
+            $urutanFinal = LayananUrutan::siapkanUrutanSimpan(
+                BospKategori::class,
+                (int) $validated['urutan'],
+                [],
+                $kategori->id
+            );
+
+            $kategori->update([
+                'label' => $validated['label'],
+                'deskripsi' => $validated['deskripsi'] ?? null,
+                'wajib' => $request->has('wajib') ? (bool) $request->input('wajib') : false,
+                'urutan' => $urutanFinal,
+                'icon' => ! empty($validated['icon']) ? $validated['icon'] : $kategori->icon,
+            ]);
+        });
 
         LogAudit::catat('update_kategori_bosp', "Memperbarui kategori BOSP '{$kategori->label}' [{$kategori->kode}]");
 
@@ -738,7 +751,10 @@ class BospLpjAdminController extends Controller
         }
 
         $label = $kategori->label;
-        $kategori->delete();
+        DB::transaction(function () use ($kategori): void {
+            $kategori->delete();
+            LayananUrutan::rapikanUrutan(BospKategori::class);
+        });
 
         LogAudit::catat('hapus_kategori_bosp', "Menghapus kategori lampiran BOSP '{$label}'");
 

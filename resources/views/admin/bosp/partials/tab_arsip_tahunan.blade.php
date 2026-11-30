@@ -120,7 +120,7 @@
                             @endif
                             <div class="text-[10px] text-muted-500 flex items-center justify-between pt-1 border-t border-surface-border">
                                 <span>Ukuran: <strong>{{ $berkasItem->ukuran_formatted }}</strong></span>
-                                <span>{{ $berkasItem->created_at->format('d/m/Y') }}</span>
+                                <span>{{ $berkasItem->created_at?->format('d/m/Y') ?? '-' }}</span>
                             </div>
                         </div>
                     @endif

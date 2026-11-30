@@ -124,8 +124,8 @@
                         <tr class="hover:bg-surface-subtle transition-colors">
                             {{-- Waktu --}}
                             <td class="px-6 py-3.5 font-mono text-[11px] text-ink-900 whitespace-nowrap">
-                                <div>{{ $log->created_at->format('d/m/Y') }}</div>
-                                <div class="text-[10px] text-muted-400">{{ $log->created_at->format('H:i:s') }} WIB</div>
+                                <div>{{ $log->created_at?->format('d/m/Y') ?? '-' }}</div>
+                                <div class="text-[10px] text-muted-400">{{ $log->created_at ? $log->created_at->format('H:i:s') . ' WIB' : '-' }}</div>
                             </td>
 
                             {{-- Pengguna --}}
@@ -207,7 +207,7 @@
                                 {{ $log->modul }}
                             </span>
                             <div class="text-[10px] font-mono text-muted-500 mt-1">
-                                {{ $log->created_at->format('d/m/Y H:i') }}
+                                {{ $log->created_at?->format('d/m/Y H:i') ?? '-' }}
                             </div>
                         </div>
                     </div>

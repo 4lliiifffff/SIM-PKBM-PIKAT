@@ -12,6 +12,7 @@ use App\Models\ProgramPendidikan;
 use App\Models\RaporAkademik;
 use App\Models\Rombel;
 use App\Models\TahunAjaran;
+use App\Services\LayananUrutan;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -171,16 +172,26 @@ class AkademikAdminController extends Controller
             'nama_mapel' => ['required', 'string', 'max:255'],
             'program' => ['required', 'string', 'max:255'],
             'kkm' => ['required', 'integer', 'min:0', 'max:100'],
-            'urutan' => ['required', 'integer'],
+            'urutan' => ['nullable', 'integer', 'min:1'],
         ]);
 
-        MataPelajaran::create([
-            'kode_mapel' => $request->kode_mapel,
-            'nama_mapel' => $request->nama_mapel,
-            'program' => $request->program,
-            'kkm' => $request->kkm,
-            'urutan' => $request->urutan,
-        ]);
+        $urutanDiminta = $request->filled('urutan') ? (int) $request->input('urutan') : null;
+
+        DB::transaction(function () use ($request, $urutanDiminta): void {
+            $urutanFinal = LayananUrutan::siapkanUrutanSimpan(
+                MataPelajaran::class,
+                $urutanDiminta,
+                ['program' => $request->program]
+            );
+
+            MataPelajaran::create([
+                'kode_mapel' => $request->kode_mapel,
+                'nama_mapel' => $request->nama_mapel,
+                'program' => $request->program,
+                'kkm' => $request->kkm,
+                'urutan' => $urutanFinal,
+            ]);
+        });
 
         return redirect()->route('admin.akademik.index')
             ->with('sukses', 'Mata Pelajaran baru berhasil ditambahkan.');
@@ -193,16 +204,33 @@ class AkademikAdminController extends Controller
             'nama_mapel' => ['required', 'string', 'max:255'],
             'program' => ['required', 'string', 'max:255'],
             'kkm' => ['required', 'integer', 'min:0', 'max:100'],
-            'urutan' => ['required', 'integer'],
+            'urutan' => ['nullable', 'integer', 'min:1'],
         ]);
 
-        $mapel->update([
-            'kode_mapel' => $request->kode_mapel,
-            'nama_mapel' => $request->nama_mapel,
-            'program' => $request->program,
-            'kkm' => $request->kkm,
-            'urutan' => $request->urutan,
-        ]);
+        $programLama = $mapel->program;
+        $programBaru = $request->program;
+        $urutanDiminta = $request->filled('urutan') ? (int) $request->input('urutan') : (int) $mapel->urutan;
+
+        DB::transaction(function () use ($request, $mapel, $programLama, $programBaru, $urutanDiminta): void {
+            $urutanFinal = LayananUrutan::siapkanUrutanSimpan(
+                MataPelajaran::class,
+                $urutanDiminta,
+                ['program' => $programBaru],
+                $mapel->id
+            );
+
+            $mapel->update([
+                'kode_mapel' => $request->kode_mapel,
+                'nama_mapel' => $request->nama_mapel,
+                'program' => $programBaru,
+                'kkm' => $request->kkm,
+                'urutan' => $urutanFinal,
+            ]);
+
+            if ($programLama !== $programBaru) {
+                LayananUrutan::rapikanUrutan(MataPelajaran::class, ['program' => $programLama]);
+            }
+        });
 
         return redirect()->route('admin.akademik.index')
             ->with('sukses', 'Mata Pelajaran berhasil diperbarui.');
@@ -215,7 +243,12 @@ class AkademikAdminController extends Controller
                 ->with('error', 'Tidak dapat menghapus mata pelajaran karena sudah memiliki riwayat penilaian rapor murid.');
         }
 
-        $mapel->delete();
+        $program = $mapel->program;
+
+        DB::transaction(function () use ($mapel, $program): void {
+            $mapel->delete();
+            LayananUrutan::rapikanUrutan(MataPelajaran::class, ['program' => $program]);
+        });
 
         return redirect()->route('admin.akademik.index')
             ->with('sukses', 'Mata Pelajaran berhasil dihapus.');
@@ -228,15 +261,19 @@ class AkademikAdminController extends Controller
             'deskripsi_singkat' => ['required', 'string'],
         ]);
 
-        ProgramPendidikan::create([
-            'kode_program' => Str::slug($request->judul, '_'),
-            'judul' => $request->judul,
-            'slug' => Str::slug($request->judul),
-            'deskripsi_singkat' => $request->deskripsi_singkat,
-            'deskripsi_lengkap' => $request->deskripsi_singkat,
-            'is_aktif' => true,
-            'urutan' => (ProgramPendidikan::max('urutan') ?? 0) + 1,
-        ]);
+        DB::transaction(function () use ($request): void {
+            $urutanFinal = LayananUrutan::siapkanUrutanSimpan(ProgramPendidikan::class, null);
+
+            ProgramPendidikan::create([
+                'kode_program' => Str::slug($request->judul, '_'),
+                'judul' => $request->judul,
+                'slug' => Str::slug($request->judul),
+                'deskripsi_singkat' => $request->deskripsi_singkat,
+                'deskripsi_lengkap' => $request->deskripsi_singkat,
+                'is_aktif' => true,
+                'urutan' => $urutanFinal,
+            ]);
+        });
 
         return redirect()->route('admin.akademik.index')
             ->with('sukses', 'Paket Program Pendidikan baru berhasil ditambahkan.');

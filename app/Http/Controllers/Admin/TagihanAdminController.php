@@ -15,6 +15,7 @@ use App\Models\TagihanRiwayatPembayaran;
 use App\Models\TahunAjaran;
 use App\Services\Keuangan\PelunasanTagihanService;
 use App\Services\Keuangan\WhatsAppTagihanService;
+use App\Services\LayananUrutan;
 use Exception;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -558,9 +559,12 @@ class TagihanAdminController extends Controller
 
         $validated['masuk_kas_sekolah'] = $request->boolean('masuk_kas_sekolah');
         $validated['is_aktif'] = $request->boolean('is_aktif', true);
-        $validated['urutan'] = (int) ($validated['urutan'] ?? ((int) TagihanEntitasTujuan::max('urutan') + 1));
+        $urutanDiminta = $request->filled('urutan') ? (int) $request->input('urutan') : null;
 
-        TagihanEntitasTujuan::create($validated);
+        DB::transaction(function () use ($validated, $urutanDiminta): void {
+            $validated['urutan'] = LayananUrutan::siapkanUrutanSimpan(TagihanEntitasTujuan::class, $urutanDiminta);
+            TagihanEntitasTujuan::create($validated);
+        });
 
         return redirect()->route('admin.keuangan.tagihan.index')
             ->with('success', "Rekening entitas {$validated['nama_entitas']} berhasil ditambahkan.");
@@ -589,9 +593,17 @@ class TagihanAdminController extends Controller
 
         $validated['masuk_kas_sekolah'] = $request->boolean('masuk_kas_sekolah');
         $validated['is_aktif'] = $request->boolean('is_aktif');
-        $validated['urutan'] = (int) ($validated['urutan'] ?? $entitas->urutan);
+        $urutanDiminta = $request->filled('urutan') ? (int) $request->input('urutan') : (int) $entitas->urutan;
 
-        $entitas->update($validated);
+        DB::transaction(function () use ($entitas, $validated, $urutanDiminta): void {
+            $validated['urutan'] = LayananUrutan::siapkanUrutanSimpan(
+                TagihanEntitasTujuan::class,
+                $urutanDiminta,
+                [],
+                $entitas->id
+            );
+            $entitas->update($validated);
+        });
 
         return redirect()->route('admin.keuangan.tagihan.index')
             ->with('success', "Rekening entitas {$entitas->nama_entitas} berhasil diperbarui.");
@@ -610,7 +622,10 @@ class TagihanAdminController extends Controller
         }
 
         $nama = $entitas->nama_entitas;
-        $entitas->delete();
+        DB::transaction(function () use ($entitas): void {
+            $entitas->delete();
+            LayananUrutan::rapikanUrutan(TagihanEntitasTujuan::class);
+        });
 
         return redirect()->route('admin.keuangan.tagihan.index')
             ->with('success', "Rekening entitas {$nama} berhasil dihapus permanen.");

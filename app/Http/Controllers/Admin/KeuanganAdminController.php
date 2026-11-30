@@ -13,6 +13,7 @@ use App\Models\JurnalTransaksi;
 use App\Models\KeuanganKategoriLabel;
 use App\Models\KeuanganTransaksiKas;
 use App\Models\LogAudit;
+use App\Services\LayananUrutan;
 use Carbon\Carbon;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -470,11 +471,18 @@ class KeuanganAdminController extends Controller
             'urutan' => 'nullable|integer|min:1',
         ]);
 
-        $maxUrutan = (int) KeuanganKategoriLabel::where('jenis', $validated['jenis'])->max('urutan');
-        $validated['urutan'] = $validated['urutan'] ?? ($maxUrutan + 1);
+        $urutanDiminta = $request->filled('urutan') ? (int) $request->input('urutan') : null;
         $validated['is_aktif'] = true;
 
-        $kategori = KeuanganKategoriLabel::create($validated);
+        $kategori = DB::transaction(function () use ($validated, $urutanDiminta): KeuanganKategoriLabel {
+            $validated['urutan'] = LayananUrutan::siapkanUrutanSimpan(
+                KeuanganKategoriLabel::class,
+                $urutanDiminta,
+                ['jenis' => $validated['jenis']]
+            );
+
+            return KeuanganKategoriLabel::create($validated);
+        });
 
         LogAudit::catat('tambah_kategori_kas', "Menambahkan Kategori Kas [{$kategori->jenis}]: {$kategori->nama_label}");
 
@@ -498,8 +506,24 @@ class KeuanganAdminController extends Controller
         ]);
 
         $validated['is_aktif'] = $request->has('is_aktif');
+        $jenisLama = $kategori->jenis;
+        $jenisBaru = $validated['jenis'];
+        $urutanDiminta = $request->filled('urutan') ? (int) $request->input('urutan') : (int) $kategori->urutan;
 
-        $kategori->update($validated);
+        DB::transaction(function () use ($kategori, $validated, $jenisLama, $jenisBaru, $urutanDiminta): void {
+            $validated['urutan'] = LayananUrutan::siapkanUrutanSimpan(
+                KeuanganKategoriLabel::class,
+                $urutanDiminta,
+                ['jenis' => $jenisBaru],
+                $kategori->id
+            );
+
+            $kategori->update($validated);
+
+            if ($jenisLama !== $jenisBaru) {
+                LayananUrutan::rapikanUrutan(KeuanganKategoriLabel::class, ['jenis' => $jenisLama]);
+            }
+        });
 
         LogAudit::catat('update_kategori_kas', "Memperbarui Kategori Kas ID {$kategori->id}: {$kategori->nama_label}");
 
@@ -524,7 +548,12 @@ class KeuanganAdminController extends Controller
         }
 
         $nama = $kategori->nama_label;
-        $kategori->delete();
+        $jenis = $kategori->jenis;
+
+        DB::transaction(function () use ($kategori, $jenis): void {
+            $kategori->delete();
+            LayananUrutan::rapikanUrutan(KeuanganKategoriLabel::class, ['jenis' => $jenis]);
+        });
 
         LogAudit::catat('hapus_kategori_kas', "Menghapus Kategori Kas: {$nama}");
 

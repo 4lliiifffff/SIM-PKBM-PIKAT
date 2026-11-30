@@ -43,8 +43,10 @@ use App\Models\SumberDana;
 use App\Models\TahunAjaran;
 use App\Services\Kearsipan\LayananEkstraksiDokumenTerpadu;
 use App\Services\LayananKonversiWebp;
+use App\Services\LayananUrutan;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
 
@@ -509,7 +511,8 @@ class AkreditasiAdminController extends Controller
 
     public function profilPimpinan(): View
     {
-        $data = ProfilPimpinan::orderBy('urutan')->get();
+        LayananUrutan::pastikanUnikDanRapat(ProfilPimpinan::class);
+        $data = ProfilPimpinan::orderBy('urutan')->orderBy('id')->get();
 
         return view('admin.akreditasi.profil_pimpinan', compact('data'));
     }
@@ -525,7 +528,7 @@ class AkreditasiAdminController extends Controller
             'tahun_lulus' => ['nullable', 'integer', 'min:1950', 'max:'.date('Y')],
             'riwayat_diklat' => ['nullable', 'array'],
             'foto' => ['nullable', 'image', 'max:2048'],
-            'urutan' => ['nullable', 'integer'],
+            'urutan' => ['nullable', 'integer', 'min:1'],
             'is_aktif' => ['nullable', 'boolean'],
         ]);
 
@@ -537,7 +540,12 @@ class AkreditasiAdminController extends Controller
             );
         }
 
-        ProfilPimpinan::create(array_merge($validated, ['foto_url' => $fotoUrl]));
+        $urutanDiminta = $request->filled('urutan') ? (int) $request->input('urutan') : null;
+
+        DB::transaction(function () use ($validated, $fotoUrl, $urutanDiminta): void {
+            $validated['urutan'] = LayananUrutan::siapkanUrutanSimpan(ProfilPimpinan::class, $urutanDiminta);
+            ProfilPimpinan::create(array_merge($validated, ['foto_url' => $fotoUrl]));
+        });
 
         return redirect()->route('admin.akreditasi.profil_pimpinan')
             ->with('sukses', 'Profil pimpinan berhasil ditambahkan.');
@@ -554,7 +562,7 @@ class AkreditasiAdminController extends Controller
             'tahun_lulus' => ['nullable', 'integer'],
             'riwayat_diklat' => ['nullable', 'array'],
             'foto' => ['nullable', 'image', 'max:2048'],
-            'urutan' => ['nullable', 'integer'],
+            'urutan' => ['nullable', 'integer', 'min:1'],
             'is_aktif' => ['nullable', 'boolean'],
         ]);
 
@@ -568,7 +576,17 @@ class AkreditasiAdminController extends Controller
             );
         }
 
-        $profilPimpinan->update($validated);
+        $urutanDiminta = $request->filled('urutan') ? (int) $request->input('urutan') : (int) $profilPimpinan->urutan;
+
+        DB::transaction(function () use ($profilPimpinan, $validated, $urutanDiminta): void {
+            $validated['urutan'] = LayananUrutan::siapkanUrutanSimpan(
+                ProfilPimpinan::class,
+                $urutanDiminta,
+                [],
+                $profilPimpinan->id
+            );
+            $profilPimpinan->update($validated);
+        });
 
         return redirect()->route('admin.akreditasi.profil_pimpinan')
             ->with('sukses', 'Profil pimpinan berhasil diperbarui.');
@@ -579,7 +597,11 @@ class AkreditasiAdminController extends Controller
         if ($profilPimpinan->foto_url) {
             Storage::disk('public')->delete($profilPimpinan->foto_url);
         }
-        $profilPimpinan->delete();
+
+        DB::transaction(function () use ($profilPimpinan): void {
+            $profilPimpinan->delete();
+            LayananUrutan::rapikanUrutan(ProfilPimpinan::class);
+        });
 
         return redirect()->route('admin.akreditasi.profil_pimpinan')
             ->with('sukses', 'Data profil pimpinan berhasil dihapus.');
@@ -591,7 +613,8 @@ class AkreditasiAdminController extends Controller
 
     public function strukturOrganisasi(): View
     {
-        $data = StrukturOrganisasi::orderBy('urutan')->get();
+        LayananUrutan::pastikanUnikDanRapat(StrukturOrganisasi::class);
+        $data = StrukturOrganisasi::orderBy('urutan')->orderBy('id')->get();
 
         return view('admin.akreditasi.struktur_organisasi', compact('data'));
     }
@@ -603,7 +626,7 @@ class AkreditasiAdminController extends Controller
             'jabatan' => ['required', 'string', 'max:255'],
             'uraian_tugas' => ['nullable', 'string'],
             'foto' => ['nullable', 'image', 'max:2048'],
-            'urutan' => ['nullable', 'integer'],
+            'urutan' => ['nullable', 'integer', 'min:1'],
         ]);
 
         $fotoUrl = null;
@@ -614,7 +637,12 @@ class AkreditasiAdminController extends Controller
             );
         }
 
-        StrukturOrganisasi::create(array_merge($validated, ['foto_url' => $fotoUrl]));
+        $urutanDiminta = $request->filled('urutan') ? (int) $request->input('urutan') : null;
+
+        DB::transaction(function () use ($validated, $fotoUrl, $urutanDiminta): void {
+            $validated['urutan'] = LayananUrutan::siapkanUrutanSimpan(StrukturOrganisasi::class, $urutanDiminta);
+            StrukturOrganisasi::create(array_merge($validated, ['foto_url' => $fotoUrl]));
+        });
 
         return redirect()->route('admin.akreditasi.struktur_organisasi')
             ->with('sukses', 'Anggota struktur organisasi berhasil ditambahkan.');
@@ -627,7 +655,7 @@ class AkreditasiAdminController extends Controller
             'jabatan' => ['required', 'string', 'max:255'],
             'uraian_tugas' => ['nullable', 'string'],
             'foto' => ['nullable', 'image', 'max:2048'],
-            'urutan' => ['nullable', 'integer'],
+            'urutan' => ['nullable', 'integer', 'min:1'],
         ]);
 
         if ($request->hasFile('foto')) {
@@ -640,7 +668,17 @@ class AkreditasiAdminController extends Controller
             );
         }
 
-        $strukturOrganisasi->update($validated);
+        $urutanDiminta = $request->filled('urutan') ? (int) $request->input('urutan') : (int) $strukturOrganisasi->urutan;
+
+        DB::transaction(function () use ($strukturOrganisasi, $validated, $urutanDiminta): void {
+            $validated['urutan'] = LayananUrutan::siapkanUrutanSimpan(
+                StrukturOrganisasi::class,
+                $urutanDiminta,
+                [],
+                $strukturOrganisasi->id
+            );
+            $strukturOrganisasi->update($validated);
+        });
 
         return redirect()->route('admin.akreditasi.struktur_organisasi')
             ->with('sukses', 'Data struktur organisasi berhasil diperbarui.');
@@ -651,7 +689,11 @@ class AkreditasiAdminController extends Controller
         if ($strukturOrganisasi->foto_url) {
             Storage::disk('public')->delete($strukturOrganisasi->foto_url);
         }
-        $strukturOrganisasi->delete();
+
+        DB::transaction(function () use ($strukturOrganisasi): void {
+            $strukturOrganisasi->delete();
+            LayananUrutan::rapikanUrutan(StrukturOrganisasi::class);
+        });
 
         return redirect()->route('admin.akreditasi.struktur_organisasi')
             ->with('sukses', 'Data struktur organisasi berhasil dihapus.');

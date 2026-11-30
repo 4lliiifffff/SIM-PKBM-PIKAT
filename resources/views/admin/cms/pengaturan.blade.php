@@ -783,7 +783,13 @@
 
                     <div>
                         <label class="block text-[10px] font-bold text-muted-600 uppercase tracking-wider mb-1">Urutan Tampil (Angka)</label>
-                        <input type="number" name="urutan" min="1" value="{{ isset($heroSlides) ? $heroSlides->count() + 1 : 1 }}" class="w-full px-3 py-2 text-xs border border-surface-border rounded-lg bg-white focus:outline-none focus:border-ink-900">
+                        <input type="number" name="urutan" min="1" value="{{ old('urutan', $urutanHeroBerikutnya ?? 1) }}" class="w-full px-3 py-2 text-xs border border-surface-border rounded-lg bg-white focus:outline-none focus:border-ink-900" required>
+                        @error('urutan')
+                            <p class="text-[11px] text-rose-600 font-semibold mt-1">{{ $message }}</p>
+                        @enderror
+                        <p class="text-[11px] text-muted-500 mt-1">
+                            Urutan berikutnya yang tersedia: <span class="font-bold text-ink-900">#{{ $urutanHeroBerikutnya ?? 1 }}</span>. Jika Anda memilih nomor yang sudah dipakai banner lain, urutan banner lama otomatis digeser ke bawah agar tidak ada duplikasi.
+                        </p>
                     </div>
 
                     <div class="flex items-center justify-end gap-2 pt-3 border-t border-surface-border">
@@ -835,7 +841,13 @@
 
                     <div>
                         <label class="block text-[10px] font-bold text-muted-600 uppercase tracking-wider mb-1">Urutan Tampil (Angka)</label>
-                        <input type="number" name="urutan" min="1" x-model="editHeroItem.urutan" class="w-full px-3 py-2 text-xs border border-surface-border rounded-lg bg-white focus:outline-none focus:border-ink-900">
+                        <input type="number" name="urutan" min="1" max="{{ isset($heroSlides) && $heroSlides->count() > 0 ? $heroSlides->count() : 1 }}" x-model="editHeroItem.urutan" class="w-full px-3 py-2 text-xs border border-surface-border rounded-lg bg-white focus:outline-none focus:border-ink-900" required>
+                        @error('urutan')
+                            <p class="text-[11px] text-rose-600 font-semibold mt-1">{{ $message }}</p>
+                        @enderror
+                        <p class="text-[11px] text-muted-500 mt-1">
+                            Rentang urutan aktif: <span class="font-bold text-ink-900">#1 s.d. #{{ isset($heroSlides) && $heroSlides->count() > 0 ? $heroSlides->count() : 1 }}</span>. Mengubah ke nomor yang sudah dipakai akan menggeser urutan banner lainnya secara otomatis.
+                        </p>
                     </div>
 
                     <div class="flex items-center justify-end gap-2 pt-3 border-t border-surface-border">

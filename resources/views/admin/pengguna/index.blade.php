@@ -322,7 +322,7 @@
 
                             {{-- Tanggal Daftar --}}
                             <td class="px-6 py-4 text-[11px] font-mono text-muted-600">
-                                {{ $user->created_at->format('d/m/Y') }}
+                                {{ $user->created_at?->format('d/m/Y') ?? '-' }}
                             </td>
 
                             {{-- Tombol Aksi --}}
@@ -444,7 +444,7 @@
                         </div>
                         <div>
                             <span class="text-[10px] font-bold text-muted-400 uppercase tracking-wider block">Terdaftar</span>
-                            <span class="font-mono text-muted-600 text-xs mt-0.5 block">{{ $user->created_at->format('d/m/Y') }}</span>
+                            <span class="font-mono text-muted-600 text-xs mt-0.5 block">{{ $user->created_at?->format('d/m/Y') ?? '-' }}</span>
                         </div>
                         @if($user->email)
                             <div class="col-span-2 pt-1 border-t border-surface-border">

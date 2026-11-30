@@ -107,7 +107,7 @@
                     </div>
                     <div>
                         <label class="text-[10px] font-bold text-muted-600 uppercase tracking-wider">Urutan Tampil</label>
-                        <input type="number" name="urutan" value="1" min="1" class="mt-1 w-full border border-surface-border rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-ink-900">
+                        <input type="number" name="urutan" value="{{ old('urutan', ($data->max('urutan') ?? 0) + 1) }}" min="1" class="mt-1 w-full border border-surface-border rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-ink-900">
                     </div>
                 </div>
                 <div>

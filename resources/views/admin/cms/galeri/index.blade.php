@@ -99,6 +99,9 @@
                                     <span class="absolute top-2 left-2 bg-black/80 text-white text-[9px] font-bold px-2 py-0.5 rounded-md uppercase tracking-wider">
                                         {{ $foto->kategori ?: 'Kegiatan' }}
                                     </span>
+                                    <span class="absolute top-2 right-2 bg-black/80 text-white text-[9px] font-bold px-2 py-0.5 rounded-md border border-white/20">
+                                        Urutan: #{{ $foto->urutan }}
+                                    </span>
                                 </div>
                                 <div class="p-3.5">
                                     <h4 class="font-bold text-ink-900 text-xs line-clamp-1 mb-1">{{ $foto->judul }}</h4>
@@ -167,7 +170,10 @@
 
                     <div>
                         <label class="block text-[10px] font-bold text-muted-600 uppercase tracking-wider mb-1">Urutan Tampil (Angka)</label>
-                        <input type="number" name="urutan" min="1" value="1" class="w-full px-3 py-2 text-xs border border-surface-border rounded-lg bg-white text-ink-900 focus:outline-none focus:border-ink-900">
+                        <input type="number" name="urutan" min="1" value="{{ old('urutan', $urutanGaleriBerikutnya ?? 1) }}" class="w-full px-3 py-2 text-xs border border-surface-border rounded-lg bg-white text-ink-900 focus:outline-none focus:border-ink-900" required>
+                        <p class="text-[11px] text-muted-500 mt-1">
+                            Urutan berikutnya yang tersedia: <span class="font-bold text-ink-900">#{{ $urutanGaleriBerikutnya ?? 1 }}</span>. Nomor yang sudah dipakai akan menggeser urutan foto lainnya secara otomatis.
+                        </p>
                     </div>
 
                     <div class="flex items-center justify-end gap-2 pt-3 border-t border-surface-border">
