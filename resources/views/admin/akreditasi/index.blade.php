@@ -207,7 +207,7 @@
                     </div>
                 </button>
 
-                <div x-show="buka" x-collapse class="border-t border-surface-border">
+                <div x-show="buka" x-collapse x-cloak class="border-t border-surface-border">
                     <div class="grid grid-cols-1 md:grid-cols-2 divide-y md:divide-y-0 md:divide-x divide-slate-100">
                         @foreach($standar['butir_list'] as $butir)
                             @php

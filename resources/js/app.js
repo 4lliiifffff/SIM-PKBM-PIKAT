@@ -19,6 +19,9 @@
    0. ALPINE.JS — Reactive UI Framework (Admin Panel)
    ============================================================ */
 import Alpine from 'alpinejs';
+import collapse from '@alpinejs/collapse';
+
+Alpine.plugin(collapse);
 window.Alpine = Alpine;
 
 // Daftarkan Komponen Dropdown Searchable Terstandarisasi
