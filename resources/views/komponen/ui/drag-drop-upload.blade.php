@@ -203,8 +203,9 @@
                     ctx.imageSmoothingQuality = 'high';
                     ctx.drawImage(image, 0, 0, width, height);
 
-                    const mime = file.type === 'image/png' ? 'image/jpeg' : file.type;
-                    const outExt = mime === 'image/jpeg' ? '.jpg' : (file.name.substring(file.name.lastIndexOf('.')) || '.jpg');
+                    const isTransparentType = file.type === 'image/png' || file.type === 'image/webp';
+                    const mime = isTransparentType ? 'image/webp' : (file.type || 'image/jpeg');
+                    const outExt = mime === 'image/webp' ? '.webp' : (mime === 'image/jpeg' ? '.jpg' : (file.name.substring(file.name.lastIndexOf('.')) || '.jpg'));
                     let outName = file.name;
                     if (!outName.toLowerCase().endsWith(outExt.toLowerCase())) {
                         outName = outName.replace(/\.[^/.]+$/, '') + outExt;
@@ -212,8 +213,11 @@
 
                     canvas.toBlob((blob) => {
                         if (blob && blob.size < file.size) {
-                            const compressedFile = new File([blob], outName, {
-                                type: mime,
+                            const finalMime = blob.type || mime;
+                            const finalExt = finalMime === 'image/webp' ? '.webp' : (finalMime === 'image/png' ? '.png' : '.jpg');
+                            const finalName = outName.replace(/\.[^/.]+$/, '') + finalExt;
+                            const compressedFile = new File([blob], finalName, {
+                                type: finalMime,
                                 lastModified: Date.now()
                             });
                             callback(compressedFile, true);
@@ -398,19 +402,22 @@
 
             if (!canvas) return;
 
-            const mime = (this.fileType === 'image/png') ? 'image/jpeg' : (this.fileType || 'image/jpeg');
-            const dataUrl = canvas.toDataURL(mime, 0.85);
+            const isTransparentType = this.fileType === 'image/png' || this.fileType === 'image/webp';
+            const targetMime = isTransparentType ? 'image/webp' : (this.fileType || 'image/jpeg');
+            const dataUrl = canvas.toDataURL(targetMime, 0.88);
             this.previewUrl = dataUrl;
 
             canvas.toBlob((blob) => {
                 if (blob) {
-                    const cleanName = (this.fileName || 'gambar.jpg').replace(/\.[^/.]+$/, '') + '.jpg';
-                    const croppedFile = new File([blob], cleanName, { type: mime });
+                    const finalMime = blob.type || targetMime;
+                    const finalExt = finalMime === 'image/webp' ? '.webp' : (finalMime === 'image/png' ? '.png' : '.jpg');
+                    const cleanName = (this.fileName || ('gambar' + finalExt)).replace(/\.[^/.]+$/, '') + finalExt;
+                    const croppedFile = new File([blob], cleanName, { type: finalMime });
                     this.fileName = cleanName;
                     this.fileSize = this.formatBytes(blob.size) + ' (Disesuaikan)';
                     this.sinkronkanFileKeInput(croppedFile);
                 }
-            }, mime, 0.85);
+            }, targetMime, 0.88);
 
             this.closeCropModal();
         },

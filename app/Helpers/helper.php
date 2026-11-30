@@ -45,16 +45,16 @@ if (! function_exists('logo_situs')) {
 
 if (! function_exists('favicon_situs')) {
     /**
-     * Ambil URL favicon situs dari CMS pengaturan dengan fallback otomatis dan pencegahan cache usang.
+     * Ambil URL favicon situs dari CMS pengaturan dengan fallback otomatis dan cache-busting akurat.
      */
     function favicon_situs(): string
     {
         $fav = setting('favicon_situs');
         $icoPath = public_path('favicon.ico');
-        $v = file_exists($icoPath) ? filemtime($icoPath) : '1';
+        $vDefault = file_exists($icoPath) ? (string) filemtime($icoPath) : '1';
 
         if (! $fav) {
-            return asset('favicon.ico') . '?v=' . $v;
+            return asset('favicon.ico').'?v='.$vDefault;
         }
 
         // Jika path berupa URL penuh
@@ -62,18 +62,46 @@ if (! function_exists('favicon_situs')) {
             return $fav;
         }
 
-        // Verifikasi keberadaan file fisik di storage atau public
+        // Verifikasi keberadaan file fisik di storage publik atau direktori public
         $cleanPath = ltrim(str_replace('/storage/', '', $fav), '/');
-        $exists = \Illuminate\Support\Facades\Storage::disk('public')->exists($cleanPath)
-            || file_exists(public_path(ltrim($fav, '/')));
+        $storageDisk = \Illuminate\Support\Facades\Storage::disk('public');
+        $adaDiStorage = $storageDisk->exists($cleanPath);
+        $publicFilePath = public_path(ltrim($fav, '/'));
+        $adaDiPublic = file_exists($publicFilePath);
 
-        if (! $exists) {
-            return asset('favicon.ico') . '?v=' . $v;
+        if (! $adaDiStorage && ! $adaDiPublic) {
+            return asset('favicon.ico').'?v='.$vDefault;
         }
 
-        $url = str_starts_with($fav, '/') ? $fav : asset('storage/' . $fav);
+        $mtime = $adaDiStorage
+            ? (string) $storageDisk->lastModified($cleanPath)
+            : (string) filemtime($publicFilePath);
+
+        $url = str_starts_with($fav, '/') ? $fav : asset('storage/'.$cleanPath);
         $fileHash = substr(md5($fav), 0, 8);
-        return $url . (str_contains($url, '?') ? '&' : '?') . 'v=' . $fileHash;
+        $cacheBuster = $mtime.'-'.$fileHash;
+
+        return $url.(str_contains($url, '?') ? '&' : '?').'v='.$cacheBuster;
+    }
+}
+
+if (! function_exists('favicon_mime_type')) {
+    /**
+     * Tentukan atribut MIME type yang akurat untuk elemen <link rel="icon">.
+     */
+    function favicon_mime_type(?string $url = null): string
+    {
+        $target = $url ?? favicon_situs();
+        $path = (string) parse_url($target, PHP_URL_PATH);
+        $ext = strtolower(pathinfo($path, PATHINFO_EXTENSION));
+
+        return match ($ext) {
+            'webp' => 'image/webp',
+            'png' => 'image/png',
+            'svg' => 'image/svg+xml',
+            'jpg', 'jpeg' => 'image/jpeg',
+            default => 'image/x-icon',
+        };
     }
 }
 

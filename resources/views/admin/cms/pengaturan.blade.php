@@ -51,6 +51,23 @@
 
 
 
+        {{-- Banner Validasi Error (Anti Silent-Fail) --}}
+        @if ($errors->any())
+            <div class="mb-6 p-4 rounded-xl bg-rose-50 border border-rose-200 text-rose-950 shadow-xs">
+                <div class="flex items-start gap-3">
+                    <x-komponen.ikon nama="silang" kelas="w-5 h-5 text-rose-600 shrink-0 mt-0.5" />
+                    <div class="space-y-1">
+                        <p class="font-bold text-sm">Gagal menyimpan pengaturan:</p>
+                        <ul class="list-disc list-inside text-xs space-y-0.5 text-rose-800">
+                            @foreach ($errors->all() as $error)
+                                <li>{{ $error }}</li>
+                            @endforeach
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        @endif
+
         {{-- KPI Overview Cards --}}
         <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4 mb-8">
             <div class="bg-white p-4 rounded-xl border border-surface-border shadow-xs">
@@ -194,24 +211,36 @@
 
                         <div>
                             @include('komponen.ui.drag-drop-upload', [
+                                'id' => 'logo_situs_upload',
                                 'name' => 'logo_situs',
                                 'label' => 'Logo Lembaga (Ganti - WebP)',
                                 'default' => logo_situs(),
+                                'accept' => 'image/png,image/jpeg,image/webp,image/svg+xml,.png,.jpg,.jpeg,.webp,.svg',
+                                'maxSize' => 3,
                                 'aspectRatio' => '1:1',
                                 'height' => 'h-24',
-                                'hint' => 'Rasio 1:1 (Kotak) atau bebas. Format: JPG, PNG, WebP (Maks. 2MB)'
+                                'hint' => 'Rasio 1:1 (Kotak) atau bebas. Format: PNG, JPG, WebP, SVG (Maks. 3MB)'
                             ])
+                            @error('logo_situs')
+                                <p class="text-[11px] text-rose-600 font-semibold mt-1">{{ $message }}</p>
+                            @enderror
                         </div>
 
                         <div>
                             @include('komponen.ui.drag-drop-upload', [
+                                'id' => 'favicon_situs_upload',
                                 'name' => 'favicon_situs',
-                                'label' => 'Favicon Situs (Ganti - WebP)',
+                                'label' => 'Favicon Situs (Otomatis WebP)',
                                 'default' => favicon_situs(),
+                                'accept' => 'image/png,image/webp,image/jpeg,image/x-icon,image/vnd.microsoft.icon,image/svg+xml,.png,.webp,.jpg,.jpeg,.ico,.svg',
+                                'maxSize' => 2,
                                 'aspectRatio' => '1:1',
                                 'height' => 'h-24',
-                                'hint' => 'Rasio 1:1 (Kotak). Format: ICO, PNG, WebP (Maks. 1MB)'
+                                'hint' => 'Rasio 1:1 (Kotak). Format: PNG, WebP, JPG, ICO, SVG (Maks. 2MB)'
                             ])
+                            @error('favicon_situs')
+                                <p class="text-[11px] text-rose-600 font-semibold mt-1">{{ $message }}</p>
+                            @enderror
                         </div>
                     </div>
 

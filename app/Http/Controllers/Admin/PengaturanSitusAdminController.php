@@ -94,14 +94,14 @@ class PengaturanSitusAdminController extends Controller
     {
         $request->validate([
             'logo_situs' => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp,svg', 'max:3072'],
-            'favicon_situs' => ['nullable', 'file', 'mimes:ico,png,svg,webp', 'max:1024'],
+            'favicon_situs' => ['nullable', 'file', 'mimes:ico,png,jpg,jpeg,svg,webp', 'max:2048'],
             'hero_banner' => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
         ], [
-            'logo_situs.mimes' => 'Logo situs harus berupa gambar (JPG, PNG, WEBP, atau SVG).',
+            'logo_situs.mimes' => 'Logo situs harus berupa gambar (JPG, PNG, WebP, atau SVG).',
             'logo_situs.max' => 'Ukuran logo situs maksimal 3 MB.',
-            'favicon_situs.mimes' => 'Favicon harus berformat ICO, PNG, SVG, atau WEBP.',
-            'favicon_situs.max' => 'Ukuran favicon maksimal 1 MB.',
-            'hero_banner.mimes' => 'Gambar hero banner harus berformat JPG, PNG, atau WEBP.',
+            'favicon_situs.mimes' => 'Favicon harus berformat PNG, WebP, JPG, ICO, atau SVG.',
+            'favicon_situs.max' => 'Ukuran favicon maksimal 2 MB.',
+            'hero_banner.mimes' => 'Gambar hero banner harus berformat JPG, PNG, atau WebP.',
             'hero_banner.max' => 'Ukuran hero banner maksimal 5 MB.',
         ]);
 
