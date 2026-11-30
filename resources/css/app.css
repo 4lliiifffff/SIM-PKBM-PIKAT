@@ -6523,3 +6523,28 @@ dialog[id^="modal-"]::backdrop {
         padding: 0.875rem 2rem;
     }
 }
+
+/* ============================================================
+   14. MODAL CRUD: SCROLLBAR TRANSPARAN / TERSEMBUNYI LINTAS BROWSER
+   Menyembunyikan visual scrollbar pada seluruh modal CRUD
+   tanpa mematikan fungsi scroll (mouse wheel, trackpad, touch swipe).
+   ============================================================ */
+.scrollbar-hidden,
+.modal-sheet-mobile,
+.modal-sheet-mobile .overflow-y-auto,
+.modal-sheet-mobile .overflow-y-scroll {
+    scrollbar-width: none !important;
+    -ms-overflow-style: none !important;
+    -webkit-overflow-scrolling: touch;
+    overflow-x: hidden;
+}
+
+.scrollbar-hidden::-webkit-scrollbar,
+.modal-sheet-mobile::-webkit-scrollbar,
+.modal-sheet-mobile .overflow-y-auto::-webkit-scrollbar,
+.modal-sheet-mobile .overflow-y-scroll::-webkit-scrollbar {
+    width: 0px !important;
+    height: 0px !important;
+    background: transparent !important;
+    display: none !important;
+}

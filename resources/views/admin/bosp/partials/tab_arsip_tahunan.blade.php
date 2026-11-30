@@ -156,91 +156,81 @@
         @endforeach
     </div>
 
-    {{-- MODAL UNGGAH BERKAS SCAN ARSIP TAHUNAN --}}
-    <dialog id="modal-upload-arsip" class="rounded-2xl shadow-2xl border border-surface-border p-0 backdrop:bg-black/40 max-w-lg w-full">
-        <div class="p-6">
-            <div class="flex items-center justify-between pb-3 border-b border-surface-border mb-4">
-                <h3 class="font-bold text-sm text-ink-900 flex items-center gap-2">
-                    <x-komponen.ikon nama="upload" kelas="w-4 h-4 text-blue-600" />
-                    <span>Unggah Dokumen Scan BOSP Tahunan</span>
-                </h3>
-                <button type="button" onclick="document.getElementById('modal-upload-arsip').close()" class="text-muted-400 hover:text-ink-900 p-1 rounded-lg">
-                    <x-komponen.ikon nama="x" kelas="w-4 h-4" />
-                </button>
+    {{-- MODAL UNGGAH BERKAS SCAN ARSIP TAHUNAN (STANDAR MODAL OPERASIONAL) --}}
+    <x-komponen.ui.modal-operasional
+        id="modal-upload-arsip"
+        judul="Unggah Dokumen Scan BOSP Tahunan"
+        subjudul="Arsipkan dokumen scan PDF/gambar bertanda tangan & cap basah"
+        ikon="upload"
+        warnaIkon="sky"
+        lebar="lg"
+        formAction="{{ route('admin.bosp.arsip.simpan') }}"
+        formMethod="POST"
+        enctype="multipart/form-data"
+        teksSubmit="Simpan ke Arsip Tahunan"
+        varianSubmit="primary">
+
+        <input type="hidden" name="tahun_anggaran" value="{{ $tahun }}">
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+                <label class="text-[10px] font-bold text-muted-600 uppercase">Tahun Anggaran</label>
+                <input type="text" value="Tahun {{ $tahun }}" readonly class="mt-1 w-full border border-surface-border rounded-lg px-3 py-2 text-xs font-bold bg-slate-50 text-ink-900 font-mono">
             </div>
-
-            <form action="{{ route('admin.bosp.arsip.simpan') }}" method="POST" enctype="multipart/form-data" class="space-y-3.5">
-                @csrf
-                <input type="hidden" name="tahun_anggaran" value="{{ $tahun }}">
-
-                <div class="grid grid-cols-2 gap-3">
-                    <div>
-                        <label class="text-[10px] font-bold text-muted-600 uppercase">Tahun Anggaran</label>
-                        <input type="text" value="Tahun {{ $tahun }}" readonly class="mt-1 w-full border border-surface-border rounded-lg px-3 py-1.5 text-xs font-bold bg-slate-50 text-ink-900 font-mono">
-                    </div>
-                    <div>
-                        <label class="text-[10px] font-bold text-muted-600 uppercase">Tahapan / Periode *</label>
-                        <select name="tahap" class="mt-1 w-full border border-surface-border rounded-lg px-3 py-1.5 text-xs font-semibold">
-                            <option value="tahunan">1 Tahun Penuh (Tahunan)</option>
-                            <option value="tahap_1">Tahap I (Jan - Jun)</option>
-                            <option value="tahap_2">Tahap II (Jul - Des)</option>
-                            <option value="semua">Semua Periode</option>
-                        </select>
-                    </div>
-                </div>
-
-                <div>
-                    <label class="text-[10px] font-bold text-muted-600 uppercase">Kategori Dokumen Scan *</label>
-                    <select id="select-kategori-arsip" name="kategori_dokumen" required class="mt-1 w-full border border-surface-border rounded-lg px-3 py-2 text-xs font-bold">
-                        @foreach($kategoriArsip as $kKey => $kVal)
-                            <option value="{{ $kKey }}">{{ $kVal['label'] }}</option>
-                        @endforeach
-                    </select>
-                </div>
-
-                <div>
-                    <label class="text-[10px] font-bold text-muted-600 uppercase">Judul / Keterangan Berkas Scan *</label>
-                    <input type="text" id="input-judul-arsip" name="judul_dokumen" placeholder="Scan LPJ BOSP Lengkap Tahun 2026..." required class="mt-1 w-full border border-surface-border rounded-lg px-3 py-2 text-xs">
-                </div>
-
-                <div class="grid grid-cols-2 gap-3">
-                    <div>
-                        <label class="text-[10px] font-bold text-muted-600 uppercase">Nomor Surat / SK / Rekening</label>
-                        <input type="text" name="nomor_dokumen" placeholder="421.9/088/PKBM/2026" class="mt-1 w-full border border-surface-border rounded-lg px-3 py-1.5 text-xs font-mono">
-                    </div>
-                    <div>
-                        <label class="text-[10px] font-bold text-muted-600 uppercase">Tanggal Dokumen / Pengesahan</label>
-                        <input type="date" name="tanggal_dokumen" value="{{ date('Y-m-d') }}" class="mt-1 w-full border border-surface-border rounded-lg px-3 py-1.5 text-xs font-mono">
-                    </div>
-                </div>
-
-                <div>
-                    @include('komponen.ui.drag-drop-upload', [
-                        'name' => 'berkas',
-                        'label' => 'File Berkas Scan Dokumen',
-                        'accept' => 'application/pdf,image/*',
-                        'required' => true,
-                        'hint' => 'Format: PDF / JPG / PNG (Maks. 25MB). Tanda tangan & cap basah terbaca jelas.',
-                        'height' => 'h-28'
-                    ])
-                </div>
-
-                <div>
-                    <label class="text-[10px] font-bold text-muted-600 uppercase">Catatan Tambahan (Opsional)</label>
-                    <textarea name="keterangan" rows="2" placeholder="Catatan khusus terkait pengesahan dokumen ini..." class="mt-1 w-full border border-surface-border rounded-lg p-2 text-xs"></textarea>
-                </div>
-
-                <div class="flex gap-3 pt-3 border-t border-surface-border">
-                    <button type="submit" class="flex-1 bg-ink-900 text-white text-xs font-bold py-2.5 rounded-xl hover:bg-ink-700 shadow-xs">
-                        Simpan ke Arsip Tahunan
-                    </button>
-                    <button type="button" onclick="document.getElementById('modal-upload-arsip').close()" class="px-4 py-2.5 border border-surface-border text-xs font-semibold text-muted-600 rounded-xl hover:bg-surface-muted">
-                        Batal
-                    </button>
-                </div>
-            </form>
+            <div>
+                <label class="text-[10px] font-bold text-muted-600 uppercase">Tahapan / Periode *</label>
+                <select name="tahap" class="mt-1 w-full border border-surface-border rounded-lg px-3 py-2 text-xs font-semibold bg-white">
+                    <option value="tahunan">1 Tahun Penuh (Tahunan)</option>
+                    <option value="tahap_1">Tahap I (Jan - Jun)</option>
+                    <option value="tahap_2">Tahap II (Jul - Des)</option>
+                    <option value="semua">Semua Periode</option>
+                </select>
+            </div>
         </div>
-    </dialog>
+
+        <div>
+            <label class="text-[10px] font-bold text-muted-600 uppercase">Kategori Dokumen Scan *</label>
+            <select id="select-kategori-arsip" name="kategori_dokumen" required class="mt-1 w-full border border-surface-border rounded-lg px-3 py-2 text-xs font-bold bg-white">
+                @foreach($kategoriArsip as $kKey => $kVal)
+                    <option value="{{ $kKey }}">{{ $kVal['label'] }}</option>
+                @endforeach
+            </select>
+        </div>
+
+        <div>
+            <label class="text-[10px] font-bold text-muted-600 uppercase">Judul / Keterangan Berkas Scan *</label>
+            <input type="text" id="input-judul-arsip" name="judul_dokumen" placeholder="Scan LPJ BOSP Lengkap Tahun 2026..." required class="mt-1 w-full border border-surface-border rounded-lg px-3 py-2 text-xs">
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+                <label class="text-[10px] font-bold text-muted-600 uppercase">Nomor Surat / SK / Rekening</label>
+                <input type="text" name="nomor_dokumen" placeholder="421.9/088/PKBM/2026" class="mt-1 w-full border border-surface-border rounded-lg px-3 py-2 text-xs font-mono">
+            </div>
+            <div>
+                <label class="text-[10px] font-bold text-muted-600 uppercase">Tanggal Dokumen / Pengesahan</label>
+                <input type="date" name="tanggal_dokumen" value="{{ date('Y-m-d') }}" class="mt-1 w-full border border-surface-border rounded-lg px-3 py-2 text-xs font-mono">
+            </div>
+        </div>
+
+        <div>
+            @include('komponen.ui.drag-drop-upload', [
+                'id' => 'berkas_arsip_bosp_tahunan',
+                'name' => 'berkas',
+                'label' => 'File Berkas Scan Dokumen',
+                'accept' => 'application/pdf,image/*',
+                'maxSize' => 25,
+                'required' => true,
+                'hint' => 'Format: PDF / JPG / PNG (Maks. 25MB). Tanda tangan & cap basah terbaca jelas.',
+                'height' => 'h-28'
+            ])
+        </div>
+
+        <div>
+            <label class="text-[10px] font-bold text-muted-600 uppercase">Catatan Tambahan (Opsional)</label>
+            <textarea name="keterangan" rows="2" placeholder="Catatan khusus terkait pengesahan dokumen ini..." class="mt-1 w-full border border-surface-border rounded-lg p-2 text-xs"></textarea>
+        </div>
+    </x-komponen.ui.modal-operasional>
 
     {{-- MODAL IN-BROWSER PREVIEW VIEWER (PDF & IMAGE) --}}
     <dialog id="modal-preview-scan" class="rounded-2xl shadow-2xl border border-surface-border p-0 backdrop:bg-black/60 max-w-4xl w-full">

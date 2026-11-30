@@ -94,14 +94,14 @@
             this.paketAction = '{{ route('admin.akademik.paket.tambah') }}';
             this.paketJudul = '';
             this.paketDeskripsi = '';
-            this.showPaketModal = true;
+            document.getElementById('modal-akademik-paket').showModal();
         },
         bukaEditPaket(p) {
             this.paketMode = 'edit';
             this.paketAction = '/admin/akademik/paket/' + p.id;
             this.paketJudul = p.judul;
             this.paketDeskripsi = p.deskripsi_singkat;
-            this.showPaketModal = true;
+            document.getElementById('modal-akademik-paket').showModal();
         },
 
         bukaTambahRombel() {
@@ -112,7 +112,7 @@
             this.rombelTingkat = '';
             this.rombelTahunAjaran = '{{ $tahunAjaran->first()->id ?? '' }}';
             this.rombelTutor = '';
-            this.showRombelModal = true;
+            document.getElementById('modal-akademik-rombel').showModal();
         },
         bukaEditRombel(r) {
             this.rombelMode = 'edit';
@@ -122,7 +122,7 @@
             this.rombelTingkat = r.tingkat;
             this.rombelTahunAjaran = r.tahun_ajaran_id;
             this.rombelTutor = r.tutor_id || '';
-            this.showRombelModal = true;
+            document.getElementById('modal-akademik-rombel').showModal();
         },
 
         bukaTambahMapel() {
@@ -133,7 +133,7 @@
             this.mapelProgram = '';
             this.mapelKkm = 75;
             this.mapelUrutan = 1;
-            this.showMapelModal = true;
+            document.getElementById('modal-akademik-mapel').showModal();
         },
         bukaEditMapel(m) {
             this.mapelMode = 'edit';
@@ -143,7 +143,7 @@
             this.mapelProgram = m.program;
             this.mapelKkm = m.kkm;
             this.mapelUrutan = m.urutan;
-            this.showMapelModal = true;
+            document.getElementById('modal-akademik-mapel').showModal();
         },
 
         bukaTambahTa() {
@@ -154,7 +154,7 @@
             this.taSemester = 'ganjil';
             this.taTanggalMulai = '';
             this.taTanggalSelesai = '';
-            this.showTaModal = true;
+            document.getElementById('modal-akademik-ta').showModal();
         },
         bukaEditTa(t) {
             this.taMode = 'edit';
@@ -164,13 +164,13 @@
             this.taSemester = t.semester;
             this.taTanggalMulai = t.tanggal_mulai ? t.tanggal_mulai.substring(0, 10) : '';
             this.taTanggalSelesai = t.tanggal_selesai ? t.tanggal_selesai.substring(0, 10) : '';
-            this.showTaModal = true;
+            document.getElementById('modal-akademik-ta').showModal();
         },
 
         konfirmasiHapus(actionUrl, message) {
             this.deleteAction = actionUrl;
             this.deleteMessage = message;
-            this.showDeleteModal = true;
+            document.getElementById('modal-akademik-hapus').showModal();
         }
     }">
 
@@ -699,281 +699,224 @@
              MODALS
              ============================================================ --}}
 
-        {{-- 1. PAKET MODAL --}}
-        <div x-show="showPaketModal" x-transition
-             class="fixed inset-0 z-[500] flex items-center justify-center p-4 bg-black/50"
-             style="display: none;" x-cloak>
-            <div class="bg-white rounded-3xl border border-surface-border shadow-2xl w-full max-w-lg overflow-hidden" @click.away="showPaketModal = false">
-                <div class="px-6 py-4 border-b border-surface-border flex items-center justify-between">
-                    <h3 class="text-sm font-bold uppercase tracking-wider text-ink-900" x-text="paketMode === 'tambah' ? 'Tambah Paket Baru' : 'Edit Paket Pendidikan'"></h3>
-                    <button type="button" @click="showPaketModal = false" class="text-muted-600 hover:text-ink-900 p-1 rounded-lg hover:bg-surface-subtle transition-colors"><x-komponen.ikon nama="silang" kelas="w-5 h-5" /></button>
-                </div>
-                <form :action="paketAction" method="POST" class="p-6 space-y-4">
-                    @csrf
-                    <template x-if="paketMode === 'edit'">
-                        <input type="hidden" name="_method" value="PUT">
-                    </template>
+        {{-- 1. PAKET MODAL (STANDAR MODAL OPERASIONAL) --}}
+        <x-komponen.ui.modal-operasional
+            id="modal-akademik-paket"
+            judul="Formulir Paket Pendidikan"
+            subjudul="Tambah atau perbarui program kesetaraan Paket A, B, atau C"
+            ikon="academic"
+            warnaIkon="navy"
+            lebar="lg"
+            formActionDinamis="paketAction"
+            formMethod="POST"
+            teksSubmit="Simpan Paket"
+            varianSubmit="primary">
 
-                    <div>
-                        <label class="block text-xs font-bold uppercase tracking-wider text-muted-600 mb-2">Nama Paket / Program</label>
-                        <input type="text" name="judul" x-model="paketJudul" required placeholder="Contoh: Paket A, Paket B, Paket C"
-                               class="w-full px-4 py-3 border border-surface-border rounded-2xl text-sm text-ink-900 bg-white focus:border-navy-800 focus:ring-4 focus:ring-navy-800/5 outline-none transition-all duration-300 font-medium">
-                    </div>
+            <template x-if="paketMode === 'edit'">
+                <input type="hidden" name="_method" value="PUT">
+            </template>
 
-                    <div>
-                        <label class="block text-xs font-bold uppercase tracking-wider text-muted-600 mb-2">Deskripsi Singkat</label>
-                        <textarea name="deskripsi_singkat" x-model="paketDeskripsi" required rows="3" placeholder="Tulis deskripsi paket secara singkat..."
-                                  class="w-full px-4 py-3 border border-surface-border rounded-2xl text-sm text-ink-900 bg-white focus:border-navy-800 focus:ring-4 focus:ring-navy-800/5 outline-none transition-all duration-300 font-medium resize-none"></textarea>
-                    </div>
-
-                    <div class="pt-4 border-t border-surface-border flex gap-3 justify-end">
-                        <button type="button" @click="showPaketModal = false" 
-                                class="px-4 py-2 border border-surface-border text-xs uppercase tracking-wider font-bold rounded-xl hover:bg-surface-muted transition-colors">
-                            Batal
-                        </button>
-                        <button type="submit" 
-                                class="px-5 py-2 bg-navy-800 text-white text-xs uppercase tracking-wider font-bold rounded-xl hover:bg-navy-700 transition-colors">
-                            Simpan Paket
-                        </button>
-                    </div>
-                </form>
+            <div>
+                <label class="block text-xs font-bold uppercase tracking-wider text-muted-600 mb-2">Nama Paket / Program *</label>
+                <input type="text" name="judul" x-model="paketJudul" required placeholder="Contoh: Paket A, Paket B, Paket C"
+                       class="w-full px-4 py-3 border border-surface-border rounded-2xl text-sm text-ink-900 bg-white focus:border-navy-800 focus:ring-4 focus:ring-navy-800/5 outline-none transition-all duration-300 font-medium">
             </div>
-        </div>
 
-        {{-- 2. ROMBEL MODAL --}}
-        <div x-show="showRombelModal" x-transition
-             class="fixed inset-0 z-[500] flex items-center justify-center p-4 bg-black/50"
-             style="display: none;" x-cloak>
-            <div class="bg-white rounded-3xl border border-surface-border shadow-2xl w-full max-w-lg overflow-hidden" @click.away="showRombelModal = false">
-                <div class="px-6 py-4 border-b border-surface-border flex items-center justify-between">
-                    <h3 class="text-sm font-bold uppercase tracking-wider text-ink-900" x-text="rombelMode === 'tambah' ? 'Tambah Rombel Baru' : 'Edit Rombongan Belajar'"></h3>
-                    <button type="button" @click="showRombelModal = false" class="text-muted-600 hover:text-ink-900 p-1 rounded-lg hover:bg-surface-subtle transition-colors"><x-komponen.ikon nama="silang" kelas="w-5 h-5" /></button>
-                </div>
-                <form :action="rombelAction" method="POST" class="p-6 space-y-4">
-                    @csrf
-                    <template x-if="rombelMode === 'edit'">
-                        <input type="hidden" name="_method" value="PUT">
-                    </template>
-
-                    <div>
-                        <label class="block text-xs font-bold uppercase tracking-wider text-muted-600 mb-2">Nama Rombel</label>
-                        <input type="text" name="nama_rombel" x-model="namaRombel" required placeholder="Contoh: Paket C Kelas 10 A"
-                               class="w-full px-4 py-3 border border-surface-border rounded-2xl text-sm text-ink-900 bg-white focus:border-navy-800 focus:ring-4 focus:ring-navy-800/5 outline-none transition-all duration-300 font-medium">
-                    </div>
-
-                    <div class="grid grid-cols-2 gap-4">
-                        <div>
-                            <label class="block text-xs font-bold uppercase tracking-wider text-muted-600 mb-2">Paket Program</label>
-                            <select name="program" x-model="rombelProgram" required
-                                    class="w-full px-4 py-3 border border-surface-border rounded-2xl text-sm text-ink-900 bg-white focus:border-navy-800 focus:ring-4 focus:ring-navy-800/5 outline-none transition-all duration-300 font-medium">
-                                <option value="">-- Pilih Paket --</option>
-                                @foreach($paketList as $paketItem)
-                                    <option value="{{ $paketItem->nama_singkat }}">{{ $paketItem->judul }}</option>
-                                @endforeach
-                            </select>
-                        </div>
-                        <div>
-                            <label class="block text-xs font-bold uppercase tracking-wider text-muted-600 mb-2">Tingkat Kelas</label>
-                            <input type="text" name="tingkat" x-model="rombelTingkat" required placeholder="Contoh: 10, 11, 12"
-                                   class="w-full px-4 py-3 border border-surface-border rounded-2xl text-sm text-ink-900 bg-white focus:border-navy-800 focus:ring-4 focus:ring-navy-800/5 outline-none transition-all duration-300 font-medium">
-                        </div>
-                    </div>
-
-                    <div class="grid grid-cols-2 gap-4">
-                        <div>
-                            <label class="block text-xs font-bold uppercase tracking-wider text-muted-600 mb-2">Tahun Ajaran</label>
-                            <select name="tahun_ajaran_id" x-model="rombelTahunAjaran" required
-                                    class="w-full px-4 py-3 border border-surface-border rounded-2xl text-sm text-ink-900 bg-white focus:border-navy-800 focus:ring-4 focus:ring-navy-800/5 outline-none transition-all duration-300 font-medium">
-                                <option value="">-- Pilih --</option>
-                                @foreach($tahunAjaran as $ta)
-                                    <option value="{{ $ta->id }}">{{ $ta->nama }} - {{ strtoupper($ta->semester) }}</option>
-                                @endforeach
-                            </select>
-                        </div>
-                        <div>
-                            <label class="block text-xs font-bold uppercase tracking-wider text-muted-600 mb-2">Wali Kelas (Tutor)</label>
-                            <select name="tutor_id" x-model="rombelTutor"
-                                    class="w-full px-4 py-3 border border-surface-border rounded-2xl text-sm text-ink-900 bg-white focus:border-navy-800 focus:ring-4 focus:ring-navy-800/5 outline-none transition-all duration-300 font-medium">
-                                <option value="">-- Tanpa Wali Kelas --</option>
-                                @foreach($tutors as $tutor)
-                                    <option value="{{ $tutor->id }}">{{ $tutor->nama }}</option>
-                                @endforeach
-                            </select>
-                        </div>
-                    </div>
-
-                    <div class="pt-4 border-t border-surface-border flex gap-3 justify-end">
-                        <button type="button" @click="showRombelModal = false" 
-                                class="px-4 py-2 border border-surface-border text-xs uppercase tracking-wider font-bold rounded-xl hover:bg-surface-muted transition-colors">
-                            Batal
-                        </button>
-                        <button type="submit" 
-                                class="px-5 py-2 bg-navy-800 text-white text-xs uppercase tracking-wider font-bold rounded-xl hover:bg-navy-700 transition-colors">
-                            Simpan Rombel
-                        </button>
-                    </div>
-                </form>
+            <div>
+                <label class="block text-xs font-bold uppercase tracking-wider text-muted-600 mb-2">Deskripsi Singkat *</label>
+                <textarea name="deskripsi_singkat" x-model="paketDeskripsi" required rows="3" placeholder="Tulis deskripsi paket secara singkat..."
+                          class="w-full px-4 py-3 border border-surface-border rounded-2xl text-sm text-ink-900 bg-white focus:border-navy-800 focus:ring-4 focus:ring-navy-800/5 outline-none transition-all duration-300 font-medium resize-none"></textarea>
             </div>
-        </div>
+        </x-komponen.ui.modal-operasional>
 
-        {{-- 3. MAPEL MODAL --}}
-        <div x-show="showMapelModal" x-transition
-             class="fixed inset-0 z-[500] flex items-center justify-center p-4 bg-black/50"
-             style="display: none;" x-cloak>
-            <div class="bg-white rounded-3xl border border-surface-border shadow-2xl w-full max-w-lg overflow-hidden" @click.away="showMapelModal = false">
-                <div class="px-6 py-4 border-b border-surface-border flex items-center justify-between">
-                    <h3 class="text-sm font-bold uppercase tracking-wider text-ink-900" x-text="mapelMode === 'tambah' ? 'Tambah Mapel Baru' : 'Edit Mata Pelajaran'"></h3>
-                    <button type="button" @click="showMapelModal = false" class="text-muted-600 hover:text-ink-900 p-1 rounded-lg hover:bg-surface-subtle transition-colors"><x-komponen.ikon nama="silang" kelas="w-5 h-5" /></button>
-                </div>
-                <form :action="mapelAction" method="POST" class="p-6 space-y-4">
-                    @csrf
-                    <template x-if="mapelMode === 'edit'">
-                        <input type="hidden" name="_method" value="PUT">
-                    </template>
+        {{-- 2. ROMBEL MODAL (STANDAR MODAL OPERASIONAL) --}}
+        <x-komponen.ui.modal-operasional
+            id="modal-akademik-rombel"
+            judul="Formulir Rombongan Belajar"
+            subjudul="Atur nama rombel, program kesetaraan, tingkat, tahun ajaran, dan wali tutor"
+            ikon="users"
+            warnaIkon="navy"
+            lebar="lg"
+            formActionDinamis="rombelAction"
+            formMethod="POST"
+            teksSubmit="Simpan Rombel"
+            varianSubmit="primary">
 
-                    <div class="grid grid-cols-3 gap-4">
-                        <div class="col-span-1">
-                            <label class="block text-xs font-bold uppercase tracking-wider text-muted-600 mb-2">Kode Mapel</label>
-                            <input type="text" name="kode_mapel" x-model="kodeMapel" required placeholder="IND-PC"
-                                   class="w-full px-4 py-3 border border-surface-border rounded-2xl text-sm text-ink-900 bg-white focus:border-navy-800 focus:ring-4 focus:ring-navy-800/5 outline-none transition-all duration-300 font-medium">
-                        </div>
-                        <div class="col-span-2">
-                            <label class="block text-xs font-bold uppercase tracking-wider text-muted-600 mb-2">Nama Pelajaran</label>
-                            <input type="text" name="nama_mapel" x-model="namaMapel" required placeholder="Bahasa & Sastra Indonesia"
-                                   class="w-full px-4 py-3 border border-surface-border rounded-2xl text-sm text-ink-900 bg-white focus:border-navy-800 focus:ring-4 focus:ring-navy-800/5 outline-none transition-all duration-300 font-medium">
-                        </div>
-                    </div>
+            <template x-if="rombelMode === 'edit'">
+                <input type="hidden" name="_method" value="PUT">
+            </template>
 
-                    <div>
-                        <label class="block text-xs font-bold uppercase tracking-wider text-muted-600 mb-2">Paket Kurikulum</label>
-                        <select name="program" x-model="mapelProgram" required
-                                class="w-full px-4 py-3 border border-surface-border rounded-2xl text-sm text-ink-900 bg-white focus:border-navy-800 focus:ring-4 focus:ring-navy-800/5 outline-none transition-all duration-300 font-medium">
-                            <option value="">-- Pilih Paket --</option>
-                            @foreach($paketList as $paketItem)
-                                <option value="{{ $paketItem->nama_singkat }}">{{ $paketItem->judul }}</option>
-                            @endforeach
-                        </select>
-                    </div>
-
-                    <div class="grid grid-cols-2 gap-4">
-                        <div>
-                            <label class="block text-xs font-bold uppercase tracking-wider text-muted-600 mb-2">KKM Kelulusan</label>
-                            <input type="number" name="kkm" x-model="mapelKkm" required min="0" max="100"
-                                   class="w-full px-4 py-3 border border-surface-border rounded-2xl text-sm text-ink-900 bg-white focus:border-navy-800 focus:ring-4 focus:ring-navy-800/5 outline-none transition-all duration-300 font-medium">
-                        </div>
-                        <div>
-                            <label class="block text-xs font-bold uppercase tracking-wider text-muted-600 mb-2">Urutan Tampil</label>
-                            <input type="number" name="urutan" x-model="mapelUrutan" required min="1"
-                                   class="w-full px-4 py-3 border border-surface-border rounded-2xl text-sm text-ink-900 bg-white focus:border-navy-800 focus:ring-4 focus:ring-navy-800/5 outline-none transition-all duration-300 font-medium">
-                        </div>
-                    </div>
-
-                    <div class="pt-4 border-t border-surface-border flex gap-3 justify-end">
-                        <button type="button" @click="showMapelModal = false" 
-                                class="px-4 py-2 border border-surface-border text-xs uppercase tracking-wider font-bold rounded-xl hover:bg-surface-muted transition-colors">
-                            Batal
-                        </button>
-                        <button type="submit" 
-                                class="px-5 py-2 bg-navy-800 text-white text-xs uppercase tracking-wider font-bold rounded-xl hover:bg-navy-700 transition-colors">
-                            Simpan Mapel
-                        </button>
-                    </div>
-                </form>
+            <div>
+                <label class="block text-xs font-bold uppercase tracking-wider text-muted-600 mb-2">Nama Rombel *</label>
+                <input type="text" name="nama_rombel" x-model="namaRombel" required placeholder="Contoh: Paket C Kelas 10 A"
+                       class="w-full px-4 py-3 border border-surface-border rounded-2xl text-sm text-ink-900 bg-white focus:border-navy-800 focus:ring-4 focus:ring-navy-800/5 outline-none transition-all duration-300 font-medium">
             </div>
-        </div>
 
-        {{-- 4. TAHUN AJARAN MODAL --}}
-        <div x-show="showTaModal" x-transition
-             class="fixed inset-0 z-[500] flex items-center justify-center p-4 bg-black/50"
-             style="display: none;" x-cloak>
-            <div class="bg-white rounded-3xl border border-surface-border shadow-2xl w-full max-w-lg overflow-hidden" @click.away="showTaModal = false">
-                <div class="px-6 py-4 border-b border-surface-border flex items-center justify-between">
-                    <h3 class="text-sm font-bold uppercase tracking-wider text-ink-900" x-text="taMode === 'tambah' ? 'Tambah Tahun Ajaran Baru' : 'Edit Tahun Ajaran'"></h3>
-                    <button type="button" @click="showTaModal = false" class="text-muted-600 hover:text-ink-900 p-1 rounded-lg hover:bg-surface-subtle transition-colors"><x-komponen.ikon nama="silang" kelas="w-5 h-5" /></button>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-muted-600 mb-2">Paket Program *</label>
+                    <select name="program" x-model="rombelProgram" required
+                            class="w-full px-4 py-3 border border-surface-border rounded-2xl text-sm text-ink-900 bg-white focus:border-navy-800 focus:ring-4 focus:ring-navy-800/5 outline-none transition-all duration-300 font-medium">
+                        <option value="">-- Pilih Paket --</option>
+                        @foreach($paketList as $paketItem)
+                            <option value="{{ $paketItem->nama_singkat }}">{{ $paketItem->judul }}</option>
+                        @endforeach
+                    </select>
                 </div>
-                <form :action="taAction" method="POST" class="p-6 space-y-4">
-                    @csrf
-                    <template x-if="taMode === 'edit'">
-                        <input type="hidden" name="_method" value="PUT">
-                    </template>
-
-                    <div>
-                        <label class="block text-xs font-bold uppercase tracking-wider text-muted-600 mb-2">Kode Tahun Ajaran</label>
-                        <input type="text" name="kode" x-model="taKode" required placeholder="Contoh: 2025/2026-GANJIL"
-                               class="w-full px-4 py-3 border border-surface-border rounded-2xl text-sm text-ink-900 bg-white focus:border-navy-800 focus:ring-4 focus:ring-navy-800/5 outline-none transition-all duration-300 font-medium">
-                    </div>
-
-                    <div class="grid grid-cols-2 gap-4">
-                        <div>
-                            <label class="block text-xs font-bold uppercase tracking-wider text-muted-600 mb-2">Nama Tahun Ajaran</label>
-                            <input type="text" name="nama" x-model="taNama" required placeholder="Contoh: 2025/2026"
-                                   class="w-full px-4 py-3 border border-surface-border rounded-2xl text-sm text-ink-900 bg-white focus:border-navy-800 focus:ring-4 focus:ring-navy-800/5 outline-none transition-all duration-300 font-medium">
-                        </div>
-                        <div>
-                            <label class="block text-xs font-bold uppercase tracking-wider text-muted-600 mb-2">Semester</label>
-                            <select name="semester" x-model="taSemester" required
-                                    class="w-full px-4 py-3 border border-surface-border rounded-2xl text-sm text-ink-900 bg-white focus:border-navy-800 focus:ring-4 focus:ring-navy-800/5 outline-none transition-all duration-300 font-medium">
-                                <option value="ganjil">GANJIL</option>
-                                <option value="genap">GENAP</option>
-                            </select>
-                        </div>
-                    </div>
-
-                    <div class="grid grid-cols-2 gap-4">
-                        <div>
-                            <label class="block text-xs font-bold uppercase tracking-wider text-muted-600 mb-2">Tanggal Mulai</label>
-                            <input type="date" name="tanggal_mulai" x-model="taTanggalMulai"
-                                   class="w-full px-4 py-3 border border-surface-border rounded-2xl text-sm text-ink-900 bg-white focus:border-navy-800 focus:ring-4 focus:ring-navy-800/5 outline-none transition-all duration-300 font-medium">
-                        </div>
-                        <div>
-                            <label class="block text-xs font-bold uppercase tracking-wider text-muted-600 mb-2">Tanggal Selesai</label>
-                            <input type="date" name="tanggal_selesai" x-model="taTanggalSelesai"
-                                   class="w-full px-4 py-3 border border-surface-border rounded-2xl text-sm text-ink-900 bg-white focus:border-navy-800 focus:ring-4 focus:ring-navy-800/5 outline-none transition-all duration-300 font-medium">
-                        </div>
-                    </div>
-
-                    <div class="pt-4 border-t border-surface-border flex gap-3 justify-end">
-                        <button type="button" @click="showTaModal = false" 
-                                class="px-4 py-2 border border-surface-border text-xs uppercase tracking-wider font-bold rounded-xl hover:bg-surface-muted transition-colors">
-                            Batal
-                        </button>
-                        <button type="submit" 
-                                class="px-5 py-2 bg-navy-800 text-white text-xs uppercase tracking-wider font-bold rounded-xl hover:bg-navy-700 transition-colors">
-                            Simpan Tahun Ajaran
-                        </button>
-                    </div>
-                </form>
-            </div>
-        </div>
-
-        {{-- 5. DELETE CONFIRMATION MODAL --}}
-        <div x-show="showDeleteModal" x-transition
-             class="fixed inset-0 z-[500] flex items-center justify-center p-4 bg-black/50"
-             style="display: none;" x-cloak>
-            <div class="bg-white rounded-3xl border border-surface-border shadow-2xl w-full max-w-md overflow-hidden" @click.away="showDeleteModal = false">
-                <div class="px-6 py-4 border-b border-surface-border flex items-center justify-between">
-                    <h3 class="text-sm font-bold uppercase tracking-wider text-rose-600">Konfirmasi Hapus Data</h3>
-                    <button type="button" @click="showDeleteModal = false" class="text-muted-600 hover:text-ink-900 p-1 rounded-lg hover:bg-surface-subtle transition-colors"><x-komponen.ikon nama="silang" kelas="w-5 h-5" /></button>
-                </div>
-                <div class="p-6">
-                    <p class="text-sm font-medium text-slate-600 leading-relaxed" x-text="deleteMessage"></p>
-                    <div class="pt-6 mt-6 border-t border-surface-border flex gap-3 justify-end">
-                        <button type="button" @click="showDeleteModal = false" 
-                                class="px-4 py-2 border border-surface-border text-xs uppercase tracking-wider font-bold rounded-xl hover:bg-surface-muted transition-colors">
-                            Batal
-                        </button>
-                        <form :action="deleteAction" method="POST">
-                            @csrf
-                            @method('DELETE')
-                            <button type="submit" 
-                                    class="px-5 py-2 bg-rose-600 text-white text-xs uppercase tracking-wider font-bold rounded-xl hover:bg-rose-500 transition-colors">
-                                Ya, Hapus Data
-                            </button>
-                        </form>
-                    </div>
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-muted-600 mb-2">Tingkat Kelas *</label>
+                    <input type="text" name="tingkat" x-model="rombelTingkat" required placeholder="Contoh: 10, 11, 12"
+                           class="w-full px-4 py-3 border border-surface-border rounded-2xl text-sm text-ink-900 bg-white focus:border-navy-800 focus:ring-4 focus:ring-navy-800/5 outline-none transition-all duration-300 font-medium">
                 </div>
             </div>
-        </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-muted-600 mb-2">Tahun Ajaran *</label>
+                    <select name="tahun_ajaran_id" x-model="rombelTahunAjaran" required
+                            class="w-full px-4 py-3 border border-surface-border rounded-2xl text-sm text-ink-900 bg-white focus:border-navy-800 focus:ring-4 focus:ring-navy-800/5 outline-none transition-all duration-300 font-medium">
+                        <option value="">-- Pilih --</option>
+                        @foreach($tahunAjaran as $ta)
+                            <option value="{{ $ta->id }}">{{ $ta->nama }} - {{ strtoupper($ta->semester) }}</option>
+                        @endforeach
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-muted-600 mb-2">Wali Kelas (Tutor)</label>
+                    <select name="tutor_id" x-model="rombelTutor"
+                            class="w-full px-4 py-3 border border-surface-border rounded-2xl text-sm text-ink-900 bg-white focus:border-navy-800 focus:ring-4 focus:ring-navy-800/5 outline-none transition-all duration-300 font-medium">
+                        <option value="">-- Tanpa Wali Kelas --</option>
+                        @foreach($tutors as $tutor)
+                            <option value="{{ $tutor->id }}">{{ $tutor->nama }}</option>
+                        @endforeach
+                    </select>
+                </div>
+            </div>
+        </x-komponen.ui.modal-operasional>
+
+        {{-- 3. MAPEL MODAL (STANDAR MODAL OPERASIONAL) --}}
+        <x-komponen.ui.modal-operasional
+            id="modal-akademik-mapel"
+            judul="Formulir Mata Pelajaran"
+            subjudul="Tambah atau perbarui mata pelajaran, KKM, dan urutan tampil rapor"
+            ikon="book"
+            warnaIkon="navy"
+            lebar="lg"
+            formActionDinamis="mapelAction"
+            formMethod="POST"
+            teksSubmit="Simpan Mapel"
+            varianSubmit="primary">
+
+            <template x-if="mapelMode === 'edit'">
+                <input type="hidden" name="_method" value="PUT">
+            </template>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div class="sm:col-span-1">
+                    <label class="block text-xs font-bold uppercase tracking-wider text-muted-600 mb-2">Kode Mapel *</label>
+                    <input type="text" name="kode_mapel" x-model="kodeMapel" required placeholder="IND-PC"
+                           class="w-full px-4 py-3 border border-surface-border rounded-2xl text-sm text-ink-900 bg-white focus:border-navy-800 focus:ring-4 focus:ring-navy-800/5 outline-none transition-all duration-300 font-medium">
+                </div>
+                <div class="sm:col-span-2">
+                    <label class="block text-xs font-bold uppercase tracking-wider text-muted-600 mb-2">Nama Pelajaran *</label>
+                    <input type="text" name="nama_mapel" x-model="namaMapel" required placeholder="Bahasa & Sastra Indonesia"
+                           class="w-full px-4 py-3 border border-surface-border rounded-2xl text-sm text-ink-900 bg-white focus:border-navy-800 focus:ring-4 focus:ring-navy-800/5 outline-none transition-all duration-300 font-medium">
+                </div>
+            </div>
+
+            <div>
+                <label class="block text-xs font-bold uppercase tracking-wider text-muted-600 mb-2">Paket Kurikulum *</label>
+                <select name="program" x-model="mapelProgram" required
+                        class="w-full px-4 py-3 border border-surface-border rounded-2xl text-sm text-ink-900 bg-white focus:border-navy-800 focus:ring-4 focus:ring-navy-800/5 outline-none transition-all duration-300 font-medium">
+                    <option value="">-- Pilih Paket --</option>
+                    @foreach($paketList as $paketItem)
+                        <option value="{{ $paketItem->nama_singkat }}">{{ $paketItem->judul }}</option>
+                    @endforeach
+                </select>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-muted-600 mb-2">KKM Kelulusan *</label>
+                    <input type="number" name="kkm" x-model="mapelKkm" required min="0" max="100"
+                           class="w-full px-4 py-3 border border-surface-border rounded-2xl text-sm text-ink-900 bg-white focus:border-navy-800 focus:ring-4 focus:ring-navy-800/5 outline-none transition-all duration-300 font-medium">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-muted-600 mb-2">Urutan Tampil *</label>
+                    <input type="number" name="urutan" x-model="mapelUrutan" required min="1"
+                           class="w-full px-4 py-3 border border-surface-border rounded-2xl text-sm text-ink-900 bg-white focus:border-navy-800 focus:ring-4 focus:ring-navy-800/5 outline-none transition-all duration-300 font-medium">
+                </div>
+            </div>
+        </x-komponen.ui.modal-operasional>
+
+        {{-- 4. TAHUN AJARAN MODAL (STANDAR MODAL OPERASIONAL) --}}
+        <x-komponen.ui.modal-operasional
+            id="modal-akademik-ta"
+            judul="Formulir Tahun Ajaran"
+            subjudul="Kelola periode tahun ajaran dan semester akademik"
+            ikon="calendar"
+            warnaIkon="navy"
+            lebar="lg"
+            formActionDinamis="taAction"
+            formMethod="POST"
+            teksSubmit="Simpan Tahun Ajaran"
+            varianSubmit="primary">
+
+            <template x-if="taMode === 'edit'">
+                <input type="hidden" name="_method" value="PUT">
+            </template>
+
+            <div>
+                <label class="block text-xs font-bold uppercase tracking-wider text-muted-600 mb-2">Kode Tahun Ajaran *</label>
+                <input type="text" name="kode" x-model="taKode" required placeholder="Contoh: 2025/2026-GANJIL"
+                       class="w-full px-4 py-3 border border-surface-border rounded-2xl text-sm text-ink-900 bg-white focus:border-navy-800 focus:ring-4 focus:ring-navy-800/5 outline-none transition-all duration-300 font-medium">
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-muted-600 mb-2">Nama Tahun Ajaran *</label>
+                    <input type="text" name="nama" x-model="taNama" required placeholder="Contoh: 2025/2026"
+                           class="w-full px-4 py-3 border border-surface-border rounded-2xl text-sm text-ink-900 bg-white focus:border-navy-800 focus:ring-4 focus:ring-navy-800/5 outline-none transition-all duration-300 font-medium">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-muted-600 mb-2">Semester *</label>
+                    <select name="semester" x-model="taSemester" required
+                            class="w-full px-4 py-3 border border-surface-border rounded-2xl text-sm text-ink-900 bg-white focus:border-navy-800 focus:ring-4 focus:ring-navy-800/5 outline-none transition-all duration-300 font-medium">
+                        <option value="ganjil">GANJIL</option>
+                        <option value="genap">GENAP</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-muted-600 mb-2">Tanggal Mulai</label>
+                    <input type="date" name="tanggal_mulai" x-model="taTanggalMulai"
+                           class="w-full px-4 py-3 border border-surface-border rounded-2xl text-sm text-ink-900 bg-white focus:border-navy-800 focus:ring-4 focus:ring-navy-800/5 outline-none transition-all duration-300 font-medium">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-muted-600 mb-2">Tanggal Selesai</label>
+                    <input type="date" name="tanggal_selesai" x-model="taTanggalSelesai"
+                           class="w-full px-4 py-3 border border-surface-border rounded-2xl text-sm text-ink-900 bg-white focus:border-navy-800 focus:ring-4 focus:ring-navy-800/5 outline-none transition-all duration-300 font-medium">
+                </div>
+            </div>
+        </x-komponen.ui.modal-operasional>
+
+        {{-- 5. DELETE CONFIRMATION MODAL (STANDAR MODAL OPERASIONAL) --}}
+        <x-komponen.ui.modal-operasional
+            id="modal-akademik-hapus"
+            judul="Konfirmasi Hapus Data"
+            subjudul="Tindakan penghapusan tidak dapat dibatalkan"
+            ikon="trash"
+            warnaIkon="rose"
+            lebar="md"
+            formActionDinamis="deleteAction"
+            formMethod="DELETE"
+            teksSubmit="Ya, Hapus Data"
+            varianSubmit="danger">
+
+            <p class="text-sm font-medium text-slate-600 leading-relaxed" x-text="deleteMessage"></p>
+        </x-komponen.ui.modal-operasional>
 
     </div>
 @endsection

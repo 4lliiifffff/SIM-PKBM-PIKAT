@@ -146,7 +146,7 @@
             this.programId = item.id;
             this.programJudul = item.judul;
             this.programDeskripsi = item.deskripsi_singkat;
-            this.editModalTerbuka = true;
+            document.getElementById('modal-edit-program').showModal();
         }
     }">
         {{-- TAMPILAN DESKTOP (TABEL) --}}
@@ -322,43 +322,27 @@
             @endforelse
         </div>
 
-        {{-- Modal Operasional Edit CMS Program --}}
-        <div x-show="editModalTerbuka" x-cloak class="relative z-50">
-            <div class="fixed inset-0 bg-black/60 transition-opacity" @click="editModalTerbuka = false"></div>
-            <div class="fixed inset-0 z-10 overflow-y-auto flex items-end sm:items-center justify-center p-0 sm:p-4">
-                <div class="bg-white rounded-t-2xl sm:rounded-2xl w-full max-w-lg p-5 sm:p-6 shadow-xl border border-surface-border" @click.stop>
-                    <div class="flex items-center justify-between pb-3 mb-4 border-b border-surface-border">
-                        <h3 class="font-bold text-base text-ink-900">Edit Profil Program (CMS)</h3>
-                        <button type="button" @click="editModalTerbuka = false" class="text-slate-400 hover:text-slate-600 p-1">
-                            <x-komponen.ikon nama="x" kelas="w-5 h-5" />
-                        </button>
-                    </div>
+        {{-- Modal Operasional Edit CMS Program (STANDAR MODAL OPERASIONAL) --}}
+        <x-komponen.ui.modal-operasional
+            id="modal-edit-program"
+            judul="Edit Profil Program (CMS)"
+            subjudul="Perbarui judul dan deskripsi singkat program kesetaraan"
+            ikon="academic"
+            warnaIkon="navy"
+            lebar="lg"
+            formActionDinamis="'/admin/cms/program/' + programId"
+            formMethod="PUT"
+            teksSubmit="Simpan Perubahan"
+            varianSubmit="primary">
 
-                    <form :action="'/admin/cms/program/' + programId" method="POST">
-                        @csrf
-                        @method('PUT')
-                        <div class="space-y-4 mb-5">
-                            <div>
-                                <label class="label-form">Judul Program</label>
-                                <input type="text" name="judul" x-model="programJudul" class="input-form" required>
-                            </div>
-                            <div>
-                                <label class="label-form">Deskripsi Singkat</label>
-                                <textarea name="deskripsi_singkat" x-model="programDeskripsi" rows="3" class="input-form" required></textarea>
-                            </div>
-                        </div>
-
-                        <div class="flex flex-col-reverse sm:flex-row sm:items-center sm:justify-end gap-2.5">
-                            <button type="button" @click="editModalTerbuka = false" class="min-h-[44px] w-full sm:w-auto px-4 py-2.5 rounded-xl border border-surface-border text-xs font-bold text-slate-600 hover:bg-slate-50">
-                                Batal
-                            </button>
-                            <button type="submit" class="min-h-[44px] w-full sm:w-auto px-4 py-2.5 rounded-xl bg-navy-800 text-white text-xs font-bold hover:bg-navy-700">
-                                Simpan Perubahan
-                            </button>
-                        </div>
-                    </form>
-                </div>
+            <div>
+                <label class="label-form">Judul Program</label>
+                <input type="text" name="judul" x-model="programJudul" class="input-form" required>
             </div>
-        </div>
+            <div>
+                <label class="label-form">Deskripsi Singkat</label>
+                <textarea name="deskripsi_singkat" x-model="programDeskripsi" rows="3" class="input-form" required></textarea>
+            </div>
+        </x-komponen.ui.modal-operasional>
     </div>
 @endsection

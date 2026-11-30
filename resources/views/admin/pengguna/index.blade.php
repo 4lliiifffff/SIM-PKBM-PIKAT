@@ -332,7 +332,7 @@
                                 @else
                                     <div class="inline-flex items-center gap-1.5">
                                         {{-- Tombol Reset Password --}}
-                                        <x-komponen.ui.tombol tipe="button" @click="modalPasswordOpen = true; modeReset = 'otomatis'; kataSandiManual = ''; showPassword = false; targetUser = { id: {{ $user->id }}, nama: '{{ addslashes($user->nama) }}', username: '{{ $user->nama_pengguna }}' }" varian="secondary" ukuran="xs" ikon="lock" hanyaIkon title="Reset Kata Sandi" />
+                                        <x-komponen.ui.tombol tipe="button" @click="modeReset = 'otomatis'; kataSandiManual = ''; showPassword = false; targetUser = { id: {{ $user->id }}, nama: '{{ addslashes($user->nama) }}', username: '{{ $user->nama_pengguna }}' }; document.getElementById('modal-reset-password').showModal()" varian="secondary" ukuran="xs" ikon="lock" hanyaIkon title="Reset Kata Sandi" />
 
                                         {{-- Tombol Edit --}}
                                         <x-komponen.ui.tombol tautan="{{ route('admin.pengguna.edit', $user) }}" varian="action-edit" ukuran="xs" hanyaIkon title="Edit Akun" />
@@ -459,7 +459,7 @@
                         <p class="text-[10px] text-muted-400 italic text-center py-1">Terkunci (Otoritas Administrator)</p>
                     @else
                         <div class="flex items-center gap-2 pt-2 border-t border-slate-100">
-                            <x-komponen.ui.tombol tipe="button" @click="modalPasswordOpen = true; modeReset = 'otomatis'; kataSandiManual = ''; showPassword = false; targetUser = { id: {{ $user->id }}, nama: '{{ addslashes($user->nama) }}', username: '{{ $user->nama_pengguna }}' }" varian="secondary" ukuran="sm" ikon="lock" kelas="flex-1">
+                            <x-komponen.ui.tombol tipe="button" @click="modeReset = 'otomatis'; kataSandiManual = ''; showPassword = false; targetUser = { id: {{ $user->id }}, nama: '{{ addslashes($user->nama) }}', username: '{{ $user->nama_pengguna }}' }; document.getElementById('modal-reset-password').showModal()" varian="secondary" ukuran="sm" ikon="lock" kelas="flex-1">
                                 Reset
                             </x-komponen.ui.tombol>
 
@@ -493,119 +493,91 @@
             </div>
         @endif
 
-        {{-- Modal Reset Password --}}
-        <div x-show="modalPasswordOpen"
-             x-cloak
-             class="fixed inset-0 z-[500] flex items-center justify-center p-4 bg-black/60"
-             x-transition:enter="transition ease-out duration-200"
-             x-transition:enter-start="opacity-0"
-             x-transition:enter-end="opacity-100"
-             x-transition:leave="transition ease-in duration-150"
-             x-transition:leave-start="opacity-100"
-             x-transition:leave-end="opacity-0">
+        {{-- Modal Reset Password (STANDAR MODAL OPERASIONAL) --}}
+        <x-komponen.ui.modal-operasional
+            id="modal-reset-password"
+            judul="Reset Kata Sandi Akun"
+            subjudul="Terbitkan kata sandi sementara dengan status Wajib Ganti Kata Sandi"
+            ikon="lock"
+            warnaIkon="violet"
+            lebar="md"
+            formActionDinamis="'{{ url('/admin/pengguna') }}/' + targetUser.id + '/ganti-password'"
+            formMethod="PUT"
+            teksSubmit="Reset Kata Sandi"
+            varianSubmit="primary">
 
-            <div @click.outside="modalPasswordOpen = false"
-                 class="bg-white rounded-xl border border-surface-border max-w-md w-full p-6 shadow-xl"
-                 x-transition:enter="transition ease-out duration-200"
-                 x-transition:enter-start="opacity-0 scale-95"
-                 x-transition:enter-end="opacity-100 scale-100">
+            {{-- Info Target Akun --}}
+            <div class="p-3 bg-slate-50 border border-slate-200 rounded-xl text-xs">
+                <span class="text-[10px] font-bold uppercase text-slate-500 block">Akun Target</span>
+                <span class="font-bold text-slate-900" x-text="targetUser.nama + ' (@' + targetUser.username + ')'"></span>
+            </div>
 
-                <div class="flex items-center justify-between mb-4 pb-3 border-b border-surface-border">
-                    <div class="flex items-center gap-2">
-                        <div class="w-8 h-8 rounded-lg bg-status-purple-bg text-status-purple flex items-center justify-center">
-                            <x-komponen.ikon nama="lock" kelas="w-4 h-4" />
-                        </div>
-                        <div>
-                            <h3 class="text-sm font-bold text-ink-900">Reset Kata Sandi Akun</h3>
-                            <p class="text-[11px] text-muted-600" x-text="'Pengguna: ' + targetUser.nama + ' (@' + targetUser.username + ')'"></p>
-                        </div>
-                    </div>
-                    <button type="button" @click="modalPasswordOpen = false" class="text-muted-600 hover:text-ink-900 p-1.5 rounded-lg hover:bg-surface-subtle transition-colors min-h-[44px] min-w-[44px] inline-flex items-center justify-center">
-                        <x-komponen.ikon nama="silang" kelas="w-5 h-5" />
+            {{-- Kebijakan Reset Terverifikasi --}}
+            <div class="p-3 bg-blue-50 border border-blue-200 rounded-xl text-xs text-blue-900">
+                <p class="font-semibold flex items-center gap-1.5">
+                    <x-komponen.ikon nama="shield" kelas="w-4 h-4 text-blue-700 shrink-0" />
+                    Kebijakan Pemulihan Terverifikasi
+                </p>
+                <p class="text-[11px] text-blue-800 mt-1 leading-relaxed">
+                    Akun otomatis berstatus <strong>Wajib Ganti Kata Sandi</strong>. Pengguna wajib langsung memperbarui kata sandinya saat pertama kali masuk ke sistem.
+                </p>
+            </div>
+
+            {{-- Pilihan Mode Pembuatan Kata Sandi --}}
+            <div>
+                <label class="block text-xs font-semibold text-ink-900 mb-2">Metode Kata Sandi Sementara</label>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    <button type="button"
+                            @click="modeReset = 'otomatis'"
+                            class="p-2.5 rounded-xl border text-xs font-medium text-left transition-all min-h-[44px] flex items-center gap-2 cursor-pointer"
+                            :class="modeReset === 'otomatis' ? 'bg-primary-50/50 border-primary-600 text-primary-900 font-bold ring-1 ring-primary-600' : 'bg-surface-base border-surface-border text-muted-600 hover:bg-surface-subtle'">
+                        <span class="w-3.5 h-3.5 rounded-full border flex items-center justify-center shrink-0"
+                              :class="modeReset === 'otomatis' ? 'border-primary-600 bg-primary-600' : 'border-gray-300'">
+                            <span class="w-1.5 h-1.5 rounded-full bg-white" x-show="modeReset === 'otomatis'"></span>
+                        </span>
+                        <span>Otomatis (Acak)</span>
+                    </button>
+
+                    <button type="button"
+                            @click="modeReset = 'manual'"
+                            class="p-2.5 rounded-xl border text-xs font-medium text-left transition-all min-h-[44px] flex items-center gap-2 cursor-pointer"
+                            :class="modeReset === 'manual' ? 'bg-primary-50/50 border-primary-600 text-primary-900 font-bold ring-1 ring-primary-600' : 'bg-surface-base border-surface-border text-muted-600 hover:bg-surface-subtle'">
+                        <span class="w-3.5 h-3.5 rounded-full border flex items-center justify-center shrink-0"
+                              :class="modeReset === 'manual' ? 'border-primary-600 bg-primary-600' : 'border-gray-300'">
+                            <span class="w-1.5 h-1.5 rounded-full bg-white" x-show="modeReset === 'manual'"></span>
+                        </span>
+                        <span>Input Manual</span>
                     </button>
                 </div>
-
-                <form :action="'{{ url('/admin/pengguna') }}/' + targetUser.id + '/ganti-password'" method="POST">
-                    @csrf
-                    @method('PUT')
-
-                    {{-- Kebijakan Reset Terverifikasi --}}
-                    <div class="p-3 bg-blue-50 border border-blue-200 rounded-lg text-xs text-blue-900 mb-4">
-                        <p class="font-semibold flex items-center gap-1.5">
-                            <x-komponen.ikon nama="shield" kelas="w-4 h-4 text-blue-700 shrink-0" />
-                            Kebijakan Pemulihan Terverifikasi
-                        </p>
-                        <p class="text-[11px] text-blue-800 mt-1 leading-relaxed">
-                            Akun otomatis berstatus <strong>Wajib Ganti Kata Sandi</strong>. Pengguna wajib langsung memperbarui kata sandinya saat pertama kali masuk ke sistem.
-                        </p>
-                    </div>
-
-                    {{-- Pilihan Mode Pembuatan Kata Sandi --}}
-                    <div class="mb-4">
-                        <label class="block text-xs font-semibold text-ink-900 mb-2">Metode Kata Sandi Sementara</label>
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                            <button type="button"
-                                    @click="modeReset = 'otomatis'"
-                                    class="p-2.5 rounded-lg border text-xs font-medium text-left transition-all min-h-[44px] flex items-center gap-2 cursor-pointer"
-                                    :class="modeReset === 'otomatis' ? 'bg-primary-50/50 border-primary-600 text-primary-900 font-bold ring-1 ring-primary-600' : 'bg-surface-base border-surface-border text-muted-600 hover:bg-surface-subtle'">
-                                <span class="w-3.5 h-3.5 rounded-full border flex items-center justify-center shrink-0"
-                                      :class="modeReset === 'otomatis' ? 'border-primary-600 bg-primary-600' : 'border-gray-300'">
-                                    <span class="w-1.5 h-1.5 rounded-full bg-white" x-show="modeReset === 'otomatis'"></span>
-                                </span>
-                                <span>Otomatis (Acak)</span>
-                            </button>
-
-                            <button type="button"
-                                    @click="modeReset = 'manual'"
-                                    class="p-2.5 rounded-lg border text-xs font-medium text-left transition-all min-h-[44px] flex items-center gap-2 cursor-pointer"
-                                    :class="modeReset === 'manual' ? 'bg-primary-50/50 border-primary-600 text-primary-900 font-bold ring-1 ring-primary-600' : 'bg-surface-base border-surface-border text-muted-600 hover:bg-surface-subtle'">
-                                <span class="w-3.5 h-3.5 rounded-full border flex items-center justify-center shrink-0"
-                                      :class="modeReset === 'manual' ? 'border-primary-600 bg-primary-600' : 'border-gray-300'">
-                                    <span class="w-1.5 h-1.5 rounded-full bg-white" x-show="modeReset === 'manual'"></span>
-                                </span>
-                                <span>Input Manual</span>
-                            </button>
-                        </div>
-                        <input type="hidden" name="mode_reset" :value="modeReset">
-                    </div>
-
-                    {{-- Informasi Pembuatan Acak --}}
-                    <div x-show="modeReset === 'otomatis'" class="mb-4 p-3 bg-surface-base rounded-lg border border-surface-border text-xs text-muted-600">
-                        <p class="text-[11px] text-muted-600">
-                            Sistem akan membuat kombinasi kata sandi sementara yang acak dan kuat (contoh: <code>Pikat#XXXXXX</code>). Kredensial sementara akan langsung ditampilkan di layar Administrator untuk disalin setelah disimpan.
-                        </p>
-                    </div>
-
-                    {{-- Input Kata Sandi Manual (Jika Mode Manual) --}}
-                    <div class="mb-4" x-show="modeReset === 'manual'" x-transition>
-                        <label class="block text-xs font-semibold text-ink-900 mb-1">Kata Sandi Sementara Baru</label>
-                        <div class="relative">
-                            <input :type="showPassword ? 'text' : 'password'"
-                                   name="kata_sandi_baru"
-                                   :required="modeReset === 'manual'"
-                                   x-model="kataSandiManual"
-                                   placeholder="Masukkan kata sandi baru (min. 6 karakter)..."
-                                   class="w-full pl-3 pr-10 py-2.5 text-xs rounded-lg border border-surface-border focus:outline-none focus:border-ink-900 bg-surface-base">
-                            <button type="button"
-                                    @click="showPassword = !showPassword"
-                                    class="absolute right-2 top-1/2 -translate-y-1/2 text-muted-400 hover:text-ink-900 p-1 min-h-[36px] min-w-[36px] inline-flex items-center justify-center">
-                                <span x-show="!showPassword"><x-komponen.ikon nama="eye" kelas="w-4 h-4" /></span>
-                                <span x-show="showPassword" x-cloak><x-komponen.ikon nama="eye-off" kelas="w-4 h-4" /></span>
-                            </button>
-                        </div>
-                        <p class="text-[10px] text-muted-400 mt-1">Kata sandi minimal 6 karakter. Kata sandi akan langsung di-hash.</p>
-                    </div>
-
-                    <div class="flex flex-col-reverse sm:flex-row items-center justify-end gap-2.5 pt-3 border-t border-surface-border">
-                        <x-komponen.ui.tombol tipe="button" @click="modalPasswordOpen = false" varian="secondary" ukuran="sm" kelas="w-full sm:w-auto min-h-[44px]">
-                            Batal
-                        </x-komponen.ui.tombol>
-                        <x-komponen.ui.tombol tipe="submit" varian="primary" ukuran="sm" ikon="check" kelas="w-full sm:w-auto min-h-[44px]">
-                            Reset Kata Sandi
-                        </x-komponen.ui.tombol>
-                    </div>
-                </form>
+                <input type="hidden" name="mode_reset" :value="modeReset">
             </div>
-        </div>
+
+            {{-- Informasi Pembuatan Acak --}}
+            <div x-show="modeReset === 'otomatis'" class="p-3 bg-surface-base rounded-xl border border-surface-border text-xs text-muted-600">
+                <p class="text-[11px] text-muted-600">
+                    Sistem akan membuat kombinasi kata sandi sementara yang acak dan kuat (contoh: <code>Pikat#XXXXXX</code>). Kredensial sementara akan langsung ditampilkan di layar Administrator untuk disalin setelah disimpan.
+                </p>
+            </div>
+
+            {{-- Input Kata Sandi Manual (Jika Mode Manual) --}}
+            <div x-show="modeReset === 'manual'" x-transition>
+                <label class="block text-xs font-semibold text-ink-900 mb-1">Kata Sandi Sementara Baru</label>
+                <div class="relative">
+                    <input :type="showPassword ? 'text' : 'password'"
+                           name="kata_sandi_baru"
+                           :required="modeReset === 'manual'"
+                           x-model="kataSandiManual"
+                           placeholder="Masukkan kata sandi baru (min. 6 karakter)..."
+                           class="w-full pl-3 pr-10 py-2.5 text-xs rounded-lg border border-surface-border focus:outline-none focus:border-ink-900 bg-surface-base">
+                    <button type="button"
+                            @click="showPassword = !showPassword"
+                            class="absolute right-2 top-1/2 -translate-y-1/2 text-muted-400 hover:text-ink-900 p-1 min-h-[36px] min-w-[36px] inline-flex items-center justify-center">
+                        <span x-show="!showPassword"><x-komponen.ikon nama="eye" kelas="w-4 h-4" /></span>
+                        <span x-show="showPassword" x-cloak><x-komponen.ikon nama="eye-off" kelas="w-4 h-4" /></span>
+                    </button>
+                </div>
+                <p class="text-[10px] text-muted-400 mt-1">Kata sandi minimal 6 karakter. Kata sandi akan langsung di-hash.</p>
+            </div>
+        </x-komponen.ui.modal-operasional>
     </div>
 @endsection

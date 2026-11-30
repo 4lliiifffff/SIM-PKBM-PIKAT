@@ -66,7 +66,8 @@
     </div>
 
     {{-- Modal Tambah --}}
-    <dialog id="modal-tambah" class="rounded-xl shadow-2xl border border-surface-border p-0 backdrop:bg-black/30 max-w-lg w-full">
+    <dialog id="modal-tambah" onclick="if (event.target === this) this.close()" class="modal-sheet-mobile p-0 w-full max-w-full sm:max-w-lg bg-white shadow-2xl backdrop:bg-black/60 border-t sm:border border-slate-200 m-0 mt-auto sm:m-auto rounded-t-[28px] sm:rounded-3xl max-h-[92vh] sm:max-h-[88vh] overflow-y-auto overflow-x-hidden">
+        <div class="block sm:hidden pt-3 pb-1 shrink-0 bg-slate-50 border-b border-slate-100/60 rounded-t-[28px]"><div class="w-12 h-1.5 bg-slate-300 rounded-full mx-auto"></div></div>
         <div class="p-6 max-h-[80vh] overflow-y-auto">
             <h3 class="font-bold text-ink-900 mb-4">Tambah Profil Pimpinan</h3>
             <form action="{{ route('admin.akreditasi.profil_pimpinan.simpan') }}" method="POST" enctype="multipart/form-data" class="space-y-3">
@@ -129,7 +130,8 @@
     </dialog>
 
     {{-- Modal Edit (diisi via JS) --}}
-    <dialog id="modal-edit" class="rounded-xl shadow-2xl border border-surface-border p-0 backdrop:bg-black/30 max-w-lg w-full">
+    <dialog id="modal-edit" onclick="if (event.target === this) this.close()" class="modal-sheet-mobile p-0 w-full max-w-full sm:max-w-lg bg-white shadow-2xl backdrop:bg-black/60 border-t sm:border border-slate-200 m-0 mt-auto sm:m-auto rounded-t-[28px] sm:rounded-3xl max-h-[92vh] sm:max-h-[88vh] overflow-y-auto overflow-x-hidden">
+        <div class="block sm:hidden pt-3 pb-1 shrink-0 bg-slate-50 border-b border-slate-100/60 rounded-t-[28px]"><div class="w-12 h-1.5 bg-slate-300 rounded-full mx-auto"></div></div>
         <div class="p-6 max-h-[80vh] overflow-y-auto">
             <h3 class="font-bold text-ink-900 mb-4">Edit Profil Pimpinan</h3>
             <form id="form-edit" method="POST" enctype="multipart/form-data" class="space-y-3">

@@ -17,7 +17,8 @@
     'warnaIkon' => 'navy',                 // navy, emerald, rose, amber, sky, slate, violet
     'lebar' => 'lg',                       // sm, md, lg, xl, 2xl, 3xl, 4xl
     'formAction' => null,                  // Action URL jika membungkus form
-    'formMethod' => 'POST',                // Method form (POST, GET, dll)
+    'formActionDinamis' => null,           // Ekspresi Alpine :action jika URL form dinamis
+    'formMethod' => 'POST',                // Method form (POST, GET, PUT, PATCH, DELETE)
     'target' => null,                      // Target window/tab (misal: '_blank')
     'enctype' => null,                     // misal: 'multipart/form-data'
     'teksSubmit' => null,                  // Teks tombol submit utama (jika menggunakan form bawaan)
@@ -66,7 +67,7 @@
 <dialog id="{{ $id }}"
         @if($eventTrigger) x-data @open-{{ $eventTrigger }}.window="$el.showModal()" @{{ $eventTrigger }}.window="$el.showModal()" @endif
         onclick="if (event.target === this) this.close()"
-        class="modal-sheet-mobile p-0 w-full max-w-full {{ $kelasLebar }} bg-white shadow-2xl backdrop:bg-black/60 border-t sm:border border-slate-200 m-0 mt-auto sm:m-auto rounded-t-[28px] sm:rounded-3xl max-h-[92vh] sm:max-h-[88vh] overflow-y-auto overflow-x-hidden">
+        class="modal-sheet-mobile scrollbar-hidden p-0 w-full max-w-full {{ $kelasLebar }} bg-white shadow-2xl backdrop:bg-black/60 border-t sm:border border-slate-200 m-0 mt-auto sm:m-auto rounded-t-[28px] sm:rounded-3xl max-h-[92vh] sm:max-h-[88vh] overflow-y-auto overflow-x-hidden">
 
     {{-- Handle Bar Grabber khusus mode Mobile (Bottom Sheet Presensi Pikat Style) --}}
     <div class="block sm:hidden pt-3 pb-1 shrink-0 bg-slate-50 border-b border-slate-100/60 rounded-t-[28px]">
@@ -103,8 +104,8 @@
     </div>
 
     {{-- Wrapper Konten (Form atau Div Biasa) --}}
-    @if($formAction)
-        <form action="{{ $formAction }}"
+    @if($formAction || $formActionDinamis)
+        <form @if($formActionDinamis) :action="{{ $formActionDinamis }}" @else action="{{ $formAction }}" @endif
               method="{{ strtoupper($formMethod) === 'GET' ? 'GET' : 'POST' }}"
               @if($target) target="{{ $target }}" @endif
               onsubmit="if (this.dataset.submitting === 'true') { return false; } if ('{{ $target }}' !== '_blank') { this.dataset.submitting = 'true'; const btn = this.querySelector('button[type=submit]'); if (btn) { btn.disabled = true; btn.classList.add('opacity-75', 'cursor-not-allowed'); } } else { setTimeout(() => this.closest('dialog').close(), 150); }"

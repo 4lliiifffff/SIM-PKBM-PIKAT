@@ -422,7 +422,8 @@
     </div>
 
     {{-- MODAL TAMBAH INVENTARIS --}}
-    <dialog id="modal-inventaris" class="rounded-xl shadow-2xl border border-surface-border p-0 backdrop:bg-black/30 max-w-md w-full">
+    <dialog id="modal-inventaris" onclick="if (event.target === this) this.close()" class="modal-sheet-mobile p-0 w-full max-w-full sm:max-w-md bg-white shadow-2xl backdrop:bg-black/60 border-t sm:border border-slate-200 m-0 mt-auto sm:m-auto rounded-t-[28px] sm:rounded-3xl max-h-[92vh] sm:max-h-[88vh] overflow-y-auto overflow-x-hidden">
+        <div class="block sm:hidden pt-3 pb-1 shrink-0 bg-slate-50 border-b border-slate-100/60 rounded-t-[28px]"><div class="w-12 h-1.5 bg-slate-300 rounded-full mx-auto"></div></div>
         <div class="p-6">
             <h3 class="font-bold text-ink-900 mb-4">Tambah Inventaris Peralatan</h3>
             <form action="{{ route('admin.akreditasi.sarpras.inventaris.simpan') }}" method="POST" class="space-y-3">
@@ -479,7 +480,8 @@
     </dialog>
 
     {{-- MODAL EDIT INVENTARIS --}}
-    <dialog id="modal-edit-inventaris" class="rounded-xl shadow-2xl border border-surface-border p-0 backdrop:bg-black/30 max-w-md w-full">
+    <dialog id="modal-edit-inventaris" onclick="if (event.target === this) this.close()" class="modal-sheet-mobile p-0 w-full max-w-full sm:max-w-md bg-white shadow-2xl backdrop:bg-black/60 border-t sm:border border-slate-200 m-0 mt-auto sm:m-auto rounded-t-[28px] sm:rounded-3xl max-h-[92vh] sm:max-h-[88vh] overflow-y-auto overflow-x-hidden">
+        <div class="block sm:hidden pt-3 pb-1 shrink-0 bg-slate-50 border-b border-slate-100/60 rounded-t-[28px]"><div class="w-12 h-1.5 bg-slate-300 rounded-full mx-auto"></div></div>
         <div class="p-6">
             <h3 class="font-bold text-ink-900 mb-4">Edit Inventaris Peralatan</h3>
             <form id="form-edit-inventaris" method="POST" class="space-y-3">
@@ -536,7 +538,8 @@
     </dialog>
 
     {{-- MODAL TAMBAH BAHAN AJAR --}}
-    <dialog id="modal-bahan" class="rounded-xl shadow-2xl border border-surface-border p-0 backdrop:bg-black/30 max-w-md w-full">
+    <dialog id="modal-bahan" onclick="if (event.target === this) this.close()" class="modal-sheet-mobile p-0 w-full max-w-full sm:max-w-md bg-white shadow-2xl backdrop:bg-black/60 border-t sm:border border-slate-200 m-0 mt-auto sm:m-auto rounded-t-[28px] sm:rounded-3xl max-h-[92vh] sm:max-h-[88vh] overflow-y-auto overflow-x-hidden">
+        <div class="block sm:hidden pt-3 pb-1 shrink-0 bg-slate-50 border-b border-slate-100/60 rounded-t-[28px]"><div class="w-12 h-1.5 bg-slate-300 rounded-full mx-auto"></div></div>
         <div class="p-6">
             <h3 class="font-bold text-ink-900 mb-4">Tambah Bahan Ajar / Modul</h3>
             <form action="{{ route('admin.akreditasi.sarpras.bahan_ajar.simpan') }}" method="POST" enctype="multipart/form-data" class="space-y-3">
@@ -588,7 +591,8 @@
     </dialog>
 
     {{-- MODAL EDIT BAHAN AJAR --}}
-    <dialog id="modal-edit-bahan" class="rounded-xl shadow-2xl border border-surface-border p-0 backdrop:bg-black/30 max-w-md w-full">
+    <dialog id="modal-edit-bahan" onclick="if (event.target === this) this.close()" class="modal-sheet-mobile p-0 w-full max-w-full sm:max-w-md bg-white shadow-2xl backdrop:bg-black/60 border-t sm:border border-slate-200 m-0 mt-auto sm:m-auto rounded-t-[28px] sm:rounded-3xl max-h-[92vh] sm:max-h-[88vh] overflow-y-auto overflow-x-hidden">
+        <div class="block sm:hidden pt-3 pb-1 shrink-0 bg-slate-50 border-b border-slate-100/60 rounded-t-[28px]"><div class="w-12 h-1.5 bg-slate-300 rounded-full mx-auto"></div></div>
         <div class="p-6">
             <h3 class="font-bold text-ink-900 mb-4">Edit Bahan Ajar / Modul</h3>
             <form id="form-edit-bahan" method="POST" enctype="multipart/form-data" class="space-y-3">
@@ -640,7 +644,8 @@
     </dialog>
 
     {{-- MODAL TAMBAH RUANGAN --}}
-    <dialog id="modal-ruangan" class="rounded-xl shadow-2xl border border-surface-border p-0 backdrop:bg-black/30 max-w-md w-full">
+    <dialog id="modal-ruangan" onclick="if (event.target === this) this.close()" class="modal-sheet-mobile p-0 w-full max-w-full sm:max-w-md bg-white shadow-2xl backdrop:bg-black/60 border-t sm:border border-slate-200 m-0 mt-auto sm:m-auto rounded-t-[28px] sm:rounded-3xl max-h-[92vh] sm:max-h-[88vh] overflow-y-auto overflow-x-hidden">
+        <div class="block sm:hidden pt-3 pb-1 shrink-0 bg-slate-50 border-b border-slate-100/60 rounded-t-[28px]"><div class="w-12 h-1.5 bg-slate-300 rounded-full mx-auto"></div></div>
         <div class="p-6">
             <h3 class="font-bold text-ink-900 mb-4">Tambah Ruangan</h3>
             <form action="{{ route('admin.akreditasi.sarpras.ruangan.simpan') }}" method="POST" class="space-y-3">
@@ -690,7 +695,8 @@
     </dialog>
 
     {{-- MODAL EDIT RUANGAN --}}
-    <dialog id="modal-edit-ruangan" class="rounded-xl shadow-2xl border border-surface-border p-0 backdrop:bg-black/30 max-w-md w-full">
+    <dialog id="modal-edit-ruangan" onclick="if (event.target === this) this.close()" class="modal-sheet-mobile p-0 w-full max-w-full sm:max-w-md bg-white shadow-2xl backdrop:bg-black/60 border-t sm:border border-slate-200 m-0 mt-auto sm:m-auto rounded-t-[28px] sm:rounded-3xl max-h-[92vh] sm:max-h-[88vh] overflow-y-auto overflow-x-hidden">
+        <div class="block sm:hidden pt-3 pb-1 shrink-0 bg-slate-50 border-b border-slate-100/60 rounded-t-[28px]"><div class="w-12 h-1.5 bg-slate-300 rounded-full mx-auto"></div></div>
         <div class="p-6">
             <h3 class="font-bold text-ink-900 mb-4">Edit Ruangan</h3>
             <form id="form-edit-ruangan" method="POST" class="space-y-3">
@@ -740,7 +746,8 @@
     </dialog>
 
     {{-- MODAL TAMBAH GEDUNG --}}
-    <dialog id="modal-gedung" class="rounded-xl shadow-2xl border border-surface-border p-0 backdrop:bg-black/30 max-w-md w-full">
+    <dialog id="modal-gedung" onclick="if (event.target === this) this.close()" class="modal-sheet-mobile p-0 w-full max-w-full sm:max-w-md bg-white shadow-2xl backdrop:bg-black/60 border-t sm:border border-slate-200 m-0 mt-auto sm:m-auto rounded-t-[28px] sm:rounded-3xl max-h-[92vh] sm:max-h-[88vh] overflow-y-auto overflow-x-hidden">
+        <div class="block sm:hidden pt-3 pb-1 shrink-0 bg-slate-50 border-b border-slate-100/60 rounded-t-[28px]"><div class="w-12 h-1.5 bg-slate-300 rounded-full mx-auto"></div></div>
         <div class="p-6">
             <h3 class="font-bold text-ink-900 mb-4">Tambah Kepemilikan Gedung / Lahan</h3>
             <form action="{{ route('admin.akreditasi.sarpras.gedung.simpan') }}" method="POST" enctype="multipart/form-data" class="space-y-3">
@@ -790,7 +797,8 @@
     </dialog>
 
     {{-- MODAL EDIT GEDUNG --}}
-    <dialog id="modal-edit-gedung" class="rounded-xl shadow-2xl border border-surface-border p-0 backdrop:bg-black/30 max-w-md w-full">
+    <dialog id="modal-edit-gedung" onclick="if (event.target === this) this.close()" class="modal-sheet-mobile p-0 w-full max-w-full sm:max-w-md bg-white shadow-2xl backdrop:bg-black/60 border-t sm:border border-slate-200 m-0 mt-auto sm:m-auto rounded-t-[28px] sm:rounded-3xl max-h-[92vh] sm:max-h-[88vh] overflow-y-auto overflow-x-hidden">
+        <div class="block sm:hidden pt-3 pb-1 shrink-0 bg-slate-50 border-b border-slate-100/60 rounded-t-[28px]"><div class="w-12 h-1.5 bg-slate-300 rounded-full mx-auto"></div></div>
         <div class="p-6">
             <h3 class="font-bold text-ink-900 mb-4">Edit Kepemilikan Gedung / Lahan</h3>
             <form id="form-edit-gedung" method="POST" enctype="multipart/form-data" class="space-y-3">

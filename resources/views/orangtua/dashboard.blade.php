@@ -203,7 +203,7 @@
                                     </button>
                                 </div>
 
-                                <div class="p-5 overflow-y-auto space-y-5">
+                                <div class="p-5 overflow-y-auto overflow-x-hidden scrollbar-hidden space-y-5">
                                     {{-- Daftar Berkas Aktif --}}
                                     <div>
                                         <h5 class="text-xs font-bold text-ink-900 uppercase tracking-wider mb-3">Daftar Dokumen Tersimpan ({{ $anak->dokumen->count() }})</h5>

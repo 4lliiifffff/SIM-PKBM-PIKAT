@@ -333,7 +333,7 @@
                             Kelola jumlah slide hero tanpa batas. Semua gambar yang diunggah otomatis dikonversi ke format WebP berkualitas tinggi.
                         </p>
                     </div>
-                    <button @click="modalTambahHero = true" type="button" class="px-4 py-2 bg-navy-950 hover:bg-navy-900 text-white rounded-xl text-xs font-bold transition-all shadow-xs flex items-center gap-1.5 shrink-0">
+                    <button @click="document.getElementById('modal-tambah-hero').showModal()" type="button" class="px-4 py-2 bg-navy-950 hover:bg-navy-900 text-white rounded-xl text-xs font-bold transition-all shadow-xs flex items-center gap-1.5 shrink-0 cursor-pointer">
                         <x-komponen.ikon nama="plus" kelas="w-3.5 h-3.5" /> <span>Tambah Banner Hero</span>
                     </button>
                 </div>
@@ -345,7 +345,7 @@
                         </div>
                         <p class="text-xs font-bold text-ink-900">Belum Ada Banner Hero Dinamis</p>
                         <p class="text-[11px] text-muted-600 mt-1 mb-4">Situs saat ini menampilkan banner hero bawaan. Klik tombol di bawah untuk menambah banner dinamis baru.</p>
-                        <button @click="modalTambahHero = true" type="button" class="px-4 py-2 bg-navy-950 text-white rounded-lg text-xs font-bold">
+                        <button @click="document.getElementById('modal-tambah-hero').showModal()" type="button" class="px-4 py-2 bg-navy-950 text-white rounded-lg text-xs font-bold cursor-pointer">
                             <span class="inline-flex items-center gap-1.5"><x-komponen.ikon nama="plus" kelas="w-3.5 h-3.5" /> Tambah Banner Pertama</span>
                         </button>
                     </div>
@@ -400,8 +400,8 @@
                                                     deskripsi: '{{ addslashes($slide->deskripsi ?? '') }}',
                                                     link_url: '{{ addslashes($slide->link_url ?? '') }}',
                                                     urutan: {{ $slide->urutan }}
-                                                }; modalEditHero = true"
-                                                class="px-2.5 py-1 bg-surface-subtle hover:bg-surface-border text-ink-900 border border-surface-border rounded-md text-[10px] font-bold transition-colors">
+                                                }; document.getElementById('modal-edit-hero').showModal()"
+                                                class="px-2.5 py-1 bg-surface-subtle hover:bg-surface-border text-ink-900 border border-surface-border rounded-md text-[10px] font-bold transition-colors cursor-pointer">
                                             Edit
                                         </button>
                                         <form method="POST" action="{{ route('admin.cms.galeri.hapus', $slide) }}" onsubmit="return confirm('Hapus banner hero ini?')">
@@ -743,120 +743,117 @@
             </div>
         </div>
 
-        {{-- MODAL TAMBAH BANNER HERO DINAMIS --}}
-        <div x-show="modalTambahHero" x-cloak class="fixed inset-0 z-[500] overflow-y-auto bg-black/75 flex items-center justify-center p-4">
-            <div @click.outside="modalTambahHero = false" class="bg-white rounded-2xl border border-surface-border w-full max-w-lg p-6 shadow-2xl">
-                <div class="flex items-center justify-between border-b border-surface-border pb-3 mb-4">
-                    <h3 class="font-bold text-ink-900 text-base">Tambah Banner Hero Dinamis Baru</h3>
-                    <button type="button" @click="modalTambahHero = false" class="text-muted-400 hover:text-ink-900 p-1 rounded-lg hover:bg-surface-subtle transition-colors"><x-komponen.ikon nama="silang" kelas="w-5 h-5" /></button>
-                </div>
+        {{-- MODAL TAMBAH BANNER HERO DINAMIS (STANDAR MODAL OPERASIONAL) --}}
+        <x-komponen.ui.modal-operasional
+            id="modal-tambah-hero"
+            judul="Tambah Banner Hero Dinamis Baru"
+            subjudul="Unggah gambar banner beranda yang otomatis dikonversi ke WebP"
+            ikon="photo"
+            warnaIkon="amber"
+            lebar="lg"
+            formAction="{{ route('admin.cms.galeri.simpan') }}"
+            formMethod="POST"
+            enctype="multipart/form-data"
+            teksSubmit="Simpan Banner WebP"
+            varianSubmit="primary">
 
-                <form method="POST" action="{{ route('admin.cms.galeri.simpan') }}" enctype="multipart/form-data" class="space-y-4">
-                    @csrf
-                    <input type="hidden" name="tipe" value="hero_slide">
+            <input type="hidden" name="tipe" value="hero_slide">
 
-                    <div>
-                        <label class="block text-[10px] font-bold text-muted-600 uppercase tracking-wider mb-1">Judul Banner Slide</label>
-                        <input type="text" name="judul" class="w-full px-3 py-2 text-xs border border-surface-border rounded-lg bg-white focus:outline-none focus:border-ink-900" placeholder="Misal: Raih Ijazah Kesetaraan Resmi Kemendikbudristek" required>
-                    </div>
-
-                    <div>
-                        @include('komponen.ui.drag-drop-upload', [
-                            'name' => 'gambar',
-                            'label' => 'Foto Banner (Otomatis Dikonversi ke WebP)',
-                            'required' => true,
-                            'aspectRatio' => '16:9',
-                            'height' => 'h-36',
-                            'hint' => 'Rasio 16:9 disarankan untuk Banner Hero. Format: JPG, PNG, WebP'
-                        ])
-                    </div>
-
-                    <div>
-                        <label class="block text-[10px] font-bold text-muted-600 uppercase tracking-wider mb-1">Deskripsi / Subjudul Slide</label>
-                        <textarea name="deskripsi" rows="2" class="w-full px-3 py-2 text-xs border border-surface-border rounded-lg bg-white focus:outline-none focus:border-ink-900" placeholder="Keterangan singkat penjelasan banner..."></textarea>
-                    </div>
-
-                    <div>
-                        <label class="block text-[10px] font-bold text-muted-600 uppercase tracking-wider mb-1">Tautan URL Tombol CTA (Opsional)</label>
-                        <input type="text" name="link_url" class="w-full px-3 py-2 text-xs border border-surface-border rounded-lg bg-white focus:outline-none focus:border-ink-900" placeholder="Misal: /pmb/daftar atau https://wa.me/628123456789">
-                    </div>
-
-                    <div>
-                        <label class="block text-[10px] font-bold text-muted-600 uppercase tracking-wider mb-1">Urutan Tampil (Angka)</label>
-                        <input type="number" name="urutan" min="1" value="{{ old('urutan', $urutanHeroBerikutnya ?? 1) }}" class="w-full px-3 py-2 text-xs border border-surface-border rounded-lg bg-white focus:outline-none focus:border-ink-900" required>
-                        @error('urutan')
-                            <p class="text-[11px] text-rose-600 font-semibold mt-1">{{ $message }}</p>
-                        @enderror
-                        <p class="text-[11px] text-muted-500 mt-1">
-                            Urutan berikutnya yang tersedia: <span class="font-bold text-ink-900">#{{ $urutanHeroBerikutnya ?? 1 }}</span>. Jika Anda memilih nomor yang sudah dipakai banner lain, urutan banner lama otomatis digeser ke bawah agar tidak ada duplikasi.
-                        </p>
-                    </div>
-
-                    <div class="flex items-center justify-end gap-2 pt-3 border-t border-surface-border">
-                        <x-komponen.ui.tombol tipe="button" @click="modalTambahHero = false" varian="ghost" ukuran="sm" label="Batal" />
-                        <x-komponen.ui.tombol tipe="submit" varian="primary" ukuran="sm" ikon="check" label="Simpan Banner WebP" />
-                    </div>
-                </form>
+            <div>
+                <label class="block text-[10px] font-bold text-muted-600 uppercase tracking-wider mb-1">Judul Banner Slide *</label>
+                <input type="text" name="judul" class="w-full px-3 py-2 text-xs border border-surface-border rounded-lg bg-white focus:outline-none focus:border-ink-900" placeholder="Misal: Raih Ijazah Kesetaraan Resmi Kemendikbudristek" required>
             </div>
-        </div>
 
-        {{-- MODAL EDIT BANNER HERO DINAMIS --}}
-        <div x-show="modalEditHero" x-cloak class="fixed inset-0 z-[500] overflow-y-auto bg-black/75 flex items-center justify-center p-4">
-            <div @click.outside="modalEditHero = false" class="bg-white rounded-2xl border border-surface-border w-full max-w-lg p-6 shadow-2xl">
-                <div class="flex items-center justify-between border-b border-surface-border pb-3 mb-4">
-                    <h3 class="font-bold text-ink-900 text-base">Edit Banner Hero</h3>
-                    <button type="button" @click="modalEditHero = false" class="text-muted-400 hover:text-ink-900 p-1 rounded-lg hover:bg-surface-subtle transition-colors"><x-komponen.ikon nama="silang" kelas="w-5 h-5" /></button>
-                </div>
-
-                <form method="POST" :action="'/admin/cms/galeri/' + editHeroItem.id" enctype="multipart/form-data" class="space-y-4">
-                    @csrf
-                    @method('PUT')
-                    <input type="hidden" name="tipe" value="hero_slide">
-
-                    <div>
-                        <label class="block text-[10px] font-bold text-muted-600 uppercase tracking-wider mb-1">Judul Banner Slide</label>
-                        <input type="text" name="judul" x-model="editHeroItem.judul" class="w-full px-3 py-2 text-xs border border-surface-border rounded-lg bg-white focus:outline-none focus:border-ink-900" required>
-                    </div>
-
-                    <div>
-                        @include('komponen.ui.drag-drop-upload', [
-                            'name' => 'gambar',
-                            'label' => 'Ganti Foto Banner (Opsional - WebP)',
-                            'required' => false,
-                            'aspectRatio' => '16:9',
-                            'height' => 'h-36',
-                            'hint' => 'Rasio 16:9 disarankan untuk Banner Hero. Format: JPG, PNG, WebP'
-                        ])
-                    </div>
-
-                    <div>
-                        <label class="block text-[10px] font-bold text-muted-600 uppercase tracking-wider mb-1">Deskripsi / Subjudul Slide</label>
-                        <textarea name="deskripsi" x-model="editHeroItem.deskripsi" rows="2" class="w-full px-3 py-2 text-xs border border-surface-border rounded-lg bg-white focus:outline-none focus:border-ink-900"></textarea>
-                    </div>
-
-                    <div>
-                        <label class="block text-[10px] font-bold text-muted-600 uppercase tracking-wider mb-1">Tautan URL Tombol CTA</label>
-                        <input type="text" name="link_url" x-model="editHeroItem.link_url" class="w-full px-3 py-2 text-xs border border-surface-border rounded-lg bg-white focus:outline-none focus:border-ink-900">
-                    </div>
-
-                    <div>
-                        <label class="block text-[10px] font-bold text-muted-600 uppercase tracking-wider mb-1">Urutan Tampil (Angka)</label>
-                        <input type="number" name="urutan" min="1" max="{{ isset($heroSlides) && $heroSlides->count() > 0 ? $heroSlides->count() : 1 }}" x-model="editHeroItem.urutan" class="w-full px-3 py-2 text-xs border border-surface-border rounded-lg bg-white focus:outline-none focus:border-ink-900" required>
-                        @error('urutan')
-                            <p class="text-[11px] text-rose-600 font-semibold mt-1">{{ $message }}</p>
-                        @enderror
-                        <p class="text-[11px] text-muted-500 mt-1">
-                            Rentang urutan aktif: <span class="font-bold text-ink-900">#1 s.d. #{{ isset($heroSlides) && $heroSlides->count() > 0 ? $heroSlides->count() : 1 }}</span>. Mengubah ke nomor yang sudah dipakai akan menggeser urutan banner lainnya secara otomatis.
-                        </p>
-                    </div>
-
-                    <div class="flex items-center justify-end gap-2 pt-3 border-t border-surface-border">
-                        <x-komponen.ui.tombol tipe="button" @click="modalEditHero = false" varian="ghost" ukuran="sm" label="Batal" />
-                        <x-komponen.ui.tombol tipe="submit" varian="primary" ukuran="sm" ikon="check" label="Perbarui Banner" />
-                    </div>
-                </form>
+            <div>
+                @include('komponen.ui.drag-drop-upload', [
+                    'id' => 'gambar_banner_hero_tambah',
+                    'name' => 'gambar',
+                    'label' => 'Foto Banner (Otomatis Dikonversi ke WebP)',
+                    'required' => true,
+                    'aspectRatio' => '16:9',
+                    'maxSize' => 5,
+                    'height' => 'h-36',
+                    'hint' => 'Rasio 16:9 disarankan untuk Banner Hero. Format: JPG, PNG, WebP (Maks. 5MB)'
+                ])
             </div>
-        </div>
+
+            <div>
+                <label class="block text-[10px] font-bold text-muted-600 uppercase tracking-wider mb-1">Deskripsi / Subjudul Slide</label>
+                <textarea name="deskripsi" rows="2" class="w-full px-3 py-2 text-xs border border-surface-border rounded-lg bg-white focus:outline-none focus:border-ink-900" placeholder="Keterangan singkat penjelasan banner..."></textarea>
+            </div>
+
+            <div>
+                <label class="block text-[10px] font-bold text-muted-600 uppercase tracking-wider mb-1">Tautan URL Tombol CTA (Opsional)</label>
+                <input type="text" name="link_url" class="w-full px-3 py-2 text-xs border border-surface-border rounded-lg bg-white focus:outline-none focus:border-ink-900" placeholder="Misal: /pmb/daftar atau https://wa.me/628123456789">
+            </div>
+
+            <div>
+                <label class="block text-[10px] font-bold text-muted-600 uppercase tracking-wider mb-1">Urutan Tampil (Angka)</label>
+                <input type="number" name="urutan" min="1" value="{{ old('urutan', $urutanHeroBerikutnya ?? 1) }}" class="w-full px-3 py-2 text-xs border border-surface-border rounded-lg bg-white focus:outline-none focus:border-ink-900" required>
+                @error('urutan')
+                    <p class="text-[11px] text-rose-600 font-semibold mt-1">{{ $message }}</p>
+                @enderror
+                <p class="text-[11px] text-muted-500 mt-1">
+                    Urutan berikutnya yang tersedia: <span class="font-bold text-ink-900">#{{ $urutanHeroBerikutnya ?? 1 }}</span>. Jika Anda memilih nomor yang sudah dipakai banner lain, urutan banner lama otomatis digeser ke bawah agar tidak ada duplikasi.
+                </p>
+            </div>
+        </x-komponen.ui.modal-operasional>
+
+        {{-- MODAL EDIT BANNER HERO DINAMIS (STANDAR MODAL OPERASIONAL) --}}
+        <x-komponen.ui.modal-operasional
+            id="modal-edit-hero"
+            judul="Edit Banner Hero"
+            subjudul="Perbarui judul, foto WebP, tautan CTA, atau urutan tampil banner"
+            ikon="photo"
+            warnaIkon="navy"
+            lebar="lg"
+            formActionDinamis="'/admin/cms/galeri/' + editHeroItem.id"
+            formMethod="PUT"
+            enctype="multipart/form-data"
+            teksSubmit="Perbarui Banner"
+            varianSubmit="primary">
+
+            <input type="hidden" name="tipe" value="hero_slide">
+
+            <div>
+                <label class="block text-[10px] font-bold text-muted-600 uppercase tracking-wider mb-1">Judul Banner Slide *</label>
+                <input type="text" name="judul" x-model="editHeroItem.judul" class="w-full px-3 py-2 text-xs border border-surface-border rounded-lg bg-white focus:outline-none focus:border-ink-900" required>
+            </div>
+
+            <div>
+                @include('komponen.ui.drag-drop-upload', [
+                    'id' => 'gambar_banner_hero_edit',
+                    'name' => 'gambar',
+                    'label' => 'Ganti Foto Banner (Opsional - WebP)',
+                    'required' => false,
+                    'aspectRatio' => '16:9',
+                    'maxSize' => 5,
+                    'height' => 'h-36',
+                    'hint' => 'Rasio 16:9 disarankan untuk Banner Hero. Format: JPG, PNG, WebP (Maks. 5MB)'
+                ])
+            </div>
+
+            <div>
+                <label class="block text-[10px] font-bold text-muted-600 uppercase tracking-wider mb-1">Deskripsi / Subjudul Slide</label>
+                <textarea name="deskripsi" x-model="editHeroItem.deskripsi" rows="2" class="w-full px-3 py-2 text-xs border border-surface-border rounded-lg bg-white focus:outline-none focus:border-ink-900"></textarea>
+            </div>
+
+            <div>
+                <label class="block text-[10px] font-bold text-muted-600 uppercase tracking-wider mb-1">Tautan URL Tombol CTA</label>
+                <input type="text" name="link_url" x-model="editHeroItem.link_url" class="w-full px-3 py-2 text-xs border border-surface-border rounded-lg bg-white focus:outline-none focus:border-ink-900">
+            </div>
+
+            <div>
+                <label class="block text-[10px] font-bold text-muted-600 uppercase tracking-wider mb-1">Urutan Tampil (Angka)</label>
+                <input type="number" name="urutan" min="1" max="{{ isset($heroSlides) && $heroSlides->count() > 0 ? $heroSlides->count() : 1 }}" x-model="editHeroItem.urutan" class="w-full px-3 py-2 text-xs border border-surface-border rounded-lg bg-white focus:outline-none focus:border-ink-900" required>
+                @error('urutan')
+                    <p class="text-[11px] text-rose-600 font-semibold mt-1">{{ $message }}</p>
+                @enderror
+                <p class="text-[11px] text-muted-500 mt-1">
+                    Rentang urutan aktif: <span class="font-bold text-ink-900">#1 s.d. #{{ isset($heroSlides) && $heroSlides->count() > 0 ? $heroSlides->count() : 1 }}</span>. Mengubah ke nomor yang sudah dipakai akan menggeser urutan banner lainnya secara otomatis.
+                </p>
+            </div>
+        </x-komponen.ui.modal-operasional>
 
     </div>
 @endsection
