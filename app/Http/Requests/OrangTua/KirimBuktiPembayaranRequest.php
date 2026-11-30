@@ -28,7 +28,7 @@ class KirimBuktiPembayaranRequest extends FormRequest
             'tanggal_bayar' => ['required', 'date', 'before_or_equal:today'],
             'bank_pengirim' => ['required', 'string', 'max:80'],
             'nomor_rekening_pengirim' => ['nullable', 'string', 'max:60'],
-            'file_bukti_bayar' => ['required', 'file', 'mimes:jpg,jpeg,png,pdf', 'max:5120'],
+            'file_bukti_bayar' => ['required', 'file', 'mimes:jpg,jpeg,png,webp,pdf', 'max:5120'],
             'catatan_pembayar' => ['nullable', 'string', 'max:500'],
         ];
     }

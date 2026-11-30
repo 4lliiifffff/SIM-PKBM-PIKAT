@@ -103,7 +103,7 @@ class PengelolaanAdminController extends Controller
             'program_ditetapkan' => ['nullable', 'array'],
             'jumlah_peserta_masyarakat' => ['nullable', 'integer', 'min:0'],
             'keterangan' => ['nullable', 'string'],
-            'dokumen' => ['nullable', 'file', 'mimes:pdf,doc,docx,xls,xlsx,odt,jpg,jpeg,png', 'max:20480'],
+            'dokumen' => ['nullable', 'file', 'mimes:pdf,doc,docx,xls,xlsx,odt,jpg,jpeg,png,webp', 'max:20480'],
             'program_ids' => ['nullable', 'array'],
             'program_ids.*' => ['exists:program_pendidikan,id'],
         ]);
@@ -136,7 +136,7 @@ class PengelolaanAdminController extends Controller
             'program_ditetapkan' => ['nullable', 'array'],
             'jumlah_peserta_masyarakat' => ['nullable', 'integer', 'min:0'],
             'keterangan' => ['nullable', 'string'],
-            'dokumen' => ['nullable', 'file', 'mimes:pdf,doc,docx,xls,xlsx,odt,jpg,jpeg,png', 'max:20480'],
+            'dokumen' => ['nullable', 'file', 'mimes:pdf,doc,docx,xls,xlsx,odt,jpg,jpeg,png,webp', 'max:20480'],
         ]);
 
         if ($request->hasFile('dokumen')) {

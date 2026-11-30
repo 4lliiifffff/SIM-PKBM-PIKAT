@@ -194,7 +194,7 @@ class KeuanganAdminController extends Controller
             'nominal' => 'required|numeric|min:1',
             'keterangan' => 'nullable|string|max:500',
             'nama_pihak' => 'nullable|string|max:150',
-            'file_bukti' => 'nullable|file|mimes:jpeg,jpg,png,pdf|max:3072',
+            'file_bukti' => 'nullable|file|mimes:jpeg,jpg,png,webp,pdf|max:5120',
         ]);
 
         $kategori = KeuanganKategoriLabel::findOrFail($validated['kategori_label_id']);

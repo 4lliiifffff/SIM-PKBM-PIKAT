@@ -720,7 +720,7 @@ class BukuIndukAdminController extends Controller
             'tingkat_kelas_tujuan' => ['nullable', 'string', 'max:20'],
             'nomor_surat_pernyataan' => ['nullable', 'string', 'max:150'],
             'catatan_konfirmasi_dapodik' => ['nullable', 'string', 'max:1000'],
-            'berkas_surat_pernyataan' => ['nullable', 'file', 'mimes:pdf,jpg,jpeg,png', 'max:5120'],
+            'berkas_surat_pernyataan' => ['nullable', 'file', 'mimes:pdf,jpg,jpeg,png,webp', 'max:5120'],
         ]);
 
         try {
