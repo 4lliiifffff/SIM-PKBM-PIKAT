@@ -71,7 +71,11 @@ class BahanAjarTutorController extends Controller
             'pengarang' => 'nullable|string|max:255',
             'penerbit' => 'nullable|string|max:255',
             'tahun_terbit' => 'nullable|integer|min:2000|max:'.(date('Y') + 1),
-            'berkas' => 'required|file|mimes:pdf,docx,doc|max:20480', // Maks 20 MB
+            'berkas' => 'required|file|mimes:pdf,doc,docx|max:20480', // Maks 20 MB
+        ], [
+            'berkas.required' => 'Berkas modul ajar wajib diunggah.',
+            'berkas.mimes' => 'Format berkas modul harus berupa dokumen PDF, DOC, atau DOCX.',
+            'berkas.max' => 'Ukuran berkas modul maksimal 20 MB.',
         ]);
 
         $dokumenUrl = null;

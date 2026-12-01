@@ -576,9 +576,14 @@
                 </div>
                 <div>
                     @include('komponen.ui.drag-drop-upload', [
+                        'id' => 'file_dokumen_bahan_ajar_tambah',
                         'name' => 'file_dokumen',
-                        'label' => 'Upload Berkas / Sampul Bahan Ajar',
-                        'accept' => 'image/*,.pdf',
+                        'label' => 'Upload Berkas Bahan Ajar (PDF / DOCX / PPTX)',
+                        'accept' => '.pdf,.epub,.doc,.docx,.ppt,.pptx,.zip,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+                        'hint' => 'Format: PDF, DOC, DOCX, PPT, PPTX, EPUB, ZIP (Maks. 25MB)',
+                        'maxSize' => 25,
+                        'crop' => false,
+                        'compress' => false,
                         'height' => 'h-24'
                     ])
                 </div>
@@ -629,9 +634,14 @@
                 </div>
                 <div>
                     @include('komponen.ui.drag-drop-upload', [
+                        'id' => 'file_dokumen_bahan_ajar_edit',
                         'name' => 'file_dokumen',
-                        'label' => 'Ganti Berkas / Sampul Bahan Ajar',
-                        'accept' => 'image/*,.pdf',
+                        'label' => 'Ganti Berkas Bahan Ajar (PDF / DOCX / PPTX)',
+                        'accept' => '.pdf,.epub,.doc,.docx,.ppt,.pptx,.zip,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+                        'hint' => 'Format: PDF, DOC, DOCX, PPT, PPTX, EPUB, ZIP (Maks. 25MB)',
+                        'maxSize' => 25,
+                        'crop' => false,
+                        'compress' => false,
                         'height' => 'h-24'
                     ])
                 </div>

@@ -73,4 +73,26 @@ class StandarisasiDropzoneUploadTest extends TestCase
 
         $this->assertSame([], $pelanggaran, 'Ditemukan input file manual yang belum distandarisasi: '.implode(', ', $pelanggaran));
     }
+
+    public function test_dropzone_dokumen_modul_ajar_menerima_pdf_doc_docx_bukan_gambar(): void
+    {
+        $html = view('komponen.ui.drag-drop-upload', [
+            'id' => 'berkas_modul_ajar_tutor',
+            'name' => 'berkas',
+            'accept' => '.pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+            'hint' => 'Format: PDF, DOC, DOCX (Maks. 20MB)',
+            'maxSize' => 20,
+            'required' => true,
+            'crop' => false,
+            'compress' => false,
+        ])->render();
+
+        $this->assertStringContainsString('name="berkas"', $html);
+        $this->assertStringContainsString('accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document"', $html);
+        $this->assertStringContainsString('Format: PDF, DOC, DOCX (Maks. 20MB)', $html);
+        $this->assertStringContainsString('maxSizeMb: 20', $html);
+        $this->assertStringContainsString('required', $html);
+        $this->assertStringNotContainsString('Format: JPG, PNG, WebP', $html);
+        $this->assertStringNotContainsString('accept="image/*"', $html);
+    }
 }

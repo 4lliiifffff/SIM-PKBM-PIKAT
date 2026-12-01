@@ -271,11 +271,19 @@
                     Unggah Berkas Modul (PDF / DOCX) <span class="text-rose-500">*</span>
                 </label>
                 <x-komponen.ui.drag-drop-upload
-                    namaInput="berkas"
-                    formatMimes=".pdf,.docx,.doc"
-                    labelFormat="PDF atau Word Dokumen (Maks. 20 MB)"
-                    :diperlukan="true"
+                    id="berkas_modul_ajar_tutor"
+                    name="berkas"
+                    accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+                    hint="Format: PDF, DOC, DOCX (Maks. 20MB)"
+                    :maxSize="20"
+                    :required="true"
+                    :crop="false"
+                    :compress="false"
+                    height="h-28"
                 />
+                @error('berkas')
+                    <p class="text-[11px] text-rose-600 font-semibold mt-1">{{ $message }}</p>
+                @enderror
             </div>
 
             {{-- Tombol Aksi Form --}}

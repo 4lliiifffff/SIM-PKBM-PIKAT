@@ -1,11 +1,15 @@
 @props([
     'id' => null,
-    'name' => 'gambar',
+    'name' => null,
+    'namaInput' => null,
     'label' => null,
     'default' => null,
-    'accept' => 'image/*',
-    'required' => false,
+    'accept' => null,
+    'formatMimes' => null,
+    'required' => null,
+    'diperlukan' => null,
     'hint' => null,
+    'labelFormat' => null,
     'height' => 'h-36',
     'crop' => true,
     'aspectRatio' => null,
@@ -16,18 +20,24 @@
 ])
 
 @php
-    $inputName = ($name !== 'gambar') ? $name : ($attributes->get('nama') ?? $attributes->get('name') ?? 'gambar');
+    $inputName = $name ?? $namaInput ?? $attributes->get('nama') ?? $attributes->get('name') ?? 'gambar';
     $inputId = $id ?? $attributes->get('id') ?? ('dropzone_' . \Illuminate\Support\Str::slug($inputName, '_') . '_' . \Illuminate\Support\Str::random(6));
     $inputLabel = $label ?? $attributes->get('label') ?? null;
     $defaultPreview = $default ?? null;
-    $acceptTypes = $accept ?? 'image/*';
-    $isRequired = filter_var($required ?? false, FILTER_VALIDATE_BOOLEAN);
-    $isImageOnly = str_contains($acceptTypes, 'image') && !str_contains($acceptTypes, 'pdf') && !str_contains($acceptTypes, 'doc') && !str_contains($acceptTypes, '*/*');
-    $hintText = $hint ?? $attributes->get('petunjuk') ?? ($isImageOnly ? 'Format: JPG, PNG, WebP (Maks. 5MB)' : 'Format: PDF, JPG, PNG (Maks. 5MB)');
+    $acceptTypes = $accept ?? $formatMimes ?? $attributes->get('terima') ?? 'image/*';
+    $isRequired = filter_var($required ?? $diperlukan ?? false, FILTER_VALIDATE_BOOLEAN);
+    $acceptLower = strtolower($acceptTypes);
+    $allowsImage = str_contains($acceptLower, 'image') || str_contains($acceptLower, '.jpg') || str_contains($acceptLower, '.jpeg') || str_contains($acceptLower, '.png') || str_contains($acceptLower, '.webp');
+    $allowsDoc = str_contains($acceptLower, 'pdf') || str_contains($acceptLower, 'doc') || str_contains($acceptLower, 'word') || str_contains($acceptLower, 'xls') || str_contains($acceptLower, 'csv') || str_contains($acceptLower, 'json') || str_contains($acceptLower, 'ppt') || str_contains($acceptLower, 'epub') || str_contains($acceptLower, 'zip');
+    $isImageOnly = $allowsImage && ! $allowsDoc && ! str_contains($acceptLower, '*/*');
+    $defaultHint = $isImageOnly
+        ? 'Format: JPG, PNG, WebP (Maks. 5MB)'
+        : ($allowsImage ? 'Format: PDF, JPG, PNG, WebP (Maks. 5MB)' : 'Format: PDF, DOC, DOCX (Maks. 10MB)');
+    $hintText = $hint ?? $labelFormat ?? $attributes->get('petunjuk') ?? $defaultHint;
     $heightClass = $height ?? 'h-36';
     $enableCrop = filter_var($crop ?? true, FILTER_VALIDATE_BOOLEAN) && $isImageOnly;
     $initialAspect = $aspectRatio ?? 'free';
-    $enableAutoCompress = filter_var($compress ?? true, FILTER_VALIDATE_BOOLEAN);
+    $enableAutoCompress = filter_var($compress ?? true, FILTER_VALIDATE_BOOLEAN) && $allowsImage;
 
     // Deteksi batas ukuran maksimal (MB) dari prop maxSize atau teks hint (misal "Maks. 2MB" / "Max 5MB")
     $resolvedMaxSizeMb = is_numeric($maxSize) ? (float) $maxSize : null;
@@ -129,7 +139,8 @@
                 });
 
                 if (!cocok) {
-                    this.errorMsg = 'Format berkas tidak didukung. Mohon unggah berkas sesuai format yang diizinkan.';
+                    const extLabel = ext ? ext.toUpperCase() : (mime || 'tidak dikenal');
+                    this.errorMsg = `Format berkas (${extLabel}) tidak didukung. Mohon unggah berkas sesuai format yang diizinkan.`;
                     return false;
                 }
             }
@@ -521,12 +532,19 @@
             </div>
         </template>
 
-        {{-- Preview Dokumen / PDF Terpilih --}}
+        {{-- Preview Dokumen (PDF / Word / Excel / Lainnya) Terpilih --}}
         <template x-if="fileName && isDocFile">
             <div class="w-full py-2.5 px-3.5 bg-white border border-emerald-200 rounded-xl flex items-center justify-between gap-3 shadow-2xs">
                 <div class="flex items-center gap-3 min-w-0 text-left">
-                    <div class="w-9 h-9 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200 flex items-center justify-center flex-shrink-0">
-                        <x-komponen.ikon nama="check" kelas="w-5 h-5" />
+                    <div class="w-10 h-10 rounded-xl border flex flex-col items-center justify-center flex-shrink-0"
+                         :class="fileName.toLowerCase().endsWith('.pdf')
+                            ? 'bg-rose-50 text-rose-700 border-rose-200'
+                            : ((fileName.toLowerCase().endsWith('.doc') || fileName.toLowerCase().endsWith('.docx'))
+                                ? 'bg-blue-50 text-blue-700 border-blue-200'
+                                : 'bg-emerald-50 text-emerald-700 border-emerald-200')">
+                        <x-komponen.ikon nama="document" kelas="w-4 h-4" />
+                        <span class="text-[8px] font-black uppercase leading-none mt-0.5"
+                              x-text="fileName.includes('.') ? fileName.split('.').pop().slice(0, 4).toUpperCase() : 'DOC'"></span>
                     </div>
                     <div class="min-w-0 flex-1">
                         <p class="text-xs font-bold text-ink-900 truncate" x-text="fileName"></p>
