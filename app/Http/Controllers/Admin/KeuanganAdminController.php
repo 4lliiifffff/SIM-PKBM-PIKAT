@@ -685,22 +685,26 @@ class KeuanganAdminController extends Controller
 
     /**
      * Impor rekapitulasi honor kehadiran & lembur pegawai dari Presensi Pikat dan catat otomatis ke Buku Kas Umum.
+     * Mendukung mode pembukuan: 'per_role' (default, memisahkan Admin & Kepala Sekolah), 'per_pegawai', dan 'gabungan'.
      */
     public function importKasPegawaiPresensi(Request $request): RedirectResponse
     {
         $request->validate([
             'file_rekap_pegawai' => 'required|file|mimes:json,csv,txt|max:5120',
             'tanggal_pembukuan' => 'nullable|date',
+            'mode_pembukuan' => 'nullable|in:per_role,per_pegawai,gabungan',
         ]);
 
         $file = $request->file('file_rekap_pegawai');
         $ext = strtolower($file->getClientOriginalExtension());
         $tanggalTrx = $request->input('tanggal_pembukuan') ?: now()->toDateString();
+        $modePembukuan = (string) ($request->input('mode_pembukuan') ?: 'per_role');
         $grandTotal = 0.0;
         $totalPegawai = 0;
         $totalHariHadir = 0;
         $totalSesiLembur = 0;
         $periodeLabel = Carbon::parse($tanggalTrx)->translatedFormat('F Y');
+        $pegawaiRows = [];
 
         try {
             if ($ext === 'json') {
@@ -712,19 +716,32 @@ class KeuanganAdminController extends Controller
                 if (isset($data['tutor']) || (isset($data['jenis_pengeluaran']) && $data['jenis_pengeluaran'] !== 'honor_pegawai')) {
                     return back()->with('error', 'Berkas JSON ini bukan rekapitulasi kas pegawai. Pastikan Anda mengunduh dari Tab Honor Pegawai di Presensi Pikat.');
                 }
-                if (! empty($data['ringkasan'])) {
+                $periodeLabel = $data['periode']['label'] ?? $periodeLabel;
+
+                if (! empty($data['data']) && is_array($data['data'])) {
+                    foreach ($data['data'] as $peg) {
+                        $rowTotal = (float) ($peg['total_honor'] ?? 0);
+                        $rowHadir = (int) ($peg['hari_hadir'] ?? 0);
+                        $rowLembur = (int) ($peg['sesi_lembur'] ?? 0);
+                        $rowRole = strtolower((string) ($peg['role'] ?? 'admin'));
+                        $pegawaiRows[] = [
+                            'nama' => (string) ($peg['nama'] ?? 'Pegawai PKBM'),
+                            'role' => $rowRole === 'kepala_sekolah' ? 'kepala_sekolah' : 'admin',
+                            'role_label' => $rowRole === 'kepala_sekolah' ? 'Kepala Sekolah' : 'Administrator',
+                            'hari_hadir' => $rowHadir,
+                            'sesi_lembur' => $rowLembur,
+                            'total_honor' => $rowTotal,
+                        ];
+                        $grandTotal += $rowTotal;
+                        $totalHariHadir += $rowHadir;
+                        $totalSesiLembur += $rowLembur;
+                        $totalPegawai++;
+                    }
+                } elseif (! empty($data['ringkasan'])) {
                     $grandTotal = (float) ($data['ringkasan']['grand_total'] ?? 0);
                     $totalPegawai = (int) ($data['ringkasan']['total_pegawai'] ?? 0);
                     $totalHariHadir = (int) ($data['ringkasan']['total_hari_hadir'] ?? 0);
                     $totalSesiLembur = (int) ($data['ringkasan']['total_sesi_lembur'] ?? 0);
-                    $periodeLabel = $data['periode']['label'] ?? $periodeLabel;
-                } elseif (! empty($data['data'])) {
-                    foreach ($data['data'] as $peg) {
-                        $grandTotal += (float) ($peg['total_honor'] ?? 0);
-                        $totalHariHadir += (int) ($peg['hari_hadir'] ?? 0);
-                        $totalSesiLembur += (int) ($peg['sesi_lembur'] ?? 0);
-                        $totalPegawai++;
-                    }
                 }
             } else {
                 // Parse CSV
@@ -738,12 +755,26 @@ class KeuanganAdminController extends Controller
                 }
                 while (($row = fgetcsv($handle, 1000, ',')) !== false) {
                     if (count($row) >= 5) {
+                        $namaIdx = $headerMap['nama'] ?? 1;
+                        $roleIdx = $headerMap['role'] ?? 3;
                         $totalIdx = $headerMap['total_honor'] ?? (count($row) - 1);
                         $hadirIdx = $headerMap['hari_hadir'] ?? 5;
                         $lemburIdx = $headerMap['sesi_lembur'] ?? 8;
-                        $grandTotal += (float) ($row[$totalIdx] ?? 0);
-                        $totalHariHadir += (int) ($row[$hadirIdx] ?? 0);
-                        $totalSesiLembur += (int) ($row[$lemburIdx] ?? 0);
+                        $rowTotal = (float) ($row[$totalIdx] ?? 0);
+                        $rowHadir = (int) ($row[$hadirIdx] ?? 0);
+                        $rowLembur = (int) ($row[$lemburIdx] ?? 0);
+                        $rowRole = strtolower(trim((string) ($row[$roleIdx] ?? 'admin')));
+                        $pegawaiRows[] = [
+                            'nama' => trim((string) ($row[$namaIdx] ?? 'Pegawai PKBM')),
+                            'role' => $rowRole === 'kepala_sekolah' ? 'kepala_sekolah' : 'admin',
+                            'role_label' => $rowRole === 'kepala_sekolah' ? 'Kepala Sekolah' : 'Administrator',
+                            'hari_hadir' => $rowHadir,
+                            'sesi_lembur' => $rowLembur,
+                            'total_honor' => $rowTotal,
+                        ];
+                        $grandTotal += $rowTotal;
+                        $totalHariHadir += $rowHadir;
+                        $totalSesiLembur += $rowLembur;
                         $totalPegawai++;
                     }
                 }
@@ -754,48 +785,161 @@ class KeuanganAdminController extends Controller
                 return back()->with('error', 'Nominal rekapitulasi honor pegawai kosong atau Rp 0.');
             }
 
-            // Guard idempotensi: cegah pembukuan ganda untuk periode yang sama
-            $existingKas = KeuanganTransaksiKas::where('jenis', 'keluar')
-                ->where('keterangan', 'like', "Honor Kehadiran Staf & Pimpinan Periode {$periodeLabel} (%")
-                ->first();
-
-            if ($existingKas) {
-                return back()->with('error', "Pengeluaran kas honor pegawai periode {$periodeLabel} sudah pernah dibukukan sebelumnya (#{$existingKas->nomor_transaksi}). Hapus transaksi lama terlebih dahulu jika ingin membukukan ulang.");
-            }
-
-            // Temukan atau buat label kategori "Gaji Staf Tata Usaha & Karyawan"
-            $kategori = KeuanganKategoriLabel::firstOrCreate(
+            $kategoriAdmin = KeuanganKategoriLabel::firstOrCreate(
                 ['nama_label' => 'Gaji Staf Tata Usaha & Karyawan', 'jenis' => 'keluar'],
                 [
                     'kode_akun_pemetaan' => '5103',
                     'kategori_bosp' => 'Honor Tenaga Kependidikan',
-                    'deskripsi' => 'Pembayaran honor kehadiran harian staf tata usaha dan pimpinan lembaga.',
+                    'deskripsi' => 'Pembayaran honor kehadiran harian dan lembur staf administrator / tata usaha.',
                     'urutan' => 12,
                     'is_aktif' => true,
                 ]
             );
 
-            $nomorTransaksi = KeuanganTransaksiKas::generateNomorTransaksi('keluar');
-            $keterangan = "Honor Kehadiran Staf & Pimpinan Periode {$periodeLabel} (Presensi Pikat: {$totalPegawai} pegawai, {$totalHariHadir} hari hadir sah, {$totalSesiLembur} sesi lembur)";
+            $kategoriKepsek = KeuanganKategoriLabel::firstOrCreate(
+                ['nama_label' => 'Honor Kepala Sekolah / Pimpinan', 'jenis' => 'keluar'],
+                [
+                    'kode_akun_pemetaan' => '5103',
+                    'kategori_bosp' => 'Honor Tenaga Kependidikan',
+                    'deskripsi' => 'Pembayaran honor kehadiran harian dan lembur Kepala Sekolah / pimpinan lembaga.',
+                    'urutan' => 13,
+                    'is_aktif' => true,
+                ]
+            );
+
+            // Jika tidak ada rincian per pegawai di file (format ringkasan minimal), fallback ke gabungan
+            if (empty($pegawaiRows)) {
+                $modePembukuan = 'gabungan';
+            }
+
+            $createdNumbers = [];
+            $totalDibukukan = 0.0;
 
             DB::beginTransaction();
-            $kas = KeuanganTransaksiKas::create([
-                'nomor_transaksi' => $nomorTransaksi,
-                'tanggal' => $tanggalTrx,
-                'jenis' => 'keluar',
-                'kategori_label_id' => $kategori->id,
-                'label_kategori' => $kategori->nama_label,
-                'nominal' => $grandTotal,
-                'keterangan' => $keterangan,
-                'nama_pihak' => 'Pegawai & Pimpinan PKBM',
-                'created_by' => auth()->id() ?? 1,
-            ]);
 
-            $kas->sinkronkanJurnal('kas_harian');
+            if ($modePembukuan === 'per_role') {
+                $grouped = [
+                    'admin' => ['label' => 'Administrator', 'kategori' => $kategoriAdmin, 'pihak' => 'Staf Administrator PKBM', 'pegawai' => 0, 'hadir' => 0, 'lembur' => 0, 'total' => 0.0],
+                    'kepala_sekolah' => ['label' => 'Kepala Sekolah', 'kategori' => $kategoriKepsek, 'pihak' => 'Kepala Sekolah PKBM', 'pegawai' => 0, 'hadir' => 0, 'lembur' => 0, 'total' => 0.0],
+                ];
+
+                foreach ($pegawaiRows as $pr) {
+                    $rKey = $pr['role'] === 'kepala_sekolah' ? 'kepala_sekolah' : 'admin';
+                    if ($pr['total_honor'] <= 0) {
+                        continue;
+                    }
+                    $grouped[$rKey]['pegawai']++;
+                    $grouped[$rKey]['hadir'] += $pr['hari_hadir'];
+                    $grouped[$rKey]['lembur'] += $pr['sesi_lembur'];
+                    $grouped[$rKey]['total'] += $pr['total_honor'];
+                }
+
+                foreach ($grouped as $rKey => $g) {
+                    if ($g['total'] <= 0) {
+                        continue;
+                    }
+                    $prefixKeterangan = "Honor Kehadiran {$g['label']} Periode {$periodeLabel} (";
+                    $existing = KeuanganTransaksiKas::where('jenis', 'keluar')
+                        ->where('keterangan', 'like', $prefixKeterangan.'%')
+                        ->first();
+
+                    if ($existing) {
+                        DB::rollBack();
+
+                        return back()->with('error', "Pengeluaran kas honor {$g['label']} periode {$periodeLabel} sudah pernah dibukukan sebelumnya (#{$existing->nomor_transaksi}). Hapus transaksi lama terlebih dahulu jika ingin membukukan ulang.");
+                    }
+
+                    $nomorTransaksi = KeuanganTransaksiKas::generateNomorTransaksi('keluar');
+                    $keterangan = "{$prefixKeterangan}Presensi Pikat: {$g['pegawai']} pegawai, {$g['hadir']} hari hadir sah, {$g['lembur']} sesi lembur)";
+
+                    $kas = KeuanganTransaksiKas::create([
+                        'nomor_transaksi' => $nomorTransaksi,
+                        'tanggal' => $tanggalTrx,
+                        'jenis' => 'keluar',
+                        'kategori_label_id' => $g['kategori']->id,
+                        'label_kategori' => $g['kategori']->nama_label,
+                        'nominal' => round($g['total'], 2),
+                        'keterangan' => $keterangan,
+                        'nama_pihak' => $g['pihak'],
+                        'created_by' => auth()->id() ?? 1,
+                    ]);
+                    $kas->sinkronkanJurnal('kas_harian');
+                    $createdNumbers[] = '#'.$nomorTransaksi;
+                    $totalDibukukan += round($g['total'], 2);
+                }
+            } elseif ($modePembukuan === 'per_pegawai') {
+                foreach ($pegawaiRows as $pr) {
+                    if ($pr['total_honor'] <= 0) {
+                        continue;
+                    }
+                    $prefixKeterangan = "Honor Kehadiran {$pr['role_label']} - {$pr['nama']} Periode {$periodeLabel} (";
+                    $existing = KeuanganTransaksiKas::where('jenis', 'keluar')
+                        ->where('keterangan', 'like', $prefixKeterangan.'%')
+                        ->first();
+
+                    if ($existing) {
+                        DB::rollBack();
+
+                        return back()->with('error', "Pengeluaran kas honor {$pr['nama']} periode {$periodeLabel} sudah pernah dibukukan sebelumnya (#{$existing->nomor_transaksi}).");
+                    }
+
+                    $kat = $pr['role'] === 'kepala_sekolah' ? $kategoriKepsek : $kategoriAdmin;
+                    $nomorTransaksi = KeuanganTransaksiKas::generateNomorTransaksi('keluar');
+                    $keterangan = "{$prefixKeterangan}Presensi Pikat: {$pr['hari_hadir']} hari hadir sah, {$pr['sesi_lembur']} sesi lembur)";
+
+                    $kas = KeuanganTransaksiKas::create([
+                        'nomor_transaksi' => $nomorTransaksi,
+                        'tanggal' => $tanggalTrx,
+                        'jenis' => 'keluar',
+                        'kategori_label_id' => $kat->id,
+                        'label_kategori' => $kat->nama_label,
+                        'nominal' => round($pr['total_honor'], 2),
+                        'keterangan' => $keterangan,
+                        'nama_pihak' => $pr['nama'],
+                        'created_by' => auth()->id() ?? 1,
+                    ]);
+                    $kas->sinkronkanJurnal('kas_harian');
+                    $createdNumbers[] = '#'.$nomorTransaksi;
+                    $totalDibukukan += round($pr['total_honor'], 2);
+                }
+            } else {
+                // Mode gabungan (kompatibilitas lama)
+                $existingKas = KeuanganTransaksiKas::where('jenis', 'keluar')
+                    ->where('keterangan', 'like', "Honor Kehadiran Staf & Pimpinan Periode {$periodeLabel} (%")
+                    ->first();
+
+                if ($existingKas) {
+                    DB::rollBack();
+
+                    return back()->with('error', "Pengeluaran kas honor pegawai periode {$periodeLabel} sudah pernah dibukukan sebelumnya (#{$existingKas->nomor_transaksi}). Hapus transaksi lama terlebih dahulu jika ingin membukukan ulang.");
+                }
+
+                $nomorTransaksi = KeuanganTransaksiKas::generateNomorTransaksi('keluar');
+                $keterangan = "Honor Kehadiran Staf & Pimpinan Periode {$periodeLabel} (Presensi Pikat: {$totalPegawai} pegawai, {$totalHariHadir} hari hadir sah, {$totalSesiLembur} sesi lembur)";
+
+                $kas = KeuanganTransaksiKas::create([
+                    'nomor_transaksi' => $nomorTransaksi,
+                    'tanggal' => $tanggalTrx,
+                    'jenis' => 'keluar',
+                    'kategori_label_id' => $kategoriAdmin->id,
+                    'label_kategori' => $kategoriAdmin->nama_label,
+                    'nominal' => round($grandTotal, 2),
+                    'keterangan' => $keterangan,
+                    'nama_pihak' => 'Pegawai & Pimpinan PKBM',
+                    'created_by' => auth()->id() ?? 1,
+                ]);
+
+                $kas->sinkronkanJurnal('kas_harian');
+                $createdNumbers[] = '#'.$nomorTransaksi;
+                $totalDibukukan = round($grandTotal, 2);
+            }
+
             DB::commit();
 
+            $daftarNomor = implode(', ', $createdNumbers);
+
             return redirect()->route('admin.keuangan.index', ['tab' => 'kas_harian'])
-                ->with('success', "Pengeluaran kas honor pegawai periode {$periodeLabel} sebesar Rp ".number_format($grandTotal, 0, ',', '.')." berhasil dibukukan ke Buku Kas Umum (#{$nomorTransaksi}).");
+                ->with('success', "Pengeluaran kas honor pegawai periode {$periodeLabel} sebesar Rp. ".number_format($totalDibukukan, 0, ',', '.')." berhasil dibukukan ke Buku Kas Umum ({$daftarNomor}).");
         } catch (\Throwable $e) {
             DB::rollBack();
 

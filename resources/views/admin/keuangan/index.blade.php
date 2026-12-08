@@ -1654,9 +1654,19 @@
             <div class="space-y-1">
                 <p class="font-bold">Integrasi Ekosistem Presensi Pikat</p>
                 <p class="text-slate-600 leading-relaxed">
-                    Unggah berkas rekapitulasi honor pegawai (JSON atau CSV) yang diunduh dari sistem Presensi Pikat (Menu Payroll &gt; Tab Pegawai). Total pengeluaran honor kehadiran harian sah (Rp 25.000/hari) dan sesi lembur/rapat pegawai akan langsung dicatat ke Buku Kas Umum dengan kategori <strong>Gaji Staf Tata Usaha & Karyawan</strong>.
+                    Unggah berkas rekapitulasi honor pegawai (JSON atau CSV) dari Presensi Pikat (Menu Payroll &gt; Tab Honor Pegawai). Pengeluaran honor kehadiran harian dan lembur/rapat akan dicatat otomatis ke Buku Kas Umum sesuai tarif masing-masing peran (<strong>Administrator</strong> &amp; <strong>Kepala Sekolah</strong>).
                 </p>
             </div>
+        </div>
+
+        {{-- Mode Pembukuan Kas --}}
+        <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Mode Pembukuan Buku Kas Umum <span class="text-rose-500">*</span></label>
+            <select name="mode_pembukuan" class="w-full text-xs rounded-xl border-slate-200 focus:border-indigo-600 focus:ring-indigo-600 py-2.5 min-h-[44px]">
+                <option value="per_role" selected>Terpisah per Peran — Administrator &amp; Kepala Sekolah (Direkomendasikan)</option>
+                <option value="per_pegawai">Terpisah per Pegawai (1 Transaksi Kas per Akun)</option>
+                <option value="gabungan">Gabungan (1 Transaksi Kas Total)</option>
+            </select>
         </div>
 
         {{-- Tanggal Pembukuan Transaksi Kas --}}
