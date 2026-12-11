@@ -63,13 +63,13 @@
         </p>
 
         @php
-            $uploadedTypes = $daftarDokumen->pluck('jenis_dokumen')->all();
+            $statusDokWajib = $murid ? $murid->statusKelengkapanDokumenWajib() : [];
         @endphp
 
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             @foreach($dokumenWajib as $kode => $namaDokumen)
                 @php
-                    $isAda = in_array($kode, $uploadedTypes);
+                    $isAda = (bool) ($statusDokWajib[$kode]['lengkap'] ?? false);
                 @endphp
                 <div class="border rounded-2xl p-4 flex items-center justify-between gap-3 {{ $isAda ? 'border-emerald-200 bg-emerald-50/40' : 'border-amber-200 bg-amber-50/40' }}">
                     <div class="flex items-center gap-3">

@@ -306,6 +306,40 @@ class Murid extends Model
         return $this->hasMany(DokumenMurid::class, 'murid_id');
     }
 
+    /**
+     * SSOT kelengkapan 4 dokumen wajib pokok (KK, Akta Kelahiran, Pasfoto, Ijazah/SKL)
+     * lintas peran Admin, Murid, dan Orang Tua.
+     *
+     * @return array<string, array{kode: string, label: string, lengkap: bool}>
+     */
+    public function statusKelengkapanDokumenWajib(): array
+    {
+        $koleksiDokumen = $this->relationLoaded('dokumen')
+            ? $this->dokumen
+            : $this->dokumen()->get(['id', 'murid_id', 'jenis_dokumen']);
+
+        $kodeTersedia = $koleksiDokumen
+            ->map(fn (DokumenMurid $d): string => DokumenMurid::normalisasiKodeJenis($d->jenis_dokumen))
+            ->unique()
+            ->values()
+            ->all();
+
+        $hasil = [];
+        foreach (DokumenMurid::DOKUMEN_WAJIB_POKOK as $kode => $label) {
+            $lengkap = in_array($kode, $kodeTersedia, true);
+            if ($kode === 'pasfoto' && ! $lengkap && ! empty($this->pasfoto_url)) {
+                $lengkap = true;
+            }
+            $hasil[$kode] = [
+                'kode' => $kode,
+                'label' => $label,
+                'lengkap' => $lengkap,
+            ];
+        }
+
+        return $hasil;
+    }
+
     public function kartuPelajar(): HasOne
     {
         return $this->hasOne(KartuPelajarDigital::class, 'murid_id');

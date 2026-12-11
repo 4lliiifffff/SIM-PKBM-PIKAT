@@ -164,7 +164,7 @@ class TagihanAdminController extends Controller
             $entitasId = $entitasDefault?->id;
         }
 
-        TagihanPembayaran::create([
+        $tagihanBaru = TagihanPembayaran::create([
             'nomor_tagihan' => $nomorTagihan,
             'murid_id' => $muridId,
             'peserta_didik_id' => $muridId,
@@ -183,6 +183,20 @@ class TagihanAdminController extends Controller
             'catatan_admin' => $validasi['catatan_admin'] ?? null,
             'created_by' => auth()->id(),
         ]);
+
+        try {
+            $muridTarget = Murid::with('wali')->find($muridId);
+            if ($muridTarget?->wali) {
+                hapus_cache_badge_orang_tua((int) $muridTarget->wali_id);
+                $muridTarget->wali->notify(new \App\Notifications\NotifikasiSistem(
+                    judul: 'Tagihan Pendidikan Baru: '.$tagihanBaru->judul_tagihan,
+                    pesan: "Tagihan {$tagihanBaru->judul_tagihan} untuk Ananda {$muridTarget->nama_lengkap} sebesar Rp ".number_format($nominal, 0, ',', '.').' telah diterbitkan.',
+                    tautan: route('orangtua.tagihan.index', ['anak_id' => $muridId]),
+                    kategori: 'keuangan'
+                ));
+            }
+        } catch (\Throwable) {
+        }
 
         return redirect()->route('admin.keuangan.tagihan.index')
             ->with('success', "Tagihan personal {$nomorTagihan} berhasil diterbitkan.");
@@ -316,6 +330,24 @@ class TagihanAdminController extends Controller
 
         $jumlah = count($paketDibuat);
         $pertama = $paketDibuat[0] ?? null;
+
+        // Kirim notifikasi ke Orang Tua untuk setiap paket tahunan yang baru diterbitkan
+        try {
+            foreach ($paketDibuat as $pkt) {
+                $waliIdPkt = $pkt->wali_id ?: $pkt->murid?->wali_id;
+                if ($waliIdPkt) {
+                    hapus_cache_badge_orang_tua((int) $waliIdPkt);
+                    $waliUser = Pengguna::find($waliIdPkt);
+                    $waliUser?->notify(new \App\Notifications\NotifikasiSistem(
+                        judul: 'Kartu SPP & Paket Tagihan Tahunan Terbit',
+                        pesan: "Surat Rincian Kewajiban Tahunan (#{$pkt->nomor_surat}) untuk Ananda ".($pkt->murid?->nama_lengkap ?? 'Murid').' senilai Rp '.number_format((float) $pkt->total_kewajiban, 0, ',', '.').' telah tersedia.',
+                        tautan: route('orangtua.tagihan.index', ['anak_id' => $pkt->murid_id]),
+                        kategori: 'keuangan'
+                    ));
+                }
+            }
+        } catch (\Throwable) {
+        }
 
         if ($jumlah === 1 && $pertama) {
             return redirect()->route('admin.keuangan.tagihan.paket_tahunan.cetak_surat', $pertama)

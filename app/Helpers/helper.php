@@ -361,6 +361,84 @@ if (! function_exists('hapus_cache_badge_kepala_sekolah')) {
     }
 }
 
+if (! function_exists('hitung_badge_orang_tua')) {
+    /**
+     * Menghitung ringkasan lencana notifikasi Portal Orang Tua (tagihan belum lunas & bukti ditolak)
+     * dengan caching 60 detik per wali agar sidebar selalu responsif.
+     *
+     * @return array{tagihan_aktif: int, tagihan_ditolak: int, total: int}
+     */
+    function hitung_badge_orang_tua(?int $waliId = null): array
+    {
+        $id = $waliId ?? (int) auth()->id();
+        if ($id <= 0) {
+            return ['tagihan_aktif' => 0, 'tagihan_ditolak' => 0, 'total' => 0];
+        }
+
+        try {
+            return \Illuminate\Support\Facades\Cache::remember("ortu_badge_counters_{$id}", 60, function () use ($id) {
+                $anakIds = \App\Models\Murid::where('wali_id', $id)->pluck('id')->all();
+                if (empty($anakIds)) {
+                    return ['tagihan_aktif' => 0, 'tagihan_ditolak' => 0, 'total' => 0];
+                }
+
+                $ringkasan = app(\App\Services\Keuangan\LayananRingkasanTagihanKeluarga::class)->ringkasanKeluarga($anakIds);
+
+                return [
+                    'tagihan_aktif' => (int) $ringkasan['jumlah_belum_lunas'],
+                    'tagihan_ditolak' => (int) $ringkasan['total_ditolak'],
+                    'total' => (int) $ringkasan['jumlah_belum_lunas'],
+                ];
+            });
+        } catch (\Throwable) {
+            return ['tagihan_aktif' => 0, 'tagihan_ditolak' => 0, 'total' => 0];
+        }
+    }
+}
+
+if (! function_exists('hapus_cache_badge_orang_tua')) {
+    /**
+     * Bersihkan cache lencana Portal Orang Tua ketika status tagihan atau angsuran berubah.
+     */
+    function hapus_cache_badge_orang_tua(?int $waliId = null): void
+    {
+        $id = $waliId ?? (int) auth()->id();
+        if ($id <= 0) {
+            return;
+        }
+
+        try {
+            \Illuminate\Support\Facades\Cache::forget("ortu_badge_counters_{$id}");
+        } catch (\Throwable) {}
+    }
+}
+
+if (! function_exists('terbilang_tingkat_kelas')) {
+    /**
+     * Konversi tingkat kelas (angka 1-12 atau Romawi I-XII) menjadi teks terbilang Bahasa Indonesia baku.
+     */
+    function terbilang_tingkat_kelas(mixed $tingkat): string
+    {
+        $raw = strtoupper(trim((string) $tingkat));
+        $peta = [
+            '1' => 'Satu', 'I' => 'Satu',
+            '2' => 'Dua', 'II' => 'Dua',
+            '3' => 'Tiga', 'III' => 'Tiga',
+            '4' => 'Empat', 'IV' => 'Empat',
+            '5' => 'Lima', 'V' => 'Lima',
+            '6' => 'Enam', 'VI' => 'Enam',
+            '7' => 'Tujuh', 'VII' => 'Tujuh',
+            '8' => 'Delapan', 'VIII' => 'Delapan',
+            '9' => 'Sembilan', 'IX' => 'Sembilan',
+            '10' => 'Sepuluh', 'X' => 'Sepuluh',
+            '11' => 'Sebelas', 'XI' => 'Sebelas',
+            '12' => 'Dua Belas', 'XII' => 'Dua Belas',
+        ];
+
+        return $peta[$raw] ?? $raw;
+    }
+}
+
 if (! function_exists('cache_koleksi_aman')) {
     /**
      * Simpan dan muat koleksi Eloquent melalui cache tanpa serialisasi objek PHP

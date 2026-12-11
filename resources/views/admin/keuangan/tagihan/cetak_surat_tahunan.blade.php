@@ -41,10 +41,8 @@
                 Kembali
             </button>
             <button onclick="window.print()" class="px-4 py-2 text-xs font-bold text-white bg-navy-950 hover:bg-navy-900 rounded-xl shadow-xs transition-all flex items-center gap-1.5">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
-                </svg>
-                Cetak Surat (Ctrl + P)
+                <x-komponen.ikon nama="printer" kelas="w-4 h-4" />
+                <span>Cetak Surat (Ctrl + P)</span>
             </button>
         </div>
     </div>
@@ -110,7 +108,7 @@
                 <div class="col-span-2">Nama</div>
                 <div class="col-span-10 font-bold">: {{ $paket->murid?->nama_lengkap }}</div>
                 <div class="col-span-2">Kelas</div>
-                <div class="col-span-10">: {{ $paket->murid?->tingkat_kelas ?? 'XII' }} ({{ $paket->murid?->tingkat_kelas === 'XII' ? 'Dua Belas' : ($paket->murid?->tingkat_kelas === 'XI' ? 'Sebelas' : 'Sepuluh') }})</div>
+                <div class="col-span-10">: Kelas {{ $paket->murid?->tingkat_kelas ?? '-' }} ({{ terbilang_tingkat_kelas($paket->murid?->tingkat_kelas) ?: '-' }})</div>
                 <div class="col-span-2">Program</div>
                 <div class="col-span-10">: {{ $paket->program_layanan ?? ($paket->murid?->program_pendidikan ?? 'Intensif - Distance Learning') }}</div>
             </div>

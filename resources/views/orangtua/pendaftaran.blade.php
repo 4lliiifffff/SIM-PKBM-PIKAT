@@ -30,10 +30,10 @@
             <div class="bg-white rounded-2xl border border-surface-border p-6 shadow-xs">
                 <h3 class="font-bold text-ink-900 text-base mb-4 border-b border-surface-border pb-3">Formulir Pendaftaran</h3>
                 
-                @if($errors->any())
-                    <div class="mb-4 p-3 bg-merah-50 border border-merah-100 rounded-xl text-xs text-merah-700 space-y-0.5">
+                @if(isset($errors) && $errors instanceof \Illuminate\Support\ViewErrorBag && $errors->any())
+                    <div class="mb-4 p-3 bg-rose-50 border border-rose-200 rounded-xl text-xs text-rose-800 space-y-0.5">
                         @foreach ($errors->all() as $error)
-                            <p class="font-bold">• {{ $error }}</p>
+                            <p class="font-bold">- {{ $error }}</p>
                         @endforeach
                     </div>
                 @endif
@@ -294,15 +294,19 @@
                                         {{ $pmb->created_at->translatedFormat('d F Y') }}
                                     </td>
                                     <td class="px-6 py-4 text-center">
-                                        @if($pmb->status == 'baru')
-                                            <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase bg-blue-50 text-blue-700 border border-blue-200">Baru</span>
-                                        @elseif($pmb->status == 'diproses')
-                                            <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase bg-amber-50 text-amber-700 border border-amber-200">Proses</span>
-                                        @elseif($pmb->status == 'diterima')
-                                            <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase bg-emerald-50 text-emerald-700 border border-emerald-200">Diterima</span>
-                                        @else
-                                            <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase bg-rose-50 text-rose-700 border border-rose-200">Ditolak</span>
-                                        @endif
+                                        @php
+                                            $badgePmb = match ($pmb->status) {
+                                                'baru'     => ['kelas' => 'bg-blue-50 text-blue-700 border-blue-200', 'label' => 'Baru'],
+                                                'menunggu' => ['kelas' => 'bg-sky-50 text-sky-700 border-sky-200', 'label' => 'Menunggu Verifikasi'],
+                                                'diproses' => ['kelas' => 'bg-amber-50 text-amber-700 border-amber-200', 'label' => 'Diproses'],
+                                                'diterima' => ['kelas' => 'bg-emerald-50 text-emerald-700 border-emerald-200', 'label' => 'Diterima'],
+                                                'ditolak'  => ['kelas' => 'bg-rose-50 text-rose-700 border-rose-200', 'label' => 'Ditolak'],
+                                                default    => ['kelas' => 'bg-slate-100 text-slate-700 border-slate-200', 'label' => ucfirst((string) $pmb->status)],
+                                            };
+                                        @endphp
+                                        <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase border {{ $badgePmb['kelas'] }}">
+                                            {{ $badgePmb['label'] }}
+                                        </span>
                                     </td>
                                 </tr>
                             @empty
@@ -322,15 +326,19 @@
                         <div class="p-4 space-y-2.5 bg-white">
                             <div class="flex items-start justify-between gap-2">
                                 <span class="font-mono text-xs font-bold text-ink-900">{{ $pmb->nomor_pendaftaran }}</span>
-                                @if($pmb->status == 'baru')
-                                    <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase bg-blue-50 text-blue-700 border border-blue-200">Baru</span>
-                                @elseif($pmb->status == 'diproses')
-                                    <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase bg-amber-50 text-amber-700 border border-amber-200">Proses</span>
-                                @elseif($pmb->status == 'diterima')
-                                    <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase bg-emerald-50 text-emerald-700 border border-emerald-200">Diterima</span>
-                                @else
-                                    <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase bg-rose-50 text-rose-700 border border-rose-200">Ditolak</span>
-                                @endif
+                                @php
+                                    $badgePmbMob = match ($pmb->status) {
+                                        'baru'     => ['kelas' => 'bg-blue-50 text-blue-700 border-blue-200', 'label' => 'Baru'],
+                                        'menunggu' => ['kelas' => 'bg-sky-50 text-sky-700 border-sky-200', 'label' => 'Menunggu Verifikasi'],
+                                        'diproses' => ['kelas' => 'bg-amber-50 text-amber-700 border-amber-200', 'label' => 'Diproses'],
+                                        'diterima' => ['kelas' => 'bg-emerald-50 text-emerald-700 border-emerald-200', 'label' => 'Diterima'],
+                                        'ditolak'  => ['kelas' => 'bg-rose-50 text-rose-700 border-rose-200', 'label' => 'Ditolak'],
+                                        default    => ['kelas' => 'bg-slate-100 text-slate-700 border-slate-200', 'label' => ucfirst((string) $pmb->status)],
+                                    };
+                                @endphp
+                                <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase border {{ $badgePmbMob['kelas'] }}">
+                                    {{ $badgePmbMob['label'] }}
+                                </span>
                             </div>
                             <h4 class="text-sm font-bold text-ink-900">{{ $pmb->nama_lengkap }}</h4>
                             <div class="grid grid-cols-2 gap-2 text-xs bg-surface-base p-2.5 rounded-xl border border-surface-border/60">

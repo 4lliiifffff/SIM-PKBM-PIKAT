@@ -86,6 +86,21 @@ class PmbAdminController extends Controller
         $pmb->save();
         hapus_cache_badge_admin();
 
+        try {
+            if ($pmb->pengguna_id && in_array($pmb->status, ['diproses', 'ditolak'], true)) {
+                $pendaftarUser = $pmb->pengguna;
+                $labelSt = $pmb->status === 'diproses' ? 'Sedang Diproses / Verifikasi' : 'Ditolak';
+                $catatanTeks = $request->filled('catatan_admin') ? ' Catatan: '.trim((string) $request->catatan_admin) : '';
+                $pendaftarUser?->notify(new \App\Notifications\NotifikasiSistem(
+                    judul: "Pembaruan Status PMB ({$pmb->nama_lengkap}): {$labelSt}",
+                    pesan: "Pendaftaran nomor {$pmb->nomor_pendaftaran} kini berstatus {$labelSt}.{$catatanTeks}",
+                    tautan: route('orangtua.pendaftaran'),
+                    kategori: 'pmb'
+                ));
+            }
+        } catch (\Throwable) {
+        }
+
         return back()->with('sukses', "Status pendaftaran {$pmb->nomor_pendaftaran} berhasil diperbarui menjadi {$pmb->status}.");
     }
 

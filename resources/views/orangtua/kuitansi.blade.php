@@ -113,9 +113,9 @@
                     PKBM
                 </div>
                 <div>
-                    <h2 class="text-xl font-black text-navy-950 tracking-tight leading-none">PKBM PINTAR BERBAKAT</h2>
-                    <p class="text-xs font-semibold text-slate-600 mt-1">Pusat Kegiatan Belajar Masyarakat - Pendidikan Kesetaraan Paket A, B, & C</p>
-                    <p class="text-[11px] text-slate-500">Izin Operasional Kemendikbudristek &bull; Terakreditasi BAN-PDM</p>
+                    <h2 class="text-xl font-black text-navy-950 tracking-tight leading-none">{{ strtoupper(setting('nama_lembaga', 'PKBM PINTAR BERBAKAT')) }}</h2>
+                    <p class="text-xs font-semibold text-slate-600 mt-1">Pusat Kegiatan Belajar Masyarakat - Pendidikan Kesetaraan Paket A, B, dan C</p>
+                    <p class="text-[11px] text-slate-500">NPSN: {{ setting('npsn', 'P9985077') }} &bull; {{ setting('alamat_lengkap', 'Jl. Moch. Toha No. 155/19A, Regol, Kota Bandung') }}</p>
                 </div>
             </div>
 
@@ -144,7 +144,7 @@
             </div>
 
             <div class="grid grid-cols-12 gap-2 py-1.5 border-b border-slate-100">
-                <div class="col-span-4 font-semibold text-slate-600">Nama Murid (Murid)</div>
+                <div class="col-span-4 font-semibold text-slate-600">Nama Murid</div>
                 <div class="col-span-1 text-center font-bold text-slate-400">:</div>
                 <div class="col-span-7 font-bold text-ink-900">
                     {{ $murid ? $murid->nama_lengkap : 'Murid' }}

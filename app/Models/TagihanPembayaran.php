@@ -219,6 +219,14 @@ class TagihanPembayaran extends Model
     }
 
     /**
+     * Sisa tagihan efektif yang selalu akurat (0.0 bila sudah lunas / dibatalkan / tidak aktif).
+     */
+    public function getSisaEfektifAttribute(): float
+    {
+        return \App\Services\Keuangan\LayananRingkasanTagihanKeluarga::hitungSisaEfektif($this);
+    }
+
+    /**
      * Label teks status ramah antarmuka.
      */
     public function getLabelStatusAttribute(): string

@@ -871,7 +871,10 @@
             {{-- ============================================================
                  ROLE: ORANG TUA / WALI
                  ============================================================ --}}
-            @elseif(auth()->user()->peran === 'orang_tua')
+            @elseif(auth()->user()->isOrangTua())
+                @php
+                    $lencanaOrtu = hitung_badge_orang_tua();
+                @endphp
                 <h3 x-show="!sidebarMinimized" class="px-3 text-[10px] font-bold text-muted-400 uppercase tracking-[0.2em] mb-2 mt-1 flex items-center gap-1.5">
                     Utama
                 </h3>
@@ -902,13 +905,13 @@
                 </h3>
                 <a href="{{ route('orangtua.perkembangan') }}" :class="sidebarMinimized ? 'justify-center !px-0' : ''" @class([
                     'flex items-center px-3.5 py-2.5 text-xs font-semibold rounded-xl transition-all duration-200 group relative',
-                    'bg-navy-950 text-white font-bold shadow-xs' => request()->routeIs('orangtua.perkembangan'),
-                    'text-muted-600 hover:bg-surface-muted hover:text-ink-900' => !request()->routeIs('orangtua.perkembangan'),
+                    'bg-navy-950 text-white font-bold shadow-xs' => request()->routeIs('orangtua.perkembangan*'),
+                    'text-muted-600 hover:bg-surface-muted hover:text-ink-900' => !request()->routeIs('orangtua.perkembangan*'),
                 ])>
                     <div class="flex-shrink-0 w-5 h-5 flex items-center justify-center">
                         <x-komponen.ikon nama="book" kelas="w-5 h-5 transition-transform duration-300 group-hover:scale-105" />
                     </div>
-                    <span x-show="!sidebarMinimized" class="ml-3 whitespace-nowrap">Hasil Belajar</span>
+                    <span x-show="!sidebarMinimized" class="ml-3 whitespace-nowrap">Hasil Belajar & e-Rapor</span>
                 </a>
                 <a href="{{ route('orangtua.kehadiran') }}" :class="sidebarMinimized ? 'justify-center !px-0' : ''" @class([
                     'flex items-center px-3.5 py-2.5 text-xs font-semibold rounded-xl transition-all duration-200 group relative',
@@ -919,6 +922,16 @@
                         <x-komponen.ikon nama="clipboard-check" kelas="w-5 h-5 transition-transform duration-300 group-hover:scale-105" />
                     </div>
                     <span x-show="!sidebarMinimized" class="ml-3 whitespace-nowrap">Kehadiran Presensi</span>
+                </a>
+                <a href="{{ route('orangtua.kartu') }}" :class="sidebarMinimized ? 'justify-center !px-0' : ''" @class([
+                    'flex items-center px-3.5 py-2.5 text-xs font-semibold rounded-xl transition-all duration-200 group relative',
+                    'bg-navy-950 text-white font-bold shadow-xs' => request()->routeIs('orangtua.kartu'),
+                    'text-muted-600 hover:bg-surface-muted hover:text-ink-900' => !request()->routeIs('orangtua.kartu'),
+                ])>
+                    <div class="flex-shrink-0 w-5 h-5 flex items-center justify-center">
+                        <x-komponen.ikon nama="card" kelas="w-5 h-5 transition-transform duration-300 group-hover:scale-105" />
+                    </div>
+                    <span x-show="!sidebarMinimized" class="ml-3 whitespace-nowrap">Kartu Pelajar Anak</span>
                 </a>
 
                 <h3 x-show="!sidebarMinimized" class="px-3 text-[10px] font-bold text-muted-400 uppercase tracking-[0.2em] mb-2 mt-5 flex items-center gap-1.5">
@@ -932,7 +945,14 @@
                     <div class="flex-shrink-0 w-5 h-5 flex items-center justify-center">
                         <x-komponen.ikon nama="wallet" kelas="w-5 h-5 transition-transform duration-300 group-hover:scale-105" />
                     </div>
-                    <span x-show="!sidebarMinimized" class="ml-3 whitespace-nowrap">Tagihan & Pembayaran</span>
+                    <span x-show="!sidebarMinimized" class="ml-3 whitespace-nowrap flex-1 flex items-center justify-between">
+                        <span>Tagihan &amp; Pembayaran</span>
+                        @if(($lencanaOrtu['tagihan_aktif'] ?? 0) > 0)
+                            <span class="ml-2 text-[10px] font-bold px-2 py-0.5 rounded-full {{ ($lencanaOrtu['tagihan_ditolak'] ?? 0) > 0 ? 'bg-rose-600 text-white' : 'bg-amber-500 text-white' }}">
+                                {{ $lencanaOrtu['tagihan_aktif'] }}
+                            </span>
+                        @endif
+                    </span>
                 </a>
 
                 <h3 x-show="!sidebarMinimized" class="px-3 text-[10px] font-bold text-muted-400 uppercase tracking-[0.2em] mb-2 mt-5 flex items-center gap-1.5">

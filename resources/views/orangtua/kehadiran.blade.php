@@ -1,6 +1,6 @@
 @extends('layouts.admin')
 
-@section('judul_halaman', 'Kehadiran & Absensi')
+@section('judul_halaman', 'Kehadiran & Presensi Anak')
 
 @section('breadcrumb')
     <nav class="flex items-center gap-1.5 text-sm text-muted-600">
@@ -17,7 +17,7 @@
             Rekapitulasi Kehadiran
         </h1>
         <p class="text-xs sm:text-sm text-muted-600 font-medium mt-1">
-            Pantau riwayat presensi dan kehadiran belajar putra/putri Anda.
+            Pantau riwayat presensi dan persentase kehadiran belajar putra/putri Anda secara konsisten dengan standar e-Rapor (Butir 16 BAN-PDM).
         </p>
     </div>
 
@@ -28,7 +28,7 @@
             <div class="flex flex-wrap gap-2">
                 @foreach($anakList as $a)
                     <a href="{{ route('orangtua.kehadiran', ['anak_id' => $a->id]) }}"
-                       class="px-4 py-2 rounded-xl text-xs font-bold transition-all {{ ($selectedAnak && $selectedAnak->id === $a->id) ? 'bg-ink-900 text-white shadow-xs' : 'bg-surface-base text-ink-900 hover:bg-surface-muted border border-surface-border' }}">
+                       class="px-4 py-2 rounded-xl text-xs font-bold transition-all min-h-[40px] inline-flex items-center {{ ($selectedAnak && $selectedAnak->id === $a->id) ? 'bg-ink-900 text-white shadow-xs' : 'bg-surface-base text-ink-900 hover:bg-surface-muted border border-surface-border' }}">
                         {{ $a->nama_lengkap }} ({{ $a->program_pendidikan }})
                     </a>
                 @endforeach
@@ -45,36 +45,49 @@
             <p class="text-xs text-muted-600 leading-relaxed mb-6">
                 Belum ada data anak aktif yang terhubung dengan akun Anda.
             </p>
-            <x-komponen.ui.tombol tautan="{{ route('orangtua.pendaftaran') }}" varian="primary" ukuran="sm" ikon="plus" label="Daftarkan Anak Baru" class="w-full justify-center" />
+            <x-komponen.ui.tombol tautan="{{ route('orangtua.pendaftaran') }}" varian="primary" ukuran="md" ikon="plus" label="Daftarkan Anak Baru" kelas="w-full justify-center min-h-[44px]" />
         </div>
     @else
         @php
-            $totalHadir = $raporList->sum('hadir');
-            $totalSakit = $raporList->sum('sakit');
-            $totalIzin  = $raporList->sum('izin');
-            $totalAlpa  = $raporList->sum('alpa');
+            $totalHadir = (int) $raporList->sum('hadir');
+            $totalSakit = (int) $raporList->sum('sakit');
+            $totalIzin  = (int) $raporList->sum('izin');
+            $totalAlpa  = (int) $raporList->sum('alpa');
             $totalHari  = $totalHadir + $totalSakit + $totalIzin + $totalAlpa;
-            $persentase = $totalHari > 0 ? round(($totalHadir / $totalHari) * 100) : 100;
+            // SSOT konsisten dengan RaporAkademik::persentase_kehadiran (0.0% bila belum ada hari efektif tercatat)
+            $persentase = $totalHari > 0 ? round(($totalHadir / $totalHari) * 100, 1) : 0.0;
         @endphp
 
         {{-- Kartu Ringkasan Metrik Presensi --}}
-        <div class="grid grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
-            <div class="bg-white border border-surface-border p-6 rounded-2xl shadow-xs">
-                <div class="text-3xl sm:text-4xl font-black text-emerald-600 font-mono">{{ $persentase }}%</div>
-                <div class="text-[10px] font-bold text-muted-400 uppercase tracking-wider mt-2">Tingkat Kehadiran</div>
-            </div>
-            <div class="bg-white border border-surface-border p-6 rounded-2xl shadow-xs">
-                <div class="text-3xl sm:text-4xl font-black text-ink-900 font-mono">{{ $totalHadir }}</div>
-                <div class="text-[10px] font-bold text-muted-400 uppercase tracking-wider mt-2">Total Hari Hadir</div>
-            </div>
-            <div class="bg-white border border-surface-border p-6 rounded-2xl shadow-xs">
-                <div class="text-3xl sm:text-4xl font-black text-amber-600 font-mono">{{ $totalIzin + $totalSakit }}</div>
-                <div class="text-[10px] font-bold text-muted-400 uppercase tracking-wider mt-2">Izin & Sakit</div>
-            </div>
-            <div class="bg-white border border-surface-border p-6 rounded-2xl shadow-xs">
-                <div class="text-3xl sm:text-4xl font-black text-rose-600 font-mono">{{ $totalAlpa }}</div>
-                <div class="text-[10px] font-bold text-muted-400 uppercase tracking-wider mt-2">Tanpa Keterangan (Alpa)</div>
-            </div>
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-5 mb-8">
+            @include('komponen.ui.kartu-statistik', [
+                'judul'   => 'Tingkat Kehadiran',
+                'nilai'   => $persentase . '%',
+                'subteks' => $totalHari > 0 ? "Dari {$totalHari} hari efektif" : 'Belum ada catatan presensi',
+                'warna'   => $totalHari === 0 ? 'slate' : ($persentase >= 85 ? 'emerald' : ($persentase >= 70 ? 'amber' : 'rose')),
+                'icon'    => 'clipboard-check',
+            ])
+            @include('komponen.ui.kartu-statistik', [
+                'judul'   => 'Total Hari Hadir',
+                'nilai'   => number_format($totalHadir, 0, ',', '.'),
+                'subteks' => 'Kehadiran pembelajaran aktif',
+                'warna'   => 'emerald',
+                'icon'    => 'check-circle',
+            ])
+            @include('komponen.ui.kartu-statistik', [
+                'judul'   => 'Izin & Sakit',
+                'nilai'   => number_format($totalIzin + $totalSakit, 0, ',', '.'),
+                'subteks' => "{$totalSakit} Sakit | {$totalIzin} Izin",
+                'warna'   => 'amber',
+                'icon'    => 'info',
+            ])
+            @include('komponen.ui.kartu-statistik', [
+                'judul'   => 'Tanpa Keterangan',
+                'nilai'   => number_format($totalAlpa, 0, ',', '.'),
+                'subteks' => 'Catatan ketidakhadiran (Alpa)',
+                'warna'   => $totalAlpa > 0 ? 'rose' : 'slate',
+                'icon'    => 'alert',
+            ])
         </div>
 
         {{-- Tabel & Kartu Mobile Riwayat Kehadiran per Semester --}}
@@ -85,7 +98,7 @@
                     <p class="text-xs text-muted-600 mt-0.5">Murid: {{ $selectedAnak->nama_lengkap }} ({{ $selectedAnak->program_pendidikan }})</p>
                 </div>
             </div>
-            
+
             {{-- Tampilan Desktop (Tabel Standar) --}}
             <div class="hidden md:block overflow-x-auto">
                 <table class="w-full text-left text-sm text-muted-600 border-collapse">
@@ -97,14 +110,14 @@
                             <th class="px-6 py-3.5 text-center">Sakit</th>
                             <th class="px-6 py-3.5 text-center">Izin</th>
                             <th class="px-6 py-3.5 text-center">Alpa</th>
-                            <th class="px-6 py-3.5 text-right">Persentase</th>
+                            <th class="px-6 py-3.5 text-right">Persentase &amp; Predikat</th>
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-surface-border">
                         @forelse($raporList as $r)
                             @php
-                                $subTotal = ($r->hadir ?? 0) + ($r->sakit ?? 0) + ($r->izin ?? 0) + ($r->alpa ?? 0);
-                                $subPct   = $subTotal > 0 ? round((($r->hadir ?? 0) / $subTotal) * 100) : 100;
+                                $subTotal = $r->total_hari_efektif;
+                                $subPct   = $r->persentase_kehadiran;
                             @endphp
                             <tr class="hover:bg-surface-subtle transition-colors">
                                 <td class="px-6 py-4 font-bold text-ink-900">
@@ -113,22 +126,29 @@
                                 <td class="px-6 py-4 capitalize font-medium text-ink-900">
                                     {{ $r->tahunAjaran->semester ?? '-' }}
                                 </td>
-                                <td class="px-6 py-4 text-center font-bold text-emerald-600">
+                                <td class="px-6 py-4 text-center font-bold font-mono text-emerald-600">
                                     {{ $r->hadir ?? 0 }}
                                 </td>
-                                <td class="px-6 py-4 text-center font-semibold text-amber-600">
+                                <td class="px-6 py-4 text-center font-semibold font-mono text-amber-600">
                                     {{ $r->sakit ?? 0 }}
                                 </td>
-                                <td class="px-6 py-4 text-center font-semibold text-blue-600">
+                                <td class="px-6 py-4 text-center font-semibold font-mono text-blue-600">
                                     {{ $r->izin ?? 0 }}
                                 </td>
-                                <td class="px-6 py-4 text-center font-semibold text-rose-600">
+                                <td class="px-6 py-4 text-center font-semibold font-mono text-rose-600">
                                     {{ $r->alpa ?? 0 }}
                                 </td>
                                 <td class="px-6 py-4 text-right">
-                                    <span class="inline-flex items-center gap-1 font-bold text-ink-900 font-mono text-xs">
-                                        {{ $subPct }}%
-                                    </span>
+                                    @if($subTotal > 0)
+                                        <span class="inline-flex items-center gap-1.5 font-bold text-ink-900 font-mono text-xs">
+                                            {{ $subPct }}%
+                                        </span>
+                                        <span class="block text-[10px] text-muted-500 font-semibold">{{ $r->predikat_kehadiran }}</span>
+                                    @else
+                                        <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-600 border border-slate-200">
+                                            Belum Tercatat (0%)
+                                        </span>
+                                    @endif
                                 </td>
                             </tr>
                         @empty
@@ -146,11 +166,10 @@
             <div class="block md:hidden divide-y divide-surface-border">
                 @forelse($raporList as $r)
                     @php
-                        $subTotal = ($r->hadir ?? 0) + ($r->sakit ?? 0) + ($r->izin ?? 0) + ($r->alpa ?? 0);
-                        $subPct   = $subTotal > 0 ? round((($r->hadir ?? 0) / $subTotal) * 100) : 100;
+                        $subTotal = $r->total_hari_efektif;
+                        $subPct   = $r->persentase_kehadiran;
                     @endphp
                     <div class="p-4 flex flex-col gap-3 hover:bg-surface-subtle transition-colors">
-                        {{-- Header Kartu --}}
                         <div class="flex items-start justify-between gap-3">
                             <div>
                                 <h4 class="text-sm font-bold text-ink-900">
@@ -160,12 +179,17 @@
                                     Semester {{ $r->tahunAjaran->semester ?? '-' }}
                                 </p>
                             </div>
-                            <span class="px-2.5 py-1 rounded-full text-xs font-black font-mono bg-emerald-50 text-emerald-700 border border-emerald-200">
-                                {{ $subPct }}% Kehadiran
-                            </span>
+                            @if($subTotal > 0)
+                                <span class="px-2.5 py-1 rounded-full text-xs font-black font-mono bg-emerald-50 text-emerald-700 border border-emerald-200 shrink-0">
+                                    {{ $subPct }}%
+                                </span>
+                            @else
+                                <span class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-slate-100 text-slate-600 border border-slate-200 shrink-0">
+                                    Belum Tercatat (0%)
+                                </span>
+                            @endif
                         </div>
 
-                        {{-- Rincian Presensi Grid 4 Kolom --}}
                         <div class="grid grid-cols-4 gap-2 text-center bg-surface-base p-2.5 rounded-xl border border-surface-border">
                             <div class="p-1">
                                 <span class="text-[9px] uppercase font-bold text-muted-500 block">Hadir</span>

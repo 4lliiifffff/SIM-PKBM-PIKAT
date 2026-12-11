@@ -126,7 +126,7 @@
                 <x-komponen.ikon nama="printer" kelas="w-4 h-4" />
                 <span>Cetak Dokumen (PDF)</span>
             </button>
-            <a href="{{ route('admin.buku_induk.rapor.tampil', [$murid->id, $rapor->id]) }}" class="inline-flex items-center gap-1.5 px-3.5 py-2 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-xl text-xs font-semibold transition-all">
+            <a href="{{ $urlKembali ?? route('admin.buku_induk.rapor.tampil', [$murid->id, $rapor->id]) }}" class="inline-flex items-center gap-1.5 px-3.5 py-2 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-xl text-xs font-semibold transition-all">
                 <x-komponen.ikon nama="arrow-left" kelas="w-4 h-4" />
                 <span>Kembali</span>
             </a>

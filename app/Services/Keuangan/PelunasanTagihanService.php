@@ -31,7 +31,7 @@ class PelunasanTagihanService
                 throw new Exception('Tagihan ini sudah berstatus lunas.');
             }
 
-            $sisaSaatIni = $tagihan->sisa_tagihan > 0 ? (float) $tagihan->sisa_tagihan : (float) $tagihan->nominal_tagihan;
+            $sisaSaatIni = LayananRingkasanTagihanKeluarga::hitungSisaEfektif($tagihan);
 
             if ($nominalBayar <= 0) {
                 throw new Exception('Nominal pembayaran harus lebih besar dari Rp 0.');
@@ -80,6 +80,23 @@ class PelunasanTagihanService
                 'catatan_pembayar' => $payload['catatan_pembayar'] ?? null,
                 'status' => 'menunggu_konfirmasi',
             ]);
+
+            hapus_cache_badge_admin();
+            hapus_cache_badge_orang_tua($wali->id);
+
+            try {
+                $namaMurid = $tagihan->murid?->nama_lengkap ?? 'Murid';
+                $admins = Pengguna::where('peran', 'admin')->where('status', 'aktif')->get();
+                foreach ($admins as $adminUser) {
+                    $adminUser->notify(new \App\Notifications\NotifikasiSistem(
+                        judul: 'Bukti Pembayaran Tagihan Baru: '.$namaMurid,
+                        pesan: "{$wali->nama} mengirim bukti angsuran ke-{$riwayat->cicilan_ke} untuk {$tagihan->judul_tagihan} sebesar Rp ".number_format($nominalBayar, 0, ',', '.').'.',
+                        tautan: route('admin.keuangan.tagihan.index', ['status' => 'menunggu_konfirmasi']),
+                        kategori: 'keuangan'
+                    ));
+                }
+            } catch (\Throwable) {
+            }
 
             return $riwayat;
         });
@@ -168,30 +185,37 @@ class PelunasanTagihanService
                 'catatan_admin' => $catatanAdmin,
             ]);
 
-            // Hubungkan transaksi_kas_id terakhir ke tagihan induk jika masuk kas
+            // Selalu catat verifikator & waktu konfirmasi pada tagihan induk (baik kas sekolah maupun kas yayasan)
+            $updateTagihan = [
+                'dikonfirmasi_oleh' => $admin->id,
+                'dikonfirmasi_pada' => now(),
+            ];
             if ($transaksiKasId) {
-                $tagihan->update([
-                    'transaksi_kas_id' => $transaksiKasId,
-                    'dikonfirmasi_oleh' => $admin->id,
-                    'dikonfirmasi_pada' => now(),
-                ]);
+                $updateTagihan['transaksi_kas_id'] = $transaksiKasId;
             }
+            $tagihan->update($updateTagihan);
 
             // Rekalkulasi akumulasi pembayaran dan status tagihan
             $tagihan->rekalkulasiCicilan();
 
+            $waliIdNotif = $tagihan->murid?->wali_id;
+            hapus_cache_badge_admin();
+            if ($waliIdNotif) {
+                hapus_cache_badge_orang_tua((int) $waliIdNotif);
+            }
+
             try {
-                $waliIdNotif = $tagihan->wali_id ?? $tagihan->murid?->wali_id;
                 if ($waliIdNotif) {
                     $waliUser = Pengguna::find($waliIdNotif);
                     $waliUser?->notify(new \App\Notifications\NotifikasiSistem(
                         judul: 'Pembayaran Tagihan Diterima',
-                        pesan: "Angsuran ke-{$riwayat->cicilan_ke} untuk tagihan {$tagihan->judul_tagihan} sebesar Rp " . number_format((float) $riwayat->nominal_dibayar, 0, ',', '.') . " telah dikonfirmasi.",
-                        tautan: route('orangtua.tagihan.show', $tagihan->id),
+                        pesan: "Angsuran ke-{$riwayat->cicilan_ke} untuk tagihan {$tagihan->judul_tagihan} sebesar Rp ".number_format((float) $riwayat->nominal_bayar, 0, ',', '.').' telah diverifikasi sah oleh Tata Usaha.',
+                        tautan: route('orangtua.tagihan.index', ['anak_id' => $tagihan->murid_id]),
                         kategori: 'keuangan'
                     ));
                 }
-            } catch (\Throwable) {}
+            } catch (\Throwable) {
+            }
 
             return $riwayat->fresh();
         });
@@ -223,6 +247,25 @@ class PelunasanTagihanService
 
             $tagihan = $riwayat->tagihan;
             $tagihan->rekalkulasiCicilan();
+
+            $waliIdNotif = $tagihan->murid?->wali_id;
+            hapus_cache_badge_admin();
+            if ($waliIdNotif) {
+                hapus_cache_badge_orang_tua((int) $waliIdNotif);
+            }
+
+            try {
+                if ($waliIdNotif) {
+                    $waliUser = Pengguna::find($waliIdNotif);
+                    $waliUser?->notify(new \App\Notifications\NotifikasiSistem(
+                        judul: 'Bukti Pembayaran Tagihan Ditolak',
+                        pesan: "Bukti angsuran ke-{$riwayat->cicilan_ke} untuk {$tagihan->judul_tagihan} ditolak: {$alasanPenolakan}. Silakan unggah ulang bukti transfer yang sesuai.",
+                        tautan: route('orangtua.tagihan.index', ['anak_id' => $tagihan->murid_id]),
+                        kategori: 'keuangan'
+                    ));
+                }
+            } catch (\Throwable) {
+            }
 
             return $riwayat->fresh();
         });
@@ -262,6 +305,25 @@ class PelunasanTagihanService
 
             $tagihan = TagihanPembayaran::where('id', $riwayat->tagihan_pembayaran_id)->lockForUpdate()->firstOrFail();
             $tagihan->rekalkulasiCicilan();
+
+            $waliIdNotif = $tagihan->murid?->wali_id;
+            hapus_cache_badge_admin();
+            if ($waliIdNotif) {
+                hapus_cache_badge_orang_tua((int) $waliIdNotif);
+            }
+
+            try {
+                if ($waliIdNotif) {
+                    $waliUser = Pengguna::find($waliIdNotif);
+                    $waliUser?->notify(new \App\Notifications\NotifikasiSistem(
+                        judul: 'Verifikasi Pembayaran Dibatalkan',
+                        pesan: "Persetujuan angsuran ke-{$riwayat->cicilan_ke} untuk {$tagihan->judul_tagihan} dibatalkan oleh Tata Usaha ({$catatan}).",
+                        tautan: route('orangtua.tagihan.index', ['anak_id' => $tagihan->murid_id]),
+                        kategori: 'keuangan'
+                    ));
+                }
+            } catch (\Throwable) {
+            }
 
             return $riwayat->fresh();
         });

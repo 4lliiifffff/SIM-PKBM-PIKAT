@@ -158,6 +158,28 @@ class SsoService
             ];
         }
 
+        if ($pengguna->isOrangTua()) {
+            $daftarAnak = Murid::where('wali_id', $pengguna->id)
+                ->with('rombel')
+                ->get()
+                ->map(fn (Murid $m) => [
+                    'id' => $m->id,
+                    'nama_lengkap' => $m->nama_lengkap,
+                    'nisn' => $m->nisn,
+                    'nomor_register' => $m->nomor_register,
+                    'program_pendidikan' => $m->program_pendidikan,
+                    'tingkat_kelas' => $m->tingkat_kelas,
+                    'rombel_nama' => $m->rombelAktif()?->nama_rombel,
+                ])
+                ->values()
+                ->toArray();
+
+            return [
+                'peran_akademik' => 'orang_tua',
+                'daftar_anak' => $daftarAnak,
+            ];
+        }
+
         return null;
     }
 

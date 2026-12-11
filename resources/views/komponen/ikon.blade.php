@@ -152,6 +152,7 @@
 
             @case('cash')
             @case('uang')
+            @case('banknotes')
                 <path d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z"/>
                 @break
 
@@ -176,7 +177,27 @@
             @case('dokumen')
             @case('file')
             @case('berkas')
+            @case('document-text')
                 <path d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                @break
+
+            @case('document-arrow-down')
+                <path d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                @break
+
+            @case('clipboard-document')
+            @case('clipboard-document-list')
+                <path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"/>
+                @break
+
+            @case('paper-airplane')
+            @case('kirim')
+                <path d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/>
+                @break
+
+            @case('chat')
+            @case('pesan')
+                <path d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/>
                 @break
 
             @case('file-zip')
@@ -270,6 +291,7 @@
             @case('rotate-ccw')
             @case('reset')
             @case('ulang')
+            @case('arrow-path')
                 <path d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
                 @break
 

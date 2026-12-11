@@ -78,8 +78,17 @@ class MuridDokumenController extends Controller
         $namaAsli = $file->getClientOriginalName();
         $format = $file->getClientOriginalExtension();
 
-        $disk = ($validated['jenis_dokumen'] === 'pasfoto') ? 'public' : 'local';
-        $path = $file->store('dokumen_siswa', $disk);
+        if ($validated['jenis_dokumen'] === 'pasfoto') {
+            $webpService = new \App\Services\LayananKonversiWebp;
+            $path = $webpService->konversiDanSimpan($file, 'pasfoto');
+            $format = 'webp';
+            if ($murid->pasfoto_url && Storage::disk('public')->exists($murid->pasfoto_url)) {
+                Storage::disk('public')->delete($murid->pasfoto_url);
+            }
+            $murid->update(['pasfoto_url' => $path]);
+        } else {
+            $path = $file->store('dokumen_siswa', 'local');
+        }
 
         $dokumen = DokumenMurid::create([
             'murid_id' => $murid->id,
@@ -88,6 +97,13 @@ class MuridDokumenController extends Controller
             'path_berkas' => $path,
             'format_berkas' => $format,
         ]);
+
+        \App\Models\LogAudit::catat(
+            tindakan: 'unggah_dokumen_murid',
+            modul: 'buku_induk',
+            targetId: $murid->id,
+            baru: ['dokumen_id' => $dokumen->id, 'jenis_dokumen' => $dokumen->jenis_dokumen]
+        );
 
         return back()->with('sukses', 'Dokumen '.$dokumen->label_jenis_dokumen.' berhasil diunggah.');
     }

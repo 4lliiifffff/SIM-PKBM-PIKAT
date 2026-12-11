@@ -18,14 +18,14 @@
         </p>
     </div>
 
-        @if($errors->any())
+    @if(isset($errors) && $errors instanceof \Illuminate\Support\ViewErrorBag && $errors->any())
         <div class="mb-6 p-4 rounded-2xl bg-rose-50 border border-rose-200 text-rose-800 text-xs shadow-xs flex items-start gap-3">
             <div class="p-1.5 rounded-xl bg-rose-100 text-rose-600 shrink-0 mt-0.5">
                 <x-komponen.ikon nama="alert" kelas="w-4 h-4" />
             </div>
             <div class="space-y-1">
                 @foreach ($errors->all() as $error)
-                    <p class="font-medium leading-relaxed">• {{ $error }}</p>
+                    <p class="font-medium leading-relaxed">- {{ $error }}</p>
                 @endforeach
             </div>
         </div>
@@ -84,9 +84,9 @@
                     </div>
 
                     <div class="pt-4 border-t border-surface-border flex justify-end">
-                        <button type="submit" class="px-6 py-3 bg-navy-800 hover:bg-navy-700 text-white text-xs font-bold uppercase tracking-wider rounded-2xl shadow-xs transition-colors">
+                        <x-komponen.ui.tombol tipe="submit" varian="primary" ukuran="md" ikon="check" kelas="w-full sm:w-auto justify-center min-h-[44px]">
                             Simpan Perubahan
-                        </button>
+                        </x-komponen.ui.tombol>
                     </div>
                 </form>
             </div>
@@ -124,9 +124,9 @@
                     </div>
 
                     <div class="pt-4 border-t border-surface-border">
-                        <button type="submit" class="w-full px-6 py-3 bg-navy-800 hover:bg-navy-700 text-white text-xs font-bold uppercase tracking-wider rounded-2xl shadow-xs transition-colors">
+                        <x-komponen.ui.tombol tipe="submit" varian="primary" ukuran="md" ikon="lock" kelas="w-full justify-center min-h-[44px]">
                             Perbarui Kata Sandi
-                        </button>
+                        </x-komponen.ui.tombol>
                     </div>
                 </form>
             </div>

@@ -56,6 +56,13 @@ class DokumenMurid extends Model
         'format_berkas',
     ];
 
+    public const DOKUMEN_WAJIB_POKOK = [
+        'kk' => 'Kartu Keluarga (KK)',
+        'akta' => 'Akta Kelahiran',
+        'pasfoto' => 'Pasfoto Resmi',
+        'ijazah_terakhir' => 'Ijazah / SKL',
+    ];
+
     public const DAFTAR_JENIS_DOKUMEN = [
         'pasfoto' => 'Pasfoto Resmi (3x4 / 4x6)',
         'kk' => 'Kartu Keluarga (KK)',
@@ -77,9 +84,50 @@ class DokumenMurid extends Model
         'lainnya' => 'Dokumen Pendukung Lainnya',
     ];
 
+    /**
+     * Normalisasi kode jenis dokumen agar konsisten lintas Admin, Murid, dan Orang Tua
+     * (mendukung data lama yang tersimpan sebagai label panjang seperti "Kartu Keluarga (KK)" atau "Akta Kelahiran").
+     */
+    public static function normalisasiKodeJenis(?string $jenis): string
+    {
+        $raw = strtolower(trim((string) $jenis));
+        if ($raw === '') {
+            return 'lainnya';
+        }
+
+        if ($raw === 'kk' || str_contains($raw, 'kartu keluarga')) {
+            return 'kk';
+        }
+        if (in_array($raw, ['akta', 'akte_kelahiran'], true) || str_contains($raw, 'akta') || str_contains($raw, 'akte')) {
+            return 'akta';
+        }
+        if ($raw === 'pasfoto' || str_contains($raw, 'pasfoto') || str_contains($raw, 'pas foto')) {
+            return 'pasfoto';
+        }
+        if ($raw === 'ijazah_terakhir' || str_contains($raw, 'ijazah') || str_contains($raw, 'skl')) {
+            return 'ijazah_terakhir';
+        }
+        if (in_array($raw, ['ktp_murid', 'ktp_siswa'], true)) {
+            return 'ktp_murid';
+        }
+        if (in_array($raw, ['rapor_sebelumnya', 'rapor_terakhir'], true)) {
+            return 'rapor_sebelumnya';
+        }
+
+        return $raw;
+    }
+
+    public function getKodeJenisNormalAttribute(): string
+    {
+        return self::normalisasiKodeJenis($this->jenis_dokumen);
+    }
+
     public function getLabelJenisDokumenAttribute(): string
     {
+        $kodeNormal = self::normalisasiKodeJenis($this->jenis_dokumen);
+
         return self::DAFTAR_JENIS_DOKUMEN[$this->jenis_dokumen]
+            ?? self::DAFTAR_JENIS_DOKUMEN[$kodeNormal]
             ?? ucwords(str_replace('_', ' ', (string) $this->jenis_dokumen));
     }
 
@@ -107,7 +155,6 @@ class DokumenMurid extends Model
 
         $this->attributes['path_berkas'] = $value;
     }
-
 
     public function urlBuka(): string
     {
@@ -150,5 +197,4 @@ class DokumenMurid extends Model
         $this->attributes['murid_id'] = $value;
         $this->attributes['peserta_didik_id'] = $value;
     }
-
 }

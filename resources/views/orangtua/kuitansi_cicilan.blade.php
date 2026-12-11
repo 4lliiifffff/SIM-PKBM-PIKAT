@@ -74,18 +74,14 @@
     @endphp
 
     {{-- Aksi Atas Layar --}}
-    <div class="no-print max-w-2xl mx-auto mb-4 flex items-center justify-between gap-3">
-        <a href="{{ route('orangtua.tagihan.index') }}" class="px-4 py-2 text-xs font-bold text-muted-600 bg-white border border-surface-border rounded-xl hover:bg-slate-50 transition-all flex items-center gap-1.5">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
-            </svg>
-            Kembali ke Daftar Tagihan
+    <div class="no-print max-w-2xl mx-auto mb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+        <a href="{{ route('orangtua.tagihan.index') }}" class="w-full sm:w-auto min-h-[44px] justify-center px-4 py-2 text-xs font-bold text-muted-600 bg-white border border-surface-border rounded-xl hover:bg-slate-50 transition-all inline-flex items-center gap-1.5">
+            <x-komponen.ikon nama="arrow-left" kelas="w-4 h-4" />
+            <span>Kembali ke Daftar Tagihan</span>
         </a>
-        <button onclick="window.print()" class="px-4 py-2 text-xs font-bold text-white bg-navy-950 hover:bg-navy-900 rounded-xl shadow-xs transition-all flex items-center gap-1.5">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
-            </svg>
-            Cetak Kuitansi (Ctrl + P)
+        <button onclick="window.print()" class="w-full sm:w-auto min-h-[44px] justify-center px-4 py-2 text-xs font-bold text-white bg-navy-950 hover:bg-navy-900 rounded-xl shadow-xs transition-all inline-flex items-center gap-1.5">
+            <x-komponen.ikon nama="printer" kelas="w-4 h-4" />
+            <span>Cetak Kuitansi (Ctrl + P)</span>
         </button>
     </div>
 
@@ -102,9 +98,9 @@
             <div class="flex items-center gap-3">
                 <img src="{{ asset('img/logo-pkbm-pikat.png') }}" alt="Logo PKBM" class="w-12 h-12 object-contain" onerror="this.style.display='none'">
                 <div>
-                    <h1 class="text-sm font-black text-navy-950 uppercase tracking-tight">PKBM PINTAR BERBAKAT</h1>
-                    <p class="text-[10px] text-muted-600">NPSN: P9985077 • Ijin: 0001/IPSPNFI/VI/2022/DPMPTSP</p>
-                    <p class="text-[9px] text-muted-500">Jl. Moch. Toha No. 155/19A, Regol, Kota Bandung</p>
+                    <h1 class="text-sm font-black text-navy-950 uppercase tracking-tight">{{ strtoupper(setting('nama_lembaga', 'PKBM PINTAR BERBAKAT')) }}</h1>
+                    <p class="text-[10px] text-muted-600">NPSN: {{ setting('npsn', 'P9985077') }} | Izin: {{ setting('sk_operasional', '0001/IPSPNFI/VI/2022/DPMPTSP') }}</p>
+                    <p class="text-[9px] text-muted-500">{{ setting('alamat_lengkap', 'Jl. Moch. Toha No. 155/19A, Regol, Kota Bandung') }}</p>
                 </div>
             </div>
             <div class="text-right">
