@@ -113,6 +113,7 @@ class GantiKataSandiWajibController extends Controller
             $user->isTutor() => route('tutor.dashboard'),
             $user->isMurid() => route('murid.dashboard'),
             $user->isOrangTua() => route('orangtua.dashboard'),
+            $user->isAsesor() => route('asesor.dashboard'),
             default => route('beranda'),
         };
 

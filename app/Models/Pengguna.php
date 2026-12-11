@@ -22,7 +22,7 @@ use Spatie\Permission\Traits\HasRoles;
  * @property string $nama_pengguna
  * @property string|null $email
  * @property string $kata_sandi
- * @property string $peran admin|tutor|murid|orang_tua
+ * @property string $peran admin|kepala_sekolah|tutor|murid|orang_tua|asesor
  * @property string $status aktif|nonaktif|diblokir
  * @property string|null $foto
  */
@@ -217,6 +217,14 @@ class Pengguna extends Authenticatable
     }
 
     /**
+     * Cek apakah pengguna adalah Asesor Akreditasi (Hanya Baca / Read-Only).
+     */
+    public function isAsesor(): bool
+    {
+        return $this->peran === 'asesor' || $this->hasRole('asesor');
+    }
+
+    /**
      * Murid yang dibina langsung oleh pengguna ini sebagai Tutor Pembimbing.
      */
     public function muridBinaan(): HasMany
@@ -255,7 +263,7 @@ class Pengguna extends Authenticatable
     }
 
     /**
-     * Label 5 peran resmi dalam Bahasa Indonesia.
+     * Label 6 peran resmi dalam Bahasa Indonesia.
      */
     public function getLabelPeranAttribute(): string
     {
@@ -265,6 +273,7 @@ class Pengguna extends Authenticatable
             'tutor' => 'Tutor',
             'murid', 'peserta_didik' => 'Murid',
             'orang_tua' => 'Orang Tua',
+            'asesor' => 'Asesor Akreditasi',
             default => ucfirst($this->peran),
         };
     }

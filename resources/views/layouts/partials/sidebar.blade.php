@@ -989,12 +989,117 @@
                     <span x-show="!sidebarMinimized" class="ml-3 whitespace-nowrap">Edit Profil Saya</span>
                 </a>
 
+            {{-- ============================================================
+                 ROLE: ASESOR AKREDITASI BAN-PDM (100% READ-ONLY)
+                 ============================================================ --}}
+            @elseif(auth()->user()->isAsesor())
+                <div x-show="!sidebarMinimized" class="mx-2 mb-3 px-3 py-2 rounded-xl bg-indigo-50 border border-indigo-200 text-indigo-900">
+                    <div class="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider">
+                        <x-komponen.ikon nama="badge-check" kelas="w-3.5 h-3.5 text-indigo-700 shrink-0" />
+                        <span>Mode Audit Read-Only</span>
+                    </div>
+                    <p class="text-[10px] text-indigo-700 mt-0.5 leading-snug">Hanya lihat &amp; verifikasi 8 Standar BAN-PDM.</p>
+                </div>
+
+                <h3 x-show="!sidebarMinimized" class="px-3 text-[10px] font-bold text-muted-400 uppercase tracking-[0.2em] mb-2 mt-1 flex items-center gap-1.5">
+                    Ringkasan Audit
+                </h3>
+                <a href="{{ route('asesor.dashboard') }}" :class="sidebarMinimized ? 'justify-center !px-0' : ''" @class([
+                    'flex items-center px-3.5 py-2.5 text-xs font-semibold rounded-xl transition-all duration-200 group relative',
+                    'bg-navy-950 text-white font-bold shadow-xs' => request()->routeIs('asesor.dashboard'),
+                    'text-muted-600 hover:bg-surface-muted hover:text-ink-900' => !request()->routeIs('asesor.dashboard'),
+                ])>
+                    <div class="flex-shrink-0 w-5 h-5 flex items-center justify-center">
+                        <x-komponen.ikon nama="home" kelas="w-5 h-5 transition-transform duration-300 group-hover:scale-105" />
+                    </div>
+                    <span x-show="!sidebarMinimized" class="ml-3 whitespace-nowrap">Dashboard Audit</span>
+                </a>
+
+                <a href="{{ route('asesor.butir') }}" :class="sidebarMinimized ? 'justify-center !px-0' : ''" @class([
+                    'flex items-center px-3.5 py-2.5 text-xs font-semibold rounded-xl transition-all duration-200 group relative',
+                    'bg-navy-950 text-white font-bold shadow-xs' => request()->routeIs('asesor.butir'),
+                    'text-muted-600 hover:bg-surface-muted hover:text-ink-900' => !request()->routeIs('asesor.butir'),
+                ])>
+                    <div class="flex-shrink-0 w-5 h-5 flex items-center justify-center">
+                        <x-komponen.ikon nama="clipboard-check" kelas="w-5 h-5 transition-transform duration-300 group-hover:scale-105" />
+                    </div>
+                    <span x-show="!sidebarMinimized" class="ml-3 whitespace-nowrap">Matriks 72 Butir</span>
+                </a>
+
+                <h3 x-show="!sidebarMinimized" class="px-3 text-[10px] font-bold text-muted-400 uppercase tracking-[0.2em] mb-2 mt-5 flex items-center gap-1.5">
+                    Verifikasi 8 Standar
+                </h3>
+                <a href="{{ route('asesor.kurikulum') }}" :class="sidebarMinimized ? 'justify-center !px-0' : ''" @class([
+                    'flex items-center px-3.5 py-2.5 text-xs font-semibold rounded-xl transition-all duration-200 group relative',
+                    'bg-navy-950 text-white font-bold shadow-xs' => request()->routeIs('asesor.kurikulum'),
+                    'text-muted-600 hover:bg-surface-muted hover:text-ink-900' => !request()->routeIs('asesor.kurikulum'),
+                ])>
+                    <div class="flex-shrink-0 w-5 h-5 flex items-center justify-center">
+                        <x-komponen.ikon nama="book" kelas="w-5 h-5 transition-transform duration-300 group-hover:scale-105" />
+                    </div>
+                    <span x-show="!sidebarMinimized" class="ml-3 whitespace-nowrap">SKL, Isi &amp; Proses (1-3)</span>
+                </a>
+
+                <a href="{{ route('asesor.ptk_sarpras') }}" :class="sidebarMinimized ? 'justify-center !px-0' : ''" @class([
+                    'flex items-center px-3.5 py-2.5 text-xs font-semibold rounded-xl transition-all duration-200 group relative',
+                    'bg-navy-950 text-white font-bold shadow-xs' => request()->routeIs('asesor.ptk_sarpras'),
+                    'text-muted-600 hover:bg-surface-muted hover:text-ink-900' => !request()->routeIs('asesor.ptk_sarpras'),
+                ])>
+                    <div class="flex-shrink-0 w-5 h-5 flex items-center justify-center">
+                        <x-komponen.ikon nama="building" kelas="w-5 h-5 transition-transform duration-300 group-hover:scale-105" />
+                    </div>
+                    <span x-show="!sidebarMinimized" class="ml-3 whitespace-nowrap">PTK &amp; Sarpras (4-5)</span>
+                </a>
+
+                <a href="{{ route('asesor.pengelolaan') }}" :class="sidebarMinimized ? 'justify-center !px-0' : ''" @class([
+                    'flex items-center px-3.5 py-2.5 text-xs font-semibold rounded-xl transition-all duration-200 group relative',
+                    'bg-navy-950 text-white font-bold shadow-xs' => request()->routeIs('asesor.pengelolaan'),
+                    'text-muted-600 hover:bg-surface-muted hover:text-ink-900' => !request()->routeIs('asesor.pengelolaan'),
+                ])>
+                    <div class="flex-shrink-0 w-5 h-5 flex items-center justify-center">
+                        <x-komponen.ikon nama="structure" kelas="w-5 h-5 transition-transform duration-300 group-hover:scale-105" />
+                    </div>
+                    <span x-show="!sidebarMinimized" class="ml-3 whitespace-nowrap">Pengelolaan (Std 6)</span>
+                </a>
+
+                <a href="{{ route('asesor.pembiayaan_penilaian') }}" :class="sidebarMinimized ? 'justify-center !px-0' : ''" @class([
+                    'flex items-center px-3.5 py-2.5 text-xs font-semibold rounded-xl transition-all duration-200 group relative',
+                    'bg-navy-950 text-white font-bold shadow-xs' => request()->routeIs('asesor.pembiayaan_penilaian'),
+                    'text-muted-600 hover:bg-surface-muted hover:text-ink-900' => !request()->routeIs('asesor.pembiayaan_penilaian'),
+                ])>
+                    <div class="flex-shrink-0 w-5 h-5 flex items-center justify-center">
+                        <x-komponen.ikon nama="chart" kelas="w-5 h-5 transition-transform duration-300 group-hover:scale-105" />
+                    </div>
+                    <span x-show="!sidebarMinimized" class="ml-3 whitespace-nowrap">Biaya &amp; Penilaian (7-8)</span>
+                </a>
+
+                <h3 x-show="!sidebarMinimized" class="px-3 text-[10px] font-bold text-muted-400 uppercase tracking-[0.2em] mb-2 mt-5 flex items-center gap-1.5">
+                    Laporan &amp; Akun
+                </h3>
+                <a href="{{ route('asesor.cetak_audit') }}" target="_blank" :class="sidebarMinimized ? 'justify-center !px-0' : ''" class="flex items-center px-3.5 py-2.5 text-xs font-semibold rounded-xl text-muted-600 hover:bg-surface-muted hover:text-ink-900 transition-all duration-200 group relative">
+                    <div class="flex-shrink-0 w-5 h-5 flex items-center justify-center">
+                        <x-komponen.ikon nama="printer" kelas="w-5 h-5 transition-transform duration-300 group-hover:scale-105" />
+                    </div>
+                    <span x-show="!sidebarMinimized" class="ml-3 whitespace-nowrap">Cetak Audit (A4)</span>
+                </a>
+
+                <a href="{{ route('asesor.profil') }}" :class="sidebarMinimized ? 'justify-center !px-0' : ''" @class([
+                    'flex items-center px-3.5 py-2.5 text-xs font-semibold rounded-xl transition-all duration-200 group relative',
+                    'bg-navy-950 text-white font-bold shadow-xs' => request()->routeIs('asesor.profil'),
+                    'text-muted-600 hover:bg-surface-muted hover:text-ink-900' => !request()->routeIs('asesor.profil'),
+                ])>
+                    <div class="flex-shrink-0 w-5 h-5 flex items-center justify-center">
+                        <x-komponen.ikon nama="user" kelas="w-5 h-5 transition-transform duration-300 group-hover:scale-105" />
+                    </div>
+                    <span x-show="!sidebarMinimized" class="ml-3 whitespace-nowrap">Info Akun (Read-Only)</span>
+                </a>
+
             @endif
 
             {{-- ============================================================
-                 EKOSISTEM TERPADU (SSO)
+                 EKOSISTEM TERPADU (SSO - Dikecualikan bagi Asesor Eksternal)
                  ============================================================ --}}
-            @if(auth()->check())
+            @if(auth()->check() && !auth()->user()->isAsesor())
                 <div class="pt-4 mt-4 border-t border-surface-border">
                     <h3 x-show="!sidebarMinimized" class="px-3 text-[10px] font-bold text-muted-400 uppercase tracking-[0.2em] mb-2 flex items-center gap-1.5">
                         <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>

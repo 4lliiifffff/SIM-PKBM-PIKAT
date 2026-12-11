@@ -69,6 +69,7 @@
                         $penggunaMobile->isTutor()         => route('tutor.dashboard'),
                         $penggunaMobile->isMurid()         => route('murid.dashboard'),
                         $penggunaMobile->isOrangTua()      => route('orangtua.dashboard'),
+                        $penggunaMobile->isAsesor()        => route('asesor.dashboard'),
                         default                            => route('beranda'),
                     };
 
@@ -78,6 +79,7 @@
                         $penggunaMobile->isTutor()         => route('tutor.profil.index'),
                         $penggunaMobile->isMurid()         => route('murid.profil.index'),
                         $penggunaMobile->isOrangTua()      => route('orangtua.profil.index'),
+                        $penggunaMobile->isAsesor()        => route('asesor.profil'),
                         default                            => null,
                     };
                 @endphp

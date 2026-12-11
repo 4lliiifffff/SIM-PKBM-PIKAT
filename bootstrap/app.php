@@ -48,11 +48,16 @@ return Application::configure(basePath: dirname(__DIR__))
                     return route('orangtua.dashboard');
                 }
 
+                if ($user->isAsesor()) {
+                    return route('asesor.dashboard');
+                }
+
                 return route('beranda');
             }
         );
         $middleware->web(append: [
             \App\Http\Middleware\WajibGantiPasswordMiddleware::class,
+            \App\Http\Middleware\HanyaBacaAsesorMiddleware::class,
         ]);
 
         $middleware->alias([
@@ -60,6 +65,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'permission' => PermissionMiddleware::class,
             'role_or_permission' => RoleOrPermissionMiddleware::class,
             'wajib_ganti_password' => \App\Http\Middleware\WajibGantiPasswordMiddleware::class,
+            'hanya_baca_asesor' => \App\Http\Middleware\HanyaBacaAsesorMiddleware::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

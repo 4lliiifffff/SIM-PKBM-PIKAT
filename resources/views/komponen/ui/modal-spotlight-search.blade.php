@@ -94,9 +94,13 @@
 
         async jalankanPencarian() {
             try {
-                const endpoint = @js(auth()->user()?->isKepalaSekolah() && ! auth()->user()?->isAdmin()
-                    ? route('kepala_sekolah.pencarian.global', [], false)
-                    : route('admin.pencarian.global', [], false));
+                const endpoint = @js(
+                    auth()->user()?->isAsesor()
+                        ? route('asesor.pencarian', [], false)
+                        : (auth()->user()?->isKepalaSekolah() && ! auth()->user()?->isAdmin()
+                            ? route('kepala_sekolah.pencarian.global', [], false)
+                            : route('admin.pencarian.global', [], false))
+                );
                 const res = await fetch(`${endpoint}?q=${encodeURIComponent(this.kueri)}`);
                 if (!res.ok) {
                     throw new Error(`HTTP ${res.status}`);

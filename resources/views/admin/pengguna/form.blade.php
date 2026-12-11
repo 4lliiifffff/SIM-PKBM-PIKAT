@@ -134,6 +134,9 @@
                         <option value="orang_tua" {{ old('peran', $pengguna->peran) === 'orang_tua' ? 'selected' : '' }}>
                             Orang Tua (Wali Murid)
                         </option>
+                        <option value="asesor" {{ old('peran', $pengguna->peran) === 'asesor' ? 'selected' : '' }}>
+                            Asesor Akreditasi (Hanya Lihat / Audit 8 Standar BAN-PDM)
+                        </option>
                     </select>
                     @error('peran')
                         <p class="text-[11px] text-red-600 mt-1">{{ $message }}</p>
@@ -160,6 +163,22 @@
                         <p class="text-[11px] text-red-600 mt-1">{{ $message }}</p>
                     @enderror
                 </div>
+            </div>
+
+            {{-- Informasi Hak Akses Khusus Asesor Akreditasi (Read-Only) --}}
+            <div x-show="peran === 'asesor'" x-cloak class="p-4 rounded-xl border border-indigo-200 bg-indigo-50/70 space-y-2">
+                <div class="flex items-center gap-2">
+                    <x-komponen.ikon nama="badge-check" kelas="w-4 h-4 text-indigo-700" />
+                    <h3 class="text-xs font-bold text-indigo-950 uppercase tracking-wider">
+                        Kebijakan Keamanan Akun Asesor Akreditasi (100% Read-Only)
+                    </h3>
+                </div>
+                <p class="text-[11px] text-indigo-900 leading-relaxed">
+                    Akun Asesor hanya dapat meninjau kesiapan 8 Standar / 72 Butir Akreditasi BAN-PDM, memeriksa data pendukung standar, melihat atau mengunduh bukti fisik akreditasi, dan mencetak Lembar Audit A4. Seluruh operasi tulis, unggah, ubah, hapus, pengesahan, dan akses SSO diblokir otomatis oleh sistem.
+                </p>
+                <p class="text-[11px] text-indigo-800 font-semibold">
+                    Saran operasional: Ubah status akun menjadi Nonaktif atau Diblokir segera setelah kegiatan visitasi akreditasi selesai.
+                </p>
             </div>
 
             {{-- Penautan Anak / Murid Asuh (Khusus Peran Orang Tua) --}}

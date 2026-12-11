@@ -29,6 +29,7 @@ class ProfilController extends Controller
             'tutor' => 'tutor.profil',
             'murid', 'peserta_didik' => 'murid.profil',
             'orang_tua' => 'orangtua.profil',
+            'asesor' => 'asesor.profil',
             default => 'admin.profil',
         };
 
@@ -45,6 +46,10 @@ class ProfilController extends Controller
     public function perbaruiProfil(Request $request): RedirectResponse
     {
         $user = auth()->user();
+
+        if ($user->isAsesor()) {
+            abort(403, 'Akun Asesor Akreditasi bersifat hanya-baca (read-only) dan tidak dapat mengubah profil.');
+        }
 
         $rules = [
             'nama' => ['required', 'string', 'max:100'],
@@ -157,6 +162,10 @@ class ProfilController extends Controller
     public function gantiPassword(Request $request): RedirectResponse
     {
         $user = auth()->user();
+
+        if ($user->isAsesor()) {
+            abort(403, 'Akun Asesor Akreditasi bersifat hanya-baca (read-only) dan tidak dapat mengubah kata sandi sendiri.');
+        }
 
         $request->validate([
             'password_lama' => ['required', 'string'],

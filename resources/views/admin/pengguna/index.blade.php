@@ -118,6 +118,10 @@
             <p class="text-[10px] font-bold text-amber-700 uppercase tracking-wider">Murid</p>
             <p class="text-xl font-bold text-amber-700 mt-1">{{ $statistik['murid'] }}</p>
         </div>
+        <div class="bg-white p-3.5 rounded-lg border border-surface-border">
+            <p class="text-[10px] font-bold text-indigo-700 uppercase tracking-wider">Asesor</p>
+            <p class="text-xl font-bold text-indigo-700 mt-1">{{ $statistik['asesor'] ?? 0 }}</p>
+        </div>
     </div>
 
     {{-- Antrean Tiket Permintaan Reset Kata Sandi (REC-09) --}}
@@ -182,8 +186,9 @@
                     <option value="admin" {{ request('peran') === 'admin' ? 'selected' : '' }}>Administrator</option>
                     <option value="kepala_sekolah" {{ request('peran') === 'kepala_sekolah' ? 'selected' : '' }}>Kepala Sekolah</option>
                     <option value="tutor" {{ request('peran') === 'tutor' ? 'selected' : '' }}>Tutor</option>
-                    <option value="murid" {{ in_array(request('peran'), ['murid', 'murid']) ? 'selected' : '' }}>Murid</option>
+                    <option value="murid" {{ in_array(request('peran'), ['murid', 'peserta_didik']) ? 'selected' : '' }}>Murid</option>
                     <option value="orang_tua" {{ request('peran') === 'orang_tua' ? 'selected' : '' }}>Orang Tua</option>
+                    <option value="asesor" {{ request('peran') === 'asesor' ? 'selected' : '' }}>Asesor Akreditasi</option>
                 </select>
             </div>
 
@@ -273,10 +278,16 @@
                                             @endif
                                         </div>
                                     @endif
-                                @elseif($user->peran === 'murid' || $user->peran === 'murid')
+                                @elseif($user->peran === 'murid' || $user->peran === 'peserta_didik')
                                     <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold bg-amber-100 text-amber-800 border border-status-warning-border">
                                         Murid
                                     </span>
+                                @elseif($user->peran === 'asesor')
+                                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-bold bg-indigo-50 text-indigo-800 border border-indigo-200">
+                                        <x-komponen.ikon nama="badge-check" kelas="w-3 h-3" />
+                                        Asesor Akreditasi
+                                    </span>
+                                    <p class="text-[9px] text-indigo-600 font-medium mt-0.5">Hanya Baca (Read-Only)</p>
                                 @else
                                     <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold bg-gray-100 text-gray-700 border border-gray-200">
                                         Orang Tua
@@ -427,8 +438,14 @@
                                         @endif
                                     </div>
                                 @endif
-                            @elseif($user->peran === 'murid' || $user->peran === 'murid')
+                            @elseif($user->peran === 'murid' || $user->peran === 'peserta_didik')
                                 <span class="font-bold text-amber-700 text-xs mt-0.5">Murid</span>
+                            @elseif($user->peran === 'asesor')
+                                <span class="inline-flex items-center gap-1 font-bold text-indigo-700 text-xs mt-0.5">
+                                    <x-komponen.ikon nama="badge-check" kelas="w-3 h-3" />
+                                    Asesor Akreditasi
+                                </span>
+                                <span class="text-[10px] text-indigo-600 block">Hanya Baca (Read-Only)</span>
                             @else
                                 <span class="font-bold text-gray-700 text-xs mt-0.5 block">Orang Tua</span>
                                 @if($user->anakWali->isNotEmpty())

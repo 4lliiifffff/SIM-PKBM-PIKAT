@@ -153,9 +153,12 @@
     <div class="no-print">
         <button onclick="window.print()" class="btn-print">Cetak Lembar Audit (A4)</button>
         @php
-            $kembaliAuditUrl = (auth()->check() && auth()->user()->isKepalaSekolah() && ! auth()->user()->isAdmin())
-                ? route('kepala_sekolah.akreditasi')
-                : route('admin.akreditasi.dashboard');
+            $userCetak = auth()->user();
+            $kembaliAuditUrl = match (true) {
+                $userCetak && $userCetak->isAsesor() => route('asesor.dashboard'),
+                $userCetak && $userCetak->isKepalaSekolah() && ! $userCetak->isAdmin() => route('kepala_sekolah.akreditasi'),
+                default => route('admin.akreditasi.dashboard'),
+            };
         @endphp
         <a href="{{ $kembaliAuditUrl }}" class="btn-back">Kembali ke Dashboard</a>
     </div>
@@ -296,10 +299,10 @@
             </td>
             <td>
                 {{ setting('site_city', 'Kota Bandung') }}, {{ \Carbon\Carbon::now()->translatedFormat('d F Y') }}<br>
-                Ketua Tim Akreditasi Lembaga
+                {{ ($userCetak && $userCetak->isAsesor()) ? 'Asesor Visitasi Akreditasi' : 'Ketua Tim Akreditasi Lembaga' }}
                 <div class="ttd-space"></div>
-                <strong>{{ auth()->user()?->name ?? 'Tim Tata Usaha' }}</strong><br>
-                Pengelola Sistem SIMPIKAT
+                <strong>{{ $userCetak?->nama ?? 'Tim Tata Usaha' }}</strong><br>
+                {{ ($userCetak && $userCetak->isAsesor()) ? 'Akun Audit Read-Only BAN-PDM' : 'Pengelola Sistem SIMPIKAT' }}
             </td>
         </tr>
     </table>

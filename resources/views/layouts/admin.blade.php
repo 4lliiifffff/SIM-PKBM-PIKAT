@@ -92,8 +92,8 @@
         </div>
     </div>
 
-    {{-- Modal Spotlight Search Terpadu Global (Ctrl + K, Khusus Admin & Kepala Sekolah) --}}
-    @if(auth()->check() && (auth()->user()->isAdmin() || auth()->user()->isKepalaSekolah()))
+    {{-- Modal Spotlight Search Terpadu Global (Ctrl + K, Admin, Kepala Sekolah, & Asesor Read-Only) --}}
+    @if(auth()->check() && (auth()->user()->isAdmin() || auth()->user()->isKepalaSekolah() || auth()->user()->isAsesor()))
         @include('komponen.ui.modal-spotlight-search')
     @endif
 

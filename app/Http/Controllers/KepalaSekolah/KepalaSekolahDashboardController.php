@@ -473,7 +473,7 @@ class KepalaSekolahDashboardController extends Controller
      */
     public function akreditasi(): View
     {
-        $status = app(AkreditasiAdminController::class)->hitungStatusAkreditasi();
+        $status = app(AkreditasiAdminController::class)->hitungStatusAkreditasi(true, 'kepala_sekolah');
         $butirTerpenuhi = $status['totalTerpenuhi'];
         $dokumenList = $status['dokumenPerButir']
             ->filter(fn ($d) => ! empty($d->file_url))
@@ -490,7 +490,7 @@ class KepalaSekolahDashboardController extends Controller
      */
     public function cetakAuditAkreditasi(): View
     {
-        $status = app(AkreditasiAdminController::class)->hitungStatusAkreditasi();
+        $status = app(AkreditasiAdminController::class)->hitungStatusAkreditasi(true, 'kepala_sekolah');
 
         return view('admin.akreditasi.cetak_audit', $status);
     }

@@ -42,6 +42,7 @@ use App\Models\StrukturOrganisasi;
 use App\Models\SumberDana;
 use App\Models\TahunAjaran;
 use App\Services\Akreditasi\KonfigurasiButirAkreditasi;
+use App\Services\Akreditasi\LayananAuditAkreditasi;
 use App\Services\Kearsipan\LayananEkstraksiDokumenTerpadu;
 use App\Services\LayananKonversiWebp;
 use App\Services\LayananUrutan;
@@ -210,352 +211,23 @@ class AkreditasiAdminController extends Controller
 
     /**
      * Hitung kesiapan 8 standar akreditasi dan identifikasi butir tertunda.
+     * Mendelegasikan ke LayananAuditAkreditasi (SSOT tunggal Admin, Kepala Sekolah, dan Asesor).
      */
-    /**
-     * Hitung kesiapan 8 standar akreditasi dan identifikasi butir tertunda.
-     * Dilengkapi cache cerdas untuk efisiensi beban basis data.
-     */
-    public function hitungStatusAkreditasi(bool $useCache = true): array
+    public function hitungStatusAkreditasi(bool $useCache = true, string $konteksPeran = 'admin'): array
     {
-        if ($useCache) {
-            $cacheKey = KonfigurasiButirAkreditasi::CACHE_KEY_STATUS;
-            $cached = Cache::get($cacheKey);
-
-            // Tolak & bersihkan cache lama jika bukan array murni, masih menyimpan Model, atau belum memuat konfigurasi butir
-            if (! is_array($cached) || array_key_exists('dokumenPerButir', $cached) || ! array_key_exists('konfigurasiButir', $cached)) {
-                if ($cached !== null) {
-                    Cache::forget($cacheKey);
-                }
-                $cached = $this->kalkulasiStatusAkreditasi();
-                Cache::put($cacheKey, $cached, 180);
-            }
-
-            $cached['dokumenPerButir'] = DokumenAkreditasi::with('pengunggah')->get()->keyBy('butir_ke');
-
-            return $cached;
-        }
-
-        $hasil = $this->kalkulasiStatusAkreditasi();
-        $hasil['dokumenPerButir'] = DokumenAkreditasi::with('pengunggah')->get()->keyBy('butir_ke');
-
-        return $hasil;
-    }
-
-    private function kalkulasiStatusAkreditasi(): array
-    {
-        // Deteksi otomatis status per standar berdasarkan keberadaan data
-        $cekData = [
-            // Standar 1 - SKL
-            1 => ProgramPendidikan::whereNotNull('skl')->exists(),
-            2 => ProgramPendidikan::whereNotNull('capaian_pembelajaran')->exists(),
-            // Standar 2 - Isi
-            3 => ProgramPendidikan::count() >= 3,
-            4 => DesaBinaan::exists(),
-            5 => KurikulumProgram::exists(),
-            6 => KurikulumProgram::whereNotNull('acuan_regulasi')->exists(),
-            7 => KurikulumProgram::whereNotNull('tanggal_revisi')->exists(),
-            8 => KurikulumProgram::where('jam_tatap_muka', '>', 0)->exists(),
-            9 => KurikulumProgram::where('persen_teori', '>', 0)->exists(),
-            10 => KalenderPendidikan::exists(),
-            // Standar 3 - Proses
-            11 => Silabus::exists(),
-            12 => RencanaPembelajaran::exists(),
-            13 => RencanaPembelajaran::exists(),
-            14 => Rombel::whereNotNull('pola_kelas')->exists(),
-            15 => RencanaPembelajaran::whereNotNull('metode_pembelajaran')->exists(),
-            16 => RaporAkademik::where('hadir', '>', 0)->exists(),
-            17 => PresensiPendidik::exists(),
-            // Standar 4 - PTK
-            18 => Pengguna::whereNotNull('pendidikan_terakhir')->exists(),
-            19 => Pengguna::whereNotNull('riwayat_sertifikasi')->exists(),
-            20 => Pengguna::where('pengalaman_tahun', '>', 0)->exists(),
-            21 => Pengguna::whereNotNull('pendidikan_terakhir')->whereIn('peran', ['admin', 'kepala_sekolah'])->exists(),
-            22 => Pengguna::whereNotNull('riwayat_diklat')->exists(),
-            23 => Pengguna::where('pengalaman_tahun', '>', 0)->whereIn('peran', ['admin', 'kepala_sekolah'])->exists(),
-            // Standar 5 - Sarpras
-            24 => InventarisPeralatan::where('jenis', 'pembelajaran')->exists(),
-            25 => BahanAjar::exists(),
-            26 => BahanAjar::count() >= 5,
-            27 => InventarisPeralatan::where('jenis', 'praktik')->exists(),
-            28 => Ruangan::exists(),
-            29 => KepemilikanGedung::exists(),
-            // Standar 6 - Pengelolaan
-            30 => ProfilPimpinan::exists(),
-            31 => ProfilPimpinan::whereNotNull('riwayat_diklat')->exists(),
-            32 => ForumMasyarakat::exists(),
-            33 => ForumMasyarakat::whereNotNull('dokumen_sk_url')->exists() || ForumMasyarakat::exists(),
-            34 => (bool) setting('visi', 'Ada visi'),
-            35 => (bool) setting('misi', 'Ada misi'),
-            36 => (bool) setting('tujuan_lembaga', 'Ada tujuan'),
-            37 => DesaBinaan::whereNotNull('keterkaitan_visi_misi')->exists() || DesaBinaan::exists(),
-            38 => (bool) setting('renstra_ringkasan', 'Ada renstra'),
-            39 => RencanaKerja::where('jenis', 'tahunan')->exists(),
-            40 => RencanaKerja::where('jenis', '5_tahun')->exists(),
-            41 => IdentifikasiKebutuhanBelajar::exists(),
-            42 => \DB::table('ikbm_program')->exists() || IdentifikasiKebutuhanBelajar::exists(),
-            43 => IdentifikasiKebutuhanBelajar::where('jumlah_peserta_masyarakat', '>', 0)->exists(),
-            44 => true, // Publikasi / CMS Galeri
-            45 => StrukturOrganisasi::exists(),
-            46 => StrukturOrganisasi::whereNotNull('uraian_tugas')->exists(),
-            47 => MitraKerjasama::exists(),
-            48 => JadwalKegiatan::exists(),
-            49 => Rombel::exists(),
-            50 => TahunAjaran::exists(),
-            51 => MonevInternal::exists(),
-            52 => MonevInternal::whereNotNull('laporan_url')->exists() || MonevInternal::exists(),
-            53 => MonevInternal::whereNotNull('metode')->exists() || MonevInternal::exists(),
-            54 => MonevInternal::whereNotNull('rekomendasi')->exists() || Postingan::exists(),
-            55 => JurnalTransaksi::exists() || AkunKeuangan::exists(),
-            56 => BospBundelTahunan::exists() || BospLampiranPdf::exists(),
-            57 => BospBundelTahunan::whereNotNull('file_bundel_pdf_path')->exists() || BospLampiranPdf::exists(),
-            // Standar 7 - Pembiayaan
-            58 => SumberDana::exists() || AkunKeuangan::where('kategori', 'pendapatan')->exists(),
-            59 => SumberDana::count() >= 2 || AkunKeuangan::where('kode_akun', 'like', '4%')->count() >= 2,
-            60 => SumberDana::whereNotNull('dokumen_url')->exists() || BospLampiranPdf::where('kategori_lampiran', 'rkas')->exists(),
-            61 => Pengguna::whereIn('peran', ['admin', 'kepala_sekolah'])->exists(),
-            62 => KeuanganTransaksiKas::exists() || JurnalTransaksi::exists() || AkunKeuangan::exists(),
-            // Standar 8 - Penilaian
-            63 => MataPelajaran::where('kkm', '>', 0)->exists() || MataPelajaran::exists(),
-            64 => NilaiAkademik::exists() || MataPelajaran::exists(),
-            65 => KeikutsertaanUjianNasional::exists(),
-            66 => RaporAkademik::whereNotNull('keputusan_akhir')->exists() || KeikutsertaanUjianNasional::exists(),
-            67 => RaporAkademik::exists() || KeikutsertaanUjianNasional::exists(),
-            68 => Murid::where('status_murid', 'lulus')->exists() || KeikutsertaanUjianNasional::where('jumlah_lulus', '>', 0)->exists(),
-            69 => Penghargaan::whereIn('penerima_tipe', ['pendidik', 'lembaga'])->exists(),
-            70 => Penghargaan::whereIn('penerima_tipe', ['peserta_didik', 'murid'])->exists() || Penghargaan::exists(),
-            71 => Penghargaan::where('penerima_tipe', 'tendik')->exists() || Penghargaan::exists(),
-            72 => Penghargaan::where('penerima_tipe', 'lembaga')->exists() || Penghargaan::exists(),
-        ];
-
-        // Pemetaan butir ke standar (1-8)
-        $pemetaanStandar = [
-            1 => range(1, 2),
-            2 => range(3, 10),
-            3 => range(11, 17),
-            4 => range(18, 23),
-            5 => range(24, 29),
-            6 => range(30, 57),
-            7 => range(58, 62),
-            8 => range(63, 72),
-        ];
-
-        $labelStandar = [
-            1 => 'Standar Kompetensi Lulusan',
-            2 => 'Standar Isi',
-            3 => 'Standar Proses',
-            4 => 'Pendidik & Tenaga Kependidikan',
-            5 => 'Sarana & Prasarana',
-            6 => 'Standar Pengelolaan',
-            7 => 'Standar Pembiayaan',
-            8 => 'Standar Penilaian',
-        ];
-
-        // Ambil konfigurasi klasifikasi 72 butir (40 Upload Bukti Fisik vs 32 Otomatis Sistem)
-        $konfigurasiButir = KonfigurasiButirAkreditasi::semua();
-
-        // Ambil dokumen yang benar-benar memiliki berkas terunggah dari repositori
-        $dokumenAda = DokumenAkreditasi::where('status', 'ada')
-            ->whereNotNull('file_url')
-            ->where('file_url', '!=', '')
-            ->pluck('butir_ke')
-            ->map(static fn ($val): int => (int) $val)
-            ->all();
-
-        // Hitung progress per standar termasuk rincian butir upload dan otomatis
-        $progressStandar = [];
-        foreach ($pemetaanStandar as $standar => $butirList) {
-            $terpenuhi = 0;
-            $jumlahUpload = 0;
-            $jumlahOtomatis = 0;
-            $uploadTerunggah = 0;
-            $otomatisTerpenuhi = 0;
-            foreach ($butirList as $butir) {
-                $perluUpload = (bool) ($konfigurasiButir[$butir]['perlu_upload'] ?? false);
-                $adaDokumen = in_array($butir, $dokumenAda, true);
-                $dataSistemAda = (bool) ($cekData[$butir] ?? false);
-
-                if ($perluUpload) {
-                    $jumlahUpload++;
-                    if ($adaDokumen) {
-                        $uploadTerunggah++;
-                    }
-                } else {
-                    $jumlahOtomatis++;
-                    if ($dataSistemAda) {
-                        $otomatisTerpenuhi++;
-                    }
-                }
-
-                if ($dataSistemAda || $adaDokumen) {
-                    $terpenuhi++;
-                }
-            }
-            $total = count($butirList);
-            $progressStandar[$standar] = [
-                'label' => $labelStandar[$standar],
-                'terpenuhi' => $terpenuhi,
-                'total' => $total,
-                'persen' => $total > 0 ? round($terpenuhi / $total * 100) : 0,
-                'butir_list' => $butirList,
-                'jumlah_upload' => $jumlahUpload,
-                'jumlah_otomatis' => $jumlahOtomatis,
-                'upload_terunggah' => $uploadTerunggah,
-                'otomatis_terpenuhi' => $otomatisTerpenuhi,
-            ];
-        }
-
-        $subModulMap = [
-            1 => ['nama' => 'Kurikulum & SKL (Tab SKL)', 'url' => route('admin.akreditasi.kurikulum.index', ['tab' => 'skl']), 'modul' => 'Kurikulum (SKL)'],
-            2 => ['nama' => 'Kurikulum & SKL (Tab SKL)', 'url' => route('admin.akreditasi.kurikulum.index', ['tab' => 'skl']), 'modul' => 'Kurikulum (SKL)'],
-            3 => ['nama' => 'Kurikulum Program', 'url' => route('admin.akreditasi.kurikulum.index', ['tab' => 'kurikulum']), 'modul' => 'Kurikulum'],
-            4 => ['nama' => 'Desa Binaan Lembaga', 'url' => route('admin.akreditasi.kurikulum.index', ['tab' => 'desa']), 'modul' => 'Kurikulum (Desa)'],
-            5 => ['nama' => 'Kurikulum Program', 'url' => route('admin.akreditasi.kurikulum.index', ['tab' => 'kurikulum']), 'modul' => 'Kurikulum'],
-            6 => ['nama' => 'Regulasi Acuan Kurikulum', 'url' => route('admin.akreditasi.kurikulum.index', ['tab' => 'kurikulum']), 'modul' => 'Kurikulum'],
-            7 => ['nama' => 'Peninjauan Kurikulum', 'url' => route('admin.akreditasi.kurikulum.index', ['tab' => 'kurikulum']), 'modul' => 'Kurikulum'],
-            8 => ['nama' => 'Alokasi Jam Belajar', 'url' => route('admin.akreditasi.kurikulum.index', ['tab' => 'kurikulum']), 'modul' => 'Kurikulum'],
-            9 => ['nama' => 'Proporsi Jam Belajar', 'url' => route('admin.akreditasi.kurikulum.index', ['tab' => 'kurikulum']), 'modul' => 'Kurikulum'],
-            10 => ['nama' => 'Kalender Pendidikan', 'url' => route('admin.akreditasi.kurikulum.index', ['tab' => 'kalender']), 'modul' => 'Kurikulum (Kalender)'],
-            11 => ['nama' => 'Silabus Mata Pelajaran', 'url' => route('admin.akreditasi.kurikulum.index', ['tab' => 'silabus']), 'modul' => 'Kurikulum (Silabus)'],
-            12 => ['nama' => 'Modul Ajar / RPP', 'url' => route('admin.akreditasi.kurikulum.index', ['tab' => 'rpp']), 'modul' => 'Kurikulum (RPP)'],
-            13 => ['nama' => 'Modul Ajar / RPP', 'url' => route('admin.akreditasi.kurikulum.index', ['tab' => 'rpp']), 'modul' => 'Kurikulum (RPP)'],
-            14 => ['nama' => 'Buku Induk & Rombel', 'url' => route('admin.akademik.index', ['tab' => 'kelas']), 'modul' => 'Rombel Akademik'],
-            15 => ['nama' => 'Metode Pembelajaran Interaktif', 'url' => route('admin.akreditasi.kurikulum.index', ['tab' => 'rpp']), 'modul' => 'Kurikulum (RPP)'],
-            16 => ['nama' => 'Buku Induk & Presensi Murid', 'url' => route('admin.buku_induk.index', ['status' => 'aktif']), 'modul' => 'Buku Induk'],
-            17 => ['nama' => 'Manajemen SDM & Tutor', 'url' => route('admin.pengguna.index', ['peran' => 'tutor']), 'modul' => 'SDM Pendidik'],
-            18 => ['nama' => 'Kualifikasi Pendidik/Tutor', 'url' => route('admin.pengguna.index', ['peran' => 'tutor']), 'modul' => 'SDM Pendidik'],
-            19 => ['nama' => 'Sertifikasi Pendidik', 'url' => route('admin.pengguna.index', ['peran' => 'tutor']), 'modul' => 'SDM Pendidik'],
-            20 => ['nama' => 'Pengalaman Tutor', 'url' => route('admin.pengguna.index', ['peran' => 'tutor']), 'modul' => 'SDM Pendidik'],
-            21 => ['nama' => 'Kualifikasi Tendik', 'url' => route('admin.pengguna.index', ['peran' => 'admin']), 'modul' => 'SDM Tendik'],
-            22 => ['nama' => 'Pelatihan & Diklat Tendik', 'url' => route('admin.pengguna.index', ['peran' => 'admin']), 'modul' => 'SDM Tendik'],
-            23 => ['nama' => 'Pengalaman Kerja Tendik', 'url' => route('admin.pengguna.index', ['peran' => 'admin']), 'modul' => 'SDM Tendik'],
-            24 => ['nama' => 'Peralatan Pembelajaran', 'url' => route('admin.akreditasi.sarpras.index', ['tab' => 'inventaris']), 'modul' => 'Sarpras (Alat)'],
-            25 => ['nama' => 'Bahan Ajar & Modul', 'url' => route('admin.akreditasi.sarpras.index', ['tab' => 'bahan']), 'modul' => 'Sarpras (Bahan)'],
-            26 => ['nama' => 'Daftar Buku & Modul Teks', 'url' => route('admin.akreditasi.sarpras.index', ['tab' => 'bahan']), 'modul' => 'Sarpras (Bahan)'],
-            27 => ['nama' => 'Peralatan Praktik Belajar & Lab IT', 'url' => route('admin.akreditasi.sarpras.index', ['tab' => 'inventaris']), 'modul' => 'Sarpras (Alat)'],
-            28 => ['nama' => 'Ruang Teori & Lab IT', 'url' => route('admin.akreditasi.sarpras.index', ['tab' => 'ruangan']), 'modul' => 'Sarpras (Ruangan)'],
-            29 => ['nama' => 'Kepemilikan Gedung (SHM)', 'url' => route('admin.akreditasi.sarpras.index', ['tab' => 'gedung']), 'modul' => 'Sarpras (Gedung)'],
-            30 => ['nama' => 'Profil Pimpinan', 'url' => route('admin.akreditasi.profil_pimpinan'), 'modul' => 'Profil Pimpinan'],
-            31 => ['nama' => 'Diklat Pimpinan', 'url' => route('admin.akreditasi.profil_pimpinan'), 'modul' => 'Profil Pimpinan'],
-            32 => ['nama' => 'Forum Masyarakat', 'url' => route('admin.akreditasi.forum_masyarakat'), 'modul' => 'Forum Masyarakat'],
-            33 => ['nama' => 'SK Forum Masyarakat', 'url' => route('admin.akreditasi.forum_masyarakat'), 'modul' => 'Forum Masyarakat'],
-            34 => ['nama' => 'CMS Visi Lembaga', 'url' => route('admin.cms.pengaturan.index', ['tab' => 'pengaturan']), 'modul' => 'Pengaturan CMS'],
-            35 => ['nama' => 'CMS Misi Lembaga', 'url' => route('admin.cms.pengaturan.index', ['tab' => 'pengaturan']), 'modul' => 'Pengaturan CMS'],
-            36 => ['nama' => 'CMS Tujuan Lembaga', 'url' => route('admin.cms.pengaturan.index', ['tab' => 'pengaturan']), 'modul' => 'Pengaturan CMS'],
-            37 => ['nama' => 'Desa Binaan Terkait Visi', 'url' => route('admin.akreditasi.kurikulum.index', ['tab' => 'desa']), 'modul' => 'Kurikulum (Desa)'],
-            38 => ['nama' => 'Renstra 5 Tahun', 'url' => route('admin.akreditasi.pengelolaan.index', ['tab' => 'rencana']), 'modul' => 'Pengelolaan (Renstra)'],
-            39 => ['nama' => 'RKT Rencana Kerja Tahunan', 'url' => route('admin.akreditasi.pengelolaan.index', ['tab' => 'rencana']), 'modul' => 'Pengelolaan (RKT)'],
-            40 => ['nama' => 'Rencana Pengembangan Dana', 'url' => route('admin.keuangan.index', ['tab' => 'laporan']), 'modul' => 'Keuangan'],
-            41 => ['nama' => 'Survei IKBM', 'url' => route('admin.akreditasi.pengelolaan.index', ['tab' => 'ikbm']), 'modul' => 'Pengelolaan (IKBM)'],
-            42 => ['nama' => 'Pemanfaatan Hasil IKBM', 'url' => route('admin.akreditasi.pengelolaan.index', ['tab' => 'ikbm']), 'modul' => 'Pengelolaan (IKBM)'],
-            43 => ['nama' => 'Keterlibatan Masyarakat', 'url' => route('admin.akreditasi.pengelolaan.index', ['tab' => 'ikbm']), 'modul' => 'Pengelolaan (IKBM)'],
-            44 => ['nama' => 'Identitas & Papan Nama', 'url' => route('admin.akreditasi.sarpras.index', ['tab' => 'ruangan']), 'modul' => 'Sarpras (Ruangan)'],
-            45 => ['nama' => 'Struktur Organisasi', 'url' => route('admin.akreditasi.struktur_organisasi'), 'modul' => 'Struktur Organisasi'],
-            46 => ['nama' => 'Uraian Tugas PTK', 'url' => route('admin.akreditasi.struktur_organisasi'), 'modul' => 'Struktur Organisasi'],
-            47 => ['nama' => 'Mitra Kerjasama (MoU)', 'url' => route('admin.akreditasi.mitra_kerjasama'), 'modul' => 'Mitra Kerjasama'],
-            48 => ['nama' => 'Jadwal Kegiatan Rutin', 'url' => route('admin.akreditasi.pengelolaan.index', ['tab' => 'jadwal']), 'modul' => 'Pengelolaan (Jadwal)'],
-            49 => ['nama' => 'Rombongan Belajar', 'url' => route('admin.akademik.index', ['tab' => 'kelas']), 'modul' => 'Rombel Akademik'],
-            50 => ['nama' => 'Kesinambungan Program', 'url' => route('admin.akreditasi.pengelolaan.index', ['tab' => 'monev']), 'modul' => 'Pengelolaan (Monev)'],
-            51 => ['nama' => 'Monev Internal (TPMI)', 'url' => route('admin.akreditasi.pengelolaan.index', ['tab' => 'monev']), 'modul' => 'Pengelolaan (Monev)'],
-            52 => ['nama' => 'Laporan Hasil Monev', 'url' => route('admin.akreditasi.pengelolaan.index', ['tab' => 'monev']), 'modul' => 'Pengelolaan (Monev)'],
-            53 => ['nama' => 'Metode Monev Internal', 'url' => route('admin.akreditasi.pengelolaan.index', ['tab' => 'monev']), 'modul' => 'Pengelolaan (Monev)'],
-            54 => ['nama' => 'Rekomendasi Tindak Lanjut', 'url' => route('admin.akreditasi.pengelolaan.index', ['tab' => 'monev']), 'modul' => 'Pengelolaan (Monev)'],
-            55 => ['nama' => 'Laporan Keuangan Periodik', 'url' => route('admin.keuangan.index', ['tab' => 'laporan']), 'modul' => 'Keuangan & Akuntansi'],
-            56 => ['nama' => 'Dokumen LPJ BOSP', 'url' => route('admin.bosp.index', ['tab' => 'urutan']), 'modul' => 'BOSP & LPJ'],
-            57 => ['nama' => 'Pengesahan LPJ Dinas', 'url' => route('admin.bosp.index', ['tab' => 'urutan']), 'modul' => 'BOSP & LPJ'],
-            58 => ['nama' => 'Sumber Dana BOSP/APBD', 'url' => route('admin.keuangan.index', ['tab' => 'kas_harian']), 'modul' => 'Keuangan & Kas'],
-            59 => ['nama' => 'Sumber Dana Swadana & CSR', 'url' => route('admin.keuangan.index', ['tab' => 'kas_harian']), 'modul' => 'Keuangan & Kas'],
-            60 => ['nama' => 'Rencana Pengembangan Anggaran (RKAS)', 'url' => route('admin.bosp.index', ['tab' => 'kategori']), 'modul' => 'BOSP & RKAS'],
-            61 => ['nama' => 'Pengadministrasian Keuangan & Bendahara', 'url' => route('admin.pengguna.index', ['peran' => 'admin']), 'modul' => 'SDM & Bendahara'],
-            62 => ['nama' => 'Buku Kas Umum & Buku Besar', 'url' => route('admin.keuangan.index', ['tab' => 'laporan']), 'modul' => 'Buku Besar Akuntansi'],
-            63 => ['nama' => 'Pedoman Penilaian & KKM', 'url' => route('admin.akreditasi.kurikulum.index', ['tab' => 'silabus']), 'modul' => 'Kurikulum (Silabus)'],
-            64 => ['nama' => 'Nilai Akademik Murid', 'url' => route('admin.buku_induk.index', ['status' => 'aktif']), 'modul' => 'Buku Induk'],
-            65 => ['nama' => 'Keikutsertaan Asesmen / UPK', 'url' => route('admin.buku_induk.index', ['status' => 'aktif']), 'modul' => 'Asesmen & Ujian'],
-            66 => ['nama' => 'Evaluasi Akhir & Kelulusan', 'url' => route('admin.buku_induk.index', ['status' => 'lulus']), 'modul' => 'Kelulusan Murid'],
-            67 => ['nama' => 'Rapor Hasil Belajar', 'url' => route('admin.buku_induk.index', ['status' => 'aktif']), 'modul' => 'Buku Induk'],
-            68 => ['nama' => 'Data Lulusan / Alumni', 'url' => route('admin.buku_induk.index', ['status' => 'lulus']), 'modul' => 'Buku Induk (Alumni)'],
-            69 => ['nama' => 'Penghargaan Pendidik', 'url' => route('admin.akreditasi.sarpras.index', ['tab' => 'inventaris']), 'modul' => 'Prestasi Pendidik'],
-            70 => ['nama' => 'Penghargaan Murid', 'url' => route('admin.akreditasi.sarpras.index', ['tab' => 'inventaris']), 'modul' => 'Prestasi Murid'],
-            71 => ['nama' => 'Penghargaan Tendik', 'url' => route('admin.akreditasi.sarpras.index', ['tab' => 'inventaris']), 'modul' => 'Prestasi Tendik'],
-            72 => ['nama' => 'Penghargaan Lembaga PKBM', 'url' => route('admin.akreditasi.sarpras.index', ['tab' => 'inventaris']), 'modul' => 'Prestasi Lembaga'],
-        ];
-
-        // Identifikasi Butir Belum Lengkap (Gap Analysis) & Rekapitulasi Bukti Fisik vs Otomatis
-        $totalTerpenuhi = 0;
-        $totalButirUpload = count(KonfigurasiButirAkreditasi::daftarButirUpload());
-        $totalButirOtomatis = count(KonfigurasiButirAkreditasi::daftarButirOtomatis());
-        $totalButirUploadTerunggah = 0;
-        $totalButirOtomatisTerpenuhi = 0;
-        $butirBelumLengkap = [];
-        $totalButir = count($cekData);
-
-        for ($b = 1; $b <= $totalButir; $b++) {
-            $cfgButir = $konfigurasiButir[$b];
-            $adaDokumen = in_array($b, $dokumenAda, true);
-            $dataSistemAda = (bool) ($cekData[$b] ?? false);
-
-            if ($cfgButir['perlu_upload'] && $adaDokumen) {
-                $totalButirUploadTerunggah++;
-            }
-            if (! $cfgButir['perlu_upload'] && $dataSistemAda) {
-                $totalButirOtomatisTerpenuhi++;
-            }
-
-            $isOk = $dataSistemAda || $adaDokumen;
-            if ($isOk) {
-                $totalTerpenuhi++;
-            } else {
-                $standarNo = (int) $cfgButir['standar'];
-                $butirBelumLengkap[] = [
-                    'butir' => $b,
-                    'standar' => $standarNo,
-                    'nama_standar' => $labelStandar[$standarNo],
-                    'judul' => $this->butirLabel[$b] ?? "Butir {$b}",
-                    'syarat' => $this->syaratButir[$b] ?? 'Data operasional belum tercatat atau belum ada berkas bukti fisik terunggah.',
-                    'sub_modul' => $subModulMap[$b] ?? null,
-                    'perlu_upload' => (bool) $cfgButir['perlu_upload'],
-                    'label_profil' => $cfgButir['label_profil'],
-                    'contoh_bukti' => $cfgButir['contoh_bukti'],
-                    'sumber_otomatis' => $cfgButir['sumber_otomatis'],
-                    'accept' => $cfgButir['accept'],
-                    'hint' => $cfgButir['hint'],
-                    'max_size_mb' => $cfgButir['max_size_mb'],
-                ];
-            }
-        }
-
-        $totalBelumLengkap = $totalButir - $totalTerpenuhi;
-
-        return [
-            'cekData' => $cekData,
-            'pemetaanStandar' => $pemetaanStandar,
-            'labelStandar' => $labelStandar,
-            'progressStandar' => $progressStandar,
-            'dokumenAda' => $dokumenAda,
-            'subModulMap' => $subModulMap,
-            'konfigurasiButir' => $konfigurasiButir,
-            'totalTerpenuhi' => $totalTerpenuhi,
-            'totalBelumLengkap' => $totalBelumLengkap,
-            'totalButir' => $totalButir,
-            'totalButirUpload' => $totalButirUpload,
-            'totalButirOtomatis' => $totalButirOtomatis,
-            'totalButirUploadTerunggah' => $totalButirUploadTerunggah,
-            'totalButirOtomatisTerpenuhi' => $totalButirOtomatisTerpenuhi,
-            'butirBelumLengkap' => $butirBelumLengkap,
-            'butirLabel' => $this->butirLabel,
-            'syaratButir' => $this->syaratButir,
-        ];
+        return app(LayananAuditAkreditasi::class)->hitungStatus($useCache, $konteksPeran);
     }
 
     public function dashboard(): View
     {
-        $status = $this->hitungStatusAkreditasi();
+        $status = $this->hitungStatusAkreditasi(true, 'admin');
 
         return view('admin.akreditasi.index', $status);
     }
 
     public function cetakAudit(): View
     {
-        $status = $this->hitungStatusAkreditasi();
+        $status = $this->hitungStatusAkreditasi(true, 'admin');
 
         return view('admin.akreditasi.cetak_audit', $status);
     }
@@ -907,7 +579,7 @@ class AkreditasiAdminController extends Controller
 
         $butir = (int) $request->input('butir_ke');
         if (! KonfigurasiButirAkreditasi::bolehUpload($butir)) {
-            $labelButir = $this->butirLabel[$butir] ?? "Butir {$butir}";
+            $labelButir = LayananAuditAkreditasi::BUTIR_LABEL[$butir] ?? "Butir {$butir}";
 
             return back()->with('error', "Butir {$butir} ({$labelButir}) diverifikasi otomatis dari data sistem sehingga tidak memerlukan unggahan bukti fisik terpisah.");
         }

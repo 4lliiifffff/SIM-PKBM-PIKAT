@@ -41,6 +41,7 @@
                     $pengguna->isTutor()         => route('tutor.dashboard'),
                     $pengguna->isMurid()         => route('murid.dashboard'),
                     $pengguna->isOrangTua()      => route('orangtua.dashboard'),
+                    $pengguna->isAsesor()        => route('asesor.dashboard'),
                     default                      => route('beranda'),
                 };
             @endphp
@@ -120,6 +121,15 @@
                                 <x-komponen.ikon nama="chart" kelas="w-4 h-4 text-slate-500 shrink-0" />
                                 <span>Perkembangan Anak</span>
                             </a>
+                        @elseif($pengguna->isAsesor())
+                            <a href="{{ route('asesor.butir') }}" class="nav-user-item">
+                                <x-komponen.ikon nama="clipboard-check" kelas="w-4 h-4 text-slate-500 shrink-0" />
+                                <span>Matriks 72 Butir</span>
+                            </a>
+                            <a href="{{ route('asesor.cetak_audit') }}" target="_blank" class="nav-user-item">
+                                <x-komponen.ikon nama="printer" kelas="w-4 h-4 text-slate-500 shrink-0" />
+                                <span>Cetak Audit A4</span>
+                            </a>
                         @endif
 
                         @php
@@ -129,6 +139,7 @@
                                 $pengguna->isTutor()         => route('tutor.profil.index'),
                                 $pengguna->isMurid()         => route('murid.profil.index'),
                                 $pengguna->isOrangTua()      => route('orangtua.profil.index'),
+                                $pengguna->isAsesor()        => route('asesor.profil'),
                                 default                      => null,
                             };
                         @endphp
@@ -136,7 +147,7 @@
                         @if($profilRoute)
                             <a href="{{ $profilRoute }}" class="nav-user-item">
                                 <x-komponen.ikon nama="user" kelas="w-4 h-4 text-slate-500 shrink-0" />
-                                <span>Edit Profil Saya</span>
+                                <span>{{ $pengguna->isAsesor() ? 'Info Akun (Read-Only)' : 'Edit Profil Saya' }}</span>
                             </a>
                         @endif
                     </div>

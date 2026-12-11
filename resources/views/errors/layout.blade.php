@@ -69,6 +69,7 @@
                     $pengguna->isTutor() => 'tutor.dashboard',
                     $pengguna->isMurid() => 'murid.dashboard',
                     $pengguna->isOrangTua() => 'orangtua.dashboard',
+                    $pengguna->isAsesor() => 'asesor.dashboard',
                     default => null,
                 };
                 if ($namaRuteDasbor && \Illuminate\Support\Facades\Route::has($namaRuteDasbor)) {

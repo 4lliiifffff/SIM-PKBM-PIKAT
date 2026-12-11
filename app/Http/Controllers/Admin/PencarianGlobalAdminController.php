@@ -29,7 +29,9 @@ class PencarianGlobalAdminController extends Controller
     public function cari(Request $request): JsonResponse
     {
         $q = trim((string) $request->input('q', ''));
-        $isKepsek = auth()->check() && auth()->user()->isKepalaSekolah() && ! auth()->user()->isAdmin();
+        $user = auth()->user();
+        $isKepsek = $user !== null && $user->isKepalaSekolah() && ! $user->isAdmin();
+        $isAsesor = $user !== null && $user->isAsesor() && ! $user->isAdmin();
 
         if (mb_strlen($q) < 2) {
             return response()->json([
@@ -52,8 +54,9 @@ class PencarianGlobalAdminController extends Controller
             'sarpras' => [],
         ];
 
-        // 1. Pencarian Super Lengkap Buku Induk Murid (Nama, Panggilan, NIK, NISN, Register, Orang Tua, Sekolah Asal, Ijazah, Beasiswa, Kontak, Agama)
-        $murid = Murid::cariMeili($q, [
+        // 1. Pencarian Super Lengkap Buku Induk Murid (Dikecualikan untuk Asesor demi privasi PII)
+        if (! $isAsesor) {
+            $murid = Murid::cariMeili($q, [
             'nama_lengkap', 'nama_panggilan', 'nik', 'nisn', 'nomor_register', 'nomor_induk',
             'tempat_lahir', 'tanggal_lahir', 'jenis_kelamin', 'agama', 'nomor_wa', 'email', 'alamat_lengkap', 'daerah_asal',
             'nama_ayah', 'pekerjaan_ayah', 'telepon_ayah',
@@ -114,25 +117,26 @@ class PencarianGlobalAdminController extends Controller
                 'kategori' => 'Buku Induk Murid',
                 'ikon' => 'user',
             ];
-        }
+            }
 
-        // 2. Pencarian Pendaftar Calon Murid Baru (PMB Online)
-        $pmb = PendaftaranPmb::cariMeili($q, [
-            'nomor_pendaftaran', 'nama_lengkap', 'nomor_wa', 'tujuan_program', 'daerah_asal', 'domisili_saat_ini', 'catatan_pmb',
-        ], 5);
+            // 2. Pencarian Pendaftar Calon Murid Baru (PMB Online)
+            $pmb = PendaftaranPmb::cariMeili($q, [
+                'nomor_pendaftaran', 'nama_lengkap', 'nomor_wa', 'tujuan_program', 'daerah_asal', 'domisili_saat_ini', 'catatan_pmb',
+            ], 5);
 
-        foreach ($pmb as $item) {
-            $hasil['pmb'][] = [
-                'id' => $item->id,
-                'judul' => $item->nama_lengkap,
-                'kode' => $item->nomor_pendaftaran.' • Status: '.ucfirst($item->status ?: 'Menunggu Verifikasi'),
-                'subtext' => 'Program: '.($item->tujuan_program ?: 'Kesetaraan').($item->nomor_wa ? " • WA: {$item->nomor_wa}" : '').($item->daerah_asal ? " • Asal: {$item->daerah_asal}" : ''),
-                'url' => $isKepsek
-                    ? route('kepala_sekolah.kesiswaan.index', ['tab' => 'pmb'], false)
-                    : route('admin.pmb.index', [], false),
-                'kategori' => 'Pendaftaran Murid Baru (PMB)',
-                'ikon' => 'user-plus',
-            ];
+            foreach ($pmb as $item) {
+                $hasil['pmb'][] = [
+                    'id' => $item->id,
+                    'judul' => $item->nama_lengkap,
+                    'kode' => $item->nomor_pendaftaran.' • Status: '.ucfirst($item->status ?: 'Menunggu Verifikasi'),
+                    'subtext' => 'Program: '.($item->tujuan_program ?: 'Kesetaraan').($item->nomor_wa ? " • WA: {$item->nomor_wa}" : '').($item->daerah_asal ? " • Asal: {$item->daerah_asal}" : ''),
+                    'url' => $isKepsek
+                        ? route('kepala_sekolah.kesiswaan.index', ['tab' => 'pmb'], false)
+                        : route('admin.pmb.index', [], false),
+                    'kategori' => 'Pendaftaran Murid Baru (PMB)',
+                    'ikon' => 'user-plus',
+                ];
+            }
         }
 
         // 3. Pencarian Pendidik, Tutor & Tenaga Kependidikan (PTK)
@@ -141,18 +145,23 @@ class PencarianGlobalAdminController extends Controller
         ], 5);
 
         foreach ($tutor as $item) {
+            if ($isAsesor && ! in_array($item->peran, ['tutor', 'admin', 'kepala_sekolah'], true)) {
+                continue;
+            }
             $labelPeran = $item->label_peran;
             $kode = ($item->nomor_nuptk ? "NUPTK: {$item->nomor_nuptk} • " : '').$labelPeran;
-            $subtext = ($item->gelar_akademik ? "Gelar: {$item->gelar_akademik} • " : '').($item->pendidikan_terakhir ? "Pendidikan: {$item->pendidikan_terakhir}" : ($item->email ?: 'Pengguna SIMPIKAT'));
+            $subtext = ($item->gelar_akademik ? "Gelar: {$item->gelar_akademik} • " : '').($item->pendidikan_terakhir ? "Pendidikan: {$item->pendidikan_terakhir}" : ($isAsesor ? 'Pendidik / Tenaga Kependidikan' : ($item->email ?: 'Pengguna SIMPIKAT')));
 
             $hasil['tutor'][] = [
                 'id' => $item->id,
                 'judul' => $item->nama,
                 'kode' => $kode,
                 'subtext' => $subtext,
-                'url' => $isKepsek
-                    ? route('kepala_sekolah.akademik', ['tab' => 'ptk'], false)
-                    : route('admin.pengguna.index', [], false),
+                'url' => $isAsesor
+                    ? route('asesor.ptk_sarpras', ['tab' => $item->peran === 'tutor' ? 'pendidik' : 'tendik'], false)
+                    : ($isKepsek
+                        ? route('kepala_sekolah.akademik', ['tab' => 'ptk'], false)
+                        : route('admin.pengguna.index', [], false)),
                 'kategori' => 'Pendidik & Tenaga Kependidikan',
                 'ikon' => 'academic-cap',
             ];
@@ -170,9 +179,11 @@ class PencarianGlobalAdminController extends Controller
                 'judul' => $item->nama_rombel,
                 'kode' => "Program {$item->program} • Tingkat {$item->tingkat}",
                 'subtext' => "Wali Tutor: {$wali} • Pola: ".ucfirst($item->pola_kelas ?: 'Reguler'),
-                'url' => $isKepsek
-                    ? route('kepala_sekolah.akademik', [], false)
-                    : route('admin.akademik.index', [], false),
+                'url' => $isAsesor
+                    ? route('asesor.kurikulum', ['tab' => 'kehadiran'], false)
+                    : ($isKepsek
+                        ? route('kepala_sekolah.akademik', [], false)
+                        : route('admin.akademik.index', [], false)),
                 'kategori' => 'Rombongan Belajar & Kelas',
                 'ikon' => 'user-group',
             ];
@@ -191,10 +202,14 @@ class PencarianGlobalAdminController extends Controller
                 'judul' => $item->judul_dokumen,
                 'kode' => $item->nomor_surat_berkas ?: 'Tahun '.$item->tahun_anggaran,
                 'subtext' => $snippet ?: ($item->nama_rekanan ? "Rekanan: {$item->nama_rekanan}" : "Kategori: {$item->label_kategori}"),
-                'url' => $isKepsek
-                    ? route('kepala_sekolah.keuangan', ['tab' => 'bosp', 'tahun' => $item->tahun_anggaran], false)
-                    : route('admin.bosp.index', ['tahun' => $item->tahun_anggaran, 'tahap' => $item->tahap], false),
-                'unduh_url' => $item->file_url,
+                'url' => $isAsesor
+                    ? route('asesor.pembiayaan_penilaian', ['tab' => 'pembiayaan'], false)
+                    : ($isKepsek
+                        ? route('kepala_sekolah.keuangan', ['tab' => 'bosp', 'tahun' => $item->tahun_anggaran], false)
+                        : route('admin.bosp.index', ['tahun' => $item->tahun_anggaran, 'tahap' => $item->tahap], false)),
+                'unduh_url' => $isAsesor
+                    ? route('asesor.berkas.buka', ['modul' => 'bosp-lampiran', 'id' => $item->id], false)
+                    : $item->file_url,
                 'kategori' => 'Dokumen & Kuitansi BOSP',
                 'ikon' => 'document-text',
             ];
@@ -213,10 +228,14 @@ class PencarianGlobalAdminController extends Controller
                 'judul' => $item->judul ?: "Bukti Fisik Butir ke-{$item->butir_ke}",
                 'kode' => "Standar {$item->standar} • Butir {$item->butir_ke}",
                 'subtext' => $snippet ?: ($item->deskripsi ?: 'Bukti fisik akreditasi terverifikasi.'),
-                'url' => $isKepsek
-                    ? route('kepala_sekolah.akreditasi', [], false)
-                    : route('admin.akreditasi.dashboard', [], false),
-                'unduh_url' => $item->file_url ? asset('storage/'.$item->file_url) : null,
+                'url' => $isAsesor
+                    ? route('asesor.butir', [], false)
+                    : ($isKepsek
+                        ? route('kepala_sekolah.akreditasi', [], false)
+                        : route('admin.akreditasi.dashboard', [], false)),
+                'unduh_url' => $item->file_url
+                    ? ($isAsesor ? route('asesor.dokumen.buka', $item->id, false) : asset('storage/'.$item->file_url))
+                    : null,
                 'kategori' => 'Bukti Fisik 8 Standar Akreditasi',
                 'ikon' => 'shield-check',
             ];
@@ -235,32 +254,38 @@ class PencarianGlobalAdminController extends Controller
                 'judul' => $item->nama_mitra,
                 'kode' => $item->nomor_mou ?: ($item->jenis_kerjasama ?: 'Kemitraan PKBM'),
                 'subtext' => $snippet ?: ($item->keterangan ?: 'Perjanjian Kerjasama Status: '.ucfirst($item->status ?? 'Aktif')),
-                'url' => $isKepsek
-                    ? route('kepala_sekolah.akreditasi', [], false)
-                    : route('admin.akreditasi.mitra_kerjasama', [], false),
-                'unduh_url' => $item->dokumen_mou_url ? asset('storage/'.$item->dokumen_mou_url) : null,
+                'url' => $isAsesor
+                    ? route('asesor.pengelolaan', ['tab' => 'mitra'], false)
+                    : ($isKepsek
+                        ? route('kepala_sekolah.akreditasi', [], false)
+                        : route('admin.akreditasi.mitra_kerjasama', [], false)),
+                'unduh_url' => $item->dokumen_mou_url
+                    ? ($isAsesor ? route('asesor.berkas.buka', ['modul' => 'mitra', 'id' => $item->id], false) : asset('storage/'.$item->dokumen_mou_url))
+                    : null,
                 'kategori' => 'Naskah Kerjasama & MoU Lembaga',
                 'ikon' => 'handshake',
             ];
         }
 
-        // 8. Pencarian Buku Kas & Kuitansi Keuangan
-        $kas = KeuanganTransaksiKas::cariMeili($q, [
-            'nomor_transaksi', 'label_kategori', 'keterangan', 'nama_pihak',
-        ], 5);
+        // 8. Pencarian Buku Kas & Kuitansi Keuangan (Dikecualikan untuk Asesor agar terfokus pada ringkasan akreditasi & BOSP)
+        if (! $isAsesor) {
+            $kas = KeuanganTransaksiKas::cariMeili($q, [
+                'nomor_transaksi', 'label_kategori', 'keterangan', 'nama_pihak',
+            ], 5);
 
-        foreach ($kas as $item) {
-            $hasil['keuangan'][] = [
-                'id' => $item->id,
-                'judul' => ($item->jenis === 'masuk' ? '[KAS MASUK] ' : '[KAS KELUAR] ').($item->label_kategori ?: 'Transaksi Kas'),
-                'kode' => $item->nomor_transaksi.' • Rp '.number_format((float) $item->nominal, 0, ',', '.'),
-                'subtext' => $item->keterangan.($item->nama_pihak ? " (Pihak: {$item->nama_pihak})" : ''),
-                'url' => $isKepsek
-                    ? route('kepala_sekolah.keuangan', ['tab' => 'kas_harian'], false)
-                    : route('admin.keuangan.index', [], false),
-                'kategori' => 'Buku Kas & Transaksi Keuangan',
-                'ikon' => 'banknotes',
-            ];
+            foreach ($kas as $item) {
+                $hasil['keuangan'][] = [
+                    'id' => $item->id,
+                    'judul' => ($item->jenis === 'masuk' ? '[KAS MASUK] ' : '[KAS KELUAR] ').($item->label_kategori ?: 'Transaksi Kas'),
+                    'kode' => $item->nomor_transaksi.' • Rp '.number_format((float) $item->nominal, 0, ',', '.'),
+                    'subtext' => $item->keterangan.($item->nama_pihak ? " (Pihak: {$item->nama_pihak})" : ''),
+                    'url' => $isKepsek
+                        ? route('kepala_sekolah.keuangan', ['tab' => 'kas_harian'], false)
+                        : route('admin.keuangan.index', [], false),
+                    'kategori' => 'Buku Kas & Transaksi Keuangan',
+                    'ikon' => 'banknotes',
+                ];
+            }
         }
 
         // 9. Pencarian Akademik & Modul Pembelajaran
@@ -276,10 +301,14 @@ class PencarianGlobalAdminController extends Controller
                 'judul' => $item->judul,
                 'kode' => ($item->mataPelajaran ? $item->mataPelajaran->nama_mapel : 'Bahan Ajar').' • '.ucfirst($item->jenis ?: 'Modul'),
                 'subtext' => $snippet ?: ($item->penerbit ? "Penerbit: {$item->penerbit}" : 'Modul materi kurikulum pembelajaran.'),
-                'url' => $isKepsek
-                    ? route('kepala_sekolah.akademik', [], false)
-                    : route('admin.akreditasi.sarpras.index', [], false),
-                'unduh_url' => $item->dokumen_url ? asset('storage/'.$item->dokumen_url) : null,
+                'url' => $isAsesor
+                    ? route('asesor.ptk_sarpras', ['tab' => 'bahan'], false)
+                    : ($isKepsek
+                        ? route('kepala_sekolah.akademik', [], false)
+                        : route('admin.akreditasi.sarpras.index', [], false)),
+                'unduh_url' => $item->dokumen_url
+                    ? ($isAsesor ? route('asesor.berkas.buka', ['modul' => 'bahan-ajar', 'id' => $item->id], false) : asset('storage/'.$item->dokumen_url))
+                    : null,
                 'kategori' => 'Modul Ajar & Akademik',
                 'ikon' => 'book-open',
             ];
@@ -296,9 +325,11 @@ class PencarianGlobalAdminController extends Controller
                 'judul' => $item->nama_alat ?: 'Peralatan Inventaris',
                 'kode' => ($item->kode_alat ?: 'ASET').' • Kondisi: '.ucfirst($item->kondisi ?: 'Baik'),
                 'subtext' => 'Sumber: '.($item->sumber_pengadaan ?: 'Lembaga').($item->keterangan ? " • {$item->keterangan}" : ''),
-                'url' => $isKepsek
-                    ? route('kepala_sekolah.akreditasi', [], false)
-                    : route('admin.akreditasi.sarpras.index', [], false),
+                'url' => $isAsesor
+                    ? route('asesor.ptk_sarpras', ['tab' => 'inventaris'], false)
+                    : ($isKepsek
+                        ? route('kepala_sekolah.akreditasi', [], false)
+                        : route('admin.akreditasi.sarpras.index', [], false)),
                 'kategori' => 'Sarana & Prasarana Inventaris',
                 'ikon' => 'cube',
             ];

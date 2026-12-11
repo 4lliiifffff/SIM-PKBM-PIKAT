@@ -78,6 +78,7 @@ class PenggunaAdminController extends Controller
             'tutor' => Pengguna::where('peran', 'tutor')->count(),
             'murid' => Pengguna::whereIn('peran', ['murid', 'peserta_didik'])->count(),
             'orang_tua' => Pengguna::where('peran', 'orang_tua')->count(),
+            'asesor' => Pengguna::where('peran', 'asesor')->count(),
             'aktif' => Pengguna::where('status', 'aktif')->count(),
             'diblokir' => Pengguna::where('status', 'diblokir')->count(),
         ];
@@ -117,7 +118,7 @@ class PenggunaAdminController extends Controller
             'nama_pengguna' => ['required', 'string', 'max:100', 'unique:pengguna,nama_pengguna'],
             'email' => ['nullable', 'email', 'max:255', 'unique:pengguna,email'],
             'kata_sandi' => ['required', 'string', Password::min(6)],
-            'peran' => ['required', Rule::in(['admin', 'kepala_sekolah', 'tutor', 'murid', 'orang_tua'])],
+            'peran' => ['required', Rule::in(['admin', 'kepala_sekolah', 'tutor', 'murid', 'orang_tua', 'asesor'])],
             'status' => ['required', Rule::in(['aktif', 'nonaktif', 'diblokir'])],
             'foto' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
             'anak_ids' => ['nullable', 'array'],
@@ -202,7 +203,7 @@ class PenggunaAdminController extends Controller
             'nama' => ['required', 'string', 'max:255'],
             'nama_pengguna' => ['required', 'string', 'max:100', Rule::unique('pengguna', 'nama_pengguna')->ignore($pengguna->id)],
             'email' => ['nullable', 'email', 'max:255', Rule::unique('pengguna', 'email')->ignore($pengguna->id)],
-            'peran' => ['required', Rule::in(['admin', 'kepala_sekolah', 'tutor', 'murid', 'orang_tua'])],
+            'peran' => ['required', Rule::in(['admin', 'kepala_sekolah', 'tutor', 'murid', 'orang_tua', 'asesor'])],
             'status' => ['required', Rule::in(['aktif', 'nonaktif', 'diblokir'])],
             'foto' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
             'anak_ids' => ['nullable', 'array'],
@@ -300,9 +301,11 @@ class PenggunaAdminController extends Controller
             $kataSandiSementara = 'Pikat#' . Str::random(6);
         }
 
+        $wajibGanti = ! $pengguna->isAsesor();
+
         $pengguna->update([
             'kata_sandi' => Hash::make($kataSandiSementara),
-            'wajib_ganti_password' => true,
+            'wajib_ganti_password' => $wajibGanti,
         ]);
 
         LogAudit::catat(
@@ -317,7 +320,7 @@ class PenggunaAdminController extends Controller
                 'target_peran' => $pengguna->peran,
                 'admin_eksekutor' => auth()->user()->nama_pengguna,
                 'mode_reset' => $modeReset,
-                'wajib_ganti_password' => true,
+                'wajib_ganti_password' => $wajibGanti,
             ]
         );
 
@@ -330,8 +333,12 @@ class PenggunaAdminController extends Controller
             'waktu' => now()->translatedFormat('d F Y, H:i:s'),
         ];
 
+        $pesanReset = $wajibGanti
+            ? "Kata sandi untuk pengguna {$pengguna->nama_pengguna} ({$pengguna->nama}) berhasil direset. Pengguna wajib mengganti kata sandi pada login berikutnya."
+            : "Kata sandi untuk akun Asesor {$pengguna->nama_pengguna} ({$pengguna->nama}) berhasil diperbarui dan siap langsung digunakan (akun read-only tidak diminta mengganti sandi mandiri).";
+
         return back()
-            ->with('sukses', "Kata sandi untuk pengguna {$pengguna->nama_pengguna} ({$pengguna->nama}) berhasil direset. Pengguna wajib mengganti kata sandi pada login berikutnya.")
+            ->with('sukses', $pesanReset)
             ->with('kredensial_sementara_dibuat', $kredensialSementara);
     }
 

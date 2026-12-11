@@ -164,6 +164,12 @@ Route::middleware(['auth', 'role:orang_tua'])
     ->name('orangtua.')
     ->group(base_path('routes/orangtua.php'));
 
+// 6. Role: Asesor Akreditasi BAN-PDM (100% Hanya Baca / Read-Only)
+Route::middleware(['auth', 'role:asesor', 'hanya_baca_asesor'])
+    ->prefix('asesor')
+    ->name('asesor.')
+    ->group(base_path('routes/asesor.php'));
+
 /* ============================================================
    RUTE BERKAS KESISWAAN PRIVAT TEROTORISASI (RBAC)
    ============================================================ */

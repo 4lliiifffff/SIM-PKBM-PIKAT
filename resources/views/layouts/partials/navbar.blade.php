@@ -13,13 +13,15 @@
         <div class="hidden lg:flex items-center gap-6">
             @yield('breadcrumb')
 
-            {{-- Spotlight Search Trigger Button (Khusus Admin & Kepala Sekolah) --}}
-            @if(auth()->check() && (auth()->user()->isAdmin() || auth()->user()->isKepalaSekolah()))
+            {{-- Spotlight Search Trigger Button (Admin, Kepala Sekolah, & Asesor Read-Only) --}}
+            @if(auth()->check() && (auth()->user()->isAdmin() || auth()->user()->isKepalaSekolah() || auth()->user()->isAsesor()))
                 <button @click="$dispatch('buka-spotlight')"
                         type="button"
                         class="flex items-center gap-3 px-3 py-1.5 bg-surface-muted hover:bg-surface-border border border-surface-border rounded-lg text-muted-600 text-xs font-medium transition-all group">
                     <x-komponen.ikon nama="search" kelas="w-4 h-4 text-muted-600 group-hover:text-ink-900 transition-colors" />
-                    <span class="text-muted-600 group-hover:text-ink-900">Cari dokumen & data SIMPIKAT...</span>
+                    <span class="text-muted-600 group-hover:text-ink-900">
+                        {{ auth()->user()->isAsesor() ? 'Cari bukti & dokumen akreditasi...' : 'Cari dokumen & data SIMPIKAT...' }}
+                    </span>
                     <kbd class="px-1.5 py-0.5 bg-white border border-surface-border rounded text-[10px] font-mono text-muted-600 ml-2">Ctrl K</kbd>
                 </button>
             @endif
@@ -28,11 +30,19 @@
         {{-- Right Side --}}
         <div class="flex items-center gap-2 sm:gap-4">
 
-            {{-- Mobile Quick Search Button (Khusus Admin & Kepala Sekolah) --}}
-            @if(auth()->check() && (auth()->user()->isAdmin() || auth()->user()->isKepalaSekolah()))
+            {{-- Mobile Quick Search Button (Admin, Kepala Sekolah, & Asesor Read-Only) --}}
+            @if(auth()->check() && (auth()->user()->isAdmin() || auth()->user()->isKepalaSekolah() || auth()->user()->isAsesor()))
                 <button @click="$dispatch('buka-spotlight')" type="button" class="lg:hidden w-10 h-10 flex items-center justify-center rounded-lg text-muted-600 hover:bg-surface-muted border border-surface-border transition-all active:scale-95" title="Pencarian Dokumen & Data">
                     <x-komponen.ikon nama="search" kelas="w-5 h-5" />
                 </button>
+            @endif
+
+            {{-- Badge Indikator Read-Only khusus Asesor --}}
+            @if(auth()->check() && auth()->user()->isAsesor())
+                <span class="hidden md:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-indigo-50 border border-indigo-200 text-indigo-800 text-[11px] font-bold">
+                    <x-komponen.ikon nama="eye" kelas="w-3.5 h-3.5" />
+                    <span>Hanya Lihat (Read-Only)</span>
+                </span>
             @endif
 
             {{-- Link ke Website --}}
@@ -42,7 +52,8 @@
                 <span>Website Publik</span>
             </a>
 
-            {{-- Notifikasi Sistem In-App (R10) --}}
+            {{-- Notifikasi Sistem In-App (R10 - Disembunyikan bagi Asesor agar 100% bebas form mutasi POST) --}}
+            @if(auth()->check() && !auth()->user()->isAsesor())
             @php
                 $notifikasiBelumDibaca = collect();
                 $jumlahNotifikasiBelumDibaca = 0;
@@ -119,6 +130,7 @@
                     </div>
                 </div>
             </div>
+            @endif
 
             {{-- Notifikasi Pesan Inbox --}}
             @if(auth()->user()->isAdmin())
@@ -182,13 +194,14 @@
                             'tutor' => 'tutor.profil.index',
                             'murid', 'peserta_didik' => 'murid.profil.index',
                             'orang_tua' => 'orangtua.profil.index',
+                            'asesor' => 'asesor.profil',
                             default => 'admin.profil.index',
                         };
                     @endphp
                     <a href="{{ route($profilRoute) }}"
                         class="flex items-center gap-3 w-full px-3.5 py-2.5 rounded-lg text-xs font-medium text-muted-600 hover:bg-surface-muted hover:text-ink-900 transition-all group/item">
                         <x-komponen.ikon nama="user" kelas="w-4 h-4 text-muted-600 group-hover/item:text-ink-900 transition-colors" />
-                        Edit Profil Saya
+                        {{ $peranPengguna === 'asesor' ? 'Info Akun (Read-Only)' : 'Edit Profil Saya' }}
                     </a>
 
                     @if(auth()->user()->isAdmin())
