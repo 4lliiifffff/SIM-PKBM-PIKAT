@@ -41,11 +41,13 @@ use App\Models\Silabus;
 use App\Models\StrukturOrganisasi;
 use App\Models\SumberDana;
 use App\Models\TahunAjaran;
+use App\Services\Akreditasi\KonfigurasiButirAkreditasi;
 use App\Services\Kearsipan\LayananEkstraksiDokumenTerpadu;
 use App\Services\LayananKonversiWebp;
 use App\Services\LayananUrutan;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
@@ -216,16 +218,16 @@ class AkreditasiAdminController extends Controller
     public function hitungStatusAkreditasi(bool $useCache = true): array
     {
         if ($useCache) {
-            $cacheKey = 'akreditasi_status_komprehensif';
-            $cached = \Illuminate\Support\Facades\Cache::get($cacheKey);
+            $cacheKey = KonfigurasiButirAkreditasi::CACHE_KEY_STATUS;
+            $cached = Cache::get($cacheKey);
 
-            // Tolak & bersihkan cache lama jika bukan array murni atau masih mengandung objek Model (dokumenPerButir)
-            if (! is_array($cached) || array_key_exists('dokumenPerButir', $cached)) {
+            // Tolak & bersihkan cache lama jika bukan array murni, masih menyimpan Model, atau belum memuat konfigurasi butir
+            if (! is_array($cached) || array_key_exists('dokumenPerButir', $cached) || ! array_key_exists('konfigurasiButir', $cached)) {
                 if ($cached !== null) {
-                    \Illuminate\Support\Facades\Cache::forget($cacheKey);
+                    Cache::forget($cacheKey);
                 }
                 $cached = $this->kalkulasiStatusAkreditasi();
-                \Illuminate\Support\Facades\Cache::put($cacheKey, $cached, 180);
+                Cache::put($cacheKey, $cached, 180);
             }
 
             $cached['dokumenPerButir'] = DokumenAkreditasi::with('pengunggah')->get()->keyBy('butir_ke');
@@ -348,15 +350,43 @@ class AkreditasiAdminController extends Controller
             8 => 'Standar Penilaian',
         ];
 
-        // Ambil dokumen yang sudah diupload dari repositori
-        $dokumenAda = DokumenAkreditasi::where('status', 'ada')->pluck('butir_ke')->toArray();
+        // Ambil konfigurasi klasifikasi 72 butir (40 Upload Bukti Fisik vs 32 Otomatis Sistem)
+        $konfigurasiButir = KonfigurasiButirAkreditasi::semua();
 
-        // Hitung progress per standar
+        // Ambil dokumen yang benar-benar memiliki berkas terunggah dari repositori
+        $dokumenAda = DokumenAkreditasi::where('status', 'ada')
+            ->whereNotNull('file_url')
+            ->where('file_url', '!=', '')
+            ->pluck('butir_ke')
+            ->map(static fn ($val): int => (int) $val)
+            ->all();
+
+        // Hitung progress per standar termasuk rincian butir upload dan otomatis
         $progressStandar = [];
         foreach ($pemetaanStandar as $standar => $butirList) {
             $terpenuhi = 0;
+            $jumlahUpload = 0;
+            $jumlahOtomatis = 0;
+            $uploadTerunggah = 0;
+            $otomatisTerpenuhi = 0;
             foreach ($butirList as $butir) {
-                if (($cekData[$butir] ?? false) || in_array($butir, $dokumenAda)) {
+                $perluUpload = (bool) ($konfigurasiButir[$butir]['perlu_upload'] ?? false);
+                $adaDokumen = in_array($butir, $dokumenAda, true);
+                $dataSistemAda = (bool) ($cekData[$butir] ?? false);
+
+                if ($perluUpload) {
+                    $jumlahUpload++;
+                    if ($adaDokumen) {
+                        $uploadTerunggah++;
+                    }
+                } else {
+                    $jumlahOtomatis++;
+                    if ($dataSistemAda) {
+                        $otomatisTerpenuhi++;
+                    }
+                }
+
+                if ($dataSistemAda || $adaDokumen) {
                     $terpenuhi++;
                 }
             }
@@ -367,6 +397,10 @@ class AkreditasiAdminController extends Controller
                 'total' => $total,
                 'persen' => $total > 0 ? round($terpenuhi / $total * 100) : 0,
                 'butir_list' => $butirList,
+                'jumlah_upload' => $jumlahUpload,
+                'jumlah_otomatis' => $jumlahOtomatis,
+                'upload_terunggah' => $uploadTerunggah,
+                'otomatis_terpenuhi' => $otomatisTerpenuhi,
             ];
         }
 
@@ -445,23 +479,32 @@ class AkreditasiAdminController extends Controller
             72 => ['nama' => 'Penghargaan Lembaga PKBM', 'url' => route('admin.akreditasi.sarpras.index', ['tab' => 'inventaris']), 'modul' => 'Prestasi Lembaga'],
         ];
 
-        // Identifikasi Butir Belum Lengkap (Gap Analysis)
+        // Identifikasi Butir Belum Lengkap (Gap Analysis) & Rekapitulasi Bukti Fisik vs Otomatis
         $totalTerpenuhi = 0;
+        $totalButirUpload = count(KonfigurasiButirAkreditasi::daftarButirUpload());
+        $totalButirOtomatis = count(KonfigurasiButirAkreditasi::daftarButirOtomatis());
+        $totalButirUploadTerunggah = 0;
+        $totalButirOtomatisTerpenuhi = 0;
         $butirBelumLengkap = [];
         $totalButir = count($cekData);
 
         for ($b = 1; $b <= $totalButir; $b++) {
-            $isOk = ($cekData[$b] ?? false) || in_array($b, $dokumenAda);
+            $cfgButir = $konfigurasiButir[$b];
+            $adaDokumen = in_array($b, $dokumenAda, true);
+            $dataSistemAda = (bool) ($cekData[$b] ?? false);
+
+            if ($cfgButir['perlu_upload'] && $adaDokumen) {
+                $totalButirUploadTerunggah++;
+            }
+            if (! $cfgButir['perlu_upload'] && $dataSistemAda) {
+                $totalButirOtomatisTerpenuhi++;
+            }
+
+            $isOk = $dataSistemAda || $adaDokumen;
             if ($isOk) {
                 $totalTerpenuhi++;
             } else {
-                $standarNo = 1;
-                foreach ($pemetaanStandar as $st => $list) {
-                    if (in_array($b, $list)) {
-                        $standarNo = $st;
-                        break;
-                    }
-                }
+                $standarNo = (int) $cfgButir['standar'];
                 $butirBelumLengkap[] = [
                     'butir' => $b,
                     'standar' => $standarNo,
@@ -469,6 +512,13 @@ class AkreditasiAdminController extends Controller
                     'judul' => $this->butirLabel[$b] ?? "Butir {$b}",
                     'syarat' => $this->syaratButir[$b] ?? 'Data operasional belum tercatat atau belum ada berkas bukti fisik terunggah.',
                     'sub_modul' => $subModulMap[$b] ?? null,
+                    'perlu_upload' => (bool) $cfgButir['perlu_upload'],
+                    'label_profil' => $cfgButir['label_profil'],
+                    'contoh_bukti' => $cfgButir['contoh_bukti'],
+                    'sumber_otomatis' => $cfgButir['sumber_otomatis'],
+                    'accept' => $cfgButir['accept'],
+                    'hint' => $cfgButir['hint'],
+                    'max_size_mb' => $cfgButir['max_size_mb'],
                 ];
             }
         }
@@ -482,9 +532,14 @@ class AkreditasiAdminController extends Controller
             'progressStandar' => $progressStandar,
             'dokumenAda' => $dokumenAda,
             'subModulMap' => $subModulMap,
+            'konfigurasiButir' => $konfigurasiButir,
             'totalTerpenuhi' => $totalTerpenuhi,
             'totalBelumLengkap' => $totalBelumLengkap,
             'totalButir' => $totalButir,
+            'totalButirUpload' => $totalButirUpload,
+            'totalButirOtomatis' => $totalButirOtomatis,
+            'totalButirUploadTerunggah' => $totalButirUploadTerunggah,
+            'totalButirOtomatisTerpenuhi' => $totalButirOtomatisTerpenuhi,
             'butirBelumLengkap' => $butirBelumLengkap,
             'butirLabel' => $this->butirLabel,
             'syaratButir' => $this->syaratButir,
@@ -841,44 +896,90 @@ class AkreditasiAdminController extends Controller
 
     public function uploadDokumen(Request $request): RedirectResponse
     {
-        $validated = $request->validate([
-            'standar' => ['required', 'integer', 'min:1', 'max:8'],
+        $request->validate([
             'butir_ke' => ['required', 'integer', 'min:1', 'max:72'],
+        ], [
+            'butir_ke.required' => 'Nomor butir akreditasi wajib ditentukan.',
+            'butir_ke.integer' => 'Nomor butir akreditasi tidak valid.',
+            'butir_ke.min' => 'Nomor butir akreditasi harus berada pada rentang 1 sampai 72.',
+            'butir_ke.max' => 'Nomor butir akreditasi harus berada pada rentang 1 sampai 72.',
+        ]);
+
+        $butir = (int) $request->input('butir_ke');
+        if (! KonfigurasiButirAkreditasi::bolehUpload($butir)) {
+            $labelButir = $this->butirLabel[$butir] ?? "Butir {$butir}";
+
+            return back()->with('error', "Butir {$butir} ({$labelButir}) diverifikasi otomatis dari data sistem sehingga tidak memerlukan unggahan bukti fisik terpisah.");
+        }
+
+        $cfgButir = KonfigurasiButirAkreditasi::untukButir($butir);
+        $standarResmi = (int) $cfgButir['standar'];
+        $dokumenLama = DokumenAkreditasi::where('butir_ke', $butir)->first();
+        $punyaFileLama = $dokumenLama !== null && ! empty($dokumenLama->file_url);
+        $maxKb = (int) $cfgButir['max_size_mb'] * 1024;
+        $mimesRule = 'mimes:'.$cfgButir['mimes_laravel'];
+
+        $validated = $request->validate([
             'judul' => ['required', 'string', 'max:255'],
             'deskripsi' => ['nullable', 'string'],
             'catatan_admin' => ['nullable', 'string'],
-            'file_dokumen' => ['nullable', 'file', 'mimes:pdf,jpg,jpeg,png,webp,xlsx,docx', 'max:10240'],
-            'status' => ['required', 'in:ada,tidak_ada,perlu_diperbarui'],
+            'file_dokumen' => [
+                $punyaFileLama ? 'nullable' : 'required',
+                'file',
+                $mimesRule,
+                'max:'.$maxKb,
+            ],
+            'status' => ['nullable', 'in:ada,tidak_ada,perlu_diperbarui'],
+        ], [
+            'judul.required' => 'Judul dokumen bukti fisik wajib diisi.',
+            'file_dokumen.required' => "Berkas bukti fisik untuk Butir {$butir} wajib diunggah.",
+            'file_dokumen.file' => 'Lampiran bukti fisik harus berupa berkas yang valid.',
+            'file_dokumen.mimes' => "Format berkas tidak didukung untuk Butir {$butir}. {$cfgButir['hint']}.",
+            'file_dokumen.max' => "Ukuran berkas melebihi batas maksimal {$cfgButir['max_size_mb']} MB.",
         ]);
 
-        $fileUrl = null;
-        $tipeFile = null;
-        $ukuran = null;
+        $fileUrl = $dokumenLama?->file_url;
+        $tipeFile = $dokumenLama?->tipe_file;
+        $ukuran = $dokumenLama?->ukuran_file;
+        $adaFileBaru = false;
 
         if ($request->hasFile('file_dokumen')) {
+            if ($punyaFileLama) {
+                Storage::disk('public')->delete($dokumenLama->file_url);
+            }
+
             $file = $request->file('file_dokumen');
-            $tipeFile = $file->extension() ?: 'pdf';
+            $ekstensiAsli = strtolower((string) $file->getClientOriginalExtension());
+            $tipeFile = $ekstensiAsli !== '' ? $ekstensiAsli : strtolower((string) ($file->extension() ?: 'pdf'));
             $ukuran = $file->getSize();
             $fileUrl = $file->store('akreditasi/dokumen', 'public');
+            $adaFileBaru = true;
         }
 
         $dokumenRecord = DokumenAkreditasi::updateOrCreate(
-            ['standar' => $validated['standar'], 'butir_ke' => $validated['butir_ke']],
-            array_merge($validated, [
+            ['butir_ke' => $butir],
+            [
+                'standar' => $standarResmi,
+                'judul' => $validated['judul'],
+                'deskripsi' => $validated['deskripsi'] ?? null,
+                'catatan_admin' => $validated['catatan_admin'] ?? null,
+                'status' => $validated['status'] ?? 'ada',
                 'file_url' => $fileUrl,
                 'tipe_file' => $tipeFile,
                 'ukuran_file' => $ukuran,
                 'diunggah_oleh' => auth()->id(),
-            ]),
+            ],
         );
 
-        if ($fileUrl) {
+        if ($adaFileBaru && $fileUrl) {
             app(LayananEkstraksiDokumenTerpadu::class)->ekstrakDanSimpanKeModel($dokumenRecord, $fileUrl, [
                 'catatan' => $validated['judul'] ?? '',
             ]);
         }
 
-        return back()->with('sukses', "Dokumen Butir {$validated['butir_ke']} berhasil disimpan.");
+        Cache::forget(KonfigurasiButirAkreditasi::CACHE_KEY_STATUS);
+
+        return back()->with('sukses', "Dokumen bukti fisik Butir {$butir} berhasil disimpan.");
     }
 
     public function hapusDokumen(DokumenAkreditasi $dokumenAkreditasi): RedirectResponse
@@ -888,6 +989,8 @@ class AkreditasiAdminController extends Controller
         }
         $butir = $dokumenAkreditasi->butir_ke;
         $dokumenAkreditasi->delete();
+
+        Cache::forget(KonfigurasiButirAkreditasi::CACHE_KEY_STATUS);
 
         return back()->with('sukses', "Dokumen Butir {$butir} berhasil dihapus.");
     }

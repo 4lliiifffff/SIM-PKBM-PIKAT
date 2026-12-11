@@ -229,6 +229,20 @@ erDiagram
 
 ## 5. Log Riwayat Pembaruan & Penyesuaian Arsitektur Kode (*Changelog*)
 
+### [2026-12-11] Analisis dan Pemetaan Selektif Upload Bukti Fisik 72 Butir Akreditasi BAN-PDM (40 Upload vs 32 Otomatis)
+- **Tujuan**: Menghilangkan pola unggah berkas seragam pada seluruh 72 butir akreditasi yang membingungkan operator dengan menetapkan klasifikasi berbasis kebutuhan audit visitasi BAN-PDM (40 butir memerlukan file upload bukti fisik, 32 butir diverifikasi otomatis dari data sistem) serta menstandarisasi alur unggah menggunakan `komponen.ui.drag-drop-upload`.
+- **Dokumen Rencana & Spesifikasi**:
+  - [docs/perencanaan/RENCANA_PEMETAAN_UPLOAD_72_BUTIR_AKREDITASI.md](file:///c:/laragon/www/SIMPIKAT/docs/perencanaan/RENCANA_PEMETAAN_UPLOAD_72_BUTIR_AKREDITASI.md) dan padanan cetak [RENCANA_PEMETAAN_UPLOAD_72_BUTIR_AKREDITASI.docx](file:///c:/laragon/www/SIMPIKAT/docs/perencanaan/RENCANA_PEMETAAN_UPLOAD_72_BUTIR_AKREDITASI.docx).
+- **Layanan Konfigurasi Terpusat & Perbaikan Backend**:
+  - [app/Services/Akreditasi/KonfigurasiButirAkreditasi.php](file:///c:/laragon/www/SIMPIKAT/app/Services/Akreditasi/KonfigurasiButirAkreditasi.php): Sumber kebenaran tunggal 72 butir dengan 4 profil format (`dokumen_legal`, `dokumen_akademik`, `dokumen_keuangan`, `foto_atau_dokumen`), panduan contoh bukti fisik, dan keterangan sumber data otomatis.
+  - [app/Http/Controllers/Admin/AkreditasiAdminController.php](file:///c:/laragon/www/SIMPIKAT/app/Http/Controllers/Admin/AkreditasiAdminController.php): Validasi izin upload per butir (menolak upload ke 32 butir otomatis), validasi MIME dan batas 10MB spesifik per profil, kewajiban lampiran pada unggahan awal sambil mempreservasi file lama saat memperbarui catatan, penghitungan progres bukti fisik terunggah berbasis `file_url` non-kosong, serta invalidasi cache `akreditasi_status_komprehensif` otomatis pasca simpan/hapus.
+- **Standarisasi Antarmuka Dropzone & Dashboard Akreditasi**:
+  - [resources/views/komponen/ui/drag-drop-upload.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/komponen/ui/drag-drop-upload.blade.php): Dukungan event dinamis `@reset-dropzone.window` dan `@update-dropzone-config.window` untuk modal CRUD multi-butir tanpa memutus kompatibilitas SSR/halaman lain.
+  - [resources/views/admin/akreditasi/index.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/admin/akreditasi/index.blade.php): Penambahan metrik progres `Upload Bukti Fisik (X/40)` vs `Otomatis Sistem (Y/32)`, filter kombinasi `Jenis Bukti`, badge & panduan contoh dokumen pada 40 butir upload, indikator bersih `Otomatis Sistem` tanpa tombol upload pada 32 butir otomatis, tombol `Ganti` di kartu butir maupun repositori, dan modal upload standar `modal-operasional` + `drag-drop-upload`.
+  - [resources/views/admin/akreditasi/cetak_audit.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/admin/akreditasi/cetak_audit.blade.php): Penambahan kolom `Jenis Bukti` (`Upload File` vs `Data Sistem`) dan ringkasan progres klasifikasi pada lembar cetak A4.
+- **Pengujian Otomatis**:
+  - [tests/Unit/KonfigurasiButirAkreditasiTest.php](file:///c:/laragon/www/SIMPIKAT/tests/Unit/KonfigurasiButirAkreditasiTest.php): Verifikasi kelengkapan 72 butir (40 upload + 32 otomatis), ringkasan 8 SNP, dropzone dinamis, dan render lembar audit.
+
 ### [2026-11-13] Optimasi Kinerja Menyeluruh Sistem, Peningkatan Skalabilitas Query, dan Indeks Database
 - **Akar Masalah dan Temuan Audit**:
   1. **N+1 Aggregation Query pada Akun Keuangan**: Model `AkunKeuangan` memanggil `$this->jurnalDetail()->sum('debit')` dan `sum('kredit')` secara manual setiap kali accessor `saldo_akhir` diakses. Pada rute `/admin/keuangan` dan dasbor eksekutif kepala sekolah, loop 62 akun memicu 124 kueri agregat SQL terpisah, menyebabkan latensi mencapai 2.551 ms.

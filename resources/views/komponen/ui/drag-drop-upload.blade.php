@@ -60,6 +60,9 @@
         errorMsg: '',
         acceptRule: @js($acceptTypes),
         maxSizeMb: {{ $resolvedMaxSizeMb }},
+        dynamicHint: @js($hintText),
+        dynamicRequired: {{ $isRequired ? 'true' : 'false' }},
+        inputId: @js($inputId),
         inputName: @js($inputName),
         showCropModal: false,
         cropper: null,
@@ -454,15 +457,21 @@
             this.$dispatch('dropzone-change', { file: null, name: this.inputName });
         }
     }"
+    @reset-dropzone.window="if (!$event.detail?.id || $event.detail.id === inputId) { removeFile(); }"
+    @update-dropzone-config.window="if ($event.detail?.id === inputId) {
+        if ($event.detail.reset) { removeFile(); }
+        if ($event.detail.accept) { acceptRule = $event.detail.accept; }
+        if ($event.detail.maxSize) { maxSizeMb = Number($event.detail.maxSize); }
+        if ($event.detail.hint) { dynamicHint = $event.detail.hint; }
+        if (typeof $event.detail.required === 'boolean') { dynamicRequired = $event.detail.required; }
+    }"
     class="w-full"
     data-dropzone-wrapper>
 
     @if($inputLabel)
         <label for="{{ $inputId }}" class="block text-[11px] font-bold text-muted-600 uppercase tracking-wider mb-1.5 cursor-pointer">
             {{ $inputLabel }}
-            @if($isRequired)
-                <span class="text-rose-500">*</span>
-            @endif
+            <span x-show="dynamicRequired" {{ $isRequired ? '' : 'x-cloak' }} class="text-rose-500">*</span>
         </label>
     @endif
 
@@ -472,6 +481,8 @@
            x-ref="fileInput"
            name="{{ $inputName }}"
            accept="{{ $acceptTypes }}"
+           :accept="acceptRule"
+           :required="dynamicRequired"
            @change="handleFileSelect($event)"
            class="sr-only"
            style="position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0;opacity:0;pointer-events:none;"
@@ -579,7 +590,7 @@
                 <p class="text-xs font-bold text-navy-900 leading-tight" x-show="isHovering" x-cloak>
                     Lepaskan berkas di sini...
                 </p>
-                <p class="text-[10px] text-muted-500 max-w-full px-2 leading-snug">{{ $hintText }}</p>
+                <p class="text-[10px] text-muted-500 max-w-full px-2 leading-snug" x-text="dynamicHint">{{ $hintText }}</p>
             </div>
         </template>
     </div>

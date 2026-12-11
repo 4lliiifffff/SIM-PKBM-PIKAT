@@ -169,10 +169,17 @@
     </div>
 
     {{-- RINGKASAN DATA --}}
+    @php
+        $totalButirUpload = $totalButirUpload ?? count(\App\Services\Akreditasi\KonfigurasiButirAkreditasi::daftarButirUpload());
+        $totalButirOtomatis = $totalButirOtomatis ?? count(\App\Services\Akreditasi\KonfigurasiButirAkreditasi::daftarButirOtomatis());
+        $totalButirUploadTerunggah = $totalButirUploadTerunggah ?? 0;
+        $totalButirOtomatisTerpenuhi = $totalButirOtomatisTerpenuhi ?? 0;
+    @endphp
     <div class="ringkasan-box">
         <div class="ringkasan-col">
             <div><strong>Tanggal Audit Internal:</strong> {{ \Carbon\Carbon::now()->translatedFormat('d F Y') }}</div>
             <div><strong>Waktu Cetak:</strong> {{ \Carbon\Carbon::now()->format('H:i') }} WIB</div>
+            <div><strong>Klasifikasi Butir:</strong> {{ $totalButirUpload }} Upload Bukti ({{ $totalButirUploadTerunggah }} Terunggah) · {{ $totalButirOtomatis }} Otomatis ({{ $totalButirOtomatisTerpenuhi }} Terpenuhi)</div>
         </div>
         <div class="ringkasan-col text-right">
             <div><strong>Total Indikator:</strong> {{ $totalButir }} Butir</div>
@@ -231,22 +238,36 @@
         <table class="table-data">
             <thead>
                 <tr>
-                    <th style="width: 35px;">No.</th>
-                    <th style="width: 55px;">Butir</th>
-                    <th style="width: 140px;">Standar</th>
+                    <th style="width: 30px;">No.</th>
+                    <th style="width: 48px;">Butir</th>
+                    <th style="width: 82px;">Jenis Bukti</th>
+                    <th style="width: 125px;">Standar</th>
                     <th>Nama Indikator / Butir</th>
-                    <th>Syarat Kekurangan & Petunjuk Tindak Lanjut</th>
-                    <th style="width: 110px;">Modul Terkait</th>
+                    <th>Syarat Kekurangan &amp; Petunjuk Tindak Lanjut</th>
+                    <th style="width: 100px;">Modul Terkait</th>
                 </tr>
             </thead>
             <tbody>
                 @foreach($butirBelumLengkap as $idx => $b)
+                    @php
+                        $perluUp = (bool) ($b['perlu_upload'] ?? \App\Services\Akreditasi\KonfigurasiButirAkreditasi::bolehUpload((int) $b['butir']));
+                    @endphp
                     <tr>
                         <td class="text-center">{{ $idx + 1 }}</td>
                         <td class="text-center font-bold">B-{{ $b['butir'] }}</td>
+                        <td class="text-center" style="font-size: 8.5pt; font-weight: bold; color: {{ $perluUp ? '#075985' : '#475569' }};">
+                            {{ $perluUp ? 'Upload File' : 'Data Sistem' }}
+                        </td>
                         <td style="font-size: 8.5pt;">Standar {{ $b['standar'] }}: {{ $b['nama_standar'] }}</td>
                         <td class="font-bold">{{ $b['judul'] }}</td>
-                        <td style="color: #7f1d1d;">{{ $b['syarat'] }}</td>
+                        <td style="color: #7f1d1d;">
+                            {{ $b['syarat'] }}
+                            @if($perluUp && !empty($b['contoh_bukti']))
+                                <div style="color: #075985; margin-top: 3px; font-size: 8.5pt;">
+                                    <strong>Bukti Fisik:</strong> {{ $b['contoh_bukti'] }}
+                                </div>
+                            @endif
+                        </td>
                         <td style="font-size: 8.5pt;">{{ $b['sub_modul']['modul'] ?? 'Dokumen Fisik' }}</td>
                     </tr>
                 @endforeach
