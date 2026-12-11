@@ -44,6 +44,7 @@ use App\Models\Silabus;
 use App\Models\StrukturOrganisasi;
 use App\Models\SumberDana;
 use App\Models\TahunAjaran;
+use App\Services\Keuangan\LayananRingkasanKeuangan;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\View\View;
@@ -65,70 +66,66 @@ class DashboardAdminController extends Controller
             $totalRuangan = Ruangan::count();
             $totalAlat = InventarisPeralatan::sum('jumlah');
 
-            $kasAkun = AkunKeuangan::where('kode_akun', '1101')->first() ?? AkunKeuangan::where('kategori', 'aset')->first();
-            $kasMasukTahunIni = $kasAkun ? (int) JurnalDetail::where('akun_keuangan_id', $kasAkun->id)
-                ->whereHas('transaksi', fn ($q) => $q->whereYear('tanggal', $tahunIni))
-                ->sum('debit') : 0;
-            $kasKeluarTahunIni = $kasAkun ? (int) JurnalDetail::where('akun_keuangan_id', $kasAkun->id)
-                ->whereHas('transaksi', fn ($q) => $q->whereYear('tanggal', $tahunIni))
-                ->sum('kredit') : 0;
-            $saldoKas = $kasAkun ? (int) $kasAkun->saldo_akhir : 0;
+            // ── 1B. KEUANGAN TERPADU (SSOT Kas & Bank 1101-1104 + Tren Bulanan) ──
+            $ringkasanKeuangan = app(LayananRingkasanKeuangan::class)->ringkasanEksekutif($tahunIni);
+            $kasMasukTahunIni = (int) round((float) $ringkasanKeuangan['kas_masuk_tahun_ini']);
+            $kasKeluarTahunIni = (int) round((float) $ringkasanKeuangan['kas_keluar_tahun_ini']);
+            $saldoKas = (int) round((float) $ringkasanKeuangan['saldo_kas_bank']);
 
-            // ── 2. KALKULASI KEPATUHAN 8 STANDAR NASIONAL PENDIDIKAN (SNP) ────
-            $dokumenIds = DokumenAkreditasi::pluck('butir_ke')->toArray();
-
-            // Mengambil status kepatuhan akreditasi melalui layanan terpusat ber-cache
+            // ── 2. KALKULASI KEPATUHAN 8 STANDAR NASIONAL PENDIDIKAN (SSOT) ────
+            // Langsung menggunakan hasil terpusat dari AkreditasiAdminController agar 100% identik
+            // dengan halaman Akreditasi Admin dan Portal Eksekutif Kepala Sekolah.
             $akreditasiCtrl = app(\App\Http\Controllers\Admin\AkreditasiAdminController::class);
             $statusAkreditasi = $akreditasiCtrl->hitungStatusAkreditasi();
-            $cekData = $statusAkreditasi['cekData'];
+            $progressStandar = $statusAkreditasi['progressStandar'];
 
-            $standarMaster = [
-                'SKL' => [
+            $standarMeta = [
+                1 => [
+                    'kode' => 'SKL',
                     'nama' => '1. Kompetensi Lulusan (SKL)',
                     'deskripsi' => 'Capaian profil lulusan, kompetensi terapan, & standar kelulusan program',
-                    'range' => [1, 2],
-                    'url' => route('admin.akreditasi.kurikulum.index'),
+                    'url' => route('admin.akreditasi.kurikulum.index', ['tab' => 'skl']),
                 ],
-                'Isi' => [
+                2 => [
+                    'kode' => 'Isi',
                     'nama' => '2. Isi & Kurikulum',
                     'deskripsi' => 'Struktur kurikulum nasional, regulasi acuan, jam belajar, & desa binaan',
-                    'range' => [3, 10],
-                    'url' => route('admin.akreditasi.kurikulum.index'),
+                    'url' => route('admin.akreditasi.kurikulum.index', ['tab' => 'kurikulum']),
                 ],
-                'Proses' => [
+                3 => [
+                    'kode' => 'Proses',
                     'nama' => '3. Proses Pembelajaran',
                     'deskripsi' => 'Silabus terstruktur, modul ajar/RPP, kalender akademik, & presensi belajar',
-                    'range' => [11, 17],
-                    'url' => route('admin.akreditasi.kurikulum.index'),
+                    'url' => route('admin.akreditasi.kurikulum.index', ['tab' => 'rpp']),
                 ],
-                'PTK' => [
+                4 => [
+                    'kode' => 'PTK',
                     'nama' => '4. Pendidik & Tenaga Kependidikan',
                     'deskripsi' => 'Kualifikasi akademik tutor S1/S2, sertifikat pendidik, & riwayat diklat',
-                    'range' => [18, 23],
                     'url' => route('admin.akreditasi.profil_pimpinan'),
                 ],
-                'Sarpras' => [
+                5 => [
+                    'kode' => 'Sarpras',
                     'nama' => '5. Sarana & Prasarana',
                     'deskripsi' => 'Ruang teori, lab komputer, peralatan praktik belajar, TBM, & legalitas gedung (SHM)',
-                    'range' => [24, 29],
                     'url' => route('admin.akreditasi.sarpras.index'),
                 ],
-                'Pengelolaan' => [
+                6 => [
+                    'kode' => 'Pengelolaan',
                     'nama' => '6. Pengelolaan Lembaga',
-                    'deskripsi' => 'Struktur organisasi, RKT & Renstra, forum masyarakat, MoU mitra, & monev',
-                    'range' => [30, 54],
+                    'deskripsi' => 'Struktur organisasi, RKT & Renstra, forum masyarakat, MoU mitra, monev, & LPJ BOSP',
                     'url' => route('admin.akreditasi.pengelolaan.index'),
                 ],
-                'Pembiayaan' => [
+                7 => [
+                    'kode' => 'Pembiayaan',
                     'nama' => '7. Pembiayaan & Keuangan',
-                    'deskripsi' => 'Sumber dana (BOP/APBD/Swadana), buku kas terintegrasi, & LPJ berkala',
-                    'range' => [55, 62],
+                    'deskripsi' => 'Sumber dana (BOSP/APBD/Swadana), RKAS, bendahara, & buku kas umum terintegrasi',
                     'url' => route('admin.keuangan.index'),
                 ],
-                'Penilaian' => [
+                8 => [
+                    'kode' => 'Penilaian',
                     'nama' => '8. Penilaian & Penjaminan Mutu',
-                    'deskripsi' => 'Penilaian formatif/sumatif, prestasi lembaga/murid, & kelulusan UPK/ANBK',
-                    'range' => [63, 72],
+                    'deskripsi' => 'Penilaian formatif/sumatif, e-Rapor, prestasi lembaga/murid, & kelulusan UPK/ANBK',
                     'url' => route('admin.buku_induk.index'),
                 ],
             ];
@@ -136,37 +133,32 @@ class DashboardAdminController extends Controller
             $standarLabels = [];
             $standarValues = [];
             $standarBreakdown = [];
-            $totalTerpenuhi = 0;
 
-            foreach ($standarMaster as $key => $st) {
-                [$start, $end] = $st['range'];
-                $totalIndikator = ($end - $start) + 1;
-                $terpenuhi = 0;
-                for ($b = $start; $b <= $end; $b++) {
-                    $ada = ($cekData[$b] ?? false) || in_array($b, $dokumenIds);
-                    if ($ada) {
-                        $terpenuhi++;
-                        $totalTerpenuhi++;
-                    }
-                }
-                $persen = (int) round(($terpenuhi / $totalIndikator) * 100);
-                $standarLabels[] = $key;
+            foreach ($standarMeta as $nomorStandar => $meta) {
+                $stData = $progressStandar[$nomorStandar] ?? ['terpenuhi' => 0, 'total' => 1, 'persen' => 0];
+                $terpenuhi = (int) $stData['terpenuhi'];
+                $totalIndikator = (int) $stData['total'];
+                $persen = (int) round((float) $stData['persen']);
+
+                $standarLabels[] = $meta['kode'];
                 $standarValues[] = $persen;
 
                 $standarBreakdown[] = [
-                    'kode' => $key,
-                    'nama' => $st['nama'],
-                    'deskripsi' => $st['deskripsi'],
+                    'kode' => $meta['kode'],
+                    'nama' => $meta['nama'],
+                    'deskripsi' => $meta['deskripsi'],
                     'persen' => $persen,
                     'terpenuhi' => $terpenuhi,
                     'total' => $totalIndikator,
                     'status' => $persen >= 90 ? 'Unggul (A)' : ($persen >= 75 ? 'Baik (B)' : 'Perlu Kelengkapan'),
                     'badgeClass' => $persen >= 90 ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : ($persen >= 75 ? 'bg-blue-50 text-blue-700 border-blue-200' : 'bg-amber-50 text-amber-700 border-amber-200'),
-                    'url' => $st['url'],
+                    'url' => $meta['url'],
                 ];
             }
 
-            $persentaseAkreditasiTotal = round(($totalTerpenuhi / 72) * 100, 1);
+            $totalTerpenuhi = (int) $statusAkreditasi['totalTerpenuhi'];
+            $totalButirAkreditasi = max(1, (int) $statusAkreditasi['totalButir']);
+            $persentaseAkreditasiTotal = round(($totalTerpenuhi / $totalButirAkreditasi) * 100, 1);
 
             // ── 3. DATA CHART DISTRIBUSI MURID PER PROGRAM ───────────────────
             $programList = ProgramPendidikan::where('is_aktif', true)->orderBy('urutan')->get();
@@ -185,33 +177,12 @@ class DashboardAdminController extends Controller
                     }
                 }
 
-
-
                 $chartProgramData[] = (int) $count;
             }
 
-            // ── 4. DATA CHART TREN KEUANGAN BULANAN (12 BULAN) ───────────────
-            $kasMasukBulanan = array_fill(1, 12, 0);
-            $kasKeluarBulanan = array_fill(1, 12, 0);
-
-            if ($kasAkun) {
-                $transaksiKas = JurnalDetail::select(
-                    DB::raw('MONTH(jurnal_transaksi.tanggal) as bulan'),
-                    DB::raw('SUM(jurnal_detail.debit) as total_debit'),
-                    DB::raw('SUM(jurnal_detail.kredit) as total_kredit')
-                )
-                    ->join('jurnal_transaksi', 'jurnal_detail.jurnal_transaksi_id', '=', 'jurnal_transaksi.id')
-                    ->where('jurnal_detail.akun_keuangan_id', $kasAkun->id)
-                    ->whereYear('jurnal_transaksi.tanggal', $tahunIni)
-                    ->groupBy('bulan')
-                    ->get();
-
-                foreach ($transaksiKas as $t) {
-                    $b = (int) $t->bulan;
-                    $kasMasukBulanan[$b] = (int) $t->total_debit;
-                    $kasKeluarBulanan[$b] = (int) $t->total_kredit;
-                }
-            }
+            // ── 4. DATA CHART TREN KEUANGAN BULANAN (12 BULAN DARI SSOT) ─────
+            $kasMasukBulanan = $ringkasanKeuangan['kas_masuk_bulanan'];
+            $kasKeluarBulanan = $ringkasanKeuangan['kas_keluar_bulanan'];
 
             // ── 5. REKOMENDASI PENGAMBILAN KEPUTUSAN (EXECUTIVE ACTION MATRIX) ──
             $rekomendasiKeputusan = [];

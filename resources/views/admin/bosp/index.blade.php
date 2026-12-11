@@ -80,12 +80,20 @@
                         <x-komponen.ikon nama="check" kelas="w-5 h-5" />
                     </div>
                     <div>
-                        <div class="flex items-center gap-2">
+                        <div class="flex flex-wrap items-center gap-2">
                             <span class="text-[10px] font-bold uppercase tracking-wider bg-emerald-500 text-slate-900 px-2 py-0.5 rounded-full">
                                 Bundel PDF Resmi Siap
                             </span>
+                            <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full {{ $bundelAktif->status_pengesahan_normal === 'disahkan' ? 'bg-emerald-400/20 text-emerald-200 border border-emerald-400/40' : ($bundelAktif->status_pengesahan_normal === 'revisi' ? 'bg-rose-500/20 text-rose-200 border border-rose-400/40' : 'bg-amber-400/20 text-amber-200 border border-amber-400/40') }}">
+                                {{ $bundelAktif->label_pengesahan_kepsek }}
+                            </span>
                             <span class="text-xs text-slate-400 font-medium">Tahun Anggaran {{ $tahun }} (Kompilasi Tahunan)</span>
                         </div>
+                        @if($bundelAktif->status_pengesahan_normal === 'revisi' && $bundelAktif->catatan_kepsek)
+                            <div class="mt-2 p-2.5 rounded-xl bg-rose-950/60 border border-rose-500/40 text-xs text-rose-100">
+                                <strong class="text-rose-200">Catatan Revisi Kepala Sekolah:</strong> {{ $bundelAktif->catatan_kepsek }}
+                            </div>
+                        @endif
                         <h3 class="text-base sm:text-lg font-bold text-white mt-1">{{ $bundelAktif->nama_bundel }}</h3>
                         <p class="text-xs text-slate-300 mt-1 flex flex-wrap items-center gap-2.5">
                             <span>Total: <strong class="text-white">{{ $bundelAktif->total_halaman }} Halaman</strong></span>

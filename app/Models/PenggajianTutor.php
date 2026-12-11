@@ -13,6 +13,8 @@ class PenggajianTutor extends Model
 {
     use HasFactory;
 
+    public const PREFIX_REVISI_KEPSEK = '[Revisi Kepala Sekolah]';
+
     protected $table = 'penggajian_tutor';
 
     protected $fillable = [
@@ -154,6 +156,65 @@ class PenggajianTutor extends Model
 
             return $durasi * ($detail->volume ?? 1);
         });
+    }
+
+    /**
+     * Scope: Slip draf yang aktif menunggu persetujuan Kepala Sekolah (bukan yang sedang diminta revisi).
+     */
+    public function scopeMenungguPersetujuanKepsek($query)
+    {
+        return $query->whereIn('status', ['draf', 'draft'])
+            ->where(function ($q) {
+                $q->whereNull('catatan_admin')
+                    ->orWhere('catatan_admin', 'not like', self::PREFIX_REVISI_KEPSEK.'%');
+            });
+    }
+
+    /**
+     * Scope: Slip draf yang dikembalikan Kepala Sekolah untuk direvisi oleh Admin Keuangan.
+     */
+    public function scopePerluRevisiKepsek($query)
+    {
+        return $query->whereIn('status', ['draf', 'draft'])
+            ->where('catatan_admin', 'like', self::PREFIX_REVISI_KEPSEK.'%');
+    }
+
+    /**
+     * Apakah slip ini sedang berstatus diminta revisi oleh Kepala Sekolah.
+     */
+    public function getIsPerluRevisiKepsekAttribute(): bool
+    {
+        return in_array($this->status, ['draf', 'draft'], true)
+            && is_string($this->catatan_admin)
+            && str_starts_with(trim($this->catatan_admin), self::PREFIX_REVISI_KEPSEK);
+    }
+
+    /**
+     * Teks bersih catatan revisi dari Kepala Sekolah tanpa prefix sistem.
+     */
+    public function getCatatanRevisiKepsekAttribute(): ?string
+    {
+        if (! $this->is_perlu_revisi_kepsek) {
+            return null;
+        }
+
+        return trim(substr(trim((string) $this->catatan_admin), strlen(self::PREFIX_REVISI_KEPSEK)));
+    }
+
+    /**
+     * Label status penggajian yang konsisten lintas Admin, Kepala Sekolah, dan Tutor.
+     */
+    public function getLabelStatusLengkapAttribute(): string
+    {
+        if ($this->is_perlu_revisi_kepsek) {
+            return 'Perlu Revisi Kepsek';
+        }
+
+        return match ($this->status) {
+            'disetujui' => 'Disetujui & Dibukukan',
+            'dibayarkan' => 'Telah Dibayarkan',
+            default => 'Menunggu Persetujuan Kepsek',
+        };
     }
 
     /**

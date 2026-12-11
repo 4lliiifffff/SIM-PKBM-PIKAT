@@ -160,8 +160,8 @@
                             <div class="flex flex-wrap items-center justify-between gap-2">
                                 <span class="text-[11px] font-bold text-slate-700 uppercase tracking-wider">Kelengkapan Dokumen Pokok</span>
                                 @if($raporAnakTerbaru)
-                                    <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold {{ ($raporAnakTerbaru->status_pengesahan_kepsek === 'disahkan') ? 'bg-emerald-100 text-emerald-800' : 'bg-indigo-100 text-indigo-800' }}">
-                                        e-Rapor: {{ ($raporAnakTerbaru->status_pengesahan_kepsek === 'disahkan') ? 'Disahkan Kepsek' : ($raporAnakTerbaru->is_terbit ? 'Terbit Semester' : 'Proses Penilaian') }}
+                                    <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold border {{ $raporAnakTerbaru->badge_class_pengesahan }}">
+                                        e-Rapor: {{ $raporAnakTerbaru->label_pengesahan_kepsek }}
                                     </span>
                                 @endif
                             </div>

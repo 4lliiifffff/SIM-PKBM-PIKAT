@@ -13,23 +13,27 @@
         <div class="hidden lg:flex items-center gap-6">
             @yield('breadcrumb')
 
-            {{-- Spotlight Search Trigger Button --}}
-            <button @click="$dispatch('buka-spotlight')"
-                    type="button"
-                    class="flex items-center gap-3 px-3 py-1.5 bg-surface-muted hover:bg-surface-border border border-surface-border rounded-lg text-muted-600 text-xs font-medium transition-all group">
-                <x-komponen.ikon nama="search" kelas="w-4 h-4 text-muted-600 group-hover:text-ink-900 transition-colors" />
-                <span class="text-muted-600 group-hover:text-ink-900">Cari dokumen & data SIMPIKAT...</span>
-                <kbd class="px-1.5 py-0.5 bg-white border border-surface-border rounded text-[10px] font-mono text-muted-600 ml-2">Ctrl K</kbd>
-            </button>
+            {{-- Spotlight Search Trigger Button (Khusus Admin & Kepala Sekolah) --}}
+            @if(auth()->check() && (auth()->user()->isAdmin() || auth()->user()->isKepalaSekolah()))
+                <button @click="$dispatch('buka-spotlight')"
+                        type="button"
+                        class="flex items-center gap-3 px-3 py-1.5 bg-surface-muted hover:bg-surface-border border border-surface-border rounded-lg text-muted-600 text-xs font-medium transition-all group">
+                    <x-komponen.ikon nama="search" kelas="w-4 h-4 text-muted-600 group-hover:text-ink-900 transition-colors" />
+                    <span class="text-muted-600 group-hover:text-ink-900">Cari dokumen & data SIMPIKAT...</span>
+                    <kbd class="px-1.5 py-0.5 bg-white border border-surface-border rounded text-[10px] font-mono text-muted-600 ml-2">Ctrl K</kbd>
+                </button>
+            @endif
         </div>
 
         {{-- Right Side --}}
         <div class="flex items-center gap-2 sm:gap-4">
 
-            {{-- Mobile Quick Search Button --}}
-            <button @click="$dispatch('buka-spotlight')" type="button" class="lg:hidden w-10 h-10 flex items-center justify-center rounded-lg text-muted-600 hover:bg-surface-muted border border-surface-border transition-all active:scale-95" title="Pencarian Dokumen & Data">
-                <x-komponen.ikon nama="search" kelas="w-5 h-5" />
-            </button>
+            {{-- Mobile Quick Search Button (Khusus Admin & Kepala Sekolah) --}}
+            @if(auth()->check() && (auth()->user()->isAdmin() || auth()->user()->isKepalaSekolah()))
+                <button @click="$dispatch('buka-spotlight')" type="button" class="lg:hidden w-10 h-10 flex items-center justify-center rounded-lg text-muted-600 hover:bg-surface-muted border border-surface-border transition-all active:scale-95" title="Pencarian Dokumen & Data">
+                    <x-komponen.ikon nama="search" kelas="w-5 h-5" />
+                </button>
+            @endif
 
             {{-- Link ke Website --}}
             <a href="{{ route('beranda') }}" target="_blank"
@@ -174,11 +178,11 @@
                     @php
                         $peranPengguna = auth()->user()->peran ?? 'admin';
                         $profilRoute = match ($peranPengguna) {
-                            'kepala_sekolah'         => 'kepala_sekolah.profil.index',
-                            'tutor'                  => 'tutor.profil.index',
-                            'murid', 'murid' => 'murid.profil.index',
-                            'orang_tua'              => 'orangtua.profil.index',
-                            default                  => 'admin.profil.index',
+                            'kepala_sekolah' => 'kepala_sekolah.profil.index',
+                            'tutor' => 'tutor.profil.index',
+                            'murid', 'peserta_didik' => 'murid.profil.index',
+                            'orang_tua' => 'orangtua.profil.index',
+                            default => 'admin.profil.index',
                         };
                     @endphp
                     <a href="{{ route($profilRoute) }}"

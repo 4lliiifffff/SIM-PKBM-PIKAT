@@ -582,9 +582,13 @@
                 </a>
 
             {{-- ============================================================
-                 ROLE: KEPALA SEKOLAH / PIMPINAN PKBM
+                 ROLE: KEPALA SEKOLAH / PIMPINAN PKBM (EKSEKUTIF TERPADU)
                  ============================================================ --}}
             @elseif(auth()->user()->peran === 'kepala_sekolah')
+                @php
+                    $lencanaKepsek = hitung_badge_kepala_sekolah();
+                    $totalAntreanKepsek = $lencanaKepsek['total'] ?? 0;
+                @endphp
                 <h3 x-show="!sidebarMinimized" class="px-3 text-[10px] font-bold text-muted-400 uppercase tracking-[0.2em] mb-2 mt-1 flex items-center gap-1.5">
                     Utama
                 </h3>
@@ -599,9 +603,38 @@
                     <span x-show="!sidebarMinimized" class="ml-3 whitespace-nowrap">Dashboard Pimpinan</span>
                 </a>
 
+                <a href="{{ route('kepala_sekolah.persetujuan.index') }}" :class="sidebarMinimized ? 'justify-center !px-0' : ''" @class([
+                    'flex items-center px-3.5 py-2.5 text-xs font-semibold rounded-xl transition-all duration-200 group relative',
+                    'bg-navy-950 text-white font-bold shadow-xs' => request()->routeIs('kepala_sekolah.persetujuan.*'),
+                    'text-muted-600 hover:bg-surface-muted hover:text-ink-900' => !request()->routeIs('kepala_sekolah.persetujuan.*'),
+                ])>
+                    <div class="flex-shrink-0 w-5 h-5 flex items-center justify-center">
+                        <x-komponen.ikon nama="badge-check" kelas="w-5 h-5 transition-transform duration-300 group-hover:scale-105" />
+                    </div>
+                    <span x-show="!sidebarMinimized" class="ml-3 whitespace-nowrap flex-1 flex items-center justify-between">
+                        <span>Pusat Pengesahan</span>
+                        @if($totalAntreanKepsek > 0)
+                            <span class="ml-2 text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-500 text-white animate-pulse">
+                                {{ $totalAntreanKepsek }}
+                            </span>
+                        @endif
+                    </span>
+                </a>
+
                 <h3 x-show="!sidebarMinimized" class="px-3 text-[10px] font-bold text-muted-400 uppercase tracking-[0.2em] mb-2 mt-5 flex items-center gap-1.5">
-                    Pemantauan Lembaga
+                    Kemuridan & Akademik
                 </h3>
+                <a href="{{ route('kepala_sekolah.kesiswaan.index') }}" :class="sidebarMinimized ? 'justify-center !px-0' : ''" @class([
+                    'flex items-center px-3.5 py-2.5 text-xs font-semibold rounded-xl transition-all duration-200 group relative',
+                    'bg-navy-950 text-white font-bold shadow-xs' => request()->routeIs('kepala_sekolah.kesiswaan.*'),
+                    'text-muted-600 hover:bg-surface-muted hover:text-ink-900' => !request()->routeIs('kepala_sekolah.kesiswaan.*'),
+                ])>
+                    <div class="flex-shrink-0 w-5 h-5 flex items-center justify-center">
+                        <x-komponen.ikon nama="book" kelas="w-5 h-5 transition-transform duration-300 group-hover:scale-105" />
+                    </div>
+                    <span x-show="!sidebarMinimized" class="ml-3 whitespace-nowrap">Kesiswaan, PMB & Dapodik</span>
+                </a>
+
                 <a href="{{ route('kepala_sekolah.akademik') }}" :class="sidebarMinimized ? 'justify-center !px-0' : ''" @class([
                     'flex items-center px-3.5 py-2.5 text-xs font-semibold rounded-xl transition-all duration-200 group relative',
                     'bg-navy-950 text-white font-bold shadow-xs' => request()->routeIs('kepala_sekolah.akademik'),
@@ -610,29 +643,43 @@
                     <div class="flex-shrink-0 w-5 h-5 flex items-center justify-center">
                         <x-komponen.ikon nama="academic" kelas="w-5 h-5 transition-transform duration-300 group-hover:scale-105" />
                     </div>
-                    <span x-show="!sidebarMinimized" class="ml-3 whitespace-nowrap">Akademik & Rombel</span>
+                    <span x-show="!sidebarMinimized" class="ml-3 whitespace-nowrap">Akademik, Rombel & PTK</span>
                 </a>
 
+                <h3 x-show="!sidebarMinimized" class="px-3 text-[10px] font-bold text-muted-400 uppercase tracking-[0.2em] mb-2 mt-5 flex items-center gap-1.5">
+                    Keuangan & Mutu
+                </h3>
                 <a href="{{ route('kepala_sekolah.keuangan') }}" :class="sidebarMinimized ? 'justify-center !px-0' : ''" @class([
                     'flex items-center px-3.5 py-2.5 text-xs font-semibold rounded-xl transition-all duration-200 group relative',
-                    'bg-navy-950 text-white font-bold shadow-xs' => request()->routeIs('kepala_sekolah.keuangan'),
-                    'text-muted-600 hover:bg-surface-muted hover:text-ink-900' => !request()->routeIs('kepala_sekolah.keuangan'),
+                    'bg-navy-950 text-white font-bold shadow-xs' => request()->routeIs('kepala_sekolah.keuangan*'),
+                    'text-muted-600 hover:bg-surface-muted hover:text-ink-900' => !request()->routeIs('kepala_sekolah.keuangan*'),
                 ])>
                     <div class="flex-shrink-0 w-5 h-5 flex items-center justify-center">
                         <x-komponen.ikon nama="wallet" kelas="w-5 h-5 transition-transform duration-300 group-hover:scale-105" />
                     </div>
-                    <span x-show="!sidebarMinimized" class="ml-3 whitespace-nowrap">Laporan Keuangan & LPJ</span>
+                    <span x-show="!sidebarMinimized" class="ml-3 whitespace-nowrap">Keuangan, Gaji & LPJ</span>
                 </a>
 
                 <a href="{{ route('kepala_sekolah.akreditasi') }}" :class="sidebarMinimized ? 'justify-center !px-0' : ''" @class([
                     'flex items-center px-3.5 py-2.5 text-xs font-semibold rounded-xl transition-all duration-200 group relative',
-                    'bg-navy-950 text-white font-bold shadow-xs' => request()->routeIs('kepala_sekolah.akreditasi'),
-                    'text-muted-600 hover:bg-surface-muted hover:text-ink-900' => !request()->routeIs('kepala_sekolah.akreditasi'),
+                    'bg-navy-950 text-white font-bold shadow-xs' => request()->routeIs('kepala_sekolah.akreditasi*'),
+                    'text-muted-600 hover:bg-surface-muted hover:text-ink-900' => !request()->routeIs('kepala_sekolah.akreditasi*'),
                 ])>
                     <div class="flex-shrink-0 w-5 h-5 flex items-center justify-center">
-                        <x-komponen.ikon nama="badge-check" kelas="w-5 h-5 transition-transform duration-300 group-hover:scale-105" />
+                        <x-komponen.ikon nama="chart" kelas="w-5 h-5 transition-transform duration-300 group-hover:scale-105" />
                     </div>
                     <span x-show="!sidebarMinimized" class="ml-3 whitespace-nowrap">Kesiapan 8 Standar</span>
+                </a>
+
+                <a href="{{ route('kepala_sekolah.log_audit') }}" :class="sidebarMinimized ? 'justify-center !px-0' : ''" @class([
+                    'flex items-center px-3.5 py-2.5 text-xs font-semibold rounded-xl transition-all duration-200 group relative',
+                    'bg-navy-950 text-white font-bold shadow-xs' => request()->routeIs('kepala_sekolah.log_audit'),
+                    'text-muted-600 hover:bg-surface-muted hover:text-ink-900' => !request()->routeIs('kepala_sekolah.log_audit'),
+                ])>
+                    <div class="flex-shrink-0 w-5 h-5 flex items-center justify-center">
+                        <x-komponen.ikon nama="document" kelas="w-5 h-5 transition-transform duration-300 group-hover:scale-105" />
+                    </div>
+                    <span x-show="!sidebarMinimized" class="ml-3 whitespace-nowrap">Log Audit Lembaga</span>
                 </a>
 
                 <h3 x-show="!sidebarMinimized" class="px-3 text-[10px] font-bold text-muted-400 uppercase tracking-[0.2em] mb-2 mt-5 flex items-center gap-1.5">

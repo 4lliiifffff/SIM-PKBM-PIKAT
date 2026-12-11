@@ -85,4 +85,40 @@ class BospBundelTahunan extends Model
     {
         return asset('storage/'.$this->file_bundel_pdf_path);
     }
+
+    /**
+     * Normalisasi status pengesahan Kepala Sekolah untuk Bundel LPJ BOSP.
+     */
+    public function getStatusPengesahanNormalAttribute(): string
+    {
+        return match ($this->status_pengesahan_kepsek) {
+            'disahkan' => 'disahkan',
+            'revisi' => 'revisi',
+            default => 'menunggu',
+        };
+    }
+
+    /**
+     * Label status pengesahan Kepala Sekolah seragam untuk Admin & Kepala Sekolah.
+     */
+    public function getLabelPengesahanKepsekAttribute(): string
+    {
+        return match ($this->status_pengesahan_normal) {
+            'disahkan' => 'Disahkan Kepala Sekolah',
+            'revisi' => 'Perlu Revisi Kepsek',
+            default => 'Menunggu Pengesahan Kepsek',
+        };
+    }
+
+    /**
+     * Kelas badge Tailwind seragam untuk status pengesahan Bundel LPJ BOSP.
+     */
+    public function getBadgeClassPengesahanAttribute(): string
+    {
+        return match ($this->status_pengesahan_normal) {
+            'disahkan' => 'bg-emerald-50 text-emerald-800 border-emerald-200',
+            'revisi' => 'bg-rose-50 text-rose-800 border-rose-200',
+            default => 'bg-amber-50 text-amber-800 border-amber-200',
+        };
+    }
 }

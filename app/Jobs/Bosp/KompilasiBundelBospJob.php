@@ -57,7 +57,7 @@ class KompilasiBundelBospJob implements ShouldQueue
             // Eksekusi penggabungan berkas PDF dengan cover dinamis
             $hasilKompilasi = $mergerService->gabungkanPdf($this->berkasPayload, $this->metadata);
 
-            // Simpan hasil kompilasi ke catatan basis data
+            // Simpan hasil kompilasi ke catatan basis data & ajukan ke Kepala Sekolah untuk pengesahan
             $bundel = BospBundelTahunan::updateOrCreate(
                 ['tahun_anggaran' => $this->tahun, 'tahap' => 'tahunan'],
                 [
@@ -67,11 +67,30 @@ class KompilasiBundelBospJob implements ShouldQueue
                     'total_lampiran_digabung' => count($this->berkasPayload),
                     'ukuran_file_byte' => $hasilKompilasi['ukuran_byte'],
                     'status_kelengkapan' => 'lengkap',
+                    'status_pengesahan_kepsek' => 'menunggu',
+                    'catatan_kepsek' => null,
                     'metadata_cover' => $this->metadata,
                     'tanggal_kompilasi' => now(),
                     'dikompilasi_oleh' => $this->userId,
                 ]
             );
+
+            hapus_cache_badge_kepala_sekolah();
+
+            try {
+                $daftarKepsek = \App\Models\Pengguna::where('peran', 'kepala_sekolah')
+                    ->where('status', 'aktif')
+                    ->get();
+                foreach ($daftarKepsek as $kepsek) {
+                    $kepsek->notify(new \App\Notifications\NotifikasiSistem(
+                        judul: "Bundel LPJ BOSP {$this->tahun} Menunggu Pengesahan",
+                        pesan: "Kompilasi {$bundel->total_lampiran_digabung} berkas ({$bundel->total_halaman} halaman) telah selesai dan siap ditinjau serta disahkan oleh Kepala Sekolah.",
+                        tautan: route('kepala_sekolah.persetujuan.index', ['tab' => 'bosp']),
+                        kategori: 'keuangan'
+                    ));
+                }
+            } catch (\Throwable) {
+            }
 
             LogAudit::catat(
                 'gabungkan_bundel_bosp',

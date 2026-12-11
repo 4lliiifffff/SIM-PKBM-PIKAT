@@ -403,9 +403,14 @@ class BukuIndukService
             $dataLama = $rapor->toArray();
 
             $inginTerbit = $request->has('is_terbit');
-            $statusPersetujuan = $rapor->status_persetujuan_kepsek ?? 'draf';
-            if ($inginTerbit && $statusPersetujuan === 'draf') {
-                $statusPersetujuan = 'menunggu_persetujuan';
+            $statusPengesahan = $rapor->status_pengesahan_kepsek;
+            $perluNotifKepsek = false;
+
+            if ($inginTerbit && in_array($statusPengesahan, [null, '', 'draf', 'revisi'], true)) {
+                $statusPengesahan = 'menunggu';
+                $perluNotifKepsek = true;
+            } elseif (! $inginTerbit && $statusPengesahan !== 'disahkan') {
+                $statusPengesahan = null;
             }
 
             $rapor->update([
@@ -420,8 +425,27 @@ class BukuIndukService
                 'kenaikan_tanggal' => $request->kenaikan_tanggal,
                 'is_terbit' => $inginTerbit,
                 'tanggal_terbit' => $inginTerbit ? ($request->tanggal_terbit ?? now()->toDateString()) : null,
-                'status_persetujuan_kepsek' => $statusPersetujuan,
+                'status_pengesahan_kepsek' => $statusPengesahan,
             ]);
+
+            if ($perluNotifKepsek) {
+                hapus_cache_badge_kepala_sekolah();
+                try {
+                    $rapor->loadMissing(['murid', 'tahunAjaran']);
+                    $daftarKepsek = \App\Models\Pengguna::where('peran', 'kepala_sekolah')
+                        ->where('status', 'aktif')
+                        ->get();
+                    foreach ($daftarKepsek as $kepsek) {
+                        $kepsek->notify(new \App\Notifications\NotifikasiSistem(
+                            judul: 'e-Rapor Menunggu Pengesahan',
+                            pesan: 'e-Rapor atas nama '.($rapor->murid?->nama_lengkap ?? 'Murid').' ('.($rapor->tahunAjaran?->nama ?? 'Semester Aktif').') siap ditinjau dan disahkan.',
+                            tautan: route('kepala_sekolah.persetujuan.index', ['tab' => 'rapor']),
+                            kategori: 'akademik'
+                        ));
+                    }
+                } catch (\Throwable) {
+                }
+            }
 
             if ($request->has('nilai')) {
                 foreach ($request->nilai as $mapelId => $item) {

@@ -94,7 +94,13 @@
 
         async jalankanPencarian() {
             try {
-                const res = await fetch(`{{ route('admin.pencarian.global', [], false) }}?q=${encodeURIComponent(this.kueri)}`);
+                const endpoint = @js(auth()->user()?->isKepalaSekolah() && ! auth()->user()?->isAdmin()
+                    ? route('kepala_sekolah.pencarian.global', [], false)
+                    : route('admin.pencarian.global', [], false));
+                const res = await fetch(`${endpoint}?q=${encodeURIComponent(this.kueri)}`);
+                if (!res.ok) {
+                    throw new Error(`HTTP ${res.status}`);
+                }
                 const data = await res.json();
                 this.hasil = data.kategori || this.hasil;
                 this.totalHasil = data.total_hasil || 0;

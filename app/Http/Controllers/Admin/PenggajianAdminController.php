@@ -106,6 +106,7 @@ class PenggajianAdminController extends Controller
         try {
             $tutor = Pengguna::findOrFail($request->tutor_id);
             $payroll = $this->payrollService->getOrCreateDrafPayroll($tutor, (int) $request->bulan, (int) $request->tahun);
+            hapus_cache_badge_kepala_sekolah();
 
             return redirect()->route('admin.penggajian.detail', $payroll->id)
                 ->with('success', "Draf penggajian untuk {$tutor->nama} berhasil disiapkan.");
@@ -309,8 +310,53 @@ class PenggajianAdminController extends Controller
         $user = Auth::user();
 
         $this->payrollService->finalisasiDanBukuKas($penggajian, $user, $catatan);
+        hapus_cache_badge_kepala_sekolah();
+
+        try {
+            $penggajian->tutor?->notify(new \App\Notifications\NotifikasiSistem(
+                judul: 'Slip Honorarium '.$penggajian->nama_periode.' Disetujui',
+                pesan: "Slip gaji {$penggajian->nomor_slip} sebesar Rp ".number_format((float) $penggajian->grand_total_diterima, 0, ',', '.').' telah disetujui dan dicatat di Buku Kas.',
+                tautan: route('tutor.slip_gaji.index'),
+                kategori: 'keuangan'
+            ));
+        } catch (\Throwable) {
+        }
 
         return back()->with('success', "Penggajian untuk {$penggajian->tutor->nama} telah disetujui dan otomatis dibukukan ke Kas Keuangan.");
+    }
+
+    /**
+     * Ajukan ulang draf penggajian yang telah direvisi ke antrean persetujuan Kepala Sekolah.
+     */
+    public function ajukanUlangKepsek(PenggajianTutor $penggajian): RedirectResponse
+    {
+        if (! in_array($penggajian->status, ['draf', 'draft'], true)) {
+            return back()->with('error', 'Hanya slip berstatus draf yang dapat diajukan ulang ke Kepala Sekolah.');
+        }
+
+        $penggajian->hitungUlangTotal();
+        $penggajian->update([
+            'status' => 'draf',
+            'catatan_admin' => 'Telah direvisi oleh Admin Keuangan pada '.now()->format('d/m/Y H:i'),
+        ]);
+
+        hapus_cache_badge_kepala_sekolah();
+
+        try {
+            $penggajian->loadMissing('tutor');
+            $daftarKepsek = Pengguna::where('peran', 'kepala_sekolah')->where('status', 'aktif')->get();
+            foreach ($daftarKepsek as $kepsek) {
+                $kepsek->notify(new \App\Notifications\NotifikasiSistem(
+                    judul: 'Revisi Slip Gaji Siap Ditinjau Ulang',
+                    pesan: "Draf slip {$penggajian->nomor_slip} atas nama ".($penggajian->tutor?->nama ?? 'Tutor').' sebesar Rp '.number_format((float) $penggajian->grand_total_diterima, 0, ',', '.').' telah diperbaiki dan diajukan ulang untuk persetujuan.',
+                    tautan: route('kepala_sekolah.persetujuan.index', ['tab' => 'penggajian']),
+                    kategori: 'keuangan'
+                ));
+            }
+        } catch (\Throwable) {
+        }
+
+        return back()->with('success', "Draf slip {$penggajian->nomor_slip} berhasil diajukan ulang ke antrean persetujuan Kepala Sekolah.");
     }
 
     /**
@@ -336,10 +382,10 @@ class PenggajianAdminController extends Controller
                 'nomor_transaksi_kas' => null,
                 'tanggal_bayar' => null,
                 'disetujui_oleh' => null,
-                'disetujui_pada' => null,
             ]);
 
             DB::commit();
+            hapus_cache_badge_kepala_sekolah();
 
             return back()->with('success', "Status penggajian {$penggajian->tutor->nama} dikembalikan ke Draf kerja. Anda dapat mengimpor atau mengedit komponen honorarium kembali.");
         } catch (\Throwable $e) {

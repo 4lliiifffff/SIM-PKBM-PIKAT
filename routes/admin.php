@@ -377,6 +377,7 @@ Route::prefix('penggajian')->name('penggajian.')->group(function () {
     Route::post('/{penggajian}/item-simpan', [PenggajianAdminController::class, 'tambahItem'])->name('item.simpan');
     Route::delete('/item-hapus/{detail}', [PenggajianAdminController::class, 'hapusItem'])->name('item.hapus');
     Route::post('/{penggajian}/setujui', [PenggajianAdminController::class, 'setujui'])->name('setujui');
+    Route::post('/{penggajian}/ajukan-ulang', [PenggajianAdminController::class, 'ajukanUlangKepsek'])->name('ajukan_ulang');
     Route::post('/{penggajian}/buka-kunci', [PenggajianAdminController::class, 'bukaKunci'])->name('buka_kunci');
     Route::get('/{penggajian}/cetak-slip', [PenggajianAdminController::class, 'cetakSlip'])->name('cetak_slip');
 });

@@ -206,4 +206,55 @@ class RaporAkademik extends Model
             default => 'Draf (Nilai Terisi)',
         };
     }
+
+    /**
+     * Normalisasi status pengesahan Kepala Sekolah agar konsisten di seluruh 5 peran.
+     * Nilai: 'belum_terbit' | 'menunggu' | 'revisi' | 'disahkan'
+     */
+    public function getStatusPengesahanNormalAttribute(): string
+    {
+        if (! $this->is_terbit) {
+            return 'belum_terbit';
+        }
+
+        return match ($this->status_pengesahan_kepsek) {
+            'disahkan' => 'disahkan',
+            'revisi' => 'revisi',
+            default => 'menunggu',
+        };
+    }
+
+    /**
+     * Label seragam pengesahan Kepala Sekolah lintas peran (Admin, Kepsek, Tutor, Murid, Orang Tua).
+     */
+    public function getLabelPengesahanKepsekAttribute(): string
+    {
+        return match ($this->status_pengesahan_normal) {
+            'disahkan' => 'Disahkan Kepala Sekolah',
+            'revisi' => 'Perlu Revisi Kepala Sekolah',
+            'menunggu' => 'Menunggu Pengesahan Kepsek',
+            default => $this->memiliki_nilai_valid ? 'Draf Evaluasi (Belum Terbit)' : 'Semester Berjalan',
+        };
+    }
+
+    /**
+     * Kelas badge Tailwind seragam untuk status pengesahan Kepala Sekolah.
+     */
+    public function getBadgeClassPengesahanAttribute(): string
+    {
+        return match ($this->status_pengesahan_normal) {
+            'disahkan' => 'bg-emerald-50 text-emerald-800 border-emerald-200',
+            'revisi' => 'bg-rose-50 text-rose-800 border-rose-200',
+            'menunggu' => 'bg-amber-50 text-amber-800 border-amber-200',
+            default => 'bg-sky-50 text-sky-800 border-sky-200',
+        };
+    }
+
+    /**
+     * Menentukan apakah e-Rapor sudah sah untuk dicetak secara resmi oleh Murid / Orang Tua.
+     */
+    public function getBolehCetakResmiAttribute(): bool
+    {
+        return (bool) $this->is_terbit && $this->status_pengesahan_kepsek === 'disahkan';
+    }
 }

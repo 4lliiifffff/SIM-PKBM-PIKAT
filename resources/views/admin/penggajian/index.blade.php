@@ -220,10 +220,18 @@
                             </td>
                             <td class="px-4 py-4">
                                 @if($payroll)
-                                    @if($payroll->status === 'draf')
+                                    @if($payroll->is_perlu_revisi_kepsek)
+                                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-rose-50 text-rose-700 border border-rose-200">
+                                            <span class="w-1.5 h-1.5 rounded-full bg-rose-500 animate-pulse"></span>
+                                            Perlu Revisi Kepsek
+                                        </span>
+                                        <div class="text-[10px] text-rose-700 mt-1 max-w-[200px] truncate" title="{{ $payroll->catatan_revisi_kepsek }}">
+                                            Catatan: {{ $payroll->catatan_revisi_kepsek }}
+                                        </div>
+                                    @elseif($payroll->status === 'draf')
                                         <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-50 text-amber-700 border border-amber-200">
                                             <span class="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse"></span>
-                                            Draf Rincian
+                                            Menunggu Persetujuan Kepsek
                                         </span>
                                     @elseif($payroll->status === 'disetujui')
                                         <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">

@@ -6,6 +6,8 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\LogAudit;
+use App\Models\PengaturanSitus;
+use App\Models\ProfilPimpinan;
 use App\Services\LayananKonversiWebp;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -65,6 +67,23 @@ class ProfilController extends Controller
         }
 
         $user->update($data);
+
+        // Sinkronisasi identitas resmi Kepala Sekolah ke Pengaturan Situs & Profil Pimpinan
+        // agar seluruh dokumen cetak (e-Rapor, Kartu Pelajar, Audit Akreditasi, Dapodik) 100% seragam.
+        if ($user->isKepalaSekolah()) {
+            try {
+                if (! empty($data['nama'])) {
+                    PengaturanSitus::tetapkan('nama_kepala_sekolah', $data['nama']);
+                    ProfilPimpinan::where('nama', $lama['nama'])
+                        ->update(['nama' => $data['nama']]);
+                }
+                if (array_key_exists('nomor_nuptk', $data) && ! empty($data['nomor_nuptk'])) {
+                    PengaturanSitus::tetapkan('nip_kepala_sekolah', $data['nomor_nuptk']);
+                }
+            } catch (\Throwable) {
+                // Abaikan bila tabel pengaturan belum tersedia
+            }
+        }
 
         LogAudit::catat(
             tindakan: 'ubah',

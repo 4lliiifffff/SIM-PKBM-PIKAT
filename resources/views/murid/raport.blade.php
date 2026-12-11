@@ -21,7 +21,7 @@
                 Laporan capaian kompetensi akademis dan perkembangan belajar digital Anda.
             </p>
         </div>
-        @if($rapor && $rapor->is_terbit)
+        @if($rapor && $rapor->boleh_cetak_resmi)
             <div>
                 <x-komponen.ui.tombol tipe="button" onclick="window.print()" varian="primary" ukuran="sm" ikon="printer" kelas="w-full sm:w-auto">
                     Cetak Lembar Rapor
@@ -101,19 +101,9 @@
                     <span class="text-xs text-muted-600 font-semibold mt-1 block capitalize">Semester: {{ $rapor->tahunAjaran->semester ?? '-' }}</span>
                 </div>
                 <div class="text-right">
-                    @if($rapor->status_rapor === 'terbit')
-                        <span class="px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider bg-emerald-50 text-emerald-700 border border-emerald-200">
-                            Status: Terbit Resmi
-                        </span>
-                    @elseif($rapor->status_rapor === 'semester_berjalan')
-                        <span class="px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider bg-sky-50 text-sky-800 border border-sky-200">
-                            Status: Menempuh Semester Berjalan (Menunggu UAS)
-                        </span>
-                    @else
-                        <span class="px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider bg-amber-50 text-amber-700 border border-amber-200">
-                            Status: Draf Evaluasi (Belum Terbit)
-                        </span>
-                    @endif
+                    <span class="inline-flex items-center px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider border {{ $rapor->badge_class_pengesahan }}">
+                        Status: {{ $rapor->label_pengesahan_kepsek }}
+                    </span>
                 </div>
             </div>
 

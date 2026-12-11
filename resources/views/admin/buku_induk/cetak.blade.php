@@ -148,7 +148,12 @@
                 <x-komponen.ikon nama="printer" kelas="w-4 h-4" />
                 <span>Cetak Dokumen</span>
             </button>
-            <a href="{{ route('admin.buku_induk.tampil', $murid->id) }}" class="inline-flex items-center gap-1.5 px-3.5 py-2 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-xl text-xs font-semibold transition-all">
+            @php
+                $kembaliBukuIndukUrl = (auth()->check() && auth()->user()->isKepalaSekolah() && ! auth()->user()->isAdmin())
+                    ? route('kepala_sekolah.kesiswaan.detail', $murid->id)
+                    : route('admin.buku_induk.tampil', $murid->id);
+            @endphp
+            <a href="{{ $kembaliBukuIndukUrl }}" class="inline-flex items-center gap-1.5 px-3.5 py-2 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-xl text-xs font-semibold transition-all">
                 <x-komponen.ikon nama="arrow-left" kelas="w-4 h-4" />
                 <span>Kembali</span>
             </a>

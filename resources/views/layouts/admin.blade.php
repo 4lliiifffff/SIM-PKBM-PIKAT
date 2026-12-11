@@ -34,62 +34,7 @@
       x-data="{
           sidebarOpen: false,
           sidebarMinimized: localStorage.getItem('adminSidebarMinimized') === 'true',
-          commandPaletteOpen: false,
-          searchQuery: '',
           loaded: false,
-          menuItems: [
-              @if(auth()->user()->isAdmin())
-                  { nama: 'Dashboard Admin', url: '{{ route('admin.dashboard') }}', kategori: 'Utama' },
-                  { nama: 'Manajemen Pengguna (SDM & Akun)', url: '{{ route('admin.pengguna.index') }}', kategori: 'Administrator' },
-                  { nama: 'Tambah Pengguna Baru', url: '{{ route('admin.pengguna.buat') }}', kategori: 'Administrator' },
-                  { nama: 'Log Audit Aktivitas Sistem', url: '{{ route('admin.log_audit.index') }}', kategori: 'Administrator' },
-                  { nama: 'Status & Pemeliharaan Cache Sistem', url: '{{ route('admin.sistem.status') }}', kategori: 'Administrator' },
-                  { nama: 'Buku Induk Register', url: '{{ route('admin.buku_induk.index') }}', kategori: 'Murid' },
-                  { nama: 'Penerimaan Murid Baru (PMB)', url: '{{ route('admin.pmb.index') }}', kategori: 'Pendaftaran' },
-                  { nama: 'Master Data Akademik & Rombel', url: '{{ route('admin.akademik.index') }}', kategori: 'Akademik' },
-                  { nama: 'Kartu Pelajar Digital', url: '{{ route('admin.kartu_pelajar.index') }}', kategori: 'Akademik' },
-                  { nama: 'Kas & Keuangan Sederhana', url: '{{ route('admin.keuangan.index') }}', kategori: 'Keuangan' },
-                  { nama: 'Penggajian & Honorarium Tutor', url: '{{ route('admin.penggajian.index') }}', kategori: 'Keuangan' },
-                  { nama: 'Master SK Tarif Penggajian', url: '{{ route('admin.penggajian.sk.index') }}', kategori: 'Keuangan' },
-                  { nama: 'Kearsipan Bundel LPJ', url: '{{ route('admin.bosp.index') }}', kategori: 'Kearsipan' },
-                  { nama: 'Kesiapan 8 Standar Akreditasi', url: '{{ route('admin.akreditasi.dashboard') }}', kategori: 'Akreditasi' },
-                  { nama: 'Inbox Pesan Masuk', url: '{{ route('admin.inbox.index') }}', kategori: 'Komunikasi' },
-                  { nama: 'Berita & Pengumuman (CMS)', url: '{{ route('admin.cms.postingan.index') }}', kategori: 'CMS Website' },
-                  { nama: 'Program Pendidikan (CMS)', url: '{{ route('admin.cms.program.index') }}', kategori: 'CMS Website' },
-                  { nama: 'Pertanyaan FAQ (CMS)', url: '{{ route('admin.cms.faq.index') }}', kategori: 'CMS Website' },
-                  { nama: 'Pengaturan Website', url: '{{ route('admin.cms.pengaturan.index') }}', kategori: 'Sistem' },
-                  { nama: 'Edit Profil Saya', url: '{{ route('admin.profil.index') }}', kategori: 'Pengguna' },
-              @elseif(auth()->user()->peran === 'kepala_sekolah')
-                  { nama: 'Dashboard Pimpinan', url: '{{ route('kepala_sekolah.dashboard') }}', kategori: 'Utama' },
-                  { nama: 'Pemantauan Akademik & Rombel', url: '{{ route('kepala_sekolah.akademik') }}', kategori: 'Akademik' },
-                  { nama: 'Laporan Keuangan & LPJ', url: '{{ route('kepala_sekolah.keuangan') }}', kategori: 'Keuangan' },
-                  { nama: 'Kesiapan 8 Standar Akreditasi', url: '{{ route('kepala_sekolah.akreditasi') }}', kategori: 'Akreditasi' },
-                  { nama: 'Edit Profil Saya', url: '{{ route('kepala_sekolah.profil.index') }}', kategori: 'Pengguna' },
-              @elseif(auth()->user()->peran === 'tutor')
-                  { nama: 'Dashboard Tutor', url: '{{ route('tutor.dashboard') }}', kategori: 'Utama' },
-                  { nama: 'Penilaian Murid', url: '{{ route('tutor.nilai') }}', kategori: 'Pembelajaran' },
-                  { nama: 'Edit Profil Saya', url: '{{ route('tutor.profil.index') }}', kategori: 'Sistem' },
-              @elseif(auth()->user()->isMurid())
-                  { nama: 'Dashboard Murid', url: '{{ route('murid.dashboard') }}', kategori: 'Utama' },
-                  { nama: 'e-Rapor Digital', url: '{{ route('murid.raport') }}', kategori: 'Akademik' },
-                  { nama: 'Kartu Pelajar', url: '{{ route('murid.kartu') }}', kategori: 'Akademik' },
-                  { nama: 'Edit Profil Saya', url: '{{ route('murid.profil.index') }}', kategori: 'Sistem' },
-              @elseif(auth()->user()->peran === 'orang_tua')
-                  { nama: 'Dashboard Orang Tua', url: '{{ route('orangtua.dashboard') }}', kategori: 'Utama' },
-                  { nama: 'Hasil Belajar Anak', url: '{{ route('orangtua.perkembangan') }}', kategori: 'Perkembangan' },
-                  { nama: 'Kehadiran Anak', url: '{{ route('orangtua.kehadiran') }}', kategori: 'Perkembangan' },
-                  { nama: 'Edit Profil Saya', url: '{{ route('orangtua.profil.index') }}', kategori: 'Sistem' },
-              @endif
-              @if(auth()->user()->peran !== 'orang_tua')
-                  { nama: 'Buka Presensi Pikat (SSO Otomatis)', url: '{{ route('sso.ke-presensi') }}', kategori: 'Ekosistem' },
-              @endif
-              { nama: 'Buka Lapor Pikat (SSO Pengaduan)', url: '{{ route('sso.ke-lapor') }}', kategori: 'Ekosistem' }
-          ],
-          get filteredMenuItems() {
-              if (!this.searchQuery.trim()) return this.menuItems;
-              const q = this.searchQuery.toLowerCase();
-              return this.menuItems.filter(item => item.nama.toLowerCase().includes(q) || item.kategori.toLowerCase().includes(q));
-          },
           toggleMinimize() {
               this.sidebarMinimized = !this.sidebarMinimized;
               localStorage.setItem('adminSidebarMinimized', this.sidebarMinimized);
@@ -97,18 +42,6 @@
           init() {
               this.$nextTick(() => {
                   this.loaded = true;
-              });
-              window.addEventListener('keydown', (e) => {
-                  if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
-                      e.preventDefault();
-                      this.commandPaletteOpen = !this.commandPaletteOpen;
-                      if (this.commandPaletteOpen) {
-                          this.$nextTick(() => this.$refs.commandSearchInput?.focus());
-                      }
-                  }
-                  if (e.key === 'Escape' && this.commandPaletteOpen) {
-                      this.commandPaletteOpen = false;
-                  }
               });
           }
       }">
@@ -159,8 +92,10 @@
         </div>
     </div>
 
-    {{-- Modal Spotlight Search Terpadu Global (Ctrl + K) --}}
-    @include('komponen.ui.modal-spotlight-search')
+    {{-- Modal Spotlight Search Terpadu Global (Ctrl + K, Khusus Admin & Kepala Sekolah) --}}
+    @if(auth()->check() && (auth()->user()->isAdmin() || auth()->user()->isKepalaSekolah()))
+        @include('komponen.ui.modal-spotlight-search')
+    @endif
 
     {{-- Modal Konfirmasi Global Terpadu SIMPIKAT --}}
     <x-komponen.ui.modal-konfirmasi id="global-konfirmasi" />

@@ -2,9 +2,16 @@
 
 @section('judul_halaman', 'Profil Saya')
 
+@php
+    $isKepsekProfil = $user->isKepalaSekolah() && ! $user->isAdmin();
+    $dashboardProfilRoute = $isKepsekProfil ? route('kepala_sekolah.dashboard') : route('admin.dashboard');
+    $perbaruiProfilRoute = $isKepsekProfil ? route('kepala_sekolah.profil.perbarui') : route('admin.profil.perbarui');
+    $gantiSandiRoute = $isKepsekProfil ? route('kepala_sekolah.profil.ganti-password') : route('admin.profil.ganti-password');
+@endphp
+
 @section('breadcrumb')
     <nav class="flex items-center gap-1.5 text-sm text-muted-600">
-        <a href="{{ route('admin.dashboard') }}" class="hover:text-ink-900 transition-colors">Dashboard</a>
+        <a href="{{ $dashboardProfilRoute }}" class="hover:text-ink-900 transition-colors">Dashboard</a>
         <span>/</span>
         <span class="font-medium text-ink-900">Profil Saya</span>
     </nav>
@@ -27,7 +34,7 @@
                     Informasi Akun
                 </h3>
 
-                <form action="{{ route('admin.profil.perbarui') }}" method="POST" enctype="multipart/form-data"
+                <form action="{{ $perbaruiProfilRoute }}" method="POST" enctype="multipart/form-data"
                       onsubmit="if (this.dataset.submitting === 'true') { return false; } this.dataset.submitting = 'true'; const btn = this.querySelector('button[type=submit]'); if (btn) { btn.disabled = true; btn.classList.add('opacity-75', 'cursor-not-allowed'); }"
                       class="space-y-5">
                     @csrf
@@ -66,6 +73,31 @@
                         <p class="text-xs text-rose-500 font-bold mt-1.5">{{ $message }}</p> @enderror
                     </div>
 
+                    @if($isKepsekProfil)
+                        {{-- NIP / NIY / NUPTK & Institusi (Sinkron dengan Dokumen Resmi Cetak) --}}
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label for="nomor_nuptk" class="block text-xs font-bold uppercase tracking-wider text-muted-600">NIP / NIY / NUPTK Pimpinan</label>
+                                <input type="text" name="nomor_nuptk" id="nomor_nuptk" value="{{ old('nomor_nuptk', $user->nomor_nuptk) }}"
+                                    placeholder="Contoh: 198501012010012001"
+                                    class="w-full px-4 py-3 border border-surface-border rounded-2xl text-sm text-ink-900 bg-white focus:border-navy-800 focus:ring-4 focus:ring-navy-800/5 outline-none transition-all duration-300 font-medium mt-2">
+                                @error('nomor_nuptk')
+                                <p class="text-xs text-rose-500 font-bold mt-1.5">{{ $message }}</p> @enderror
+                            </div>
+                            <div>
+                                <label for="institusi_pendidikan" class="block text-xs font-bold uppercase tracking-wider text-muted-600">Institusi Pendidikan Terakhir</label>
+                                <input type="text" name="institusi_pendidikan" id="institusi_pendidikan" value="{{ old('institusi_pendidikan', $user->institusi_pendidikan) }}"
+                                    placeholder="Contoh: Universitas Pendidikan Indonesia"
+                                    class="w-full px-4 py-3 border border-surface-border rounded-2xl text-sm text-ink-900 bg-white focus:border-navy-800 focus:ring-4 focus:ring-navy-800/5 outline-none transition-all duration-300 font-medium mt-2">
+                                @error('institusi_pendidikan')
+                                <p class="text-xs text-rose-500 font-bold mt-1.5">{{ $message }}</p> @enderror
+                            </div>
+                        </div>
+                        <p class="text-[11px] text-muted-500">
+                            Nama dan NIP/NUPTK Pimpinan otomatis tersinkronisasi ke seluruh lembar cetak resmi (e-Rapor, Kartu Pelajar, Surat Pengantar Dapodik, dan Lembar Audit Akreditasi).
+                        </p>
+                    @endif
+
                     {{-- Peran --}}
                     <div>
                         <label class="block text-xs font-bold uppercase tracking-wider text-muted-600 mb-2">Hak Akses Peran</label>
@@ -75,9 +107,9 @@
                     </div>
 
                     {{-- Buttons --}}
-                    <div class="pt-4 border-t border-surface-border flex justify-end">
+                    <div class="pt-4 border-t border-surface-border flex flex-col sm:flex-row sm:justify-end">
                         <button type="submit"
-                            class="inline-flex items-center justify-center gap-2 px-6 py-3 bg-navy-800 hover:bg-navy-700 text-white text-xs font-bold uppercase tracking-wider rounded-2xl shadow-xs hover:shadow-md transition-all duration-300">
+                            class="w-full sm:w-auto min-h-[44px] inline-flex items-center justify-center gap-2 px-6 py-3 bg-navy-800 hover:bg-navy-700 text-white text-xs font-bold uppercase tracking-wider rounded-2xl shadow-xs hover:shadow-md transition-all duration-300">
                             Simpan Perubahan
                         </button>
                     </div>
@@ -92,7 +124,7 @@
                     Ganti Kata Sandi
                 </h3>
 
-                <form action="{{ route('admin.profil.ganti-password') }}" method="POST"
+                <form action="{{ $gantiSandiRoute }}" method="POST"
                       onsubmit="if (this.dataset.submitting === 'true') { return false; } this.dataset.submitting = 'true'; const btn = this.querySelector('button[type=submit]'); if (btn) { btn.disabled = true; btn.classList.add('opacity-75', 'cursor-not-allowed'); }"
                       class="space-y-4">
                     @csrf

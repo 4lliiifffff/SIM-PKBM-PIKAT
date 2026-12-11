@@ -302,6 +302,65 @@ if (! function_exists('hapus_cache_badge_admin')) {
     }
 }
 
+if (! function_exists('hitung_badge_kepala_sekolah')) {
+    /**
+     * Menghitung antrean pengesahan digital Kepala Sekolah (e-Rapor, Penggajian Tutor, Bundel LPJ BOSP)
+     * dengan caching 60 detik untuk efisiensi navigasi sidebar.
+     *
+     * @return array{rapor: int, penggajian: int, bosp: int, total: int}
+     */
+    function hitung_badge_kepala_sekolah(): array
+    {
+        try {
+            return \Illuminate\Support\Facades\Cache::remember('kepsek_badge_counters', 60, function () {
+                $rapor = 0;
+                $penggajian = 0;
+                $bosp = 0;
+
+                try {
+                    $rapor = \App\Models\RaporAkademik::where('is_terbit', true)
+                        ->where(function ($q) {
+                            $q->whereNull('status_pengesahan_kepsek')
+                                ->orWhere('status_pengesahan_kepsek', 'menunggu');
+                        })->count();
+                } catch (\Throwable) {}
+
+                try {
+                    $penggajian = \App\Models\PenggajianTutor::menungguPersetujuanKepsek()->count();
+                } catch (\Throwable) {}
+
+                try {
+                    $bosp = \App\Models\BospBundelTahunan::where(function ($q) {
+                        $q->whereNull('status_pengesahan_kepsek')
+                            ->orWhere('status_pengesahan_kepsek', 'menunggu');
+                    })->count();
+                } catch (\Throwable) {}
+
+                return [
+                    'rapor' => $rapor,
+                    'penggajian' => $penggajian,
+                    'bosp' => $bosp,
+                    'total' => $rapor + $penggajian + $bosp,
+                ];
+            });
+        } catch (\Throwable) {
+            return ['rapor' => 0, 'penggajian' => 0, 'bosp' => 0, 'total' => 0];
+        }
+    }
+}
+
+if (! function_exists('hapus_cache_badge_kepala_sekolah')) {
+    /**
+     * Bersihkan cache lencana antrean pengesahan Kepala Sekolah setiap kali status berubah.
+     */
+    function hapus_cache_badge_kepala_sekolah(): void
+    {
+        try {
+            \Illuminate\Support\Facades\Cache::forget('kepsek_badge_counters');
+        } catch (\Throwable) {}
+    }
+}
+
 if (! function_exists('cache_koleksi_aman')) {
     /**
      * Simpan dan muat koleksi Eloquent melalui cache tanpa serialisasi objek PHP

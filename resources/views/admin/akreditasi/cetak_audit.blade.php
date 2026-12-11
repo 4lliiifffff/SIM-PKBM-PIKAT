@@ -152,7 +152,12 @@
 
     <div class="no-print">
         <button onclick="window.print()" class="btn-print">Cetak Lembar Audit (A4)</button>
-        <a href="{{ route('admin.akreditasi.dashboard') }}" class="btn-back">Kembali ke Dashboard</a>
+        @php
+            $kembaliAuditUrl = (auth()->check() && auth()->user()->isKepalaSekolah() && ! auth()->user()->isAdmin())
+                ? route('kepala_sekolah.akreditasi')
+                : route('admin.akreditasi.dashboard');
+        @endphp
+        <a href="{{ $kembaliAuditUrl }}" class="btn-back">Kembali ke Dashboard</a>
     </div>
 
     {{-- KOP SURAT --}}

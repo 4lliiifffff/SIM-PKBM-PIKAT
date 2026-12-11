@@ -134,6 +134,11 @@
                 <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider {{ $rapor->status_rapor === 'terbit' ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : ($rapor->status_rapor === 'semester_berjalan' ? 'bg-sky-50 text-sky-800 border border-sky-200' : 'bg-amber-50 text-amber-700 border border-amber-200') }}">
                     {{ $rapor->label_status_rapor }}
                 </span>
+                @if($rapor->is_terbit)
+                    <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider border {{ $rapor->badge_class_pengesahan }}">
+                        {{ $rapor->label_pengesahan_kepsek }}
+                    </span>
+                @endif
             </div>
             <p class="text-xs text-muted-600 font-medium mt-1">
                 Format resmi terstandarisasi Buku Induk & Kearsipan Hasil Belajar Murid Standar Nasional.
@@ -157,6 +162,17 @@
             </a>
         </div>
     </div>
+
+    @if($rapor->status_pengesahan_normal === 'revisi')
+        <div class="p-4 bg-rose-50 border border-rose-200 rounded-2xl text-rose-950 text-xs flex items-start gap-3 max-w-5xl mx-auto mb-6 no-print">
+            <x-komponen.ikon nama="alert" kelas="w-5 h-5 text-rose-600 shrink-0 mt-0.5" />
+            <div>
+                <strong class="font-bold text-rose-900 block text-sm">Catatan Revisi dari Kepala Sekolah</strong>
+                <p class="mt-0.5 text-rose-800">{{ $rapor->catatan_kepsek ?: 'Mohon tinjau kembali kelengkapan nilai dan catatan rapor sebelum diajukan ulang.' }}</p>
+                <p class="mt-1 text-[11px] text-rose-700">Klik <strong>Edit Nilai Rapor</strong> lalu simpan ulang untuk mengajukan kembali ke antrean pengesahan Kepala Sekolah.</p>
+            </div>
+        </div>
+    @endif
 
     @if($rapor->status_rapor === 'semester_berjalan')
         <div class="p-4 bg-sky-50 border border-sky-200 rounded-2xl text-sky-950 text-xs flex items-start gap-3 max-w-5xl mx-auto mb-6 no-print">

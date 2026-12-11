@@ -23,10 +23,15 @@
             <div>
                 <div class="flex flex-wrap items-center gap-2">
                     <h1 class="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">{{ $penggajian->tutor->nama }}</h1>
-                    @if($penggajian->status === 'draf')
+                    @if($penggajian->is_perlu_revisi_kepsek)
+                        <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-rose-50 text-rose-700 border border-rose-200 flex items-center gap-1.5">
+                            <span class="w-2 h-2 rounded-full bg-rose-500 animate-pulse"></span>
+                            Perlu Revisi Kepsek
+                        </span>
+                    @elseif($penggajian->status === 'draf')
                         <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-50 text-amber-700 border border-amber-200 flex items-center gap-1.5">
                             <span class="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span>
-                            Draf Kerja
+                            Menunggu Persetujuan Kepsek
                         </span>
                     @elseif($penggajian->status === 'disetujui')
                         <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 flex items-center gap-1">
@@ -99,6 +104,15 @@
                 >
                     Finalisasi & Buku Kas
                 </x-komponen.ui.tombol>
+
+                @if($penggajian->is_perlu_revisi_kepsek)
+                    <form method="POST" action="{{ route('admin.penggajian.ajukan_ulang', $penggajian->id) }}" class="w-full sm:w-auto">
+                        @csrf
+                        <x-komponen.ui.tombol tipe="submit" varian="primary" ukuran="sm" ikon="refresh" kelas="w-full sm:w-auto">
+                            Ajukan Ulang ke Kepsek
+                        </x-komponen.ui.tombol>
+                    </form>
+                @endif
             @else
                 <form method="POST" action="{{ route('admin.penggajian.buka_kunci', $penggajian->id) }}" onsubmit="return confirm('Kembalikan status penggajian ini ke Draf kerja untuk mengedit atau mengimpor ulang data?')">
                     @csrf
@@ -115,6 +129,25 @@
             @endif
         </div>
     </div>
+
+    {{-- Banner Catatan Revisi Kepala Sekolah (Jika Dikembalikan untuk Perbaikan) --}}
+    @if($penggajian->is_perlu_revisi_kepsek)
+        <div class="p-4 bg-rose-50 border border-rose-200 rounded-2xl text-xs text-rose-900 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="flex items-start gap-2.5">
+                <x-komponen.ikon nama="alert" kelas="w-5 h-5 text-rose-600 shrink-0 mt-0.5" />
+                <div>
+                    <div class="font-bold text-rose-900">Catatan Revisi dari Kepala Sekolah:</div>
+                    <p class="text-rose-800 mt-0.5">{{ $penggajian->catatan_revisi_kepsek }}</p>
+                </div>
+            </div>
+            <form method="POST" action="{{ route('admin.penggajian.ajukan_ulang', $penggajian->id) }}" class="w-full sm:w-auto shrink-0">
+                @csrf
+                <x-komponen.ui.tombol tipe="submit" varian="primary" ukuran="sm" ikon="refresh" kelas="w-full sm:w-auto">
+                    Selesai Revisi & Ajukan Ulang
+                </x-komponen.ui.tombol>
+            </form>
+        </div>
+    @endif
 
     {{-- Ringkasan 4 Kartu Bento --}}
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">

@@ -39,13 +39,14 @@ class SlipGajiTutorController extends Controller
     {
         $user = Auth::user();
 
-        // Verifikasi kepemilikan slip gaji
-        if ($penggajian->tutor_id !== $user->id && ! $user->isAdmin()) {
+        // Verifikasi kepemilikan slip gaji (Pemilik Tutor, Admin, atau Kepala Sekolah)
+        $isOtoritasLembaga = $user->isAdmin() || $user->isKepalaSekolah();
+        if ($penggajian->tutor_id !== $user->id && ! $isOtoritasLembaga) {
             abort(403, 'Anda tidak memiliki hak akses untuk lembar slip gaji ini.');
         }
 
         // Pastikan Tutor hanya dapat mencetak slip yang sudah disetujui atau dibayarkan
-        if (! $user->isAdmin() && ! in_array($penggajian->status, ['disetujui', 'dibayarkan'], true)) {
+        if (! $isOtoritasLembaga && ! in_array($penggajian->status, ['disetujui', 'dibayarkan'], true)) {
             abort(403, 'Slip gaji belum disetujui sehingga belum dapat dicetak.');
         }
 
