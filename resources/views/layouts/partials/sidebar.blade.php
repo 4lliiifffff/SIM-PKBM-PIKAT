@@ -699,7 +699,10 @@
             {{-- ============================================================
                  ROLE: TUTOR / PENGAJAR
                  ============================================================ --}}
-            @elseif(auth()->user()->peran === 'tutor')
+            @elseif(auth()->user()->isTutor())
+                @php
+                    $lencanaTutor = hitung_badge_tutor();
+                @endphp
                 <h3 x-show="!sidebarMinimized" class="px-3 text-[10px] font-bold text-muted-400 uppercase tracking-[0.2em] mb-2 mt-1 flex items-center gap-1.5">
                     Utama
                 </h3>
@@ -725,7 +728,14 @@
                     <div class="flex-shrink-0 w-5 h-5 flex items-center justify-center">
                         <x-komponen.ikon nama="users" kelas="w-5 h-5 transition-transform duration-300 group-hover:scale-105" />
                     </div>
-                    <span x-show="!sidebarMinimized" class="ml-3 whitespace-nowrap">Murid Binaan</span>
+                    <span x-show="!sidebarMinimized" class="ml-3 whitespace-nowrap flex-1 flex items-center justify-between">
+                        <span>Murid Binaan</span>
+                        @if(($lencanaTutor['rapor_revisi'] ?? 0) > 0)
+                            <span class="ml-2 text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-600 text-white" title="e-Rapor perlu revisi Kepala Sekolah">
+                                {{ $lencanaTutor['rapor_revisi'] }}
+                            </span>
+                        @endif
+                    </span>
                 </a>
 
                 <a href="{{ route('tutor.bahan_ajar.index') }}" :class="sidebarMinimized ? 'justify-center !px-0' : ''" @class([

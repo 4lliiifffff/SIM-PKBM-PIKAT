@@ -517,6 +517,58 @@ if (! function_exists('hapus_cache_badge_murid')) {
     }
 }
 
+if (! function_exists('hitung_badge_tutor')) {
+    /**
+     * Menghitung lencana real-time Portal Tutor (antrean e-Rapor yang diminta revisi Kepala Sekolah)
+     * dengan caching 60 detik per pengguna tutor.
+     *
+     * @return array{rapor_revisi: int, total: int}
+     */
+    function hitung_badge_tutor(?int $tutorId = null): array
+    {
+        $id = $tutorId ?? (int) auth()->id();
+        if ($id <= 0) {
+            return ['rapor_revisi' => 0, 'total' => 0];
+        }
+
+        try {
+            return \Illuminate\Support\Facades\Cache::remember("tutor_badge_counters_{$id}", 60, function () use ($id): array {
+                $tutor = \App\Models\Pengguna::find($id);
+                if (! $tutor) {
+                    return ['rapor_revisi' => 0, 'total' => 0];
+                }
+
+                $layanan = app(\App\Services\Akademik\LayananRuangLingkupTutor::class);
+                $raporRevisi = $layanan->raporPerluRevisi($tutor)->count();
+
+                return [
+                    'rapor_revisi' => $raporRevisi,
+                    'total' => $raporRevisi,
+                ];
+            });
+        } catch (\Throwable) {
+            return ['rapor_revisi' => 0, 'total' => 0];
+        }
+    }
+}
+
+if (! function_exists('hapus_cache_badge_tutor')) {
+    /**
+     * Bersihkan cache lencana Portal Tutor saat status pengesahan/revisi e-Rapor berubah.
+     */
+    function hapus_cache_badge_tutor(?int $tutorId = null): void
+    {
+        $id = $tutorId ?? (int) auth()->id();
+        if ($id <= 0) {
+            return;
+        }
+
+        try {
+            \Illuminate\Support\Facades\Cache::forget("tutor_badge_counters_{$id}");
+        } catch (\Throwable) {}
+    }
+}
+
 if (! function_exists('cache_koleksi_aman')) {
     /**
      * Simpan dan muat koleksi Eloquent melalui cache tanpa serialisasi objek PHP

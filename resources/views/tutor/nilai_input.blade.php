@@ -13,6 +13,21 @@
 @endsection
 
 @section('konten')
+    @php
+        $opsiSikapRingkas = [
+            'A' => 'A (Sangat Baik)',
+            'B' => 'B (Baik)',
+            'C' => 'C (Cukup)',
+            'D' => 'D (Kurang)',
+        ];
+        $opsiSikapLengkap = [
+            'A' => 'A (Sangat Baik / Mandiri)',
+            'B' => 'B (Baik / Berkembang Sesuai Harapan)',
+            'C' => 'C (Mulai Berkembang)',
+            'D' => 'D (Perlu Bimbingan)',
+        ];
+    @endphp
+
     {{-- Header Halaman --}}
     <div class="mb-6 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
         <div>
@@ -20,11 +35,11 @@
                 Input Asesmen Capaian Belajar
             </h1>
             <p class="text-xs sm:text-sm text-muted-600 font-medium mt-1">
-                Asesmen Kurikulum Merdeka: Nilai Formatif Lingkup Materi, Nilai Sumatif Akhir, dan Narasi Capaian Pembelajaran.
+                Asesmen Kurikulum Merdeka: Nilai Pengetahuan (Formatif), Keterampilan (Sumatif), Karakter, dan Narasi Capaian Pembelajaran.
             </p>
         </div>
-        <div>
-            <x-komponen.ui.tombol tautan="{{ route('tutor.nilai') }}" varian="secondary" ukuran="sm" ikon="arrow-left">
+        <div class="w-full md:w-auto">
+            <x-komponen.ui.tombol tautan="{{ route('tutor.nilai') }}" varian="secondary" ukuran="sm" ikon="arrow-left" kelas="w-full sm:w-auto justify-center min-h-[44px]">
                 Kembali ke Daftar Mapel
             </x-komponen.ui.tombol>
         </div>
@@ -40,7 +55,7 @@
         <div class="bg-white rounded-2xl border border-surface-border p-4 shadow-xs">
             <span class="text-[10px] font-bold text-muted-400 uppercase tracking-wider block">Rombel / Kelas</span>
             <span class="text-sm font-bold text-ink-900 block mt-1 truncate">{{ $rombel->nama_rombel }}</span>
-            <span class="text-[10px] text-muted-500 block mt-0.5">{{ $rombel->program }} (Tingkat {{ $rombel->tingkat }})</span>
+            <span class="text-[10px] text-muted-500 block mt-0.5">{{ $rombel->program }} (Kelas {{ $rombel->tingkat }})</span>
         </div>
         <div class="bg-white rounded-2xl border border-surface-border p-4 shadow-xs">
             <span class="text-[10px] font-bold text-muted-400 uppercase tracking-wider block">KKM / Kriteria Ketuntasan</span>
@@ -49,8 +64,8 @@
         </div>
         <div class="bg-white rounded-2xl border border-surface-border p-4 shadow-xs">
             <span class="text-[10px] font-bold text-muted-400 uppercase tracking-wider block">Tahun Ajaran / Semester</span>
-            <span class="text-sm font-bold text-ink-900 block mt-1 truncate">{{ $rombel->tahunAjaran->nama ?? '2026/2027' }}</span>
-            <span class="text-[10px] text-muted-500 uppercase font-mono block mt-0.5">{{ $rombel->tahunAjaran->semester ?? 'Ganjil' }}</span>
+            <span class="text-sm font-bold text-ink-900 block mt-1 truncate">{{ $rombel->tahunAjaran?->nama ?? '-' }}</span>
+            <span class="text-[10px] text-muted-500 uppercase font-mono block mt-0.5">{{ $rombel->tahunAjaran?->semester ?? '-' }}</span>
         </div>
     </div>
 
@@ -69,7 +84,7 @@
                     type="text"
                     x-model="studentSearch"
                     placeholder="Cari nama murid..."
-                    class="w-full pl-9 pr-4 py-2 text-xs border border-surface-border rounded-xl bg-white text-ink-900 focus:outline-none focus:border-ink-900 placeholder-muted-400"
+                    class="w-full pl-9 pr-4 py-2 text-xs border border-surface-border rounded-xl bg-white text-ink-900 focus:outline-none focus:border-ink-900 placeholder-muted-400 min-h-[42px]"
                 />
             </div>
         </div>
@@ -83,9 +98,9 @@
                     <thead class="bg-surface-base text-[10px] font-bold uppercase tracking-wider text-muted-600 border-b border-surface-border">
                         <tr>
                             <th class="px-6 py-3.5 w-56">Nama Murid</th>
-                            <th class="px-6 py-3.5 w-32 text-center">Formatif (Materi)</th>
-                            <th class="px-6 py-3.5 w-32 text-center">Sumatif (Akhir)</th>
-                            <th class="px-6 py-3.5 w-24 text-center">Karakter</th>
+                            <th class="px-6 py-3.5 w-32 text-center">Pengetahuan (Formatif)</th>
+                            <th class="px-6 py-3.5 w-32 text-center">Keterampilan (Sumatif)</th>
+                            <th class="px-6 py-3.5 w-44 text-center">Karakter</th>
                             <th class="px-6 py-3.5">Deskripsi Capaian Pembelajaran</th>
                         </tr>
                     </thead>
@@ -93,15 +108,18 @@
                         @forelse($raporMurid as $rapor)
                             @php
                                 $nilai = $existingNilai->get($rapor->id);
+                                $namaMurid = $rapor->murid?->nama_lengkap ?? 'Murid';
+                                $kunciMurid = mb_strtolower($namaMurid);
+                                $nilaiSikapTerpilih = (string) old('nilai_sikap.'.$rapor->id, $nilai ? $nilai->nilai_sikap : 'B');
                             @endphp
-                            <tr x-show="'{{ strtolower($rapor->murid->nama_lengkap) }}'.includes(studentSearch.toLowerCase())"
+                            <tr x-show="(@js($kunciMurid)).includes(studentSearch.toLowerCase())"
                                 class="hover:bg-surface-subtle transition-colors">
                                 <td class="px-6 py-4">
-                                    <div class="font-bold text-ink-900 text-sm">{{ $rapor->murid->nama_lengkap }}</div>
+                                    <div class="font-bold text-ink-900 text-sm">{{ $namaMurid }}</div>
                                     <div class="text-[11px] text-muted-400 font-mono mt-0.5">
-                                        NISN: {{ $rapor->murid->nisn ?? '-' }}
-                                        @if($rapor->murid->is_abk)
-                                            <span class="ml-1 px-1.5 py-0.2 bg-amber-100 text-amber-800 text-[10px] font-bold rounded">Inklusi</span>
+                                        NISN: {{ $rapor->murid?->nisn ?? '-' }}
+                                        @if($rapor->murid?->is_abk)
+                                            <span class="ml-1 px-1.5 py-0.5 bg-amber-100 text-amber-800 text-[10px] font-bold rounded">Inklusi</span>
                                         @endif
                                     </div>
                                 </td>
@@ -131,17 +149,15 @@
                                         class="w-24 px-3 py-2 border border-surface-border rounded-xl text-sm text-ink-900 text-center font-mono font-bold focus:border-[#1B3A78] focus:ring-1 focus:ring-[#1B3A78] outline-none"
                                     />
                                 </td>
-                                <td class="px-6 py-4 text-center">
-                                    <select
+                                <td class="px-6 py-4">
+                                    <x-komponen.ui.dropdown-searchable
                                         name="nilai_sikap[{{ $rapor->id }}]"
-                                        required
-                                        class="w-20 px-2 py-2 border border-surface-border rounded-xl text-xs text-ink-900 text-center font-bold focus:border-[#1B3A78] outline-none bg-white"
-                                    >
-                                        <option value="A" {{ old('nilai_sikap.'.$rapor->id, $nilai ? $nilai->nilai_sikap : 'B') == 'A' ? 'selected' : '' }}>A (Sangat Baik)</option>
-                                        <option value="B" {{ old('nilai_sikap.'.$rapor->id, $nilai ? $nilai->nilai_sikap : 'B') == 'B' ? 'selected' : '' }}>B (Baik)</option>
-                                        <option value="C" {{ old('nilai_sikap.'.$rapor->id, $nilai ? $nilai->nilai_sikap : 'B') == 'C' ? 'selected' : '' }}>C (Cukup)</option>
-                                        <option value="D" {{ old('nilai_sikap.'.$rapor->id, $nilai ? $nilai->nilai_sikap : 'B') == 'D' ? 'selected' : '' }}>D (Kurang)</option>
-                                    </select>
+                                        :opsi="$opsiSikapRingkas"
+                                        :value="$nilaiSikapTerpilih"
+                                        :required="true"
+                                        ukuran="xs"
+                                        placeholder="Pilih sikap..."
+                                    />
                                 </td>
                                 <td class="px-6 py-4">
                                     <textarea
@@ -169,17 +185,20 @@
                 @forelse($raporMurid as $rapor)
                     @php
                         $nilai = $existingNilai->get($rapor->id);
+                        $namaMurid = $rapor->murid?->nama_lengkap ?? 'Murid';
+                        $kunciMurid = mb_strtolower($namaMurid);
+                        $nilaiSikapTerpilih = (string) old('nilai_sikap.'.$rapor->id, $nilai ? $nilai->nilai_sikap : 'B');
                     @endphp
-                    <div x-show="'{{ strtolower($rapor->murid->nama_lengkap) }}'.includes(studentSearch.toLowerCase())"
+                    <div x-show="(@js($kunciMurid)).includes(studentSearch.toLowerCase())"
                          class="p-4 bg-white border border-surface-border rounded-2xl shadow-xs space-y-3">
                         <div class="flex items-start justify-between gap-2">
                             <div>
-                                <h4 class="font-bold text-ink-900 text-sm">{{ $rapor->murid->nama_lengkap }}</h4>
+                                <h4 class="font-bold text-ink-900 text-sm">{{ $namaMurid }}</h4>
                                 <p class="text-[11px] font-mono text-muted-500 mt-0.5">
-                                    NISN: {{ $rapor->murid->nisn ?? '-' }}
+                                    NISN: {{ $rapor->murid?->nisn ?? '-' }}
                                 </p>
                             </div>
-                            @if($rapor->murid->is_abk)
+                            @if($rapor->murid?->is_abk)
                                 <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800">
                                     Inklusi
                                 </span>
@@ -188,7 +207,7 @@
 
                         <div class="grid grid-cols-2 gap-3">
                             <div>
-                                <label class="block text-[11px] font-bold text-muted-500 mb-1">Formatif (0-100)</label>
+                                <label class="block text-[11px] font-bold text-muted-500 mb-1">Pengetahuan (0-100)</label>
                                 <input
                                     type="number"
                                     name="nilai_pengetahuan[{{ $rapor->id }}]"
@@ -202,7 +221,7 @@
                                 />
                             </div>
                             <div>
-                                <label class="block text-[11px] font-bold text-muted-500 mb-1">Sumatif (0-100)</label>
+                                <label class="block text-[11px] font-bold text-muted-500 mb-1">Keterampilan (0-100)</label>
                                 <input
                                     type="number"
                                     name="nilai_keterampilan[{{ $rapor->id }}]"
@@ -219,16 +238,14 @@
 
                         <div>
                             <label class="block text-[11px] font-bold text-muted-500 mb-1">Karakter Profil Pelajar Pancasila</label>
-                            <select
+                            <x-komponen.ui.dropdown-searchable
                                 name="nilai_sikap[{{ $rapor->id }}]"
-                                required
-                                class="w-full px-3 py-2.5 border border-surface-border rounded-xl text-xs font-semibold bg-white min-h-[44px]"
-                            >
-                                <option value="A" {{ old('nilai_sikap.'.$rapor->id, $nilai ? $nilai->nilai_sikap : 'B') == 'A' ? 'selected' : '' }}>A (Sangat Baik / Mandiri)</option>
-                                <option value="B" {{ old('nilai_sikap.'.$rapor->id, $nilai ? $nilai->nilai_sikap : 'B') == 'B' ? 'selected' : '' }}>B (Baik / Berkembang Sesuai Harapan)</option>
-                                <option value="C" {{ old('nilai_sikap.'.$rapor->id, $nilai ? $nilai->nilai_sikap : 'B') == 'C' ? 'selected' : '' }}>C (Mulai Berkembang)</option>
-                                <option value="D" {{ old('nilai_sikap.'.$rapor->id, $nilai ? $nilai->nilai_sikap : 'B') == 'D' ? 'selected' : '' }}>D (Perlu Bimbingan)</option>
-                            </select>
+                                :opsi="$opsiSikapLengkap"
+                                :value="$nilaiSikapTerpilih"
+                                :required="true"
+                                ukuran="md"
+                                placeholder="Pilih predikat karakter..."
+                            />
                         </div>
 
                         <div>
@@ -248,15 +265,14 @@
                 @endforelse
             </fieldset>
 
-            {{-- Tombol Aksi Simpan --}}
-            <div class="pt-4 border-t border-surface-border flex flex-col sm:flex-row items-center justify-end gap-3">
-                <a href="{{ route('tutor.nilai') }}" class="w-full sm:w-auto px-5 py-2.5 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 transition-colors text-center min-h-[44px] flex items-center justify-center">
+            {{-- Tombol Aksi Simpan (Mobile-First Reversed Footer) --}}
+            <div class="pt-4 border-t border-surface-border flex flex-col-reverse sm:flex-row items-center justify-end gap-2.5">
+                <x-komponen.ui.tombol tautan="{{ route('tutor.nilai') }}" varian="secondary" ukuran="md" kelas="w-full sm:w-auto justify-center min-h-[44px]">
                     Batal
-                </a>
-                <button type="submit" class="w-full sm:w-auto px-6 py-2.5 rounded-xl text-xs font-semibold bg-[#1B3A78] hover:bg-navy-900 text-white shadow-2xs transition-colors flex items-center justify-center gap-2 min-h-[44px]">
-                    <x-komponen.ikon nama="check" kelas="w-4 h-4" />
-                    <span>Simpan Nilai Asesmen</span>
-                </button>
+                </x-komponen.ui.tombol>
+                <x-komponen.ui.tombol tipe="submit" varian="primary" ukuran="md" ikon="check" kelas="w-full sm:w-auto justify-center min-h-[44px]">
+                    Simpan Nilai Asesmen
+                </x-komponen.ui.tombol>
             </div>
         </form>
     </div>

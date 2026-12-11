@@ -80,19 +80,28 @@ class BerkasKesiswaanController extends Controller
             return;
         }
 
-        // 4. Akses Tutor: Wali Rombel atau Pengajar rombel aktif murid
+        // 4. Akses Tutor: Pembimbing langsung, Wali Rombel, atau Pengajar rombel murid (via SSOT)
         if ($dokumen->murid && ($peranUser === 'tutor' || (method_exists($user, 'hasRole') && $user->hasRole('tutor')))) {
+            if ((int) $dokumen->murid->tutor_id === (int) $user->id) {
+                return;
+            }
+
             $rombelAktif = $dokumen->murid->rombelAktif();
             if ($rombelAktif) {
-                // Wali Rombel (tutor_id pada rombel merujuk ke tabel pengguna)
                 if ((int) $rombelAktif->tutor_id === (int) $user->id) {
                     return;
                 }
 
-                // Pengajar mata pelajaran di rombel murid tersebut
                 if ($rombelAktif->mataPelajaran()->wherePivot('tutor_id', $user->id)->exists()) {
                     return;
                 }
+            }
+
+            if (app(\App\Services\Akademik\LayananRuangLingkupTutor::class)
+                ->queryMuridBinaan($user, false)
+                ->where('murid.id', $dokumen->murid->id)
+                ->exists()) {
+                return;
             }
         }
 

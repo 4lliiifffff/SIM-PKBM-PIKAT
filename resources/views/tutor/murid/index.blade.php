@@ -1,12 +1,12 @@
 @extends('layouts.admin')
 
-@section('judul_halaman', 'Murid Bimbingan')
+@section('judul_halaman', 'Murid Binaan')
 
 @section('breadcrumb')
     <nav class="flex items-center gap-1.5 text-sm text-muted-600">
         <a href="{{ route('tutor.dashboard') }}" class="hover:text-ink-900 transition-colors">Tutor</a>
         <span>/</span>
-        <span class="font-semibold text-ink-900">Murid</span>
+        <span class="font-semibold text-ink-900">Murid Binaan</span>
     </nav>
 @endsection
 
@@ -15,10 +15,10 @@
     <div class="mb-6 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
         <div>
             <h1 class="text-3xl sm:text-4xl font-serif italic text-ink-900 tracking-tight">
-                Murid Bimbingan
+                Murid Binaan
             </h1>
             <p class="text-xs sm:text-sm text-muted-600 font-medium mt-1">
-                Direktori murid yang berada di bawah pengampuan, bimbingan, dan perwalian belajar Anda.
+                Direktori murid di bawah perwalian, pembimbingan langsung, dan mata pelajaran yang Anda ampu.
             </p>
         </div>
         <div class="flex flex-wrap items-center gap-2">
@@ -27,7 +27,7 @@
             </span>
             @if(isset($totalPindahan) && $totalPindahan > 0)
                 <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-purple-50 border border-purple-200 text-purple-700 text-xs font-bold font-mono">
-                    {{ $totalPindahan }} Pindahan / Lanjutan
+                    {{ $totalPindahan }} Pindahan
                 </span>
             @endif
             @if($totalAbk > 0)
@@ -51,125 +51,120 @@
                         type="text"
                         name="q"
                         value="{{ request('q') }}"
-                        placeholder="Cari nama murid, NISN, NIK, atau nomor register..."
-                        class="w-full pl-9 pr-3 py-2 text-xs border border-surface-border rounded-xl bg-white text-ink-900 focus:outline-none focus:border-ink-900 focus:ring-1 focus:ring-ink-900 placeholder-muted-400 min-h-[42px]"
+                        placeholder="Cari nama murid, NISN, NIK, NIS, atau nomor register..."
+                        class="w-full pl-9 pr-3 py-2 text-xs border border-surface-border rounded-xl bg-white text-ink-900 focus:outline-none focus:border-ink-900 focus:ring-1 focus:ring-ink-900 placeholder-muted-400 min-h-[44px]"
                     />
                 </div>
-                <div class="sm:col-span-4 lg:col-span-3 flex items-center gap-2">
-                    <button type="submit" class="flex-1 py-2 px-4 rounded-xl text-xs font-semibold bg-[#1B3A78] hover:bg-navy-900 text-white transition-colors shadow-2xs flex items-center justify-center gap-1.5 min-h-[42px] cursor-pointer">
-                        <x-komponen.ikon nama="search" kelas="w-3.5 h-3.5" />
-                        <span>Terapkan Filter</span>
-                    </button>
+                <div class="sm:col-span-4 lg:col-span-3 flex flex-col sm:flex-row items-center gap-2">
+                    <x-komponen.ui.tombol tipe="submit" varian="primary" ukuran="sm" ikon="search" kelas="w-full sm:flex-1 justify-center min-h-[44px]">
+                        Terapkan Filter
+                    </x-komponen.ui.tombol>
                     @if(request()->hasAny(['q', 'tahun_ajaran_id', 'semester', 'tingkat_kelas', 'tipe_masuk', 'program', 'status_abk']))
-                        <a href="{{ route('tutor.murid.index') }}" class="py-2 px-3 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 transition-colors flex items-center justify-center min-h-[42px]">
+                        <x-komponen.ui.tombol tautan="{{ route('tutor.murid.index') }}" varian="secondary" ukuran="sm" kelas="w-full sm:w-auto justify-center min-h-[44px]">
                             Reset
-                        </a>
+                        </x-komponen.ui.tombol>
                     @endif
                 </div>
             </div>
 
-            {{-- Baris 2: Filter Periode & Kategori (Searchable Dropdown) --}}
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3 pt-1 border-t border-slate-100">
-                {{-- 1. Filter Tahun Ajaran --}}
+            {{-- Baris 2: Filter Periode & Kategori (Searchable Dropdown Standar Kontrak Resmi) --}}
+            @php
+                $opsiTahun = ['' => 'Semua Periode'];
+                if (isset($daftarTahunAjaran)) {
+                    foreach ($daftarTahunAjaran as $ta) {
+                        $opsiTahun[(string) $ta->id] = $ta->nama.($ta->is_aktif ? ' (Aktif)' : '');
+                    }
+                }
+
+                $opsiSemester = [
+                    '' => 'Semua Semester',
+                    'ganjil' => 'Semester Ganjil',
+                    'genap' => 'Semester Genap',
+                ];
+
+                $opsiKelas = ['' => 'Semua Kelas'];
+                for ($k = 1; $k <= 12; $k++) {
+                    $opsiKelas[(string) $k] = 'Kelas '.$k;
+                }
+
+                $opsiTipeMasuk = [
+                    '' => 'Semua Status Murid',
+                    'baru' => 'Murid Baru (Tingkat Awal)',
+                    'lanjutan' => 'Murid Berjalan (Tingkat Lanjutan)',
+                    'pindahan' => 'Pindahan dari Sekolah Lain',
+                ];
+
+                $opsiProgram = [
+                    '' => 'Semua Program',
+                    'Paket A' => 'Paket A (Setara SD)',
+                    'Paket B' => 'Paket B (Setara SMP)',
+                    'Paket C' => 'Paket C (Setara SMA)',
+                ];
+
+                $opsiAbk = [
+                    '' => 'Semua Murid',
+                    'ya' => 'Khusus Inklusi (ABK)',
+                    'tidak' => 'Murid Reguler',
+                ];
+            @endphp
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3 pt-2 border-t border-slate-100">
                 <div>
                     <label class="block text-[11px] font-bold text-slate-600 mb-1">Tahun Ajaran</label>
-                    @php
-                        $opsiTahun = [
-                            ['nilai' => '', 'label' => 'Semua Periode']
-                        ];
-                        if (isset($daftarTahunAjaran)) {
-                            foreach($daftarTahunAjaran as $ta) {
-                                $opsiTahun[] = [
-                                    'nilai' => (string)$ta->id,
-                                    'label' => $ta->nama . ($ta->is_aktif ? ' (Aktif)' : '')
-                                ];
-                            }
-                        }
-                    @endphp
                     <x-komponen.ui.dropdown-searchable
-                        nama="tahun_ajaran_id"
+                        name="tahun_ajaran_id"
                         :opsi="$opsiTahun"
                         placeholder="Pilih Tahun Ajaran..."
-                        :nilaiDipilih="request('tahun_ajaran_id', '')"
+                        :value="request('tahun_ajaran_id', '')"
                     />
                 </div>
 
-                {{-- 2. Filter Semester --}}
                 <div>
                     <label class="block text-[11px] font-bold text-slate-600 mb-1">Semester</label>
                     <x-komponen.ui.dropdown-searchable
-                        nama="semester"
-                        :opsi="[
-                            ['nilai' => '', 'label' => 'Semua Semester'],
-                            ['nilai' => 'ganjil', 'label' => 'Semester Ganjil'],
-                            ['nilai' => 'genap', 'label' => 'Semester Genap'],
-                        ]"
+                        name="semester"
+                        :opsi="$opsiSemester"
                         placeholder="Pilih Semester..."
-                        :nilaiDipilih="request('semester', '')"
+                        :value="request('semester', '')"
                     />
                 </div>
 
-                {{-- 3. Filter Tingkat Kelas --}}
                 <div>
                     <label class="block text-[11px] font-bold text-slate-600 mb-1">Tingkat Kelas</label>
-                    @php
-                        $opsiKelas = [['nilai' => '', 'label' => 'Semua Kelas']];
-                        for($k = 1; $k <= 12; $k++) {
-                            $opsiKelas[] = ['nilai' => (string)$k, 'label' => 'Kelas ' . $k];
-                        }
-                    @endphp
                     <x-komponen.ui.dropdown-searchable
-                        nama="tingkat_kelas"
+                        name="tingkat_kelas"
                         :opsi="$opsiKelas"
                         placeholder="Pilih Kelas..."
-                        :nilaiDipilih="request('tingkat_kelas', '')"
+                        :value="request('tingkat_kelas', '')"
                     />
                 </div>
 
-                {{-- 4. Filter Kategori Masuk (Pemisahan Baru vs Pernah Belajar) --}}
                 <div>
                     <label class="block text-[11px] font-bold text-slate-600 mb-1">Kategori Masuk</label>
                     <x-komponen.ui.dropdown-searchable
-                        nama="tipe_masuk"
-                        :opsi="[
-                            ['nilai' => '', 'label' => 'Semua Status Murid'],
-                            ['nilai' => 'baru', 'label' => 'Murid Baru (Tingkat Awal)'],
-                            ['nilai' => 'lanjutan', 'label' => 'Murid Berjalan (Tingkat Lanjutan)'],
-                            ['nilai' => 'pindahan', 'label' => 'Pindahan / Lanjutan'],
-                        ]"
+                        name="tipe_masuk"
+                        :opsi="$opsiTipeMasuk"
                         placeholder="Pilih Kategori..."
-                        :nilaiDipilih="request('tipe_masuk', '')"
+                        :value="request('tipe_masuk', '')"
                     />
                 </div>
 
-                {{-- 5. Filter Program Pendidikan --}}
                 <div>
                     <label class="block text-[11px] font-bold text-slate-600 mb-1">Program</label>
                     <x-komponen.ui.dropdown-searchable
-                        nama="program"
-                        :opsi="[
-                            ['nilai' => '', 'label' => 'Semua Program'],
-                            ['nilai' => 'Paket A', 'label' => 'Paket A (Setara SD)'],
-                            ['nilai' => 'Paket B', 'label' => 'Paket B (Setara SMP)'],
-                            ['nilai' => 'Paket C', 'label' => 'Paket C (Setara SMA)'],
-                        ]"
+                        name="program"
+                        :opsi="$opsiProgram"
                         placeholder="Pilih Program..."
-                        :nilaiDipilih="request('program', '')"
+                        :value="request('program', '')"
                     />
                 </div>
 
-                {{-- 6. Filter Inklusi / ABK --}}
                 <div>
                     <label class="block text-[11px] font-bold text-slate-600 mb-1">Kebutuhan Khusus</label>
                     <x-komponen.ui.dropdown-searchable
-                        nama="status_abk"
-                        :opsi="[
-                            ['nilai' => '', 'label' => 'Semua Murid'],
-                            ['nilai' => 'ya', 'label' => 'Khusus Inklusi (ABK)'],
-                            ['nilai' => 'tidak', 'label' => 'Murid Reguler'],
-                        ]"
+                        name="status_abk"
+                        :opsi="$opsiAbk"
                         placeholder="Pilih Status..."
-                        :nilaiDipilih="request('status_abk', '')"
+                        :value="request('status_abk', '')"
                     />
                 </div>
             </div>
@@ -186,36 +181,28 @@
                         <th class="px-6 py-3.5">Nama & Identitas Induk</th>
                         <th class="px-6 py-3.5">Program & Rombel</th>
                         <th class="px-6 py-3.5">Kategori Masuk</th>
-                        <th class="px-6 py-3.5">Kontak Wali / Ortu</th>
+                        <th class="px-6 py-3.5">Kontak Wali / Orang Tua</th>
                         <th class="px-6 py-3.5 text-right">Tindakan</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-surface-border">
                     @forelse($daftarMurid as $m)
                         @php
-                            $nomorWa = $m->wali ? ($m->wali->nomor_telepon_ayah ?? $m->wali->nomor_telepon_ibu ?? $m->wali->nomor_telepon_wali ?? null) : null;
-                            if (!$nomorWa) {
-                                $nomorWa = $m->nomor_wa;
-                            }
-                            $nomorWaBersih = null;
-                            if ($nomorWa) {
-                                $nomorWaBersih = preg_replace('/[^0-9]/', '', $nomorWa);
-                                if (str_starts_with($nomorWaBersih, '0')) {
-                                    $nomorWaBersih = '62' . substr($nomorWaBersih, 1);
-                                }
-                            }
+                            $rombelMurid = $m->rombelAktif();
+                            $nomorWaEfektif = $m->nomor_wa_wali_efektif;
+                            $nomorWaInternasional = $m->nomor_wa_wali_internasional;
                         @endphp
                         <tr class="hover:bg-surface-subtle transition-colors">
                             <td class="px-6 py-4">
                                 <div class="font-semibold text-ink-900">{{ $m->nama_lengkap }}</div>
                                 <div class="text-[11px] text-muted-400 font-mono mt-0.5">
-                                    NISN: {{ $m->nisn ?? '-' }} · Reg: {{ $m->nomor_induk ?? $m->nomor_register }}
+                                    NISN: {{ $m->nisn ?? '-' }} · Reg: {{ $m->nomor_induk ?? $m->nomor_register ?? '-' }}
                                 </div>
                             </td>
                             <td class="px-6 py-4">
                                 <div class="flex flex-wrap items-center gap-1.5 mb-1">
                                     <span class="inline-block px-2 py-0.5 rounded-md text-[11px] font-bold bg-slate-100 text-slate-800 border border-slate-200">
-                                        {{ $m->program_pendidikan ?? $m->program }} (Kelas {{ $m->tingkat_kelas ?? $m->tingkat }})
+                                        {{ $m->program_pendidikan ?? '-' }} (Kelas {{ $m->tingkat_kelas ?? '-' }})
                                     </span>
                                     @if($m->is_abk)
                                         <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-bold bg-amber-50 text-amber-800 border border-amber-200">
@@ -224,13 +211,13 @@
                                     @endif
                                 </div>
                                 <div class="text-[11px] text-muted-500">
-                                    {{ $m->rombel ? $m->rombel->nama_rombel : 'Belum Terdaftar di Rombel' }}
+                                    {{ $rombelMurid ? $rombelMurid->nama_rombel : 'Belum Terdaftar di Rombel' }}
                                 </div>
                             </td>
                             <td class="px-6 py-4">
                                 @if(!empty($m->pindahan_dari_sekolah))
                                     <span class="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-bold bg-purple-50 text-purple-800 border border-purple-200">
-                                        Pindahan / Lanjutan
+                                        Pindahan
                                     </span>
                                     <div class="text-[11px] text-muted-500 mt-1 max-w-xs truncate" title="{{ $m->pindahan_dari_sekolah }}">
                                         Asal: {{ $m->pindahan_dari_sekolah }}
@@ -240,27 +227,28 @@
                                         Murid Baru Pemula
                                     </span>
                                     <div class="text-[11px] text-muted-500 mt-1">
-                                        Mulai dari Awal
+                                        Mulai dari Tingkat Awal
                                     </div>
                                 @else
                                     <span class="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-bold bg-blue-50 text-blue-800 border border-blue-200">
                                         Murid Berjalan
                                     </span>
                                     <div class="text-[11px] text-muted-500 mt-1">
-                                        Melanjutkan (Kelas {{ $m->tingkat_kelas ?? $m->tingkat }})
+                                        Melanjutkan (Kelas {{ $m->tingkat_kelas ?? '-' }})
                                     </div>
                                 @endif
                             </td>
                             <td class="px-6 py-4">
                                 <div class="text-xs text-ink-900 font-medium">
-                                    {{ $m->wali ? ($m->wali->nama_ayah ?? $m->wali->nama_ibu ?? $m->wali->nama_wali ?? 'Orang Tua / Wali') : 'Orang Tua / Wali' }}
+                                    {{ $m->nama_kontak_wali }}
                                 </div>
                                 <div class="text-[11px] text-muted-500 font-mono mt-0.5 flex items-center gap-2">
-                                    <span>{{ $nomorWa ?? 'Tanpa nomor' }}</span>
-                                    @if(!empty($nomorWaBersih))
-                                        <a href="https://wa.me/{{ $nomorWaBersih }}?text=Halo%20Bapak%2FIbu%20wali%20dari%20{{ urlencode($m->nama_lengkap) }}%2C%20saya%20tutor%20pembimbing%20di%20PKBM%20Pintar%20Berbakat."
+                                    <span>{{ $nomorWaEfektif ?? 'Tanpa nomor' }}</span>
+                                    @if(!empty($nomorWaInternasional))
+                                        <a href="https://wa.me/{{ $nomorWaInternasional }}?text={{ urlencode('Halo Bapak/Ibu '.$m->nama_kontak_wali.' dari '.$m->nama_lengkap.', saya tutor pembimbing di '.setting('nama_lembaga', 'PKBM Pintar Berbakat').'.') }}"
                                            target="_blank"
-                                           class="inline-flex items-center justify-center w-6 h-6 rounded-md bg-emerald-50 text-emerald-600 hover:bg-emerald-600 hover:text-white transition-all border border-emerald-200"
+                                           rel="noopener noreferrer"
+                                           class="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-emerald-50 text-emerald-700 hover:bg-emerald-600 hover:text-white transition-all border border-emerald-200"
                                            title="Kirim Pesan WhatsApp">
                                             <x-komponen.ikon nama="whatsapp" kelas="w-3.5 h-3.5" />
                                         </a>
@@ -277,7 +265,7 @@
                         <tr>
                             <td colspan="5" class="px-6 py-12 text-center text-muted-400">
                                 <x-komponen.ikon nama="users" kelas="w-10 h-10 mx-auto mb-2 opacity-40" />
-                                Tidak ada data murid bimbingan yang cocok dengan kriteria filter pencarian.
+                                Tidak ada data murid binaan yang cocok dengan kriteria filter pencarian.
                             </td>
                         </tr>
                     @endforelse
@@ -289,17 +277,9 @@
         <div class="block md:hidden divide-y divide-surface-border">
             @forelse($daftarMurid as $m)
                 @php
-                    $nomorWa = $m->wali ? ($m->wali->nomor_telepon_ayah ?? $m->wali->nomor_telepon_ibu ?? $m->wali->nomor_telepon_wali ?? null) : null;
-                    if (!$nomorWa) {
-                        $nomorWa = $m->nomor_wa;
-                    }
-                    $nomorWaBersih = null;
-                    if ($nomorWa) {
-                        $nomorWaBersih = preg_replace('/[^0-9]/', '', $nomorWa);
-                        if (str_starts_with($nomorWaBersih, '0')) {
-                            $nomorWaBersih = '62' . substr($nomorWaBersih, 1);
-                        }
-                    }
+                    $rombelMurid = $m->rombelAktif();
+                    $nomorWaEfektif = $m->nomor_wa_wali_efektif;
+                    $nomorWaInternasional = $m->nomor_wa_wali_internasional;
                 @endphp
                 <div class="p-4 flex flex-col gap-3 hover:bg-surface-subtle transition-colors">
                     <div class="flex items-start justify-between gap-3">
@@ -308,7 +288,7 @@
                                 {{ $m->nama_lengkap }}
                             </h4>
                             <p class="text-[11px] font-mono text-muted-500 mt-0.5">
-                                NISN: {{ $m->nisn ?? '-' }} · Reg: {{ $m->nomor_induk ?? $m->nomor_register }}
+                                NISN: {{ $m->nisn ?? '-' }} · Reg: {{ $m->nomor_induk ?? $m->nomor_register ?? '-' }}
                             </p>
                         </div>
                         <div class="flex flex-col items-end gap-1 shrink-0">
@@ -335,10 +315,10 @@
 
                     <div class="flex flex-wrap items-center gap-2 text-xs">
                         <span class="px-2 py-0.5 bg-slate-100 text-slate-800 font-semibold rounded-md border border-slate-200 text-[11px]">
-                            {{ $m->program_pendidikan ?? $m->program }} (Kelas {{ $m->tingkat_kelas ?? $m->tingkat }})
+                            {{ $m->program_pendidikan ?? '-' }} (Kelas {{ $m->tingkat_kelas ?? '-' }})
                         </span>
                         <span class="text-muted-500 text-[11px]">
-                            {{ $m->rombel ? $m->rombel->nama_rombel : 'Belum Ada Rombel' }}
+                            {{ $rombelMurid ? $rombelMurid->nama_rombel : 'Belum Ada Rombel' }}
                         </span>
                     </div>
 
@@ -348,21 +328,22 @@
                         </div>
                     @endif
 
-                    <div class="p-3 bg-surface-base rounded-xl border border-surface-border flex items-center justify-between text-xs">
-                        <div>
+                    <div class="p-3 bg-surface-base rounded-xl border border-surface-border flex items-center justify-between gap-3 text-xs">
+                        <div class="min-w-0">
                             <span class="text-[10px] text-muted-400 uppercase font-bold block">Orang Tua / Wali:</span>
-                            <span class="font-medium text-ink-900">
-                                {{ $m->wali ? ($m->wali->nama_ayah ?? $m->wali->nama_ibu ?? $m->wali->nama_wali ?? 'Orang Tua / Wali') : 'Orang Tua / Wali' }}
+                            <span class="font-medium text-ink-900 block truncate">
+                                {{ $m->nama_kontak_wali }}
                             </span>
                             <span class="text-[11px] text-muted-500 font-mono block mt-0.5">
-                                {{ $nomorWa ?? 'Tanpa nomor' }}
+                                {{ $nomorWaEfektif ?? 'Tanpa nomor' }}
                             </span>
                         </div>
 
-                        @if(!empty($nomorWaBersih))
-                            <a href="https://wa.me/{{ $nomorWaBersih }}?text=Halo%20Bapak%2FIbu%20wali%20dari%20{{ urlencode($m->nama_lengkap) }}%2C%20saya%20tutor%20pembimbing%20di%20PKBM%20Pintar%20Berbakat."
+                        @if(!empty($nomorWaInternasional))
+                            <a href="https://wa.me/{{ $nomorWaInternasional }}?text={{ urlencode('Halo Bapak/Ibu '.$m->nama_kontak_wali.' dari '.$m->nama_lengkap.', saya tutor pembimbing di '.setting('nama_lembaga', 'PKBM Pintar Berbakat').'.') }}"
                                target="_blank"
-                               class="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs shadow-2xs transition-colors min-h-[44px]">
+                               rel="noopener noreferrer"
+                               class="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs shadow-2xs transition-colors min-h-[44px] shrink-0">
                                 <x-komponen.ikon nama="whatsapp" kelas="w-4 h-4" />
                                 <span>Hubungi WA</span>
                             </a>
@@ -378,7 +359,7 @@
             @empty
                 <div class="p-8 text-center text-muted-400">
                     <x-komponen.ikon nama="users" kelas="w-10 h-10 mx-auto mb-2 opacity-40" />
-                    Tidak ada data murid bimbingan yang cocok dengan kriteria filter pencarian.
+                    Tidak ada data murid binaan yang cocok dengan kriteria filter pencarian.
                 </div>
             @endforelse
         </div>

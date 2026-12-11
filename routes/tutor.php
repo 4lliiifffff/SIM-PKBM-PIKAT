@@ -26,12 +26,16 @@ Route::prefix('murid')->name('murid.')->group(function () {
     Route::get('/', [MuridTutorController::class, 'index'])->name('index');
     Route::get('/{murid}', [MuridTutorController::class, 'show'])->name('detail');
     Route::post('/{murid}/nilai', [MuridTutorController::class, 'simpanNilaiIndividual'])->name('nilai.simpan');
+    Route::put('/{murid}/rapor/{rapor}', [MuridTutorController::class, 'perbaruiRaporWali'])->name('rapor.perbarui');
 });
 
 // 3. Bank Bahan & Modul Ajar Kurikulum Merdeka
 Route::prefix('bahan-ajar')->name('bahan_ajar.')->group(function () {
     Route::get('/', [BahanAjarTutorController::class, 'index'])->name('index');
     Route::post('/', [BahanAjarTutorController::class, 'simpan'])->name('simpan');
+    Route::put('/{bahanAjar}', [BahanAjarTutorController::class, 'perbarui'])->name('perbarui');
+    Route::delete('/{bahanAjar}', [BahanAjarTutorController::class, 'hapus'])->name('hapus');
+    Route::get('/{bahanAjar}/unduh', [BahanAjarTutorController::class, 'unduh'])->name('unduh');
 });
 
 // 4. Asesmen & Penilaian Nilai Akhir Semester (Kurikulum Merdeka)

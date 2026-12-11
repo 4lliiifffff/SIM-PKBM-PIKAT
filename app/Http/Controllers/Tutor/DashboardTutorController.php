@@ -6,12 +6,9 @@ namespace App\Http\Controllers\Tutor;
 
 use App\Http\Controllers\Controller;
 use App\Models\PenggajianTutor;
-use App\Models\Murid;
-use App\Models\RaporAkademik;
-use App\Models\Rombel;
 use App\Models\TahunAjaran;
+use App\Services\Akademik\LayananRuangLingkupTutor;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
 class DashboardTutorController extends Controller
@@ -19,45 +16,19 @@ class DashboardTutorController extends Controller
     /**
      * Menampilkan Dashboard Interaktif Portal Tutor SIMPIKAT.
      */
-    public function __invoke(): View
+    public function __invoke(LayananRuangLingkupTutor $ruangLingkup): View
     {
         $user = Auth::user();
         $tahunAktif = TahunAjaran::where('is_aktif', true)->first();
 
-        // 1. Ambil daftar tugas mengajar (rombel & mapel)
-        $tugasMengajar = DB::table('rombel_mata_pelajaran')
-            ->join('rombel', 'rombel.id', '=', 'rombel_mata_pelajaran.rombel_id')
-            ->join('mata_pelajaran', 'mata_pelajaran.id', '=', 'rombel_mata_pelajaran.mata_pelajaran_id')
-            ->leftJoin('tahun_ajaran', 'tahun_ajaran.id', '=', 'rombel.tahun_ajaran_id')
-            ->where(function ($q) use ($user) {
-                $q->where('rombel_mata_pelajaran.tutor_id', $user->id)
-                    ->orWhere('rombel.tutor_id', $user->id);
-            })
-            ->select(
-                'rombel.id as rombel_id',
-                'rombel.nama_rombel',
-                'rombel.program',
-                'rombel.tingkat',
-                'mata_pelajaran.id as mapel_id',
-                'mata_pelajaran.nama_mapel',
-                'mata_pelajaran.kode_mapel',
-                'mata_pelajaran.kkm'
-            )
-            ->distinct()
-            ->get();
-
+        // 1. Daftar tugas mengajar (rombel wali + rombel pengampu mapel) dari SSOT
+        $tugasMengajar = $ruangLingkup->tugasMengajar($user);
         $totalRombelMengajar = $tugasMengajar->pluck('rombel_id')->unique()->count();
         $totalMapelMengajar = $tugasMengajar->pluck('mapel_id')->unique()->count();
 
-        // 2. Ambil Murid yang dibimbing langsung
-        $muridBimbingan = Murid::with(['rombel', 'wali'])
-            ->where(function ($q) use ($user) {
-                $q->where('tutor_id', $user->id)
-                    ->orWhereHas('rombel', function ($r) use ($user) {
-                        $r->where('tutor_id', $user->id);
-                    });
-            })
-            ->where(fn ($q) => $q->where('status_murid', 'aktif')->orWhere('status_siswa', 'aktif')->orWhereNull('status_murid'))
+        // 2. Murid binaan (Wali Rombel + Pembimbing Langsung + Pengampu Mapel) dari SSOT
+        $muridBimbingan = $ruangLingkup->queryMuridBinaan($user, true)
+            ->with(['rombel.tahunAjaran', 'wali', 'rapor.rombel', 'rapor.tahunAjaran'])
             ->orderBy('nama_lengkap', 'asc')
             ->get();
 
@@ -65,23 +36,21 @@ class DashboardTutorController extends Controller
         $totalMuridBimbingan = $muridBimbingan->count();
         $totalMuridAbk = $muridBimbingan->where('is_abk', true)->count();
 
+        // 3. Progres pengisian nilai akurat berbasis pasangan (Rombel x Mapel x Murid)
+        $progressPenilaian = $ruangLingkup->hitungProgressPenilaian($user, $tugasMengajar);
+        $totalRaporWajib = $progressPenilaian['target_entri'];
+        $totalRaporTerisi = $progressPenilaian['terisi_entri'];
 
-        // 3. Status Evaluasi Penilaian Semester Aktif
-        $rombelIds = $tugasMengajar->pluck('rombel_id')->unique();
-        $totalRaporWajib = RaporAkademik::whereIn('rombel_id', $rombelIds)->count();
-        $totalRaporTerisi = DB::table('nilai_akademik')
-            ->where('tutor_id', $user->id)
-            ->count();
+        // 4. Daftar e-Rapor perwalian yang dikembalikan Kepala Sekolah untuk revisi
+        $raporPerluRevisi = $ruangLingkup->raporPerluRevisi($user);
 
-        // 4. Data Honorarium Terakhir yang disetujui/dibayar
+        // 5. Data Honorarium Terakhir yang disetujui atau dibayarkan
         $slipTerakhir = PenggajianTutor::with('sk')
             ->where('tutor_id', $user->id)
             ->whereIn('status', ['disetujui', 'dibayarkan'])
             ->latest('periode_tahun')
             ->latest('periode_bulan')
             ->first();
-
-        $wargaBelajarBimbingan = $muridBimbingan;
 
         return view('tutor.dashboard', compact(
             'user',
@@ -93,8 +62,10 @@ class DashboardTutorController extends Controller
             'wargaBelajarBimbingan',
             'totalMuridBimbingan',
             'totalMuridAbk',
+            'progressPenilaian',
             'totalRaporWajib',
             'totalRaporTerisi',
+            'raporPerluRevisi',
             'slipTerakhir'
         ));
     }

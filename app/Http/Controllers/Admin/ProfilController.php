@@ -46,21 +46,52 @@ class ProfilController extends Controller
     {
         $user = auth()->user();
 
-        $request->validate([
+        $rules = [
             'nama' => ['required', 'string', 'max:100'],
             'email' => ['required', 'email', 'max:150', 'unique:pengguna,email,'.$user->id],
             'foto' => ['nullable', 'image', 'mimes:jpeg,png,webp,gif', 'max:2048'],
             'nomor_nuptk' => ['nullable', 'string', 'max:50'],
             'institusi_pendidikan' => ['nullable', 'string', 'max:150'],
-        ]);
-
-        $data = $request->only('nama', 'email', 'nomor_nuptk', 'institusi_pendidikan');
-        $lama = [
-            'nama' => $user->nama,
-            'email' => $user->email,
-            'nomor_nuptk' => $user->nomor_nuptk,
-            'institusi_pendidikan' => $user->institusi_pendidikan,
         ];
+
+        $isPtk = $user->isTutor() || $user->isKepalaSekolah() || $user->isAdmin();
+        if ($isPtk) {
+            $rules['pendidikan_terakhir'] = ['nullable', 'in:SMA/SMK,D1,D2,D3,D4,S1,S2,S3'];
+            $rules['gelar_akademik'] = ['nullable', 'string', 'max:50'];
+            $rules['tahun_lulus_pendidikan'] = ['nullable', 'integer', 'min:1970', 'max:'.((int) date('Y') + 1)];
+            $rules['pengalaman_tahun'] = ['nullable', 'integer', 'min:0', 'max:60'];
+        }
+
+        $request->validate($rules);
+
+        $kolomProfil = ['nama', 'email', 'nomor_nuptk', 'institusi_pendidikan'];
+        if ($isPtk) {
+            $kolomProfil = array_merge($kolomProfil, [
+                'pendidikan_terakhir',
+                'gelar_akademik',
+                'tahun_lulus_pendidikan',
+                'pengalaman_tahun',
+            ]);
+        }
+
+        // Hanya masukkan kolom yang dikirim dari form agar form profil non-PTK tidak menimpa data yang sudah ada dengan null
+        $data = [];
+        $lama = [];
+        foreach ($kolomProfil as $kolom) {
+            if ($request->has($kolom) || in_array($kolom, ['nama', 'email'], true)) {
+                $nilai = $request->input($kolom);
+                if (in_array($kolom, ['tahun_lulus_pendidikan', 'pengalaman_tahun'], true)) {
+                    $nilai = ($nilai === '' || $nilai === null) ? null : (int) $nilai;
+                } elseif (is_string($nilai)) {
+                    $nilai = trim($nilai);
+                    if ($nilai === '' && ! in_array($kolom, ['nama', 'email'], true)) {
+                        $nilai = null;
+                    }
+                }
+                $data[$kolom] = $nilai;
+                $lama[$kolom] = $user->{$kolom};
+            }
+        }
 
         if ($request->hasFile('foto')) {
             // Hapus foto lama jika ada

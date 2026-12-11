@@ -677,4 +677,70 @@ class Murid extends Model
         return $this->id;
     }
 
+    /**
+     * SSOT nama kontak Orang Tua / Wali murid untuk Portal Tutor, Admin, dan Kesiswaan.
+     */
+    public function getNamaKontakWaliAttribute(): string
+    {
+        $nama = $this->relationLoaded('wali') ? $this->wali?->nama : null;
+        if (! empty($nama)) {
+            return (string) $nama;
+        }
+
+        foreach ([$this->nama_wali, $this->nama_ayah, $this->nama_ibu] as $kandidat) {
+            if (! empty($kandidat)) {
+                return (string) $kandidat;
+            }
+        }
+
+        return 'Orang Tua / Wali';
+    }
+
+    /**
+     * SSOT nomor telepon/WhatsApp Orang Tua / Wali murid (membaca kolom aktual tabel murid, bukan tabel pengguna).
+     */
+    public function getNomorWaWaliEfektifAttribute(): ?string
+    {
+        foreach ([
+            $this->nomor_wa_orangtua,
+            $this->telepon_wali,
+            $this->telepon_ayah,
+            $this->telepon_ibu,
+            $this->nomor_wa,
+        ] as $kandidat) {
+            $bersih = trim((string) ($kandidat ?? ''));
+            if ($bersih !== '') {
+                return $bersih;
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * Format nomor WhatsApp internasional (62xxx) siap dipakai pada tautan wa.me.
+     */
+    public function getNomorWaWaliInternasionalAttribute(): ?string
+    {
+        $nomor = $this->nomor_wa_wali_efektif;
+        if (empty($nomor)) {
+            return null;
+        }
+
+        $digit = preg_replace('/[^0-9]/', '', $nomor) ?? '';
+        if ($digit === '') {
+            return null;
+        }
+
+        if (str_starts_with($digit, '0')) {
+            return '62'.substr($digit, 1);
+        }
+
+        if (str_starts_with($digit, '8')) {
+            return '62'.$digit;
+        }
+
+        return $digit;
+    }
+
 }

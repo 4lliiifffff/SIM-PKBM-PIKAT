@@ -11,6 +11,20 @@
 @endsection
 
 @section('konten')
+    @php
+        $daftarJenis = $daftarJenis ?? \App\Http\Controllers\Tutor\BahanAjarTutorController::DAFTAR_JENIS;
+        $opsiMapelFilter = ['' => 'Semua Mata Pelajaran'];
+        $opsiMapelForm = [];
+        foreach ($daftarMapel as $mp) {
+            $labelMp = $mp->nama_mapel.' ('.$mp->kode_mapel.')';
+            $opsiMapelFilter[(string) $mp->id] = $labelMp;
+            $opsiMapelForm[(string) $mp->id] = $labelMp;
+        }
+        $opsiJenisFilter = array_merge(['' => 'Semua Format'], $daftarJenis);
+        $namaUserAktif = mb_strtolower(trim((string) (Auth::user()->nama ?? '')));
+        $mapelDiampuArray = $mapelDiampuIds->map(fn ($id) => (int) $id)->all();
+    @endphp
+
     {{-- Header Halaman --}}
     <div class="mb-6 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
         <div>
@@ -21,8 +35,15 @@
                 Perangkat ajar digital Kurikulum Merdeka Fase A s.d. F untuk pembelajaran Pendidikan Kesetaraan.
             </p>
         </div>
-        <div class="flex items-center gap-3">
-            <x-komponen.ui.tombol tipe="button" varian="primary" ukuran="md" ikon="plus" onclick="document.getElementById('modal-unggah-modul').showModal()" @click="$dispatch('buka-modal-unggah-modul')">
+        <div class="flex flex-col sm:flex-row items-center gap-2.5 w-full md:w-auto">
+            <x-komponen.ui.tombol
+                tipe="button"
+                varian="primary"
+                ukuran="md"
+                ikon="plus"
+                onclick="document.getElementById('modal-unggah-modul').showModal()"
+                kelas="w-full sm:w-auto justify-center min-h-[44px]"
+            >
                 Unggah Modul Baru
             </x-komponen.ui.tombol>
         </div>
@@ -40,45 +61,40 @@
                     type="text"
                     name="q"
                     value="{{ request('q') }}"
-                    placeholder="Cari judul modul atau materi..."
-                    class="w-full pl-9 pr-3 py-2 text-xs border border-surface-border rounded-xl bg-white text-ink-900 focus:outline-none focus:border-ink-900 focus:ring-1 focus:ring-ink-900 placeholder-muted-400"
+                    placeholder="Cari judul modul atau penyusun..."
+                    class="w-full pl-9 pr-3 py-2 text-xs border border-surface-border rounded-xl bg-white text-ink-900 focus:outline-none focus:border-ink-900 focus:ring-1 focus:ring-ink-900 placeholder-muted-400 min-h-[42px]"
                 />
             </div>
 
-            {{-- Filter Mata Pelajaran --}}
+            {{-- Filter Mata Pelajaran (Dropdown Searchable) --}}
             <div>
-                <select name="mapel_id" class="w-full px-3 py-2 text-xs border border-surface-border rounded-xl bg-white text-ink-900 focus:outline-none focus:border-ink-900">
-                    <option value="">Semua Mata Pelajaran</option>
-                    @foreach($daftarMapel as $mapel)
-                        <option value="{{ $mapel->id }}" {{ request('mapel_id') == $mapel->id ? 'selected' : '' }}>
-                            {{ $mapel->nama_mapel }} ({{ $mapel->kode_mapel }})
-                        </option>
-                    @endforeach
-                </select>
+                <x-komponen.ui.dropdown-searchable
+                    name="mapel_id"
+                    :opsi="$opsiMapelFilter"
+                    :value="request('mapel_id', '')"
+                    placeholder="Semua Mata Pelajaran"
+                />
             </div>
 
-            {{-- Filter Jenis Modul --}}
+            {{-- Filter Jenis Modul (Dropdown Searchable) --}}
             <div>
-                <select name="jenis" class="w-full px-3 py-2 text-xs border border-surface-border rounded-xl bg-white text-ink-900 focus:outline-none focus:border-ink-900">
-                    <option value="">Semua Format</option>
-                    <option value="modul" {{ request('jenis') === 'modul' ? 'selected' : '' }}>Modul Kurikulum</option>
-                    <option value="buku" {{ request('jenis') === 'buku' ? 'selected' : '' }}>Buku Teks Murid</option>
-                    <option value="lks" {{ request('jenis') === 'lks' ? 'selected' : '' }}>Lembar Kerja (LKS)</option>
-                    <option value="digital" {{ request('jenis') === 'digital' ? 'selected' : '' }}>Bahan Digital</option>
-                    <option value="lainnya" {{ request('jenis') === 'lainnya' ? 'selected' : '' }}>Lainnya</option>
-                </select>
+                <x-komponen.ui.dropdown-searchable
+                    name="jenis"
+                    :opsi="$opsiJenisFilter"
+                    :value="request('jenis', '')"
+                    placeholder="Semua Format"
+                />
             </div>
 
             {{-- Tombol Filter --}}
-            <div class="flex items-center gap-2">
-                <button type="submit" class="flex-1 py-2 px-4 rounded-xl text-xs font-semibold bg-[#1B3A78] hover:bg-navy-900 text-white transition-colors shadow-2xs flex items-center justify-center gap-1.5 min-h-[38px] sm:min-h-0">
-                    <x-komponen.ikon nama="search" kelas="w-3.5 h-3.5" />
-                    <span>Filter</span>
-                </button>
+            <div class="flex flex-col sm:flex-row items-center gap-2">
+                <x-komponen.ui.tombol tipe="submit" varian="primary" ukuran="sm" ikon="search" kelas="w-full sm:flex-1 justify-center min-h-[44px]">
+                    Terapkan Filter
+                </x-komponen.ui.tombol>
                 @if(request()->hasAny(['q', 'mapel_id', 'jenis']))
-                    <a href="{{ route('tutor.bahan_ajar.index') }}" class="py-2 px-3 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 transition-colors flex items-center justify-center min-h-[38px] sm:min-h-0">
+                    <x-komponen.ui.tombol tautan="{{ route('tutor.bahan_ajar.index') }}" varian="secondary" ukuran="sm" kelas="w-full sm:w-auto justify-center min-h-[44px]">
                         Reset
-                    </a>
+                    </x-komponen.ui.tombol>
                 @endif
             </div>
         </form>
@@ -88,7 +104,10 @@
     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 mb-8">
         @forelse($daftarBahanAjar as $item)
             @php
-                $isMapelDiampu = in_array($item->mata_pelajaran_id, $mapelDiampuIds->toArray());
+                $isMapelDiampu = in_array((int) $item->mata_pelajaran_id, $mapelDiampuArray, true);
+                $isPenyusun = ! empty($item->pengarang) && mb_strtolower(trim((string) $item->pengarang)) === $namaUserAktif;
+                $bolehKelola = $isMapelDiampu || $isPenyusun;
+                $labelJenis = $daftarJenis[$item->jenis] ?? ucfirst((string) ($item->jenis ?? 'Modul'));
             @endphp
             <div class="bg-white border border-surface-border rounded-2xl p-5 shadow-xs hover:shadow-sm transition-all flex flex-col justify-between group">
                 <div>
@@ -97,7 +116,7 @@
                         <span class="inline-flex items-center px-2.5 py-1 rounded-lg text-[10px] font-bold uppercase font-mono {{ $isMapelDiampu ? 'bg-emerald-50 text-emerald-800 border border-emerald-200' : 'bg-slate-100 text-slate-700 border border-slate-200' }}">
                             {{ $item->mataPelajaran ? $item->mataPelajaran->nama_mapel : 'Umum' }}
                         </span>
-                        <span class="text-[11px] text-muted-400 font-medium">
+                        <span class="text-[11px] text-muted-400 font-medium font-mono">
                             {{ $item->tahun_terbit ?? date('Y') }}
                         </span>
                     </div>
@@ -109,40 +128,181 @@
 
                     {{-- Penulis & Penerbit --}}
                     <p class="text-xs text-muted-500 line-clamp-1 mb-3">
-                        Oleh: <span class="text-slate-700 font-medium">{{ $item->pengarang ?? 'PKBM Pintar Berbakat' }}</span>
+                        Oleh: <span class="text-slate-700 font-medium">{{ $item->pengarang ?? setting('nama_lembaga', 'PKBM Pintar Berbakat') }}</span>
                     </p>
 
                     {{-- Format / Jenis --}}
-                    <div class="flex items-center gap-2 text-[11px] text-muted-400 font-medium mb-4">
+                    <div class="flex flex-wrap items-center gap-2 text-[11px] text-muted-500 font-medium mb-4">
                         <span class="px-2 py-0.5 rounded bg-surface-base border border-surface-border">
-                            {{ $item->jenis ?? 'Modul' }}
+                            {{ $labelJenis }}
                         </span>
                         @if($isMapelDiampu)
-                            <span class="text-emerald-600 font-bold flex items-center gap-1">
+                            <span class="text-emerald-700 font-bold flex items-center gap-1">
                                 <x-komponen.ikon nama="check" kelas="w-3 h-3" />
-                                <span>Mata Pelajaran Anda</span>
+                                <span>Mapel Anda</span>
                             </span>
                         @endif
                     </div>
                 </div>
 
-                {{-- Footer Tombol Unduh / Buka --}}
-                <div class="pt-3 border-t border-surface-border flex items-center justify-between gap-2">
-                    <span class="text-[11px] text-muted-400 font-mono">
-                        {{ $item->dokumen_url ? 'PDF Digital' : 'Teks Kurikulum' }}
-                    </span>
-                    @if($item->dokumen_url)
-                        <a href="{{ $item->dokumen_url }}"
-                           target="_blank"
-                           class="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#1B3A78] hover:bg-navy-900 text-white shadow-2xs transition-colors min-h-[38px] sm:min-h-0">
-                            <x-komponen.ikon nama="file-pdf" kelas="w-3.5 h-3.5" />
-                            <span>Buka Modul</span>
-                        </a>
-                    @else
-                        <span class="text-xs text-muted-400 italic">Tanpa Berkas</span>
-                    @endif
+                {{-- Footer Tombol Unduh, Edit, & Hapus --}}
+                <div class="pt-3 border-t border-surface-border flex flex-col gap-2">
+                    <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2">
+                        @if($item->dokumen_url)
+                            <x-komponen.ui.tombol tautan="{{ route('tutor.bahan_ajar.unduh', $item->id) }}" varian="primary" ukuran="xs" ikon="download" kelas="w-full sm:w-auto justify-center min-h-[44px] sm:min-h-[36px]">
+                                Unduh Modul
+                            </x-komponen.ui.tombol>
+                        @else
+                            <span class="text-xs text-muted-400 italic py-1.5">Tanpa Berkas</span>
+                        @endif
+
+                        @if($bolehKelola)
+                            <div class="flex items-center gap-1.5 w-full sm:w-auto">
+                                <x-komponen.ui.tombol
+                                    tipe="button"
+                                    varian="secondary"
+                                    ukuran="xs"
+                                    ikon="pencil"
+                                    onclick="document.getElementById('modal-edit-modul-{{ $item->id }}').showModal()"
+                                    kelas="flex-1 sm:flex-initial justify-center min-h-[44px] sm:min-h-[36px]"
+                                >
+                                    Edit
+                                </x-komponen.ui.tombol>
+                                @php
+                                    $payloadHapusModul = json_encode([
+                                        'id' => 'hapus-bahan-ajar-tutor',
+                                        'judul' => 'Hapus Bahan Ajar?',
+                                        'pesan' => 'Anda yakin ingin menghapus modul "'.$item->judul.'"? Berkas yang dihapus tidak dapat dikembalikan.',
+                                        'url' => route('tutor.bahan_ajar.hapus', $item->id),
+                                        'method' => 'DELETE',
+                                        'tipe' => 'bahaya',
+                                        'teksKonfirm' => 'Ya, Hapus Modul',
+                                    ], JSON_UNESCAPED_UNICODE);
+                                @endphp
+                                <x-komponen.ui.tombol
+                                    tipe="button"
+                                    varian="danger"
+                                    ukuran="xs"
+                                    ikon="trash"
+                                    data-konfirmasi="{{ $payloadHapusModul }}"
+                                    onclick="window.bukaKonfirmasiGlobal(JSON.parse(this.dataset.konfirmasi))"
+                                    kelas="flex-1 sm:flex-initial justify-center min-h-[44px] sm:min-h-[36px]"
+                                >
+                                    Hapus
+                                </x-komponen.ui.tombol>
+                            </div>
+                        @endif
+                    </div>
                 </div>
             </div>
+
+            {{-- Modal Operasional Edit Bahan Ajar --}}
+            @if($bolehKelola)
+                <x-komponen.ui.modal-operasional
+                    id="modal-edit-modul-{{ $item->id }}"
+                    judul="Perbarui Bahan & Modul Ajar"
+                    subjudul="Perbarui metadata atau ganti berkas dokumen modul ajar."
+                    ikon="pencil"
+                    warnaIkon="navy"
+                    formAction="{{ route('tutor.bahan_ajar.perbarui', $item->id) }}"
+                    formMethod="PUT"
+                    enctype="multipart/form-data"
+                    teksSubmit="Simpan Perubahan"
+                    lebar="xl"
+                >
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-xs font-bold text-ink-900 mb-1">
+                                Mata Pelajaran Terkait <span class="text-rose-500">*</span>
+                            </label>
+                            <x-komponen.ui.dropdown-searchable
+                                name="mata_pelajaran_id"
+                                :opsi="$opsiMapelForm"
+                                :value="(string) $item->mata_pelajaran_id"
+                                placeholder="Pilih mata pelajaran..."
+                                :required="true"
+                            />
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold text-ink-900 mb-1">
+                                Judul Modul / Bahan Ajar <span class="text-rose-500">*</span>
+                            </label>
+                            <input
+                                type="text"
+                                name="judul"
+                                value="{{ $item->judul }}"
+                                required
+                                class="w-full px-3 py-2 text-xs border border-surface-border rounded-xl bg-white text-ink-900 focus:outline-none focus:border-ink-900 min-h-[42px]"
+                            />
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-xs font-bold text-ink-900 mb-1">
+                                    Format Modul <span class="text-rose-500">*</span>
+                                </label>
+                                <x-komponen.ui.dropdown-searchable
+                                    name="jenis"
+                                    :opsi="$daftarJenis"
+                                    :value="(string) ($item->jenis ?? 'modul')"
+                                    placeholder="Pilih format modul..."
+                                    :required="true"
+                                />
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-ink-900 mb-1">Tahun Terbit</label>
+                                <input
+                                    type="number"
+                                    name="tahun_terbit"
+                                    value="{{ $item->tahun_terbit ?? date('Y') }}"
+                                    min="2000"
+                                    max="{{ date('Y') + 1 }}"
+                                    class="w-full px-3 py-2 text-xs border border-surface-border rounded-xl bg-white text-ink-900 focus:outline-none focus:border-ink-900 min-h-[42px]"
+                                />
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-xs font-bold text-ink-900 mb-1">Penyusun / Pengarang</label>
+                                <input
+                                    type="text"
+                                    name="pengarang"
+                                    value="{{ $item->pengarang }}"
+                                    class="w-full px-3 py-2 text-xs border border-surface-border rounded-xl bg-white text-ink-900 focus:outline-none focus:border-ink-900 min-h-[42px]"
+                                />
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-ink-900 mb-1">Penerbit</label>
+                                <input
+                                    type="text"
+                                    name="penerbit"
+                                    value="{{ $item->penerbit }}"
+                                    class="w-full px-3 py-2 text-xs border border-surface-border rounded-xl bg-white text-ink-900 focus:outline-none focus:border-ink-900 min-h-[42px]"
+                                />
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold text-ink-900 mb-1">
+                                Ganti Berkas Modul (Opsional, PDF / DOC / DOCX)
+                            </label>
+                            <x-komponen.ui.drag-drop-upload
+                                id="berkas_edit_modul_{{ $item->id }}"
+                                name="berkas"
+                                accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+                                hint="Biarkan kosong jika tidak mengganti berkas. Format: PDF, DOC, DOCX (Maks. 20MB)"
+                                :maxSize="20"
+                                :required="false"
+                                :crop="false"
+                                :compress="false"
+                                height="h-24"
+                            />
+                        </div>
+                    </div>
+                </x-komponen.ui.modal-operasional>
+            @endif
         @empty
             <div class="col-span-full p-12 text-center text-muted-400 bg-white rounded-2xl border border-surface-border">
                 <x-komponen.ikon nama="book" kelas="w-12 h-12 mx-auto mb-3 opacity-40" />
@@ -150,8 +310,15 @@
                 <p class="text-xs text-muted-500 mt-1 max-w-sm mx-auto">
                     Belum ada bahan ajar yang terdaftar untuk filter ini. Silakan unggah modul kurikulum baru.
                 </p>
-                <div class="mt-4">
-                    <x-komponen.ui.tombol tipe="button" varian="primary" ukuran="sm" ikon="plus" @click="$dispatch('buka-modal-unggah-modul')">
+                <div class="mt-4 flex justify-center">
+                    <x-komponen.ui.tombol
+                        tipe="button"
+                        varian="primary"
+                        ukuran="sm"
+                        ikon="plus"
+                        onclick="document.getElementById('modal-unggah-modul').showModal()"
+                        kelas="w-full sm:w-auto justify-center min-h-[44px]"
+                    >
                         Unggah Modul Sekarang
                     </x-komponen.ui.tombol>
                 </div>
@@ -166,31 +333,31 @@
         </div>
     @endif
 
-    {{-- Modal Operasional: Unggah Modul Ajar Baru (Standardized Bottom Sheet di Mobile) --}}
+    {{-- Modal Operasional: Unggah Modul Ajar Baru --}}
     <x-komponen.ui.modal-operasional
         id="modal-unggah-modul"
-        eventTrigger="buka-modal-unggah-modul"
         judul="Unggah Bahan & Modul Ajar Baru"
         subjudul="Simpan lembar modul digital Kurikulum Merdeka untuk akses pembelajaran tutor dan murid."
+        ikon="upload"
+        warnaIkon="navy"
+        formAction="{{ route('tutor.bahan_ajar.simpan') }}"
+        formMethod="POST"
+        enctype="multipart/form-data"
+        teksSubmit="Simpan Modul"
+        lebar="xl"
     >
-        <form method="POST" action="{{ route('tutor.bahan_ajar.simpan') }}" enctype="multipart/form-data" class="space-y-4">
-            @csrf
-
-            {{-- Pilihan Mata Pelajaran (Searchable Dropdown) --}}
+        <div class="space-y-4">
+            {{-- Pilihan Mata Pelajaran --}}
             <div>
                 <label class="block text-xs font-bold text-ink-900 mb-1">
                     Mata Pelajaran Terkait <span class="text-rose-500">*</span>
                 </label>
-                @php
-                    $opsiMapel = $daftarMapel->map(function($m) {
-                        return ['nilai' => $m->id, 'label' => $m->nama_mapel . ' (' . $m->kode_mapel . ')'];
-                    })->toArray();
-                @endphp
                 <x-komponen.ui.dropdown-searchable
-                    nama="mata_pelajaran_id"
-                    :opsi="$opsiMapel"
+                    name="mata_pelajaran_id"
+                    :opsi="$opsiMapelForm"
+                    :value="old('mata_pelajaran_id', '')"
                     placeholder="Pilih mata pelajaran..."
-                    :diperlukan="true"
+                    :required="true"
                 />
             </div>
 
@@ -202,9 +369,10 @@
                 <input
                     type="text"
                     name="judul"
+                    value="{{ old('judul') }}"
                     required
                     placeholder="Contoh: Modul Bahasa Indonesia Fase E - Menulis Teks Negosiasi"
-                    class="w-full px-3 py-2 text-xs border border-surface-border rounded-xl bg-white text-ink-900 focus:outline-none focus:border-ink-900"
+                    class="w-full px-3 py-2 text-xs border border-surface-border rounded-xl bg-white text-ink-900 focus:outline-none focus:border-ink-900 min-h-[42px]"
                 />
             </div>
 
@@ -215,17 +383,11 @@
                         Format Modul <span class="text-rose-500">*</span>
                     </label>
                     <x-komponen.ui.dropdown-searchable
-                        nama="jenis"
-                        :opsi="[
-                            ['nilai' => 'modul', 'label' => 'Modul Kurikulum Merdeka'],
-                            ['nilai' => 'buku', 'label' => 'Buku Teks Murid'],
-                            ['nilai' => 'lks', 'label' => 'Lembar Kerja Murid (LKS)'],
-                            ['nilai' => 'digital', 'label' => 'Bahan Ajar Digital'],
-                            ['nilai' => 'lainnya', 'label' => 'Perangkat Ajar Lainnya'],
-                        ]"
+                        name="jenis"
+                        :opsi="$daftarJenis"
+                        :value="old('jenis', 'modul')"
                         placeholder="Pilih format modul..."
-                        :nilaiDipilih="old('jenis', 'modul')"
-                        :diperlukan="true"
+                        :required="true"
                     />
                 </div>
                 <div>
@@ -233,10 +395,10 @@
                     <input
                         type="number"
                         name="tahun_terbit"
-                        value="{{ date('Y') }}"
+                        value="{{ old('tahun_terbit', date('Y')) }}"
                         min="2000"
                         max="{{ date('Y') + 1 }}"
-                        class="w-full px-3 py-2 text-xs border border-surface-border rounded-xl bg-white text-ink-900 focus:outline-none focus:border-ink-900"
+                        class="w-full px-3 py-2 text-xs border border-surface-border rounded-xl bg-white text-ink-900 focus:outline-none focus:border-ink-900 min-h-[42px]"
                     />
                 </div>
             </div>
@@ -248,9 +410,9 @@
                     <input
                         type="text"
                         name="pengarang"
-                        value="{{ Auth::user()->nama }}"
+                        value="{{ old('pengarang', Auth::user()->nama) }}"
                         placeholder="Nama penyusun modul"
-                        class="w-full px-3 py-2 text-xs border border-surface-border rounded-xl bg-white text-ink-900 focus:outline-none focus:border-ink-900"
+                        class="w-full px-3 py-2 text-xs border border-surface-border rounded-xl bg-white text-ink-900 focus:outline-none focus:border-ink-900 min-h-[42px]"
                     />
                 </div>
                 <div>
@@ -258,17 +420,17 @@
                     <input
                         type="text"
                         name="penerbit"
-                        value="PKBM Pintar Berbakat"
+                        value="{{ old('penerbit', setting('nama_lembaga', 'PKBM Pintar Berbakat')) }}"
                         placeholder="Penerbit lembaga"
-                        class="w-full px-3 py-2 text-xs border border-surface-border rounded-xl bg-white text-ink-900 focus:outline-none focus:border-ink-900"
+                        class="w-full px-3 py-2 text-xs border border-surface-border rounded-xl bg-white text-ink-900 focus:outline-none focus:border-ink-900 min-h-[42px]"
                     />
                 </div>
             </div>
 
-            {{-- Berkas Upload (Menggunakan Komponen Standar Drag-Drop Upload) --}}
+            {{-- Berkas Upload --}}
             <div>
                 <label class="block text-xs font-bold text-ink-900 mb-1">
-                    Unggah Berkas Modul (PDF / DOCX) <span class="text-rose-500">*</span>
+                    Unggah Berkas Modul (PDF / DOC / DOCX) <span class="text-rose-500">*</span>
                 </label>
                 <x-komponen.ui.drag-drop-upload
                     id="berkas_modul_ajar_tutor"
@@ -285,16 +447,9 @@
                     <p class="text-[11px] text-rose-600 font-semibold mt-1">{{ $message }}</p>
                 @enderror
             </div>
-
-            {{-- Tombol Aksi Form --}}
-            <div class="pt-3 border-t border-surface-border flex flex-col sm:flex-row items-center justify-end gap-2">
-                <button type="button" @click="$dispatch('tutup-modal-unggah-modul')" class="w-full sm:w-auto px-4 py-2 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 transition-colors min-h-[44px] sm:min-h-0">
-                    Batal
-                </button>
-                <button type="submit" class="w-full sm:w-auto px-5 py-2 rounded-xl text-xs font-semibold bg-[#1B3A78] hover:bg-navy-900 text-white shadow-2xs transition-colors min-h-[44px] sm:min-h-0">
-                    Simpan Modul
-                </button>
-            </div>
-        </form>
+        </div>
     </x-komponen.ui.modal-operasional>
+
+    {{-- Modal Konfirmasi Hapus Standar --}}
+    <x-komponen.ui.modal-konfirmasi id="hapus-bahan-ajar-tutor" />
 @endsection

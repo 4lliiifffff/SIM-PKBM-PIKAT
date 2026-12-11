@@ -130,22 +130,39 @@ class SsoService
         }
 
         if ($pengguna->isTutor()) {
-            $rombelWali = Rombel::where('tutor_id', $pengguna->id)
-                ->with('tahunAjaran')
+            $ruangLingkupTutor = app(\App\Services\Akademik\LayananRuangLingkupTutor::class);
+            $semuaRombelIds = $ruangLingkupTutor->rombelDiampuIds($pengguna);
+
+            $mapelPerRombel = \Illuminate\Support\Facades\DB::table('rombel_mata_pelajaran')
+                ->join('mata_pelajaran', 'mata_pelajaran.id', '=', 'rombel_mata_pelajaran.mata_pelajaran_id')
+                ->where('rombel_mata_pelajaran.tutor_id', $pengguna->id)
+                ->select('rombel_mata_pelajaran.rombel_id', 'mata_pelajaran.nama_mapel')
                 ->get()
-                ->map(fn ($r) => [
-                    'id' => $r->id,
-                    'nama_rombel' => $r->nama_rombel,
-                    'program' => $r->program,
-                    'tingkat' => $r->tingkat,
-                    'tahun_ajaran' => $r->tahunAjaran?->nama,
-                ])
-                ->values()
-                ->toArray();
+                ->groupBy('rombel_id')
+                ->map(fn ($items) => $items->pluck('nama_mapel')->unique()->values()->all());
+
+            $daftarRombel = $semuaRombelIds->isNotEmpty()
+                ? Rombel::whereIn('id', $semuaRombelIds)
+                    ->with('tahunAjaran')
+                    ->orderBy('program')
+                    ->orderBy('tingkat')
+                    ->get()
+                    ->map(fn (Rombel $r) => [
+                        'id' => $r->id,
+                        'nama_rombel' => $r->nama_rombel,
+                        'program' => $r->program,
+                        'tingkat' => $r->tingkat,
+                        'tahun_ajaran' => $r->tahunAjaran?->nama,
+                        'sebagai_wali' => (int) $r->tutor_id === (int) $pengguna->id,
+                        'daftar_mapel' => $mapelPerRombel->get($r->id, []),
+                    ])
+                    ->values()
+                    ->toArray()
+                : [];
 
             return [
                 'peran_akademik' => 'tutor',
-                'daftar_rombel' => $rombelWali,
+                'daftar_rombel' => $daftarRombel,
             ];
         }
 

@@ -546,6 +546,12 @@ class KepalaSekolahDashboardController extends Controller
         if ($rapor->murid?->pengguna_id) {
             hapus_cache_badge_murid((int) $rapor->murid->pengguna_id);
         }
+        if ($rapor->rombel?->tutor_id) {
+            hapus_cache_badge_tutor((int) $rapor->rombel->tutor_id);
+        }
+        if ($rapor->murid?->tutor_id) {
+            hapus_cache_badge_tutor((int) $rapor->murid->tutor_id);
+        }
 
         $rapor->loadMissing(['murid.wali', 'murid.pengguna', 'tahunAjaran', 'rombel.waliTutor']);
         $namaMurid = $rapor->murid?->nama_lengkap ?? 'Murid';
@@ -608,6 +614,12 @@ class KepalaSekolahDashboardController extends Controller
         hapus_cache_badge_kepala_sekolah();
         if ($rapor->murid?->pengguna_id) {
             hapus_cache_badge_murid((int) $rapor->murid->pengguna_id);
+        }
+        if ($rapor->rombel?->tutor_id) {
+            hapus_cache_badge_tutor((int) $rapor->rombel->tutor_id);
+        }
+        if ($rapor->murid?->tutor_id) {
+            hapus_cache_badge_tutor((int) $rapor->murid->tutor_id);
         }
 
         $rapor->loadMissing(['murid', 'rombel.waliTutor', 'tahunAjaran']);
