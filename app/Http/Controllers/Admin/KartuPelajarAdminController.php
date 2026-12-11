@@ -52,6 +52,23 @@ class KartuPelajarAdminController extends Controller
     {
         $kartu = $service->terbitkanKartu($murid);
 
+        try {
+            $murid->pengguna?->notify(new \App\Notifications\NotifikasiSistem(
+                judul: 'Kartu Pelajar Digital Tersedia',
+                pesan: "Kartu Pelajar Digital resmi Anda (Nomor: {$kartu->nomor_kartu}) telah diterbitkan dan siap diunduh.",
+                tautan: route('murid.kartu'),
+                kategori: 'kesiswaan'
+            ));
+
+            $murid->wali?->notify(new \App\Notifications\NotifikasiSistem(
+                judul: "Kartu Pelajar {$murid->nama_lengkap} Tersedia",
+                pesan: "Kartu Pelajar Digital atas nama {$murid->nama_lengkap} (Nomor: {$kartu->nomor_kartu}) telah diterbitkan.",
+                tautan: route('orangtua.kartu', ['anak_id' => $murid->id]),
+                kategori: 'kesiswaan'
+            ));
+        } catch (\Throwable) {
+        }
+
         return back()->with('sukses', "Kartu Pelajar Digital berhasil diterbitkan untuk {$murid->nama_lengkap} (Nomor: {$kartu->nomor_kartu}).");
     }
 

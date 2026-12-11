@@ -22,9 +22,14 @@
             </p>
         </div>
         @if($rombelAktif)
-            <div class="inline-flex items-center gap-2 px-3.5 py-2 bg-indigo-50 border border-indigo-200 rounded-2xl text-xs font-semibold text-indigo-900">
-                <x-komponen.ikon nama="academic" kelas="w-4 h-4 text-indigo-700" />
-                <span>Rombel: {{ $rombelAktif->nama_rombel }}</span>
+            <div class="inline-flex flex-wrap items-center gap-2">
+                <div class="inline-flex items-center gap-2 px-3.5 py-2 bg-indigo-50 border border-indigo-200 rounded-2xl text-xs font-semibold text-indigo-900">
+                    <x-komponen.ikon nama="academic" kelas="w-4 h-4 text-indigo-700" />
+                    <span>Rombel: {{ $rombelAktif->nama_rombel }}</span>
+                </div>
+                <span class="inline-flex items-center px-3 py-2 bg-surface-muted border border-surface-border rounded-2xl text-xs font-bold font-mono text-ink-900">
+                    {{ $daftarBahanAjar->total() }} Modul
+                </span>
             </div>
         @endif
     </div>
@@ -114,7 +119,7 @@
             <p class="text-xs text-muted-600 leading-relaxed mb-6">
                 Tidak ada materi belajar yang cocok dengan kriteria pencarian Anda. Coba ubah kata kunci atau pilih semua mata pelajaran.
             </p>
-            <x-komponen.ui.tombol tautan="{{ route('murid.bahan_ajar.index') }}" varian="secondary" ukuran="md" kelas="w-full justify-center">
+            <x-komponen.ui.tombol tautan="{{ route('murid.bahan_ajar.index') }}" varian="secondary" ukuran="md" kelas="w-full justify-center min-h-[44px]">
                 Tampilkan Semua Bahan Ajar
             </x-komponen.ui.tombol>
         </div>

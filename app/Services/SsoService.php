@@ -98,32 +98,23 @@ class SsoService
     {
         if ($pengguna->isMurid()) {
             $murid = $pengguna->murid;
-            if (! $murid) {
+            if (! $murid && ! empty($pengguna->email)) {
                 $murid = Murid::where('pengguna_id', $pengguna->id)
                     ->orWhere('email', $pengguna->email)
                     ->first();
             }
 
-            // Cari data rombel dari rapor akademik terbaru
+            // Gunakan SSOT rombelAktif() agar format program panjang (mis. "Paket C (Setara SMA)") tetap terpetakan
+            $rombel = $murid?->rombelAktif();
             $raporTerakhir = $murid?->raporAkademik()
                 ->latest('id')
-                ->with('rombel.tahunAjaran')
+                ->with('tahunAjaran')
                 ->first();
+            $tahunAjaran = $raporTerakhir?->tahunAjaran ?? $rombel?->tahunAjaran;
 
-            $rombel = $raporTerakhir?->rombel;
-            $tahunAjaran = $raporTerakhir?->tahunAjaran;
-
-            // Jika belum memiliki rapor, cari rombel yang cocok berdasarkan program dan tingkat
-            if (! $rombel && $murid && $murid->program_pendidikan) {
-                $rombel = Rombel::where('program', $murid->program_pendidikan)
-                    ->where('tingkat', $murid->tingkat_kelas)
-                    ->latest('id')
-                    ->with('tahunAjaran')
-                    ->first();
-                $tahunAjaran = $rombel?->tahunAjaran;
-            }
-
-            $program = $murid?->program_pendidikan ?? 'Kesetaraan';
+            $program = $murid?->program_pendidikan
+                ? Murid::normalisasiProgramDasar($murid->program_pendidikan)
+                : 'Kesetaraan';
             $tingkat = (string) ($murid?->tingkat_kelas ?? '');
             $namaRombel = $rombel?->nama_rombel ?? trim("{$program} Kelas {$tingkat}");
 

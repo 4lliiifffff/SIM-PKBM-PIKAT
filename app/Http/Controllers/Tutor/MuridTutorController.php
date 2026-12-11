@@ -180,9 +180,14 @@ class MuridTutorController extends Controller
             })->get();
         }
 
-        // Jika masih kosong, fallback ke mapel program murid
-        if ($mapelDiampu->isEmpty()) {
-            $mapelDiampu = MataPelajaran::where('program', $murid->program_pendidikan)->get();
+        // Jika masih kosong, fallback ke mapel program dasar murid (mendukung format PMB panjang)
+        if ($mapelDiampu->isEmpty() && ! empty($murid->program_pendidikan)) {
+            $programDasar = Murid::normalisasiProgramDasar($murid->program_pendidikan);
+            $mapelDiampu = MataPelajaran::where(function ($q) use ($programDasar, $murid) {
+                $q->where('program', $programDasar)
+                    ->orWhere('program', $murid->program_pendidikan)
+                    ->orWhere('program', 'like', $programDasar.'%');
+            })->get();
         }
 
         return view('tutor.murid.detail', compact('murid', 'mapelDiampu'));
@@ -239,7 +244,22 @@ class MuridTutorController extends Controller
                 'nilai_keterampilan' => (int) $validated['nilai_keterampilan'],
                 'predikat_keterampilan' => $predikatKeterampilan,
                 'nilai_sikap' => $validated['nilai_sikap'],
+                'sikap_dalam_mapel' => $validated['nilai_sikap'],
+                'sikap_antar_mapel' => $validated['nilai_sikap'],
                 'deskripsi_capaian' => $validated['deskripsi_capaian'] ?? '',
+            ]
+        );
+
+        \App\Models\LogAudit::catat(
+            tindakan: 'simpan_nilai_individual_tutor',
+            modul: 'akademik',
+            targetId: $rapor->id,
+            baru: [
+                'murid_id' => $murid->id,
+                'mata_pelajaran_id' => $mapel->id,
+                'nilai_pengetahuan' => (int) $validated['nilai_pengetahuan'],
+                'nilai_keterampilan' => (int) $validated['nilai_keterampilan'],
+                'nilai_sikap' => $validated['nilai_sikap'],
             ]
         );
 

@@ -17,8 +17,21 @@
 
 @section('konten')
     <div class="flex flex-col items-center justify-center p-2 sm:p-4">
-        
-        @if($kartu && $kartu->status === 'aktif')
+
+        @if(!$murid)
+            <div class="bg-white rounded-2xl border border-surface-border p-8 sm:p-10 max-w-[28rem] text-center shadow-xs">
+                <div class="w-16 h-16 rounded-full bg-amber-50 text-amber-700 border border-amber-200 flex items-center justify-center mx-auto mb-6">
+                    <x-komponen.ikon nama="information-circle" kelas="w-8 h-8" />
+                </div>
+                <h2 class="text-lg font-bold text-ink-900 mb-2">Data Buku Induk Belum Terhubung</h2>
+                <p class="text-xs text-muted-600 leading-relaxed mb-6">
+                    Kartu pelajar digital hanya dapat diterbitkan setelah akun Anda ditautkan ke data Buku Induk Murid oleh Bagian Tata Usaha.
+                </p>
+                <x-komponen.ui.tombol tautan="{{ route('murid.dashboard') }}" varian="secondary" ukuran="md" kelas="w-full justify-center min-h-[44px]">
+                    Kembali ke Dashboard
+                </x-komponen.ui.tombol>
+            </div>
+        @elseif($kartu && $kartu->status === 'aktif')
             {{-- Header Teks Ringkas --}}
             <div class="text-center mb-6 max-w-lg">
                 <span class="px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-navy-50 text-navy-800 border border-navy-200">
@@ -40,12 +53,9 @@
             {{-- Dynamic PDF Export Container (Off-Screen untuk html2pdf) --}}
             <div style="position: absolute; left: -9999px; top: -9999px; pointer-events: none; width: 85.6mm;">
                 <div id="pdf-print-container">
-                    {{-- Sisi Depan Cetak --}}
                     <div id="print-front" style="width: 85.6mm; height: 53.98mm; overflow: hidden; margin: 0; padding: 0;">
                         <x-komponen.kartu-pelajar-id1 :kartu="$kartu" :murid="$murid" mode="depan" />
                     </div>
-
-                    {{-- Sisi Belakang Cetak --}}
                     <div id="print-back" style="width: 85.6mm; height: 53.98mm; overflow: hidden; margin: 0; padding: 0; page-break-before: always;">
                         <x-komponen.kartu-pelajar-id1 :kartu="$kartu" :murid="$murid" mode="belakang" />
                     </div>
@@ -64,7 +74,7 @@
                 </div>
                 <div class="bg-surface-base border border-surface-border rounded-xl p-3.5 text-center text-xs text-muted-600 leading-relaxed max-w-md">
                     <p>
-                        <strong>Informasi:</strong> Kartu ini telah dilengkapi Nomor Induk Siswa (NIS), NISN Dapodik, Nomor Register Buku Induk Abadi, serta stempel pengesahan dokumen resmi PKBM Pintar Berbakat.
+                        <strong>Informasi:</strong> Kartu ini dilengkapi Nomor Induk Siswa (NIS), NISN Dapodik, Nomor Register Buku Induk Abadi, serta stempel pengesahan dokumen resmi PKBM Pintar Berbakat.
                     </p>
                 </div>
             </div>
@@ -75,7 +85,6 @@
                     const btnFlip = document.getElementById('btn-card-rotate');
                     const btnPdf = document.getElementById('btn-download-pdf');
 
-                    // Toggle flip kartu
                     const toggleFlip = () => {
                         if (rotator) {
                             rotator.classList.toggle('flipped');
@@ -89,7 +98,6 @@
                         });
                     }
 
-                    // Ekspor ke format PDF 2 Halaman Duplex Standar ID-1
                     if (btnPdf) {
                         btnPdf.addEventListener('click', (e) => {
                             e.stopPropagation();
@@ -112,37 +120,47 @@
                             const element = document.getElementById('pdf-print-container');
                             const originalContent = btnPdf.innerHTML;
 
-                            btnPdf.innerHTML = "<span>Sedang Menyiapkan Dokumen PDF</span>";
+                            btnPdf.innerHTML = '<span>Sedang Menyiapkan Dokumen PDF</span>';
                             btnPdf.disabled = true;
 
                             html2pdf().set(opt).from(element).save().then(() => {
                                 btnPdf.innerHTML = originalContent;
                                 btnPdf.disabled = false;
                             }).catch((err) => {
-                                console.error("Kesalahan pembuatan PDF:", err);
+                                console.error('Kesalahan pembuatan PDF:', err);
                                 btnPdf.innerHTML = originalContent;
                                 btnPdf.disabled = false;
-                                alert("Terjadi kendala saat mengunduh PDF kartu pelajar. Silakan coba kembali.");
+                                window.dispatchEvent(new CustomEvent('notifikasi', {
+                                    detail: {
+                                        tipe: 'error',
+                                        pesan: 'Terjadi kendala saat mengunduh PDF kartu pelajar. Silakan coba kembali.'
+                                    }
+                                }));
                             });
                         });
                     }
                 });
             </script>
         @else
-            {{-- Peringatan jika kartu belum diterbitkan --}}
             <div class="bg-white rounded-2xl border border-surface-border p-8 sm:p-10 max-w-[28rem] text-center shadow-xs">
                 <div class="w-16 h-16 rounded-full bg-status-warning-bg text-status-warning border border-status-warning-border flex items-center justify-center mx-auto mb-6">
                     <x-komponen.ikon nama="alert" kelas="w-8 h-8" />
                 </div>
-                <h2 class="text-lg font-bold text-ink-900 mb-2">Kartu Belum Diterbitkan</h2>
+                <h2 class="text-lg font-bold text-ink-900 mb-2">
+                    {{ $kartu ? 'Status Kartu Pelajar Nonaktif' : 'Kartu Belum Diterbitkan' }}
+                </h2>
                 <p class="text-xs text-muted-600 leading-relaxed mb-6">
-                    Kartu pelajar digital Anda saat ini belum diterbitkan oleh bagian tata usaha. Silakan hubungi bagian administrasi PKBM Pintar Berbakat untuk penerbitan kartu identitas resmi Anda.
+                    @if($kartu)
+                        Kartu pelajar digital Anda ({{ $kartu->nomor_kartu }}) saat ini berstatus <strong>{{ ucfirst((string) $kartu->status) }}</strong>. Silakan hubungi bagian tata usaha PKBM Pintar Berbakat untuk pembaruan status kartu Anda.
+                    @else
+                        Kartu pelajar digital Anda saat ini belum diterbitkan oleh bagian tata usaha. Silakan hubungi bagian administrasi PKBM Pintar Berbakat untuk penerbitan kartu identitas resmi Anda.
+                    @endif
                 </p>
                 <x-komponen.ui.tombol tautan="{{ route('murid.dashboard') }}" varian="secondary" ukuran="md" kelas="w-full justify-center min-h-[44px]">
                     Kembali ke Dashboard
                 </x-komponen.ui.tombol>
             </div>
         @endif
-        
+
     </div>
 @endsection

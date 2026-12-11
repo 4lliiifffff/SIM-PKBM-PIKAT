@@ -356,19 +356,46 @@ class BukuIndukAdminController extends Controller
 
     public function toggleKunci(Murid $murid): RedirectResponse
     {
-        $murid = $murid;
+        $statusBaru = ! $murid->is_dikunci;
         $murid->update([
-            'is_dikunci' => ! $murid->is_dikunci,
-            'dikunci_pada' => ! $murid->is_dikunci ? now() : null,
+            'is_dikunci' => $statusBaru,
+            'dikunci_pada' => $statusBaru ? now() : null,
         ]);
 
         LogAudit::catat(
-            tindakan: $murid->is_dikunci ? 'kunci_buku_induk' : 'buka_kunci_buku_induk',
+            tindakan: $statusBaru ? 'kunci_buku_induk' : 'buka_kunci_buku_induk',
             modul: 'buku_induk',
             targetId: $murid->id
         );
 
-        $status = $murid->is_dikunci ? 'dikunci & sah' : 'dibuka kembali (draft)';
+        hapus_cache_badge_murid($murid->pengguna_id ? (int) $murid->pengguna_id : null);
+
+        try {
+            $judulNotif = $statusBaru ? 'Berkas Buku Induk Disahkan & Dikunci' : 'Kunci Berkas Buku Induk Dibuka Kembali';
+            $pesanMurid = $statusBaru
+                ? 'Seluruh berkas kesiswaan Anda telah diverifikasi dan disahkan secara resmi oleh Bagian Tata Usaha.'
+                : 'Kunci berkas kesiswaan Anda dibuka kembali oleh Tata Usaha sehingga Anda dapat memperbarui dokumen yang diperlukan.';
+            $pesanWali = $statusBaru
+                ? "Berkas kesiswaan atas nama {$murid->nama_lengkap} telah diverifikasi dan disahkan resmi oleh Bagian Tata Usaha."
+                : "Kunci berkas kesiswaan atas nama {$murid->nama_lengkap} dibuka kembali oleh Tata Usaha untuk pembaruan dokumen.";
+
+            $murid->pengguna?->notify(new \App\Notifications\NotifikasiSistem(
+                judul: $judulNotif,
+                pesan: $pesanMurid,
+                tautan: route('murid.dokumen.index'),
+                kategori: 'kesiswaan'
+            ));
+
+            $murid->wali?->notify(new \App\Notifications\NotifikasiSistem(
+                judul: $judulNotif,
+                pesan: $pesanWali,
+                tautan: route('orangtua.dashboard'),
+                kategori: 'kesiswaan'
+            ));
+        } catch (\Throwable) {
+        }
+
+        $status = $statusBaru ? 'dikunci & sah' : 'dibuka kembali (draft)';
 
         return back()->with('sukses', "Status berkas murid berhasil diubah menjadi {$status}.");
     }

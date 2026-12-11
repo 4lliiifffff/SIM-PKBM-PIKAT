@@ -244,23 +244,33 @@ class OrangTuaPendaftaranController extends Controller
         }
 
         $validJenis = implode(',', array_keys(DokumenMurid::DAFTAR_JENIS_DOKUMEN));
+        $jenisKode = DokumenMurid::normalisasiKodeJenis((string) $request->input('jenis_dokumen'));
+        $adalahPasfoto = $jenisKode === 'pasfoto';
+
+        $aturanBerkas = $adalahPasfoto
+            ? ['required', 'file', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048']
+            : ['required', 'file', 'mimes:jpg,jpeg,png,webp,pdf,docx', 'max:5120'];
 
         $request->validate([
             'jenis_dokumen' => ['required', 'string', 'in:'.$validJenis],
-            'berkas' => ['required', 'file', 'mimes:jpg,jpeg,png,webp,pdf,docx', 'max:5120'],
+            'berkas' => $aturanBerkas,
         ], [
             'jenis_dokumen.required' => 'Pilih jenis dokumen terlebih dahulu.',
             'berkas.required' => 'Berkas dokumen wajib diunggah.',
-            'berkas.mimes' => 'Format berkas harus berupa JPG, PNG, WebP, PDF, atau DOCX.',
-            'berkas.max' => 'Ukuran berkas maksimal 5 MB.',
+            'berkas.image' => 'Pasfoto resmi wajib berupa berkas gambar (JPG, PNG, atau WebP).',
+            'berkas.mimes' => $adalahPasfoto
+                ? 'Format pasfoto resmi hanya menerima gambar JPG, PNG, atau WebP.'
+                : 'Format berkas harus berupa JPG, PNG, WebP, PDF, atau DOCX.',
+            'berkas.max' => $adalahPasfoto
+                ? 'Ukuran pasfoto resmi maksimal 2 MB.'
+                : 'Ukuran berkas maksimal 5 MB.',
         ]);
 
         $file = $request->file('berkas');
         $namaBerkas = $file->getClientOriginalName();
         $format = $file->getClientOriginalExtension();
-        $jenisKode = DokumenMurid::normalisasiKodeJenis((string) $request->jenis_dokumen);
 
-        if ($jenisKode === 'pasfoto') {
+        if ($adalahPasfoto) {
             $webpService = new LayananKonversiWebp;
             $path = $webpService->konversiDanSimpan($file, 'pasfoto');
             $format = 'webp';
@@ -287,6 +297,10 @@ class OrangTuaPendaftaranController extends Controller
             targetId: $murid->id,
             baru: ['dokumen_id' => $dokumenBaru->id, 'jenis_dokumen' => $dokumenBaru->jenis_dokumen, 'nama_berkas' => $namaBerkas]
         );
+
+        if ($murid->pengguna_id) {
+            hapus_cache_badge_murid((int) $murid->pengguna_id);
+        }
 
         try {
             $admins = Pengguna::where('peran', 'admin')->where('status', 'aktif')->get();
@@ -339,6 +353,10 @@ class OrangTuaPendaftaranController extends Controller
             targetId: $murid->id,
             lama: ['dokumen_id' => $dokId, 'jenis_dokumen' => $labelDok]
         );
+
+        if ($murid->pengguna_id) {
+            hapus_cache_badge_murid((int) $murid->pengguna_id);
+        }
 
         return back()->with('sukses', 'Dokumen '.$labelDok.' berhasil dihapus.');
     }

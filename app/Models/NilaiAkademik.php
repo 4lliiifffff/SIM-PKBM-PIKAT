@@ -28,6 +28,43 @@ class NilaiAkademik extends Model
         'deskripsi_capaian',
     ];
 
+    /**
+     * Sinkronisasi otomatis 3 kolom sikap (nilai_sikap, sikap_dalam_mapel, sikap_antar_mapel)
+     * agar nilai sikap yang diinput Tutor maupun Admin tampil 100% seragam di Portal Murid dan Orang Tua.
+     */
+    protected static function booted(): void
+    {
+        static::saving(function (self $nilai): void {
+            $sikapUtama = $nilai->attributes['nilai_sikap'] ?? null;
+            $sikapDalam = $nilai->attributes['sikap_dalam_mapel'] ?? null;
+            $sikapAntar = $nilai->attributes['sikap_antar_mapel'] ?? null;
+
+            $nilaiRujukan = $sikapDalam ?: ($sikapUtama ?: $sikapAntar);
+
+            if ($nilaiRujukan !== null && $nilaiRujukan !== '') {
+                if (empty($sikapUtama)) {
+                    $nilai->attributes['nilai_sikap'] = $nilaiRujukan;
+                }
+                if (empty($sikapDalam)) {
+                    $nilai->attributes['sikap_dalam_mapel'] = $nilaiRujukan;
+                }
+                if (empty($sikapAntar)) {
+                    $nilai->attributes['sikap_antar_mapel'] = $nilaiRujukan;
+                }
+            }
+        });
+    }
+
+    public function getSikapDalamMapelEfektifAttribute(): string
+    {
+        return (string) ($this->sikap_dalam_mapel ?: ($this->nilai_sikap ?: 'B'));
+    }
+
+    public function getSikapAntarMapelEfektifAttribute(): string
+    {
+        return (string) ($this->sikap_antar_mapel ?: ($this->sikap_dalam_mapel ?: ($this->nilai_sikap ?: 'B')));
+    }
+
     public function raporAkademik(): BelongsTo
     {
         return $this->belongsTo(RaporAkademik::class, 'rapor_akademik_id');

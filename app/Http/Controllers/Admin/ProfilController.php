@@ -6,6 +6,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\LogAudit;
+use App\Models\Murid;
 use App\Models\PengaturanSitus;
 use App\Models\ProfilPimpinan;
 use App\Services\LayananKonversiWebp;
@@ -26,12 +27,19 @@ class ProfilController extends Controller
             'admin' => 'admin.profil',
             'kepala_sekolah' => 'admin.profil',
             'tutor' => 'tutor.profil',
-            'murid' => 'murid.profil',
+            'murid', 'peserta_didik' => 'murid.profil',
             'orang_tua' => 'orangtua.profil',
             default => 'admin.profil',
         };
 
-        return view($viewName, compact('user'));
+        $murid = null;
+        if ($user->isMurid()) {
+            $murid = Murid::with(['wali', 'rapor.rombel'])
+                ->where('pengguna_id', $user->id)
+                ->first();
+        }
+
+        return view($viewName, compact('user', 'murid'));
     }
 
     public function perbaruiProfil(Request $request): RedirectResponse
@@ -66,7 +74,26 @@ class ProfilController extends Controller
             $data['foto'] = $path;
         }
 
+        $pesanTambahan = '';
+        $muridTerkait = null;
+        if ($user->isMurid()) {
+            $muridTerkait = Murid::where('pengguna_id', $user->id)->first();
+            if ($muridTerkait && $muridTerkait->is_dikunci && trim((string) $data['nama']) !== trim((string) $muridTerkait->nama_lengkap)) {
+                $data['nama'] = $muridTerkait->nama_lengkap;
+                $pesanTambahan = ' Nama resmi dipertahankan sesuai Buku Induk yang telah dikunci Tata Usaha.';
+            }
+        }
+
         $user->update($data);
+
+        // Sinkronisasi balik ke Buku Induk Murid agar identitas lintas peran 100% seragam
+        if ($muridTerkait) {
+            $updateMurid = ['email' => $data['email']];
+            if (! $muridTerkait->is_dikunci) {
+                $updateMurid['nama_lengkap'] = $data['nama'];
+            }
+            $muridTerkait->update($updateMurid);
+        }
 
         // Sinkronisasi identitas resmi Kepala Sekolah ke Pengaturan Situs & Profil Pimpinan
         // agar seluruh dokumen cetak (e-Rapor, Kartu Pelajar, Audit Akreditasi, Dapodik) 100% seragam.
@@ -93,7 +120,7 @@ class ProfilController extends Controller
             baru: $data
         );
 
-        return back()->with('pesan_sukses', 'Profil pribadi Anda berhasil diperbarui.');
+        return back()->with('pesan_sukses', 'Profil pribadi Anda berhasil diperbarui.'.$pesanTambahan);
     }
 
     public function gantiPassword(Request $request): RedirectResponse

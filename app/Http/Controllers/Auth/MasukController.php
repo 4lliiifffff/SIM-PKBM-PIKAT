@@ -166,8 +166,8 @@ class MasukController extends Controller
             return $dashboardUrl;
         }
 
-        // Jika intended URL adalah area murid / murid, hanya izinkan Murid
-        if ((str_starts_with($path, '/murid') || str_starts_with($path, '/murid')) && ! $pengguna->isMurid()) {
+        // Jika intended URL adalah area murid / siswa, hanya izinkan Murid
+        if ((str_starts_with($path, '/murid') || str_starts_with($path, '/siswa')) && ! $pengguna->isMurid()) {
             return $dashboardUrl;
         }
 

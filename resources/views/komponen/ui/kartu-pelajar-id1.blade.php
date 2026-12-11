@@ -12,9 +12,20 @@
     $namaLembaga = setting('nama_lembaga', 'PKBM Pintar Berbakat');
     $alamatLembaga = setting('alamat_lembaga', 'Jl. Terusan Buah Batu No. 25, Kota Bandung, Jawa Barat');
     $telpLembaga = setting('telepon_lembaga', '(022) 730-1234');
-    $logoPath = 'PKBM Pintar Berbakat.jpg.jpeg';
-    $hasLogo = file_exists(storage_path('app/public/' . $logoPath));
-    $logoUrl = $hasLogo ? asset('storage/' . $logoPath) : null;
+    $namaKepsekKartu = nama_kepala_sekolah('Kepala Satuan PKBM');
+    $logoCms = setting('logo_lembaga');
+    $logoUrl = null;
+    if (! empty($logoCms) && \Illuminate\Support\Facades\Storage::disk('public')->exists($logoCms)) {
+        $logoUrl = asset('storage/' . $logoCms);
+    } elseif (file_exists(storage_path('app/public/PKBM Pintar Berbakat.jpg.jpeg'))) {
+        $logoUrl = asset('storage/PKBM Pintar Berbakat.jpg.jpeg');
+    }
+    $labelProgramKelas = $m
+        ? trim(\App\Models\Murid::normalisasiProgramDasar($m->program_pendidikan) . ($m->tingkat_kelas ? ' - Kelas ' . $m->tingkat_kelas : ''))
+        : '-';
+    $berlakuSampai = ($k && $k->tanggal_kadaluarsa)
+        ? \Illuminate\Support\Carbon::parse($k->tanggal_kadaluarsa)->translatedFormat('d M Y')
+        : null;
 @endphp
 
 @once
@@ -245,7 +256,7 @@
                                 <tr class="align-top">
                                     <td class="font-bold text-navy-800 py-[1.5px]">Kelas / Program</td>
                                     <td class="font-bold text-navy-800 py-[1.5px]">:</td>
-                                    <td class="font-bold text-slate-900 py-[1.5px]">{{ $m ? $m->program_pendidikan : '-' }}</td>
+                                    <td class="font-bold text-slate-900 py-[1.5px]">{{ $labelProgramKelas }}</td>
                                 </tr>
                                 <tr class="align-top">
                                     <td class="font-bold text-navy-800 py-[1.5px]">Alamat</td>
@@ -307,9 +318,7 @@
                     {{-- Stempel Validasi Resmi Lembaga (Tanpa QR) --}}
                     <div class="shrink-0 flex flex-col items-center justify-center gap-1 w-28 p-2.5 bg-white rounded-xl border border-slate-200 text-center shadow-2xs">
                         <div class="w-11 h-11 rounded-full border-2 border-dashed border-navy-800 flex items-center justify-center text-navy-800 mb-0.5">
-                            <svg class="w-6 h-6" fill="none" stroke="#1B3A78" viewBox="0 0 24 24" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                                <path d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
-                            </svg>
+                            <x-komponen.ikon nama="shield" kelas="w-6 h-6 text-[#1B3A78]" />
                         </div>
                         <p class="text-[7px] text-navy-800 font-black uppercase tracking-wider leading-tight">
                             DOKUMEN RESMI
@@ -317,9 +326,14 @@
                         <p class="text-[6px] text-slate-500 font-bold uppercase tracking-wider font-mono">
                             TERVALIDASI
                         </p>
-                        <p class="text-[5.5px] text-slate-400 font-sans mt-0.5">
-                            Kepala Satuan PKBM
+                        <p class="text-[5.5px] text-slate-500 font-semibold mt-0.5 truncate max-w-full" title="{{ $namaKepsekKartu }}">
+                            {{ $namaKepsekKartu }}
                         </p>
+                        @if($berlakuSampai)
+                            <p class="text-[5px] text-slate-400 font-mono">
+                                s.d. {{ $berlakuSampai }}
+                            </p>
+                        @endif
                     </div>
                 </div>
 
@@ -408,7 +422,7 @@
                     <tr style="vertical-align: top;">
                         <td style="font-weight: bold; color: #1B3A78; padding: 0.2mm 0;">Kelas</td>
                         <td style="width: 1.5mm; font-weight: bold; color: #1B3A78; padding: 0.2mm 0;">:</td>
-                        <td style="font-weight: 800; color: #1B3A78; padding: 0.2mm 0;">{{ $m ? $m->program_pendidikan : '-' }}</td>
+                        <td style="font-weight: 800; color: #1B3A78; padding: 0.2mm 0;">{{ $labelProgramKelas }}</td>
                     </tr>
                     <tr style="vertical-align: top;">
                         <td style="font-weight: bold; color: #1B3A78; padding: 0.2mm 0;">Alamat</td>
@@ -474,9 +488,7 @@
             {{-- Stempel Validasi Resmi (Tanpa QR) --}}
             <div style="width: 22mm; height: 26mm; text-align: center; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.6mm; background: #FFFFFF; padding: 1.5mm 1mm; border-radius: 1.5mm; border: 0.35mm solid #1B3A78; box-sizing: border-box; flex-shrink: 0; box-shadow: 0 1px 3px rgba(0,0,0,0.06);">
                 <div style="width: 7.5mm; height: 7.5mm; border: 0.35mm dashed #1B3A78; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #1B3A78; margin-bottom: 0.3mm; flex-shrink: 0;">
-                    <svg style="width: 4.2mm; height: 4.2mm;" fill="none" stroke="#1B3A78" viewBox="0 0 24 24" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
-                    </svg>
+                    <x-komponen.ikon nama="shield" kelas="w-4 h-4 text-[#1B3A78]" />
                 </div>
                 <p style="font-size: 1.35mm; font-weight: 900; margin: 0; color: #1B3A78; text-transform: uppercase; letter-spacing: 0.04mm; line-height: 1.1;">
                     DOKUMEN RESMI
@@ -484,9 +496,14 @@
                 <p style="font-size: 1.15mm; font-weight: 800; margin: 0; color: #475569; font-family: monospace; text-transform: uppercase;">
                     TERVALIDASI
                 </p>
-                <p style="font-size: 1.05mm; margin: 0.2mm 0 0 0; color: #64748B; font-weight: 600;">
-                    Kepala Satuan PKBM
+                <p style="font-size: 1mm; margin: 0.2mm 0 0 0; color: #475569; font-weight: 700; max-width: 20mm; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
+                    {{ $namaKepsekKartu }}
                 </p>
+                @if($berlakuSampai)
+                    <p style="font-size: 0.9mm; margin: 0; color: #64748B; font-family: monospace;">
+                        s.d. {{ $berlakuSampai }}
+                    </p>
+                @endif
             </div>
         </div>
 

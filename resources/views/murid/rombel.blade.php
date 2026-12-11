@@ -15,17 +15,17 @@
     <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-8">
         <div>
             <h1 class="text-3xl sm:text-4xl font-serif italic text-ink-900 tracking-tight">
-                Rombongan Belajar & Tutor Pengampu
+                Rombongan Belajar &amp; Tutor Pengampu
             </h1>
             <p class="text-xs sm:text-sm text-muted-600 font-medium mt-1">
-                Informasi kelas pembelajaran, wali rombel pendamping, jadwal mata pelajaran, dan rekan murid sekelas.
+                Informasi kelas pembelajaran, wali rombel pendamping, daftar mata pelajaran, KKM aktual, dan rekan murid sekelas.
             </p>
         </div>
-        <div class="flex flex-wrap gap-2.5">
-            <x-komponen.ui.tombol tautan="{{ route('murid.bahan_ajar.index') }}" varian="secondary" ukuran="sm" ikon="book">
+        <div class="flex flex-col sm:flex-row sm:items-center gap-2.5 w-full md:w-auto">
+            <x-komponen.ui.tombol tautan="{{ route('murid.bahan_ajar.index') }}" varian="secondary" ukuran="md" ikon="book" kelas="w-full sm:w-auto justify-center min-h-[44px]">
                 Lihat Modul Belajar
             </x-komponen.ui.tombol>
-            <x-komponen.ui.tombol tautan="{{ route('murid.raport') }}" varian="primary" ukuran="sm" ikon="document">
+            <x-komponen.ui.tombol tautan="{{ route('murid.raport') }}" varian="primary" ukuran="md" ikon="document" kelas="w-full sm:w-auto justify-center min-h-[44px]">
                 e-Rapor Rombel
             </x-komponen.ui.tombol>
         </div>
@@ -40,11 +40,18 @@
             <p class="text-xs text-muted-600 leading-relaxed mb-6">
                 Data penempatan rombongan belajar Anda sedang dipersiapkan oleh bagian tata usaha. Silakan koordinasi dengan pihak sekolah atau hubungi admin tata usaha.
             </p>
-            <x-komponen.ui.tombol tautan="{{ route('murid.dashboard') }}" varian="secondary" ukuran="md" kelas="w-full justify-center">
+            <x-komponen.ui.tombol tautan="{{ route('murid.dashboard') }}" varian="secondary" ukuran="md" kelas="w-full justify-center min-h-[44px]">
                 Kembali ke Dashboard
             </x-komponen.ui.tombol>
         </div>
     @else
+        @php
+            $waLembaga = preg_replace('/[^0-9]/', '', (string) (setting('whatsapp_lembaga') ?: setting('site_phone', '')));
+            if (str_starts_with($waLembaga, '0')) {
+                $waLembaga = '62' . substr($waLembaga, 1);
+            }
+        @endphp
+
         {{-- Banner Rombongan Belajar Aktif --}}
         <div class="bg-white rounded-3xl border border-surface-border p-6 sm:p-8 shadow-xs mb-8">
             <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6 pb-6 border-b border-surface-border">
@@ -60,39 +67,33 @@
                             {{ $rombel->nama_rombel }}
                         </h2>
                         <span class="text-xs text-muted-500 font-medium block mt-0.5">
-                            Tahun Ajaran: {{ $rombel->tahunAjaran ? $rombel->tahunAjaran->nama : 'Tahun Ajaran Aktif' }} (Semester {{ ucfirst($rombel->tahunAjaran->semester ?? 'Ganjil') }})
+                            Tahun Ajaran: {{ $rombel->tahunAjaran?->nama ?? 'Tahun Ajaran Aktif' }} (Semester {{ ucfirst((string) ($rombel->tahunAjaran?->semester ?? 'Ganjil')) }})
                         </span>
                     </div>
                 </div>
 
-                {{-- Kontak Wali Rombel --}}
+                {{-- Informasi Wali Rombel & Bantuan Layanan --}}
                 <div class="bg-surface-muted/60 border border-surface-border rounded-2xl p-4 sm:p-5 flex items-center justify-between gap-4 max-w-md w-full">
-                    <div>
+                    <div class="min-w-0">
                         <span class="text-[10px] font-bold text-muted-400 uppercase tracking-wider block">
                             Wali Kelas / Tutor Pendamping
                         </span>
-                        <span class="text-sm font-bold text-ink-900 block mt-0.5">
+                        <span class="text-sm font-bold text-ink-900 block mt-0.5 truncate">
                             {{ $rombel->waliTutor ? $rombel->waliTutor->nama : 'Belum Ditugaskan' }}
                         </span>
                         @if($rombel->waliTutor && $rombel->waliTutor->email)
-                            <span class="text-[11px] text-muted-600 block mt-0.5">
+                            <a href="mailto:{{ $rombel->waliTutor->email }}" class="text-[11px] text-navy-700 hover:underline block mt-0.5 truncate">
                                 {{ $rombel->waliTutor->email }}
-                            </span>
+                            </a>
                         @endif
                     </div>
-                    @if($rombel->waliTutor && $rombel->waliTutor->nomor_wa)
-                        @php
-                            $waBersih = preg_replace('/[^0-9]/', '', (string)$rombel->waliTutor->nomor_wa);
-                            if (str_starts_with($waBersih, '0')) {
-                                $waBersih = '62' . substr($waBersih, 1);
-                            }
-                        @endphp
+                    @if($waLembaga !== '')
                         <a
-                            href="https://wa.me/{{ $waBersih }}"
+                            href="https://wa.me/{{ $waLembaga }}"
                             target="_blank"
                             rel="noopener noreferrer"
                             class="inline-flex items-center justify-center w-11 h-11 rounded-xl bg-emerald-600 text-white hover:bg-emerald-700 transition-colors shadow-xs flex-shrink-0"
-                            title="Hubungi Wali Kelas via WhatsApp"
+                            title="Hubungi Layanan Akademik PKBM via WhatsApp"
                         >
                             <x-komponen.ikon nama="whatsapp" kelas="w-5 h-5" />
                         </a>
@@ -100,7 +101,7 @@
                 </div>
             </div>
 
-            {{-- Statistik Ringkas Rombel --}}
+            {{-- Statistik Ringkas Rombel (100% Data Aktual) --}}
             <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 pt-6">
                 <div>
                     <span class="text-[10px] font-bold text-muted-400 uppercase tracking-wider block">Total Mata Pelajaran</span>
@@ -112,29 +113,21 @@
                 </div>
                 <div>
                     <span class="text-[10px] font-bold text-muted-400 uppercase tracking-wider block">Fase Kurikulum</span>
-                    <span class="text-lg font-bold text-ink-900 block mt-0.5">
-                        @if(in_array((int)$rombel->tingkat, [1, 2])) Fase A
-                        @elseif(in_array((int)$rombel->tingkat, [3, 4])) Fase B
-                        @elseif(in_array((int)$rombel->tingkat, [5, 6])) Fase C
-                        @elseif(in_array((int)$rombel->tingkat, [7, 8, 9])) Fase D
-                        @elseif((int)$rombel->tingkat === 10) Fase E
-                        @else Fase F
-                        @endif
-                    </span>
+                    <span class="text-lg font-bold text-ink-900 block mt-0.5">{{ $faseKurikulum }}</span>
                 </div>
                 <div>
                     <span class="text-[10px] font-bold text-muted-400 uppercase tracking-wider block">Standar KKM</span>
-                    <span class="text-lg font-bold text-ink-900 font-mono block mt-0.5">75 / 100</span>
+                    <span class="text-lg font-bold text-ink-900 font-mono block mt-0.5">{{ $standarKkmLabel }}</span>
                 </div>
             </div>
         </div>
 
         {{-- Bagian 1: Daftar Mata Pelajaran & Tutor Pengampu --}}
         <div class="mb-10">
-            <div class="flex items-center justify-between mb-4">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
                 <div>
                     <h3 class="text-lg font-bold text-ink-900">
-                        Mata Pelajaran & Tutor Pengampu
+                        Mata Pelajaran &amp; Tutor Pengampu
                     </h3>
                     <p class="text-xs text-muted-600 mt-0.5">
                         Daftar kompetensi mata pelajaran Kurikulum Merdeka yang dipelajari pada rombel ini.
@@ -178,7 +171,7 @@
                                         @if($mapel->nama_tutor)
                                             <div class="flex items-center gap-2">
                                                 <div class="w-7 h-7 rounded-full bg-navy-50 text-navy-950 font-bold flex items-center justify-center text-[11px]">
-                                                    {{ substr($mapel->nama_tutor, 0, 1) }}
+                                                    {{ mb_substr($mapel->nama_tutor, 0, 1, 'UTF-8') }}
                                                 </div>
                                                 <div>
                                                     <span class="font-bold text-ink-900 block leading-tight">{{ $mapel->nama_tutor }}</span>
@@ -233,7 +226,7 @@
         {{-- Bagian 2: Rekan Murid Sekelas --}}
         @if($temanSekelas->isNotEmpty())
             <div>
-                <div class="flex items-center justify-between mb-4">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
                     <div>
                         <h3 class="text-lg font-bold text-ink-900">
                             Rekan Murid Sekelas
@@ -243,21 +236,33 @@
                         </p>
                     </div>
                     <span class="text-xs font-bold font-mono px-3 py-1 bg-surface-muted text-muted-600 rounded-full border border-surface-border">
-                        {{ $temanSekelas->count() }} Teman
+                        {{ $temanSekelas->count() }} Murid
                     </span>
                 </div>
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
                     @foreach($temanSekelas as $teman)
+                        @php
+                            $statusTeman = strtolower((string) ($teman->status_murid ?? 'aktif'));
+                            $badgeStatusTeman = match ($statusTeman) {
+                                'aktif' => 'bg-emerald-50 text-emerald-700 border-emerald-200',
+                                'lulus' => 'bg-sky-50 text-sky-700 border-sky-200',
+                                default => 'bg-slate-100 text-slate-700 border-slate-200',
+                            };
+                        @endphp
                         <div class="bg-white rounded-2xl border border-surface-border p-4 shadow-xs flex items-center justify-between gap-3">
-                            <div class="flex items-center gap-3">
-                                <div class="w-10 h-10 rounded-full bg-navy-50 text-navy-950 font-bold flex items-center justify-center text-xs flex-shrink-0">
-                                    {{ substr($teman->nama_lengkap, 0, 1) }}
-                                </div>
-                                <div>
-                                    <span class="text-xs font-bold text-ink-900 block leading-tight">
+                            <div class="flex items-center gap-3 min-w-0">
+                                @if($teman->pasfoto_url)
+                                    <img src="{{ asset('storage/' . $teman->pasfoto_url) }}" alt="{{ $teman->nama_lengkap }}" class="w-10 h-10 rounded-full object-cover border border-surface-border flex-shrink-0">
+                                @else
+                                    <div class="w-10 h-10 rounded-full bg-navy-50 text-navy-950 font-bold flex items-center justify-center text-xs flex-shrink-0">
+                                        {{ mb_substr($teman->nama_lengkap, 0, 1, 'UTF-8') }}
+                                    </div>
+                                @endif
+                                <div class="min-w-0">
+                                    <span class="text-xs font-bold text-ink-900 block leading-tight truncate">
                                         {{ $teman->nama_lengkap }}
-                                        @if($teman->id === $murid->id)
+                                        @if($murid && $teman->id === $murid->id)
                                             <span class="text-[10px] text-indigo-700 font-bold ml-1">(Saya)</span>
                                         @endif
                                     </span>
@@ -266,8 +271,8 @@
                                     </span>
                                 </div>
                             </div>
-                            <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
-                                Aktif
+                            <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold border shrink-0 {{ $badgeStatusTeman }}">
+                                {{ ucfirst($statusTeman) }}
                             </span>
                         </div>
                     @endforeach

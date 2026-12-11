@@ -8,65 +8,53 @@ use App\Http\Controllers\Controller;
 use App\Models\BahanAjar;
 use App\Models\MataPelajaran;
 use App\Models\Murid;
+use App\Services\Akademik\LayananBahanAjarMurid;
 use Illuminate\Contracts\View\View;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
  * Controller Bank Bahan & Modul Ajar Kurikulum Merdeka untuk Murid.
- * Memfasilitasi akses materi belajar, modul ajar digital, dan unduhan berkas pembelajaran.
+ * Memfasilitasi akses materi belajar, modul ajar digital, dan unduhan berkas pembelajaran yang aman.
  */
 class MuridBahanAjarController extends Controller
 {
+    public function __construct(
+        private readonly LayananBahanAjarMurid $layananBahanAjar
+    ) {}
+
     /**
-     * Tampilkan Direktori Bahan & Modul Ajar Murid.
+     * Tampilkan Direktori Bahan & Modul Ajar Murid (SSOT identik dengan Dashboard Murid).
      */
     public function index(Request $request): View
     {
         $murid = Murid::where('pengguna_id', Auth::id())->first();
         $rombelAktif = $murid ? $murid->rombelAktif() : null;
 
-        // Ambil daftar mata pelajaran yang relevan dengan rombel atau program murid
-        $mapelIds = collect();
-        if ($rombelAktif) {
-            $mapelIds = DB::table('rombel_mata_pelajaran')
-                ->where('rombel_id', $rombelAktif->id)
-                ->pluck('mata_pelajaran_id');
-        }
-
-        if ($mapelIds->isEmpty() && $murid && $murid->program_pendidikan) {
-            $mapelIds = MataPelajaran::where('program', 'like', '%'.$murid->program_pendidikan.'%')
-                ->pluck('id');
-        }
+        $mapelIds = $this->layananBahanAjar->ambilMapelIdsRelevan($murid, $rombelAktif);
 
         // Daftar Mata Pelajaran untuk opsi filter
-        $daftarMapel = MataPelajaran::when($mapelIds->isNotEmpty(), function ($q) use ($mapelIds) {
-            $q->whereIn('id', $mapelIds);
-        })->orderBy('nama_mapel')->get();
+        $daftarMapel = $mapelIds->isNotEmpty()
+            ? MataPelajaran::whereIn('id', $mapelIds)->orderBy('nama_mapel')->get()
+            : collect();
 
-        // Kueri Bahan Ajar
-        $kueri = BahanAjar::with('mataPelajaran');
+        $kueri = $this->layananBahanAjar->queryUntukMurid($murid, $rombelAktif);
 
-        // Batasi hanya bahan ajar yang relevan jika ada batasan mapel
-        if ($mapelIds->isNotEmpty()) {
-            $kueri->where(function ($q) use ($mapelIds) {
-                $q->whereIn('mata_pelajaran_id', $mapelIds)
-                    ->orWhereNull('mata_pelajaran_id');
-            });
-        }
-
-        // Filter Mapel Spesifik
+        // Filter Mapel Spesifik (hanya izinkan mapel di lingkup murid)
         if ($request->filled('mapel_id')) {
-            $kueri->where('mata_pelajaran_id', (int) $request->mapel_id);
+            $mapelDipilih = (int) $request->mapel_id;
+            if ($mapelIds->isEmpty() || $mapelIds->contains($mapelDipilih)) {
+                $kueri->where('mata_pelajaran_id', $mapelDipilih);
+            }
         }
 
         // Filter Jenis Bahan Ajar
         if ($request->filled('jenis')) {
-            $kueri->where('jenis', $request->jenis);
+            $kueri->where('jenis', (string) $request->jenis);
         }
 
         // Pencarian Teks
@@ -84,7 +72,6 @@ class MuridBahanAjarController extends Controller
 
         return view('murid.bahan_ajar.index', [
             'murid' => $murid,
-            'murid' => $murid,
             'rombelAktif' => $rombelAktif,
             'daftarMapel' => $daftarMapel,
             'daftarBahanAjar' => $daftarBahanAjar,
@@ -92,25 +79,29 @@ class MuridBahanAjarController extends Controller
     }
 
     /**
-     * Unduh Berkas Bahan Ajar.
+     * Unduh Berkas Bahan Ajar secara terotorisasi dan aman (anti IDOR & anti open redirect).
      */
-    public function unduh(BahanAjar $bahanAjar): Response|BinaryFileResponse
+    public function unduh(BahanAjar $bahanAjar): Response|BinaryFileResponse|RedirectResponse
     {
-        if (empty($bahanAjar->dokumen_url)) {
-            return back()->with('error', 'Berkas bahan ajar ini belum diunggah atau tidak tersedia.');
+        $murid = Murid::where('pengguna_id', Auth::id())->first();
+
+        if (! $this->layananBahanAjar->bolehDiaksesMurid($bahanAjar, $murid)) {
+            abort(403, 'Anda tidak memiliki hak akses untuk mengunduh bahan ajar di luar program atau rombel Anda.');
         }
 
-        // Jalur relatif di storage public
-        $relativeUrl = ltrim(str_replace('/storage/', '', $bahanAjar->dokumen_url), '/');
+        $sumber = $this->layananBahanAjar->resolusiSumberUnduh($bahanAjar);
 
-        if (Storage::disk('public')->exists($relativeUrl)) {
-            $ekstensi = pathinfo($relativeUrl, PATHINFO_EXTENSION);
-            $namaUnduh = preg_replace('/[^a-zA-Z0-9_-]/', '_', $bahanAjar->judul).'.'.($ekstensi ?: 'pdf');
+        if ($sumber['tipe'] === 'disk') {
+            $ekstensi = pathinfo($sumber['path'], PATHINFO_EXTENSION);
+            $namaUnduh = preg_replace('/[^a-zA-Z0-9_-]/', '_', (string) $bahanAjar->judul).'.'.($ekstensi ?: 'pdf');
 
-            return Storage::disk('public')->download($relativeUrl, $namaUnduh);
+            return Storage::disk($sumber['disk'])->download($sumber['path'], $namaUnduh);
         }
 
-        // Jika URL eksternal atau file langsung
-        return redirect()->away($bahanAjar->dokumen_url);
+        if ($sumber['tipe'] === 'url') {
+            return redirect()->away($sumber['url']);
+        }
+
+        return back()->with('error', 'Berkas bahan ajar ini belum tersedia atau tidak ditemukan di server.');
     }
 }

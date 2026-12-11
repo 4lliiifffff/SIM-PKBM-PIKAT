@@ -93,7 +93,7 @@ class BahanAjarTutorController extends Controller
             }
         }
 
-        BahanAjar::create([
+        $bahanAjar = BahanAjar::create([
             'mata_pelajaran_id' => $validated['mata_pelajaran_id'],
             'judul' => $validated['judul'],
             'jenis' => $validated['jenis'],
@@ -103,6 +103,41 @@ class BahanAjarTutorController extends Controller
             'dokumen_url' => $dokumenUrl,
             'isi_teks_dokumen' => $isiTeks,
         ]);
+
+        // Kirim notifikasi ke seluruh akun murid aktif pada rombel yang mengambil mata pelajaran ini
+        try {
+            $mapel = MataPelajaran::find($validated['mata_pelajaran_id']);
+            $rombelIds = DB::table('rombel_mata_pelajaran')
+                ->where('mata_pelajaran_id', $validated['mata_pelajaran_id'])
+                ->pluck('rombel_id')
+                ->unique();
+
+            if ($rombelIds->isNotEmpty()) {
+                $penggunaIds = \App\Models\Murid::query()
+                    ->where('status_murid', 'aktif')
+                    ->whereNotNull('pengguna_id')
+                    ->whereHas('rapor', fn ($q) => $q->whereIn('rombel_id', $rombelIds))
+                    ->pluck('pengguna_id')
+                    ->unique();
+
+                if ($penggunaIds->isNotEmpty()) {
+                    $daftarMuridUser = \App\Models\Pengguna::whereIn('id', $penggunaIds)
+                        ->where('status', 'aktif')
+                        ->get();
+                    $namaMapel = $mapel?->nama_mapel ?? 'Mata Pelajaran';
+                    $namaTutor = Auth::user()->nama ?? 'Tutor';
+                    foreach ($daftarMuridUser as $akunMurid) {
+                        $akunMurid->notify(new \App\Notifications\NotifikasiSistem(
+                            judul: 'Modul Belajar Baru: '.$namaMapel,
+                            pesan: "{$namaTutor} mengunggah bahan ajar \"{$bahanAjar->judul}\". Silakan unduh melalui menu Bahan & Modul Ajar.",
+                            tautan: route('murid.bahan_ajar.index', ['mapel_id' => $bahanAjar->mata_pelajaran_id]),
+                            kategori: 'akademik'
+                        ));
+                    }
+                }
+            }
+        } catch (\Throwable) {
+        }
 
         return redirect()->route('tutor.bahan_ajar.index')
             ->with('sukses', 'Bahan ajar "'.$validated['judul'].'" berhasil diunggah.');

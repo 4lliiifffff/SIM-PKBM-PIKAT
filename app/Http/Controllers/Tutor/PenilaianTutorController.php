@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Tutor;
 
 use App\Http\Controllers\Controller;
+use App\Models\LogAudit;
 use App\Models\MataPelajaran;
 use App\Models\NilaiAkademik;
 use App\Models\RaporAkademik;
@@ -160,10 +161,23 @@ class PenilaianTutorController extends Controller
                     'nilai_keterampilan' => (int) $keterampilan,
                     'predikat_keterampilan' => $predikatKeterampilan,
                     'nilai_sikap' => $sikap,
+                    'sikap_dalam_mapel' => $sikap,
+                    'sikap_antar_mapel' => $sikap,
                     'deskripsi_capaian' => $deskripsi,
                 ]
             );
         }
+
+        LogAudit::catat(
+            tindakan: 'simpan_nilai_rombel_tutor',
+            modul: 'akademik',
+            targetId: $rombel->id,
+            baru: [
+                'rombel_id' => $rombel->id,
+                'mata_pelajaran_id' => $mapel->id,
+                'jumlah_murid_dinilai' => count($nilaiPengetahuan),
+            ]
+        );
 
         return redirect()->route('tutor.nilai')
             ->with('sukses', 'Nilai akhir untuk mata pelajaran '.$mapel->nama_mapel.' di '.$rombel->nama_rombel.' berhasil disimpan.');

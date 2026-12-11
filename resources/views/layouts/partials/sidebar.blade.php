@@ -779,9 +779,12 @@
                 </a>
 
             {{-- ============================================================
-                 ROLE: MURID / MURID
+                 ROLE: MURID KESETARAAN
                  ============================================================ --}}
             @elseif(auth()->user()->isMurid())
+                @php
+                    $lencanaMurid = hitung_badge_murid();
+                @endphp
                 <h3 x-show="!sidebarMinimized" class="px-3 text-[10px] font-bold text-muted-400 uppercase tracking-[0.2em] mb-2 mt-1 flex items-center gap-1.5">
                     Utama
                 </h3>
@@ -801,8 +804,8 @@
                 </h3>
                 <a href="{{ route('murid.raport') }}" :class="sidebarMinimized ? 'justify-center !px-0' : ''" @class([
                     'flex items-center px-3.5 py-2.5 text-xs font-semibold rounded-xl transition-all duration-200 group relative',
-                    'bg-navy-950 text-white font-bold shadow-xs' => request()->routeIs('murid.raport'),
-                    'text-muted-600 hover:bg-surface-muted hover:text-ink-900' => !request()->routeIs('murid.raport'),
+                    'bg-navy-950 text-white font-bold shadow-xs' => request()->routeIs('murid.raport*'),
+                    'text-muted-600 hover:bg-surface-muted hover:text-ink-900' => !request()->routeIs('murid.raport*'),
                 ])>
                     <div class="flex-shrink-0 w-5 h-5 flex items-center justify-center">
                         <x-komponen.ikon nama="document" kelas="w-5 h-5 transition-transform duration-300 group-hover:scale-105" />
@@ -851,7 +854,14 @@
                     <div class="flex-shrink-0 w-5 h-5 flex items-center justify-center">
                         <x-komponen.ikon nama="archive" kelas="w-5 h-5 transition-transform duration-300 group-hover:scale-105" />
                     </div>
-                    <span x-show="!sidebarMinimized" class="ml-3 whitespace-nowrap">Berkas Persyaratan</span>
+                    <span x-show="!sidebarMinimized" class="ml-3 whitespace-nowrap flex-1 flex items-center justify-between">
+                        <span>Berkas Persyaratan</span>
+                        @if(($lencanaMurid['dokumen_kurang'] ?? 0) > 0)
+                            <span class="ml-2 text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-500 text-white" title="Berkas wajib belum lengkap">
+                                {{ $lencanaMurid['dokumen_kurang'] }}
+                            </span>
+                        @endif
+                    </span>
                 </a>
 
                 <h3 x-show="!sidebarMinimized" class="px-3 text-[10px] font-bold text-muted-400 uppercase tracking-[0.2em] mb-2 mt-5 flex items-center gap-1.5">

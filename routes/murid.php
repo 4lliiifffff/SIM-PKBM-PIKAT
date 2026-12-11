@@ -19,13 +19,14 @@ use Illuminate\Support\Facades\Route;
 // 1. Dashboard Utama Belajar
 Route::get('/', [MuridDashboardController::class, 'index'])->name('dashboard');
 
-// 2. Lembar e-Rapor Akademik (Dukungan Multi-Semester)
+// 2. Lembar e-Rapor Akademik (Dukungan Multi-Semester & Cetak A4 Resmi)
 Route::get('/raport', [MuridDashboardController::class, 'raport'])->name('raport');
+Route::get('/raport/{rapor}/cetak', [MuridDashboardController::class, 'cetakRapor'])->name('raport.cetak');
 
 // 3. Informasi Rombongan Belajar, Tutor Pengampu, dan Teman Sekelas
 Route::get('/rombel', [MuridDashboardController::class, 'rombel'])->name('rombel');
 
-// 4. Kartu Pelajar Digital Standar ID-1
+// 4. Kartu Pelajar Digital Standar ID-1 (Tanpa QR Code)
 Route::get('/kartu', [MuridDashboardController::class, 'kartu'])->name('kartu');
 
 // 5. Bank Bahan & Modul Ajar Kurikulum Merdeka

@@ -439,6 +439,84 @@ if (! function_exists('terbilang_tingkat_kelas')) {
     }
 }
 
+if (! function_exists('fase_kurikulum_merdeka')) {
+    /**
+     * Menentukan Fase Kurikulum Merdeka (Permendikbudristek No. 12 Tahun 2024)
+     * secara akurat untuk tingkat kelas angka Arab (1-12) maupun Romawi (I-XII).
+     */
+    function fase_kurikulum_merdeka(mixed $tingkat): string
+    {
+        $angka = (int) \App\Models\Murid::normalisasiTingkatAngka($tingkat);
+
+        return match (true) {
+            $angka >= 1 && $angka <= 2 => 'Fase A',
+            $angka >= 3 && $angka <= 4 => 'Fase B',
+            $angka >= 5 && $angka <= 6 => 'Fase C',
+            $angka >= 7 && $angka <= 9 => 'Fase D',
+            $angka === 10 => 'Fase E',
+            $angka >= 11 && $angka <= 12 => 'Fase F',
+            default => '-',
+        };
+    }
+}
+
+if (! function_exists('hitung_badge_murid')) {
+    /**
+     * Menghitung lencana ringkas Portal Murid (jumlah berkas wajib belum lengkap & e-Rapor disahkan)
+     * dengan caching 60 detik per pengguna murid.
+     *
+     * @return array{dokumen_kurang: int, rapor_disahkan: int, total: int}
+     */
+    function hitung_badge_murid(?int $penggunaId = null): array
+    {
+        $id = $penggunaId ?? (int) auth()->id();
+        if ($id <= 0) {
+            return ['dokumen_kurang' => 0, 'rapor_disahkan' => 0, 'total' => 0];
+        }
+
+        try {
+            return \Illuminate\Support\Facades\Cache::remember("murid_badge_counters_{$id}", 60, function () use ($id): array {
+                $murid = \App\Models\Murid::with('dokumen')->where('pengguna_id', $id)->first();
+                if (! $murid) {
+                    return ['dokumen_kurang' => 0, 'rapor_disahkan' => 0, 'total' => 0];
+                }
+
+                $statusWajib = $murid->statusKelengkapanDokumenWajib();
+                $dokumenKurang = count(array_filter($statusWajib, fn (array $item): bool => ! $item['lengkap']));
+                $raporDisahkan = \App\Models\RaporAkademik::where('murid_id', $murid->id)
+                    ->where('is_terbit', true)
+                    ->where('status_pengesahan_kepsek', 'disahkan')
+                    ->count();
+
+                return [
+                    'dokumen_kurang' => $dokumenKurang,
+                    'rapor_disahkan' => $raporDisahkan,
+                    'total' => $dokumenKurang,
+                ];
+            });
+        } catch (\Throwable) {
+            return ['dokumen_kurang' => 0, 'rapor_disahkan' => 0, 'total' => 0];
+        }
+    }
+}
+
+if (! function_exists('hapus_cache_badge_murid')) {
+    /**
+     * Bersihkan cache lencana Portal Murid saat berkas atau e-Rapor murid diperbarui.
+     */
+    function hapus_cache_badge_murid(?int $penggunaId = null): void
+    {
+        $id = $penggunaId ?? (int) auth()->id();
+        if ($id <= 0) {
+            return;
+        }
+
+        try {
+            \Illuminate\Support\Facades\Cache::forget("murid_badge_counters_{$id}");
+        } catch (\Throwable) {}
+    }
+}
+
 if (! function_exists('cache_koleksi_aman')) {
     /**
      * Simpan dan muat koleksi Eloquent melalui cache tanpa serialisasi objek PHP

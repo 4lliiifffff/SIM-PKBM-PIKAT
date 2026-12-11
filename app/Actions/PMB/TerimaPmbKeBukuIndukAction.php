@@ -139,7 +139,7 @@ class TerimaPmbKeBukuIndukAction
                 'alamat_lengkap' => $alamatLengkap,
                 'daerah_asal' => $pmb->daerah_asal,
                 'apakah_luar_negeri' => (bool) ($pmb->apakah_luar_negeri ?? false),
-                'program_pendidikan' => $pmb->tujuan_program,
+                'program_pendidikan' => Murid::normalisasiProgramDasar($pmb->tujuan_program),
                 'tingkat_kelas' => str_contains(strtolower($pmb->tujuan_program ?? ''), 'paket c') ? '10' : (str_contains(strtolower($pmb->tujuan_program ?? ''), 'paket b') ? '7' : '1'),
                 'nama_ayah' => $namaAyah,
                 'nama_ibu' => $namaIbu,

@@ -364,18 +364,74 @@ class Murid extends Model
     }
 
     /**
-     * Mengambil Rombongan Belajar aktif murid saat ini.
+     * Normalisasi nama program pendidikan ke format baku (Paket A, Paket B, Paket C)
+     * agar data hasil PMB seperti "Paket C (Setara SMA)" tetap sinkron dengan tabel rombel & mata_pelajaran.
+     */
+    public static function normalisasiProgramDasar(?string $program): string
+    {
+        $teks = trim((string) $program);
+        if ($teks === '') {
+            return '';
+        }
+
+        $lower = strtolower($teks);
+        if (str_contains($lower, 'paket a') || preg_match('/\bsd\b/', $lower)) {
+            return 'Paket A';
+        }
+        if (str_contains($lower, 'paket b') || preg_match('/\bsmp\b/', $lower)) {
+            return 'Paket B';
+        }
+        if (str_contains($lower, 'paket c') || preg_match('/\bsma\b/', $lower)) {
+            return 'Paket C';
+        }
+
+        return $teks;
+    }
+
+    /**
+     * Normalisasi tingkat kelas (angka Arab 1-12 atau Romawi I-XII) menjadi string angka 1-12.
+     */
+    public static function normalisasiTingkatAngka(mixed $tingkat): string
+    {
+        $raw = strtoupper(trim((string) $tingkat));
+        $peta = [
+            'I' => '1', 'II' => '2', 'III' => '3', 'IV' => '4', 'V' => '5', 'VI' => '6',
+            'VII' => '7', 'VIII' => '8', 'IX' => '9', 'X' => '10', 'XI' => '11', 'XII' => '12',
+        ];
+
+        return $peta[$raw] ?? $raw;
+    }
+
+    /**
+     * Mengambil Rombongan Belajar aktif murid saat ini secara konsisten (SSOT lintas peran).
      */
     public function rombelAktif(): ?Rombel
     {
-        $rapor = $this->rapor()->with(['rombel.tahunAjaran', 'rombel.waliTutor'])->latest()->first();
+        $rapor = $this->rapor()->with(['rombel.tahunAjaran', 'rombel.waliTutor'])->latest('id')->first();
         if ($rapor && $rapor->rombel) {
             return $rapor->rombel;
         }
 
+        $programAsli = trim((string) $this->program_pendidikan);
+        $programDasar = self::normalisasiProgramDasar($programAsli);
+        $tingkatAsli = trim((string) $this->tingkat_kelas);
+        $tingkatAngka = self::normalisasiTingkatAngka($tingkatAsli);
+
+        if ($programDasar === '' && $programAsli === '') {
+            return null;
+        }
+
+        $kandidatProgram = array_values(array_unique(array_filter([$programDasar, $programAsli])));
+        $kandidatTingkat = array_values(array_unique(array_filter([$tingkatAngka, $tingkatAsli])));
+
         return Rombel::with(['tahunAjaran', 'waliTutor'])
-            ->where('program', $this->program_pendidikan)
-            ->where('tingkat', (string) $this->tingkat_kelas)
+            ->where(function ($q) use ($kandidatProgram, $programDasar) {
+                $q->whereIn('program', $kandidatProgram);
+                if ($programDasar !== '') {
+                    $q->orWhere('program', 'like', $programDasar.'%');
+                }
+            })
+            ->when(! empty($kandidatTingkat), fn ($q) => $q->whereIn('tingkat', $kandidatTingkat))
             ->latest('id')
             ->first();
     }

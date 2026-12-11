@@ -5,70 +5,98 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Murid;
 
 use App\Http\Controllers\Controller;
-use App\Models\BahanAjar;
-use App\Models\MataPelajaran;
 use App\Models\Murid;
 use App\Models\RaporAkademik;
-use App\Models\Rombel;
+use App\Services\Akademik\LayananBahanAjarMurid;
+use App\Services\Keuangan\LayananRingkasanTagihanKeluarga;
 use App\Services\LayananKartuPelajar;
 use Illuminate\Contracts\View\View;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Controller Portal Murid / Murid Kesetaraan.
- * Mengelola tampilan dashboard belajar, lembar e-Rapor multi-semester, rombongan belajar, dan Kartu Pelajar Digital.
+ * Controller Portal Murid Kesetaraan.
+ * Mengelola dashboard belajar, e-Rapor multi-semester, cetak A4 resmi, rombongan belajar, dan Kartu Pelajar Digital.
  */
 class MuridDashboardController extends Controller
 {
+    public function __construct(
+        private readonly LayananBahanAjarMurid $layananBahanAjar,
+        private readonly LayananRingkasanTagihanKeluarga $layananTagihan
+    ) {}
+
     /**
-     * Tampilkan Dashboard Belajar Murid.
+     * Tampilkan Dashboard Belajar Murid dengan data SSOT lintas peran.
      */
     public function index(): View
     {
-        $murid = Murid::where('pengguna_id', Auth::id())->first();
+        $murid = Murid::with(['dokumen', 'wali', 'kartuPelajar'])
+            ->where('pengguna_id', Auth::id())
+            ->first();
 
         $raporTerbaru = null;
         $rombelAktif = null;
         $totalBahanAjar = 0;
         $totalDokumen = 0;
+        $statusDokumenWajib = [];
+        $jumlahDokumenWajibLengkap = 0;
+        $ringkasanKehadiran = [
+            'hadir' => 0,
+            'sakit' => 0,
+            'izin' => 0,
+            'alpa' => 0,
+            'total_hari' => 0,
+            'persentase' => 0.0,
+        ];
+        $ringkasanTagihan = $this->layananTagihan->ringkasanKeluarga([]);
 
         if ($murid) {
-            $raporTerbaru = RaporAkademik::with(['rombel.tahunAjaran', 'rombel.waliTutor', 'tahunAjaran'])
+            $semuaRapor = RaporAkademik::with(['rombel.tahunAjaran', 'rombel.waliTutor', 'tahunAjaran'])
                 ->where('murid_id', $murid->id)
                 ->latest('id')
-                ->first();
+                ->get();
 
+            $raporTerbaru = $semuaRapor->first();
             $rombelAktif = $murid->rombelAktif();
 
-            // Hitung bahan ajar yang relevan
-            $mapelIds = collect();
-            if ($rombelAktif) {
-                $mapelIds = DB::table('rombel_mata_pelajaran')
-                    ->where('rombel_id', $rombelAktif->id)
-                    ->pluck('mata_pelajaran_id');
-            }
+            // SSOT: Identik 100% dengan kueri halaman Bank Bahan & Modul Ajar (termasuk materi umum)
+            $totalBahanAjar = $this->layananBahanAjar->queryUntukMurid($murid, $rombelAktif)->count();
 
-            if ($mapelIds->isEmpty() && $murid->program_pendidikan) {
-                $mapelIds = MataPelajaran::where('program', 'like', '%'.$murid->program_pendidikan.'%')
-                    ->pluck('id');
-            }
+            $totalDokumen = $murid->dokumen->count();
+            $statusDokumenWajib = $murid->statusKelengkapanDokumenWajib();
+            $jumlahDokumenWajibLengkap = count(array_filter($statusDokumenWajib, fn (array $item): bool => $item['lengkap']));
 
-            $totalBahanAjar = BahanAjar::when($mapelIds->isNotEmpty(), function ($q) use ($mapelIds) {
-                $q->whereIn('mata_pelajaran_id', $mapelIds);
-            })->count();
+            // SSOT Kehadiran lintas semester (0.0% saat 0 hari efektif)
+            $hadir = (int) $semuaRapor->sum('hadir');
+            $sakit = (int) $semuaRapor->sum('sakit');
+            $izin = (int) $semuaRapor->sum('izin');
+            $alpa = (int) $semuaRapor->sum('alpa');
+            $totalHari = $hadir + $sakit + $izin + $alpa;
+            $ringkasanKehadiran = [
+                'hadir' => $hadir,
+                'sakit' => $sakit,
+                'izin' => $izin,
+                'alpa' => $alpa,
+                'total_hari' => $totalHari,
+                'persentase' => $totalHari > 0 ? round(($hadir / $totalHari) * 100, 1) : 0.0,
+            ];
 
-            $totalDokumen = $murid->dokumen()->count();
+            // SSOT Ringkasan Administrasi / Tagihan Murid (Read-Only, membantu khususnya bagi murid mandiri tanpa wali)
+            $ringkasanTagihan = $this->layananTagihan->ringkasanKeluarga([$murid->id]);
         }
 
         return view('murid.dashboard', [
             'murid' => $murid,
-            'murid' => $murid, // Kompatibilitas variabel
             'raporTerbaru' => $raporTerbaru,
             'rombelAktif' => $rombelAktif,
             'totalBahanAjar' => $totalBahanAjar,
             'totalDokumen' => $totalDokumen,
+            'statusDokumenWajib' => $statusDokumenWajib,
+            'jumlahDokumenWajibLengkap' => $jumlahDokumenWajibLengkap,
+            'ringkasanKehadiran' => $ringkasanKehadiran,
+            'ringkasanTagihan' => $ringkasanTagihan,
         ]);
     }
 
@@ -88,17 +116,24 @@ class MuridDashboardController extends Controller
                 ->orderByDesc('id')
                 ->get();
 
-            // Pemilih rapor berdasarkan ID atau default yang terbaru
+            $relasiDetail = [
+                'rombel.waliTutor',
+                'tahunAjaran',
+                'nilaiAkademik.mataPelajaran',
+                'nilaiAkademik.tutor',
+                'pengesahKepsek',
+            ];
+
             if ($request->filled('rapor_id')) {
                 $raporId = (int) $request->rapor_id;
-                $rapor = RaporAkademik::with(['rombel.waliTutor', 'tahunAjaran', 'nilaiAkademik.mataPelajaran', 'nilaiAkademik.tutor'])
+                $rapor = RaporAkademik::with($relasiDetail)
                     ->where('murid_id', $murid->id)
                     ->where('id', $raporId)
                     ->first();
             }
 
             if (! $rapor && $daftarRapor->isNotEmpty()) {
-                $rapor = RaporAkademik::with(['rombel.waliTutor', 'tahunAjaran', 'nilaiAkademik.mataPelajaran', 'nilaiAkademik.tutor'])
+                $rapor = RaporAkademik::with($relasiDetail)
                     ->where('murid_id', $murid->id)
                     ->latest('id')
                     ->first();
@@ -107,14 +142,43 @@ class MuridDashboardController extends Controller
 
         return view('murid.raport', [
             'murid' => $murid,
-            'murid' => $murid,
             'rapor' => $rapor,
             'daftarRapor' => $daftarRapor,
         ]);
     }
 
     /**
-     * Tampilkan Informasi Rombongan Belajar, Tutor Pengampu, dan Rekan Sekelas.
+     * Cetak Lembar e-Rapor A4 Resmi untuk Murid (hanya tersedia setelah diterbitkan dan disahkan Kepala Sekolah).
+     */
+    public function cetakRapor(RaporAkademik $rapor): View|RedirectResponse
+    {
+        $murid = Murid::where('pengguna_id', Auth::id())->first();
+
+        if (! $murid || (int) $rapor->murid_id !== (int) $murid->id) {
+            abort(403, 'Anda tidak memiliki hak akses terhadap e-Rapor ini.');
+        }
+
+        if (! $rapor->boleh_cetak_resmi) {
+            return redirect()
+                ->route('murid.raport', ['rapor_id' => $rapor->id])
+                ->with('peringatan', 'e-Rapor resmi hanya dapat dicetak setelah diterbitkan dan disahkan oleh Kepala Sekolah.');
+        }
+
+        $rapor->load([
+            'tahunAjaran',
+            'rombel.waliTutor',
+            'nilaiAkademik.mataPelajaran',
+            'nilaiAkademik.tutor',
+            'pengesahKepsek',
+        ]);
+
+        $urlKembali = route('murid.raport', ['rapor_id' => $rapor->id]);
+
+        return view('admin.buku_induk.rapor_cetak', compact('murid', 'rapor', 'urlKembali'));
+    }
+
+    /**
+     * Tampilkan Informasi Rombongan Belajar, Tutor Pengampu, KKM Aktual, dan Rekan Sekelas.
      */
     public function rombel(): View
     {
@@ -123,9 +187,12 @@ class MuridDashboardController extends Controller
 
         $daftarMataPelajaran = collect();
         $temanSekelas = collect();
+        $standarKkmLabel = '-';
+        $faseKurikulum = '-';
 
         if ($rombel) {
-            // Ambil daftar mata pelajaran beserta tutor pengampunya di rombel ini
+            $faseKurikulum = fase_kurikulum_merdeka($rombel->tingkat);
+
             $daftarMataPelajaran = DB::table('rombel_mata_pelajaran')
                 ->join('mata_pelajaran', 'rombel_mata_pelajaran.mata_pelajaran_id', '=', 'mata_pelajaran.id')
                 ->leftJoin('pengguna', 'rombel_mata_pelajaran.tutor_id', '=', 'pengguna.id')
@@ -141,10 +208,21 @@ class MuridDashboardController extends Controller
                 ->orderBy('mata_pelajaran.nama_mapel')
                 ->get();
 
-            // Ambil teman sekelas di rombel yang sama via tabel rapor_akademik
+            if ($daftarMataPelajaran->isNotEmpty()) {
+                $kkmMin = (int) $daftarMataPelajaran->min('kkm');
+                $kkmMax = (int) $daftarMataPelajaran->max('kkm');
+                $standarKkmLabel = $kkmMin === $kkmMax
+                    ? "{$kkmMin} / 100"
+                    : "{$kkmMin} - {$kkmMax} / 100";
+            }
+
+            // Ambil rekan sekelas di rombel yang sama via rapor_akademik (serta sertakan murid sendiri bila terpetakan via fallback)
             $pesertaIds = RaporAkademik::where('rombel_id', $rombel->id)
                 ->pluck('murid_id')
-                ->unique();
+                ->push($murid?->id)
+                ->filter()
+                ->unique()
+                ->values();
 
             if ($pesertaIds->isNotEmpty()) {
                 $temanSekelas = Murid::whereIn('id', $pesertaIds)
@@ -155,19 +233,20 @@ class MuridDashboardController extends Controller
 
         return view('murid.rombel', [
             'murid' => $murid,
-            'murid' => $murid,
             'rombel' => $rombel,
             'daftarMataPelajaran' => $daftarMataPelajaran,
             'temanSekelas' => $temanSekelas,
+            'standarKkmLabel' => $standarKkmLabel,
+            'faseKurikulum' => $faseKurikulum,
         ]);
     }
 
     /**
-     * Tampilkan Kartu Pelajar Digital Murid (Standar ID-1).
+     * Tampilkan Kartu Pelajar Digital Murid (Standar ID-1 tanpa QR Code).
      */
     public function kartu(LayananKartuPelajar $layananKartuPelajar): View
     {
-        $murid = Murid::where('pengguna_id', Auth::id())->first();
+        $murid = Murid::with('kartuPelajar')->where('pengguna_id', Auth::id())->first();
         $kartu = null;
 
         if ($murid) {
@@ -175,7 +254,6 @@ class MuridDashboardController extends Controller
         }
 
         return view('murid.kartu', [
-            'murid' => $murid,
             'murid' => $murid,
             'kartu' => $kartu,
         ]);
