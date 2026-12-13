@@ -15,11 +15,19 @@ use Illuminate\Database\Eloquent\Collection;
 trait DapatDicariMeili
 {
     /**
+     * Flag opsional untuk menunda sinkronisasi per-baris ke Meilisearch saat operasi batch/impor massal.
+     */
+    public static bool $tundaSinkronisasiMeili = false;
+
+    /**
      * Boot trait dan daftarkan event model.
      */
     public static function bootDapatDicariMeili(): void
     {
         static::saved(function ($model) {
+            if (self::$tundaSinkronisasiMeili) {
+                return;
+            }
             $model->sinkronkanKeMeili();
         });
 

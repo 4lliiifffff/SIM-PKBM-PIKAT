@@ -10,6 +10,7 @@ use App\Http\Controllers\Admin\DashboardAdminController;
 use App\Http\Controllers\Admin\EkstraksiDokumenAdminController;
 use App\Http\Controllers\Admin\FaqAdminController;
 use App\Http\Controllers\Admin\GaleriAdminController;
+use App\Http\Controllers\Admin\ImporBukuIndukAdminController;
 use App\Http\Controllers\Admin\InboxPesanAdminController;
 use App\Http\Controllers\Admin\KartuPelajarAdminController;
 use App\Http\Controllers\Admin\LogAuditAdminController;
@@ -100,6 +101,20 @@ Route::prefix('buku-induk')->name('buku_induk.')->group(function () {
     Route::get('/buat', [BukuIndukAdminController::class, 'buat'])->name('buat');
     Route::post('/', [BukuIndukAdminController::class, 'simpan'])->name('simpan');
     Route::post('/ekstrak-dokumen', [EkstraksiDokumenAdminController::class, 'ekstrak'])->name('ekstrak_dokumen');
+
+    // Impor & Ekspor Excel (.xlsx / .csv) Buku Induk (ditempatkan sebelum wildcard /{murid})
+    Route::get('/ekspor', [ImporBukuIndukAdminController::class, 'ekspor'])->name('ekspor');
+    Route::prefix('impor')->name('impor.')->group(function () {
+        Route::get('/', [ImporBukuIndukAdminController::class, 'index'])->name('index');
+        Route::get('/template/{jenis}', [ImporBukuIndukAdminController::class, 'unduhTemplate'])
+            ->whereIn('jenis', ['ringkas', 'lengkap'])
+            ->name('template');
+        Route::post('/pratinjau', [ImporBukuIndukAdminController::class, 'pratinjau'])->name('pratinjau');
+        Route::post('/eksekusi', [ImporBukuIndukAdminController::class, 'eksekusi'])->name('eksekusi');
+        Route::get('/unduh-kredensial/{token}', [ImporBukuIndukAdminController::class, 'unduhKredensial'])->name('unduh_kredensial');
+        Route::get('/unduh-error/{token}', [ImporBukuIndukAdminController::class, 'unduhError'])->name('unduh_error');
+    });
+
     Route::get('/{murid}', [BukuIndukAdminController::class, 'tampil'])->name('tampil');
     Route::get('/{murid}/cetak', [BukuIndukAdminController::class, 'cetak'])->name('cetak');
     Route::get('/{murid}/edit', [BukuIndukAdminController::class, 'edit'])->name('edit');

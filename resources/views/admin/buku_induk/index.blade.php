@@ -21,13 +21,47 @@
                 Arsip data abadi murid, penguncian berkas sah, dan nilai hasil belajar (e-Raport).
             </p>
         </div>
-        <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 sm:gap-3 w-full sm:w-auto">
-            <x-komponen.ui.tombol tautan="{{ route('admin.buku_induk.buat') }}" varian="primary" ukuran="sm" ikon="plus" kelas="w-full sm:w-auto">
+        <div class="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-2 sm:gap-2.5 w-full md:w-auto">
+            <x-komponen.ui.tombol tautan="{{ route('admin.buku_induk.buat') }}" varian="primary" ukuran="sm" ikon="plus" kelas="w-full sm:w-auto justify-center min-h-[44px]">
                 Tambah Murid Baru
             </x-komponen.ui.tombol>
-            <x-komponen.ui.tombol tautan="{{ route('beranda') }}" target="_blank" varian="secondary" ukuran="sm" ikon="external-link" posisiIkon="kanan" kelas="w-full sm:w-auto">
-                Lihat Website
+            <x-komponen.ui.tombol tautan="{{ route('admin.buku_induk.impor.index') }}" varian="emerald" ukuran="sm" ikon="upload" kelas="w-full sm:w-auto justify-center min-h-[44px]">
+                Impor Excel
             </x-komponen.ui.tombol>
+            <div x-data="{ menuEkspor: false }" class="relative w-full sm:w-auto">
+                <x-komponen.ui.tombol tipe="button" @click="menuEkspor = !menuEkspor" @click.outside="menuEkspor = false" varian="secondary" ukuran="sm" ikon="download" kelas="w-full sm:w-auto justify-center min-h-[44px]">
+                    Ekspor Excel
+                </x-komponen.ui.tombol>
+                <div
+                    x-show="menuEkspor"
+                    x-transition
+                    style="display: none;"
+                    class="sm:absolute sm:right-0 mt-2 w-full sm:w-64 rounded-2xl bg-white border border-slate-200 shadow-lg p-1.5 z-30 space-y-1"
+                >
+                    <a
+                        href="{{ route('admin.buku_induk.ekspor', array_merge(request()->only(['program', 'status', 'status_kunci', 'kelengkapan', 'q']), ['jenis' => 'lengkap'])) }}"
+                        @click="menuEkspor = false"
+                        class="flex items-start gap-2.5 p-2.5 rounded-xl hover:bg-slate-50 transition-colors"
+                    >
+                        <x-komponen.ikon nama="document-arrow-down" kelas="w-4 h-4 text-emerald-700 shrink-0 mt-0.5" />
+                        <div>
+                            <div class="text-xs font-bold text-ink-900">Ekspor Lengkap (Bagian A-L)</div>
+                            <div class="text-[11px] text-muted-500">Siap edit massal &amp; impor balik (round-trip)</div>
+                        </div>
+                    </a>
+                    <a
+                        href="{{ route('admin.buku_induk.ekspor', array_merge(request()->only(['program', 'status', 'status_kunci', 'kelengkapan', 'q']), ['jenis' => 'ringkas'])) }}"
+                        @click="menuEkspor = false"
+                        class="flex items-start gap-2.5 p-2.5 rounded-xl hover:bg-slate-50 transition-colors"
+                    >
+                        <x-komponen.ikon nama="document" kelas="w-4 h-4 text-indigo-700 shrink-0 mt-0.5" />
+                        <div>
+                            <div class="text-xs font-bold text-ink-900">Ekspor Ringkas (Kolom Inti)</div>
+                            <div class="text-[11px] text-muted-500">Identitas, Program, NIK/NISN, &amp; Ortu</div>
+                        </div>
+                    </a>
+                </div>
+            </div>
         </div>
     </div>
 
@@ -458,13 +492,21 @@
                                     <x-komponen.ui.tombol tautan="{{ route('admin.buku_induk.cetak', $s->id) }}" target="_blank" varian="action-print" ukuran="xs" hanyaIkon title="Cetak Lembar Buku Induk" />
                                     <x-komponen.ui.tombol tautan="{{ route('admin.buku_induk.tampil', $s->id) }}" varian="action-view" ukuran="xs" hanyaIkon title="Detail Murid" />
                                     <x-komponen.ui.tombol tautan="{{ route('admin.buku_induk.edit', $s->id) }}" varian="action-edit" ukuran="xs" hanyaIkon title="Edit Data" />
-                                    <form method="POST" action="{{ route('admin.buku_induk.hapus', $s->id) }}"
-                                          onsubmit="return confirm('Apakah Anda yakin ingin menghapus data murid ini secara permanen dari Buku Induk?')"
-                                          class="inline-block">
-                                        @csrf
-                                        @method('DELETE')
-                                        <x-komponen.ui.tombol tipe="submit" varian="action-delete" ukuran="xs" hanyaIkon title="Hapus Data" />
-                                    </form>
+                                    <x-komponen.ui.tombol
+                                        tipe="button"
+                                        varian="action-delete"
+                                        ukuran="xs"
+                                        hanyaIkon
+                                        title="Hapus Data"
+                                        @click="$dispatch('buka-modal-konfirmasi-global-konfirmasi', {
+                                            url: '{{ route('admin.buku_induk.hapus', $s->id) }}',
+                                            method: 'DELETE',
+                                            judul: 'Hapus Data Buku Induk',
+                                            pesan: 'Apakah Anda yakin ingin menghapus data murid {{ addslashes($s->nama_lengkap) }} secara permanen dari Buku Induk?',
+                                            tipe: 'bahaya',
+                                            teksKonfirm: 'Ya, Hapus Permanen'
+                                        })"
+                                    />
                                 </div>
                             </td>
                         </tr>
@@ -550,13 +592,23 @@
                         <x-komponen.ui.tombol tautan="{{ route('admin.buku_induk.edit', $s->id) }}" varian="secondary" ukuran="sm" ikon="edit" kelas="flex-1 min-w-[80px] justify-center min-h-[44px]">
                             Edit
                         </x-komponen.ui.tombol>
-                        <form method="POST" action="{{ route('admin.buku_induk.hapus', $s->id) }}"
-                              onsubmit="return confirm('Apakah Anda yakin ingin menghapus data murid ini secara permanen dari Buku Induk?')"
-                              class="inline-block">
-                            @csrf
-                            @method('DELETE')
-                            <x-komponen.ui.tombol tipe="submit" varian="danger" ukuran="sm" ikon="trash" hanyaIkon title="Hapus" kelas="min-h-[44px] min-w-[44px]" />
-                        </form>
+                        <x-komponen.ui.tombol
+                            tipe="button"
+                            varian="danger"
+                            ukuran="sm"
+                            ikon="trash"
+                            hanyaIkon
+                            title="Hapus"
+                            kelas="min-h-[44px] min-w-[44px]"
+                            @click="$dispatch('buka-modal-konfirmasi-global-konfirmasi', {
+                                url: '{{ route('admin.buku_induk.hapus', $s->id) }}',
+                                method: 'DELETE',
+                                judul: 'Hapus Data Buku Induk',
+                                pesan: 'Apakah Anda yakin ingin menghapus data murid {{ addslashes($s->nama_lengkap) }} secara permanen dari Buku Induk?',
+                                tipe: 'bahaya',
+                                teksKonfirm: 'Ya, Hapus Permanen'
+                            })"
+                        />
                     </div>
                 </div>
             @empty
