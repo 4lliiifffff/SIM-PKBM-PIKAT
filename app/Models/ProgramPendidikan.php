@@ -53,6 +53,7 @@ class ProgramPendidikan extends Model
         'urutan',
         'skl',
         'capaian_pembelajaran',
+        'dokumen_skl_url',
         'jenis_program',
     ];
 

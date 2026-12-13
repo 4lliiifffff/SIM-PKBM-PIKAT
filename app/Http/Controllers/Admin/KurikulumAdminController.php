@@ -14,6 +14,7 @@ use App\Models\RencanaPembelajaran;
 use App\Models\Rombel;
 use App\Models\Silabus;
 use App\Models\TahunAjaran;
+use App\Services\Akreditasi\LayananAuditAkreditasi;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -63,9 +64,11 @@ class KurikulumAdminController extends Controller
             $dokumenUrl = $request->file('dokumen')->store('akreditasi/kurikulum', 'public');
         }
 
+        unset($validated['dokumen']);
         KurikulumProgram::create(array_merge($validated, ['dokumen_url' => $dokumenUrl]));
+        LayananAuditAkreditasi::bersihkanCache();
 
-        return redirect()->route('admin.akreditasi.kurikulum.index')
+        return redirect()->route('admin.akreditasi.kurikulum.index', ['tab' => 'kurikulum'])
             ->with('sukses', 'Kurikulum program berhasil ditambahkan.');
     }
 
@@ -86,6 +89,7 @@ class KurikulumAdminController extends Controller
             'dokumen' => ['nullable', 'file', 'mimes:pdf,doc,docx,odt', 'max:20480'],
         ]);
 
+        unset($validated['dokumen']);
         if ($request->hasFile('dokumen')) {
             if ($kurikulumProgram->dokumen_url) {
                 Storage::disk('public')->delete($kurikulumProgram->dokumen_url);
@@ -95,8 +99,9 @@ class KurikulumAdminController extends Controller
         }
 
         $kurikulumProgram->update($validated);
+        LayananAuditAkreditasi::bersihkanCache();
 
-        return redirect()->route('admin.akreditasi.kurikulum.index')
+        return redirect()->route('admin.akreditasi.kurikulum.index', ['tab' => 'kurikulum'])
             ->with('sukses', 'Kurikulum berhasil diperbarui.');
     }
 
@@ -106,8 +111,9 @@ class KurikulumAdminController extends Controller
             Storage::disk('public')->delete($kurikulumProgram->dokumen_url);
         }
         $kurikulumProgram->delete();
+        LayananAuditAkreditasi::bersihkanCache();
 
-        return redirect()->route('admin.akreditasi.kurikulum.index')
+        return redirect()->route('admin.akreditasi.kurikulum.index', ['tab' => 'kurikulum'])
             ->with('sukses', 'Kurikulum berhasil dihapus.');
     }
 
@@ -131,9 +137,11 @@ class KurikulumAdminController extends Controller
             $dokumenUrl = $request->file('dokumen')->store('akreditasi/silabus', 'public');
         }
 
+        unset($validated['dokumen']);
         Silabus::create(array_merge($validated, ['dokumen_url' => $dokumenUrl]));
+        LayananAuditAkreditasi::bersihkanCache();
 
-        return redirect()->route('admin.akreditasi.kurikulum.index')
+        return redirect()->route('admin.akreditasi.kurikulum.index', ['tab' => 'silabus'])
             ->with('sukses', 'Silabus berhasil ditambahkan.');
     }
 
@@ -150,6 +158,7 @@ class KurikulumAdminController extends Controller
             'dokumen' => ['nullable', 'file', 'mimes:pdf,doc,docx,odt', 'max:20480'],
         ]);
 
+        unset($validated['dokumen']);
         if ($request->hasFile('dokumen')) {
             if ($silabus->dokumen_url) {
                 Storage::disk('public')->delete($silabus->dokumen_url);
@@ -158,8 +167,9 @@ class KurikulumAdminController extends Controller
         }
 
         $silabus->update($validated);
+        LayananAuditAkreditasi::bersihkanCache();
 
-        return redirect()->route('admin.akreditasi.kurikulum.index')
+        return redirect()->route('admin.akreditasi.kurikulum.index', ['tab' => 'silabus'])
             ->with('sukses', 'Silabus berhasil diperbarui.');
     }
 
@@ -169,8 +179,9 @@ class KurikulumAdminController extends Controller
             Storage::disk('public')->delete($silabus->dokumen_url);
         }
         $silabus->delete();
+        LayananAuditAkreditasi::bersihkanCache();
 
-        return redirect()->route('admin.akreditasi.kurikulum.index')
+        return redirect()->route('admin.akreditasi.kurikulum.index', ['tab' => 'silabus'])
             ->with('sukses', 'Silabus berhasil dihapus.');
     }
 
@@ -203,9 +214,11 @@ class KurikulumAdminController extends Controller
             $dokumenUrl = $request->file('dokumen')->store('akreditasi/rpp', 'public');
         }
 
+        unset($validated['dokumen']);
         RencanaPembelajaran::create(array_merge($validated, ['dokumen_url' => $dokumenUrl]));
+        LayananAuditAkreditasi::bersihkanCache();
 
-        return redirect()->route('admin.akreditasi.kurikulum.index')
+        return redirect()->route('admin.akreditasi.kurikulum.index', ['tab' => 'rpp'])
             ->with('sukses', 'RPP berhasil ditambahkan.');
     }
 
@@ -229,6 +242,7 @@ class KurikulumAdminController extends Controller
             $validated['metode_pembelajaran'] = array_filter(array_map('trim', explode(',', $validated['metode_pembelajaran'])));
         }
 
+        unset($validated['dokumen']);
         if ($request->hasFile('dokumen')) {
             if ($rencanaPembelajaran->dokumen_url) {
                 Storage::disk('public')->delete($rencanaPembelajaran->dokumen_url);
@@ -237,8 +251,9 @@ class KurikulumAdminController extends Controller
         }
 
         $rencanaPembelajaran->update($validated);
+        LayananAuditAkreditasi::bersihkanCache();
 
-        return redirect()->route('admin.akreditasi.kurikulum.index')
+        return redirect()->route('admin.akreditasi.kurikulum.index', ['tab' => 'rpp'])
             ->with('sukses', 'RPP berhasil diperbarui.');
     }
 
@@ -248,8 +263,9 @@ class KurikulumAdminController extends Controller
             Storage::disk('public')->delete($rencanaPembelajaran->dokumen_url);
         }
         $rencanaPembelajaran->delete();
+        LayananAuditAkreditasi::bersihkanCache();
 
-        return redirect()->route('admin.akreditasi.kurikulum.index')
+        return redirect()->route('admin.akreditasi.kurikulum.index', ['tab' => 'rpp'])
             ->with('sukses', 'RPP berhasil dihapus.');
     }
 
@@ -264,11 +280,19 @@ class KurikulumAdminController extends Controller
             'tanggal_selesai' => ['nullable', 'date', 'after_or_equal:tanggal_mulai'],
             'jenis' => ['required', 'in:libur,ujian,kegiatan,pembelajaran,lainnya'],
             'keterangan' => ['nullable', 'string'],
+            'dokumen' => ['nullable', 'file', 'mimes:pdf,doc,docx,jpg,jpeg,png,webp', 'max:10240'],
         ]);
 
-        KalenderPendidikan::create($validated);
+        unset($validated['dokumen']);
+        $dokumenUrl = null;
+        if ($request->hasFile('dokumen')) {
+            $dokumenUrl = $request->file('dokumen')->store('akreditasi/kalender', 'public');
+        }
 
-        return redirect()->route('admin.akreditasi.kurikulum.index')
+        KalenderPendidikan::create(array_merge($validated, ['dokumen_url' => $dokumenUrl]));
+        LayananAuditAkreditasi::bersihkanCache();
+
+        return redirect()->route('admin.akreditasi.kurikulum.index', ['tab' => 'kalender'])
             ->with('sukses', 'Kegiatan kalender berhasil ditambahkan.');
     }
 
@@ -281,19 +305,33 @@ class KurikulumAdminController extends Controller
             'tanggal_selesai' => ['nullable', 'date', 'after_or_equal:tanggal_mulai'],
             'jenis' => ['required', 'in:libur,ujian,kegiatan,pembelajaran,lainnya'],
             'keterangan' => ['nullable', 'string'],
+            'dokumen' => ['nullable', 'file', 'mimes:pdf,doc,docx,jpg,jpeg,png,webp', 'max:10240'],
         ]);
 
-        $kalenderPendidikan->update($validated);
+        unset($validated['dokumen']);
+        if ($request->hasFile('dokumen')) {
+            if ($kalenderPendidikan->dokumen_url) {
+                Storage::disk('public')->delete($kalenderPendidikan->dokumen_url);
+            }
+            $validated['dokumen_url'] = $request->file('dokumen')->store('akreditasi/kalender', 'public');
+        }
 
-        return redirect()->route('admin.akreditasi.kurikulum.index')
+        $kalenderPendidikan->update($validated);
+        LayananAuditAkreditasi::bersihkanCache();
+
+        return redirect()->route('admin.akreditasi.kurikulum.index', ['tab' => 'kalender'])
             ->with('sukses', 'Kegiatan kalender berhasil diperbarui.');
     }
 
     public function hapusKalender(KalenderPendidikan $kalenderPendidikan): RedirectResponse
     {
+        if ($kalenderPendidikan->dokumen_url) {
+            Storage::disk('public')->delete($kalenderPendidikan->dokumen_url);
+        }
         $kalenderPendidikan->delete();
+        LayananAuditAkreditasi::bersihkanCache();
 
-        return redirect()->route('admin.akreditasi.kurikulum.index')
+        return redirect()->route('admin.akreditasi.kurikulum.index', ['tab' => 'kalender'])
             ->with('sukses', 'Kegiatan kalender berhasil dihapus.');
     }
 
@@ -309,11 +347,19 @@ class KurikulumAdminController extends Controller
             'program_fokus' => ['nullable', 'array'],
             'keterkaitan_visi_misi' => ['nullable', 'string'],
             'is_aktif' => ['nullable', 'boolean'],
+            'dokumen' => ['nullable', 'file', 'mimes:pdf,doc,docx,jpg,jpeg,png,webp', 'max:10240'],
         ]);
 
-        DesaBinaan::create($validated);
+        unset($validated['dokumen']);
+        $dokumenUrl = null;
+        if ($request->hasFile('dokumen')) {
+            $dokumenUrl = $request->file('dokumen')->store('akreditasi/desa-binaan', 'public');
+        }
 
-        return redirect()->route('admin.akreditasi.kurikulum.index')
+        DesaBinaan::create(array_merge($validated, ['dokumen_url' => $dokumenUrl]));
+        LayananAuditAkreditasi::bersihkanCache();
+
+        return redirect()->route('admin.akreditasi.kurikulum.index', ['tab' => 'desa'])
             ->with('sukses', 'Desa binaan berhasil ditambahkan.');
     }
 
@@ -327,19 +373,33 @@ class KurikulumAdminController extends Controller
             'program_fokus' => ['nullable', 'array'],
             'keterkaitan_visi_misi' => ['nullable', 'string'],
             'is_aktif' => ['nullable', 'boolean'],
+            'dokumen' => ['nullable', 'file', 'mimes:pdf,doc,docx,jpg,jpeg,png,webp', 'max:10240'],
         ]);
 
-        $desaBinaan->update($validated);
+        unset($validated['dokumen']);
+        if ($request->hasFile('dokumen')) {
+            if ($desaBinaan->dokumen_url) {
+                Storage::disk('public')->delete($desaBinaan->dokumen_url);
+            }
+            $validated['dokumen_url'] = $request->file('dokumen')->store('akreditasi/desa-binaan', 'public');
+        }
 
-        return redirect()->route('admin.akreditasi.kurikulum.index')
+        $desaBinaan->update($validated);
+        LayananAuditAkreditasi::bersihkanCache();
+
+        return redirect()->route('admin.akreditasi.kurikulum.index', ['tab' => 'desa'])
             ->with('sukses', 'Data desa binaan berhasil diperbarui.');
     }
 
     public function hapusDesaBinaan(DesaBinaan $desaBinaan): RedirectResponse
     {
+        if ($desaBinaan->dokumen_url) {
+            Storage::disk('public')->delete($desaBinaan->dokumen_url);
+        }
         $desaBinaan->delete();
+        LayananAuditAkreditasi::bersihkanCache();
 
-        return redirect()->route('admin.akreditasi.kurikulum.index')
+        return redirect()->route('admin.akreditasi.kurikulum.index', ['tab' => 'desa'])
             ->with('sukses', 'Desa binaan berhasil dihapus.');
     }
 
@@ -351,10 +411,21 @@ class KurikulumAdminController extends Controller
             'skl' => ['nullable', 'string'],
             'capaian_pembelajaran' => ['nullable', 'array'],
             'jenis_program' => ['nullable', 'in:kesetaraan,kursus,keaksaraan,paud,life_skill,tbm,lainnya'],
+            'dokumen_skl' => ['nullable', 'file', 'mimes:pdf,doc,docx,jpg,jpeg,png,webp', 'max:10240'],
         ]);
 
-        $programPendidikan->update($validated);
+        unset($validated['dokumen_skl']);
+        if ($request->hasFile('dokumen_skl')) {
+            if ($programPendidikan->dokumen_skl_url) {
+                Storage::disk('public')->delete($programPendidikan->dokumen_skl_url);
+            }
+            $validated['dokumen_skl_url'] = $request->file('dokumen_skl')->store('akreditasi/skl', 'public');
+        }
 
-        return back()->with('sukses', 'SKL dan capaian pembelajaran berhasil diperbarui.');
+        $programPendidikan->update($validated);
+        LayananAuditAkreditasi::bersihkanCache();
+
+        return redirect()->route('admin.akreditasi.kurikulum.index', ['tab' => 'skl'])
+            ->with('sukses', 'SKL dan dokumen capaian pembelajaran berhasil diperbarui.');
     }
 }

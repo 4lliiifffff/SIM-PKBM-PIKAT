@@ -12,7 +12,7 @@ class DesaBinaan extends Model
 
     protected $fillable = [
         'nama_desa', 'kecamatan', 'kabupaten', 'provinsi',
-        'program_fokus', 'keterkaitan_visi_misi', 'is_aktif',
+        'program_fokus', 'keterkaitan_visi_misi', 'dokumen_url', 'is_aktif',
     ];
 
     protected $casts = [

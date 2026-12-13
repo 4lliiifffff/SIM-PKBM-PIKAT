@@ -10,6 +10,7 @@ use App\Models\InventarisPeralatan;
 use App\Models\KepemilikanGedung;
 use App\Models\MataPelajaran;
 use App\Models\Ruangan;
+use App\Services\Akreditasi\LayananAuditAkreditasi;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -52,11 +53,19 @@ class SarprasAdminController extends Controller
             'tahun_pengadaan' => ['nullable', 'integer', 'min:1900', 'max:'.(date('Y') + 1)],
             'sumber_pengadaan' => ['nullable', 'string', 'max:255'],
             'keterangan' => ['nullable', 'string'],
+            'dokumen' => ['nullable', 'file', 'mimes:pdf,jpg,jpeg,png,webp', 'max:10240'],
         ]);
 
-        InventarisPeralatan::create($validated);
+        unset($validated['dokumen']);
+        $dokumenUrl = null;
+        if ($request->hasFile('dokumen')) {
+            $dokumenUrl = $request->file('dokumen')->store('akreditasi/inventaris', 'public');
+        }
 
-        return redirect()->route('admin.akreditasi.sarpras.index')
+        InventarisPeralatan::create(array_merge($validated, ['dokumen_url' => $dokumenUrl]));
+        LayananAuditAkreditasi::bersihkanCache();
+
+        return redirect()->route('admin.akreditasi.sarpras.index', ['tab' => 'inventaris'])
             ->with('sukses', 'Inventaris peralatan berhasil ditambahkan.');
     }
 
@@ -71,19 +80,33 @@ class SarprasAdminController extends Controller
             'tahun_pengadaan' => ['nullable', 'integer', 'min:1900', 'max:'.(date('Y') + 1)],
             'sumber_pengadaan' => ['nullable', 'string', 'max:255'],
             'keterangan' => ['nullable', 'string'],
+            'dokumen' => ['nullable', 'file', 'mimes:pdf,jpg,jpeg,png,webp', 'max:10240'],
         ]);
 
-        $inventarisPeralatan->update($validated);
+        unset($validated['dokumen']);
+        if ($request->hasFile('dokumen')) {
+            if ($inventarisPeralatan->dokumen_url) {
+                Storage::disk('public')->delete($inventarisPeralatan->dokumen_url);
+            }
+            $validated['dokumen_url'] = $request->file('dokumen')->store('akreditasi/inventaris', 'public');
+        }
 
-        return redirect()->route('admin.akreditasi.sarpras.index')
+        $inventarisPeralatan->update($validated);
+        LayananAuditAkreditasi::bersihkanCache();
+
+        return redirect()->route('admin.akreditasi.sarpras.index', ['tab' => 'inventaris'])
             ->with('sukses', 'Data inventaris berhasil diperbarui.');
     }
 
     public function hapusInventaris(InventarisPeralatan $inventarisPeralatan): RedirectResponse
     {
+        if ($inventarisPeralatan->dokumen_url) {
+            Storage::disk('public')->delete($inventarisPeralatan->dokumen_url);
+        }
         $inventarisPeralatan->delete();
+        LayananAuditAkreditasi::bersihkanCache();
 
-        return redirect()->route('admin.akreditasi.sarpras.index')
+        return redirect()->route('admin.akreditasi.sarpras.index', ['tab' => 'inventaris'])
             ->with('sukses', 'Data inventaris berhasil dihapus.');
     }
 
@@ -109,9 +132,11 @@ class SarprasAdminController extends Controller
                 ->store('akreditasi/bahan-ajar', 'public');
         }
 
+        unset($validated['file_dokumen']);
         BahanAjar::create(array_merge($validated, ['dokumen_url' => $dokumenUrl]));
+        LayananAuditAkreditasi::bersihkanCache();
 
-        return redirect()->route('admin.akreditasi.sarpras.index')
+        return redirect()->route('admin.akreditasi.sarpras.index', ['tab' => 'bahan'])
             ->with('sukses', 'Bahan ajar berhasil ditambahkan.');
     }
 
@@ -129,6 +154,7 @@ class SarprasAdminController extends Controller
             'file_dokumen' => ['nullable', 'file', 'mimes:pdf,epub,doc,docx,ppt,pptx,zip', 'max:25600'],
         ]);
 
+        unset($validated['file_dokumen']);
         if ($request->hasFile('file_dokumen')) {
             if ($bahanAjar->dokumen_url) {
                 Storage::disk('public')->delete($bahanAjar->dokumen_url);
@@ -138,8 +164,9 @@ class SarprasAdminController extends Controller
         }
 
         $bahanAjar->update($validated);
+        LayananAuditAkreditasi::bersihkanCache();
 
-        return redirect()->route('admin.akreditasi.sarpras.index')
+        return redirect()->route('admin.akreditasi.sarpras.index', ['tab' => 'bahan'])
             ->with('sukses', 'Bahan ajar berhasil diperbarui.');
     }
 
@@ -149,8 +176,9 @@ class SarprasAdminController extends Controller
             Storage::disk('public')->delete($bahanAjar->dokumen_url);
         }
         $bahanAjar->delete();
+        LayananAuditAkreditasi::bersihkanCache();
 
-        return redirect()->route('admin.akreditasi.sarpras.index')
+        return redirect()->route('admin.akreditasi.sarpras.index', ['tab' => 'bahan'])
             ->with('sukses', 'Bahan ajar berhasil dihapus.');
     }
 
@@ -165,11 +193,19 @@ class SarprasAdminController extends Controller
             'kapasitas' => ['nullable', 'integer', 'min:0'],
             'kondisi' => ['required', 'in:baik,cukup,kurang'],
             'keterangan' => ['nullable', 'string'],
+            'dokumen' => ['nullable', 'file', 'mimes:pdf,jpg,jpeg,png,webp', 'max:10240'],
         ]);
 
-        Ruangan::create($validated);
+        unset($validated['dokumen']);
+        $dokumenUrl = null;
+        if ($request->hasFile('dokumen')) {
+            $dokumenUrl = $request->file('dokumen')->store('akreditasi/ruangan', 'public');
+        }
 
-        return redirect()->route('admin.akreditasi.sarpras.index')
+        Ruangan::create(array_merge($validated, ['dokumen_url' => $dokumenUrl]));
+        LayananAuditAkreditasi::bersihkanCache();
+
+        return redirect()->route('admin.akreditasi.sarpras.index', ['tab' => 'ruangan'])
             ->with('sukses', 'Data ruangan berhasil ditambahkan.');
     }
 
@@ -182,19 +218,33 @@ class SarprasAdminController extends Controller
             'kapasitas' => ['nullable', 'integer', 'min:0'],
             'kondisi' => ['required', 'in:baik,cukup,kurang'],
             'keterangan' => ['nullable', 'string'],
+            'dokumen' => ['nullable', 'file', 'mimes:pdf,jpg,jpeg,png,webp', 'max:10240'],
         ]);
 
-        $ruangan->update($validated);
+        unset($validated['dokumen']);
+        if ($request->hasFile('dokumen')) {
+            if ($ruangan->dokumen_url) {
+                Storage::disk('public')->delete($ruangan->dokumen_url);
+            }
+            $validated['dokumen_url'] = $request->file('dokumen')->store('akreditasi/ruangan', 'public');
+        }
 
-        return redirect()->route('admin.akreditasi.sarpras.index')
+        $ruangan->update($validated);
+        LayananAuditAkreditasi::bersihkanCache();
+
+        return redirect()->route('admin.akreditasi.sarpras.index', ['tab' => 'ruangan'])
             ->with('sukses', 'Data ruangan berhasil diperbarui.');
     }
 
     public function hapusRuangan(Ruangan $ruangan): RedirectResponse
     {
+        if ($ruangan->dokumen_url) {
+            Storage::disk('public')->delete($ruangan->dokumen_url);
+        }
         $ruangan->delete();
+        LayananAuditAkreditasi::bersihkanCache();
 
-        return redirect()->route('admin.akreditasi.sarpras.index')
+        return redirect()->route('admin.akreditasi.sarpras.index', ['tab' => 'ruangan'])
             ->with('sukses', 'Data ruangan berhasil dihapus.');
     }
 
@@ -220,9 +270,11 @@ class SarprasAdminController extends Controller
                 ->store('akreditasi/gedung', 'public');
         }
 
+        unset($validated['dokumen']);
         KepemilikanGedung::create(array_merge($validated, ['dokumen_url' => $dokumenUrl]));
+        LayananAuditAkreditasi::bersihkanCache();
 
-        return redirect()->route('admin.akreditasi.sarpras.index')
+        return redirect()->route('admin.akreditasi.sarpras.index', ['tab' => 'gedung'])
             ->with('sukses', 'Data kepemilikan gedung berhasil ditambahkan.');
     }
 
@@ -240,6 +292,7 @@ class SarprasAdminController extends Controller
             'dokumen' => ['nullable', 'file', 'mimes:pdf,jpg,jpeg,png,webp', 'max:10240'],
         ]);
 
+        unset($validated['dokumen']);
         if ($request->hasFile('dokumen')) {
             if ($kepemilikanGedung->dokumen_url) {
                 Storage::disk('public')->delete($kepemilikanGedung->dokumen_url);
@@ -249,8 +302,9 @@ class SarprasAdminController extends Controller
         }
 
         $kepemilikanGedung->update($validated);
+        LayananAuditAkreditasi::bersihkanCache();
 
-        return redirect()->route('admin.akreditasi.sarpras.index')
+        return redirect()->route('admin.akreditasi.sarpras.index', ['tab' => 'gedung'])
             ->with('sukses', 'Data kepemilikan gedung berhasil diperbarui.');
     }
 
@@ -260,8 +314,9 @@ class SarprasAdminController extends Controller
             Storage::disk('public')->delete($kepemilikanGedung->dokumen_url);
         }
         $kepemilikanGedung->delete();
+        LayananAuditAkreditasi::bersihkanCache();
 
-        return redirect()->route('admin.akreditasi.sarpras.index')
+        return redirect()->route('admin.akreditasi.sarpras.index', ['tab' => 'gedung'])
             ->with('sukses', 'Data gedung berhasil dihapus.');
     }
 }

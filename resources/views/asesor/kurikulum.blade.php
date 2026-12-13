@@ -91,6 +91,13 @@
                                     <p class="text-xs text-muted-600 mt-1 leading-relaxed">{{ trim($cpTeks) !== '' ? $cpTeks : 'Belum diisi.' }}</p>
                                 </div>
                             </div>
+                            @if(!empty($p->dokumen_skl_url))
+                                <div class="pt-2 border-t border-slate-200/70">
+                                    <x-komponen.ui.tombol tipe="link" href="{{ route('asesor.berkas.buka', ['modul' => 'skl', 'id' => $p->id]) }}" target="_blank" rel="noopener" varian="primary" ukuran="sm" ikon="eye" kelas="w-full justify-center min-h-[44px]">
+                                        Pratinjau Dokumen SKL / CP
+                                    </x-komponen.ui.tombol>
+                                </div>
+                            @endif
                         </div>
                     @endforeach
                 </div>
@@ -325,6 +332,7 @@
                                 <th class="py-3 px-3">Jenis</th>
                                 <th class="py-3 px-3">Rentang Tanggal</th>
                                 <th class="py-3 px-3">Keterangan</th>
+                                <th class="py-3 px-3 text-right">Lampiran</th>
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-slate-100">
@@ -335,6 +343,15 @@
                                     <td class="py-3 px-3"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-700 border border-slate-200">{{ ucfirst((string) ($kal->jenis ?? 'umum')) }}</span></td>
                                     <td class="py-3 px-3 font-mono whitespace-nowrap">{{ $kal->tanggal_mulai?->format('d/m/Y') ?? '-' }} s.d. {{ $kal->tanggal_selesai?->format('d/m/Y') ?? '-' }}</td>
                                     <td class="py-3 px-3 text-muted-600">{{ $kal->keterangan ?: '-' }}</td>
+                                    <td class="py-3 px-3 text-right">
+                                        @if(!empty($kal->dokumen_url))
+                                            <x-komponen.ui.tombol tipe="link" href="{{ route('asesor.berkas.buka', ['modul' => 'kalender', 'id' => $kal->id]) }}" target="_blank" rel="noopener" varian="action-view" ukuran="xs" ikon="eye">
+                                                Pratinjau
+                                            </x-komponen.ui.tombol>
+                                        @else
+                                            <span class="text-muted-400">Tidak ada</span>
+                                        @endif
+                                    </td>
                                 </tr>
                             @endforeach
                         </tbody>
@@ -343,7 +360,7 @@
 
                 <div class="block md:hidden space-y-3">
                     @foreach($kalender as $kal)
-                        <div class="rounded-xl border border-slate-200 bg-slate-50/50 p-4 space-y-1.5">
+                        <div class="rounded-xl border border-slate-200 bg-slate-50/50 p-4 space-y-2">
                             <div class="flex items-start justify-between gap-2">
                                 <div class="font-bold text-sm text-ink-900">{{ $kal->nama_kegiatan }}</div>
                                 <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-700 border border-slate-200">{{ ucfirst((string) ($kal->jenis ?? 'umum')) }}</span>
@@ -352,6 +369,11 @@
                             <div class="text-xs text-muted-600">TA: {{ $kal->tahunAjaran?->nama ?? '-' }}</div>
                             @if(!empty($kal->keterangan))
                                 <p class="text-xs text-muted-600">{{ $kal->keterangan }}</p>
+                            @endif
+                            @if(!empty($kal->dokumen_url))
+                                <x-komponen.ui.tombol tipe="link" href="{{ route('asesor.berkas.buka', ['modul' => 'kalender', 'id' => $kal->id]) }}" target="_blank" rel="noopener" varian="primary" ukuran="sm" ikon="eye" kelas="w-full justify-center min-h-[44px]">
+                                    Pratinjau Dokumen Kalender
+                                </x-komponen.ui.tombol>
                             @endif
                         </div>
                     @endforeach
@@ -375,21 +397,36 @@
                                 <th class="py-3 px-3">Program Fokus</th>
                                 <th class="py-3 px-3">Keterkaitan Visi &amp; Misi</th>
                                 <th class="py-3 px-3">Status</th>
+                                <th class="py-3 px-3 text-right">Lampiran</th>
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-slate-100">
                             @foreach($desaBinaan as $d)
+                                @php
+                                    $fokusTeks = is_array($d->program_fokus)
+                                        ? implode(', ', array_filter(array_map(fn ($v) => is_scalar($v) ? (string) $v : '', $d->program_fokus)))
+                                        : (string) ($d->program_fokus ?? '');
+                                @endphp
                                 <tr class="hover:bg-slate-50/60">
                                     <td class="py-3 px-3">
                                         <div class="font-bold text-ink-900">{{ $d->nama_desa }}</div>
                                         <div class="text-[11px] text-muted-500">{{ implode(', ', array_filter([$d->kecamatan, $d->kabupaten, $d->provinsi])) }}</div>
                                     </td>
-                                    <td class="py-3 px-3 text-muted-700">{{ $d->program_fokus ?: '-' }}</td>
+                                    <td class="py-3 px-3 text-muted-700">{{ trim($fokusTeks) !== '' ? $fokusTeks : '-' }}</td>
                                     <td class="py-3 px-3 text-muted-600 max-w-md">{{ $d->keterkaitan_visi_misi ?: '-' }}</td>
                                     <td class="py-3 px-3">
                                         <span class="px-2 py-0.5 rounded-full text-[10px] font-bold border {{ $d->is_aktif ? 'bg-emerald-50 text-emerald-800 border-emerald-200' : 'bg-slate-100 text-slate-600 border-slate-200' }}">
                                             {{ $d->is_aktif ? 'Aktif' : 'Nonaktif' }}
                                         </span>
+                                    </td>
+                                    <td class="py-3 px-3 text-right">
+                                        @if(!empty($d->dokumen_url))
+                                            <x-komponen.ui.tombol tipe="link" href="{{ route('asesor.berkas.buka', ['modul' => 'desa-binaan', 'id' => $d->id]) }}" target="_blank" rel="noopener" varian="action-view" ukuran="xs" ikon="eye">
+                                                Pratinjau
+                                            </x-komponen.ui.tombol>
+                                        @else
+                                            <span class="text-muted-400">Tidak ada</span>
+                                        @endif
                                     </td>
                                 </tr>
                             @endforeach
@@ -399,14 +436,24 @@
 
                 <div class="block md:hidden space-y-3">
                     @foreach($desaBinaan as $d)
-                        <div class="rounded-xl border border-slate-200 bg-slate-50/50 p-4 space-y-1.5">
+                        @php
+                            $fokusTeks = is_array($d->program_fokus)
+                                ? implode(', ', array_filter(array_map(fn ($v) => is_scalar($v) ? (string) $v : '', $d->program_fokus)))
+                                : (string) ($d->program_fokus ?? '');
+                        @endphp
+                        <div class="rounded-xl border border-slate-200 bg-slate-50/50 p-4 space-y-2">
                             <div class="flex items-start justify-between gap-2">
                                 <div class="font-bold text-sm text-ink-900">{{ $d->nama_desa }}</div>
                                 <span class="px-2 py-0.5 rounded-full text-[10px] font-bold border {{ $d->is_aktif ? 'bg-emerald-50 text-emerald-800 border-emerald-200' : 'bg-slate-100 text-slate-600 border-slate-200' }}">{{ $d->is_aktif ? 'Aktif' : 'Nonaktif' }}</span>
                             </div>
                             <div class="text-xs text-muted-500">{{ implode(', ', array_filter([$d->kecamatan, $d->kabupaten, $d->provinsi])) }}</div>
-                            <div class="text-xs text-ink-800"><strong>Fokus:</strong> {{ $d->program_fokus ?: '-' }}</div>
+                            <div class="text-xs text-ink-800"><strong>Fokus:</strong> {{ trim($fokusTeks) !== '' ? $fokusTeks : '-' }}</div>
                             <p class="text-xs text-muted-600"><strong>Keterkaitan Visi-Misi:</strong> {{ $d->keterkaitan_visi_misi ?: '-' }}</p>
+                            @if(!empty($d->dokumen_url))
+                                <x-komponen.ui.tombol tipe="link" href="{{ route('asesor.berkas.buka', ['modul' => 'desa-binaan', 'id' => $d->id]) }}" target="_blank" rel="noopener" varian="primary" ukuran="sm" ikon="eye" kelas="w-full justify-center min-h-[44px]">
+                                    Pratinjau Bukti Desa Binaan
+                                </x-komponen.ui.tombol>
+                            @endif
                         </div>
                     @endforeach
                 </div>

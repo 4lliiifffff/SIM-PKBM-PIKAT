@@ -196,6 +196,7 @@
                                 <th class="py-3 px-3 text-right">Jumlah</th>
                                 <th class="py-3 px-3">Kondisi</th>
                                 <th class="py-3 px-3">Pengadaan</th>
+                                <th class="py-3 px-3 text-right">Bukti / Foto</th>
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-slate-100">
@@ -207,8 +208,17 @@
                                     </td>
                                     <td class="py-3 px-3"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-50 text-indigo-800 border border-indigo-200">{{ ucfirst((string) ($inv->jenis ?? 'umum')) }}</span></td>
                                     <td class="py-3 px-3 text-right font-mono font-bold">{{ (int) ($inv->jumlah ?? 0) }}</td>
-                                    <td class="py-3 px-3">{{ ucfirst((string) ($inv->kondisi ?? '-')) }}</td>
+                                    <td class="py-3 px-3">{{ ucfirst(str_replace('_', ' ', (string) ($inv->kondisi ?? '-'))) }}</td>
                                     <td class="py-3 px-3 text-muted-600">{{ $inv->tahun_pengadaan ?: '-' }} ({{ $inv->sumber_pengadaan ?: '-' }})</td>
+                                    <td class="py-3 px-3 text-right">
+                                        @if(!empty($inv->dokumen_url))
+                                            <x-komponen.ui.tombol tipe="link" href="{{ route('asesor.berkas.buka', ['modul' => 'inventaris', 'id' => $inv->id]) }}" target="_blank" rel="noopener" varian="action-view" ukuran="xs" ikon="eye">
+                                                Pratinjau
+                                            </x-komponen.ui.tombol>
+                                        @else
+                                            <span class="text-muted-400">Tidak ada</span>
+                                        @endif
+                                    </td>
                                 </tr>
                             @endforeach
                         </tbody>
@@ -217,13 +227,18 @@
 
                 <div class="block md:hidden space-y-3">
                     @foreach($inventaris as $inv)
-                        <div class="rounded-xl border border-slate-200 bg-slate-50/50 p-4 space-y-1.5">
+                        <div class="rounded-xl border border-slate-200 bg-slate-50/50 p-4 space-y-2">
                             <div class="flex items-start justify-between gap-2">
                                 <div class="font-bold text-sm text-ink-900">{{ $inv->nama_alat }}</div>
                                 <span class="font-mono text-xs font-bold px-2 py-0.5 rounded-lg bg-white border border-slate-200">{{ (int) ($inv->jumlah ?? 0) }} unit</span>
                             </div>
                             <div class="text-xs text-muted-600">Kode: {{ $inv->kode_alat ?: '-' }} | Kategori: {{ ucfirst((string) ($inv->jenis ?? '-')) }}</div>
-                            <div class="text-xs text-muted-600">Kondisi: {{ ucfirst((string) ($inv->kondisi ?? '-')) }} | Pengadaan: {{ $inv->tahun_pengadaan ?: '-' }}</div>
+                            <div class="text-xs text-muted-600">Kondisi: {{ ucfirst(str_replace('_', ' ', (string) ($inv->kondisi ?? '-'))) }} | Pengadaan: {{ $inv->tahun_pengadaan ?: '-' }}</div>
+                            @if(!empty($inv->dokumen_url))
+                                <x-komponen.ui.tombol tipe="link" href="{{ route('asesor.berkas.buka', ['modul' => 'inventaris', 'id' => $inv->id]) }}" target="_blank" rel="noopener" varian="primary" ukuran="sm" ikon="eye" kelas="w-full justify-center min-h-[44px]">
+                                    Pratinjau Bukti Inventaris
+                                </x-komponen.ui.tombol>
+                            @endif
                         </div>
                     @endforeach
                 </div>
@@ -313,6 +328,7 @@
                                     <th class="py-3 px-3 text-right">Luas (m2)</th>
                                     <th class="py-3 px-3 text-right">Kapasitas</th>
                                     <th class="py-3 px-3">Kondisi</th>
+                                    <th class="py-3 px-3 text-right">Bukti / Foto</th>
                                 </tr>
                             </thead>
                             <tbody class="divide-y divide-slate-100">
@@ -323,6 +339,15 @@
                                         <td class="py-3 px-3 text-right font-mono">{{ number_format((float) ($rg->luas_m2 ?? 0), 1, ',', '.') }}</td>
                                         <td class="py-3 px-3 text-right font-mono">{{ (int) ($rg->kapasitas ?? 0) }} orang</td>
                                         <td class="py-3 px-3">{{ ucfirst((string) ($rg->kondisi ?? '-')) }}</td>
+                                        <td class="py-3 px-3 text-right">
+                                            @if(!empty($rg->dokumen_url))
+                                                <x-komponen.ui.tombol tipe="link" href="{{ route('asesor.berkas.buka', ['modul' => 'ruangan', 'id' => $rg->id]) }}" target="_blank" rel="noopener" varian="action-view" ukuran="xs" ikon="eye">
+                                                    Pratinjau
+                                                </x-komponen.ui.tombol>
+                                            @else
+                                                <span class="text-muted-400">Tidak ada</span>
+                                            @endif
+                                        </td>
                                     </tr>
                                 @endforeach
                             </tbody>
@@ -331,10 +356,15 @@
 
                     <div class="block md:hidden space-y-3">
                         @foreach($ruangan as $rg)
-                            <div class="rounded-xl border border-slate-200 bg-slate-50/50 p-4 space-y-1.5">
+                            <div class="rounded-xl border border-slate-200 bg-slate-50/50 p-4 space-y-2">
                                 <div class="font-bold text-sm text-ink-900">{{ $rg->nama_ruangan }}</div>
                                 <div class="text-xs text-muted-600">Jenis: {{ ucfirst(str_replace('_', ' ', (string) ($rg->jenis ?? '-'))) }} | Kondisi: {{ ucfirst((string) ($rg->kondisi ?? '-')) }}</div>
                                 <div class="text-xs font-mono text-indigo-700">Luas: {{ number_format((float) ($rg->luas_m2 ?? 0), 1, ',', '.') }} m2 | Kapasitas: {{ (int) ($rg->kapasitas ?? 0) }} orang</div>
+                                @if(!empty($rg->dokumen_url))
+                                    <x-komponen.ui.tombol tipe="link" href="{{ route('asesor.berkas.buka', ['modul' => 'ruangan', 'id' => $rg->id]) }}" target="_blank" rel="noopener" varian="primary" ukuran="sm" ikon="eye" kelas="w-full justify-center min-h-[44px]">
+                                        Pratinjau Foto / Denah Ruangan
+                                    </x-komponen.ui.tombol>
+                                @endif
                             </div>
                         @endforeach
                     </div>

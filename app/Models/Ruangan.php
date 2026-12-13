@@ -11,7 +11,7 @@ class Ruangan extends Model
     protected $table = 'ruangan';
 
     protected $fillable = [
-        'nama_ruangan', 'jenis', 'luas_m2', 'kapasitas', 'kondisi', 'keterangan',
+        'nama_ruangan', 'jenis', 'luas_m2', 'kapasitas', 'kondisi', 'keterangan', 'dokumen_url',
     ];
 
     protected $casts = [

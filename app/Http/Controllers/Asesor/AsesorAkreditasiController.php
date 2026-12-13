@@ -364,10 +364,15 @@ class AsesorAkreditasiController extends Controller
     public function bukaBerkasSubModul(string $modul, int $id): Response|RedirectResponse
     {
         $rekaman = match ($modul) {
+            'skl' => ($m = ProgramPendidikan::find($id)) ? ['path' => $m->dokumen_skl_url, 'nama' => 'SKL_'.$m->judul] : null,
             'kurikulum' => ($m = KurikulumProgram::find($id)) ? ['path' => $m->dokumen_url, 'nama' => $m->nama_kurikulum] : null,
             'silabus' => ($m = Silabus::find($id)) ? ['path' => $m->dokumen_url, 'nama' => $m->judul_silabus] : null,
             'rpp' => ($m = RencanaPembelajaran::find($id)) ? ['path' => $m->dokumen_url, 'nama' => $m->judul_rpp] : null,
+            'kalender' => ($m = KalenderPendidikan::find($id)) ? ['path' => $m->dokumen_url, 'nama' => 'Kalender_'.$m->nama_kegiatan] : null,
+            'desa-binaan' => ($m = DesaBinaan::find($id)) ? ['path' => $m->dokumen_url, 'nama' => 'Desa_Binaan_'.$m->nama_desa] : null,
+            'inventaris' => ($m = InventarisPeralatan::find($id)) ? ['path' => $m->dokumen_url, 'nama' => 'Inventaris_'.$m->nama_alat] : null,
             'bahan-ajar' => ($m = BahanAjar::find($id)) ? ['path' => $m->dokumen_url, 'nama' => $m->judul] : null,
+            'ruangan' => ($m = Ruangan::find($id)) ? ['path' => $m->dokumen_url, 'nama' => 'Ruangan_'.$m->nama_ruangan] : null,
             'gedung' => ($m = KepemilikanGedung::find($id)) ? ['path' => $m->dokumen_url, 'nama' => $m->nama_gedung] : null,
             'forum' => ($m = ForumMasyarakat::find($id)) ? ['path' => $m->dokumen_sk_url, 'nama' => $m->nama_forum] : null,
             'mitra' => ($m = MitraKerjasama::find($id)) ? ['path' => $m->dokumen_mou_url, 'nama' => $m->nama_mitra] : null,

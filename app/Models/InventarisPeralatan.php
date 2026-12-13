@@ -35,11 +35,12 @@ class InventarisPeralatan extends Model
             'tahun_pengadaan' => $this->tahun_pengadaan,
             'sumber_pengadaan' => $this->sumber_pengadaan,
             'keterangan' => $this->keterangan,
+            'dokumen_url' => $this->dokumen_url,
         ];
     }
 
     protected $fillable = [
         'nama_alat', 'kode_alat', 'jenis', 'jumlah', 'kondisi',
-        'tahun_pengadaan', 'sumber_pengadaan', 'keterangan',
+        'tahun_pengadaan', 'sumber_pengadaan', 'keterangan', 'dokumen_url',
     ];
 }

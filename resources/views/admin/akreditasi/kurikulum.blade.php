@@ -240,7 +240,7 @@
                             </div>
                             <span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase bg-surface-alt text-muted-600">{{ $p->jenis_program ?? 'kesetaraan' }}</span>
                         </div>
-                        <form action="{{ route('admin.akreditasi.kurikulum.skl.update', $p) }}" method="POST" class="space-y-3">
+                        <form action="{{ route('admin.akreditasi.kurikulum.skl.update', $p) }}" method="POST" enctype="multipart/form-data" class="space-y-3">
                             @csrf @method('PUT')
                             <div>
                                 <label class="text-[10px] font-bold text-muted-600 uppercase">Jenis Program</label>
@@ -253,7 +253,26 @@
                                 <textarea name="skl" rows="3" placeholder="Deskripsikan Standar Kompetensi Lulusan..."
                                     class="mt-1 w-full border border-surface-border rounded-lg px-3 py-2 text-xs focus:outline-none focus:border-ink-900">{{ $p->skl }}</textarea>
                             </div>
-                            <button type="submit" class="w-full bg-ink-900 text-white text-xs font-bold py-2 rounded-lg hover:bg-ink-700">Simpan SKL</button>
+                            @if($p->dokumen_skl_url)
+                                <div class="rounded-xl border border-emerald-200 bg-emerald-50/70 px-3 py-2 flex items-center justify-between gap-2 text-xs">
+                                    <span class="font-semibold text-emerald-800 truncate">Dokumen SKL / CP terpasang</span>
+                                    <a href="{{ asset('storage/'.$p->dokumen_skl_url) }}" target="_blank" class="font-bold text-navy-900 underline shrink-0">Unduh Berkas</a>
+                                </div>
+                            @endif
+                            <div>
+                                @include('komponen.ui.drag-drop-upload', [
+                                    'id' => 'dokumen_skl_program_'.$p->id,
+                                    'name' => 'dokumen_skl',
+                                    'label' => $p->dokumen_skl_url ? 'Ganti Dokumen SKL / CP (Opsional)' : 'Unggah Dokumen SKL / CP (Opsional)',
+                                    'accept' => '.pdf,.doc,.docx,.jpg,.jpeg,.png,.webp,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,image/jpeg,image/png,image/webp',
+                                    'hint' => 'Format: PDF, DOC, DOCX, JPG, PNG, WebP (Maks. 10MB)',
+                                    'maxSize' => 10,
+                                    'crop' => false,
+                                    'compress' => false,
+                                    'height' => 'h-24'
+                                ])
+                            </div>
+                            <button type="submit" class="w-full min-h-[44px] bg-ink-900 text-white text-xs font-bold py-2 rounded-lg hover:bg-ink-700">Simpan SKL</button>
                         </form>
                     </div>
                 @endforeach
@@ -439,6 +458,7 @@
                                 <th class="text-left px-4 py-3 text-[10px] font-bold uppercase text-muted-600">Kegiatan</th>
                                 <th class="text-left px-4 py-3 text-[10px] font-bold uppercase text-muted-600">Jenis</th>
                                 <th class="text-left px-4 py-3 text-[10px] font-bold uppercase text-muted-600">Tahun Ajaran</th>
+                                <th class="text-left px-4 py-3 text-[10px] font-bold uppercase text-muted-600">Dokumen</th>
                                 <th class="px-4 py-3"></th>
                             </tr>
                         </thead>
@@ -451,6 +471,13 @@
                                         <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-surface-alt text-muted-600">{{ ucfirst($kal->jenis) }}</span>
                                     </td>
                                     <td class="px-4 py-3 text-xs text-muted-600">{{ $kal->tahunAjaran->nama ?? '-' }}</td>
+                                    <td class="px-4 py-3">
+                                        @if($kal->dokumen_url)
+                                            <x-komponen.ui.tombol tautan="{{ asset('storage/'.$kal->dokumen_url) }}" target="_blank" varian="action-download" ukuran="xs" ikon="download" label="Unduh" />
+                                        @else
+                                            <span class="text-xs text-muted-400">-</span>
+                                        @endif
+                                    </td>
                                     <td class="px-4 py-3 text-right flex items-center justify-end gap-2">
                                         <x-komponen.ui.tombol tipe="button" onclick="editKalender({{ $kal->toJson() }})" varian="action-edit" ukuran="xs" ikon="edit" label="Edit" />
                                         <form action="{{ route('admin.akreditasi.kalender.hapus', $kal) }}" method="POST" onsubmit="return confirm('Hapus kegiatan ini?')">
@@ -460,7 +487,7 @@
                                     </td>
                                 </tr>
                             @empty
-                                <tr><td colspan="5" class="px-4 py-8 text-center text-xs text-muted-400">Belum ada kalender pendidikan.</td></tr>
+                                <tr><td colspan="6" class="px-4 py-8 text-center text-xs text-muted-400">Belum ada kalender pendidikan.</td></tr>
                             @endforelse
                         </tbody>
                     </table>
@@ -489,6 +516,9 @@
                                 </div>
                             </div>
                             <div class="flex items-center gap-2 pt-1">
+                                @if($kal->dokumen_url)
+                                    <x-komponen.ui.tombol tautan="{{ asset('storage/'.$kal->dokumen_url) }}" target="_blank" varian="action-download" ukuran="sm" ikon="download" label="Unduh" kelas="flex-1 justify-center min-h-[44px]" />
+                                @endif
                                 <x-komponen.ui.tombol tipe="button" onclick="editKalender({{ $kal->toJson() }})" varian="action-edit" ukuran="sm" ikon="edit" label="Edit" kelas="flex-1 justify-center min-h-[44px]" />
                                 <form action="{{ route('admin.akreditasi.kalender.hapus', $kal) }}" method="POST" onsubmit="return confirm('Hapus kegiatan ini?')" class="flex-1">
                                     @csrf @method('DELETE')
@@ -520,7 +550,10 @@
                         @if($d->keterkaitan_visi_misi)
                             <p class="text-[11px] text-muted-400 mb-4 line-clamp-3"><span class="font-semibold text-ink-900">Keterkaitan Visi-Misi:</span> {{ $d->keterkaitan_visi_misi }}</p>
                         @endif
-                        <div class="flex gap-2">
+                        <div class="flex flex-wrap gap-2">
+                            @if($d->dokumen_url)
+                                <x-komponen.ui.tombol tautan="{{ asset('storage/'.$d->dokumen_url) }}" target="_blank" varian="action-download" ukuran="xs" ikon="download" label="Bukti" />
+                            @endif
                             <x-komponen.ui.tombol tipe="button" onclick="editDesa({{ $d->toJson() }})" varian="action-edit" ukuran="xs" ikon="edit" label="Edit" />
                             <form action="{{ route('admin.akreditasi.desa_binaan.hapus', $d) }}" method="POST" class="flex-1" onsubmit="return confirm('Hapus desa binaan?')">
                                 @csrf @method('DELETE')
@@ -850,7 +883,7 @@
         <div class="block sm:hidden pt-3 pb-1 shrink-0 bg-slate-50 border-b border-slate-100/60 rounded-t-[28px]"><div class="w-12 h-1.5 bg-slate-300 rounded-full mx-auto"></div></div>
         <div class="p-6">
             <h3 class="font-bold text-ink-900 mb-4">Tambah Agenda Kalender Pendidikan</h3>
-            <form action="{{ route('admin.akreditasi.kalender.simpan') }}" method="POST" class="space-y-3">
+            <form action="{{ route('admin.akreditasi.kalender.simpan') }}" method="POST" enctype="multipart/form-data" class="space-y-3">
                 @csrf
                 <div>
                     <label class="text-[10px] font-bold text-muted-600 uppercase">Tahun Ajaran *</label>
@@ -884,6 +917,19 @@
                         <option value="lainnya">Lainnya</option>
                     </select>
                 </div>
+                <div>
+                    @include('komponen.ui.drag-drop-upload', [
+                        'id' => 'dokumen_kalender_tambah',
+                        'name' => 'dokumen',
+                        'label' => 'Unggah Dokumen / Lampiran Kalender (Opsional)',
+                        'accept' => '.pdf,.doc,.docx,.jpg,.jpeg,.png,.webp,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,image/jpeg,image/png,image/webp',
+                        'hint' => 'Format: PDF, DOC, DOCX, JPG, PNG, WebP (Maks. 10MB)',
+                        'maxSize' => 10,
+                        'crop' => false,
+                        'compress' => false,
+                        'height' => 'h-24'
+                    ])
+                </div>
                 <div class="flex flex-col-reverse sm:flex-row items-center justify-end gap-2 pt-3 border-t border-slate-100 mt-4">
                     <x-komponen.ui.tombol tipe="button" onclick="document.getElementById('modal-kalender').close()" varian="ghost" ukuran="sm" label="Batal" />
                     <x-komponen.ui.tombol tipe="submit" varian="primary" ukuran="sm" ikon="check" label="Simpan" />
@@ -897,7 +943,7 @@
         <div class="block sm:hidden pt-3 pb-1 shrink-0 bg-slate-50 border-b border-slate-100/60 rounded-t-[28px]"><div class="w-12 h-1.5 bg-slate-300 rounded-full mx-auto"></div></div>
         <div class="p-6">
             <h3 class="font-bold text-ink-900 mb-4">Edit Agenda Kalender</h3>
-            <form id="form-edit-kalender" method="POST" class="space-y-3">
+            <form id="form-edit-kalender" method="POST" enctype="multipart/form-data" class="space-y-3">
                 @csrf @method('PUT')
                 <div>
                     <label class="text-[10px] font-bold text-muted-600 uppercase">Tahun Ajaran *</label>
@@ -931,6 +977,23 @@
                         <option value="lainnya">Lainnya</option>
                     </select>
                 </div>
+                <div id="edit-kal-dokumen-wrap" class="hidden rounded-xl border border-emerald-200 bg-emerald-50/70 px-3 py-2 flex items-center justify-between gap-2 text-xs">
+                    <span class="font-semibold text-emerald-800 truncate">Dokumen kalender sudah terpasang</span>
+                    <a id="edit-kal-dokumen-link" href="#" target="_blank" class="font-bold text-navy-900 underline shrink-0">Lihat Berkas</a>
+                </div>
+                <div>
+                    @include('komponen.ui.drag-drop-upload', [
+                        'id' => 'dokumen_kalender_edit',
+                        'name' => 'dokumen',
+                        'label' => 'Ganti Dokumen / Lampiran Kalender (Opsional)',
+                        'accept' => '.pdf,.doc,.docx,.jpg,.jpeg,.png,.webp,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,image/jpeg,image/png,image/webp',
+                        'hint' => 'Format: PDF, DOC, DOCX, JPG, PNG, WebP (Maks. 10MB)',
+                        'maxSize' => 10,
+                        'crop' => false,
+                        'compress' => false,
+                        'height' => 'h-24'
+                    ])
+                </div>
                 <div class="flex flex-col-reverse sm:flex-row items-center justify-end gap-2 pt-3 border-t border-slate-100 mt-4">
                     <x-komponen.ui.tombol tipe="button" onclick="document.getElementById('modal-edit-kalender').close()" varian="ghost" ukuran="sm" label="Batal" />
                     <x-komponen.ui.tombol tipe="submit" varian="primary" ukuran="sm" ikon="check" label="Perbarui" />
@@ -944,7 +1007,7 @@
         <div class="block sm:hidden pt-3 pb-1 shrink-0 bg-slate-50 border-b border-slate-100/60 rounded-t-[28px]"><div class="w-12 h-1.5 bg-slate-300 rounded-full mx-auto"></div></div>
         <div class="p-6">
             <h3 class="font-bold text-ink-900 mb-4">Tambah Desa Binaan</h3>
-            <form action="{{ route('admin.akreditasi.desa_binaan.simpan') }}" method="POST" class="space-y-3">
+            <form action="{{ route('admin.akreditasi.desa_binaan.simpan') }}" method="POST" enctype="multipart/form-data" class="space-y-3">
                 @csrf
                 <div>
                     <label class="text-[10px] font-bold text-muted-600 uppercase">Nama Desa *</label>
@@ -968,6 +1031,19 @@
                     <label class="text-[10px] font-bold text-muted-600 uppercase">Keterkaitan dengan Visi Misi Lembaga (Butir 37)</label>
                     <textarea name="keterkaitan_visi_misi" rows="3" class="mt-1 w-full border border-surface-border rounded-lg px-3 py-2 text-xs focus:outline-none focus:border-ink-900"></textarea>
                 </div>
+                <div>
+                    @include('komponen.ui.drag-drop-upload', [
+                        'id' => 'dokumen_desa_tambah',
+                        'name' => 'dokumen',
+                        'label' => 'Unggah SK / Surat Keterangan / Dokumentasi Desa Binaan (Opsional)',
+                        'accept' => '.pdf,.doc,.docx,.jpg,.jpeg,.png,.webp,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,image/jpeg,image/png,image/webp',
+                        'hint' => 'Format: PDF, DOC, DOCX, JPG, PNG, WebP (Maks. 10MB)',
+                        'maxSize' => 10,
+                        'crop' => false,
+                        'compress' => false,
+                        'height' => 'h-24'
+                    ])
+                </div>
                 <div class="flex flex-col-reverse sm:flex-row items-center justify-end gap-2 pt-3 border-t border-slate-100 mt-4">
                     <x-komponen.ui.tombol tipe="button" onclick="document.getElementById('modal-desa').close()" varian="ghost" ukuran="sm" label="Batal" />
                     <x-komponen.ui.tombol tipe="submit" varian="primary" ukuran="sm" ikon="check" label="Simpan" />
@@ -981,7 +1057,7 @@
         <div class="block sm:hidden pt-3 pb-1 shrink-0 bg-slate-50 border-b border-slate-100/60 rounded-t-[28px]"><div class="w-12 h-1.5 bg-slate-300 rounded-full mx-auto"></div></div>
         <div class="p-6">
             <h3 class="font-bold text-ink-900 mb-4">Edit Desa Binaan</h3>
-            <form id="form-edit-desa" method="POST" class="space-y-3">
+            <form id="form-edit-desa" method="POST" enctype="multipart/form-data" class="space-y-3">
                 @csrf @method('PUT')
                 <div>
                     <label class="text-[10px] font-bold text-muted-600 uppercase">Nama Desa *</label>
@@ -1004,6 +1080,23 @@
                 <div>
                     <label class="text-[10px] font-bold text-muted-600 uppercase">Keterkaitan dengan Visi Misi Lembaga (Butir 37)</label>
                     <textarea id="edit-d-visi" name="keterkaitan_visi_misi" rows="3" class="mt-1 w-full border border-surface-border rounded-lg px-3 py-2 text-xs focus:outline-none focus:border-ink-900"></textarea>
+                </div>
+                <div id="edit-d-dokumen-wrap" class="hidden rounded-xl border border-emerald-200 bg-emerald-50/70 px-3 py-2 flex items-center justify-between gap-2 text-xs">
+                    <span class="font-semibold text-emerald-800 truncate">Dokumen desa binaan sudah terpasang</span>
+                    <a id="edit-d-dokumen-link" href="#" target="_blank" class="font-bold text-navy-900 underline shrink-0">Lihat Berkas</a>
+                </div>
+                <div>
+                    @include('komponen.ui.drag-drop-upload', [
+                        'id' => 'dokumen_desa_edit',
+                        'name' => 'dokumen',
+                        'label' => 'Ganti SK / Surat Keterangan / Dokumentasi Desa Binaan (Opsional)',
+                        'accept' => '.pdf,.doc,.docx,.jpg,.jpeg,.png,.webp,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,image/jpeg,image/png,image/webp',
+                        'hint' => 'Format: PDF, DOC, DOCX, JPG, PNG, WebP (Maks. 10MB)',
+                        'maxSize' => 10,
+                        'crop' => false,
+                        'compress' => false,
+                        'height' => 'h-24'
+                    ])
                 </div>
                 <div class="flex flex-col-reverse sm:flex-row items-center justify-end gap-2 pt-3 border-t border-slate-100 mt-4">
                     <x-komponen.ui.tombol tipe="button" onclick="document.getElementById('modal-edit-desa').close()" varian="ghost" ukuran="sm" label="Batal" />
@@ -1047,6 +1140,25 @@
             document.getElementById('modal-edit-rpp').showModal();
         }
 
+        const storageBaseUrlKurikulum = @json(asset('storage'));
+
+        function resetDropzoneKurikulum(id) {
+            window.dispatchEvent(new CustomEvent('reset-dropzone', { detail: { id } }));
+        }
+
+        function setPreviewLinkKurikulum(wrapId, linkId, path) {
+            const wrap = document.getElementById(wrapId);
+            const link = document.getElementById(linkId);
+            if (!wrap || !link) return;
+            if (path) {
+                link.href = storageBaseUrlKurikulum + '/' + String(path).replace(/^\/+/, '');
+                wrap.classList.remove('hidden');
+            } else {
+                link.href = '#';
+                wrap.classList.add('hidden');
+            }
+        }
+
         function editKalender(data) {
             document.getElementById('form-edit-kalender').action = '/admin/akreditasi/kalender/' + data.id;
             document.getElementById('edit-kal-ta').value = data.tahun_ajaran_id || '';
@@ -1054,6 +1166,8 @@
             document.getElementById('edit-kal-mulai').value = data.tanggal_mulai ? data.tanggal_mulai.substring(0, 10) : '';
             document.getElementById('edit-kal-selesai').value = data.tanggal_selesai ? data.tanggal_selesai.substring(0, 10) : '';
             document.getElementById('edit-kal-jenis').value = data.jenis || 'kegiatan';
+            resetDropzoneKurikulum('dokumen_kalender_edit');
+            setPreviewLinkKurikulum('edit-kal-dokumen-wrap', 'edit-kal-dokumen-link', data.dokumen_url);
             document.getElementById('modal-edit-kalender').showModal();
         }
 
@@ -1064,6 +1178,8 @@
             document.getElementById('edit-d-kab').value = data.kabupaten || '';
             document.getElementById('edit-d-prov').value = data.provinsi || '';
             document.getElementById('edit-d-visi').value = data.keterkaitan_visi_misi || '';
+            resetDropzoneKurikulum('dokumen_desa_edit');
+            setPreviewLinkKurikulum('edit-d-dokumen-wrap', 'edit-d-dokumen-link', data.dokumen_url);
             document.getElementById('modal-edit-desa').showModal();
         }
     </script>

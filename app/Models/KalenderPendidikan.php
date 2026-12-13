@@ -13,7 +13,7 @@ class KalenderPendidikan extends Model
 
     protected $fillable = [
         'tahun_ajaran_id', 'nama_kegiatan', 'tanggal_mulai',
-        'tanggal_selesai', 'jenis', 'keterangan',
+        'tanggal_selesai', 'jenis', 'keterangan', 'dokumen_url',
     ];
 
     protected $casts = [

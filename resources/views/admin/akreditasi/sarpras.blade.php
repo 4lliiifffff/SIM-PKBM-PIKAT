@@ -43,7 +43,7 @@
         $cekSarpras = [
             ['nama' => 'Peralatan Pembelajaran', 'status' => \App\Models\InventarisPeralatan::where('jenis', 'pembelajaran')->exists(), 'tab' => 'inventaris'],
             ['nama' => 'Peralatan Praktik Belajar & Lab IT', 'status' => \App\Models\InventarisPeralatan::where('jenis', 'praktik')->exists(), 'tab' => 'inventaris'],
-            ['nama' => 'Bahan Ajar & Modul (≥5 judul)', 'status' => \App\Models\BahanAjar::count() >= 5, 'tab' => 'bahan_ajar'],
+            ['nama' => 'Bahan Ajar & Modul (>=5 judul)', 'status' => \App\Models\BahanAjar::count() >= 5, 'tab' => 'bahan'],
             ['nama' => 'Ruang Teori & Praktik', 'status' => \App\Models\Ruangan::exists(), 'tab' => 'ruangan'],
             ['nama' => 'Status Kepemilikan Gedung (SHM)', 'status' => \App\Models\KepemilikanGedung::exists(), 'tab' => 'gedung'],
         ];
@@ -51,45 +51,6 @@
         $terpenuhiCekSarpras = collect($cekSarpras)->where('status', true)->count();
         $persenCekSarpras = round(($terpenuhiCekSarpras / $totalCekSarpras) * 100);
     @endphp
-
-    <div class="bg-white border border-surface-border rounded-2xl p-5 mb-6 shadow-xs">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4 pb-3 border-b border-slate-100">
-            <div>
-                <h3 class="font-bold text-sm text-slate-900 flex items-center gap-2">
-                    <span class="w-2 h-2 rounded-full {{ $persenCekSarpras === 100 ? 'bg-emerald-500' : 'bg-amber-500 animate-pulse' }}"></span>
-                    Checklist Kepatuhan Standar 5 (Sarana & Prasarana)
-                </h3>
-                <p class="text-xs text-slate-500 mt-0.5">Pemantauan inventaris peralatan praktik, bahan ajar, ruangan belajar, dan bukti kepemilikan gedung</p>
-            </div>
-            <div class="flex items-center gap-2">
-                <span class="text-xs font-mono font-bold px-3 py-1 rounded-full {{ $persenCekSarpras >= 90 ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-amber-50 text-amber-700 border border-amber-200' }}">
-                    {{ $terpenuhiCekSarpras }}/{{ $totalCekSarpras }} Terpenuhi ({{ $persenCekSarpras }}%)
-                </span>
-            </div>
-        </div>
-
-        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5">
-            @foreach($cekSarpras as $item)
-                <div @click="pilihTab('{{ $item['tab'] }}')" class="cursor-pointer p-2.5 rounded-xl border {{ $item['status'] ? 'border-emerald-100 bg-emerald-50/40 hover:bg-emerald-50' : 'border-amber-200 bg-amber-50/80 hover:bg-amber-100' }} transition-all flex items-start gap-2">
-                    <div class="mt-0.5">
-                        @if($item['status'])
-                            <x-komponen.ikon nama="check" kelas="w-4 h-4 text-emerald-600 flex-shrink-0" />
-                        @else
-                            <x-komponen.ikon nama="warning" kelas="w-4 h-4 text-amber-600 flex-shrink-0" />
-                        @endif
-                    </div>
-                    <div class="min-w-0 flex-1">
-                        <div class="text-[11px] font-bold {{ $item['status'] ? 'text-slate-800' : 'text-amber-900 font-extrabold' }} truncate leading-tight">
-                            {{ $item['nama'] }}
-                        </div>
-                        <div class="text-[10px] {{ $item['status'] ? 'text-emerald-700 font-semibold' : 'text-amber-700 font-bold underline' }} mt-0.5">
-                            {{ $item['status'] ? 'Lengkap' : 'Belum Ada' }}
-                        </div>
-                    </div>
-                </div>
-            @endforeach
-        </div>
-    </div>
 
     <div x-data="{ 
         tab: (new URLSearchParams(window.location.search)).get('tab') || '{{ request('tab', 'inventaris') }}',
@@ -100,6 +61,44 @@
             window.history.replaceState({}, '', url);
         }
     }" class="space-y-6">
+        <div class="bg-white border border-surface-border rounded-2xl p-5 shadow-xs">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4 pb-3 border-b border-slate-100">
+                <div>
+                    <h3 class="font-bold text-sm text-slate-900 flex items-center gap-2">
+                        <span class="w-2 h-2 rounded-full {{ $persenCekSarpras === 100 ? 'bg-emerald-500' : 'bg-amber-500 animate-pulse' }}"></span>
+                        Checklist Kepatuhan Standar 5 (Sarana &amp; Prasarana)
+                    </h3>
+                    <p class="text-xs text-slate-500 mt-0.5">Pemantauan inventaris peralatan praktik, bahan ajar, ruangan belajar, dan bukti kepemilikan gedung</p>
+                </div>
+                <div class="flex items-center gap-2">
+                    <span class="text-xs font-mono font-bold px-3 py-1 rounded-full {{ $persenCekSarpras >= 90 ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-amber-50 text-amber-700 border border-amber-200' }}">
+                        {{ $terpenuhiCekSarpras }}/{{ $totalCekSarpras }} Terpenuhi ({{ $persenCekSarpras }}%)
+                    </span>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5">
+                @foreach($cekSarpras as $item)
+                    <div @click="pilihTab('{{ $item['tab'] }}')" class="cursor-pointer p-2.5 rounded-xl border {{ $item['status'] ? 'border-emerald-100 bg-emerald-50/40 hover:bg-emerald-50' : 'border-amber-200 bg-amber-50/80 hover:bg-amber-100' }} transition-all flex items-start gap-2">
+                        <div class="mt-0.5">
+                            @if($item['status'])
+                                <x-komponen.ikon nama="check" kelas="w-4 h-4 text-emerald-600 flex-shrink-0" />
+                            @else
+                                <x-komponen.ikon nama="warning" kelas="w-4 h-4 text-amber-600 flex-shrink-0" />
+                            @endif
+                        </div>
+                        <div class="min-w-0 flex-1">
+                            <div class="text-[11px] font-bold {{ $item['status'] ? 'text-slate-800' : 'text-amber-900 font-extrabold' }} truncate leading-tight">
+                                {{ $item['nama'] }}
+                            </div>
+                            <div class="text-[10px] {{ $item['status'] ? 'text-emerald-700 font-semibold' : 'text-amber-700 font-bold underline' }} mt-0.5">
+                                {{ $item['status'] ? 'Lengkap' : 'Belum Ada' }}
+                            </div>
+                        </div>
+                    </div>
+                @endforeach
+            </div>
+        </div>
         {{-- Tabs --}}
         <div class="flex border-b border-surface-border gap-2 overflow-x-auto pb-px">
             <button @click="pilihTab('inventaris')" :class="tab === 'inventaris' ? 'border-ink-900 text-ink-900 font-bold' : 'border-transparent text-muted-600 hover:text-ink-900'"
@@ -140,6 +139,7 @@
                                 <th class="text-center px-4 py-3 text-[10px] font-bold uppercase text-muted-600">Jumlah</th>
                                 <th class="text-left px-4 py-3 text-[10px] font-bold uppercase text-muted-600">Kondisi</th>
                                 <th class="text-left px-4 py-3 text-[10px] font-bold uppercase text-muted-600">Pengadaan</th>
+                                <th class="text-left px-4 py-3 text-[10px] font-bold uppercase text-muted-600">Bukti / Foto</th>
                                 <th class="px-4 py-3"></th>
                             </tr>
                         </thead>
@@ -162,6 +162,16 @@
                                         </span>
                                     </td>
                                     <td class="px-4 py-3 text-xs text-muted-600">{{ $inv->sumber_pengadaan ?? '-' }} ({{ $inv->tahun_pengadaan ?? '-' }})</td>
+                                    <td class="px-4 py-3">
+                                        @if($inv->dokumen_url)
+                                            <a href="{{ asset('storage/'.$inv->dokumen_url) }}" target="_blank" class="inline-flex items-center gap-1 text-xs font-semibold text-status-info hover:underline">
+                                                <x-komponen.ikon nama="eye" kelas="w-3.5 h-3.5" />
+                                                <span>Lihat</span>
+                                            </a>
+                                        @else
+                                            <span class="text-xs text-muted-400">-</span>
+                                        @endif
+                                    </td>
                                     <td class="px-4 py-3 text-right flex items-center justify-end gap-2">
                                         <button onclick="editInventaris({{ $inv->toJson() }})" class="text-xs font-bold text-muted-600 hover:text-ink-900">Edit</button>
                                         <form action="{{ route('admin.akreditasi.sarpras.inventaris.hapus', $inv) }}" method="POST" onsubmit="return confirm('Hapus peralatan ini?')">
@@ -171,7 +181,7 @@
                                     </td>
                                 </tr>
                             @empty
-                                <tr><td colspan="6" class="px-4 py-8 text-center text-xs text-muted-400">Belum ada peralatan terdaftar.</td></tr>
+                                <tr><td colspan="7" class="px-4 py-8 text-center text-xs text-muted-400">Belum ada peralatan terdaftar.</td></tr>
                             @endforelse
                         </tbody>
                     </table>
@@ -210,6 +220,13 @@
                             </div>
 
                             <div class="flex items-center gap-2 pt-1">
+                                @if($inv->dokumen_url)
+                                    <a href="{{ asset('storage/'.$inv->dokumen_url) }}" target="_blank"
+                                       class="flex-1 min-h-[44px] inline-flex items-center justify-center gap-1.5 px-3 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold transition-colors">
+                                        <x-komponen.ikon nama="eye" kelas="w-4 h-4 text-slate-600" />
+                                        <span>Bukti</span>
+                                    </a>
+                                @endif
                                 <button type="button" onclick="editInventaris({{ $inv->toJson() }})"
                                         class="flex-1 min-h-[44px] inline-flex items-center justify-center gap-1.5 px-3 py-2 bg-sky-50 text-sky-700 hover:bg-sky-100 rounded-xl text-xs font-bold border border-sky-200 transition-colors">
                                     <x-komponen.ikon nama="edit" kelas="w-4 h-4" />
@@ -365,10 +382,16 @@
                             <div><span class="font-semibold text-ink-900">Kondisi:</span> <span class="font-bold text-status-success">{{ ucfirst($rng->kondisi) }}</span></div>
                         </div>
                         <div class="flex gap-2">
-                            <button onclick="editRuangan({{ $rng->toJson() }})" class="flex-1 text-center text-xs font-bold text-muted-600 border border-surface-border rounded-lg py-1.5 hover:bg-surface-muted">Edit</button>
+                            <button onclick="editRuangan({{ $rng->toJson() }})" class="flex-1 min-h-[44px] text-center text-xs font-bold text-muted-600 border border-surface-border rounded-lg py-1.5 hover:bg-surface-muted">Edit</button>
+                            @if($rng->dokumen_url)
+                                <a href="{{ asset('storage/'.$rng->dokumen_url) }}" target="_blank" class="flex-1 min-h-[44px] inline-flex items-center justify-center gap-1 text-center text-xs font-bold text-status-info border border-blue-200 rounded-lg py-1.5 hover:bg-blue-50">
+                                    <x-komponen.ikon nama="eye" kelas="w-3.5 h-3.5" />
+                                    <span>Bukti</span>
+                                </a>
+                            @endif
                             <form action="{{ route('admin.akreditasi.sarpras.ruangan.hapus', $rng) }}" method="POST" class="flex-1" onsubmit="return confirm('Hapus ruangan ini?')">
                                 @csrf @method('DELETE')
-                                <button type="submit" class="w-full text-xs font-bold text-status-danger border border-status-danger-border rounded-lg py-1.5 hover:bg-status-danger-bg">Hapus</button>
+                                <button type="submit" class="w-full min-h-[44px] text-xs font-bold text-status-danger border border-status-danger-border rounded-lg py-1.5 hover:bg-status-danger-bg">Hapus</button>
                             </form>
                         </div>
                     </div>
@@ -426,7 +449,7 @@
         <div class="block sm:hidden pt-3 pb-1 shrink-0 bg-slate-50 border-b border-slate-100/60 rounded-t-[28px]"><div class="w-12 h-1.5 bg-slate-300 rounded-full mx-auto"></div></div>
         <div class="p-6">
             <h3 class="font-bold text-ink-900 mb-4">Tambah Inventaris Peralatan</h3>
-            <form action="{{ route('admin.akreditasi.sarpras.inventaris.simpan') }}" method="POST" class="space-y-3">
+            <form action="{{ route('admin.akreditasi.sarpras.inventaris.simpan') }}" method="POST" enctype="multipart/form-data" class="space-y-3">
                 @csrf
                 <div>
                     <label class="text-[10px] font-bold text-muted-600 uppercase">Nama Peralatan *</label>
@@ -471,6 +494,19 @@
                         <input type="text" name="sumber_pengadaan" placeholder="APBN/BOP/Swadana" class="mt-1 w-full border border-surface-border rounded-lg px-3 py-1.5 text-xs">
                     </div>
                 </div>
+                <div>
+                    @include('komponen.ui.drag-drop-upload', [
+                        'id' => 'dokumen_inventaris_tambah',
+                        'name' => 'dokumen',
+                        'label' => 'Unggah Foto / Bukti Inventaris (Opsional)',
+                        'accept' => '.pdf,.jpg,.jpeg,.png,.webp,application/pdf,image/jpeg,image/png,image/webp',
+                        'hint' => 'Format: JPG, PNG, WebP, PDF (Maks. 10MB)',
+                        'maxSize' => 10,
+                        'crop' => false,
+                        'compress' => false,
+                        'height' => 'h-24'
+                    ])
+                </div>
                 <div class="flex flex-col-reverse sm:flex-row items-center justify-end gap-2 pt-3 border-t border-slate-100 mt-4">
                     <x-komponen.ui.tombol tipe="button" onclick="document.getElementById('modal-inventaris').close()" varian="ghost" ukuran="sm" label="Batal" />
                     <x-komponen.ui.tombol tipe="submit" varian="primary" ukuran="sm" ikon="check" label="Simpan" />
@@ -484,7 +520,7 @@
         <div class="block sm:hidden pt-3 pb-1 shrink-0 bg-slate-50 border-b border-slate-100/60 rounded-t-[28px]"><div class="w-12 h-1.5 bg-slate-300 rounded-full mx-auto"></div></div>
         <div class="p-6">
             <h3 class="font-bold text-ink-900 mb-4">Edit Inventaris Peralatan</h3>
-            <form id="form-edit-inventaris" method="POST" class="space-y-3">
+            <form id="form-edit-inventaris" method="POST" enctype="multipart/form-data" class="space-y-3">
                 @csrf @method('PUT')
                 <div>
                     <label class="text-[10px] font-bold text-muted-600 uppercase">Nama Peralatan *</label>
@@ -528,6 +564,23 @@
                         <label class="text-[10px] font-bold text-muted-600 uppercase">Sumber</label>
                         <input type="text" id="edit-inv-sumber" name="sumber_pengadaan" class="mt-1 w-full border border-surface-border rounded-lg px-3 py-1.5 text-xs">
                     </div>
+                </div>
+                <div id="edit-inv-dokumen-wrap" class="hidden rounded-xl border border-emerald-200 bg-emerald-50/70 px-3 py-2 flex items-center justify-between gap-2 text-xs">
+                    <span class="font-semibold text-emerald-800 truncate">Bukti / foto sudah terpasang</span>
+                    <a id="edit-inv-dokumen-link" href="#" target="_blank" class="font-bold text-navy-900 underline shrink-0">Lihat Berkas</a>
+                </div>
+                <div>
+                    @include('komponen.ui.drag-drop-upload', [
+                        'id' => 'dokumen_inventaris_edit',
+                        'name' => 'dokumen',
+                        'label' => 'Ganti Foto / Bukti Inventaris (Opsional)',
+                        'accept' => '.pdf,.jpg,.jpeg,.png,.webp,application/pdf,image/jpeg,image/png,image/webp',
+                        'hint' => 'Format: JPG, PNG, WebP, PDF (Maks. 10MB)',
+                        'maxSize' => 10,
+                        'crop' => false,
+                        'compress' => false,
+                        'height' => 'h-24'
+                    ])
                 </div>
                 <div class="flex flex-col-reverse sm:flex-row items-center justify-end gap-2 pt-3 border-t border-slate-100 mt-4">
                     <x-komponen.ui.tombol tipe="button" onclick="document.getElementById('modal-edit-inventaris').close()" varian="ghost" ukuran="sm" label="Batal" />
@@ -658,7 +711,7 @@
         <div class="block sm:hidden pt-3 pb-1 shrink-0 bg-slate-50 border-b border-slate-100/60 rounded-t-[28px]"><div class="w-12 h-1.5 bg-slate-300 rounded-full mx-auto"></div></div>
         <div class="p-6">
             <h3 class="font-bold text-ink-900 mb-4">Tambah Ruangan</h3>
-            <form action="{{ route('admin.akreditasi.sarpras.ruangan.simpan') }}" method="POST" class="space-y-3">
+            <form action="{{ route('admin.akreditasi.sarpras.ruangan.simpan') }}" method="POST" enctype="multipart/form-data" class="space-y-3">
                 @csrf
                 <div>
                     <label class="text-[10px] font-bold text-muted-600 uppercase">Nama Ruangan *</label>
@@ -696,6 +749,19 @@
                         <input type="number" name="kapasitas" min="0" placeholder="30" class="mt-1 w-full border border-surface-border rounded-lg px-3 py-1.5 text-xs">
                     </div>
                 </div>
+                <div>
+                    @include('komponen.ui.drag-drop-upload', [
+                        'id' => 'dokumen_ruangan_tambah',
+                        'name' => 'dokumen',
+                        'label' => 'Unggah Foto / Denah Ruangan (Opsional)',
+                        'accept' => '.pdf,.jpg,.jpeg,.png,.webp,application/pdf,image/jpeg,image/png,image/webp',
+                        'hint' => 'Format: JPG, PNG, WebP, PDF (Maks. 10MB)',
+                        'maxSize' => 10,
+                        'crop' => false,
+                        'compress' => false,
+                        'height' => 'h-24'
+                    ])
+                </div>
                 <div class="flex flex-col-reverse sm:flex-row items-center justify-end gap-2 pt-3 border-t border-slate-100 mt-4">
                     <x-komponen.ui.tombol tipe="button" onclick="document.getElementById('modal-ruangan').close()" varian="ghost" ukuran="sm" label="Batal" />
                     <x-komponen.ui.tombol tipe="submit" varian="primary" ukuran="sm" ikon="check" label="Simpan" />
@@ -709,7 +775,7 @@
         <div class="block sm:hidden pt-3 pb-1 shrink-0 bg-slate-50 border-b border-slate-100/60 rounded-t-[28px]"><div class="w-12 h-1.5 bg-slate-300 rounded-full mx-auto"></div></div>
         <div class="p-6">
             <h3 class="font-bold text-ink-900 mb-4">Edit Ruangan</h3>
-            <form id="form-edit-ruangan" method="POST" class="space-y-3">
+            <form id="form-edit-ruangan" method="POST" enctype="multipart/form-data" class="space-y-3">
                 @csrf @method('PUT')
                 <div>
                     <label class="text-[10px] font-bold text-muted-600 uppercase">Nama Ruangan *</label>
@@ -746,6 +812,23 @@
                         <label class="text-[10px] font-bold text-muted-600 uppercase">Kapasitas (Orang)</label>
                         <input type="number" id="edit-rng-kapasitas" name="kapasitas" min="0" class="mt-1 w-full border border-surface-border rounded-lg px-3 py-1.5 text-xs">
                     </div>
+                </div>
+                <div id="edit-rng-dokumen-wrap" class="hidden rounded-xl border border-emerald-200 bg-emerald-50/70 px-3 py-2 flex items-center justify-between gap-2 text-xs">
+                    <span class="font-semibold text-emerald-800 truncate">Foto / denah ruangan sudah terpasang</span>
+                    <a id="edit-rng-dokumen-link" href="#" target="_blank" class="font-bold text-navy-900 underline shrink-0">Lihat Berkas</a>
+                </div>
+                <div>
+                    @include('komponen.ui.drag-drop-upload', [
+                        'id' => 'dokumen_ruangan_edit',
+                        'name' => 'dokumen',
+                        'label' => 'Ganti Foto / Denah Ruangan (Opsional)',
+                        'accept' => '.pdf,.jpg,.jpeg,.png,.webp,application/pdf,image/jpeg,image/png,image/webp',
+                        'hint' => 'Format: JPG, PNG, WebP, PDF (Maks. 10MB)',
+                        'maxSize' => 10,
+                        'crop' => false,
+                        'compress' => false,
+                        'height' => 'h-24'
+                    ])
                 </div>
                 <div class="flex flex-col-reverse sm:flex-row items-center justify-end gap-2 pt-3 border-t border-slate-100 mt-4">
                     <x-komponen.ui.tombol tipe="button" onclick="document.getElementById('modal-edit-ruangan').close()" varian="ghost" ukuran="sm" label="Batal" />
@@ -792,9 +875,14 @@
                 </div>
                 <div>
                     @include('komponen.ui.drag-drop-upload', [
+                        'id' => 'dokumen_gedung_tambah',
                         'name' => 'dokumen',
-                        'label' => 'Upload Bukti Sertifikat / Surat (PDF)',
-                        'accept' => '.pdf,.jpg,.png',
+                        'label' => 'Unggah Bukti Sertifikat / Surat (PDF / Gambar)',
+                        'accept' => '.pdf,.jpg,.jpeg,.png,.webp,application/pdf,image/jpeg,image/png,image/webp',
+                        'hint' => 'Format: PDF, JPG, PNG, WebP (Maks. 10MB)',
+                        'maxSize' => 10,
+                        'crop' => false,
+                        'compress' => false,
                         'height' => 'h-24'
                     ])
                 </div>
@@ -843,9 +931,14 @@
                 </div>
                 <div>
                     @include('komponen.ui.drag-drop-upload', [
+                        'id' => 'dokumen_gedung_edit',
                         'name' => 'dokumen',
-                        'label' => 'Ganti Bukti Dokumen (PDF)',
-                        'accept' => '.pdf,.jpg,.png',
+                        'label' => 'Ganti Bukti Dokumen (PDF / Gambar)',
+                        'accept' => '.pdf,.jpg,.jpeg,.png,.webp,application/pdf,image/jpeg,image/png,image/webp',
+                        'hint' => 'Format: PDF, JPG, PNG, WebP (Maks. 10MB)',
+                        'maxSize' => 10,
+                        'crop' => false,
+                        'compress' => false,
                         'height' => 'h-24'
                     ])
                 </div>
@@ -860,6 +953,25 @@
 
 
     <script>
+        const storageBaseUrlSarpras = @json(asset('storage'));
+
+        function resetDropzoneSarpras(id) {
+            window.dispatchEvent(new CustomEvent('reset-dropzone', { detail: { id } }));
+        }
+
+        function setPreviewLinkSarpras(wrapId, linkId, path) {
+            const wrap = document.getElementById(wrapId);
+            const link = document.getElementById(linkId);
+            if (!wrap || !link) return;
+            if (path) {
+                link.href = storageBaseUrlSarpras + '/' + String(path).replace(/^\/+/, '');
+                wrap.classList.remove('hidden');
+            } else {
+                link.href = '#';
+                wrap.classList.add('hidden');
+            }
+        }
+
         function editInventaris(data) {
             document.getElementById('form-edit-inventaris').action = '/admin/akreditasi/sarpras/inventaris/' + data.id;
             document.getElementById('edit-inv-nama').value = data.nama_alat || '';
@@ -869,6 +981,8 @@
             document.getElementById('edit-inv-kondisi').value = data.kondisi || 'baik';
             document.getElementById('edit-inv-tahun').value = data.tahun_pengadaan || '';
             document.getElementById('edit-inv-sumber').value = data.sumber_pengadaan || '';
+            resetDropzoneSarpras('dokumen_inventaris_edit');
+            setPreviewLinkSarpras('edit-inv-dokumen-wrap', 'edit-inv-dokumen-link', data.dokumen_url);
             document.getElementById('modal-edit-inventaris').showModal();
         }
 
@@ -879,6 +993,7 @@
             document.getElementById('edit-b-jumlah').value = data.jumlah_eksemplar || 1;
             document.getElementById('edit-b-pengarang').value = data.pengarang || '';
             document.getElementById('edit-b-penerbit').value = data.penerbit || '';
+            resetDropzoneSarpras('file_dokumen_bahan_ajar_edit');
             document.getElementById('modal-edit-bahan').showModal();
         }
 
@@ -889,6 +1004,8 @@
             document.getElementById('edit-rng-kondisi').value = data.kondisi || 'baik';
             document.getElementById('edit-rng-luas').value = data.luas_m2 || '';
             document.getElementById('edit-rng-kapasitas').value = data.kapasitas || '';
+            resetDropzoneSarpras('dokumen_ruangan_edit');
+            setPreviewLinkSarpras('edit-rng-dokumen-wrap', 'edit-rng-dokumen-link', data.dokumen_url);
             document.getElementById('modal-edit-ruangan').showModal();
         }
 
@@ -899,6 +1016,7 @@
             document.getElementById('edit-gd-tanah').value = data.luas_tanah_m2 || '';
             document.getElementById('edit-gd-bangunan').value = data.luas_bangunan_m2 || '';
             document.getElementById('edit-gd-nomor').value = data.nomor_sertifikat || '';
+            resetDropzoneSarpras('dokumen_gedung_edit');
             document.getElementById('modal-edit-gedung').showModal();
         }
     </script>
