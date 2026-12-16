@@ -53,6 +53,10 @@ class SsoController extends Controller
         } catch (AuthorizationException $e) {
             $dashboardUrl = $ssoService->getDashboardUrl($pengguna);
 
+            if ($pengguna->isMurid() && $pengguna->murid?->sedangDitangguhkanTagihan()) {
+                return redirect()->route('murid.ditangguhkan')->with('error', $e->getMessage());
+            }
+
             $pesan = $pengguna->isAsesor()
                 ? 'Akun Asesor Akreditasi bersifat hanya lihat (read-only) dan tidak memiliki akses ke portal eksternal Presensi Pikat.'
                 : 'Akses ke Presensi Pikat hanya diperuntukkan bagi Admin, Kepala Sekolah, Tutor, dan Murid. Pantau kehadiran anak langsung di menu SIMPIKAT.';
@@ -78,6 +82,10 @@ class SsoController extends Controller
             return redirect()->away($targetUrl);
         } catch (AuthorizationException $e) {
             $dashboardUrl = $ssoService->getDashboardUrl($pengguna);
+
+            if ($pengguna->isMurid() && $pengguna->murid?->sedangDitangguhkanTagihan()) {
+                return redirect()->route('murid.ditangguhkan')->with('error', $e->getMessage());
+            }
 
             return redirect()
                 ->to($dashboardUrl)

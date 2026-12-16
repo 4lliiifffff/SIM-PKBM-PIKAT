@@ -62,7 +62,7 @@ class SimpanBukuIndukRequest extends FormRequest
             'tempat_lahir.required' => 'Tempat lahir wajib diisi.',
             'tanggal_lahir.required' => 'Tanggal lahir wajib diisi dengan format tanggal valid.',
             'nomor_wa.required' => 'Nomor WhatsApp wajib diisi.',
-            'program_pendidikan.required' => 'Program pendidikan (Paket A/B/C/Vokasi) wajib dipilih.',
+            'program_pendidikan.required' => 'Program pendidikan (Paket A/B/C) wajib dipilih.',
             'tingkat_kelas.required' => 'Tingkat kelas wajib dipilih.',
             'pasfoto.image' => 'Berkas pasfoto harus berupa gambar.',
             'pasfoto.mimes' => 'Format pasfoto harus JPG, PNG, atau WebP.',

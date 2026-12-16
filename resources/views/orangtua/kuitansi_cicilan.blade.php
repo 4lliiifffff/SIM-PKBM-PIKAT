@@ -148,17 +148,78 @@
             <div class="p-3 bg-slate-50/80 rounded-xl border border-slate-200 grid grid-cols-3 gap-2 text-center">
                 <div>
                     <span class="text-[10px] text-muted-500 block">Total Pos Tagihan</span>
-                    <span class="font-mono text-xs font-semibold">Rp{{ number_format((float) $tagihan?->nominal_tagihan, 0, ',', '.') }}</span>
+                    <span class="font-mono text-xs font-semibold">Rp {{ number_format((float) $tagihan?->nominal_tagihan, 0, ',', '.') }}</span>
                 </div>
                 <div>
-                    <span class="text-[10px] text-muted-500 block">Angsuran Masuk Ini</span>
-                    <span class="font-mono text-xs font-bold text-emerald-700">Rp{{ number_format((float) $riwayat->nominal_bayar, 0, ',', '.') }}</span>
+                    <span class="text-[10px] text-muted-500 block">Nominal Sah Diterima</span>
+                    <span class="font-mono text-xs font-bold text-emerald-700">Rp {{ number_format((float) $riwayat->nominal_bayar, 0, ',', '.') }}</span>
                 </div>
                 <div>
-                    <span class="text-[10px] text-muted-500 block">Sisa Kewajiban</span>
-                    <span class="font-mono text-xs font-bold text-rose-700">Rp{{ number_format((float) $tagihan?->sisa_tagihan, 0, ',', '.') }}</span>
+                    <span class="text-[10px] text-muted-500 block">Sisa Pos Induk</span>
+                    <span class="font-mono text-xs font-bold text-rose-700">Rp {{ number_format((float) $tagihan?->sisa_tagihan, 0, ',', '.') }}</span>
                 </div>
             </div>
+
+            {{-- Rincian Alokasi Otomatis Lintas Bulan (FIFO Waterfall) --}}
+            @if($riwayat->relationLoaded('alokasiPembayaran') && $riwayat->alokasiPembayaran->isNotEmpty())
+                <div class="p-3.5 bg-sky-50/60 rounded-xl border border-sky-200 space-y-2">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-[10px] font-black uppercase tracking-wider text-sky-900">
+                            Rincian Alokasi Pembayaran Per Bulan (Otomatis FIFO)
+                        </span>
+                        <span class="text-[10px] font-bold text-sky-700">{{ $riwayat->alokasiPembayaran->count() }} Pos Bulan</span>
+                    </div>
+                    <table class="w-full text-[11px] border-collapse">
+                        <thead>
+                            <tr class="border-b border-sky-200 text-left text-sky-800">
+                                <th class="py-1 font-bold">Pos Bulan</th>
+                                <th class="py-1 font-bold">Keterangan Alokasi</th>
+                                <th class="py-1 font-bold text-right">Nominal Dialokasikan</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-sky-100">
+                            @foreach($riwayat->alokasiPembayaran->sortBy('urutan_alokasi') as $alokasi)
+                                @php
+                                    $labelJenisAlokasi = match($alokasi->jenis_alokasi) {
+                                        'tunggakan_lalu' => 'Pelunasan Tunggakan Lalu',
+                                        'potong_bulan_depan' => 'Potongan Bulan Berikutnya',
+                                        default => 'Pembayaran Bulan Berjalan',
+                                    };
+                                @endphp
+                                <tr>
+                                    <td class="py-1.5 font-semibold text-slate-900">{{ $alokasi->tagihan?->judul_tagihan ?? 'Pos Tagihan' }}</td>
+                                    <td class="py-1.5 text-slate-600">{{ $labelJenisAlokasi }}</td>
+                                    <td class="py-1.5 text-right font-mono font-bold text-emerald-700">Rp {{ number_format((float) $alokasi->nominal_dialokasikan, 0, ',', '.') }}</td>
+                                </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                </div>
+            @endif
+
+            @if($riwayat->nominal_diajukan && abs((float) $riwayat->nominal_diajukan - (float) $riwayat->nominal_bayar) >= 1)
+                <div class="p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-[11px] text-amber-900">
+                    Catatan Verifikasi: Nominal yang diajukan sebelumnya Rp {{ number_format((float) $riwayat->nominal_diajukan, 0, ',', '.') }}, disesuaikan menjadi nominal sah sesuai bukti transfer sebesar Rp {{ number_format((float) $riwayat->nominal_bayar, 0, ',', '.') }}.
+                </div>
+            @endif
+
+            @if((float) ($riwayat->nominal_kelebihan_refund ?? 0) > 0)
+                <div class="p-3 rounded-xl border text-[11px] {{ $riwayat->status_refund === 'sudah_dikembalikan' ? 'bg-sky-50 border-sky-200 text-sky-950' : 'bg-rose-50 border-rose-200 text-rose-950' }}">
+                    <div class="font-bold">
+                        Kelebihan Transfer untuk Pengembalian Dana (Refund): Rp {{ number_format((float) $riwayat->nominal_kelebihan_refund, 0, ',', '.') }}
+                    </div>
+                    <div class="mt-0.5">
+                        Status Refund:
+                        <strong>{{ $riwayat->status_refund === 'sudah_dikembalikan' ? 'Sudah Dikembalikan ke Orang Tua' : 'Menunggu Pengembalian oleh Tata Usaha' }}</strong>
+                        @if($riwayat->refund_pada)
+                            (pada {{ $riwayat->refund_pada->translatedFormat('d F Y') }})
+                        @endif
+                        @if($riwayat->refund_catatan)
+                            | Catatan: {{ $riwayat->refund_catatan }}
+                        @endif
+                    </div>
+                </div>
+            @endif
         </div>
 
         {{-- Nominal Besar & Tanda Tangan --}}

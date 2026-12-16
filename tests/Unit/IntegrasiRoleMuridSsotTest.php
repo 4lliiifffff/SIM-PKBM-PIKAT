@@ -89,6 +89,7 @@ class IntegrasiRoleMuridSsotTest extends TestCase
     {
         $ruteWajib = [
             'murid.dashboard',
+            'murid.ditangguhkan',
             'murid.raport',
             'murid.raport.cetak',
             'murid.rombel',
@@ -117,7 +118,7 @@ class IntegrasiRoleMuridSsotTest extends TestCase
             [resource_path('views/komponen/ui/kartu-pelajar-id1.blade.php')]
         );
 
-        $this->assertCount(8, $files, 'Harus terdapat 7 berkas view Portal Murid dan 1 komponen Kartu Pelajar ID-1.');
+        $this->assertCount(9, $files, 'Harus terdapat 8 berkas view Portal Murid dan 1 komponen Kartu Pelajar ID-1.');
 
         foreach ($files as $file) {
             $konten = (string) file_get_contents($file);

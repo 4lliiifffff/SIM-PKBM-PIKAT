@@ -123,12 +123,33 @@ Alpine.data('dropdownSearchable', (config = {}) => ({
     }
 }));
 
+window.parseAngkaId = function (nilai) {
+    let v = String(nilai ?? '').trim();
+    if (/^-?\d+\.\d{1,2}$/.test(v)) v = v.split('.')[0];
+    const digit = v.replace(/\D/g, '').replace(/^0+(?=\d)/, '');
+    return digit === '' ? 0 : parseInt(digit, 10);
+};
+
+window.formatAngkaId = function (nilai) {
+    const num = typeof nilai === 'number' ? Math.round(nilai) : window.parseAngkaId(nilai);
+    if (!Number.isFinite(num) || num <= 0) return '';
+    return String(num).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+};
+
+window.formatRupiah = function (nilai) {
+    const num = typeof nilai === 'number' ? Math.round(nilai) : window.parseAngkaId(nilai);
+    const neg = num < 0;
+    const absStr = String(Math.abs(Number.isFinite(num) ? num : 0)).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+    return (neg ? '-Rp ' : 'Rp ') + absStr;
+};
+
 Alpine.start();
 
 /* ============================================================
-   0b. INPUT RUPIAH — Format Ribuan Titik (5.000.000)
+   0b. INPUT RUPIAH - Format Ribuan Titik Indonesia (5.000.000)
    Pakai: <input type="text" inputmode="numeric" data-rupiah name="nominal">
    Tampilan memakai pemisah titik, nilai yang dikirim ke server tetap angka murni.
+   Helper global: window.formatAngkaId(), window.parseAngkaId(), window.formatRupiah().
    ============================================================ */
 (function initInputRupiah() {
     const SELEKTOR = 'input[data-rupiah]';

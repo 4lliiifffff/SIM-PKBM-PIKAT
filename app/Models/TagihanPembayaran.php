@@ -57,6 +57,7 @@ class TagihanPembayaran extends Model
         'diingatkan_wa_oleh',
         'transaksi_kas_id',
         'created_by',
+        'riwayat_pemicu_id',
     ];
 
     protected $casts = [
@@ -73,6 +74,7 @@ class TagihanPembayaran extends Model
         'periode_bulan' => 'integer',
         'periode_tahun' => 'integer',
         'nomor_urut' => 'integer',
+        'riwayat_pemicu_id' => 'integer',
     ];
 
     /**
@@ -131,6 +133,14 @@ class TagihanPembayaran extends Model
     }
 
     /**
+     * Relasi ke rincian alokasi dana FIFO yang masuk ke pos tagihan ini (termasuk dari kelebihan bayar bulan lain).
+     */
+    public function alokasiPembayaran()
+    {
+        return $this->hasMany(TagihanAlokasiPembayaran::class, 'tagihan_pembayaran_id')->orderBy('id');
+    }
+
+    /**
      * Relasi ke transaksi kas saat tagihan dinyatakan lunas.
      */
     public function transaksiKas(): BelongsTo
@@ -155,15 +165,24 @@ class TagihanPembayaran extends Model
     }
 
     /**
-     * Hitung ulang status dan sisa tagihan dari riwayat cicilan yang sah.
+     * Hitung ulang status dan sisa tagihan dari alokasi FIFO sah maupun riwayat cicilan langsung (backwards-compatible).
      */
-    public function rekalkulasiCicilan(): void
+    public function rekalkulasiCicilan(bool $rekalkulasiPaket = true): void
     {
-        $totalTerbayar = (float) $this->riwayatPembayaran()
+        // 1. Nominal sah yang masuk lewat tabel alokasi FIFO (bisa berasal dari transfer bulan ini maupun kelebihan bulan lain)
+        $dariAlokasi = (float) TagihanAlokasiPembayaran::where('tagihan_pembayaran_id', $this->id)
+            ->whereHas('riwayatPembayaran', fn ($q) => $q->where('status', 'diterima'))
+            ->sum('nominal_dialokasikan');
+
+        // 2. Nominal sah dari riwayat cicilan lama yang belum memiliki baris alokasi (zero double-counting)
+        $dariRiwayatLama = (float) $this->riwayatPembayaran()
             ->where('status', 'diterima')
+            ->whereDoesntHave('alokasiPembayaran')
             ->sum('nominal_bayar');
 
-        $sisa = max(0.0, (float) $this->nominal_tagihan - $totalTerbayar);
+        $totalTerbayar = round($dariAlokasi + $dariRiwayatLama, 2);
+        $nominalTagihan = (float) $this->nominal_tagihan;
+        $sisa = max(0.0, round($nominalTagihan - $totalTerbayar, 2));
 
         $adaMenunggu = $this->riwayatPembayaran()
             ->where('status', 'menunggu_konfirmasi')
@@ -171,7 +190,7 @@ class TagihanPembayaran extends Model
 
         $status = $this->status;
         if ($this->status !== 'tidak_aktif' && $this->status !== 'dibatalkan') {
-            if ($sisa <= 0.0 && (float) $this->nominal_tagihan > 0.0) {
+            if ($sisa <= 0.0 && $nominalTagihan > 0.0) {
                 $status = 'lunas';
             } elseif ($adaMenunggu) {
                 $status = 'menunggu_konfirmasi';
@@ -189,7 +208,7 @@ class TagihanPembayaran extends Model
             'status' => $status,
         ]);
 
-        if ($this->paketTahunan) {
+        if ($rekalkulasiPaket && $this->paketTahunan) {
             $this->paketTahunan->rekalkulasiTotal();
         }
     }

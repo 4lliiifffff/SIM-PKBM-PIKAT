@@ -143,7 +143,7 @@ Route::middleware(['auth', 'role:kepala_sekolah'])
     ->group(base_path('routes/kepala_sekolah.php'));
 
 // 3. Role: Murid Kesetaraan
-Route::middleware(['auth', 'role:murid|peserta_didik'])
+Route::middleware(['auth', 'role:murid|peserta_didik', 'cek_penangguhan_murid'])
     ->prefix('murid')
     ->name('murid.')
     ->group(base_path('routes/murid.php'));

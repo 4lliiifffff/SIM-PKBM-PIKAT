@@ -415,8 +415,8 @@
                                     <input type="text" name="diterima_di_kelompok" value="{{ old('diterima_di_kelompok', $murid->diterima_di_kelompok) }}" class="w-full px-3 py-2 text-xs border border-surface-border rounded-lg bg-white focus:outline-none">
                                 </div>
                                 <div>
-                                    <label class="block text-[10px] font-semibold text-muted-600 mb-1">Jurusan</label>
-                                    <input type="text" name="diterima_di_jurusan" value="{{ old('diterima_di_jurusan', $murid->diterima_di_jurusan) }}" placeholder="Umum / IPS / IPA" class="w-full px-3 py-2 text-xs border border-surface-border rounded-lg bg-white focus:outline-none">
+                                    <label class="block text-[10px] font-semibold text-muted-600 mb-1">Peminatan / Jalur (Kurikulum Merdeka)</label>
+                                    <input type="text" name="diterima_di_jurusan" value="{{ old('diterima_di_jurusan', $murid->diterima_di_jurusan) }}" placeholder="Umum (Kurikulum Merdeka)" class="w-full px-3 py-2 text-xs border border-surface-border rounded-lg bg-white focus:outline-none">
                                 </div>
                                 <div>
                                     <label class="block text-[10px] font-semibold text-muted-600 mb-1">Tanggal Diterima</label>
@@ -686,7 +686,7 @@
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div class="sm:col-span-2">
                             <label class="block text-xs font-semibold text-muted-600 mb-1">Melanjutkan Di</label>
-                            <input type="text" name="selesai_melanjutkan_di" value="{{ old('selesai_melanjutkan_di', $murid->selesai_melanjutkan_di) }}" placeholder="Nama Perguruan Tinggi / Lembaga Kursus Lanjutan" class="w-full px-3 py-2 text-xs border border-surface-border rounded-lg bg-surface-base focus:outline-none">
+                            <input type="text" name="selesai_melanjutkan_di" value="{{ old('selesai_melanjutkan_di', $murid->selesai_melanjutkan_di) }}" placeholder="Nama Perguruan Tinggi / Sekolah Lanjutan" class="w-full px-3 py-2 text-xs border border-surface-border rounded-lg bg-surface-base focus:outline-none">
                         </div>
                         <div>
                             <label class="block text-xs font-semibold text-muted-600 mb-1">Bekerja Mulai Tanggal</label>

@@ -112,11 +112,28 @@
         @include('komponen.ui.kartu-statistik', [
             'judul'   => 'Piutang Tagihan SPP',
             'nilai'   => 'Rp ' . number_format($totalPiutang, 0, ',', '.'),
-            'subteks' => ($ringkasanKeuangan['tagihan']['belum_lunas'] ?? 0) . ' belum lunas | ' . ($ringkasanKeuangan['tagihan']['lunas'] ?? 0) . ' lunas',
-            'warna'   => 'sky',
+            'subteks' => ($ringkasanKeuangan['tagihan']['belum_lunas'] ?? 0) . ' belum lunas | ' . ($ringkasanKeuangan['tagihan']['murid_ditangguhkan'] ?? 0) . ' murid ditangguhkan',
+            'warna'   => ($ringkasanKeuangan['tagihan']['murid_ditangguhkan'] ?? 0) > 0 ? 'rose' : 'sky',
             'icon'    => 'document',
         ])
     </div>
+
+    @if(($ringkasanKeuangan['murid_ditangguhkan_tagihan'] ?? 0) > 0 || ($ringkasanKeuangan['tagihan_menunggu_verifikasi'] ?? 0) > 0)
+        <div class="mb-6 p-4 rounded-2xl bg-amber-50 border border-amber-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-amber-950">
+            <div class="flex items-start gap-2.5">
+                <x-komponen.ikon nama="alert" kelas="w-5 h-5 text-amber-600 shrink-0 mt-0.5" />
+                <div>
+                    <div class="font-bold">Pantauan Status Tagihan Semester &amp; Akses Murid (SSOT)</div>
+                    <p class="text-amber-900 mt-0.5">
+                        Saat ini terdapat <strong>{{ $ringkasanKeuangan['murid_ditangguhkan_tagihan'] ?? 0 }} murid ditangguhkan</strong> akibat tunggakan 1 semester penuh, dan <strong>{{ $ringkasanKeuangan['tagihan_menunggu_verifikasi'] ?? 0 }} bukti transfer</strong> menunggu konfirmasi Tata Usaha.
+                    </p>
+                </div>
+            </div>
+            <x-komponen.ui.tombol tautan="{{ route('kepala_sekolah.keuangan', array_filter(['tab' => 'tagihan', 'tahun' => $tahun, 'bulan' => $bulan])) }}" varian="secondary" ukuran="xs" ikon="eye" kelas="w-full sm:w-auto justify-center min-h-[40px] shrink-0">
+                Lihat Rincian Tagihan
+            </x-komponen.ui.tombol>
+        </div>
+    @endif
 
     {{-- Navigasi 5 Tab Keuangan --}}
     <div class="bg-white border border-surface-border rounded-2xl p-2 mb-6 shadow-xs flex flex-wrap gap-1.5">

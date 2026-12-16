@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Models;
 
 use App\Services\LayananKartuPelajar;
-use App\Traits\DapatDicariMeili;
+use App\Traits\DapatDicari;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -15,7 +15,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 class Murid extends Model
 {
 
-    use DapatDicariMeili, HasFactory;
+    use DapatDicari, HasFactory;
 
     protected $table = 'murid';
 
@@ -231,6 +231,15 @@ class Murid extends Model
         'nomor_surat_konfirmasi_dapodik',
         'tanggal_konfirmasi_dapodik',
         'catatan_konfirmasi_dapodik',
+
+        // Penangguhan Otomatis Tagihan Semester & Dispensasi
+        'is_ditangguhkan_tagihan',
+        'ditangguhkan_pada',
+        'alasan_penangguhan',
+        'paket_penangguhan_id',
+        'dispensasi_hingga',
+        'dispensasi_catatan',
+        'dispensasi_oleh',
     ];
 
     protected $casts = [
@@ -244,9 +253,12 @@ class Murid extends Model
         'meninggalkan_sekolah_tanggal' => 'date',
         'selesai_bekerja_tanggal' => 'date',
         'dikunci_pada' => 'datetime',
+        'ditangguhkan_pada' => 'datetime',
+        'dispensasi_hingga' => 'date',
         'apakah_luar_negeri' => 'boolean',
         'is_abk' => 'boolean',
         'is_dikunci' => 'boolean',
+        'is_ditangguhkan_tagihan' => 'boolean',
         'catatan_prestasi' => 'array',
     ];
 
@@ -304,6 +316,52 @@ class Murid extends Model
     public function dokumen(): HasMany
     {
         return $this->hasMany(DokumenMurid::class, 'murid_id');
+    }
+
+    public function paketTagihan(): HasMany
+    {
+        return $this->hasMany(TagihanPaketTahunan::class, 'murid_id')->orderByDesc('id');
+    }
+
+    public function tagihanPembayaran(): HasMany
+    {
+        return $this->hasMany(TagihanPembayaran::class, 'murid_id');
+    }
+
+    public function paketPenangguhan(): BelongsTo
+    {
+        return $this->belongsTo(TagihanPaketTahunan::class, 'paket_penangguhan_id');
+    }
+
+    public function pemberiDispensasi(): BelongsTo
+    {
+        return $this->belongsTo(Pengguna::class, 'dispensasi_oleh');
+    }
+
+    /**
+     * Cek apakah murid sedang berada dalam masa dispensasi tagihan aktif.
+     */
+    public function sedangDispensasiTagihan(?\Carbon\CarbonInterface $acuan = null): bool
+    {
+        if (! $this->dispensasi_hingga) {
+            return false;
+        }
+
+        $hariIni = ($acuan ?? now())->copy()->startOfDay();
+
+        return $this->dispensasi_hingga->copy()->startOfDay()->greaterThanOrEqualTo($hariIni);
+    }
+
+    /**
+     * Cek apakah akses portal murid sedang ditangguhkan akibat tunggakan tagihan 1 semester.
+     */
+    public function sedangDitangguhkanTagihan(?\Carbon\CarbonInterface $acuan = null): bool
+    {
+        if ($this->sedangDispensasiTagihan($acuan)) {
+            return false;
+        }
+
+        return (bool) $this->is_ditangguhkan_tagihan;
     }
 
     /**

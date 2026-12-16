@@ -35,6 +35,43 @@
         </div>
     </div>
 
+    {{-- Banner Peringatan Jika Ada Putra/Putri yang Ditangguhkan Akibat Tunggakan 1 Semester --}}
+    @if(isset($daftarAnakDitangguhkan) && $daftarAnakDitangguhkan->isNotEmpty())
+        <div class="mb-6 p-5 rounded-2xl bg-rose-600 text-white shadow-sm border border-rose-700 space-y-3">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div class="flex items-start gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-white/15 border border-white/25 flex items-center justify-center shrink-0">
+                        <x-komponen.ikon nama="lock" kelas="w-5 h-5 text-white" />
+                    </div>
+                    <div>
+                        <div class="font-black text-sm">
+                            Pemberitahuan Penting: {{ $daftarAnakDitangguhkan->count() }} Akun Murid Ditangguhkan Sementara
+                        </div>
+                        <p class="text-xs text-rose-100 mt-0.5 leading-relaxed">
+                            Akun belajar ananda berikut ditangguhkan sementara karena belum terdapat pembayaran selama 1 semester penuh. Akun akan kembali aktif otomatis segera setelah pembayaran diverifikasi oleh Tata Usaha.
+                        </p>
+                    </div>
+                </div>
+                <x-komponen.ui.tombol tautan="{{ route('orangtua.tagihan.index', ['anak_id' => $daftarAnakDitangguhkan->first()->id]) }}" varian="secondary" ukuran="sm" ikon="cash" kelas="w-full sm:w-auto justify-center min-h-[44px] shrink-0">
+                    Selesaikan Tagihan
+                </x-komponen.ui.tombol>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-2 border-t border-white/20">
+                @foreach($daftarAnakDitangguhkan as $anakTangguh)
+                    <div class="px-3.5 py-2.5 rounded-xl bg-white/10 border border-white/15 flex items-center justify-between gap-2 text-xs">
+                        <div class="min-w-0">
+                            <div class="font-bold truncate">{{ $anakTangguh->nama_lengkap }}</div>
+                            <div class="text-[11px] text-rose-100 truncate">{{ $anakTangguh->alasan_penangguhan ?: 'Tunggakan tagihan 1 semester' }}</div>
+                        </div>
+                        <a href="{{ route('orangtua.tagihan.index', ['anak_id' => $anakTangguh->id]) }}" class="px-2.5 py-1.5 rounded-lg bg-white text-rose-700 font-bold text-[11px] hover:bg-rose-50 shrink-0">
+                            Bayar
+                        </a>
+                    </div>
+                @endforeach
+            </div>
+        </div>
+    @endif
+
     {{-- Banner Peringatan Jika Ada Bukti Pembayaran Ditolak --}}
     @if(($totalTagihanDitolak ?? 0) > 0)
         <div class="mb-6 p-4 rounded-2xl bg-rose-50 border border-rose-200 text-xs text-rose-900 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -138,6 +175,17 @@
                                     <span class="w-1.5 h-1.5 rounded-full {{ ($anak->status_murid == 'aktif') ? 'bg-emerald-500' : 'bg-slate-400' }}"></span>
                                     {{ ucfirst($anak->status_murid) }}
                                 </span>
+                                @if($anak->sedangDitangguhkanTagihan())
+                                    <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-bold bg-rose-100 text-rose-800 border border-rose-200">
+                                        <x-komponen.ikon nama="lock" kelas="w-3 h-3" />
+                                        <span>Akun Ditangguhkan</span>
+                                    </span>
+                                @elseif($anak->sedangDispensasiTagihan())
+                                    <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800 border border-amber-200">
+                                        <x-komponen.ikon nama="clock" kelas="w-3 h-3" />
+                                        <span>Dispensasi s.d. {{ $anak->dispensasi_hingga?->format('d/m/Y') }}</span>
+                                    </span>
+                                @endif
                                 @if($anak->is_dikunci)
                                     <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-bold bg-indigo-50 text-indigo-800 border border-indigo-200">
                                         <x-komponen.ikon nama="lock" kelas="w-3 h-3" />

@@ -26,8 +26,6 @@ class PencarianDokumenMenyeluruhTest extends TestCase
     {
         parent::setUp();
 
-        config(['meilisearch.aktif' => false]); // Uji dengan basis data fallback aktif
-
         $this->admin = Pengguna::create([
             'nama' => 'Admin Tata Usaha',
             'nama_pengguna' => 'admin_tu',
@@ -60,11 +58,11 @@ class PencarianDokumenMenyeluruhTest extends TestCase
             'program_pendidikan' => 'Paket C',
         ]);
 
-        $hasilAyah = Murid::cariMeili('Sudarmono');
+        $hasilAyah = Murid::cariCepat('Sudarmono');
         $this->assertNotEmpty($hasilAyah);
         $this->assertTrue($hasilAyah->contains('id', $siswa->id));
 
-        $hasilIbu = Murid::cariMeili('Rina Marlina');
+        $hasilIbu = Murid::cariCepat('Rina Marlina');
         $this->assertNotEmpty($hasilIbu);
         $this->assertTrue($hasilIbu->contains('id', $siswa->id));
     }
@@ -87,11 +85,11 @@ class PencarianDokumenMenyeluruhTest extends TestCase
             'program_pendidikan' => 'Paket C',
         ]);
 
-        $hasilSekolah = Murid::cariMeili('Bojongsoang');
+        $hasilSekolah = Murid::cariCepat('Bojongsoang');
         $this->assertNotEmpty($hasilSekolah);
         $this->assertTrue($hasilSekolah->contains('id', $siswa->id));
 
-        $hasilIjazah = Murid::cariMeili('889911');
+        $hasilIjazah = Murid::cariCepat('889911');
         $this->assertNotEmpty($hasilIjazah);
         $this->assertTrue($hasilIjazah->contains('id', $siswa->id));
     }
@@ -132,11 +130,11 @@ class PencarianDokumenMenyeluruhTest extends TestCase
             'diunggah_oleh' => $this->admin->id,
         ]);
 
-        $hasilRincian = BospLampiranPdf::cariMeili('Sosiologi');
+        $hasilRincian = BospLampiranPdf::cariCepat('Sosiologi');
         $this->assertNotEmpty($hasilRincian);
         $this->assertTrue($hasilRincian->contains('id', $bosp->id));
 
-        $hasilIsi = BospLampiranPdf::cariMeili('pembayaran tunai');
+        $hasilIsi = BospLampiranPdf::cariCepat('pembayaran tunai');
         $this->assertNotEmpty($hasilIsi);
         $this->assertTrue($hasilIsi->contains('id', $bosp->id));
     }
@@ -156,7 +154,7 @@ class PencarianDokumenMenyeluruhTest extends TestCase
             'diunggah_oleh' => $this->admin->id,
         ]);
 
-        $hasil = DokumenAkreditasi::cariMeili('Tujuan Pembelajaran');
+        $hasil = DokumenAkreditasi::cariCepat('Tujuan Pembelajaran');
         $this->assertNotEmpty($hasil);
         $this->assertTrue($hasil->contains('id', $akreditasi->id));
     }
@@ -172,7 +170,7 @@ class PencarianDokumenMenyeluruhTest extends TestCase
             'isi_teks_dokumen' => 'Naskah kesepakatan bersama program skrining kesehatan reproduksi remaja',
         ]);
 
-        $hasilMitra = MitraKerjasama::cariMeili('Baleendah');
+        $hasilMitra = MitraKerjasama::cariCepat('Baleendah');
         $this->assertNotEmpty($hasilMitra);
         $this->assertTrue($hasilMitra->contains('id', $mitra->id));
 
@@ -184,7 +182,7 @@ class PencarianDokumenMenyeluruhTest extends TestCase
             'isi_teks_dokumen' => 'Bab 3: Harmonisasi Hak dan Kewajiban Warga Negara dalam Demokrasi Pancasila',
         ]);
 
-        $hasilBahan = BahanAjar::cariMeili('Harmonisasi Hak');
+        $hasilBahan = BahanAjar::cariCepat('Harmonisasi Hak');
         $this->assertNotEmpty($hasilBahan);
         $this->assertTrue($hasilBahan->contains('id', $bahan->id));
     }
@@ -242,7 +240,7 @@ class PencarianDokumenMenyeluruhTest extends TestCase
             'status' => 'menunggu_verifikasi',
         ]);
 
-        $hasilPmb = PendaftaranPmb::cariMeili('Nurhaliza');
+        $hasilPmb = PendaftaranPmb::cariCepat('Nurhaliza');
         $this->assertNotEmpty($hasilPmb);
         $this->assertTrue($hasilPmb->contains('id', $pmb->id));
 
@@ -259,7 +257,7 @@ class PencarianDokumenMenyeluruhTest extends TestCase
             'status' => 'aktif',
         ]);
 
-        $hasilTutor = Pengguna::cariMeili('9876543210123456');
+        $hasilTutor = Pengguna::cariCepat('9876543210123456');
         $this->assertNotEmpty($hasilTutor);
         $this->assertTrue($hasilTutor->contains('id', $tutor->id));
 

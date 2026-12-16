@@ -66,6 +66,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'role_or_permission' => RoleOrPermissionMiddleware::class,
             'wajib_ganti_password' => \App\Http\Middleware\WajibGantiPasswordMiddleware::class,
             'hanya_baca_asesor' => \App\Http\Middleware\HanyaBacaAsesorMiddleware::class,
+            'cek_penangguhan_murid' => \App\Http\Middleware\CekPenangguhanMuridMiddleware::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

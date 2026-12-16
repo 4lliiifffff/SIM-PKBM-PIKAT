@@ -89,7 +89,7 @@ class BerandaController extends Controller
         $hasil = [];
 
         // 1. Cari di Program Pendidikan
-        $programs = ProgramPendidikan::cariMeili($cari, ['judul', 'deskripsi_singkat', 'kode_program'], 3);
+        $programs = ProgramPendidikan::cariCepat($cari, ['judul', 'deskripsi_singkat', 'kode_program'], 3);
 
         foreach ($programs as $p) {
             if (! $p->is_aktif) {
@@ -106,7 +106,7 @@ class BerandaController extends Controller
         }
 
         // 2. Cari di Postingan / Berita
-        $posts = Postingan::cariMeili($cari, ['judul', 'ringkasan', 'konten'], 4);
+        $posts = Postingan::cariCepat($cari, ['judul', 'ringkasan', 'konten'], 4);
 
         foreach ($posts as $post) {
             if ($post->status !== 'terbit') {

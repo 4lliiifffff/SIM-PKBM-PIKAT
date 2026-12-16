@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Models;
 
-use App\Traits\DapatDicariMeili;
+use App\Traits\DapatDicari;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -13,7 +13,7 @@ use Illuminate\Support\Str;
 
 class ProgramPendidikan extends Model
 {
-    use DapatDicariMeili, HasFactory;
+    use DapatDicari, HasFactory;
 
     protected $table = 'program_pendidikan';
 

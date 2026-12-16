@@ -13,7 +13,7 @@ class SimpanTagihanRequest extends FormRequest
      */
     public function authorize(): bool
     {
-        return auth()->check() && in_array(auth()->user()->peran, ['admin', 'super_admin', 'kepala_sekolah'], true);
+        return auth()->check() && in_array(auth()->user()->peran, ['admin', 'kepala_sekolah'], true);
     }
 
     /**
@@ -31,6 +31,11 @@ class SimpanTagihanRequest extends FormRequest
 
         if (! $this->filled('tipe_target') && ($this->filled('murid_id') || $this->filled('peserta_didik_id'))) {
             $this->merge(['tipe_target' => 'single']);
+        }
+
+        if ($this->has('nominal_tagihan') && ! is_numeric($this->input('nominal_tagihan'))) {
+            $digit = preg_replace('/[^0-9]/', '', (string) $this->input('nominal_tagihan'));
+            $this->merge(['nominal_tagihan' => $digit === '' ? null : (float) $digit]);
         }
     }
 

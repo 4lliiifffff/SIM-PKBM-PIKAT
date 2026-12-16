@@ -63,8 +63,8 @@ class BerkasKesiswaanController extends Controller
 
         // 1. Super Admin, Admin TU, dan Kepala Sekolah memiliki hak akses penuh
         $peranUser = $user->peran ?? null;
-        $isStafOtoritas = in_array($peranUser, ['admin', 'super_admin', 'kepala_sekolah'], true)
-            || (method_exists($user, 'hasAnyRole') && $user->hasAnyRole(['admin', 'super_admin', 'kepala_sekolah']));
+        $isStafOtoritas = in_array($peranUser, ['admin', 'kepala_sekolah'], true)
+            || (method_exists($user, 'hasAnyRole') && $user->hasAnyRole(['admin', 'kepala_sekolah']));
 
         if ($isStafOtoritas) {
             return;

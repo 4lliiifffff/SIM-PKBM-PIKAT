@@ -14,9 +14,7 @@ use App\Models\RaporAkademik;
 use App\Models\Rombel;
 use App\Models\TahunAjaran;
 use App\Services\Akreditasi\LayananAuditAkreditasi;
-use App\Services\Meilisearch\LayananMeilisearch;
 use App\Services\Spreadsheet\LayananExcelRingan;
-use App\Traits\DapatDicariMeili;
 use DateTimeImmutable;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
@@ -900,8 +898,6 @@ class LayananImporBukuIndukExcel
         $cacheWaliKeluarga = [];
         $kredensialBaru = [];
         $barisGagalAtauLewati = [];
-        $batchMeiliMurid = [];
-        $batchMeiliPengguna = [];
         $idMuridTerdampak = [];
 
         $statistikHasil = [
@@ -914,11 +910,7 @@ class LayananImporBukuIndukExcel
             'ditempatkan_rombel' => 0,
         ];
 
-        $flagMeiliSebelumnya = DapatDicariMeili::$tundaSinkronisasiMeili;
-        DapatDicariMeili::$tundaSinkronisasiMeili = true;
-
-        try {
-            foreach ($staging['baris'] as $item) {
+        foreach ($staging['baris'] as $item) {
                 $status = (string) ($item['status'] ?? 'error');
                 $data = (array) ($item['data'] ?? []);
 
@@ -951,8 +943,6 @@ class LayananImporBukuIndukExcel
                         $petaRombelAktif,
                         &$cacheWaliKeluarga,
                         &$kredensialBaru,
-                        &$batchMeiliMurid,
-                        &$batchMeiliPengguna,
                         &$idMuridTerdampak,
                         &$statistikHasil,
                         &$barisGagalAtauLewati
@@ -1000,12 +990,10 @@ class LayananImporBukuIndukExcel
                                         'nama' => $payloadUpdate['nama_lengkap'] ?? null,
                                         'email' => $payloadUpdate['email'] ?? null,
                                     ], static fn ($val) => $val !== null));
-                                    $batchMeiliPengguna[] = $murid->pengguna->fresh()->keArrayPencarian();
                                 }
                             }
 
                             $muridSegar = $murid->fresh();
-                            $batchMeiliMurid[] = $muridSegar->keArrayPencarian();
                             $idMuridTerdampak[] = $muridSegar->id;
                             $statistikHasil['berhasil_perbarui']++;
 
@@ -1050,7 +1038,6 @@ class LayananImporBukuIndukExcel
                                 'wajib_ganti_password' => true,
                             ]);
                             $penggunaMurid->syncRoles(['murid']);
-                            $batchMeiliPengguna[] = $penggunaMurid->keArrayPencarian();
                             $statistikHasil['akun_murid_dibuat']++;
                         }
 
@@ -1097,7 +1084,6 @@ class LayananImporBukuIndukExcel
                             $sandiWaliPlain = $sandiWali;
                             $ketWali = $statusWali;
                             if ($statusWali === 'Akun Wali Baru') {
-                                $batchMeiliPengguna[] = $waliObj->keArrayPencarian();
                                 $statistikHasil['akun_wali_dibuat']++;
                             }
                         }
@@ -1109,7 +1095,6 @@ class LayananImporBukuIndukExcel
                         }
 
                         $muridSegar = $murid->fresh();
-                        $batchMeiliMurid[] = $muridSegar->keArrayPencarian();
                         $idMuridTerdampak[] = $muridSegar->id;
                         $statistikHasil['berhasil_tambah']++;
 
@@ -1135,21 +1120,6 @@ class LayananImporBukuIndukExcel
                     ];
                 }
             }
-        } finally {
-            DapatDicariMeili::$tundaSinkronisasiMeili = $flagMeiliSebelumnya;
-        }
-
-        // Batch sync ke Meilisearch (1 kali payload per indeks, aman dari timeout!)
-        try {
-            $meili = app(LayananMeilisearch::class);
-            if (! empty($batchMeiliMurid)) {
-                $meili->indeksDokumen('murid', $batchMeiliMurid);
-            }
-            if (! empty($batchMeiliPengguna)) {
-                $meili->indeksDokumen('pengguna', $batchMeiliPengguna);
-            }
-        } catch (\Throwable) {
-        }
 
         // Invalidasi cache lintas 6 peran (Admin, Kepala Sekolah, Asesor)
         hapus_cache_badge_admin();

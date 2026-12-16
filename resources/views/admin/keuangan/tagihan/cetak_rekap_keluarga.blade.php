@@ -133,9 +133,9 @@
                                 <td class="border border-black py-0.5 px-2 text-center">{{ $loop->iteration }}</td>
                                 <td class="border border-black py-0.5 px-2 font-medium">{{ $t->judul_tagihan }}</td>
                                 <td class="border border-black py-0.5 px-2 text-muted-600">{{ $t->uraian ?: '-' }}</td>
-                                <td class="border border-black py-0.5 px-2 text-right font-mono">Rp{{ number_format((float) $t->nominal_tagihan, 0, ',', '.') }}</td>
-                                <td class="border border-black py-0.5 px-2 text-right font-mono text-emerald-700">Rp{{ number_format((float) $t->total_terbayar, 0, ',', '.') }}</td>
-                                <td class="border border-black py-0.5 px-2 text-right font-mono font-bold text-rose-700">Rp{{ number_format((float) $t->sisa_tagihan, 0, ',', '.') }}</td>
+                                <td class="border border-black py-0.5 px-2 text-right font-mono">Rp {{ number_format((float) $t->nominal_tagihan, 0, ',', '.') }}</td>
+                                <td class="border border-black py-0.5 px-2 text-right font-mono text-emerald-700">Rp {{ number_format((float) $t->total_terbayar, 0, ',', '.') }}</td>
+                                <td class="border border-black py-0.5 px-2 text-right font-mono font-bold text-rose-700">Rp {{ number_format((float) $t->sisa_tagihan, 0, ',', '.') }}</td>
                                 <td class="border border-black py-0.5 px-2 text-center font-medium">{{ $isSekolah ? 'BNI - PKBM' : 'Mandiri - Yayasan' }}</td>
                                 <td class="border border-black py-0.5 px-2 text-center font-bold text-[8pt]">{{ $t->label_status }}</td>
                             </tr>
@@ -156,26 +156,26 @@
                 <div class="p-3 bg-white border border-slate-300 rounded-lg">
                     <p class="font-bold text-navy-950">1. Pos Operasional Sekolah / SPP</p>
                     <p class="text-xs text-muted-600 mb-1">Bank BNI: <strong>8402584026</strong> a.n. PKBM Pintar Berbakat</p>
-                    <p class="font-mono text-sm font-bold text-ink-900">Total: Rp{{ number_format($subtotalSekolahSemua, 0, ',', '.') }}</p>
+                    <p class="font-mono text-sm font-bold text-ink-900">Total: Rp {{ number_format($subtotalSekolahSemua, 0, ',', '.') }}</p>
                 </div>
                 <div class="p-3 bg-white border border-slate-300 rounded-lg">
                     <p class="font-bold text-navy-950">2. Pos Biaya Semester Yayasan</p>
                     <p class="text-xs text-muted-600 mb-1">Bank Mandiri: <strong>1300025509103</strong> a.n. Mitra Sauyunan</p>
-                    <p class="font-mono text-sm font-bold text-ink-900">Total: Rp{{ number_format($subtotalYayasanSemua, 0, ',', '.') }}</p>
+                    <p class="font-mono text-sm font-bold text-ink-900">Total: Rp {{ number_format($subtotalYayasanSemua, 0, ',', '.') }}</p>
                 </div>
             </div>
 
             <div class="mt-3 pt-2 border-t border-black flex items-center justify-between font-bold text-[11pt]">
                 <span>GRAND TOTAL KEWAJIBAN PENDIDIKAN KELUARGA:</span>
-                <span class="font-mono text-base text-rose-700">Rp{{ number_format($subtotalSekolahSemua + $subtotalYayasanSemua, 0, ',', '.') }}</span>
+                <span class="font-mono text-base text-rose-700">Rp {{ number_format($subtotalSekolahSemua + $subtotalYayasanSemua, 0, ',', '.') }}</span>
             </div>
             <div class="flex items-center justify-between text-xs font-semibold text-emerald-800">
                 <span>Total Sudah Disetujui / Terbayar:</span>
-                <span class="font-mono">Rp{{ number_format($totalTerbayarSemua, 0, ',', '.') }}</span>
+                <span class="font-mono">Rp {{ number_format($totalTerbayarSemua, 0, ',', '.') }}</span>
             </div>
             <div class="flex items-center justify-between text-xs font-bold text-navy-950">
                 <span>Sisa Tunggakan Keseluruhan:</span>
-                <span class="font-mono">Rp{{ number_format(max(0, ($subtotalSekolahSemua + $subtotalYayasanSemua) - $totalTerbayarSemua), 0, ',', '.') }}</span>
+                <span class="font-mono">Rp {{ number_format(max(0, ($subtotalSekolahSemua + $subtotalYayasanSemua) - $totalTerbayarSemua), 0, ',', '.') }}</span>
             </div>
         </div>
 

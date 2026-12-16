@@ -410,7 +410,7 @@ class KurikulumAdminController extends Controller
         $validated = $request->validate([
             'skl' => ['nullable', 'string'],
             'capaian_pembelajaran' => ['nullable', 'array'],
-            'jenis_program' => ['nullable', 'in:kesetaraan,kursus,keaksaraan,paud,life_skill,tbm,lainnya'],
+            'jenis_program' => ['nullable', 'in:kesetaraan,paket_a,paket_b,paket_c'],
             'dokumen_skl' => ['nullable', 'file', 'mimes:pdf,doc,docx,jpg,jpeg,png,webp', 'max:10240'],
         ]);
 

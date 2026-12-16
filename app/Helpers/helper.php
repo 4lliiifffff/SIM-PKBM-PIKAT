@@ -624,3 +624,47 @@ if (! function_exists('cache_koleksi_aman')) {
         }
     }
 }
+
+if (! function_exists('format_rupiah')) {
+    /**
+     * Format angka ke standar mata uang Indonesia baku (EYD V): "Rp 1.500.000".
+     */
+    function format_rupiah(mixed $nominal, bool $denganPrefix = true): string
+    {
+        $nilai = is_numeric($nominal) ? (float) $nominal : bersihkan_rupiah($nominal);
+        $negatif = $nilai < 0;
+        $terformat = number_format(abs($nilai), 0, ',', '.');
+
+        if (! $denganPrefix) {
+            return ($negatif ? '-' : '').$terformat;
+        }
+
+        return ($negatif ? '-Rp ' : 'Rp ').$terformat;
+    }
+}
+
+if (! function_exists('bersihkan_rupiah')) {
+    /**
+     * Konversi string format Rupiah Indonesia ("Rp 1.500.000", "500.000") menjadi float murni.
+     */
+    function bersihkan_rupiah(mixed $nilai): float
+    {
+        if ($nilai === null || $nilai === '') {
+            return 0.0;
+        }
+        if (is_int($nilai) || is_float($nilai)) {
+            return (float) $nilai;
+        }
+        $str = trim((string) $nilai);
+        if (preg_match('/^-?\d+\.\d{1,2}$/', $str)) {
+            return (float) $str;
+        }
+        $negatif = str_starts_with($str, '-');
+        $digit = preg_replace('/[^0-9]/', '', $str) ?? '';
+        if ($digit === '') {
+            return 0.0;
+        }
+
+        return $negatif ? -((float) $digit) : (float) $digit;
+    }
+}

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Models;
 
-use App\Traits\DapatDicariMeili;
+use App\Traits\DapatDicari;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
@@ -28,7 +28,7 @@ use Spatie\Permission\Traits\HasRoles;
  */
 class Pengguna extends Authenticatable
 {
-    use DapatDicariMeili, HasFactory, HasRoles, Notifiable;
+    use DapatDicari, HasFactory, HasRoles, Notifiable;
 
     /**
      * Nama tabel database (Bahasa Indonesia).

@@ -39,6 +39,11 @@ class SsoService
             return false;
         }
 
+        // Murid yang sedang ditangguhkan akibat tunggakan 1 semester dilarang keluar via SSO
+        if ($pengguna->isMurid() && $pengguna->murid?->sedangDitangguhkanTagihan()) {
+            return false;
+        }
+
         $peranPengguna = strtolower((string) ($pengguna->peran ?? ''));
 
         return in_array($peranPengguna, $this->daftarPeranDiizinkan[$targetApp], true);
@@ -55,6 +60,10 @@ class SsoService
      */
     public function generateToken(Pengguna $pengguna, string $targetApp, ?int $ttl = null): string
     {
+        if ($pengguna->isMurid() && $pengguna->murid?->sedangDitangguhkanTagihan()) {
+            throw new AuthorizationException('Akses akun belajar Anda sedang ditangguhkan sementara akibat tunggakan tagihan 1 semester.');
+        }
+
         if (! $this->canAccessApp($pengguna, $targetApp)) {
             throw new AuthorizationException("Peran {$pengguna->label_peran} tidak memiliki izin akses ke aplikasi {$targetApp}.");
         }
@@ -329,6 +338,10 @@ class SsoService
      */
     public function getOutboundUrl(Pengguna $pengguna, string $targetApp): string
     {
+        if ($pengguna->isMurid() && $pengguna->murid?->sedangDitangguhkanTagihan()) {
+            throw new AuthorizationException('Akses akun belajar Anda sedang ditangguhkan sementara akibat tunggakan tagihan 1 semester.');
+        }
+
         if (! $this->canAccessApp($pengguna, $targetApp)) {
             throw new AuthorizationException("Peran {$pengguna->label_peran} tidak diizinkan mengakses aplikasi {$targetApp}.");
         }
@@ -363,6 +376,10 @@ class SsoService
         }
 
         if ($pengguna->isMurid()) {
+            if ($pengguna->murid?->sedangDitangguhkanTagihan()) {
+                return route('murid.ditangguhkan');
+            }
+
             return route('murid.dashboard');
         }
 

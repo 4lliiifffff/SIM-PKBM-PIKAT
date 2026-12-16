@@ -8,8 +8,10 @@ use App\Models\AkunKeuangan;
 use App\Models\BospBundelTahunan;
 use App\Models\JurnalDetail;
 use App\Models\KeuanganTransaksiKas;
+use App\Models\Murid;
 use App\Models\PenggajianTutor;
 use App\Models\TagihanPembayaran;
+use App\Models\TagihanRiwayatPembayaran;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
@@ -163,19 +165,28 @@ class LayananRingkasanKeuangan
         }
 
         // 4. Ringkasan Tagihan Murid / SPP
-        $statTagihan = TagihanPembayaran::where('status', '!=', 'tidak_aktif')
+        $hariIni = now()->toDateString();
+        $statTagihan = TagihanPembayaran::whereNotIn('status', ['tidak_aktif', 'dibatalkan'])
             ->selectRaw("
                 COUNT(*) as total_tagihan,
-                SUM(nominal_tagihan) as total_kewajiban,
-                SUM(total_terbayar) as total_terbayar,
+                COALESCE(SUM(nominal_tagihan), 0) as total_kewajiban,
+                COALESCE(SUM(total_terbayar), 0) as total_terbayar,
+                COALESCE(SUM(CASE WHEN status NOT IN ('lunas', 'tidak_aktif', 'dibatalkan') AND tanggal_jatuh_tempo < ? THEN GREATEST(0, nominal_tagihan - total_terbayar) ELSE 0 END), 0) as total_tunggakan_berjalan,
                 SUM(CASE WHEN status = 'menunggu_konfirmasi' THEN 1 ELSE 0 END) as count_menunggu,
                 SUM(CASE WHEN status IN ('belum_dibayar', 'dicicil', 'menunggu_konfirmasi') THEN 1 ELSE 0 END) as count_belum_lunas,
                 SUM(CASE WHEN status = 'lunas' THEN 1 ELSE 0 END) as count_lunas
-            ")->first();
+            ", [$hariIni])->first();
 
         $tagihanTotalKewajiban = (float) ($statTagihan->total_kewajiban ?? 0);
         $tagihanTotalTerbayar = (float) ($statTagihan->total_terbayar ?? 0);
         $tagihanTotalPiutang = max(0.0, $tagihanTotalKewajiban - $tagihanTotalTerbayar);
+        $tagihanTunggakanBerjalan = (float) ($statTagihan->total_tunggakan_berjalan ?? 0);
+        $tagihanMenungguVerifikasi = TagihanRiwayatPembayaran::where('status', 'menunggu_konfirmasi')->count();
+        $muridDitangguhkanTagihan = Murid::where('is_ditangguhkan_tagihan', true)
+            ->where(function ($q) use ($hariIni) {
+                $q->whereNull('dispensasi_hingga')->orWhereDate('dispensasi_hingga', '<', $hariIni);
+            })
+            ->count();
 
         // 5. Ringkasan Penggajian Tutor
         $payrollMenungguKepsek = PenggajianTutor::menungguPersetujuanKepsek()->count();
@@ -224,10 +235,15 @@ class LayananRingkasanKeuangan
                 'total_kewajiban' => $tagihanTotalKewajiban,
                 'total_terbayar' => $tagihanTotalTerbayar,
                 'total_piutang' => $tagihanTotalPiutang,
+                'total_tunggakan_berjalan' => $tagihanTunggakanBerjalan,
                 'menunggu_konfirmasi' => (int) ($statTagihan->count_menunggu ?? 0),
+                'antrean_verifikasi_bukti' => $tagihanMenungguVerifikasi,
                 'belum_lunas' => (int) ($statTagihan->count_belum_lunas ?? 0),
                 'lunas' => (int) ($statTagihan->count_lunas ?? 0),
+                'murid_ditangguhkan' => $muridDitangguhkanTagihan,
             ],
+            'murid_ditangguhkan_tagihan' => $muridDitangguhkanTagihan,
+            'tagihan_menunggu_verifikasi' => $tagihanMenungguVerifikasi,
             'penggajian' => [
                 'menunggu_kepsek' => $payrollMenungguKepsek,
                 'perlu_revisi' => $payrollPerluRevisi,

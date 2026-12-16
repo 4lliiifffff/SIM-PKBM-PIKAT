@@ -13,6 +13,35 @@ class SimpanJurnalRequest extends FormRequest
         return $this->user()?->isAdmin() ?? false;
     }
 
+    protected function prepareForValidation(): void
+    {
+        $bersihkanArray = static function (mixed $arr): array {
+            if (! is_array($arr)) {
+                return [];
+            }
+
+            return array_map(static function ($v): float {
+                if (is_numeric($v)) {
+                    return (float) $v;
+                }
+                $digit = preg_replace('/[^0-9]/', '', (string) $v);
+
+                return $digit === '' ? 0.0 : (float) $digit;
+            }, $arr);
+        };
+
+        $merge = [];
+        if ($this->has('debit')) {
+            $merge['debit'] = $bersihkanArray($this->input('debit'));
+        }
+        if ($this->has('kredit')) {
+            $merge['kredit'] = $bersihkanArray($this->input('kredit'));
+        }
+        if (! empty($merge)) {
+            $this->merge($merge);
+        }
+    }
+
     public function rules(): array
     {
         return [

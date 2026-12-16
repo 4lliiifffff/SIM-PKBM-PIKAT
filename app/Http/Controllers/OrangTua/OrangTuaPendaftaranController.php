@@ -46,8 +46,10 @@ class OrangTuaPendaftaranController extends Controller
         $totalKewajiban = $ringkasanTagihan['total_kewajiban'];
         $totalTerbayar = $ringkasanTagihan['total_terbayar'];
         $totalBelumDibayar = $ringkasanTagihan['total_belum_dibayar'];
+        $totalTunggakanBerjalan = $ringkasanTagihan['total_tunggakan_berjalan'];
         $totalMenungguKonfirmasi = $ringkasanTagihan['menunggu_konfirmasi'];
         $totalTagihanDitolak = $ringkasanTagihan['total_ditolak'];
+        $daftarAnakDitangguhkan = $ringkasanTagihan['daftar_anak_ditangguhkan'];
 
         $tagihanAktifList = ! empty($anakIds)
             ? $this->layananTagihan->queryTagihanAktifAnak($anakIds)
@@ -81,8 +83,10 @@ class OrangTuaPendaftaranController extends Controller
             'totalKewajiban',
             'totalTerbayar',
             'totalBelumDibayar',
+            'totalTunggakanBerjalan',
             'totalMenungguKonfirmasi',
             'totalTagihanDitolak',
+            'daftarAnakDitangguhkan',
             'tagihanAktifList',
             'totalDokumen',
             'opsiJenisDokumen'

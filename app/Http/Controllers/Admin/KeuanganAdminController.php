@@ -939,7 +939,7 @@ class KeuanganAdminController extends Controller
             $daftarNomor = implode(', ', $createdNumbers);
 
             return redirect()->route('admin.keuangan.index', ['tab' => 'kas_harian'])
-                ->with('success', "Pengeluaran kas honor pegawai periode {$periodeLabel} sebesar Rp. ".number_format($totalDibukukan, 0, ',', '.')." berhasil dibukukan ke Buku Kas Umum ({$daftarNomor}).");
+                ->with('success', "Pengeluaran kas honor pegawai periode {$periodeLabel} sebesar Rp ".number_format($totalDibukukan, 0, ',', '.')." berhasil dibukukan ke Buku Kas Umum ({$daftarNomor}).");
         } catch (\Throwable $e) {
             DB::rollBack();
 

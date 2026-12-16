@@ -617,7 +617,7 @@
         </div>
         <div>
             <label class="block text-xs font-bold text-slate-700 mb-1.5">Tarif Satuan (Rp) *</label>
-            <input type="text" inputmode="numeric" autocomplete="off" data-rupiah name="tarif_satuan" id="input-tarif" value="50000" required class="w-full text-xs font-semibold text-slate-800 bg-white border border-slate-300 rounded-xl px-3 py-2.5 focus:ring-1 focus:ring-navy-600 focus:border-navy-600">
+            <input type="text" inputmode="numeric" autocomplete="off" data-rupiah name="tarif_satuan" id="input-tarif" value="50.000" required class="w-full text-xs font-semibold text-slate-800 bg-white border border-slate-300 rounded-xl px-3 py-2.5 focus:ring-1 focus:ring-navy-600 focus:border-navy-600">
         </div>
     </div>
 
@@ -677,7 +677,7 @@ function handleTemplateChange(itemId) {
     const item = dataSkItems[itemId];
     document.getElementById('input-sk-item-id').value = item.id;
     document.getElementById('input-deskripsi').value = item.nama_layanan;
-    document.getElementById('input-tarif').value = item.nominal_tarif;
+    document.getElementById('input-tarif').value = window.formatAngkaId(item.nominal_tarif);
 
     const jenisInput = document.querySelector('input[name="jenis_kegiatan"]');
     if (jenisInput) {

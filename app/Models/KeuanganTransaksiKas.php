@@ -4,15 +4,16 @@ declare(strict_types=1);
 
 namespace App\Models;
 
-use App\Traits\DapatDicariMeili;
+use App\Traits\DapatDicari;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Support\Str;
 
 class KeuanganTransaksiKas extends Model
 {
-    use DapatDicariMeili, HasFactory;
+    use DapatDicari, HasFactory;
 
     protected $table = 'keuangan_transaksi_kas';
 
@@ -163,7 +164,9 @@ class KeuanganTransaksiKas extends Model
         }
 
         $label = $kategori?->nama_label ?? $this->label_kategori;
-        $uraian = $this->keterangan ?: "Transaksi Kas: {$label}";
+        $uraian = Str::limit((string) ($this->keterangan ?: "Transaksi Kas: {$label}"), 250);
+        $keteranganKasMasuk = Str::limit("Kas Masuk ({$this->nomor_transaksi}) - {$label}", 250);
+        $keteranganKasKeluar = Str::limit("Kas Keluar ({$this->nomor_transaksi}) - {$label}", 250);
         $tanggalTrx = $this->tanggal ? $this->tanggal->toDateString() : now()->toDateString();
         $nominal = (float) $this->nominal;
 
@@ -185,7 +188,7 @@ class KeuanganTransaksiKas extends Model
                 'akun_keuangan_id' => $kasUtama->id,
                 'debit' => $nominal,
                 'kredit' => 0,
-                'keterangan' => "Kas Masuk ({$this->nomor_transaksi}) - {$label}",
+                'keterangan' => $keteranganKasMasuk,
             ]);
             JurnalDetail::create([
                 'jurnal_transaksi_id' => $jurnal->id,
@@ -208,7 +211,7 @@ class KeuanganTransaksiKas extends Model
                 'akun_keuangan_id' => $kasUtama->id,
                 'debit' => 0,
                 'kredit' => $nominal,
-                'keterangan' => "Kas Keluar ({$this->nomor_transaksi}) - {$label}",
+                'keterangan' => $keteranganKasKeluar,
             ]);
         }
 
@@ -227,7 +230,7 @@ class KeuanganTransaksiKas extends Model
     }
 
     /**
-     * Konversi data transaksi kas ke format dokumen pencarian Meilisearch.
+     * Konversi data transaksi kas ke format dokumen pencarian database.
      */
     public function keArrayPencarian(): array
     {

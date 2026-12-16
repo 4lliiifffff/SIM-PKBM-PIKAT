@@ -21,7 +21,6 @@ use App\Models\Rombel;
 use App\Models\TahunAjaran;
 use App\Services\BukuIndukService;
 use App\Services\LayananKonversiWebp;
-use App\Services\Meilisearch\LayananMeilisearch;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
@@ -104,20 +103,14 @@ class BukuIndukAdminController extends Controller
 
             if ($request->filled('q')) {
                 $q = trim((string) $request->q);
-                $service = app(LayananMeilisearch::class);
-                $hasilMeili = $service->cari('murid', $q, ['nama_lengkap', 'nomor_register', 'nomor_induk', 'nisn', 'nik', 'alamat_lengkap'], 100);
-
-                if ($hasilMeili !== null && ! empty($hasilMeili['ids'])) {
-                    $query->whereIn('id', $hasilMeili['ids']);
-                } else {
-                    $query->where(function ($sub) use ($q) {
-                        $sub->where('nama_lengkap', 'like', "%{$q}%")
-                            ->orWhere('nomor_register', 'like', "%{$q}%")
-                            ->orWhere('nomor_induk', 'like', "%{$q}%")
-                            ->orWhere('nisn', 'like', "%{$q}%")
-                            ->orWhere('nik', 'like', "%{$q}%");
-                    });
-                }
+                $query->where(function ($sub) use ($q) {
+                    $sub->where('nama_lengkap', 'like', "%{$q}%")
+                        ->orWhere('nomor_register', 'like', "%{$q}%")
+                        ->orWhere('nomor_induk', 'like', "%{$q}%")
+                        ->orWhere('nisn', 'like', "%{$q}%")
+                        ->orWhere('nik', 'like', "%{$q}%")
+                        ->orWhere('alamat_lengkap', 'like', "%{$q}%");
+                });
             }
 
             $daftarMurid = $query->paginate(15)->withQueryString();

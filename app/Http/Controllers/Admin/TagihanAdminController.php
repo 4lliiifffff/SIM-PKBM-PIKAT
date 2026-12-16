@@ -6,53 +6,355 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\SimpanTagihanRequest;
-use App\Models\Pengguna;
+use App\Http\Requests\Admin\TerbitkanTagihanSemesterRequest;
 use App\Models\Murid;
+use App\Models\Pengguna;
+use App\Models\RaporAkademik;
+use App\Models\Rombel;
 use App\Models\TagihanEntitasTujuan;
 use App\Models\TagihanPaketTahunan;
 use App\Models\TagihanPembayaran;
 use App\Models\TagihanRiwayatPembayaran;
 use App\Models\TahunAjaran;
+use App\Services\Keuangan\LayananPenangguhanMurid;
+use App\Services\Keuangan\LayananRingkasanTagihanKeluarga;
+use App\Services\Keuangan\LayananTagihanSemester;
 use App\Services\Keuangan\PelunasanTagihanService;
 use App\Services\Keuangan\WhatsAppTagihanService;
 use App\Services\LayananUrutan;
+use Carbon\Carbon;
 use Exception;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
 
 class TagihanAdminController extends Controller
 {
+    public function __construct(
+        protected LayananTagihanSemester $layananSemester,
+        protected LayananPenangguhanMurid $layananPenangguhan,
+        protected LayananRingkasanTagihanKeluarga $layananRingkasanKeluarga,
+    ) {}
+
     /**
-     * Halaman Utama: Daftar Tagihan Murid, Paket Tahunan, & Antrean Verifikasi Pembayaran.
+     * Halaman Utama Manajemen Tagihan Murid:
+     * - 6 Bento KPI (Murid Tertagih, Total Tagihan, Total Terbayar, Tunggakan Berjalan, Antrean Konfirmasi, Murid Ditangguhkan)
+     * - Tab 1: Rekap Per Murid (Matriks 6 Bulan Semester + Status Akun Murid)
+     * - Tab 2: Antrean Konfirmasi Nominal & Bukti Transfer Orang Tua
+     * - Tab 3: Rincian Pos Tagihan & Riwayat Ledger
      */
     public function index(Request $request): View
     {
         $status = (string) $request->query('status', 'semua');
-        $cari = (string) $request->query('q', '');
-        $tahun = $request->query('tahun') ? (int) $request->query('tahun') : (int) date('Y');
+        $cari = trim((string) $request->query('q', ''));
+        $tahun = $request->query('tahun') ? (int) $request->query('tahun') : null;
         $bulan = $request->query('bulan') ? (int) $request->query('bulan') : null;
-        $entitasFilter = $request->query('entitas');
+        $entitasFilter = $request->query('entitas') ? (int) $request->query('entitas') : null;
+        $tahunAjaranId = $request->query('tahun_ajaran_id') ? (int) $request->query('tahun_ajaran_id') : null;
+        $semesterFilter = (string) $request->query('semester', 'semua');
+        $rombelId = $request->query('rombel_id') ? (int) $request->query('rombel_id') : null;
 
-        $query = TagihanPembayaran::with(['murid.wali', 'entitasTujuan', 'kategoriLabel', 'verifikator', 'transaksiKas', 'paketTahunan'])
-            ->whereYear('tanggal_tagihan', $tahun);
+        $tab = (string) $request->query('tab', '');
+        if (! in_array($tab, ['rekap_murid', 'antrean', 'rincian'], true)) {
+            $tab = $status === 'menunggu_konfirmasi' ? 'antrean' : 'rekap_murid';
+        }
 
-        if ($bulan) {
-            $query->whereMonth('tanggal_tagihan', $bulan);
+        $hariIni = now()->toDateString();
+
+        // 1. 6 Bento KPI Konsolidasi (SSOT tanpa double-counting)
+        $statGlobal = TagihanPembayaran::whereNotIn('status', ['tidak_aktif', 'dibatalkan'])
+            ->when($tahunAjaranId, fn ($q) => $q->whereHas('paketTahunan', fn ($p) => $p->where('tahun_ajaran_id', $tahunAjaranId)))
+            ->when(in_array($semesterFilter, ['ganjil', 'genap'], true), fn ($q) => $q->whereHas('paketTahunan', fn ($p) => $p->where('semester', $semesterFilter)))
+            ->when($entitasFilter, fn ($q) => $q->where('entitas_tujuan_id', $entitasFilter))
+            ->selectRaw("
+                COUNT(*) as total_diterbitkan,
+                COUNT(DISTINCT COALESCE(murid_id, peserta_didik_id)) as total_murid_tertagih,
+                SUM(CASE WHEN status = 'lunas' THEN 1 ELSE 0 END) as total_lunas,
+                COALESCE(SUM(nominal_tagihan), 0) as total_kewajiban,
+                COALESCE(SUM(total_terbayar), 0) as nominal_terbayar,
+                COALESCE(SUM(CASE WHEN status NOT IN ('lunas', 'tidak_aktif', 'dibatalkan') THEN GREATEST(0, nominal_tagihan - total_terbayar) ELSE 0 END), 0) as nominal_tertunggak,
+                COALESCE(SUM(CASE WHEN status NOT IN ('lunas', 'tidak_aktif', 'dibatalkan') AND tanggal_jatuh_tempo < ? THEN GREATEST(0, nominal_tagihan - total_terbayar) ELSE 0 END), 0) as total_tunggakan_berjalan
+            ", [$hariIni])
+            ->first();
+
+        $totalDiterbitkan = (int) ($statGlobal->total_diterbitkan ?? 0);
+        $totalMuridTertagih = (int) ($statGlobal->total_murid_tertagih ?? 0);
+        $totalLunas = (int) ($statGlobal->total_lunas ?? 0);
+        $totalTagihanSemester = (float) ($statGlobal->total_kewajiban ?? 0);
+        $nominalTerbayar = (float) ($statGlobal->nominal_terbayar ?? 0);
+        $nominalTertunggak = (float) ($statGlobal->nominal_tertunggak ?? 0);
+        $totalTunggakanBerjalan = (float) ($statGlobal->total_tunggakan_berjalan ?? 0);
+
+        $totalMenungguVerifikasi = TagihanRiwayatPembayaran::where('status', 'menunggu_konfirmasi')->count();
+        $totalMuridDitangguhkan = Murid::where('is_ditangguhkan_tagihan', true)
+            ->where(function ($q) use ($hariIni) {
+                $q->whereNull('dispensasi_hingga')->orWhereDate('dispensasi_hingga', '<', $hariIni);
+            })
+            ->count();
+
+        // 2. TAB 1: Rekap Per Murid (Matriks 6 Bulan Semester + Status Akun & Tunggakan)
+        $rombelMuridIds = null;
+        if ($rombelId) {
+            $rombelMuridIds = RaporAkademik::where('rombel_id', $rombelId)
+                ->pluck('murid_id')
+                ->unique()
+                ->all();
+        }
+
+        $muridQuery = Murid::with([
+            'wali',
+            'rombel',
+            'paketPenangguhan',
+            'paketTagihan' => function ($q) use ($tahunAjaranId, $semesterFilter, $entitasFilter) {
+                $q->where('status_paket', '!=', 'batal')
+                    ->when($tahunAjaranId, fn ($sub) => $sub->where('tahun_ajaran_id', $tahunAjaranId))
+                    ->when(in_array($semesterFilter, ['ganjil', 'genap'], true), fn ($sub) => $sub->where('semester', $semesterFilter))
+                    ->when($entitasFilter, fn ($sub) => $sub->where('entitas_tujuan_id', $entitasFilter))
+                    ->with(['tahunAjaran', 'entitasTujuan', 'posTagihan.entitasTujuan', 'posTagihan.alokasiPembayaran.riwayatPembayaran'])
+                    ->orderByRaw("CASE WHEN tipe_paket = 'semester' THEN 0 ELSE 1 END")
+                    ->orderByDesc('id');
+            },
+            'tagihanPembayaran' => function ($q) use ($entitasFilter) {
+                $q->whereNotIn('status', ['tidak_aktif', 'dibatalkan'])
+                    ->when($entitasFilter, fn ($sub) => $sub->where('entitas_tujuan_id', $entitasFilter));
+            },
+        ])
+            ->where(function ($q) {
+                $q->whereHas('paketTagihan', fn ($p) => $p->where('status_paket', '!=', 'batal'))
+                    ->orWhereHas('tagihanPembayaran', fn ($t) => $t->whereNotIn('status', ['tidak_aktif', 'dibatalkan']))
+                    ->orWhere('is_ditangguhkan_tagihan', true);
+            });
+
+        if ($rombelId) {
+            if (! empty($rombelMuridIds)) {
+                $muridQuery->whereIn('id', $rombelMuridIds);
+            } else {
+                $muridQuery->whereRaw('1 = 0');
+            }
+        }
+
+        if ($cari !== '') {
+            $muridQuery->where(function ($q) use ($cari) {
+                $q->where('nama_lengkap', 'like', "%{$cari}%")
+                    ->orWhere('nisn', 'like', "%{$cari}%")
+                    ->orWhere('nomor_induk', 'like', "%{$cari}%")
+                    ->orWhereHas('wali', fn ($w) => $w->where('nama', 'like', "%{$cari}%"));
+            });
+        }
+
+        if ($tahunAjaranId || in_array($semesterFilter, ['ganjil', 'genap'], true)) {
+            $muridQuery->whereHas('paketTagihan', function ($p) use ($tahunAjaranId, $semesterFilter) {
+                $p->where('status_paket', '!=', 'batal')
+                    ->when($tahunAjaranId, fn ($sub) => $sub->where('tahun_ajaran_id', $tahunAjaranId))
+                    ->when(in_array($semesterFilter, ['ganjil', 'genap'], true), fn ($sub) => $sub->where('semester', $semesterFilter));
+            });
         }
 
         if ($entitasFilter) {
-            $query->where('entitas_tujuan_id', $entitasFilter);
+            $muridQuery->whereHas('tagihanPembayaran', fn ($t) => $t->where('entitas_tujuan_id', $entitasFilter)->whereNotIn('status', ['tidak_aktif', 'dibatalkan']));
         }
 
-        if (in_array($status, ['belum_dibayar', 'dicicil', 'menunggu_konfirmasi', 'lunas', 'ditolak', 'dibatalkan', 'tidak_aktif'], true)) {
-            $query->where('status', $status);
+        if ($status === 'ditangguhkan') {
+            $muridQuery->where('is_ditangguhkan_tagihan', true);
         }
 
-        if (! empty($cari)) {
-            $query->where(function ($q) use ($cari) {
+        $semuaMuridTertagih = $muridQuery
+            ->orderByDesc('is_ditangguhkan_tagihan')
+            ->orderBy('nama_lengkap')
+            ->get();
+
+        $rekapMuridCollection = $semuaMuridTertagih->map(function (Murid $murid): array {
+            $paketUtama = $murid->paketTagihan->first();
+            $rincianSemester = ($paketUtama && $paketUtama->isPaketSemester())
+                ? $this->layananSemester->hitungRincianBergulir($paketUtama)
+                : null;
+
+            $posAktif = $murid->tagihanPembayaran;
+            $totalKewajiban = $rincianSemester
+                ? $rincianSemester['total_semester']
+                : (float) $posAktif->sum('nominal_tagihan');
+            $totalTerbayar = $rincianSemester
+                ? $rincianSemester['total_terbayar']
+                : (float) $posAktif->sum('total_terbayar');
+            $sisaKewajiban = $rincianSemester
+                ? $rincianSemester['sisa_semester']
+                : max(0.0, round($totalKewajiban - $totalTerbayar, 2));
+
+            $tunggakanBerjalan = $rincianSemester
+                ? $rincianSemester['tunggakan_berjalan']
+                : (float) $posAktif
+                    ->filter(fn (TagihanPembayaran $t): bool => $t->status !== 'lunas' && $t->tanggal_jatuh_tempo && $t->tanggal_jatuh_tempo->lt(now()->startOfDay()))
+                    ->sum(fn (TagihanPembayaran $t): float => LayananRingkasanTagihanKeluarga::hitungSisaEfektif($t));
+
+            $menungguCount = $posAktif->where('status', 'menunggu_konfirmasi')->count();
+            $sedangDitangguhkan = $murid->sedangDitangguhkanTagihan();
+            $sedangDispensasi = $murid->sedangDispensasiTagihan();
+
+            if ($sedangDitangguhkan) {
+                $statusRingkas = 'ditangguhkan';
+            } elseif ($menungguCount > 0) {
+                $statusRingkas = 'menunggu_konfirmasi';
+            } elseif ($tunggakanBerjalan > 0) {
+                $statusRingkas = 'menunggak';
+            } elseif ($totalKewajiban > 0 && $sisaKewajiban <= 0) {
+                $statusRingkas = 'lunas';
+            } elseif ($totalTerbayar > 0) {
+                $statusRingkas = 'dicicil';
+            } else {
+                $statusRingkas = 'belum_dibayar';
+            }
+
+            return [
+                'murid' => $murid,
+                'paket_utama' => $paketUtama,
+                'rincian_semester' => $rincianSemester,
+                'total_kewajiban' => $totalKewajiban,
+                'total_terbayar' => $totalTerbayar,
+                'sisa_kewajiban' => $sisaKewajiban,
+                'tunggakan_berjalan' => $tunggakanBerjalan,
+                'menunggu_count' => $menungguCount,
+                'sedang_ditangguhkan' => $sedangDitangguhkan,
+                'sedang_dispensasi' => $sedangDispensasi,
+                'status_ringkas' => $statusRingkas,
+                'jumlah_pos' => $posAktif->count(),
+            ];
+        });
+
+        // Filter status pada koleksi rekap murid (untuk menunggak, lunas, dicicil, belum_dibayar, menunggu_konfirmasi)
+        if (in_array($status, ['belum_dibayar', 'dicicil', 'menunggu_konfirmasi', 'menunggak', 'lunas', 'ditangguhkan'], true)) {
+            $rekapMuridCollection = $rekapMuridCollection->filter(function (array $row) use ($status): bool {
+                if ($status === 'menunggak') {
+                    return $row['tunggakan_berjalan'] > 0 || $row['sedang_ditangguhkan'];
+                }
+
+                return $row['status_ringkas'] === $status;
+            })->values();
+        }
+
+        // Paginasi manual koleksi rekap per murid (15 per halaman)
+        $halamanRekap = max(1, (int) $request->query('page_rekap', 1));
+        $perHalamanRekap = 15;
+        $rekapMurid = new LengthAwarePaginator(
+            $rekapMuridCollection->forPage($halamanRekap, $perHalamanRekap)->values(),
+            $rekapMuridCollection->count(),
+            $perHalamanRekap,
+            $halamanRekap,
+            [
+                'path' => $request->url(),
+                'pageName' => 'page_rekap',
+                'query' => $request->query(),
+            ]
+        );
+
+        // 3. TAB 2: Antrean Konfirmasi Nominal & Bukti Orang Tua (dilengkapi kandidat FIFO JSON untuk preview live)
+        $antreanCicilanRaw = TagihanRiwayatPembayaran::with([
+            'tagihan.murid.wali',
+            'tagihan.entitasTujuan',
+            'tagihan.paketTahunan.tahunAjaran',
+            'pembayar',
+        ])
+            ->where('status', 'menunggu_konfirmasi')
+            ->when($cari !== '', function ($q) use ($cari) {
+                $q->where(function ($sub) use ($cari) {
+                    $sub->where('nomor_transaksi_bayar', 'like', "%{$cari}%")
+                        ->orWhere('nama_pengirim', 'like', "%{$cari}%")
+                        ->orWhereHas('tagihan.murid', fn ($m) => $m->where('nama_lengkap', 'like', "%{$cari}%"));
+                });
+            })
+            ->orderBy('tanggal_bayar')
+            ->orderBy('id')
+            ->get();
+
+        $antreanCicilan = $antreanCicilanRaw->map(function (TagihanRiwayatPembayaran $item): TagihanRiwayatPembayaran {
+            $tagihan = $item->tagihan;
+            $batas = $tagihan
+                ? $this->layananSemester->hitungBatasMaksimalBayar($tagihan, $item->id)
+                : ['total_sisa_fifo' => 0.0, 'total_menunggu_konfirmasi' => 0.0, 'batas_maksimal' => 0.0];
+
+            $kandidat = $tagihan
+                ? $this->layananSemester->ambilKandidatPosFifo($tagihan)->map(function (TagihanPembayaran $t): array {
+                    $bulanAngka = (int) ($t->periode_bulan ?: ($t->tanggal_jatuh_tempo ? (int) $t->tanggal_jatuh_tempo->format('m') : 0));
+                    $tahunAngka = (int) ($t->periode_tahun ?: ($t->tanggal_jatuh_tempo ? (int) $t->tanggal_jatuh_tempo->format('Y') : date('Y')));
+
+                    return [
+                        'id' => (int) $t->id,
+                        'judul' => (string) $t->judul_tagihan,
+                        'periode' => isset(LayananTagihanSemester::NAMA_BULAN[$bulanAngka])
+                            ? LayananTagihanSemester::NAMA_BULAN[$bulanAngka].' '.$tahunAngka
+                            : (string) $t->judul_tagihan,
+                        'sisa' => LayananRingkasanTagihanKeluarga::hitungSisaEfektif($t),
+                    ];
+                })->values()->all()
+                : [];
+
+            $simulasiAwal = $tagihan
+                ? $this->layananSemester->simulasiAlokasiFifo($tagihan, (float) $item->nominal_bayar, $item->tanggal_bayar)
+                : ['alokasi' => [], 'total_teralokasi' => 0.0, 'sisa_tidak_teralokasi' => 0.0, 'jumlah_bulan_terdampak' => 0];
+
+            $proyeksiBerikutnya = $tagihan
+                ? $this->layananSemester->hitungInfoProyeksiBerikutnya($tagihan)
+                : null;
+
+            $pathBukti = (string) ($item->file_bukti_bayar ?? '');
+            $item->setAttribute('batas_maksimal_fifo', $batas['total_sisa_fifo']);
+            $item->setAttribute('kandidat_fifo_json', $kandidat);
+            $item->setAttribute('proyeksi_berikutnya', $proyeksiBerikutnya);
+            $item->setAttribute('simulasi_awal_alokasi', $simulasiAwal['alokasi']);
+            $item->setAttribute('is_bukti_pdf', str_ends_with(strtolower($pathBukti), '.pdf'));
+            $item->setAttribute('bukti_url', $pathBukti !== '' ? asset('storage/'.$pathBukti) : null);
+
+            return $item;
+        });
+
+        // 4. TAB 3: Rincian Pos Tagihan & Riwayat Ledger
+        $queryPos = TagihanPembayaran::with([
+            'murid.wali',
+            'entitasTujuan',
+            'kategoriLabel',
+            'verifikator',
+            'transaksiKas',
+            'paketTahunan.tahunAjaran',
+            'alokasiPembayaran.riwayatPembayaran',
+        ]);
+
+        if ($tahun) {
+            $queryPos->whereYear('tanggal_tagihan', $tahun);
+        }
+        if ($bulan) {
+            $queryPos->whereMonth('tanggal_tagihan', $bulan);
+        }
+        if ($entitasFilter) {
+            $queryPos->where('entitas_tujuan_id', $entitasFilter);
+        }
+        if ($tahunAjaranId) {
+            $queryPos->whereHas('paketTahunan', fn ($p) => $p->where('tahun_ajaran_id', $tahunAjaranId));
+        }
+        if (in_array($semesterFilter, ['ganjil', 'genap'], true)) {
+            $queryPos->whereHas('paketTahunan', fn ($p) => $p->where('semester', $semesterFilter));
+        }
+        if ($rombelId) {
+            if (! empty($rombelMuridIds)) {
+                $queryPos->where(function ($q) use ($rombelMuridIds) {
+                    $q->whereIn('murid_id', $rombelMuridIds)->orWhereIn('peserta_didik_id', $rombelMuridIds);
+                });
+            } else {
+                $queryPos->whereRaw('1 = 0');
+            }
+        }
+        if ($status === 'menunggak') {
+            $queryPos->whereNotIn('status', ['lunas', 'tidak_aktif', 'dibatalkan'])
+                ->whereDate('tanggal_jatuh_tempo', '<', $hariIni);
+        } elseif ($status === 'ditangguhkan') {
+            $queryPos->whereHas('murid', fn ($m) => $m->where('is_ditangguhkan_tagihan', true));
+        } elseif (in_array($status, ['belum_dibayar', 'dicicil', 'menunggu_konfirmasi', 'lunas', 'ditolak', 'dibatalkan', 'tidak_aktif'], true)) {
+            $queryPos->where('status', $status);
+        }
+
+        if ($cari !== '') {
+            $queryPos->where(function ($q) use ($cari) {
                 $q->where('nomor_tagihan', 'like', "%{$cari}%")
                     ->orWhere('judul_tagihan', 'like', "%{$cari}%")
                     ->orWhereHas('murid', function ($sq) use ($cari) {
@@ -63,57 +365,55 @@ class TagihanAdminController extends Controller
             });
         }
 
-        $daftarTagihan = $query->orderByDesc('id')
-            ->paginate(20)
-            ->withQueryString();
+        $daftarTagihan = $queryPos->orderByDesc('id')->paginate(20)->withQueryString();
 
-        // Statistik Cepat Terkonsolidasi untuk Bento Card (1 Query Efisien)
-        $statTahunan = TagihanPembayaran::whereYear('tanggal_tagihan', $tahun)
-            ->selectRaw("
-                COUNT(*) as total_diterbitkan,
-                SUM(CASE WHEN status = 'lunas' THEN 1 ELSE 0 END) as total_lunas,
-                SUM(CASE WHEN status IN ('belum_dibayar', 'dicicil', 'menunggu_konfirmasi', 'ditolak') THEN nominal_tagihan ELSE 0 END) as nominal_tertunggak,
-                SUM(total_terbayar) as nominal_terbayar
-            ")->first();
-
-        $totalDiterbitkan = (int) ($statTahunan->total_diterbitkan ?? 0);
-        $totalLunas = (int) ($statTahunan->total_lunas ?? 0);
-        $nominalTertunggak = (float) ($statTahunan->nominal_tertunggak ?? 0);
-        $nominalTerbayar = (float) ($statTahunan->nominal_terbayar ?? 0);
-        $totalMenungguVerifikasi = TagihanPembayaran::where('status', 'menunggu_konfirmasi')->count();
-
-        // Referensi untuk Modal Form Pembuatan Tagihan
+        // 5. Referensi Dropdown & Modal
         $daftarMurid = Murid::with('wali')
-            ->where('status_murid', 'aktif')
+            ->where(fn ($q) => $q->where('status_murid', 'aktif')->orWhere('status_siswa', 'aktif'))
             ->orderBy('nama_lengkap')
-            ->get(['id', 'nama_lengkap', 'nisn', 'program_pendidikan', 'tingkat_kelas', 'wali_id']);
+            ->get(['id', 'nama_lengkap', 'nisn', 'nomor_induk', 'program_pendidikan', 'tingkat_kelas', 'wali_id', 'is_ditangguhkan_tagihan']);
         $daftarSiswa = $daftarMurid;
 
-        // Daftar Orang Tua yang memiliki anak aktif
         $daftarWali = Pengguna::whereHas('anakWali', function ($q) {
-            $q->where('status_murid', 'aktif');
+            $q->where('status_murid', 'aktif')->orWhere('status_siswa', 'aktif');
         })
             ->with(['anakWali' => function ($q) {
-                $q->where('status_murid', 'aktif');
+                $q->where('status_murid', 'aktif')->orWhere('status_siswa', 'aktif');
             }])
             ->orderBy('nama')
             ->get();
 
+        $daftarRombel = Rombel::with('tahunAjaran')
+            ->orderBy('program')
+            ->orderBy('tingkat')
+            ->orderBy('nama_rombel')
+            ->get();
+
+        $daftarTahunAjaran = TahunAjaran::orderByDesc('is_aktif')->orderByDesc('id')->get();
+        $tahunAjaranAktif = $daftarTahunAjaran->firstWhere('is_aktif', true) ?? $daftarTahunAjaran->first();
+
         $daftarEntitas = TagihanEntitasTujuan::aktif()->get();
         $semuaEntitas = TagihanEntitasTujuan::orderBy('urutan')->orderBy('nama_entitas')->get();
-        $tahunAjaranAktif = TahunAjaran::where('is_aktif', true)->first() ?? TahunAjaran::latest()->first();
 
-        // Daftar Paket Tahunan Terakhir
-        $daftarPaket = TagihanPaketTahunan::with(['murid', 'wali', 'tahunAjaran'])
+        $daftarPaket = TagihanPaketTahunan::with(['murid', 'wali', 'tahunAjaran', 'entitasTujuan'])
+            ->where('status_paket', '!=', 'batal')
             ->orderByDesc('id')
-            ->limit(10)
+            ->limit(15)
             ->get();
 
-        // Antrean Riwayat Cicilan yang Menunggu Verifikasi
-        $antreanCicilan = TagihanRiwayatPembayaran::with(['tagihan.murid', 'tagihan.entitasTujuan', 'pembayar'])
-            ->where('status', 'menunggu_konfirmasi')
-            ->orderBy('tanggal_bayar')
+        $antreanRefund = TagihanRiwayatPembayaran::with([
+            'tagihan.murid.wali',
+            'tagihan.entitasTujuan',
+            'verifikator',
+        ])
+            ->where('status', 'diterima')
+            ->where('status_refund', 'perlu_dikembalikan')
+            ->where('nominal_kelebihan_refund', '>', 0)
+            ->orderByDesc('dikonfirmasi_pada')
             ->get();
+
+        $totalRefundMenunggu = $antreanRefund->count();
+        $nominalRefundMenunggu = (float) $antreanRefund->sum('nominal_kelebihan_refund');
 
         $tagihanJatuhTempo = TagihanPembayaran::with(['murid.wali', 'entitasTujuan'])
             ->whereIn('status', ['belum_dibayar', 'dicicil'])
@@ -123,27 +423,272 @@ class TagihanAdminController extends Controller
             ->get();
 
         return view('admin.keuangan.tagihan.index', compact(
+            'tab',
             'daftarTagihan',
+            'rekapMurid',
             'status',
             'cari',
             'tahun',
             'bulan',
             'entitasFilter',
+            'tahunAjaranId',
+            'semesterFilter',
+            'rombelId',
             'totalDiterbitkan',
+            'totalMuridTertagih',
+            'totalTagihanSemester',
+            'totalTunggakanBerjalan',
             'totalMenungguVerifikasi',
+            'totalMuridDitangguhkan',
             'totalLunas',
             'nominalTertunggak',
             'nominalTerbayar',
             'daftarMurid',
             'daftarSiswa',
             'daftarWali',
+            'daftarRombel',
+            'daftarTahunAjaran',
             'daftarEntitas',
             'semuaEntitas',
             'tahunAjaranAktif',
             'daftarPaket',
             'antreanCicilan',
+            'antreanRefund',
+            'totalRefundMenunggu',
+            'nominalRefundMenunggu',
             'tagihanJatuhTempo'
         ));
+    }
+
+    /**
+     * Terbitkan Tagihan Semester yang dibagi per bulan dengan nominal ditentukan oleh Admin.
+     */
+    public function storePaketSemester(TerbitkanTagihanSemesterRequest $request): RedirectResponse
+    {
+        try {
+            $hasil = $this->layananSemester->terbitkanPaketSemester($request->validated(), auth()->user());
+            $jumlahDibuat = count($hasil['dibuat']);
+            $jumlahDilewati = count($hasil['dilewati']);
+
+            if ($jumlahDibuat === 0 && $jumlahDilewati > 0) {
+                return redirect()->route('admin.keuangan.tagihan.index', ['tab' => 'rekap_murid'])
+                    ->with('info', "Seluruh {$jumlahDilewati} murid sasaran sudah memiliki paket tagihan pada semester dan tahun ajaran yang sama sehingga dilewati untuk mencegah duplikasi.");
+            }
+
+            $pesan = "Berhasil menerbitkan {$jumlahDibuat} paket tagihan semester (dibagi per bulan).";
+            if ($jumlahDilewati > 0) {
+                $pesan .= " {$jumlahDilewati} murid dilewati karena sudah memiliki paket pada semester tersebut.";
+            }
+
+            return redirect()->route('admin.keuangan.tagihan.index', ['tab' => 'rekap_murid'])
+                ->with('success', $pesan);
+        } catch (Exception $e) {
+            return redirect()->back()->withInput()->with('error', 'Gagal menerbitkan tagihan semester: '.$e->getMessage());
+        }
+    }
+
+    /**
+     * Halaman Detail Tagihan Per Murid (Buku Tagihan 6 Bulan Carry-Over, Riwayat Alokasi FIFO, Bayar Langsung TU, & Dispensasi).
+     */
+    public function detailMurid(Murid $murid): View
+    {
+        $murid->load(['wali', 'rombel.tahunAjaran', 'paketPenangguhan.tahunAjaran', 'pemberiDispensasi']);
+
+        $semuaPaket = TagihanPaketTahunan::with([
+            'tahunAjaran',
+            'entitasTujuan',
+            'posTagihan.entitasTujuan',
+            'posTagihan.alokasiPembayaran.riwayatPembayaran',
+            'posTagihan.riwayatPembayaran.verifikator',
+        ])
+            ->where(function ($q) use ($murid) {
+                $q->where('murid_id', $murid->id)->orWhere('peserta_didik_id', $murid->id);
+            })
+            ->where('status_paket', '!=', 'batal')
+            ->orderByDesc('id')
+            ->get();
+
+        $daftarPaketSemester = $semuaPaket
+            ->filter(fn (TagihanPaketTahunan $p): bool => $p->isPaketSemester())
+            ->map(fn (TagihanPaketTahunan $p): array => $this->layananSemester->hitungRincianBergulir($p))
+            ->values();
+
+        $daftarPaketTahunan = $semuaPaket
+            ->filter(fn (TagihanPaketTahunan $p): bool => ! $p->isPaketSemester())
+            ->values();
+
+        $tagihanMandiri = TagihanPembayaran::with(['entitasTujuan', 'riwayatPembayaran.verifikator'])
+            ->where(function ($q) use ($murid) {
+                $q->where('murid_id', $murid->id)->orWhere('peserta_didik_id', $murid->id);
+            })
+            ->whereNull('paket_tahunan_id')
+            ->whereNotIn('status', ['tidak_aktif', 'dibatalkan'])
+            ->orderBy('tanggal_jatuh_tempo')
+            ->get();
+
+        $riwayatPembayaran = TagihanRiwayatPembayaran::with([
+            'tagihan.entitasTujuan',
+            'alokasiPembayaran.tagihan',
+            'verifikator',
+            'pemrosesRefund',
+            'transaksiKas',
+            'transaksiKasRefund',
+        ])
+            ->whereHas('tagihan', function ($q) use ($murid) {
+                $q->where('murid_id', $murid->id)->orWhere('peserta_didik_id', $murid->id);
+            })
+            ->orderByDesc('id')
+            ->get();
+
+        $posTerbuka = TagihanPembayaran::with(['entitasTujuan', 'murid', 'paketTahunan'])
+            ->where(function ($q) use ($murid) {
+                $q->where('murid_id', $murid->id)->orWhere('peserta_didik_id', $murid->id);
+            })
+            ->whereNotIn('status', ['lunas', 'tidak_aktif', 'dibatalkan'])
+            ->orderBy('periode_tahun')
+            ->orderBy('periode_bulan')
+            ->orderBy('tanggal_jatuh_tempo')
+            ->get()
+            ->map(function (TagihanPembayaran $t): array {
+                $batas = $this->layananSemester->hitungBatasMaksimalBayar($t);
+
+                return [
+                    'tagihan' => $t,
+                    'sisa_pos' => LayananRingkasanTagihanKeluarga::hitungSisaEfektif($t),
+                    'total_sisa_fifo' => $batas['total_sisa_fifo'],
+                    'proyeksi_berikutnya' => $this->layananSemester->hitungInfoProyeksiBerikutnya($t),
+                ];
+            });
+
+        $ringkasanMurid = $this->layananRingkasanKeluarga->ringkasanKeluarga([$murid->id]);
+        $daftarEntitas = TagihanEntitasTujuan::aktif()->get();
+        $daftarTahunAjaran = TahunAjaran::orderByDesc('is_aktif')->orderByDesc('id')->get();
+        $tahunAjaranAktif = $daftarTahunAjaran->firstWhere('is_aktif', true) ?? $daftarTahunAjaran->first();
+
+        return view('admin.keuangan.tagihan.detail_murid', compact(
+            'murid',
+            'daftarPaketSemester',
+            'daftarPaketTahunan',
+            'tagihanMandiri',
+            'riwayatPembayaran',
+            'posTerbuka',
+            'ringkasanMurid',
+            'daftarEntitas',
+            'daftarTahunAjaran',
+            'tahunAjaranAktif'
+        ));
+    }
+
+    /**
+     * Cetak Kartu Tagihan Semester A4 (Rincian 6 Bulan + Status Carry-Over & Alokasi).
+     */
+    public function cetakKartuSemester(TagihanPaketTahunan $paket): View
+    {
+        $paket->load([
+            'murid.wali',
+            'tahunAjaran',
+            'entitasTujuan',
+            'posTagihan.entitasTujuan',
+            'posTagihan.alokasiPembayaran.riwayatPembayaran',
+        ]);
+        $rincian = $this->layananSemester->hitungRincianBergulir($paket);
+
+        return view('admin.keuangan.tagihan.cetak_kartu_semester', compact('paket', 'rincian'));
+    }
+
+    /**
+     * Jalankan sinkronisasi/evaluasi penangguhan murid secara manual oleh Admin.
+     */
+    public function sinkronkanPenangguhan(): RedirectResponse
+    {
+        $hasil = $this->layananPenangguhan->evaluasiSemuaMuridAktif(now(), auth()->user());
+
+        return redirect()->route('admin.keuangan.tagihan.index', ['tab' => 'rekap_murid'])
+            ->with(
+                'success',
+                "Evaluasi penangguhan selesai ({$hasil['dievaluasi']} murid diperiksa: {$hasil['baru_ditangguhkan']} baru ditangguhkan, {$hasil['dipulihkan']} dipulihkan aktif, total ditangguhkan saat ini {$hasil['total_ditangguhkan']} murid)."
+            );
+    }
+
+    /**
+     * Berikan dispensasi kelonggaran sementara pada murid tertangguhkan.
+     */
+    public function berikanDispensasi(Request $request, Murid $murid): RedirectResponse
+    {
+        $validated = $request->validate([
+            'dispensasi_hingga' => ['required', 'date', 'after_or_equal:today'],
+            'dispensasi_catatan' => ['required', 'string', 'max:500'],
+        ], [
+            'dispensasi_hingga.required' => 'Tanggal batas akhir dispensasi wajib diisi.',
+            'dispensasi_hingga.after_or_equal' => 'Tanggal batas dispensasi tidak boleh kurang dari hari ini.',
+            'dispensasi_catatan.required' => 'Catatan alasan pemberian dispensasi wajib diisi.',
+        ]);
+
+        $hingga = Carbon::parse($validated['dispensasi_hingga']);
+        $this->layananPenangguhan->berikanDispensasi($murid, $hingga, $validated['dispensasi_catatan'], auth()->user());
+
+        return redirect()->back()->with(
+            'success',
+            "Dispensasi akses belajar bagi {$murid->nama_lengkap} aktif hingga {$hingga->translatedFormat('d F Y')}."
+        );
+    }
+
+    /**
+     * Cabut dispensasi dan evaluasi ulang status penangguhan murid.
+     */
+    public function cabutDispensasi(Murid $murid): RedirectResponse
+    {
+        $hasil = $this->layananPenangguhan->cabutDispensasi($murid, auth()->user());
+        $info = $hasil['ditangguhkan']
+            ? 'Status murid kembali ditangguhkan karena masih terdapat tunggakan 1 semester.'
+            : 'Status murid tetap aktif.';
+
+        return redirect()->back()->with('success', "Dispensasi untuk {$murid->nama_lengkap} berhasil dicabut. {$info}");
+    }
+
+    /**
+     * Catat pembayaran langsung oleh Admin (Tunai/Transfer Langsung di TU) dan langsung alokasi FIFO.
+     */
+    public function catatBayarManual(Request $request, TagihanPembayaran $tagihan, PelunasanTagihanService $service): RedirectResponse
+    {
+        $nominalRaw = $request->input('nominal_dibayar');
+        if ($nominalRaw !== null && ! is_numeric($nominalRaw)) {
+            $angka = preg_replace('/[^0-9]/', '', (string) $nominalRaw);
+            $request->merge(['nominal_dibayar' => $angka === '' ? null : (float) $angka]);
+        }
+
+        $validated = $request->validate([
+            'nominal_dibayar' => ['required', 'numeric', 'min:1000'],
+            'tanggal_bayar' => ['required', 'date', 'before_or_equal:today'],
+            'bank_pengirim' => ['nullable', 'string', 'max:80'],
+            'catatan_admin' => ['nullable', 'string', 'max:500'],
+            'mode_kelebihan' => ['nullable', 'in:perpanjang_periode,refund'],
+            'konfirmasi_kelebihan' => ['nullable'],
+            'catatan_refund' => ['nullable', 'string', 'max:500'],
+        ]);
+
+        try {
+            $opsiMitigasi = [
+                'mode_kelebihan' => (string) ($validated['mode_kelebihan'] ?? 'perpanjang_periode'),
+                'wajib_konfirmasi_ganda' => true,
+                'konfirmasi_kelebihan' => $request->boolean('konfirmasi_kelebihan'),
+                'catatan_refund' => $validated['catatan_refund'] ?? null,
+            ];
+
+            $riwayat = $service->catatPembayaranLangsungAdmin($tagihan, $validated, auth()->user(), $opsiMitigasi);
+            $jmlBulan = $riwayat->alokasiPembayaran()->count();
+            $infoAlokasi = $jmlBulan > 1 ? " dan otomatis memotong {$jmlBulan} bulan secara berurutan" : '';
+            $infoRefund = ((float) ($riwayat->nominal_kelebihan_refund ?? 0)) > 0
+                ? ' Kelebihan sebesar Rp '.number_format((float) $riwayat->nominal_kelebihan_refund, 0, ',', '.').' tercatat untuk dikembalikan (Refund).'
+                : '';
+
+            return redirect()->back()->with(
+                'success',
+                "Pembayaran langsung #{$riwayat->nomor_transaksi_bayar} sebesar Rp ".number_format((float) $riwayat->nominal_bayar, 0, ',', '.')." berhasil dicatat{$infoAlokasi}.{$infoRefund}"
+            );
+        } catch (Exception $e) {
+            return redirect()->back()->with('error', 'Gagal mencatat pembayaran langsung: '.$e->getMessage());
+        }
     }
 
     /**
@@ -158,7 +703,6 @@ class TagihanAdminController extends Controller
         $nominal = (float) $validasi['nominal_tagihan'];
         $entitasId = $request->input('entitas_tujuan_id');
 
-        // Jika tidak ditentukan entitasnya, default ke Sekolah (BNI PKBM)
         if (! $entitasId) {
             $entitasDefault = TagihanEntitasTujuan::where('kode', 'sekolah')->first();
             $entitasId = $entitasDefault?->id;
@@ -198,13 +742,12 @@ class TagihanAdminController extends Controller
         } catch (\Throwable) {
         }
 
-        return redirect()->route('admin.keuangan.tagihan.index')
+        return redirect()->route('admin.keuangan.tagihan.index', ['tab' => 'rincian'])
             ->with('success', "Tagihan personal {$nomorTagihan} berhasil diterbitkan.");
     }
 
     /**
-     * Terbitkan Paket Tagihan Tahunan (Format 14 Baris Resmi PKBM Pintar Berbakat).
-     * Mendukung Single Murid atau Terpadu Berbasis Wali Murid (Multi-Anak).
+     * Terbitkan Paket Tagihan Tahunan (Format 14 Baris Resmi PKBM Pintar Berbakat - Dipertahankan untuk kompatibilitas).
      */
     public function storePaketTahunan(Request $request): RedirectResponse
     {
@@ -256,6 +799,7 @@ class TagihanAdminController extends Controller
 
                 $paket = TagihanPaketTahunan::create([
                     'nomor_surat' => $nomorSurat,
+                    'tipe_paket' => 'tahunan',
                     'tahun_ajaran_id' => $request->input('tahun_ajaran_id'),
                     'murid_id' => $murid->id,
                     'peserta_didik_id' => $murid->id,
@@ -270,20 +814,19 @@ class TagihanAdminController extends Controller
                     'created_by' => auth()->id(),
                 ]);
 
-                // Template 14 Baris Resmi PKBM Pintar Berbakat
                 $template14 = [
                     ['no' => 1,  'judul' => 'Semester Ganjil', 'uraian' => null,                      'nominal' => 3000000, 'entitas' => $yayasanEntitas?->id, 'tenggat' => "{$tahun}-08-10", 'aktif' => true],
-                    ['no' => 2,  'judul' => 'SPP Juli',       'uraian' => '9 Pertemuan @Rp120.000',    'nominal' => 1080000, 'entitas' => $sekolahEntitas?->id, 'tenggat' => "{$tahun}-07-24", 'aktif' => true],
-                    ['no' => 3,  'judul' => 'SPP Agustus',    'uraian' => '10 Pertemuan @Rp120.000',   'nominal' => 1200000, 'entitas' => $sekolahEntitas?->id, 'tenggat' => "{$tahun}-08-10", 'aktif' => true],
-                    ['no' => 4,  'judul' => 'SPP September',  'uraian' => '10 Pertemuan @Rp120.000',   'nominal' => 1200000, 'entitas' => $sekolahEntitas?->id, 'tenggat' => "{$tahun}-09-10", 'aktif' => true],
-                    ['no' => 5,  'judul' => 'SPP Oktober',    'uraian' => '10 Pertemuan @Rp120.000',   'nominal' => 1200000, 'entitas' => $sekolahEntitas?->id, 'tenggat' => "{$tahun}-10-10", 'aktif' => true],
-                    ['no' => 6,  'judul' => 'SPP November',   'uraian' => '10 Pertemuan @Rp120.000',   'nominal' => 1200000, 'entitas' => $sekolahEntitas?->id, 'tenggat' => "{$tahun}-11-10", 'aktif' => true],
-                    ['no' => 7,  'judul' => 'SPP Desember',   'uraian' => '10 Pertemuan @Rp120.000',   'nominal' => 1200000, 'entitas' => $sekolahEntitas?->id, 'tenggat' => "{$tahun}-12-10", 'aktif' => true],
-                    ['no' => 8,  'judul' => 'Semester Genap',  'uraian' => null,                      'nominal' => 3000000, 'entitas' => $yayasanEntitas?->id, 'tenggat' => ($tahun + 1).'-02-10', 'aktif' => true],
-                    ['no' => 9,  'judul' => 'SPP Januari',    'uraian' => '9 Pertemuan @Rp120.000',    'nominal' => 1080000, 'entitas' => $sekolahEntitas?->id, 'tenggat' => ($tahun + 1).'-01-10', 'aktif' => true],
-                    ['no' => 10, 'judul' => 'SPP Februari',   'uraian' => '10 Pertemuan @Rp120.000',   'nominal' => 1200000, 'entitas' => $sekolahEntitas?->id, 'tenggat' => ($tahun + 1).'-02-10', 'aktif' => true],
-                    ['no' => 11, 'judul' => 'SPP Maret',      'uraian' => '9 Pertemuan @Rp120.000',    'nominal' => 1080000, 'entitas' => $sekolahEntitas?->id, 'tenggat' => ($tahun + 1).'-03-10', 'aktif' => true],
-                    ['no' => 12, 'judul' => 'SPP April',      'uraian' => '8 Pertemuan @Rp120.000',    'nominal' => 960000,  'entitas' => $sekolahEntitas?->id, 'tenggat' => ($tahun + 1).'-04-10', 'aktif' => true],
+                    ['no' => 2,  'judul' => 'SPP Juli',       'uraian' => '9 Pertemuan @Rp 120.000',    'nominal' => 1080000, 'entitas' => $sekolahEntitas?->id, 'tenggat' => "{$tahun}-07-24", 'aktif' => true],
+                    ['no' => 3,  'judul' => 'SPP Agustus',    'uraian' => '10 Pertemuan @Rp 120.000',   'nominal' => 1200000, 'entitas' => $sekolahEntitas?->id, 'tenggat' => "{$tahun}-08-10", 'aktif' => true],
+                    ['no' => 4,  'judul' => 'SPP September',  'uraian' => '10 Pertemuan @Rp 120.000',   'nominal' => 1200000, 'entitas' => $sekolahEntitas?->id, 'tenggat' => "{$tahun}-09-10", 'aktif' => true],
+                    ['no' => 5,  'judul' => 'SPP Oktober',    'uraian' => '10 Pertemuan @Rp 120.000',   'nominal' => 1200000, 'entitas' => $sekolahEntitas?->id, 'tenggat' => "{$tahun}-10-10", 'aktif' => true],
+                    ['no' => 6,  'judul' => 'SPP November',   'uraian' => '10 Pertemuan @Rp 120.000',   'nominal' => 1200000, 'entitas' => $sekolahEntitas?->id, 'tenggat' => "{$tahun}-11-10", 'aktif' => true],
+                    ['no' => 7,  'judul' => 'SPP Desember',   'uraian' => '10 Pertemuan @Rp 120.000',   'nominal' => 1200000, 'entitas' => $sekolahEntitas?->id, 'tenggat' => "{$tahun}-12-10", 'aktif' => true],
+                    ['no' => 8,  'judul' => 'Semester Genap',  'uraian' => null,                       'nominal' => 3000000, 'entitas' => $yayasanEntitas?->id, 'tenggat' => ($tahun + 1).'-02-10', 'aktif' => true],
+                    ['no' => 9,  'judul' => 'SPP Januari',    'uraian' => '9 Pertemuan @Rp 120.000',    'nominal' => 1080000, 'entitas' => $sekolahEntitas?->id, 'tenggat' => ($tahun + 1).'-01-10', 'aktif' => true],
+                    ['no' => 10, 'judul' => 'SPP Februari',   'uraian' => '10 Pertemuan @Rp 120.000',   'nominal' => 1200000, 'entitas' => $sekolahEntitas?->id, 'tenggat' => ($tahun + 1).'-02-10', 'aktif' => true],
+                    ['no' => 11, 'judul' => 'SPP Maret',      'uraian' => '9 Pertemuan @Rp 120.000',    'nominal' => 1080000, 'entitas' => $sekolahEntitas?->id, 'tenggat' => ($tahun + 1).'-03-10', 'aktif' => true],
+                    ['no' => 12, 'judul' => 'SPP April',      'uraian' => '8 Pertemuan @Rp 120.000',    'nominal' => 960000,  'entitas' => $sekolahEntitas?->id, 'tenggat' => ($tahun + 1).'-04-10', 'aktif' => true],
                     ['no' => 13, 'judul' => 'SPP Mei',        'uraian' => null,                      'nominal' => 0,       'entitas' => $sekolahEntitas?->id, 'tenggat' => ($tahun + 1).'-05-10', 'aktif' => ! $isKelasAkhir],
                     ['no' => 14, 'judul' => 'SPP Juni',       'uraian' => null,                      'nominal' => 0,       'entitas' => $sekolahEntitas?->id, 'tenggat' => ($tahun + 1).'-06-10', 'aktif' => ! $isKelasAkhir],
                 ];
@@ -292,9 +835,8 @@ class TagihanAdminController extends Controller
 
                 foreach ($template14 as $item) {
                     $nomorTagihan = TagihanPembayaran::generateNomorTagihan();
-
                     $nominal = (float) $item['nominal'];
-                    $status = $item['aktif'] ? 'belum_dibayar' : 'tidak_aktif';
+                    $statusPos = $item['aktif'] ? 'belum_dibayar' : 'tidak_aktif';
 
                     TagihanPembayaran::create([
                         'nomor_tagihan' => $nomorTagihan,
@@ -310,7 +852,7 @@ class TagihanAdminController extends Controller
                         'sisa_tagihan' => $nominal,
                         'tanggal_tagihan' => $request->input('tanggal_surat'),
                         'tanggal_jatuh_tempo' => $item['tenggat'],
-                        'status' => $status,
+                        'status' => $statusPos,
                         'created_by' => auth()->id(),
                     ]);
 
@@ -331,7 +873,6 @@ class TagihanAdminController extends Controller
         $jumlah = count($paketDibuat);
         $pertama = $paketDibuat[0] ?? null;
 
-        // Kirim notifikasi ke Orang Tua untuk setiap paket tahunan yang baru diterbitkan
         try {
             foreach ($paketDibuat as $pkt) {
                 $waliIdPkt = $pkt->wali_id ?: $pkt->murid?->wali_id;
@@ -390,16 +931,82 @@ class TagihanAdminController extends Controller
     }
 
     /**
-     * Konfirmasi pembayaran cicilan oleh Admin.
+     * Konfirmasi pembayaran cicilan oleh Admin (mendukung penyesuaian nominal riil & alokasi otomatis FIFO).
      */
     public function konfirmasiCicilan(Request $request, TagihanRiwayatPembayaran $riwayat, PelunasanTagihanService $service): RedirectResponse
     {
-        try {
-            $service->verifikasiCicilan($riwayat, auth()->user(), $request->input('catatan_admin'));
+        $nominalRaw = $request->input('nominal_dikonfirmasi');
+        $nominalDikonfirmasi = null;
 
-            return redirect()->back()->with('success', "Pembayaran angsuran #{$riwayat->nomor_transaksi_bayar} berhasil diverifikasi sah.");
+        if ($nominalRaw !== null && $nominalRaw !== '') {
+            if (is_numeric($nominalRaw)) {
+                $nominalDikonfirmasi = (float) $nominalRaw;
+            } else {
+                $hanyaDigit = preg_replace('/[^0-9]/', '', (string) $nominalRaw);
+                $nominalDikonfirmasi = $hanyaDigit !== '' ? (float) $hanyaDigit : null;
+            }
+        }
+
+        $modeKelebihan = (string) $request->input('mode_kelebihan', 'perpanjang_periode');
+        if (! in_array($modeKelebihan, ['perpanjang_periode', 'refund'], true)) {
+            $modeKelebihan = 'perpanjang_periode';
+        }
+
+        try {
+            $hasil = $service->verifikasiCicilan(
+                $riwayat,
+                auth()->user(),
+                $request->input('catatan_admin'),
+                $nominalDikonfirmasi,
+                [
+                    'mode_kelebihan' => $modeKelebihan,
+                    'wajib_konfirmasi_ganda' => true,
+                    'konfirmasi_kelebihan' => $request->boolean('konfirmasi_kelebihan'),
+                    'catatan_refund' => $request->input('catatan_refund'),
+                ]
+            );
+
+            $jmlBulan = $hasil->alokasiPembayaran()->count();
+            $infoAlokasi = $jmlBulan > 1
+                ? " dan dialokasikan otomatis ke {$jmlBulan} bulan secara berurutan"
+                : '';
+            $infoRefund = ((float) ($hasil->nominal_kelebihan_refund ?? 0)) > 0
+                ? ' Kelebihan sebesar Rp '.number_format((float) $hasil->nominal_kelebihan_refund, 0, ',', '.').' tercatat sebagai Refund (Perlu Dikembalikan).'
+                : '';
+
+            return redirect()->back()->with(
+                'success',
+                "Pembayaran #{$hasil->nomor_transaksi_bayar} sebesar Rp ".number_format((float) $hasil->nominal_bayar, 0, ',', '.')." berhasil diverifikasi sah{$infoAlokasi}.{$infoRefund}"
+            );
         } catch (Exception $e) {
             return redirect()->back()->with('error', 'Gagal memverifikasi: '.$e->getMessage());
+        }
+    }
+
+    /**
+     * Tandai pengembalian kelebihan dana (Refund) kepada orang tua telah selesai dan catat kas keluar BKU.
+     */
+    public function selesaikanRefund(Request $request, TagihanRiwayatPembayaran $riwayat, PelunasanTagihanService $service): RedirectResponse
+    {
+        $validated = $request->validate([
+            'tanggal_refund' => ['nullable', 'date', 'before_or_equal:today'],
+            'catatan_refund' => ['nullable', 'string', 'max:500'],
+        ]);
+
+        try {
+            $hasil = $service->selesaikanRefund(
+                $riwayat,
+                auth()->user(),
+                $validated['catatan_refund'] ?? null,
+                $validated['tanggal_refund'] ?? null
+            );
+
+            return redirect()->back()->with(
+                'success',
+                'Pengembalian kelebihan dana (Refund) sebesar Rp '.number_format((float) $hasil->nominal_kelebihan_refund, 0, ',', '.')." untuk transaksi #{$hasil->nomor_transaksi_bayar} berhasil diselesaikan dan dibukukan ke kas keluar BKU."
+            );
+        } catch (Exception $e) {
+            return redirect()->back()->with('error', 'Gagal menyelesaikan refund: '.$e->getMessage());
         }
     }
 
@@ -411,23 +1018,23 @@ class TagihanAdminController extends Controller
         $request->validate(['alasan_penolakan' => 'required|string|max:500']);
 
         try {
-            $service->tolakCicilan($riwayat, auth()->user(), $request->input('alasan_penolakan'));
+            $service->tolakCicilan($riwayat, auth()->user(), (string) $request->input('alasan_penolakan'));
 
-            return redirect()->back()->with('success', "Bukti angsuran #{$riwayat->nomor_transaksi_bayar} berhasil ditolak.");
+            return redirect()->back()->with('success', "Bukti pembayaran #{$riwayat->nomor_transaksi_bayar} berhasil ditolak.");
         } catch (Exception $e) {
             return redirect()->back()->with('error', 'Gagal menolak: '.$e->getMessage());
         }
     }
 
     /**
-     * Batalkan persetujuan pembayaran cicilan oleh Admin (Rollback kas jika ada).
+     * Batalkan persetujuan pembayaran cicilan oleh Admin (Rollback alokasi FIFO & jurnal kas).
      */
     public function batalkanCicilan(Request $request, TagihanRiwayatPembayaran $riwayat, PelunasanTagihanService $service): RedirectResponse
     {
         try {
             $service->batalkanCicilan($riwayat, auth()->user(), $request->input('alasan_pembatalan'));
 
-            return redirect()->back()->with('success', "Persetujuan angsuran #{$riwayat->nomor_transaksi_bayar} berhasil dibatalkan.");
+            return redirect()->back()->with('success', "Persetujuan pembayaran #{$riwayat->nomor_transaksi_bayar} beserta seluruh alokasi bulannya berhasil dibatalkan.");
         } catch (Exception $e) {
             return redirect()->back()->with('error', 'Gagal membatalkan: '.$e->getMessage());
         }
@@ -498,7 +1105,11 @@ class TagihanAdminController extends Controller
             'catatan_admin' => $validasi['catatan_admin'] ?? null,
         ]);
 
-        return redirect()->route('admin.keuangan.tagihan.index')
+        if ($tagihan->paketTahunan) {
+            $tagihan->paketTahunan->rekalkulasiTotal();
+        }
+
+        return redirect()->back()
             ->with('success', "Rincian tagihan {$tagihan->nomor_tagihan} berhasil diperbarui.");
     }
 
@@ -513,9 +1124,11 @@ class TagihanAdminController extends Controller
         }
 
         $nomor = $tagihan->nomor_tagihan;
+        $paket = $tagihan->paketTahunan;
         $tagihan->delete();
+        $paket?->rekalkulasiTotal();
 
-        return redirect()->route('admin.keuangan.tagihan.index')
+        return redirect()->back()
             ->with('success', "Tagihan {$nomor} berhasil dihapus.");
     }
 
@@ -529,7 +1142,7 @@ class TagihanAdminController extends Controller
             $kas = $tagihanLunas->transaksiKas;
             $infoKas = $kas ? " dan dibukukan ke Kas Masuk (#{$kas->nomor_transaksi})" : '';
 
-            return redirect()->route('admin.keuangan.tagihan.index')
+            return redirect()->back()
                 ->with('success', "Tagihan {$tagihan->nomor_tagihan} berhasil dinyatakan LUNAS{$infoKas}.");
         } catch (Exception $e) {
             return redirect()->back()->with('error', 'Gagal memproses pelunasan: '.$e->getMessage());
@@ -544,9 +1157,9 @@ class TagihanAdminController extends Controller
         $request->validate(['alasan_penolakan' => ['required', 'string', 'max:500']]);
 
         try {
-            $service->tolakPembayaran($tagihan, auth()->user(), $request->input('alasan_penolakan'));
+            $service->tolakPembayaran($tagihan, auth()->user(), (string) $request->input('alasan_penolakan'));
 
-            return redirect()->route('admin.keuangan.tagihan.index')
+            return redirect()->back()
                 ->with('success', "Konfirmasi bukti tagihan {$tagihan->nomor_tagihan} ditolak.");
         } catch (Exception $e) {
             return redirect()->back()->with('error', 'Gagal memproses penolakan: '.$e->getMessage());
@@ -554,14 +1167,14 @@ class TagihanAdminController extends Controller
     }
 
     /**
-     * Batalkan status pelunasan (Rollback kas masuk).
+     * Batalkan status pelunasan (Rollback kas masuk & alokasi FIFO).
      */
     public function batalkanPelunasan(Request $request, TagihanPembayaran $tagihan, PelunasanTagihanService $service): RedirectResponse
     {
         try {
             $service->batalkanPelunasan($tagihan, auth()->user(), $request->input('alasan_pembatalan'));
 
-            return redirect()->route('admin.keuangan.tagihan.index')
+            return redirect()->back()
                 ->with('success', "Pelunasan tagihan {$tagihan->nomor_tagihan} berhasil dibatalkan.");
         } catch (Exception $e) {
             return redirect()->back()->with('error', 'Gagal membatalkan pelunasan: '.$e->getMessage());

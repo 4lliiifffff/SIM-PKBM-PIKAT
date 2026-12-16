@@ -16,6 +16,16 @@ class KirimBuktiPembayaranRequest extends FormRequest
         return auth()->check() && (auth()->user()->peran === 'orang_tua' || auth()->user()->hasRole('orang_tua'));
     }
 
+    protected function prepareForValidation(): void
+    {
+        if ($this->has('nominal_dibayar') && ! is_numeric($this->input('nominal_dibayar'))) {
+            $angka = preg_replace('/[^0-9]/', '', (string) $this->input('nominal_dibayar'));
+            $this->merge([
+                'nominal_dibayar' => $angka === '' ? null : (float) $angka,
+            ]);
+        }
+    }
+
     /**
      * Aturan validasi konfirmasi pembayaran oleh orang tua.
      *

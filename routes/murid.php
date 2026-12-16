@@ -19,6 +19,9 @@ use Illuminate\Support\Facades\Route;
 // 1. Dashboard Utama Belajar
 Route::get('/', [MuridDashboardController::class, 'index'])->name('dashboard');
 
+// 1b. Pemberitahuan Penangguhan Akun Akibat Tunggakan 1 Semester
+Route::get('/ditangguhkan', [MuridDashboardController::class, 'ditangguhkan'])->name('ditangguhkan');
+
 // 2. Lembar e-Rapor Akademik (Dukungan Multi-Semester & Cetak A4 Resmi)
 Route::get('/raport', [MuridDashboardController::class, 'raport'])->name('raport');
 Route::get('/raport/{rapor}/cetak', [MuridDashboardController::class, 'cetakRapor'])->name('raport.cetak');

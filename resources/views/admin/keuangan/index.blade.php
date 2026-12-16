@@ -1582,16 +1582,24 @@
                         {{-- Debit --}}
                         <div class="sm:col-span-3">
                             <div class="relative">
-                                <span class="absolute inset-y-0 left-0 pl-2 flex items-center text-[10px] text-slate-400 font-mono">D:</span>
-                                <input type="number" :name="'debit[' + idx + ']'" x-model.number="row.debit" min="0" placeholder="Debit Rp" class="w-full text-xs font-mono rounded-lg border-slate-200 pl-6 pr-2 py-1.5 focus:border-navy-600 focus:ring-navy-600">
+                                <span class="absolute inset-y-0 left-0 pl-2 flex items-center text-[10px] text-slate-500 font-mono font-bold">Rp</span>
+                                <input type="hidden" :name="'debit[' + idx + ']'" :value="row.debit">
+                                <input type="text" inputmode="numeric" autocomplete="off"
+                                       :value="row.debit ? Number(row.debit).toLocaleString('id-ID') : ''"
+                                       @input="row.debit = window.parseAngkaId($event.target.value); $event.target.value = window.formatAngkaId(row.debit)"
+                                       placeholder="Debit (0)" class="w-full text-xs font-mono rounded-lg border-slate-200 pl-7 pr-2 py-1.5 focus:border-navy-600 focus:ring-navy-600">
                             </div>
                         </div>
 
                         {{-- Kredit --}}
                         <div class="sm:col-span-3">
                             <div class="relative">
-                                <span class="absolute inset-y-0 left-0 pl-2 flex items-center text-[10px] text-slate-400 font-mono">K:</span>
-                                <input type="number" :name="'kredit[' + idx + ']'" x-model.number="row.kredit" min="0" placeholder="Kredit Rp" class="w-full text-xs font-mono rounded-lg border-slate-200 pl-6 pr-2 py-1.5 focus:border-navy-600 focus:ring-navy-600">
+                                <span class="absolute inset-y-0 left-0 pl-2 flex items-center text-[10px] text-slate-500 font-mono font-bold">Rp</span>
+                                <input type="hidden" :name="'kredit[' + idx + ']'" :value="row.kredit">
+                                <input type="text" inputmode="numeric" autocomplete="off"
+                                       :value="row.kredit ? Number(row.kredit).toLocaleString('id-ID') : ''"
+                                       @input="row.kredit = window.parseAngkaId($event.target.value); $event.target.value = window.formatAngkaId(row.kredit)"
+                                       placeholder="Kredit (0)" class="w-full text-xs font-mono rounded-lg border-slate-200 pl-7 pr-2 py-1.5 focus:border-navy-600 focus:ring-navy-600">
                             </div>
                         </div>
 

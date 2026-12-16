@@ -803,7 +803,7 @@
             document.getElementById('edit-rk-jenis').value = data.jenis || 'tahunan';
             document.getElementById('edit-rk-tahun').value = data.tahun || '';
             document.getElementById('edit-rk-judul').value = data.judul || '';
-            document.getElementById('edit-rk-anggaran').value = data.anggaran_total || '';
+            document.getElementById('edit-rk-anggaran').value = data.anggaran_total ? window.formatAngkaId(data.anggaran_total) : '';
             document.getElementById('modal-edit-rencana').showModal();
         }
 

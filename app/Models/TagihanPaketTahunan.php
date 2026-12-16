@@ -28,11 +28,18 @@ class TagihanPaketTahunan extends Model
 
     protected $fillable = [
         'nomor_surat',
+        'tipe_paket',
+        'semester',
+        'jumlah_bulan',
+        'nominal_per_bulan',
         'tahun_ajaran_id',
         'murid_id',
         'peserta_didik_id',
         'wali_id',
+        'entitas_tujuan_id',
         'tanggal_surat',
+        'tanggal_mulai_semester',
+        'tanggal_akhir_semester',
         'program_layanan',
         'total_kewajiban',
         'total_terbayar',
@@ -40,13 +47,19 @@ class TagihanPaketTahunan extends Model
         'status_paket',
         'catatan',
         'created_by',
+        'riwayat_pemicu_id',
     ];
 
     protected $casts = [
         'tanggal_surat' => 'date',
+        'tanggal_mulai_semester' => 'date',
+        'tanggal_akhir_semester' => 'date',
+        'jumlah_bulan' => 'integer',
+        'nominal_per_bulan' => 'float',
         'total_kewajiban' => 'float',
         'total_terbayar' => 'float',
         'sisa_kewajiban' => 'float',
+        'riwayat_pemicu_id' => 'integer',
     ];
 
     /**
@@ -95,11 +108,64 @@ class TagihanPaketTahunan extends Model
     }
 
     /**
+     * Relasi ke Rekening Entitas Tujuan default paket.
+     */
+    public function entitasTujuan(): BelongsTo
+    {
+        return $this->belongsTo(TagihanEntitasTujuan::class, 'entitas_tujuan_id');
+    }
+
+    /**
      * Relasi ke seluruh pos rincian tagihan dalam paket ini.
      */
     public function posTagihan(): HasMany
     {
         return $this->hasMany(TagihanPembayaran::class, 'paket_tahunan_id')->orderBy('nomor_urut');
+    }
+
+    /**
+     * Relasi ke seluruh riwayat pembayaran yang mengarah pada paket ini.
+     */
+    public function riwayatPembayaran(): HasMany
+    {
+        return $this->hasMany(TagihanRiwayatPembayaran::class, 'paket_tahunan_id')->orderByDesc('id');
+    }
+
+    /**
+     * Cek apakah paket ini bertipe semester (dibagi per bulan).
+     */
+    public function isPaketSemester(): bool
+    {
+        return ($this->tipe_paket ?? 'tahunan') === 'semester';
+    }
+
+    /**
+     * Label ramah antarmuka untuk periode semester.
+     */
+    public function getLabelSemesterAttribute(): string
+    {
+        if (! $this->isPaketSemester()) {
+            return 'Paket Tahunan (14 Baris)';
+        }
+
+        $sem = strtolower((string) ($this->semester ?? ''));
+        $labelSem = match ($sem) {
+            'ganjil', '1' => 'Semester Ganjil',
+            'genap', '2' => 'Semester Genap',
+            default => 'Semester',
+        };
+
+        $ta = $this->tahunAjaran?->nama ?? ($this->tanggal_mulai_semester ? $this->tanggal_mulai_semester->format('Y') : '');
+
+        return trim("{$labelSem} {$ta}");
+    }
+
+    /**
+     * Scope khusus paket bertipe semester.
+     */
+    public function scopeSemester($query)
+    {
+        return $query->where('tipe_paket', 'semester');
     }
 
     /**
@@ -135,10 +201,34 @@ class TagihanPaketTahunan extends Model
     }
 
     /**
-     * Helper pembuat nomor surat resmi format PKBM: 04.XXX/PKBMPIKAT/VII/YYYY.
+     * Helper pembuat nomor surat resmi format PKBM: 04.XXX/PKBMPIKAT/VII/YYYY (atau SEM-YYYY-XXXX untuk paket semester).
      */
-    public static function generateNomorSurat(int $tahun): string
+    public static function generateNomorSurat(int $tahun, string $tipe = 'tahunan', ?string $semester = null): string
     {
+        if ($tipe === 'semester') {
+            $kodeSem = strtolower((string) $semester) === 'genap' ? 'GEN' : 'GAN';
+            $prefix = "SEM-{$tahun}-{$kodeSem}-";
+            $daftar = static::where('nomor_surat', 'like', $prefix.'%')
+                ->lockForUpdate()
+                ->pluck('nomor_surat');
+
+            $max = 0;
+            foreach ($daftar as $nm) {
+                if (preg_match('/-(\d+)$/', (string) $nm, $m)) {
+                    $max = max($max, (int) $m[1]);
+                }
+            }
+
+            $urutan = $max + 1;
+            $kandidat = sprintf('%s%04d', $prefix, $urutan);
+            while (static::where('nomor_surat', $kandidat)->exists()) {
+                $urutan++;
+                $kandidat = sprintf('%s%04d', $prefix, $urutan);
+            }
+
+            return $kandidat;
+        }
+
         $bulanRomawi = 'VII'; // Sesuai bulan Juli tahun ajaran baru
         $terakhir = static::whereYear('tanggal_surat', $tahun)
             ->where('nomor_surat', 'like', "04.%/PKBMPIKAT/%/{$tahun}")

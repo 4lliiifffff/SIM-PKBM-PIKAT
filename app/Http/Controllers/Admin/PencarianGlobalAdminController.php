@@ -56,7 +56,7 @@ class PencarianGlobalAdminController extends Controller
 
         // 1. Pencarian Super Lengkap Buku Induk Murid (Dikecualikan untuk Asesor demi privasi PII)
         if (! $isAsesor) {
-            $murid = Murid::cariMeili($q, [
+            $murid = Murid::cariCepat($q, [
             'nama_lengkap', 'nama_panggilan', 'nik', 'nisn', 'nomor_register', 'nomor_induk',
             'tempat_lahir', 'tanggal_lahir', 'jenis_kelamin', 'agama', 'nomor_wa', 'email', 'alamat_lengkap', 'daerah_asal',
             'nama_ayah', 'pekerjaan_ayah', 'telepon_ayah',
@@ -120,7 +120,7 @@ class PencarianGlobalAdminController extends Controller
             }
 
             // 2. Pencarian Pendaftar Calon Murid Baru (PMB Online)
-            $pmb = PendaftaranPmb::cariMeili($q, [
+            $pmb = PendaftaranPmb::cariCepat($q, [
                 'nomor_pendaftaran', 'nama_lengkap', 'nomor_wa', 'tujuan_program', 'daerah_asal', 'domisili_saat_ini', 'catatan_pmb',
             ], 5);
 
@@ -140,7 +140,7 @@ class PencarianGlobalAdminController extends Controller
         }
 
         // 3. Pencarian Pendidik, Tutor & Tenaga Kependidikan (PTK)
-        $tutor = Pengguna::cariMeili($q, [
+        $tutor = Pengguna::cariCepat($q, [
             'nama', 'nama_pengguna', 'email', 'nomor_nuptk', 'gelar_akademik', 'pendidikan_terakhir', 'institusi_pendidikan',
         ], 5);
 
@@ -168,7 +168,7 @@ class PencarianGlobalAdminController extends Controller
         }
 
         // 4. Pencarian Rombongan Belajar (Rombel & Kelas Kesetaraan)
-        $rombel = Rombel::cariMeili($q, [
+        $rombel = Rombel::cariCepat($q, [
             'nama_rombel', 'program', 'tingkat', 'pola_kelas',
         ], 4);
 
@@ -190,7 +190,7 @@ class PencarianGlobalAdminController extends Controller
         }
 
         // 5. Pencarian Dokumen BOSP (Judul, No Kuitansi, Nama Rekanan, Rincian Barang, dan Isi Teks Dokumen)
-        $bosp = BospLampiranPdf::cariMeili($q, [
+        $bosp = BospLampiranPdf::cariCepat($q, [
             'judul_dokumen', 'nomor_surat_berkas', 'nama_rekanan', 'rincian_item', 'isi_teks_dokumen', 'kategori_lampiran',
         ], 6);
 
@@ -216,7 +216,7 @@ class PencarianGlobalAdminController extends Controller
         }
 
         // 6. Pencarian Bukti Fisik Akreditasi 8 Standar (Standar, Butir, Judul, Isi Dokumen)
-        $akreditasi = DokumenAkreditasi::cariMeili($q, [
+        $akreditasi = DokumenAkreditasi::cariCepat($q, [
             'judul', 'deskripsi', 'catatan_admin', 'isi_teks_dokumen',
         ], 6);
 
@@ -242,7 +242,7 @@ class PencarianGlobalAdminController extends Controller
         }
 
         // 7. Pencarian Kemitraan & Naskah Kerjasama MoU
-        $mitra = MitraKerjasama::cariMeili($q, [
+        $mitra = MitraKerjasama::cariCepat($q, [
             'nama_mitra', 'nomor_mou', 'jenis_kerjasama', 'keterangan', 'isi_teks_dokumen',
         ], 5);
 
@@ -269,7 +269,7 @@ class PencarianGlobalAdminController extends Controller
 
         // 8. Pencarian Buku Kas & Kuitansi Keuangan (Dikecualikan untuk Asesor agar terfokus pada ringkasan akreditasi & BOSP)
         if (! $isAsesor) {
-            $kas = KeuanganTransaksiKas::cariMeili($q, [
+            $kas = KeuanganTransaksiKas::cariCepat($q, [
                 'nomor_transaksi', 'label_kategori', 'keterangan', 'nama_pihak',
             ], 5);
 
@@ -289,7 +289,7 @@ class PencarianGlobalAdminController extends Controller
         }
 
         // 9. Pencarian Akademik & Modul Pembelajaran
-        $bahan = BahanAjar::cariMeili($q, [
+        $bahan = BahanAjar::cariCepat($q, [
             'judul', 'jenis', 'pengarang', 'penerbit', 'isi_teks_dokumen',
         ], 4);
 
@@ -315,7 +315,7 @@ class PencarianGlobalAdminController extends Controller
         }
 
         // 10. Pencarian Sarana Prasarana & Inventaris
-        $sarpras = InventarisPeralatan::cariMeili($q, [
+        $sarpras = InventarisPeralatan::cariCepat($q, [
             'nama_alat', 'kode_alat', 'kondisi', 'sumber_pengadaan', 'keterangan',
         ], 4);
 

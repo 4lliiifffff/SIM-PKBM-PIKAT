@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace App\Models;
 
-use App\Traits\DapatDicariMeili;
+use App\Traits\DapatDicari;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
 class PesanMasuk extends Model
 {
-    use DapatDicariMeili, HasFactory;
+    use DapatDicari, HasFactory;
 
     protected $table = 'pesan_masuk';
 

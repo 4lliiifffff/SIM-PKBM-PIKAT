@@ -7,6 +7,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class TagihanRiwayatPembayaran extends Model
 {
@@ -17,8 +18,10 @@ class TagihanRiwayatPembayaran extends Model
     protected $fillable = [
         'nomor_transaksi_bayar',
         'tagihan_pembayaran_id',
+        'paket_tahunan_id',
         'cicilan_ke',
         'nominal_bayar',
+        'nominal_diajukan',
         'tanggal_bayar',
         'bank_pengirim',
         'nomor_rekening_pengirim',
@@ -26,6 +29,14 @@ class TagihanRiwayatPembayaran extends Model
         'file_bukti_bayar',
         'catatan_pembayar',
         'status',
+        'is_lintas_bulan',
+        'mode_kelebihan',
+        'nominal_kelebihan_refund',
+        'status_refund',
+        'refund_pada',
+        'refund_oleh',
+        'refund_transaksi_kas_id',
+        'refund_catatan',
         'catatan_admin',
         'transaksi_kas_id',
         'dikonfirmasi_oleh',
@@ -36,9 +47,29 @@ class TagihanRiwayatPembayaran extends Model
     protected $casts = [
         'tanggal_bayar' => 'date',
         'nominal_bayar' => 'float',
+        'nominal_diajukan' => 'float',
+        'nominal_kelebihan_refund' => 'float',
         'cicilan_ke' => 'integer',
+        'is_lintas_bulan' => 'boolean',
         'dikonfirmasi_pada' => 'datetime',
+        'refund_pada' => 'datetime',
     ];
+
+    /**
+     * Relasi ke paket tagihan semester / tahunan induk.
+     */
+    public function paketTahunan(): BelongsTo
+    {
+        return $this->belongsTo(TagihanPaketTahunan::class, 'paket_tahunan_id');
+    }
+
+    /**
+     * Relasi ke rincian alokasi FIFO per bulan yang menerima dana dari transfer ini.
+     */
+    public function alokasiPembayaran(): HasMany
+    {
+        return $this->hasMany(TagihanAlokasiPembayaran::class, 'riwayat_pembayaran_id')->orderBy('urutan_alokasi');
+    }
 
     /**
      * Relasi ke pos tagihan induk.
@@ -62,6 +93,22 @@ class TagihanRiwayatPembayaran extends Model
     public function verifikator(): BelongsTo
     {
         return $this->belongsTo(Pengguna::class, 'dikonfirmasi_oleh');
+    }
+
+    /**
+     * Relasi ke staf admin yang menyelesaikan pengembalian dana (refund).
+     */
+    public function pemrosesRefund(): BelongsTo
+    {
+        return $this->belongsTo(Pengguna::class, 'refund_oleh');
+    }
+
+    /**
+     * Relasi ke transaksi kas keluar BKU untuk pengembalian kelebihan dana (refund).
+     */
+    public function transaksiKasRefund(): BelongsTo
+    {
+        return $this->belongsTo(KeuanganTransaksiKas::class, 'refund_transaksi_kas_id');
     }
 
     /**

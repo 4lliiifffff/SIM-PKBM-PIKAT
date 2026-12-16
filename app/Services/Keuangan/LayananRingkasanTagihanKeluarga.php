@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Services\Keuangan;
 
+use App\Models\Murid;
 use App\Models\TagihanPembayaran;
 use App\Models\TagihanRiwayatPembayaran;
 use Illuminate\Database\Eloquent\Builder;
@@ -58,10 +59,13 @@ class LayananRingkasanTagihanKeluarga
      *     total_kewajiban: float,
      *     total_terbayar: float,
      *     total_belum_dibayar: float,
+     *     total_tunggakan_berjalan: float,
      *     menunggu_konfirmasi: int,
      *     total_ditolak: int,
      *     total_lunas: int,
-     *     jumlah_belum_lunas: int
+     *     jumlah_belum_lunas: int,
+     *     jumlah_anak_ditangguhkan: int,
+     *     daftar_anak_ditangguhkan: \Illuminate\Support\Collection<int, Murid>
      * }
      */
     public function ringkasanKeluarga(array $anakIds): array
@@ -71,26 +75,33 @@ class LayananRingkasanTagihanKeluarga
                 'total_kewajiban' => 0.0,
                 'total_terbayar' => 0.0,
                 'total_belum_dibayar' => 0.0,
+                'total_tunggakan_berjalan' => 0.0,
                 'menunggu_konfirmasi' => 0,
                 'total_ditolak' => 0,
                 'total_lunas' => 0,
                 'jumlah_belum_lunas' => 0,
+                'jumlah_anak_ditangguhkan' => 0,
+                'daftar_anak_ditangguhkan' => collect(),
             ];
         }
+
+        $hariIni = now()->toDateString();
 
         $agregat = $this->queryTagihanAktifAnak($anakIds)
             ->selectRaw("
                 COALESCE(SUM(nominal_tagihan), 0) as total_kewajiban,
                 COALESCE(SUM(total_terbayar), 0) as total_terbayar,
+                COALESCE(SUM(CASE WHEN status NOT IN ('lunas', 'tidak_aktif', 'dibatalkan') AND tanggal_jatuh_tempo < ? THEN GREATEST(0, nominal_tagihan - total_terbayar) ELSE 0 END), 0) as total_tunggakan_berjalan,
                 SUM(CASE WHEN status = 'lunas' THEN 1 ELSE 0 END) as total_lunas,
                 SUM(CASE WHEN status = 'ditolak' THEN 1 ELSE 0 END) as total_ditolak,
                 SUM(CASE WHEN status IN ('belum_dibayar', 'dicicil', 'menunggu_konfirmasi', 'ditolak') THEN 1 ELSE 0 END) as jumlah_belum_lunas
-            ")
+            ", [$hariIni])
             ->first();
 
         $totalKewajiban = (float) ($agregat->total_kewajiban ?? 0);
         $totalTerbayar = (float) ($agregat->total_terbayar ?? 0);
         $totalBelumDibayar = max(0.0, $totalKewajiban - $totalTerbayar);
+        $totalTunggakanBerjalan = (float) ($agregat->total_tunggakan_berjalan ?? 0);
 
         $menungguKonfirmasi = TagihanRiwayatPembayaran::whereHas('tagihan', function (Builder $q) use ($anakIds) {
             $q->where(function (Builder $sub) use ($anakIds) {
@@ -108,14 +119,24 @@ class LayananRingkasanTagihanKeluarga
             ->where('status', 'ditolak')
             ->count();
 
+        $daftarAnakDitangguhkan = Murid::with('paketPenangguhan')
+            ->whereIn('id', $anakIds)
+            ->where('is_ditangguhkan_tagihan', true)
+            ->get()
+            ->filter(fn (Murid $m): bool => $m->sedangDitangguhkanTagihan())
+            ->values();
+
         return [
             'total_kewajiban' => $totalKewajiban,
             'total_terbayar' => $totalTerbayar,
             'total_belum_dibayar' => $totalBelumDibayar,
+            'total_tunggakan_berjalan' => $totalTunggakanBerjalan,
             'menunggu_konfirmasi' => $menungguKonfirmasi,
             'total_ditolak' => max((int) ($agregat->total_ditolak ?? 0), $riwayatDitolak),
             'total_lunas' => (int) ($agregat->total_lunas ?? 0),
             'jumlah_belum_lunas' => (int) ($agregat->jumlah_belum_lunas ?? 0),
+            'jumlah_anak_ditangguhkan' => $daftarAnakDitangguhkan->count(),
+            'daftar_anak_ditangguhkan' => $daftarAnakDitangguhkan,
         ];
     }
 }

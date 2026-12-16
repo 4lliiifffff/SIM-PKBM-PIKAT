@@ -348,17 +348,28 @@ Route::prefix('keuangan')->name('keuangan.')->group(function () {
     Route::prefix('tagihan')->name('tagihan.')->group(function () {
         Route::get('/', [TagihanAdminController::class, 'index'])->name('index');
         Route::post('/', [TagihanAdminController::class, 'store'])->name('store');
+
+        // Tagihan Semester (Dibagi Per Bulan), Penangguhan Murid, & Detail Per Murid
+        Route::post('/paket-semester', [TagihanAdminController::class, 'storePaketSemester'])->name('paket_semester.store');
+        Route::get('/paket-semester/{paket}/cetak', [TagihanAdminController::class, 'cetakKartuSemester'])->name('paket_semester.cetak');
+        Route::post('/evaluasi-penangguhan', [TagihanAdminController::class, 'sinkronkanPenangguhan'])->name('evaluasi_penangguhan');
+        Route::get('/murid/{murid}', [TagihanAdminController::class, 'detailMurid'])->name('detail_murid');
+        Route::post('/murid/{murid}/dispensasi', [TagihanAdminController::class, 'berikanDispensasi'])->name('dispensasi.store');
+        Route::delete('/murid/{murid}/dispensasi', [TagihanAdminController::class, 'cabutDispensasi'])->name('dispensasi.destroy');
+
         Route::post('/paket-tahunan', [TagihanAdminController::class, 'storePaketTahunan'])->name('paket_tahunan.store');
         Route::get('/paket-tahunan/{paket}/cetak-surat', [TagihanAdminController::class, 'cetakSuratTahunan'])->name('paket_tahunan.cetak_surat');
         Route::get('/keluarga/{wali}/cetak-rekap', [TagihanAdminController::class, 'cetakRekapKeluarga'])->name('keluarga.cetak_rekap');
         Route::put('/{tagihan}', [TagihanAdminController::class, 'update'])->name('update');
         Route::delete('/{tagihan}', [TagihanAdminController::class, 'destroy'])->name('destroy');
+        Route::post('/{tagihan}/bayar-manual', [TagihanAdminController::class, 'catatBayarManual'])->name('bayar_manual');
         Route::post('/{tagihan}/konfirmasi', [TagihanAdminController::class, 'konfirmasi'])->name('konfirmasi');
         Route::post('/{tagihan}/tolak', [TagihanAdminController::class, 'tolak'])->name('tolak');
         Route::post('/{tagihan}/batalkan-pelunasan', [TagihanAdminController::class, 'batalkanPelunasan'])->name('batalkan_pelunasan');
         Route::post('/cicilan/{riwayat}/konfirmasi', [TagihanAdminController::class, 'konfirmasiCicilan'])->name('cicilan.konfirmasi');
         Route::post('/cicilan/{riwayat}/tolak', [TagihanAdminController::class, 'tolakCicilan'])->name('cicilan.tolak');
         Route::post('/cicilan/{riwayat}/batalkan', [TagihanAdminController::class, 'batalkanCicilan'])->name('cicilan.batalkan');
+        Route::post('/cicilan/{riwayat}/selesaikan-refund', [TagihanAdminController::class, 'selesaikanRefund'])->name('cicilan.selesaikan_refund');
         Route::get('/wa-pengingat/{tagihan}', [TagihanAdminController::class, 'waPengingatPos'])->name('wa_pengingat');
         Route::get('/wa-pengingat-keluarga/{wali}', [TagihanAdminController::class, 'waPengingatKeluarga'])->name('wa_pengingat_keluarga');
 

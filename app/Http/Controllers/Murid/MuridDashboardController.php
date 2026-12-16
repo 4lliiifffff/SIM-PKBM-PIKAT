@@ -101,6 +101,29 @@ class MuridDashboardController extends Controller
     }
 
     /**
+     * Halaman khusus bagi murid yang akunnya ditangguhkan akibat belum membayar tagihan 1 semester penuh.
+     * Jika status penangguhan sudah dicabut (atau dalam dispensasi), otomatis kembali ke dashboard.
+     */
+    public function ditangguhkan(): View|RedirectResponse
+    {
+        $murid = Murid::with(['wali', 'paketPenangguhan.tahunAjaran', 'paketPenangguhan.posTagihan'])
+            ->where('pengguna_id', Auth::id())
+            ->first();
+
+        if (! $murid || ! $murid->sedangDitangguhkanTagihan()) {
+            return redirect()->route('murid.dashboard');
+        }
+
+        $ringkasanTagihan = $this->layananTagihan->ringkasanKeluarga([$murid->id]);
+
+        return view('murid.ditangguhkan', [
+            'murid' => $murid,
+            'paketPemicu' => $murid->paketPenangguhan,
+            'ringkasanTagihan' => $ringkasanTagihan,
+        ]);
+    }
+
+    /**
      * Tampilkan Lembar e-Rapor Digital Murid dengan dukungan Multi-Semester.
      */
     public function raport(Request $request): View

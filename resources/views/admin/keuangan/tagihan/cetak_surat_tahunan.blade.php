@@ -146,7 +146,7 @@
                             @if($isTidakAktif)
                                 -
                             @else
-                                Rp{{ number_format((float) $pos->nominal_tagihan, 0, ',', '.') }}
+                                Rp {{ number_format((float) $pos->nominal_tagihan, 0, ',', '.') }}
                             @endif
                         </td>
                         <td class="border border-black py-1 px-3 text-center font-medium text-xs">
