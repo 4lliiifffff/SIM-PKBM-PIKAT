@@ -75,8 +75,8 @@ class TagihanAdminController extends Controller
                 SUM(CASE WHEN status = 'lunas' THEN 1 ELSE 0 END) as total_lunas,
                 COALESCE(SUM(nominal_tagihan), 0) as total_kewajiban,
                 COALESCE(SUM(total_terbayar), 0) as nominal_terbayar,
-                COALESCE(SUM(CASE WHEN status NOT IN ('lunas', 'tidak_aktif', 'dibatalkan') THEN GREATEST(0, nominal_tagihan - total_terbayar) ELSE 0 END), 0) as nominal_tertunggak,
-                COALESCE(SUM(CASE WHEN status NOT IN ('lunas', 'tidak_aktif', 'dibatalkan') AND tanggal_jatuh_tempo < ? THEN GREATEST(0, nominal_tagihan - total_terbayar) ELSE 0 END), 0) as total_tunggakan_berjalan
+                COALESCE(SUM(CASE WHEN status NOT IN ('lunas', 'tidak_aktif', 'dibatalkan') AND nominal_tagihan > total_terbayar THEN nominal_tagihan - total_terbayar ELSE 0 END), 0) as nominal_tertunggak,
+                COALESCE(SUM(CASE WHEN status NOT IN ('lunas', 'tidak_aktif', 'dibatalkan') AND tanggal_jatuh_tempo < ? AND nominal_tagihan > total_terbayar THEN nominal_tagihan - total_terbayar ELSE 0 END), 0) as total_tunggakan_berjalan
             ", [$hariIni])
             ->first();
 

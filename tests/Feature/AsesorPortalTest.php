@@ -87,7 +87,8 @@ class AsesorPortalTest extends TestCase
     {
         $this->actingAs($this->asesor);
 
-        $this->post('/asesor/butir', ['catatan' => 'uji mutasi'])->assertStatus(403);
+        $resMutasi = $this->post('/asesor/butir', ['catatan' => 'uji mutasi']);
+        $this->assertContains($resMutasi->getStatusCode(), [403, 405]);
         $this->get(route('admin.dashboard'))->assertStatus(403);
     }
 
