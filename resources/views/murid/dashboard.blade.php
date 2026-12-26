@@ -99,7 +99,7 @@
         {{-- Grid Statistik Bento 4 Kolom Identitas Murid --}}
         <div class="grid grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-5 mb-6">
             <div class="bg-white rounded-2xl border border-surface-border p-4 sm:p-5 shadow-xs">
-                <span class="text-[10px] font-bold text-muted-400 uppercase tracking-wider block">Nomor Register Abadi</span>
+                <span class="text-[10px] font-bold text-muted-400 uppercase tracking-wider block">Nomor Register Murid</span>
                 <span class="text-sm sm:text-base font-bold text-ink-900 font-mono block mt-1 truncate">{{ $murid->nomor_register ?: '-' }}</span>
                 <span class="text-[10px] text-muted-600 block mt-0.5">NIS: {{ $murid->nomor_induk ?: '-' }}</span>
             </div>

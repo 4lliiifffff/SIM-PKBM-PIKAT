@@ -86,7 +86,7 @@ class TagihanPembayaran extends Model
     }
 
     /**
-     * Relasi ke data Murid (Buku Induk Register Abadi Murid).
+     * Relasi ke data Murid (Buku Induk Murid Lengkap).
      */
     public function murid(): BelongsTo
     {

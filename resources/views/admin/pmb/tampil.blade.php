@@ -67,7 +67,7 @@
                 <div>
                     <h2 class="text-sm font-bold text-emerald-950">Murid Resmi Terdaftar</h2>
                     <p class="text-xs text-emerald-700 mt-0.5">
-                        Calon murid ini telah resmi diterima dan memiliki Nomor Register Abadi: 
+                        Calon murid ini telah resmi diterima dan memiliki Nomor Register Murid: 
                         <strong class="font-mono text-emerald-900">{{ $pmb->murid->nomor_register }}</strong> 
                         (Nomor Induk: {{ $pmb->murid->nomor_induk }}).
                     </p>
@@ -310,7 +310,7 @@
                                 <span>Verifikasi Identitas Sebelum Masuk Buku Induk</span>
                             </h2>
                             <p class="text-[11px] text-muted-500 mt-0.5">
-                                Gunakan tombol Pindai AI pada berkas KK/Akta/KTP di atas atau lengkapi data di bawah sebelum menerbitkan Nomor Register Abadi.
+                                Gunakan tombol Pindai AI pada berkas KK/Akta/KTP di atas atau lengkapi data di bawah sebelum menerbitkan Nomor Register Murid.
                             </p>
                         </div>
                     </div>
@@ -508,7 +508,7 @@
                                 <x-komponen.ikon nama="centang" kelas="w-3.5 h-3.5" />
                             </div>
                             <div>
-                                <div class="text-xs font-bold text-ink-900">Terdaftar di Buku Induk Abadi</div>
+                                <div class="text-xs font-bold text-ink-900">Terdaftar di Buku Induk Murid</div>
                                 <p class="text-[11px] text-muted-500 mt-0.5">
                                     Resmi menjadi murid aktif PKBM Pintar Berbakat.
                                 </p>
@@ -518,7 +518,7 @@
                                 3
                             </div>
                             <div>
-                                <div class="text-xs font-bold text-slate-400">Registrasi Buku Induk Abadi</div>
+                                <div class="text-xs font-bold text-slate-400">Registrasi Buku Induk Murid</div>
                                 <p class="text-[11px] text-slate-400 mt-0.5">
                                     Menunggu persetujuan panitia penerimaan murid baru.
                                 </p>
@@ -546,7 +546,7 @@
                         </div>
                     @else
                         <div class="p-3 bg-emerald-50 border border-emerald-200 rounded-lg text-xs text-emerald-900">
-                            <strong>Murid Sudah Diterima.</strong> Data profil, akun login, dan dokumen telah terkoneksi ke Buku Induk Register Abadi Kemendikbudristek.
+                            <strong>Murid Sudah Diterima.</strong> Data profil, akun login, dan dokumen telah terkoneksi ke Buku Induk Murid Lengkap Kemendikbudristek.
                         </div>
 
                         @if($pmb->murid)

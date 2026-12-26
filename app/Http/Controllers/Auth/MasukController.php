@@ -34,7 +34,7 @@ class MasukController extends Controller
 
     /**
      * Proses autentikasi login pengguna.
-     * Mendukung multi-identifier: Nama Pengguna, Email, NISN, NIS (Nomor Induk), dan Nomor Register Abadi.
+     * Mendukung multi-identifier: Nama Pengguna, Email, NISN, NIS (Nomor Induk), dan Nomor Register Murid.
      */
     public function proses(Request $request): RedirectResponse
     {

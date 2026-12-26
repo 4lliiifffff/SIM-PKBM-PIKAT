@@ -74,7 +74,7 @@
                 </div>
                 <div class="bg-surface-base border border-surface-border rounded-xl p-3.5 text-center text-xs text-muted-600 leading-relaxed max-w-md">
                     <p>
-                        <strong>Informasi:</strong> Kartu ini dilengkapi Nomor Induk Siswa (NIS), NISN Dapodik, Nomor Register Buku Induk Abadi, serta stempel pengesahan dokumen resmi PKBM Pintar Berbakat.
+                        <strong>Informasi:</strong> Kartu ini dilengkapi Nomor Induk Siswa (NIS), NISN Dapodik, Nomor Register Buku Induk Murid, serta stempel pengesahan dokumen resmi PKBM Pintar Berbakat.
                     </p>
                 </div>
             </div>

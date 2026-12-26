@@ -41,7 +41,7 @@ return new class extends Migration
             $table->id();
             $table->foreignId('pengguna_id')->nullable()->constrained('pengguna')->nullOnDelete();
             $table->foreignId('pendaftaran_pmb_id')->nullable()->constrained('pendaftaran_pmb')->nullOnDelete();
-            $table->string('nomor_register')->unique(); // Nomor Urut Register Abadi
+            $table->string('nomor_register')->unique(); // Nomor Register Murid Otomatis
             $table->string('nomor_induk')->nullable()->unique();
             $table->string('nisn')->nullable()->unique();
             $table->string('nik')->nullable()->unique();

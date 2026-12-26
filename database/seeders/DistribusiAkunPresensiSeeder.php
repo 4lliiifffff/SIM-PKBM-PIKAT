@@ -1251,7 +1251,7 @@ class DistribusiAkunPresensiSeeder extends Seeder
                     $nomorInduk = ! empty($item['nis']) ? (string) $item['nis'] : null;
                     $nikMurid = ! empty($item['nik']) ? (string) $item['nik'] : null;
 
-                    // Cari atau buat data Murid di Buku Induk Abadi
+                    // Cari atau buat data Murid di Buku Induk Murid Lengkap
                     $murid = Murid::where('nama_lengkap', $item['nama_murid'])->first();
 
                     if (! $murid) {

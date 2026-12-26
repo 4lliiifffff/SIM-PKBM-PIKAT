@@ -109,7 +109,7 @@ class LoginFleksibelSiswaTest extends TestCase
     }
 
     /**
-     * 5. Murid dapat login menggunakan Nomor Register Abadi.
+     * 5. Murid dapat login menggunakan Nomor Register Murid.
      */
     public function test_murid_dapat_login_menggunakan_nomor_register_abadi(): void
     {

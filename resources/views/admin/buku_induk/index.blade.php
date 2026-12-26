@@ -1,6 +1,6 @@
 @extends('layouts.admin')
 
-@section('judul_halaman', 'Buku Induk Register Abadi')
+@section('judul_halaman', 'Buku Induk Murid Lengkap')
 
 @section('breadcrumb')
     <nav class="flex items-center gap-1.5 text-sm text-muted-600">
@@ -15,10 +15,10 @@
     <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-8">
         <div>
             <h1 class="text-3xl sm:text-4xl font-serif italic text-ink-900 tracking-tight">
-                Buku Induk Register Abadi
+                Buku Induk Murid Lengkap
             </h1>
             <p class="text-xs sm:text-sm text-muted-600 font-medium mt-1">
-                Arsip data abadi murid, penguncian berkas sah, dan nilai hasil belajar (e-Raport).
+                Arsip buku induk murid lengkap, penguncian berkas sah, dan nilai hasil belajar (e-Rapor).
             </p>
         </div>
         <div class="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-2 sm:gap-2.5 w-full md:w-auto">
@@ -422,7 +422,7 @@
             <table class="w-full text-left text-sm text-muted-600">
                 <thead class="bg-surface-base text-[10px] font-bold uppercase tracking-wider text-muted-600 border-b border-surface-border">
                     <tr>
-                        <th class="px-6 py-3.5">No. Register Abadi</th>
+                        <th class="px-6 py-3.5">No. Register Murid</th>
                         <th class="px-6 py-3.5">Identitas (NIS / NIK / NISN)</th>
                         <th class="px-6 py-3.5">Nama Lengkap</th>
                         <th class="px-6 py-3.5">Program</th>

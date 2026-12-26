@@ -88,7 +88,7 @@ Route::get('/postingan', [PostinganAdminController::class, 'index'])->name('post
 Route::get('/pesan-masuk', [InboxPesanAdminController::class, 'index'])->name('pesan-masuk');
 Route::get('/inbox-alias', [InboxPesanAdminController::class, 'index'])->name('inbox');
 
-// PMB & Buku Induk Register Abadi
+// PMB & Buku Induk Murid Lengkap
 Route::get('/pmb', [PmbAdminController::class, 'index'])->name('pmb.index');
 Route::get('/pmb/{pmb}', [PmbAdminController::class, 'tampil'])->name('pmb.tampil');
 Route::patch('/pmb/{pmb}/status', [PmbAdminController::class, 'updateStatus'])->name('pmb.status');

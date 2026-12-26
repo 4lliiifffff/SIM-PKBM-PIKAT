@@ -255,7 +255,7 @@
                             </td>
                         </tr>
                         <tr class="py-2.5 flex justify-between gap-4">
-                            <td class="font-semibold text-ink-900">5. Nomor Register Abadi</td>
+                            <td class="font-semibold text-ink-900">5. Nomor Register Murid</td>
                             <td class="text-right font-mono font-bold text-ink-900">{{ $murid->nomor_register }}</td>
                         </tr>
                         <tr class="py-2.5 flex justify-between gap-4">

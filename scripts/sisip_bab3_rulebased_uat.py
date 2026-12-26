@@ -34,7 +34,7 @@ BLOK = """### 3.3 Skema Logika Rule-Based System
 
 Pendekatan *Rule-Based System* diterapkan pada SIMPIKAT sebagai mekanisme pengambilan keputusan yang deterministik, yaitu keputusan sistem selalu dapat dilacak kembali ke premis dan aturan yang dinyatakan secara eksplisit. Pada Bab II telah diuraikan landasan konseptual pendekatan ini beserta kelima domain penerapannya. Pada bagian ini dijabarkan skema logika yang benar-benar dijalankan oleh kode program, sehingga setiap aturan yang tertulis di dokumen dapat diverifikasi langsung terhadap berkas sumber Laravel yang hidup di repositori.
 
-Skema logika disusun dalam dua kelompok besar. Kelompok pertama adalah **aturan validasi kesiswaan**, yang berperan sebagai penyaring mutu data sebelum data pendaftaran dikonversi menjadi data permanen pada Buku Induk Register Abadi. Kelompok kedua adalah **aturan perhitungan honorarium tutor**, yang berperan sebagai mesin kalkulasi atas durasi mengajar riil, butir tarif pada Surat Keputusan (SK) yang sedang berlaku, komponen kegiatan tambahan, serta potongan. Kedua kelompok aturan memakai pola yang sama, yaitu premis **IF** diperiksa terhadap basis fakta, lalu konsekuensi **THEN** dieksekusi tanpa negosiasi manual. Perubahan aturan hanya dilakukan melalui perubahan data SK atau perubahan berkas aturan, bukan melalui penyesuaian angka pada tampilan.
+Skema logika disusun dalam dua kelompok besar. Kelompok pertama adalah **aturan validasi kesiswaan**, yang berperan sebagai penyaring mutu data sebelum data pendaftaran dikonversi menjadi data permanen pada Buku Induk Murid Lengkap. Kelompok kedua adalah **aturan perhitungan honorarium tutor**, yang berperan sebagai mesin kalkulasi atas durasi mengajar riil, butir tarif pada Surat Keputusan (SK) yang sedang berlaku, komponen kegiatan tambahan, serta potongan. Kedua kelompok aturan memakai pola yang sama, yaitu premis **IF** diperiksa terhadap basis fakta, lalu konsekuensi **THEN** dieksekusi tanpa negosiasi manual. Perubahan aturan hanya dilakukan melalui perubahan data SK atau perubahan berkas aturan, bukan melalui penyesuaian angka pada tampilan.
 
 #### 3.3.1 Arsitektur dan Komponen Rule-Based System
 
@@ -343,7 +343,7 @@ def perbaiki_sidang_fakta(teks: str) -> str:
 | `id` | BIGINT UNSIGNED | Kunci primer, auto increment |
 | `pengguna_id` | BIGINT UNSIGNED NULL | Kunci tamu ke tabel `pengguna` untuk akun murid |
 | `pendaftaran_pmb_id` | BIGINT UNSIGNED NULL | Kunci tamu ke tabel `pendaftaran_pmb` sebagai asal data |
-| `nomor_register` | VARCHAR(255) NOT NULL | Nomor register abadi format `REG-YYYY-NNNNN`, indeks unik |
+| `nomor_register` | VARCHAR(255) NOT NULL | Nomor buku induk murid format `REG-YYYY-NNNNN`, indeks unik |
 | `nomor_induk` | VARCHAR(255) NULL | NIS lokal PKBM 8 digit format YYMMNNNN, indeks unik |
 | `nisn` | VARCHAR(255) NULL | NISN Dapodik 10 digit, indeks unik |
 | `nik` | VARCHAR(255) NULL | NIK kependudukan 16 digit, indeks unik |

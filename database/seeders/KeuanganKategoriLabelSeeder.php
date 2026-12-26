@@ -121,7 +121,7 @@ class KeuanganKategoriLabelSeeder extends Seeder
                 'jenis' => 'keluar',
                 'kode_akun_pemetaan' => '5105',
                 'kategori_bosp' => 'Pengadaan Alat Tulis Kantor',
-                'deskripsi' => 'Pembelian kertas HVS, tinta printer, map kearsipan register abadi buku induk, dan perlengkapan kantor.',
+                'deskripsi' => 'Pembelian kertas HVS, tinta printer, map kearsipan buku induk murid, dan perlengkapan kantor.',
                 'urutan' => 14,
             ],
             [

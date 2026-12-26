@@ -18,7 +18,7 @@ use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 /**
- * Controller khusus Impor 3-Tahap & Ekspor Excel (.xlsx / .csv) Buku Induk Register Abadi.
+ * Controller khusus Impor 3-Tahap & Ekspor Excel (.xlsx / .csv) Buku Induk Murid Lengkap.
  * Hanya dapat diakses oleh Administrator (middleware role:admin).
  */
 class ImporBukuIndukAdminController extends Controller

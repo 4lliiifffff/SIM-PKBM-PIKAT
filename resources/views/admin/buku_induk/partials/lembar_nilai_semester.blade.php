@@ -66,7 +66,7 @@
             DATA NILAI HASIL BELAJAR MURID {{ strtoupper($murid->program_pendidikan) }}
         </h2>
         <p class="text-[8.5pt] font-serif text-slate-700 italic">
-            Standar Baku Buku Induk Register Abadi Satuan Pendidikan
+            Standar Baku Buku Induk Murid Lengkap Satuan Pendidikan
         </p>
         
         <div class="flex justify-between items-start mt-2.5 text-[9pt] leading-tight px-1 font-serif">

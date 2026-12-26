@@ -274,7 +274,7 @@
                         No. Reg: {{ $m && $m->nomor_register ? $m->nomor_register : '-' }}
                     </span>
                     <span class="text-[8px] font-medium text-white tracking-wide">
-                        Register Buku Induk Abadi
+                        Buku Induk Murid Lengkap
                     </span>
                 </footer>
             </div>
@@ -343,7 +343,7 @@
                         No. Kartu: {{ $k && $k->nomor_kartu ? $k->nomor_kartu : '-' }}
                     </span>
                     <span class="text-[8px] font-medium text-white tracking-wide">
-                        Register Buku Induk Abadi
+                        Buku Induk Murid Lengkap
                     </span>
                 </footer>
             </div>
@@ -441,7 +441,7 @@
                 No. Reg: {{ $m && $m->nomor_register ? $m->nomor_register : '-' }}
             </span>
             <span style="font-size: 1.45mm; font-weight: 600; color: #FFFFFF;">
-                Register Buku Induk Abadi
+                Buku Induk Murid Lengkap
             </span>
         </footer>
     </div>
@@ -513,7 +513,7 @@
                 No. Kartu: {{ $k && $k->nomor_kartu ? $k->nomor_kartu : '-' }}
             </span>
             <span style="font-size: 1.45mm; font-weight: 600; color: #FFFFFF;">
-                Register Buku Induk Abadi
+                Buku Induk Murid Lengkap
             </span>
         </footer>
     </div>

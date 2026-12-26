@@ -26,7 +26,7 @@ use RuntimeException;
 
 /**
  * Orkestrator SSOT fitur Impor 3-Tahap (Template -> Pratinjau Dry-Run -> Eksekusi Atomik)
- * dan Ekspor Excel (.xlsx) Buku Induk Register Abadi yang kompatibel round-trip dan ekspor Dapodik.
+ * dan Ekspor Excel (.xlsx) Buku Induk Murid Lengkap yang kompatibel round-trip dan ekspor Dapodik.
  */
 class LayananImporBukuIndukExcel
 {

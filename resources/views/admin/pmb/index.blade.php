@@ -18,7 +18,7 @@
                 Penerimaan Murid Baru (PMB)
             </h1>
             <p class="text-xs sm:text-sm text-muted-600 font-medium mt-1">
-                Kelola pendaftaran calon murid dan registrasi ke Buku Induk Abadi.
+                Kelola pendaftaran calon murid dan registrasi ke Buku Induk Murid Lengkap.
             </p>
         </div>
         <div class="w-full sm:w-auto">

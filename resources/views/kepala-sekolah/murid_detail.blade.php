@@ -58,7 +58,7 @@
     <div class="bg-white border border-surface-border rounded-3xl p-5 sm:p-6 shadow-xs mb-6">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
             <div>
-                <h2 class="text-sm font-bold text-ink-900">Kelengkapan Buku Induk Register Abadi (Bagian A s.d. L)</h2>
+                <h2 class="text-sm font-bold text-ink-900">Kelengkapan Buku Induk Murid Lengkap (Bagian A s.d. L)</h2>
                 <p class="text-xs text-muted-500 mt-0.5">{{ $kelengkapan['terisi'] ?? 0 }} dari {{ $kelengkapan['total_kolom'] ?? 0 }} indikator data utama terisi.</p>
             </div>
             <span class="text-sm font-mono font-black {{ $persenLengkap >= 75 ? 'text-emerald-700' : 'text-amber-700' }}">{{ $persenLengkap }}%</span>

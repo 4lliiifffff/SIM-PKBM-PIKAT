@@ -63,7 +63,7 @@
                         Integritas Berkas Kesiswaan Terkunci
                     </h4>
                     <p class="text-xs text-emerald-800 leading-relaxed">
-                        Seluruh dokumen persyaratan Anda telah diverifikasi dan disahkan oleh Bagian Tata Usaha PKBM Pintar Berbakat. Pengunggahan baru atau penghapusan berkas dinonaktifkan demi menjaga keaslian data Buku Induk Register Abadi. Jika ada perubahan dokumen resmi, silakan hubungi bagian administrasi sekolah.
+                        Seluruh dokumen persyaratan Anda telah diverifikasi dan disahkan oleh Bagian Tata Usaha PKBM Pintar Berbakat. Pengunggahan baru atau penghapusan berkas dinonaktifkan demi menjaga keaslian data Buku Induk Murid Lengkap. Jika ada perubahan dokumen resmi, silakan hubungi bagian administrasi sekolah.
                     </p>
                 </div>
             </div>

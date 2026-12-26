@@ -256,7 +256,7 @@ class KeuanganAkuntansiSeeder extends Seeder
                 'kategori' => 'beban',
                 'saldo_normal' => 'debit',
                 'saldo_awal' => 0,
-                'deskripsi' => 'Kertas HVS, tinta printer, map kearsipan register abadi buku induk, formulir PMB, dan cetak rapor',
+                'deskripsi' => 'Kertas HVS, tinta printer, map kearsipan buku induk murid, formulir PMB, dan cetak rapor',
                 'urutan' => 44,
             ],
             [

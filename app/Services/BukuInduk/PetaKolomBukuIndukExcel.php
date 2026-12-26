@@ -16,7 +16,7 @@ class PetaKolomBukuIndukExcel
     public const BATAS_BARIS_IMPOR = 500;
 
     /**
-     * Daftar lengkap definisi kolom Buku Induk Register Abadi untuk Template, Impor, dan Ekspor Excel.
+     * Daftar lengkap definisi kolom Buku Induk Murid Lengkap untuk Template, Impor, dan Ekspor Excel.
      * Urutan disusun logis dari Identitas Pokok -> Program/Dapodik -> Bagian A s.d. L.
      *
      * @return array<int, array{

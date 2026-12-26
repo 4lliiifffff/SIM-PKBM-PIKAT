@@ -36,7 +36,7 @@
         <div>
             <h1 class="text-xl sm:text-2xl font-bold text-ink-900">Pemantauan Kesiswaan, PMB &amp; Dapodik</h1>
             <p class="text-xs text-muted-600 mt-1">
-                Pengawasan Buku Induk Register Abadi Murid (Paket A, B, dan C), pendaftar PMB Online, dan status konfirmasi Dapodik murid pindahan.
+                Pengawasan Buku Induk Murid Lengkap (Paket A, B, dan C), pendaftar PMB Online, dan status konfirmasi Dapodik murid pindahan.
             </p>
         </div>
         <div class="flex flex-col sm:flex-row sm:items-center gap-2 w-full lg:w-auto">
@@ -154,7 +154,7 @@
 
         <div class="bg-white border border-surface-border rounded-3xl p-5 sm:p-6 shadow-xs">
             <div class="flex items-center justify-between mb-4">
-                <h2 class="text-sm font-bold text-ink-900">Daftar Buku Induk Register Abadi Murid</h2>
+                <h2 class="text-sm font-bold text-ink-900">Daftar Buku Induk Murid Lengkap</h2>
                 <span class="text-xs font-mono font-bold text-slate-500">{{ $daftarMurid->total() }} Murid</span>
             </div>
 

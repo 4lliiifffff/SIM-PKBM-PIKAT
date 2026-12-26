@@ -34,7 +34,7 @@ class DatabaseSeeder extends Seeder
             // Rombel Tingkat 1 s.d. 12 beserta pemetaan mata pelajaran dan tutor pengampu
             RombelSeeder::class,
 
-            // Kelengkapan Berkas PMB dan Pemeriksaan Register Abadi Buku Induk
+            // Kelengkapan Berkas PMB dan Pemeriksaan Buku Induk Murid Lengkap
             BukuIndukSeeder::class,
 
             // Entitas Rekening Resmi Pembayaran PKBM dan Yayasan

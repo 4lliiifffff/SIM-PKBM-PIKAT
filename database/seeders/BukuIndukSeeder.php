@@ -14,7 +14,7 @@ use Spatie\Permission\Models\Role;
 class BukuIndukSeeder extends Seeder
 {
     /**
-     * Jalankan Seeder Kelengkapan Buku Induk Register Abadi Murid Standar Kemendikbudristek RI.
+     * Jalankan Seeder Kelengkapan Buku Induk Murid Lengkap Standar Kemendikbudristek RI.
      * Mengelola kelengkapan administrasi kependudukan, berkas PMB, dan audit pemeriksaan resmi.
      */
     public function run(): void
@@ -120,7 +120,7 @@ class BukuIndukSeeder extends Seeder
                             'pemeriksa_id' => $kepalaSekolah->id,
                             'jabatan_pemeriksa' => 'Kepala PKBM Pintar Berbakat',
                             'tanggal_pemeriksaan' => '2025-08-01',
-                            'catatan_pemeriksaan' => 'Data dan berkas pendukung pada Buku Induk Register Abadi telah diverifikasi sah, akurat, dan sesuai dokumen kependudukan resmi Kemendikbudristek.',
+                            'catatan_pemeriksaan' => 'Data dan berkas pendukung pada Buku Induk Murid Lengkap telah diverifikasi sah, akurat, dan sesuai dokumen kependudukan resmi Kemendikbudristek.',
                             'created_at' => $now,
                             'updated_at' => $now,
                         ];

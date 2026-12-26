@@ -21,7 +21,7 @@
                     Tambah Murid Baru
                 </h1>
                 <p class="text-xs sm:text-sm text-muted-600 font-medium mt-1">
-                    Masukkan data awal untuk mendaftarkan murid baru ke Buku Induk Register Abadi.
+                    Masukkan data awal untuk mendaftarkan murid baru ke Buku Induk Murid Lengkap.
                 </p>
             </div>
             <a href="{{ route('admin.buku_induk.index') }}"
