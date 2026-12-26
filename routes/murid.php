@@ -29,7 +29,7 @@ Route::get('/raport/{rapor}/cetak', [MuridDashboardController::class, 'cetakRapo
 // 3. Informasi Rombongan Belajar, Tutor Pengampu, dan Teman Sekelas
 Route::get('/rombel', [MuridDashboardController::class, 'rombel'])->name('rombel');
 
-// 4. Kartu Pelajar Digital Standar ID-1 (Tanpa QR Code)
+// 4. Kartu Pelajar Digital (Tanpa QR Code)
 Route::get('/kartu', [MuridDashboardController::class, 'kartu'])->name('kartu');
 
 // 5. Bank Bahan & Modul Ajar Kurikulum Merdeka

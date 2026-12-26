@@ -8,7 +8,7 @@ use App\Models\KartuPelajarDigital;
 use App\Models\Murid;
 
 /**
- * Layanan penerbitan dan pembaruan data Kartu Pelajar Digital murid (ID-1 tanpa kode QR).
+ * Layanan penerbitan dan pembaruan data Kartu Pelajar Digital murid (tanpa kode QR).
  */
 class LayananKartuPelajar
 {

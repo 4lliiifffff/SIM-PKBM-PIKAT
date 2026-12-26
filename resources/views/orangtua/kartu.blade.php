@@ -45,7 +45,7 @@
         @elseif($kartu && $kartu->status === 'aktif')
             <div class="text-center mb-6 max-w-lg">
                 <span class="px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-navy-50 text-navy-800 border border-navy-200">
-                    Standar ID-1 ISO/IEC 7810
+                    Kartu Pelajar Resmi
                 </span>
                 <h1 class="text-2xl sm:text-3xl font-black text-ink-900 tracking-tight mt-2">
                     Kartu Pelajar Digital Anak

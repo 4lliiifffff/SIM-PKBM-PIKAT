@@ -265,7 +265,7 @@ class MuridDashboardController extends Controller
     }
 
     /**
-     * Tampilkan Kartu Pelajar Digital Murid (Standar ID-1 tanpa QR Code).
+     * Tampilkan Kartu Pelajar Digital Murid (tanpa kode QR).
      */
     public function kartu(LayananKartuPelajar $layananKartuPelajar): View
     {

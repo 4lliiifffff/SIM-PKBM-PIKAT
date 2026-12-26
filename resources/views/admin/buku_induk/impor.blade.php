@@ -317,7 +317,7 @@
                     <div>
                         <h3 class="text-base font-bold text-ink-900">Pengaturan Otomasi Pasca-Impor</h3>
                         <p class="text-xs text-muted-600 mt-0.5">
-                            Seluruh murid baru otomatis mendapatkan Nomor Register Murid (`REG-YYYY-NNNNN`), NIS 8 digit (bila kosong), dan Kartu Pelajar Digital ID-1 (tanpa QR Code).
+                            Seluruh murid baru otomatis mendapatkan Nomor Register Murid (`REG-YYYY-NNNNN`), NIS 8 digit (bila kosong), dan Kartu Pelajar Digital (tanpa kode QR).
                         </p>
                     </div>
 

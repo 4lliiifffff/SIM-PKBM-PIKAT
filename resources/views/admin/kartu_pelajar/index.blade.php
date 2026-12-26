@@ -18,7 +18,7 @@
                 Kartu Pelajar Digital
             </h1>
             <p class="text-xs sm:text-sm text-muted-600 font-medium mt-1">
-                Penerbitan dan pengelolaan kartu identitas resmi murid PKBM Pintar Berbakat format standar ID-1.
+                Penerbitan dan pengelolaan Kartu Pelajar Digital resmi murid PKBM Pintar Berbakat.
             </p>
         </div>
         <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 sm:gap-3 w-full sm:w-auto">

@@ -30,7 +30,7 @@
 
 @once
 <style>
-    /* Wrapper Interaktif Layar (Rasio ISO/IEC 7810 ID-1: 85.60 x 53.98 mm) */
+    /* Wrapper Interaktif Layar (Rasio Kartu Pelajar: 85.60 x 53.98 mm) */
     .id1-preview-wrapper {
         width: 100%;
         max-width: 440px;
@@ -118,7 +118,7 @@
         box-sizing: border-box;
     }
 
-    /* Versi Fisik Cetak Presisi (Ukuran Standar ID-1: 85.6mm x 53.98mm) */
+    /* Versi Fisik Cetak Presisi (Ukuran Cetak Kartu Pelajar: 85.6mm x 53.98mm) */
     .id1-card-print-box {
         width: 85.6mm !important;
         height: 53.98mm !important;
@@ -353,7 +353,7 @@
 
 @elseif($mode === 'depan')
     {{-- ============================================================
-         TAMPILAN TAMPAK DEPAN SETELAH CETAK (STATIC PRINT ID-1)
+         TAMPILAN TAMPAK DEPAN SETELAH CETAK (STATIC PRINT KARTU PELAJAR)
          ============================================================ --}}
     <div class="id1-card-print-box">
         {{-- Header Navy --}}
@@ -448,7 +448,7 @@
 
 @elseif($mode === 'belakang')
     {{-- ============================================================
-         TAMPILAN TAMPAK BELAKANG SETELAH CETAK (STATIC PRINT ID-1)
+         TAMPILAN TAMPAK BELAKANG SETELAH CETAK (STATIC PRINT KARTU PELAJAR)
          ============================================================ --}}
     <div class="id1-card-print-box">
         {{-- Header Navy --}}

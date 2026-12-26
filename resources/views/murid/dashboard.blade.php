@@ -305,7 +305,7 @@
                         Berkas &amp; Kartu Digital
                     </h3>
                     <p class="text-xs text-muted-600 mb-4 leading-relaxed">
-                        Kelola berkas persyaratan (KK, Akta, Pasfoto, Ijazah) serta unduh Kartu Pelajar Digital ID-1 resmi Anda.
+                        Kelola berkas persyaratan (KK, Akta, Pasfoto, Ijazah) serta unduh Kartu Pelajar Digital resmi Anda.
                     </p>
                 </div>
                 <div class="pt-4 border-t border-surface-border flex items-center justify-between gap-2">
@@ -315,7 +315,7 @@
                     </a>
                     <a href="{{ route('murid.kartu') }}" class="inline-flex items-center gap-1 text-[11px] font-bold text-navy-800 hover:underline">
                         <x-komponen.ikon nama="card" kelas="w-3.5 h-3.5" />
-                        Kartu ID-1
+                        Kartu Pelajar
                     </a>
                 </div>
             </div>

@@ -32,7 +32,7 @@ use Spatie\Permission\Models\Role;
  *    - 25 Murid Reguler TA 2026/2027 (Paket A: 10 murid, Paket B: 2 murid, Paket C: 13 murid)
  *    - 45 Murid Program Pembelajaran Masyarakat Kecamatan Regol (Paket A: 2 murid, Paket B: 8 murid, Paket C: 35 murid)
  * 4. Akun Login Murid (Role: murid) dan Akun Orang Tua/Wali (Role: orang_tua).
- * 5. Penugasan ke Rapor Akademik dan Penerbitan Kartu Pelajar Digital ID-1 (tanpa kode QR).
+ * 5. Penugasan ke Rapor Akademik dan Penerbitan Kartu Pelajar Digital (tanpa kode QR).
  * 6. Pembersihan otomatis cascade terhadap akun atau data murid usang di luar 70 murid resmi.
  */
 class DistribusiAkunPresensiSeeder extends Seeder

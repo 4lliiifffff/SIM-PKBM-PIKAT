@@ -36,7 +36,7 @@ graph TD
     SIMPIKAT --> M2[2. Penerimaan Murid Baru / PMB]
     SIMPIKAT --> M3[3. Buku Induk Murid Lengkap]
     SIMPIKAT --> M4[4. Akademik, Rombel & e-Rapor]
-    SIMPIKAT --> M5[5. Kartu Pelajar Digital ID-1]
+    SIMPIKAT --> M5[5. Kartu Pelajar Digital]
     SIMPIKAT --> M6[6. Kesiapan 8 Standar Akreditasi BAN-PDM]
     SIMPIKAT --> M7[7. Keuangan & Buku Besar Akuntansi]
     SIMPIKAT --> M8[8. Pusat Kearsipan & PDF Compiler BOSP]
@@ -80,8 +80,8 @@ graph TD
 - **Rute**: `admin.akademik.*`, `tutor.penilaian.*`, `admin.akademik.rapor.cetak`.
 - **Status**: **Selesai (100%)**
 
-#### Modul 5: Kartu Pelajar Digital (ID-1 Standard)
-- **Fungsi Utama**: Penomoran kartu otomatis, integrasi pasfoto siswa, pembangkitan Barcode 1D / QR Code verifikasi keabsahan, dan cetak massal/tunggal berstandar kartu ID-1 (85.60 x 53.98 mm).
+#### Modul 5: Kartu Pelajar Digital
+- **Fungsi Utama**: Penomoran kartu otomatis, integrasi pasfoto siswa, pembangkitan Barcode 1D / QR Code verifikasi keabsahan, dan cetak massal/tunggal siap cetak ukuran standar kartu pelajar.
 - **Model Eloquent**: `KartuPelajarDigital`, `PesertaDidik`.
 - **Migrasi**: `2026_08_10_000009_buat_tabel_kartu_pelajar_digital`.
 - **Controller**: `Admin\KartuPelajarAdminController`.
@@ -166,7 +166,7 @@ graph TD
 | **REQ-06** | Nomor Register Murid Otomatis & Kunci Integritas | `Admin\BukuIndukAdminController` | `PesertaDidik` | `admin.buku_induk.kunci_integritas` | Selesai |
 | **REQ-07** | Manajemen Akademik, Rombel & Pemetaan Tutor | `Admin\AkademikAdminController` | `TahunAjaran`, `Rombel`, `MataPelajaran` | `admin.akademik.*` | Selesai |
 | **REQ-08** | Penilaian Hasil Belajar & Cetak e-Rapor A4 | `Tutor\NilaiTutorController`, `Admin\AkademikAdminController` | `NilaiAkademik`, `RaporAkademik` | `admin.akademik.rapor.cetak` | Selesai |
-| **REQ-09** | Kartu Pelajar Digital ID-1 dengan Barcode/QR | `Admin\KartuPelajarAdminController` | `KartuPelajarDigital` | `admin.kartu_pelajar.*` | Selesai |
+| **REQ-09** | Kartu Pelajar Digital dengan Barcode/QR | `Admin\KartuPelajarAdminController` | `KartuPelajarDigital` | `admin.kartu_pelajar.*` | Selesai |
 | **REQ-10** | Bukti Fisik Akreditasi 8 Standar (72 Butir) | `Admin\AkreditasiAdminController`, `Admin\SarprasAdminController` | `DokumenAkreditasi`, `Ruangan`, `BahanAjar` | `admin.akreditasi.*` | Selesai |
 | **REQ-11** | Manajemen Tahun Ajaran Tunggal Aktif | `Admin\AkademikAdminController` | `TahunAjaran` | `admin.akademik.tahun_ajaran.*` | Selesai |
 | **REQ-12** | Chart of Accounts (COA) & General Ledger Akuntansi | `Admin\KeuanganAdminController` | `AkunKeuangan`, `JurnalTransaksi`, `JurnalDetail` | `admin.keuangan.*` | Selesai |
@@ -419,7 +419,7 @@ erDiagram
   - Perintah `php artisan db:seed` berhasil dieksekusi 100% tanpa galat (*zero errors*).
   - Sebanyak 2 entitas rekening resmi terdaftar, 72 catatan audit pemeriksaan buku induk terverifikasi, 144 dokumen PMB tersinkronisasi, dan seluruh 72 data kehadiran rapor berstatus netral/faktual (0 hari).
 
-### [2026-11-04] Standardisasi Kartu Pelajar Digital ID-1, Pencantuman Lengkap NIS & NISN, dan Penyempurnaan Tata Letak Cetak Massal A4
+### [2026-11-04] Standardisasi Kartu Pelajar Digital, Pencantuman Lengkap NIS & NISN, dan Penyempurnaan Tata Letak Cetak Massal A4
 - **Tujuan**: Memperbaiki arsitektur Kartu Pelajar Digital SIMPIKAT agar seragam antara portal Admin dan Murid, mencantumkan identitas resmi NIS (lokal PKBM) dan NISN (Dapodik), menghilangkan elemen QR Code sesuai kebutuhan privasi, serta merapikan total tata letak cetak massal A4 agar presisi dan tidak berantakan.
 - **Cakupan Pekerjaan & Penyesuaian**:
   1. **Komponen Tunggal Terpusat (*Single Reusable Component*)**:
@@ -433,7 +433,7 @@ erDiagram
   3. **Pencantuman Akurat NIS & NISN**:
      - Memperbaiki pemanggilan data: menampilkan Nomor Induk Siswa lokal PKBM 8 digit (`nomor_induk`), NISN 10 digit nasional (`nisn`), serta tetap menyimpan Nomor Register Buku Induk Murid (`nomor_register`) pada catatan register permanen.
   4. **Pembaruan Portal Murid ([resources/views/murid/kartu.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/murid/kartu.blade.php))**:
-     - Menggunakan komponen terpusat dengan efek rotasi 3D flip yang mulus dan unduh dokumen PDF 2 halaman standar ID-1 tanpa QR code.
+     - Menggunakan komponen terpusat dengan efek rotasi 3D flip yang mulus dan unduh dokumen PDF 2 halaman kartu pelajar tanpa QR code.
   5. **Penambahan Fitur Pratinjau Admin ([resources/views/admin/kartu_pelajar/index.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/admin/kartu_pelajar/index.blade.php))**:
      - Menambahkan kolom NIS/NISN pada tabel desktop dan kartu stacked mobile.
      - Menyediakan tombol aksi *"Lihat Kartu"* dengan modal operasional interaktif 3D flip yang identik dengan tampilan murid.
@@ -539,7 +539,7 @@ erDiagram
   1. **2.1 Sistem Informasi Manajemen**: Mengintegrasikan 4 pilar operasional utama PKBM (Kesiswaan & PMB ke Buku Induk Murid Lengkap, Arsip BOSP 8 komponen, Akreditasi 72 butir BAN-PDM, dan Keuangan BKU + Penggajian Tutor).
   2. **2.2 Manajemen Administrasi Pendidikan Kesetaraan pada PKBM**:
      - *2.2.1 PKBM*: Landasan UU No. 20/2003, kesetaraan Paket A, B, C berlandaskan Kurikulum Merdeka (Fase A s.d. F tanpa penjurusan IPA/IPS pada Paket C), serta penegasan ketiadaan program kursus/vokasi.
-     - *2.2.2 PMB & Data Kesiswaan*: Integrasi langsung PMB daring ke Buku Induk Murid Lengkap Bagian A-L Dapodik, penomoran sequential otomatis `REG-YYYY-XXXX`, mutasi keluar cepat, dan Kartu Pelajar Digital ID-1 resmi tanpa kode QR.
+     - *2.2.2 PMB & Data Kesiswaan*: Integrasi langsung PMB daring ke Buku Induk Murid Lengkap Bagian A-L Dapodik, penomoran sequential otomatis `REG-YYYY-XXXX`, mutasi keluar cepat, dan Kartu Pelajar Digital resmi tanpa kode QR.
      - *2.2.3 Pengelolaan Dokumen BOSP*: Pengarsipan fisik digital 8 kategori komponen belanja resmi pemerintah dan layanan penggabung dokumen otomatis (*1-Click PDF Bundler*) format A4.
      - *2.2.4 Pengelolaan Dokumen Akreditasi PKBM*: Pengacuan resmi pada **Instrumen Akreditasi PKBM_1508725225 dalam kerangka penilaian BAN-PDM** (72 butir instrumen pemenuhan 8 Standar Nasional Pendidikan) dan cetak lembar visitasi A4.
      - *2.2.5 Administrasi Keuangan & Honorarium Tutor*: Pembukuan Buku Kas Umum (BKU) ramah non-akuntan, dual rekening perbankan (Bank BNI Operasional dan Bank Mandiri Yayasan), skema cicilan SPP, verifikasi bukti bayar transfer atomik, serta mesin hitung honor tutor berbasis durasi jam mengajar riil presensi ditambah poin Surat Keputusan (SK) Direktur.
@@ -567,7 +567,7 @@ erDiagram
     5. `04 - Keuangan & Akreditasi`: Buku Kas Umum lembaga dan 8 kartu slot kearsipan komponen BOSP LPJ.
     6. `05 - Portal Tutor`: Dashboard tutor, rekap rombel yang diampu, dan status pengisian e-Rapor Kurikulum Merdeka.
     7. `06 - Portal Orang Tua`: Dashboard orang tua, monitoring kehadiran, dan kartu konfirmasi pelunasan tagihan SPP.
-    8. `07 - Murid & Mobile`: Format resmi Kartu Pelajar Digital ID-1 (CR80) tanpa QR code dan mockup mobile 375x812 dengan *Table-to-Card Pattern*.
+    8. `07 - Murid & Mobile`: Format resmi Kartu Pelajar Digital tanpa QR code dan mockup mobile 375x812 dengan *Table-to-Card Pattern*.
 - **Kepatuhan Aturan**: 100% bebas karakter em-dash (`—` atau `–`), penataan auto-layout presisi, dan terverifikasi visual via tangkapan layar MCP `screenshot`.
 
 ### [2026-11-05] Sinkronisasi Menyeluruh Naskah Akademik Proyek Akhir (BAB I & BAB II) dan Kompilasi DOCX Resmi
@@ -1240,7 +1240,7 @@ erDiagram
 
 ### [2026-10-16] Standardisasi Menyeluruh Tabel Data Non-Cetak ke Pola Table-to-Card di Mobile
 - **Ruang Lingkup & Pencapaian**:
-  - Melakukan audit menyeluruh terhadap seluruh tabel data pada seluruh modul antarmuka SIMPIKAT (Admin, Tutor, Kepala Sekolah, Murid, Orang Tua) tanpa melibatkan dokumen print/cetak (format fisik e-rapor, cetak LPJ, kuitansi, atau kartu ID-1).
+  - Melakukan audit menyeluruh terhadap seluruh tabel data pada seluruh modul antarmuka SIMPIKAT (Admin, Tutor, Kepala Sekolah, Murid, Orang Tua) tanpa melibatkan dokumen print/cetak (format fisik e-rapor, cetak LPJ, kuitansi, atau kartu pelajar).
   - Mengonversi 100% tabel data non-cetak menjadi arsitektur presentasi ganda (*Dual Presentation Architecture*):
     - Viewport Desktop (`hidden md:block` / `md:table`): Penyajian tabular lengkap dengan perataan presisi, monospaced register, dan aksi baris cepat.
     - Viewport Mobile (`block md:hidden` / `block md:table-row`): Setiap baris data otomatis ditransformasikan menjadi kartu informasi mandiri (*card view*), dilengkapi badge status kontras, detail penting yang mudah dipindai, dan tombol aksi sentuh jempol ergonomis minimal 44x44px (`min-h-[44px]`).
@@ -1583,7 +1583,7 @@ erDiagram
      - Memperbarui [app/Http/Controllers/OrangTua/OrangTuaPendaftaranController.php](file:///c:/laragon/www/SIMPIKAT/app/Http/Controllers/OrangTua/OrangTuaPendaftaranController.php) untuk menghitung statistik keuangan keluarga (total kewajiban, total terbayar, sisa tanggungan SPP, dan pembayaran menunggu verifikasi) serta tagihan aktif anak.
      - Memperbarui [resources/views/orangtua/dashboard.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/orangtua/dashboard.blade.php) dengan 4 kartu Bento KPI (Putra/Putri, Tanggungan SPP, Verifikasi Bayar, Dokumen Murid), kartu profil anak komprehensif dengan modal upload adaptif, dan panel tagihan SPP aktif dengan tombol aksi langsung.
   5. **Dashboard Murid / Warga Belajar**:
-     - Memperbarui [resources/views/murid/dashboard.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/murid/dashboard.blade.php) dengan 4 Bento Cards simetris (Rombel Aktif & Wali Tutor, Bank Modul Belajar, Lembar e-Rapor, dan Kartu Pelajar Digital ID-1 dengan QR kesiswaan).
+     - Memperbarui [resources/views/murid/dashboard.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/murid/dashboard.blade.php) dengan 4 Bento Cards simetris (Rombel Aktif & Wali Tutor, Bank Modul Belajar, Lembar e-Rapor, dan Kartu Pelajar Digital dengan QR kesiswaan).
   6. **Dashboard Tutor / Pendidik**:
      - Mengoptimalkan responsivitas Bento Grid 4 kolom (Rombel Diampu, Warga Belajar Bimbingan, Mata Pelajaran, Slip Honorarium Terakhir) dan aksi kontak wali cepat via WhatsApp resmi.
 - **Kepatuhan Aturan**: Bebas karakter em-dash (` - `), bebas backdrop-blur (`bg-black/60`), touch target >= 44x44px, dan 100% Bahasa Indonesia baku.
@@ -1856,7 +1856,7 @@ erDiagram
      - PB-04: Penerbitan Buku Induk Murid Lengkap & Penomoran Otomatis (REG-YYYY-XXXX).
      - PB-05: Pengelolaan Tahun Ajaran, Kurikulum Merdeka (Fase A-F Tanpa IPA/IPS) & Rombel.
      - PB-06: Pelaksanaan KBM, Penilaian Hasil Belajar & Penerbitan e-Rapor Format A4.
-     - PB-07: Penerbitan Kartu Pelajar Digital Standar ID-1 (CR80) dengan Barcode Code128 / QR.
+     - PB-07: Penerbitan Kartu Pelajar Digital dengan Barcode Code128 / QR.
      - PB-08: Pengelolaan Keuangan Harian (Kas Masuk & Keluar) & Pemetaan BKU BOSP.
      - PB-09: Manajemen Tagihan Tahunan 14 Baris, Kartu Keluarga & Pencicilan Parsial.
      - PB-10: Presensi Terintegrasi & Penggajian Tutor Berbasis SK (Formula 9 Poin Payroll).
@@ -1936,7 +1936,7 @@ erDiagram
      - PB-04: Penerbitan Buku Induk Murid Lengkap & Penomoran Otomatis (REG-YYYY-XXXX).
      - PB-05: Pengelolaan Tahun Ajaran, Kurikulum Merdeka (Fase A-F Tanpa IPA/IPS) & Rombel.
      - PB-06: Pelaksanaan KBM, Penilaian Hasil Belajar & Penerbitan e-Rapor Format A4.
-     - PB-07: Penerbitan Kartu Pelajar Digital Standar ID-1 (CR80) dengan Barcode Code128 / QR.
+     - PB-07: Penerbitan Kartu Pelajar Digital dengan Barcode Code128 / QR.
      - PB-08: Pengelolaan Keuangan Harian (Kas Masuk & Keluar) & Pemetaan BKU BOSP.
      - PB-09: Manajemen Tagihan Tahunan 14 Baris, Kartu Keluarga & Pencicilan Parsial.
      - PB-10: Presensi Terintegrasi & Penggajian Tutor Berbasis SK (Formula 9 Poin Payroll).
@@ -2152,16 +2152,16 @@ esources/views/admin/dashboard.blade.php telah beralih ke status_murid.
 - **Penonaktifan Seeder Non-Akun/Murid**: Pada `database/seeders/DatabaseSeeder.php`, seluruh seeder selain akun dan murid (`PenggunaSeeder` dan `DistribusiAkunPresensiSeeder`) telah dinonaktifkan (dikomentari) agar tidak menimpa konfigurasi operasional lainnya.
 - **Penambahan Data Murid Aqila dan Garry**: Menambahkan dua murid Paket B (Aqila kelas 7 dan Garry kelas 8 dengan tutor pengampu Sendi Lestari, S.Pd. / Kak Sendi) ke dalam daftar murid resmi sistem, sehingga total peserta didik menjadi 72 murid (22 murid memiliki NIS resmi dan 50 murid belum memiliki NIS).
 
-### Pembaruan 4 November 2026 (Tahap 8): Perapian Presisi Cetak Massal Kartu Pelajar ID-1, Eliminasi Total QR Code & Pembaruan Layanan Kartu
+### Pembaruan 4 November 2026 (Tahap 8): Perapian Presisi Cetak Massal Kartu Pelajar Digital, Eliminasi Total QR Code & Pembaruan Layanan Kartu
 - **Latar Belakang**: Menindaklanjuti instruksi penghapusan seluruh fitur QR Code dari sistem, penyelarasan identitas kartu resmi (NIS, NISN, Buku Induk Murid), dan perbaikan layout halaman cetak massal A4 yang sebelumnya tidak rapi.
 - **Penyebab Masalah Cetak Massal**:
   1. Halaman `cetak_massal.blade.php` merupakan dokumen HTML mandiri yang tidak memanggil `@stack('head')`, sehingga blok CSS komponen kartu dalam `@push('head')` tidak pernah dimuat dan menyebabkan kartu kehilangan styling dasarnya.
   2. Aturan CSS `.sheet-tersembunyi` sebelumnya hanya diletakkan di dalam `@media print`, sehingga pada tampilan layar peramban (sebelum dicetak), kedua sisi kartu bercampur dan tab selektor tidak menyembunyikan lembar dengan benar.
   3. Ikon stempel pada sisi belakang kartu mengandalkan kelas Tailwind yang tidak termuat pada dokumen cetak mandiri.
 - **Rincian Perbaikan & Standardisasi**:
-  1. **Standardisasi Komponen Kartu Pelajar ID-1 (`kartu-pelajar-id1.blade.php`)**:
+  1. **Standardisasi Komponen Kartu Pelajar Digital (`kartu-pelajar-id1.blade.php`)**:
      - Memindahkan CSS langsung ke dalam blok `@once <style>` sehingga selalu aktif di halaman mana pun secara mandiri.
-     - Mengunci dimensi kartu standar ISO 7810 ID-1 (85.6mm x 53.98mm) dengan layout flex vertikal presisi: header 11.5mm dengan garis aksen emas, badan kartu adaptif, dan footer 5.5mm.
+     - Mengunci dimensi kartu ukuran kartu pelajar standar (85,6 x 53,98 mm) dengan layout flex vertikal presisi: header 11.5mm dengan garis aksen emas, badan kartu adaptif, dan footer 5.5mm.
      - Menyematkan SVG stempel validasi resmi lembaga dengan dimensi eksplisit milimeter (4.2mm x 4.2mm) tanpa ketergantungan pustaka CSS eksternal.
   2. **Perapian Lembar Cetak A4 (`cetak_massal.blade.php`)**:
      - Menanamkan seluruh definisi style kartu dan lembar cetak secara langsung pada tag `<style>` di `<head>`.
@@ -2361,7 +2361,7 @@ esources/views/admin/dashboard.blade.php telah beralih ke status_murid.
   1. **Pembaruan Dokumen Master Prompt ([PROMPT_WIREFRAME_KESELURUHAN_SISTEM.md](file:///c:/laragon/www/SIMPIKAT/docs/wireframe/PROMPT_WIREFRAME_KESELURUHAN_SISTEM.md))**:
      - Memperluas isi dokumen dengan 20 section modul spesifik mencakup seluruh domain sistem:
        * Section A s.d. D: Portal Publik, PMB Online Multi-Tahap, Verifikasi Kartu Pelajar Digital, Autentikasi Sistem Fleksibel.
-       * Section E s.d. O: Dashboard Admin, Buku Induk Murid Lengkap (Dapodik Bagian A-L), Verifikasi PMB, Akademik Kurikulum Merdeka (Fase A-F), Kartu Pelajar Digital ID-1 CR80 (Zero QR Code), Keuangan BKU, Tagihan SPP, Penggajian Tutor Terpadu, Kearsipan LPJ BOSP, Akreditasi 8 Standar BAN-PDM, RBAC Pengguna & Audit Trail.
+       * Section E s.d. O: Dashboard Admin, Buku Induk Murid Lengkap (Dapodik Bagian A-L), Verifikasi PMB, Akademik Kurikulum Merdeka (Fase A-F), Kartu Pelajar Digital (tanpa kode QR), Keuangan BKU, Tagihan SPP, Penggajian Tutor Terpadu, Kearsipan LPJ BOSP, Akreditasi 8 Standar BAN-PDM, RBAC Pengguna & Audit Trail.
        * Section P s.d. S: Portal Tutor Pamong, Portal Orang Tua/Wali, Portal Murid, Dashboard Eksekutif Kepala Sekolah.
        * Section T: Ragam Modal Dialog Operasional (Desktop Form 2 Kolom) dan Mobile Bottom Sheet Drawer (Table-to-Card & Thumb-friendly).
   2. **Sinkronisasi Otomatis Format DOCX Siap Cetak ([PROMPT_WIREFRAME_KESELURUHAN_SISTEM.docx](file:///c:/laragon/www/SIMPIKAT/docs/wireframe/PROMPT_WIREFRAME_KESELURUHAN_SISTEM.docx))**:
@@ -2738,7 +2738,7 @@ Penyesuaian ini menjawab catatan reviewer Seminar Proposal Proyek Akhir yang mem
 ### 5.30 Audit Mendalam & Integrasi Penuh Role Murid serta Keselarasan SSOT Lintas 5 Peran (2026-12-11)
 
 - **Latar Belakang & Sasaran Integrasi**:
-  Melakukan audit menyeluruh berbasis kode sumber dan data aktual basis data MySQL pada peran **Murid (`murid`)** beserta penyelarasan lintas 5 peran resmi SIMPIKAT (`admin`, `kepala_sekolah`, `tutor`, `murid`, `orang_tua`) untuk menyelesaikan 15 temuan (P0/P1/P2): normalisasi nama program PMB panjang (`Paket C (Setara SMA)` -> `Paket C`), perbaikan klaim palsu e-Rapor di Dashboard Murid, sinkronisasi nilai sikap Tutor <-> Murid <-> Orang Tua, validasi khusus pasfoto gambar anti-crash WebP, keamanan unduh bahan ajar (anti-IDOR & anti-open-redirect), cetak e-Rapor A4 resmi, KKM aktual rombel, sinkronisasi profil dua arah dengan Buku Induk, transparansi status administrasi read-only bagi murid mandiri, serta penyempurnaan komponen Kartu Pelajar ID-1 terpusat.
+  Melakukan audit menyeluruh berbasis kode sumber dan data aktual basis data MySQL pada peran **Murid (`murid`)** beserta penyelarasan lintas 5 peran resmi SIMPIKAT (`admin`, `kepala_sekolah`, `tutor`, `murid`, `orang_tua`) untuk menyelesaikan 15 temuan (P0/P1/P2): normalisasi nama program PMB panjang (`Paket C (Setara SMA)` -> `Paket C`), perbaikan klaim palsu e-Rapor di Dashboard Murid, sinkronisasi nilai sikap Tutor <-> Murid <-> Orang Tua, validasi khusus pasfoto gambar anti-crash WebP, keamanan unduh bahan ajar (anti-IDOR & anti-open-redirect), cetak e-Rapor A4 resmi, KKM aktual rombel, sinkronisasi profil dua arah dengan Buku Induk, transparansi status administrasi read-only bagi murid mandiri, serta penyempurnaan komponen Kartu Pelajar Digital terpusat.
 - **Perubahan Arsitektur & Layanan SSOT (Single Source of Truth)**:
   1. **Normalisasi Program & Tingkat, Sinkronisasi Sikap, Layanan Bahan Ajar, Helper, SSO, & Profil Dua Arah**:
      - Memperbarui [app/Models/Murid.php](file:///c:/laragon/www/SIMPIKAT/app/Models/Murid.php) (`normalisasiProgramDasar()`, `normalisasiTingkatAngka()`, dan `rombelAktif()`) serta [app/Actions/PMB/TerimaPmbKeBukuIndukAction.php](file:///c:/laragon/www/SIMPIKAT/app/Actions/PMB/TerimaPmbKeBukuIndukAction.php) agar murid berformat program panjang tetap terpetakan akurat ke rombel, mapel, bahan ajar, dan SSO.
@@ -2750,7 +2750,7 @@ Penyesuaian ini menjawab catatan reviewer Seminar Proposal Proyek Akhir yang mem
      - Memperbarui [app/Http/Controllers/Tutor/PenilaianTutorController.php](file:///c:/laragon/www/SIMPIKAT/app/Http/Controllers/Tutor/PenilaianTutorController.php), [app/Http/Controllers/Tutor/MuridTutorController.php](file:///c:/laragon/www/SIMPIKAT/app/Http/Controllers/Tutor/MuridTutorController.php), dan [app/Http/Controllers/Tutor/BahanAjarTutorController.php](file:///c:/laragon/www/SIMPIKAT/app/Http/Controllers/Tutor/BahanAjarTutorController.php) (sinkron 3 kolom sikap, normalisasi program, `LogAudit`, dan notifikasi modul baru ke murid rombel terkait).
      - Memperbarui [app/Http/Controllers/Admin/BukuIndukAdminController.php](file:///c:/laragon/www/SIMPIKAT/app/Http/Controllers/Admin/BukuIndukAdminController.php), [app/Http/Controllers/Admin/KartuPelajarAdminController.php](file:///c:/laragon/www/SIMPIKAT/app/Http/Controllers/Admin/KartuPelajarAdminController.php), dan [app/Http/Controllers/KepalaSekolah/KepalaSekolahDashboardController.php](file:///c:/laragon/www/SIMPIKAT/app/Http/Controllers/KepalaSekolah/KepalaSekolahDashboardController.php) (notifikasi kunci/buka berkas & penerbitan kartu pelajar ke Murid dan Wali + invalidasi cache badge Murid).
      - Memperbarui [app/Http/Controllers/Murid/MuridDokumenController.php](file:///c:/laragon/www/SIMPIKAT/app/Http/Controllers/Murid/MuridDokumenController.php) dan [app/Http/Controllers/OrangTua/OrangTuaPendaftaranController.php](file:///c:/laragon/www/SIMPIKAT/app/Http/Controllers/OrangTua/OrangTuaPendaftaranController.php) (validasi khusus gambar maks 2 MB untuk `pasfoto`, notifikasi unggah dokumen ke Admin, sinkronisasi `pasfoto_url = null` + `LogAudit` saat hapus).
-  3. **Perluasan Rute, Controller, 7 View Portal Murid, Kartu Pelajar ID-1, & Sidebar**:
+  3. **Perluasan Rute, Controller, 7 View Portal Murid, Kartu Pelajar Digital, & Sidebar**:
      - Menambahkan rute `murid.raport.cetak` di [routes/murid.php](file:///c:/laragon/www/SIMPIKAT/routes/murid.php) serta memperbarui [app/Http/Controllers/Murid/MuridDashboardController.php](file:///c:/laragon/www/SIMPIKAT/app/Http/Controllers/Murid/MuridDashboardController.php) dan [app/Http/Controllers/Murid/MuridBahanAjarController.php](file:///c:/laragon/www/SIMPIKAT/app/Http/Controllers/Murid/MuridBahanAjarController.php).
      - Memperbarui seluruh 7 view di `resources/views/murid/` (`dashboard`, `raport`, `rombel`, `kartu`, `bahan_ajar/index`, `dokumen/index`, `profil`), komponen [resources/views/komponen/ui/kartu-pelajar-id1.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/komponen/ui/kartu-pelajar-id1.blade.php) (logo CMS dinamis, 0 raw `<svg>`, tingkat kelas, nama Kepsek, masa berlaku, 0 QR Code), serta [resources/views/layouts/partials/sidebar.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/layouts/partials/sidebar.blade.php) (lencana `hitung_badge_murid()` dan active state `murid.raport*`).
 - **Hasil Pengujian & Verifikasi**:
@@ -2814,7 +2814,7 @@ Penyesuaian ini menjawab catatan reviewer Seminar Proposal Proyek Akhir yang mem
      - Memperbarui [app/Traits/DapatDicariMeili.php](file:///c:/laragon/www/SIMPIKAT/app/Traits/DapatDicariMeili.php) dengan flag statis `$tundaSinkronisasiMeili` agar impor massal mengirim 1 payload batch ke Meilisearch di akhir transaksi (anti-timeout).
   2. **SSOT Pemetaan Kolom Buku Induk / Dapodik & Orkestrator Impor-Ekspor**:
      - Membuat [app/Services/BukuInduk/PetaKolomBukuIndukExcel.php](file:///c:/laragon/www/SIMPIKAT/app/Services/BukuInduk/PetaKolomBukuIndukExcel.php) mencakup 27 kolom inti (*Ringkas*) dan 80 kolom lengkap (*Bagian A s.d. L*), kamus auto-mapping header ekspor Dapodik (`Nama`, `NIPD`, `JK`, `NISN`, `Rombel Saat Ini`, dsb.), validasi murni Kurikulum Merdeka Kesetaraan (Paket A kelas 1-6, Paket B kelas 7-9, Paket C kelas 10-12 tanpa IPA/IPS dan tanpa kursus/vokasi), deteksi notasi ilmiah `E+`, serta parser tanggal multi-format Indonesia.
-     - Membuat [app/Services/BukuInduk/LayananImporBukuIndukExcel.php](file:///c:/laragon/www/SIMPIKAT/app/Services/BukuInduk/LayananImporBukuIndukExcel.php) dengan alur 3 tahap: generator Template `.xlsx` 3-sheet dinamis (`Data_Buku_Induk`, `Panduan_Pengisian`, `Referensi_Sistem`), **Pratinjau & Validasi Dry-Run** tersimpan di staging private JSON per Admin (3 mode: `lewati_duplikat`, `upsert_draft`, `update_saja` dengan perlindungan mutlak berkas `is_dikunci = true`), eksekusi atomik (Nomor Register Murid, NIS 8 digit, Kartu Pelajar Digital ID-1 tanpa QR Code, akun Murid & opsi akun Wali dengan pengelompokan saudara kandung 1 keluarga, opsi auto-penempatan Rombel Tahun Ajaran aktif, deteksi pindahan Dapodik, invalidasi cache Admin/Kepsek/Asesor, `LogAudit`), unduh **Rekap Kredensial `.xlsx`** dan **Laporan Error `.xlsx`**, serta **Ekspor Excel `.xlsx`** mengikuti filter aktif.
+     - Membuat [app/Services/BukuInduk/LayananImporBukuIndukExcel.php](file:///c:/laragon/www/SIMPIKAT/app/Services/BukuInduk/LayananImporBukuIndukExcel.php) dengan alur 3 tahap: generator Template `.xlsx` 3-sheet dinamis (`Data_Buku_Induk`, `Panduan_Pengisian`, `Referensi_Sistem`), **Pratinjau & Validasi Dry-Run** tersimpan di staging private JSON per Admin (3 mode: `lewati_duplikat`, `upsert_draft`, `update_saja` dengan perlindungan mutlak berkas `is_dikunci = true`), eksekusi atomik (Nomor Register Murid, NIS 8 digit, Kartu Pelajar Digital tanpa QR Code, akun Murid & opsi akun Wali dengan pengelompokan saudara kandung 1 keluarga, opsi auto-penempatan Rombel Tahun Ajaran aktif, deteksi pindahan Dapodik, invalidasi cache Admin/Kepsek/Asesor, `LogAudit`), unduh **Rekap Kredensial `.xlsx`** dan **Laporan Error `.xlsx`**, serta **Ekspor Excel `.xlsx`** mengikuti filter aktif.
   3. **Form Request, Controller, Rute, & Antarmuka Mobile-First**:
      - Membuat [app/Http/Requests/Admin/PratinjauImporBukuIndukRequest.php](file:///c:/laragon/www/SIMPIKAT/app/Http/Requests/Admin/PratinjauImporBukuIndukRequest.php), [app/Http/Requests/Admin/EksekusiImporBukuIndukRequest.php](file:///c:/laragon/www/SIMPIKAT/app/Http/Requests/Admin/EksekusiImporBukuIndukRequest.php), dan [app/Http/Controllers/Admin/ImporBukuIndukAdminController.php](file:///c:/laragon/www/SIMPIKAT/app/Http/Controllers/Admin/ImporBukuIndukAdminController.php).
      - Mendaftarkan 7 rute khusus di [routes/admin.php](file:///c:/laragon/www/SIMPIKAT/routes/admin.php) sebelum wildcard `/{murid}` (`admin.buku_induk.ekspor`, `admin.buku_induk.impor.*`).
@@ -2822,7 +2822,7 @@ Penyesuaian ini menjawab catatan reviewer Seminar Proposal Proyek Akhir yang mem
 - **Hasil Pengujian & Verifikasi**:
   - Pemeriksaan sintaks (`php -l`) 8/8 berkas PHP, kompilasi template Blade (`php artisan view:cache`), dan build produksi Vite (`npm run build`): **100% sukses (0 galat)**.
   - Rangkaian PHPUnit termasuk [tests/Unit/ImporBukuIndukExcelTest.php](file:///c:/laragon/www/SIMPIKAT/tests/Unit/ImporBukuIndukExcelTest.php) dan seluruh suite SSOT lintas 6 peran: **38 tests, 38 passed, 1.915 assertions (100% PASSED)**.
-  - Verifikasi langsung MySQL & HTTP end-to-end (template 3-sheet ringkas/lengkap, ekspor 75 data aktual, dry-run 0 insert prematur, impor campuran `[CONTOH]` + 2 saudara kandung + pindahan Dapodik + update draft + proteksi terkunci + penolakan NIK notasi ilmiah & salah kelas, pengelompokan 1 akun wali keluarga, penerbitan Kartu Pelajar ID-1, penempatan Rombel draf, unduh Rekap Kredensial & Laporan Error `.xlsx`, `LogAudit`, dan blokir HTTP 403 bagi seluruh peran non-Admin) dalam transaksi rollback: **22/22 pemeriksaan lulus 100% tanpa residu basis data**.
+  - Verifikasi langsung MySQL & HTTP end-to-end (template 3-sheet ringkas/lengkap, ekspor 75 data aktual, dry-run 0 insert prematur, impor campuran `[CONTOH]` + 2 saudara kandung + pindahan Dapodik + update draft + proteksi terkunci + penolakan NIK notasi ilmiah & salah kelas, pengelompokan 1 akun wali keluarga, penerbitan Kartu Pelajar Digital, penempatan Rombel draf, unduh Rekap Kredensial & Laporan Error `.xlsx`, `LogAudit`, dan blokir HTTP 403 bagi seluruh peran non-Admin) dalam transaksi rollback: **22/22 pemeriksaan lulus 100% tanpa residu basis data**.
 
 ### 5.34 Pelengkapan Menyeluruh Uploader Bukti Fisik Sub-Modul Akreditasi & Integrasi Pratinjau Portal Asesor (2026-12-14)
 
@@ -3010,9 +3010,14 @@ Penyesuaian ini menjawab catatan reviewer Seminar Proposal Proyek Akhir yang mem
   - Menyisipkan kembali `Gambar 1` (*Alur Sistem yang Sedang Berjalan pada PKBM Pintar Berbakat*) pada Bab 3.3 dan `Gambar 2` (*Tahapan Metode Pengembangan Agile Development Lifecycle pada SIMPIKAT*) pada Bab 3.4 dengan gaya `Caption` `SEQ Gambar \* ARABIC` dan pengaktifan `w:updateFields` agar `Daftar Gambar` otomatis terisi di Microsoft Word.
   - Merapikan inkonsistensi rujukan `Tabel 2.1` menjadi `Tabel 1` (Bab 2.2), format tanggal EYD V (`Subang, 26 Desember 2026`), dan tanda baca singkatan gelar (`M.Si.,`, `M.Pd.,`, `M.Kom.,`).
 - **Perubahan pada Kode & Antarmuka SIMPIKAT**:
-  - Memperbarui **15 tampilan Blade** (Admin Buku Induk, Admin PMB, Kepala Sekolah Kesiswaan & Detail Murid, Komponen Kartu Pelajar ID-1, Dashboard/Dokumen/Kartu Murid, dan Kartu Orang Tua) serta **14 berkas PHP** (docblock Controller/Model/Service, komentar migrasi/rute/tes, dan teks deskripsi Seeder) tanpa mengubah nama metode internal PHP (`Murid::buatNomorRegisterAbadi()`) demi menjaga kompatibilitas mundur.
+  - Memperbarui **15 tampilan Blade** (Admin Buku Induk, Admin PMB, Kepala Sekolah Kesiswaan & Detail Murid, Komponen Kartu Pelajar Digital, Dashboard/Dokumen/Kartu Murid, dan Kartu Orang Tua) serta **14 berkas PHP** (docblock Controller/Model/Service, komentar migrasi/rute/tes, dan teks deskripsi Seeder) tanpa mengubah nama metode internal PHP (`Murid::buatNomorRegisterAbadi()`) demi menjaga kompatibilitas mundur.
 - **Penyelarasan Seluruh Dokumen & Diagram**:
   - Menyelaraskan **27 berkas teks/Markdown/Draw.io/aturan/skill** (`AGENTS.md`, `GEMINI.md`, `DOKUMENTASI_PROGRES_PROYEK.md`, `docs/Proposal/*`, `docs/Seminar/*`, `docs/Sidang/*`, `docs/SRS/*`, `docs/BPMN/*`, `docs/ERD/*`, `docs/UML/*`, `docs/laporan/*`, `docs/arsitektur/*`, `docs/panduan/*`, `docs/perencanaan/*`, `docs/wireframe/*`, `.agents/skills/figcraft-wireframing/*`) beserta **14 berkas `.docx` padanannya**.
+- **Penyatuan Peran Bagian Administrasi & Keuangan, Perbaikan Alur BPMN Bebas Menggantung, Pengayaan Lampiran, & Slide Presentasi PPTX (10 Slide)**:
+  - Menyatukan seluruh jalur peran `Staf Tata Usaha` dan `Bendahara / Keuangan` menjadi `Bagian Administrasi & Keuangan` sesuai struktur operasional nyata PKBM Pintar Berbakat pada 31 diagram BPMN Draw.io (`BPMN_PROSES_BISNIS_BERJALAN_AS_IS.drawio`, `BPMN_PROSES_BISNIS_SIMPIKAT.drawio`, `Proses Bisnis yang Diusulkan.drawio`), dokumen Markdown/DOCX BPMN, Proposal PA, Seminar Proposal, dan Laporan Sidang.
+  - Memperbaiki seluruh proses menggantung pada diagram swimlane As-Is (`Gambar 1` / `Gambar 3.1`), diagram Mermaid Seminar/Sidang, dan diagram `PB-00`, `PB-02`, `PB-03` sehingga 100% proses mengalir utuh dari `Mulai` ke satu `Selesai` (`TOTAL_BPMN_GRAPH_ISSUES=0`).
+  - Melengkapi Lampiran A (12 pertanyaan wawancara 3 narasumber, 7 daftar periksa observasi awal, 12 butir kuesioner UAT Likert), Lampiran B (ringkasan wawancara 3 aktor, 10 kebutuhan fungsional `REQ-01` s.d. `REQ-10`, dan 4 dimensi nonfungsional), Lampiran C (daftar periksa izin dan dokumentasi mitra), serta Lampiran D (ringkasan 10 slide dan Formulir Catatan Bimbingan PA).
+  - Menyusun berkas presentasi PowerPoint siap pakai [Slide_Presentasi_Proposal_PA_SIMPIKAT_10111033.pptx](file:///c:/laragon/www/SIMPIKAT/docs/Proposal/Slide_Presentasi_Proposal_PA_SIMPIKAT_10111033.pptx) (10 slide widescreen 16:9).
 
 ---
 

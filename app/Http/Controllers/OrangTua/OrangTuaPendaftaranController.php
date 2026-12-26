@@ -214,7 +214,7 @@ class OrangTuaPendaftaranController extends Controller
     }
 
     /**
-     * Tampilkan Kartu Pelajar Digital Standar ID-1 milik putra/putri (tanpa QR Code).
+     * Tampilkan Kartu Pelajar Digital milik putra/putri (tanpa QR Code).
      */
     public function kartuPelajar(Request $request, LayananKartuPelajar $layananKartuPelajar): View
     {

@@ -170,7 +170,7 @@
             border-radius: 4px;
         }
 
-        /* Card Container (ID-1 ISO 7810 Standard: 85.6mm x 53.98mm) */
+        /* Card Container (Ukuran Kartu Pelajar: 85.6mm x 53.98mm) */
         .id1-card-print-box {
             width: 85.6mm !important;
             height: 53.98mm !important;
@@ -308,7 +308,7 @@
     <div class="toolbar-cetak">
         <div class="toolbar-info">
             <h1>Cetak Massal Kartu Pelajar A4</h1>
-            <p>Total {{ $kartu->count() }} kartu siap dicetak dalam format standar ID-1 (85.6 x 53.98 mm), dilengkapi NIS & NISN.</p>
+            <p>Total {{ $kartu->count() }} kartu siap dicetak dalam format ukuran kartu pelajar standar (85,6 x 53,98 mm), dilengkapi NIS & NISN.</p>
         </div>
 
         <div class="toolbar-tabs">
