@@ -61,8 +61,7 @@ class SimpanPendaftaranPmbAction
                 $file = $request->file($inputName);
                 $namaBerkas = $file->getClientOriginalName();
                 $format = $file->getClientOriginalExtension();
-                $disk = ($jenis === 'pasfoto') ? 'public' : 'local';
-                $path = $file->store('dokumen_pmb', $disk);
+                $path = $file->store('dokumen_pmb', 'local');
 
                 DokumenMurid::create([
                     'pendaftaran_pmb_id' => $pmb->id,

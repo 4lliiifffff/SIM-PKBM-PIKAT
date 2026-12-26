@@ -181,6 +181,15 @@ Route::middleware('auth')
         Route::get('/{dokumen}/unduh', [\App\Http\Controllers\Kesiswaan\BerkasKesiswaanController::class, 'unduh'])->name('unduh');
     });
 
+/* ============================================================
+   FALLBACK PENYAJI BERKAS PUBLIK (/storage/{path})
+   Menjaga akses berkas disk `public` tetap berjalan apabila
+   symbolic link `public/storage` terputus atau di shared hosting.
+   ============================================================ */
+Route::get('/storage/{path}', \App\Http\Controllers\Publik\BerkasStoragePublikController::class)
+    ->where('path', '.*')
+    ->name('storage.publik');
+
 
 
 

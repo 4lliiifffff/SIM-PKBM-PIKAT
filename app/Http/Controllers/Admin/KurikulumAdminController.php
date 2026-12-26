@@ -15,6 +15,7 @@ use App\Models\Rombel;
 use App\Models\Silabus;
 use App\Models\TahunAjaran;
 use App\Services\Akreditasi\LayananAuditAkreditasi;
+use App\Services\Keamanan\LayananOtorisasiBerkas;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -61,7 +62,7 @@ class KurikulumAdminController extends Controller
 
         $dokumenUrl = null;
         if ($request->hasFile('dokumen')) {
-            $dokumenUrl = $request->file('dokumen')->store('akreditasi/kurikulum', 'public');
+            $dokumenUrl = $request->file('dokumen')->store('akreditasi/kurikulum', 'local');
         }
 
         unset($validated['dokumen']);
@@ -91,11 +92,9 @@ class KurikulumAdminController extends Controller
 
         unset($validated['dokumen']);
         if ($request->hasFile('dokumen')) {
-            if ($kurikulumProgram->dokumen_url) {
-                Storage::disk('public')->delete($kurikulumProgram->dokumen_url);
-            }
+            LayananOtorisasiBerkas::hapusBerkas($kurikulumProgram->dokumen_url);
             $validated['dokumen_url'] = $request->file('dokumen')
-                ->store('akreditasi/kurikulum', 'public');
+                ->store('akreditasi/kurikulum', 'local');
         }
 
         $kurikulumProgram->update($validated);
@@ -107,9 +106,7 @@ class KurikulumAdminController extends Controller
 
     public function hapusKurikulum(KurikulumProgram $kurikulumProgram): RedirectResponse
     {
-        if ($kurikulumProgram->dokumen_url) {
-            Storage::disk('public')->delete($kurikulumProgram->dokumen_url);
-        }
+        LayananOtorisasiBerkas::hapusBerkas($kurikulumProgram->dokumen_url);
         $kurikulumProgram->delete();
         LayananAuditAkreditasi::bersihkanCache();
 
@@ -134,7 +131,7 @@ class KurikulumAdminController extends Controller
 
         $dokumenUrl = null;
         if ($request->hasFile('dokumen')) {
-            $dokumenUrl = $request->file('dokumen')->store('akreditasi/silabus', 'public');
+            $dokumenUrl = $request->file('dokumen')->store('akreditasi/silabus', 'local');
         }
 
         unset($validated['dokumen']);
@@ -160,10 +157,8 @@ class KurikulumAdminController extends Controller
 
         unset($validated['dokumen']);
         if ($request->hasFile('dokumen')) {
-            if ($silabus->dokumen_url) {
-                Storage::disk('public')->delete($silabus->dokumen_url);
-            }
-            $validated['dokumen_url'] = $request->file('dokumen')->store('akreditasi/silabus', 'public');
+            LayananOtorisasiBerkas::hapusBerkas($silabus->dokumen_url);
+            $validated['dokumen_url'] = $request->file('dokumen')->store('akreditasi/silabus', 'local');
         }
 
         $silabus->update($validated);
@@ -175,9 +170,7 @@ class KurikulumAdminController extends Controller
 
     public function hapusSilabus(Silabus $silabus): RedirectResponse
     {
-        if ($silabus->dokumen_url) {
-            Storage::disk('public')->delete($silabus->dokumen_url);
-        }
+        LayananOtorisasiBerkas::hapusBerkas($silabus->dokumen_url);
         $silabus->delete();
         LayananAuditAkreditasi::bersihkanCache();
 
@@ -211,7 +204,7 @@ class KurikulumAdminController extends Controller
 
         $dokumenUrl = null;
         if ($request->hasFile('dokumen')) {
-            $dokumenUrl = $request->file('dokumen')->store('akreditasi/rpp', 'public');
+            $dokumenUrl = $request->file('dokumen')->store('akreditasi/rpp', 'local');
         }
 
         unset($validated['dokumen']);
@@ -244,10 +237,8 @@ class KurikulumAdminController extends Controller
 
         unset($validated['dokumen']);
         if ($request->hasFile('dokumen')) {
-            if ($rencanaPembelajaran->dokumen_url) {
-                Storage::disk('public')->delete($rencanaPembelajaran->dokumen_url);
-            }
-            $validated['dokumen_url'] = $request->file('dokumen')->store('akreditasi/rpp', 'public');
+            LayananOtorisasiBerkas::hapusBerkas($rencanaPembelajaran->dokumen_url);
+            $validated['dokumen_url'] = $request->file('dokumen')->store('akreditasi/rpp', 'local');
         }
 
         $rencanaPembelajaran->update($validated);
@@ -259,9 +250,7 @@ class KurikulumAdminController extends Controller
 
     public function hapusRpp(RencanaPembelajaran $rencanaPembelajaran): RedirectResponse
     {
-        if ($rencanaPembelajaran->dokumen_url) {
-            Storage::disk('public')->delete($rencanaPembelajaran->dokumen_url);
-        }
+        LayananOtorisasiBerkas::hapusBerkas($rencanaPembelajaran->dokumen_url);
         $rencanaPembelajaran->delete();
         LayananAuditAkreditasi::bersihkanCache();
 
@@ -286,7 +275,7 @@ class KurikulumAdminController extends Controller
         unset($validated['dokumen']);
         $dokumenUrl = null;
         if ($request->hasFile('dokumen')) {
-            $dokumenUrl = $request->file('dokumen')->store('akreditasi/kalender', 'public');
+            $dokumenUrl = $request->file('dokumen')->store('akreditasi/kalender', 'local');
         }
 
         KalenderPendidikan::create(array_merge($validated, ['dokumen_url' => $dokumenUrl]));
@@ -310,10 +299,8 @@ class KurikulumAdminController extends Controller
 
         unset($validated['dokumen']);
         if ($request->hasFile('dokumen')) {
-            if ($kalenderPendidikan->dokumen_url) {
-                Storage::disk('public')->delete($kalenderPendidikan->dokumen_url);
-            }
-            $validated['dokumen_url'] = $request->file('dokumen')->store('akreditasi/kalender', 'public');
+            LayananOtorisasiBerkas::hapusBerkas($kalenderPendidikan->dokumen_url);
+            $validated['dokumen_url'] = $request->file('dokumen')->store('akreditasi/kalender', 'local');
         }
 
         $kalenderPendidikan->update($validated);
@@ -325,9 +312,7 @@ class KurikulumAdminController extends Controller
 
     public function hapusKalender(KalenderPendidikan $kalenderPendidikan): RedirectResponse
     {
-        if ($kalenderPendidikan->dokumen_url) {
-            Storage::disk('public')->delete($kalenderPendidikan->dokumen_url);
-        }
+        LayananOtorisasiBerkas::hapusBerkas($kalenderPendidikan->dokumen_url);
         $kalenderPendidikan->delete();
         LayananAuditAkreditasi::bersihkanCache();
 
@@ -353,7 +338,7 @@ class KurikulumAdminController extends Controller
         unset($validated['dokumen']);
         $dokumenUrl = null;
         if ($request->hasFile('dokumen')) {
-            $dokumenUrl = $request->file('dokumen')->store('akreditasi/desa-binaan', 'public');
+            $dokumenUrl = $request->file('dokumen')->store('akreditasi/desa-binaan', 'local');
         }
 
         DesaBinaan::create(array_merge($validated, ['dokumen_url' => $dokumenUrl]));
@@ -378,10 +363,8 @@ class KurikulumAdminController extends Controller
 
         unset($validated['dokumen']);
         if ($request->hasFile('dokumen')) {
-            if ($desaBinaan->dokumen_url) {
-                Storage::disk('public')->delete($desaBinaan->dokumen_url);
-            }
-            $validated['dokumen_url'] = $request->file('dokumen')->store('akreditasi/desa-binaan', 'public');
+            LayananOtorisasiBerkas::hapusBerkas($desaBinaan->dokumen_url);
+            $validated['dokumen_url'] = $request->file('dokumen')->store('akreditasi/desa-binaan', 'local');
         }
 
         $desaBinaan->update($validated);
@@ -393,9 +376,7 @@ class KurikulumAdminController extends Controller
 
     public function hapusDesaBinaan(DesaBinaan $desaBinaan): RedirectResponse
     {
-        if ($desaBinaan->dokumen_url) {
-            Storage::disk('public')->delete($desaBinaan->dokumen_url);
-        }
+        LayananOtorisasiBerkas::hapusBerkas($desaBinaan->dokumen_url);
         $desaBinaan->delete();
         LayananAuditAkreditasi::bersihkanCache();
 
@@ -416,10 +397,8 @@ class KurikulumAdminController extends Controller
 
         unset($validated['dokumen_skl']);
         if ($request->hasFile('dokumen_skl')) {
-            if ($programPendidikan->dokumen_skl_url) {
-                Storage::disk('public')->delete($programPendidikan->dokumen_skl_url);
-            }
-            $validated['dokumen_skl_url'] = $request->file('dokumen_skl')->store('akreditasi/skl', 'public');
+            LayananOtorisasiBerkas::hapusBerkas($programPendidikan->dokumen_skl_url);
+            $validated['dokumen_skl_url'] = $request->file('dokumen_skl')->store('akreditasi/skl', 'local');
         }
 
         $programPendidikan->update($validated);

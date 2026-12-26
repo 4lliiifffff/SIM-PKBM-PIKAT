@@ -18,6 +18,9 @@
     RewriteCond %{REQUEST_URI} (.+)/$
     RewriteRule ^ %1 [L,R=301]
 
+    # Paksa seluruh akses berkas sensitif melewati gerbang otorisasi RBAC Laravel
+    RewriteRule ^storage/(bukti_tagihan|bukti_kas|keuangan|bosp|dokumen_pmb|dokumen_siswa|dokumen_murid|akreditasi|pasfoto|bahan_ajar|modul_ajar|impor_buku_induk)/ index.php [L]
+
     # Send Requests To Front Controller...
     RewriteCond %{REQUEST_FILENAME} !-d
     RewriteCond %{REQUEST_FILENAME} !-f

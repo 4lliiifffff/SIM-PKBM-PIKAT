@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Services;
 
+use App\Services\Keamanan\LayananOtorisasiBerkas;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -13,10 +14,12 @@ class LayananKonversiWebp
     /**
      * Konversi dan simpan berkas gambar unggahan ke format WebP (kompresi 82%)
      * dengan menjaga transparansi alpha dan mendukung PNG berpalet (8-bit indexed PNG).
+     * Disk tujuan dipilih otomatis sesuai klasifikasi direktori (privat `local` vs `public`).
      */
-    public function konversiDanSimpan(UploadedFile $file, string $direktori = 'uploads'): string
+    public function konversiDanSimpan(UploadedFile $file, string $direktori = 'uploads', ?string $disk = null): string
     {
         $direktori = trim($direktori, '/');
+        $diskTujuan = $disk ?? LayananOtorisasiBerkas::diskUntukDirektori($direktori);
         $ekstensiAsli = strtolower($file->getClientOriginalExtension() ?: '');
         $mimeAsli = strtolower((string) ($file->getMimeType() ?: ''));
 
@@ -29,7 +32,7 @@ class LayananKonversiWebp
             $svgBersih = preg_replace('/javascript\s*:/i', '', $svgBersih) ?? '';
 
             $pathSvg = $direktori.'/'.Str::uuid()->toString().'.svg';
-            Storage::disk('public')->put($pathSvg, $svgBersih);
+            Storage::disk($diskTujuan)->put($pathSvg, $svgBersih);
 
             return $pathSvg;
         }
@@ -38,7 +41,7 @@ class LayananKonversiWebp
         if ($ekstensiAsli === 'ico' || str_contains($mimeAsli, 'icon')) {
             $namaIco = Str::uuid()->toString().'.ico';
 
-            return $file->storeAs($direktori, $namaIco, 'public');
+            return $file->storeAs($direktori, $namaIco, $diskTujuan);
         }
 
         $namaUnik = Str::uuid()->toString().'.webp';
@@ -65,7 +68,7 @@ class LayananKonversiWebp
                 imagedestroy($resource);
 
                 if ($berhasil && is_string($webpData) && strlen($webpData) > 0) {
-                    Storage::disk('public')->put($pathTujuan, $webpData);
+                    Storage::disk($diskTujuan)->put($pathTujuan, $webpData);
 
                     return $pathTujuan;
                 }
@@ -76,6 +79,6 @@ class LayananKonversiWebp
         $extFallback = in_array($ekstensiAsli, ['webp', 'png', 'jpg', 'jpeg', 'gif'], true) ? $ekstensiAsli : 'webp';
         $namaFallback = Str::uuid()->toString().'.'.$extFallback;
 
-        return $file->storeAs($direktori, $namaFallback, 'public');
+        return $file->storeAs($direktori, $namaFallback, $diskTujuan);
     }
 }

@@ -146,6 +146,7 @@ class TagihanPembayaranOrangTuaTest extends TestCase
     public function test_orang_tua_dapat_mengunggah_bukti_transfer_pembayaran(): void
     {
         Storage::fake('public');
+        Storage::fake('local');
 
         $tagihan = TagihanPembayaran::create([
             'nomor_tagihan' => 'TAG-202610-0002',

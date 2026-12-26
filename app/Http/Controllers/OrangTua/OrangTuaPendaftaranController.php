@@ -15,6 +15,7 @@ use App\Models\Pengguna;
 use App\Models\ProgramPendidikan;
 use App\Models\RaporAkademik;
 use App\Notifications\NotifikasiSistem;
+use App\Services\Keamanan\LayananOtorisasiBerkas;
 use App\Services\Keuangan\LayananRingkasanTagihanKeluarga;
 use App\Services\LayananKartuPelajar;
 use App\Services\LayananKonversiWebp;
@@ -279,9 +280,7 @@ class OrangTuaPendaftaranController extends Controller
             $path = $webpService->konversiDanSimpan($file, 'pasfoto');
             $format = 'webp';
 
-            if ($murid->pasfoto_url && Storage::disk('public')->exists($murid->pasfoto_url)) {
-                Storage::disk('public')->delete($murid->pasfoto_url);
-            }
+            LayananOtorisasiBerkas::hapusBerkas($murid->pasfoto_url);
             $murid->update(['pasfoto_url' => $path]);
         } else {
             $path = $file->store('dokumen_siswa', 'local');
@@ -336,11 +335,7 @@ class OrangTuaPendaftaranController extends Controller
 
         $pathLama = $dokumen->path_berkas;
         if ($pathLama) {
-            if (Storage::disk('local')->exists($pathLama)) {
-                Storage::disk('local')->delete($pathLama);
-            } elseif (Storage::disk('public')->exists($pathLama)) {
-                Storage::disk('public')->delete($pathLama);
-            }
+            LayananOtorisasiBerkas::hapusBerkas($pathLama);
 
             if ($murid->pasfoto_url === $pathLama) {
                 $murid->update(['pasfoto_url' => null]);

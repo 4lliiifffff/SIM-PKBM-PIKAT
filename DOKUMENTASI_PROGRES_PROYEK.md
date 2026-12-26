@@ -229,6 +229,20 @@ erDiagram
 
 ## 5. Log Riwayat Pembaruan & Penyesuaian Arsitektur Kode (*Changelog*)
 
+### [2026-12-22] Pengamanan Akses Berkas Unggahan Berbasis RBAC Lintas 6 Peran & Pemisahan Zona Penyimpanan (Publik vs Privat)
+- **Tujuan**: Memastikan seluruh berkas unggahan di SIMPIKAT dapat diakses secara lancar oleh pengguna yang berwenang sekaligus menutup kebocoran akses langsung (anti-IDOR dan pencegahan akses tamu) pada berkas sensitif keuangan, BOSP, akreditasi, kesiswaan, pasfoto, dan bahan ajar.
+- **Layanan Otorisasi & Gerbang Terpusat**:
+  - [app/Services/Keamanan/LayananOtorisasiBerkas.php](file:///c:/laragon/www/SIMPIKAT/app/Services/Keamanan/LayananOtorisasiBerkas.php): Sumber kebenaran tunggal untuk klasifikasi direktori sensitif (`bukti_tagihan`, `bukti_kas`, `keuangan`, `bosp`, `dokumen_pmb`, `dokumen_siswa`, `dokumen_murid`, `akreditasi`, `pasfoto`, `bahan_ajar`, `modul_ajar`, `impor_buku_induk`), resolusi disk (`local` dengan fallback aman `public`), penghapusan lintas disk, validasi jail `realpath`, dan verifikasi izin RBAC lintas 6 peran (`admin`, `kepala_sekolah`, `asesor`, `tutor`, `murid`, `orang_tua`).
+  - [app/Http/Controllers/Publik/BerkasStoragePublikController.php](file:///c:/laragon/www/SIMPIKAT/app/Http/Controllers/Publik/BerkasStoragePublikController.php): Gerbang `/storage/{path}` yang memverifikasi izin sebelum memeriksa keberadaan berkas, menerapkan header `Cache-Control: must-revalidate, no-cache, no-store, private` dan `X-Content-Type-Options: nosniff` untuk berkas sensitif, serta tetap melayani aset portal publik (`pengaturan`, `galeri`, `avatar`, `foto_pengguna`, `postingan`, logo lembaga, dan dokumen kurikulum publik `/program/{slug}`).
+  - [public/.htaccess](file:///c:/laragon/www/SIMPIKAT/public/.htaccess): Penambahan aturan rewrite agar seluruh permintaan `/storage/...` untuk 12 direktori sensitif selalu melewati gerbang otorisasi Laravel sebelum pengecekan berkas statis Apache/cPanel.
+- **Pemindahan Fisik & Pembaruan Penyimpanan**:
+  - Memindahkan 52 berkas sensitif eksisting dari `storage/app/public/` ke `storage/app/private/` (disk `local`) dengan verifikasi hash SHA-256 (0 berkas hilang).
+  - Memperbarui layanan dan kontroler unggah/baca/hapus (`LayananKonversiWebp`, `TagihanOrangTuaController`, `KeuanganAdminController`, `BospLpjAdminController`, `LayananPemindaiDokumenBosp`, `LayananPenggabungPdf`, `BahanAjarTutorController`, `LayananBahanAjarMurid`, `LayananEkstraksiDokumenTerpadu`, `AkreditasiAdminController`, `KurikulumAdminController`, `PengelolaanAdminController`, `SarprasAdminController`, `SimpanPendaftaranPmbAction`, `BukuIndukAdminController`, `BukuIndukService`, `MuridDokumenController`, `OrangTuaPendaftaranController`, dan `AsesorAkreditasiController`).
+- **Hasil Verifikasi**:
+  - Uji PHPUnit pada [tests/Feature/AksesBerkasStoragePublikTest.php](file:///c:/laragon/www/SIMPIKAT/tests/Feature/AksesBerkasStoragePublikTest.php): **9/9 lulus (86 assertions)** mencakup 6 peran, tamu, anti-IDOR antar wali/murid/tutor, penangguhan murid, blokir berkas impor kredensial, dan anti path-traversal.
+  - Uji regresi 6 rangkaian terkait (`AksesBerkasStoragePublikTest`, `PmbDokumenDanPasfotoTest`, `AsesorPortalTest`, `KonfirmasiDapodikMuridPindahanTest`, `SecurityAndBusinessLogicAuditTest`, `FaviconWebpUploadTest`): **45/45 lulus (265 assertions)**.
+  - Uji langsung HTTP kernel pada `/storage/bukti_tagihan/bukti_bayar_TAG-202612-0008_1797916236_bGV7e4RU.jpg`: Admin (`200`), Kepala Sekolah (`200`), Orang Tua Pemilik (`200`), sedangkan Tamu, Orang Tua Lain, Asesor, Tutor, dan Murid ditolak (`403`).
+
 ### [2026-12-11] Analisis dan Pemetaan Selektif Upload Bukti Fisik 72 Butir Akreditasi BAN-PDM (40 Upload vs 32 Otomatis)
 - **Tujuan**: Menghilangkan pola unggah berkas seragam pada seluruh 72 butir akreditasi yang membingungkan operator dengan menetapkan klasifikasi berbasis kebutuhan audit visitasi BAN-PDM (40 butir memerlukan file upload bukti fisik, 32 butir diverifikasi otomatis dari data sistem) serta menstandarisasi alur unggah menggunakan `komponen.ui.drag-drop-upload`.
 - **Dokumen Rencana & Spesifikasi**:
@@ -2973,6 +2987,19 @@ Penyesuaian ini menjawab catatan reviewer Seminar Proposal Proyek Akhir yang mem
   - Verifikasi skema MySQL `db_simpikat`: seluruh 7 tabel usang, 2 SQL View legacy, dan kolom/indeks `token_qr` telah terhapus bersih.
   - Verifikasi langsung pencarian MySQL murni & 12 rute utama (Publik, Autocomplete, Spotlight Search `/admin/pencarian-global`, Buku Induk, Monitoring Dapodik, BOSP, Akreditasi, Tagihan, Portal Asesor Read-Only): **12/12 PASS (HTTP 200)**.
   - Pemeriksaan sintaks `php -l` (30/30 berkas), `php artisan view:cache`, `npm run build` (6.95s), serta pengujian PHPUnit terverifikasi (`AsesorPortalTest`, `PencarianDokumenMenyeluruhTest`, `StandarisasiDropzoneUploadTest`, `IntegrasiRoleTutorSsotTest`, `SecurityAndBusinessLogicAuditTest`: **37/37 tests passed, 323 assertions**, plus 15 suite kritikal lainnya lulus penuh termasuk `LayananEkstraksiDokumenTest`, `PengajuanDapodikDisdikTest`, `LayananKartuPelajarTest`, `TagihanSemesterDanPenangguhanMuridTest`, dan seluruh `IntegrasiRole*SsotTest`).
+
+### 5.41 Pembaruan 22 Desember 2026 (Perbaikan Bug Akses Berkas Unggahan `/storage/*`, Symlink `public/storage`, & Fallback Penyaji Berkas Publik)
+- **Akar Masalah**:
+  1. Direktori `public/storage` sebelumnya berupa direktori fisik biasa (bukan *symbolic link/junction* ke `storage/app/public`), sehingga seluruh berkas unggahan terbaru (termasuk bukti pembayaran tagihan `/storage/bukti_tagihan/bukti_bayar_TAG-202612-0008_1797916236_bGV7e4RU.jpg` dan foto inventaris akreditasi) tidak muncul di direktori publik.
+  2. Konfigurasi `'serve' => true` pada disk `local` di [config/filesystems.php](file:///c:/laragon/www/SIMPIKAT/config/filesystems.php) membuat Laravel otomatis mendaftarkan rute `storage.local` pada `GET /storage/{path}` yang menolak setiap permintaan tanpa *signed URL* dengan status **HTTP 403 Forbidden**.
+- **Perbaikan yang Diterapkan**:
+  1. **Perbaikan Symlink Resmi Laravel**: Menghapus direktori statis usang `public/storage` (0 berkas unik hilang karena 100% salinan telah berada di `storage/app/public`) lalu membentuk *junction* resmi melalui `php artisan storage:link` (`public/storage -> storage/app/public`).
+  2. **Penonaktifan Konflik Rute `storage.local`**: Mengubah `'serve' => false` pada disk `local` di [config/filesystems.php](file:///c:/laragon/www/SIMPIKAT/config/filesystems.php) (seluruh berkas privat SIMPIKAT tetap dilayani secara aman melalui rute RBAC terdedikasi `/dokumen-kesiswaan/*` dan `/asesor/*`).
+  3. **Fallback Penyaji Berkas Publik Aman**: Menambahkan controller [app/Http/Controllers/Publik/BerkasStoragePublikController.php](file:///c:/laragon/www/SIMPIKAT/app/Http/Controllers/Publik/BerkasStoragePublikController.php) dan rute `GET /storage/{path}` (`storage.publik`) di [routes/web.php](file:///c:/laragon/www/SIMPIKAT/routes/web.php) dengan proteksi anti *path traversal* (`realpath` + validasi prefix `storage/app/public`) serta pemblokiran berkas tersembunyi (`.gitignore`, `.env`), kompatibel penuh dengan `php artisan route:cache` dan menjaga akses berkas tetap berjalan pada lingkungan *shared hosting* cPanel.
+- **Verifikasi**:
+  - Penambahan dan eksekusi [tests/Feature/AksesBerkasStoragePublikTest.php](file:///c:/laragon/www/SIMPIKAT/tests/Feature/AksesBerkasStoragePublikTest.php) bersama `FaviconWebpUploadTest` dan `CacheSerialisasiDanKeamananRuteTest`: **9/9 tests passed, 35 assertions**.
+  - `php artisan route:cache` dan `php artisan route:clear` lulus tanpa galat.
+  - Verifikasi langsung URL `/storage/bukti_tagihan/bukti_bayar_TAG-202612-0008_1797916236_bGV7e4RU.jpg` mengembalikan **HTTP 200 OK (`image/jpeg`, 205.044 bytes)**.
 
 ---
 

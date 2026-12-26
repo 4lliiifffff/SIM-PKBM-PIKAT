@@ -12,6 +12,7 @@ use App\Models\Murid;
 use App\Models\Pengguna;
 use App\Notifications\NotifikasiSistem;
 use App\Services\Akademik\LayananBahanAjarMurid;
+use App\Services\Keamanan\LayananOtorisasiBerkas;
 use App\Services\Kearsipan\LayananEkstraksiDokumenTerpadu;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -102,7 +103,7 @@ class BahanAjarTutorController extends Controller
         if ($request->hasFile('berkas')) {
             $file = $request->file('berkas');
             $namaFile = time().'_'.preg_replace('/[^a-zA-Z0-9._-]/', '', $file->getClientOriginalName());
-            $path = $file->storeAs('modul_ajar', $namaFile, 'public');
+            $path = $file->storeAs('modul_ajar', $namaFile, 'local');
             $dokumenUrl = Storage::url($path);
 
             if (strtolower($file->getClientOriginalExtension()) === 'pdf') {
@@ -219,7 +220,7 @@ class BahanAjarTutorController extends Controller
 
             $file = $request->file('berkas');
             $namaFile = time().'_'.preg_replace('/[^a-zA-Z0-9._-]/', '', $file->getClientOriginalName());
-            $path = $file->storeAs('modul_ajar', $namaFile, 'public');
+            $path = $file->storeAs('modul_ajar', $namaFile, 'local');
             $dataUpdate['dokumen_url'] = Storage::url($path);
 
             if (strtolower($file->getClientOriginalExtension()) === 'pdf') {
@@ -315,7 +316,7 @@ class BahanAjarTutorController extends Controller
     }
 
     /**
-     * Hapus berkas lokal dari storage public jika tersimpan secara lokal.
+     * Hapus berkas lokal dari storage (privat maupun publik) jika tersimpan secara lokal.
      */
     protected function hapusBerkasLokalJikaAda(?string $dokumenUrl): void
     {
@@ -332,14 +333,8 @@ class BahanAjarTutorController extends Controller
             if (! $hostUrl || ! $hostApp || strtolower($hostUrl) !== strtolower($hostApp) || ! str_contains($pathUrl, '/storage/')) {
                 return;
             }
-
-            $relativePath = ltrim((string) preg_replace('#^.*/storage/#', '', $pathUrl), '/');
-        } else {
-            $relativePath = ltrim(str_replace(['/storage/', 'storage/'], '', $raw), '/');
         }
 
-        if ($relativePath !== '' && ! str_contains($relativePath, '..') && Storage::disk('public')->exists($relativePath)) {
-            Storage::disk('public')->delete($relativePath);
-        }
+        LayananOtorisasiBerkas::hapusBerkas($raw);
     }
 }

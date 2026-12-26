@@ -15,6 +15,7 @@ use App\Models\KeuanganTransaksiKas;
 use App\Models\LogAudit;
 use App\Services\LayananUrutan;
 use Carbon\Carbon;
+use App\Services\Keamanan\LayananOtorisasiBerkas;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -201,7 +202,7 @@ class KeuanganAdminController extends Controller
         $filePath = null;
 
         if ($request->hasFile('file_bukti')) {
-            $filePath = $request->file('file_bukti')->store('bukti_kas', 'public');
+            $filePath = $request->file('file_bukti')->store('bukti_kas', 'local');
         }
 
         $nomorTrx = KeuanganTransaksiKas::generateNomorTransaksi($validated['jenis']);
@@ -265,9 +266,7 @@ class KeuanganAdminController extends Controller
             $dataLama = $transaksi->toArray();
 
             // Hapus file bukti fisik jika ada
-            if ($transaksi->file_bukti && Storage::disk('public')->exists($transaksi->file_bukti)) {
-                Storage::disk('public')->delete($transaksi->file_bukti);
-            }
+            LayananOtorisasiBerkas::hapusBerkas($transaksi->file_bukti);
 
             // Hapus jurnal otomatis yang terkait jika ada
             $transaksi->hapusJurnalTerkait();
@@ -304,7 +303,7 @@ class KeuanganAdminController extends Controller
 
             $dokumenUrl = null;
             if ($request->hasFile('dokumen_bukti')) {
-                $dokumenUrl = $request->file('dokumen_bukti')->store('keuangan/bukti_transaksi', 'public');
+                $dokumenUrl = $request->file('dokumen_bukti')->store('keuangan/bukti_transaksi', 'local');
             }
 
             $totalNominal = array_sum(array_map('floatval', $validated['debit']));
@@ -381,9 +380,7 @@ class KeuanganAdminController extends Controller
 
             $dataLama = $jurnal->toArray();
 
-            if ($jurnal->dokumen_bukti_url && Storage::disk('public')->exists($jurnal->dokumen_bukti_url)) {
-                Storage::disk('public')->delete($jurnal->dokumen_bukti_url);
-            }
+            LayananOtorisasiBerkas::hapusBerkas($jurnal->dokumen_bukti_url);
 
             $nomor = $jurnal->nomor_transaksi;
             $jurnal->delete();

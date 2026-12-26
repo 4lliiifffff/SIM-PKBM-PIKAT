@@ -10,6 +10,7 @@ use App\Models\LogAudit;
 use App\Models\Murid;
 use App\Models\Pengguna;
 use App\Notifications\NotifikasiSistem;
+use App\Services\Keamanan\LayananOtorisasiBerkas;
 use App\Services\LayananKonversiWebp;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
@@ -90,9 +91,7 @@ class MuridDokumenController extends Controller
             $webpService = new LayananKonversiWebp;
             $path = $webpService->konversiDanSimpan($file, 'pasfoto');
             $format = 'webp';
-            if ($murid->pasfoto_url && Storage::disk('public')->exists($murid->pasfoto_url)) {
-                Storage::disk('public')->delete($murid->pasfoto_url);
-            }
+            LayananOtorisasiBerkas::hapusBerkas($murid->pasfoto_url);
             $murid->update(['pasfoto_url' => $path]);
         } else {
             $path = $file->store('dokumen_siswa', 'local');
@@ -163,11 +162,7 @@ class MuridDokumenController extends Controller
 
         $pathLama = $dokumen->path_berkas;
         if ($pathLama) {
-            if (Storage::disk('local')->exists($pathLama)) {
-                Storage::disk('local')->delete($pathLama);
-            } elseif (Storage::disk('public')->exists($pathLama)) {
-                Storage::disk('public')->delete($pathLama);
-            }
+            LayananOtorisasiBerkas::hapusBerkas($pathLama);
 
             if ($murid->pasfoto_url === $pathLama) {
                 $murid->update(['pasfoto_url' => null]);

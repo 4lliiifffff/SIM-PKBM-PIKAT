@@ -39,6 +39,7 @@ use App\Models\SumberDana;
 use App\Models\TahunAjaran;
 use App\Services\Akademik\LayananRingkasanAkademik;
 use App\Services\Akreditasi\LayananAuditAkreditasi;
+use App\Services\Keamanan\LayananOtorisasiBerkas;
 use App\Services\Keuangan\LayananRingkasanKeuangan;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -431,18 +432,12 @@ class AsesorAkreditasiController extends Controller
             }
         }
 
-        $relativePath = ltrim(str_replace(['/storage/', 'storage/'], '', $raw), '/');
-        if ($relativePath === '' || str_contains($relativePath, '..')) {
+        $relativePath = LayananOtorisasiBerkas::normalisasiPath($raw);
+        if ($relativePath === null) {
             abort(404, 'Jalur berkas tidak valid.');
         }
 
-        $disk = null;
-        if (Storage::disk('public')->exists($relativePath)) {
-            $disk = 'public';
-        } elseif (Storage::disk('local')->exists($relativePath)) {
-            $disk = 'local';
-        }
-
+        $disk = LayananOtorisasiBerkas::temukanDisk($relativePath);
         if ($disk === null) {
             abort(404, 'Berkas fisik tidak ditemukan di penyimpanan server.');
         }

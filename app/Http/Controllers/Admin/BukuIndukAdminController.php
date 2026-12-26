@@ -20,6 +20,7 @@ use App\Models\RaporAkademik;
 use App\Models\Rombel;
 use App\Models\TahunAjaran;
 use App\Services\BukuIndukService;
+use App\Services\Keamanan\LayananOtorisasiBerkas;
 use App\Services\LayananKonversiWebp;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -311,15 +312,11 @@ class BukuIndukAdminController extends Controller
 
             $dataLama = $murid->toArray();
 
-            // Hapus berkas fisik pasfoto dan dokumen kesiswaan dari penyimpanan
-            if ($murid->pasfoto_url && \Illuminate\Support\Facades\Storage::disk('public')->exists($murid->pasfoto_url)) {
-                \Illuminate\Support\Facades\Storage::disk('public')->delete($murid->pasfoto_url);
-            }
+            // Hapus berkas fisik pasfoto dan dokumen kesiswaan dari penyimpanan (privat maupun publik)
+            LayananOtorisasiBerkas::hapusBerkas($murid->pasfoto_url);
 
             foreach ($murid->dokumen as $dokumen) {
-                if ($dokumen->path_berkas && \Illuminate\Support\Facades\Storage::disk('public')->exists($dokumen->path_berkas)) {
-                    \Illuminate\Support\Facades\Storage::disk('public')->delete($dokumen->path_berkas);
-                }
+                LayananOtorisasiBerkas::hapusBerkas($dokumen->path_berkas);
             }
 
             // Hapus pengguna jika terhubung
@@ -674,8 +671,7 @@ class BukuIndukAdminController extends Controller
         $file = $request->file('berkas');
         $namaBerkas = $file->getClientOriginalName();
         $format = $file->getClientOriginalExtension();
-        $disk = ($request->jenis_dokumen === 'pasfoto') ? 'public' : 'local';
-        $path = $file->store('dokumen_murid', $disk);
+        $path = $file->store('dokumen_murid', 'local');
 
         $dokumen = DokumenMurid::create([
             'murid_id' => $murid->id,
@@ -707,13 +703,7 @@ class BukuIndukAdminController extends Controller
         }
 
         $dataLama = $dokumen->toArray();
-        if ($dokumen->path_berkas) {
-            if (Storage::disk('local')->exists($dokumen->path_berkas)) {
-                Storage::disk('local')->delete($dokumen->path_berkas);
-            } elseif (Storage::disk('public')->exists($dokumen->path_berkas)) {
-                Storage::disk('public')->delete($dokumen->path_berkas);
-            }
-        }
+        LayananOtorisasiBerkas::hapusBerkas($dokumen->path_berkas);
         $dokumen->delete();
 
         LogAudit::catat(
@@ -753,7 +743,7 @@ class BukuIndukAdminController extends Controller
                 $file = $request->file('berkas_surat_pernyataan');
                 $namaBerkas = $file->getClientOriginalName();
                 $format = $file->getClientOriginalExtension();
-                $path = $file->store('dokumen_murid', 'public');
+                $path = $file->store('dokumen_murid', 'local');
                 $berkasUrl = Storage::url($path);
 
                 DokumenMurid::create([

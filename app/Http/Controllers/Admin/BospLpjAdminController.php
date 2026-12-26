@@ -10,6 +10,7 @@ use App\Models\BospBundelTahunan;
 use App\Models\BospKategori;
 use App\Models\BospLampiranPdf;
 use App\Models\LogAudit;
+use App\Services\Keamanan\LayananOtorisasiBerkas;
 use App\Services\Kearsipan\LayananEkstraksiDokumenTerpadu;
 use App\Services\LayananPemindaiDokumenBosp;
 use App\Services\LayananPenggabungPdf;
@@ -157,14 +158,14 @@ class BospLpjAdminController extends Controller
                 $kategori = strtolower(trim(preg_replace('/[^A-Za-z0-9_]/', '_', $validated['kategori_kustom'])));
             }
 
-            // Simpan berkas ke storage/app/public/bosp/lampiran/{tahun}/
-            $path = $file->store("bosp/lampiran/{$tahun}/{$kategori}", 'public');
+            // Simpan berkas ke disk privat (storage/app/private/bosp/lampiran/{tahun}/)
+            $path = $file->store("bosp/lampiran/{$tahun}/{$kategori}", 'local');
             $ukuranByte = $file->getSize();
 
             // Hitung jumlah halaman PDF menggunakan FPDI
             $jumlahHalaman = 1;
             try {
-                $fullPath = Storage::disk('public')->path($path);
+                $fullPath = Storage::disk('local')->path($path);
                 $pdf = new Fpdi;
                 $jumlahHalaman = $pdf->setSourceFile($fullPath);
             } catch (\Throwable $e) {
@@ -394,16 +395,14 @@ class BospLpjAdminController extends Controller
                 $file = $request->file('berkas_pdf');
 
                 // Hapus file lama jika ada
-                if ($lampiran->file_pdf_path && Storage::disk('public')->exists($lampiran->file_pdf_path)) {
-                    Storage::disk('public')->delete($lampiran->file_pdf_path);
-                }
+                LayananOtorisasiBerkas::hapusBerkas($lampiran->file_pdf_path);
 
-                $path = $file->store("bosp/lampiran/{$tahun}/{$kategori}", 'public');
+                $path = $file->store("bosp/lampiran/{$tahun}/{$kategori}", 'local');
                 $updateData['file_pdf_path'] = $path;
                 $updateData['ukuran_file_byte'] = $file->getSize();
 
                 try {
-                    $fullPath = Storage::disk('public')->path($path);
+                    $fullPath = Storage::disk('local')->path($path);
                     $pdf = new Fpdi;
                     $updateData['jumlah_halaman'] = $pdf->setSourceFile($fullPath);
                 } catch (\Throwable $e) {
@@ -482,9 +481,7 @@ class BospLpjAdminController extends Controller
         $tahap = 'tahunan';
         $judul = $lampiran->judul_dokumen;
 
-        if ($lampiran->file_pdf_path && Storage::disk('public')->exists($lampiran->file_pdf_path)) {
-            Storage::disk('public')->delete($lampiran->file_pdf_path);
-        }
+        LayananOtorisasiBerkas::hapusBerkas($lampiran->file_pdf_path);
 
         $lampiran->delete();
 
@@ -581,17 +578,18 @@ class BospLpjAdminController extends Controller
      */
     public function pratinjauLampiran(BospLampiranPdf $lampiran): BinaryFileResponse|RedirectResponse
     {
-        if (! $lampiran->file_pdf_path || ! Storage::disk('public')->exists($lampiran->file_pdf_path)) {
+        $fullPath = LayananOtorisasiBerkas::pathFisik($lampiran->file_pdf_path);
+        if ($fullPath === null) {
             return redirect()->back()->with('error', 'Berkas lampiran PDF tidak ditemukan di penyimpanan server.');
         }
 
-        $fullPath = Storage::disk('public')->path($lampiran->file_pdf_path);
         $cleanJudul = preg_replace('/[^A-Za-z0-9_\-]/', '_', $lampiran->judul_dokumen);
         $namaBerkas = "{$lampiran->urutan}_{$cleanJudul}.pdf";
 
         return response()->file($fullPath, [
             'Content-Type' => 'application/pdf',
             'Content-Disposition' => 'inline; filename="'.$namaBerkas.'"',
+            'Cache-Control' => 'private, no-cache, no-store, must-revalidate',
         ]);
     }
 
@@ -600,11 +598,11 @@ class BospLpjAdminController extends Controller
      */
     public function unduhBundelPdf(BospBundelTahunan $bundel): BinaryFileResponse|RedirectResponse
     {
-        if (! $bundel->file_bundel_pdf_path || ! Storage::disk('public')->exists($bundel->file_bundel_pdf_path)) {
+        $fullPath = LayananOtorisasiBerkas::pathFisik($bundel->file_bundel_pdf_path);
+        if ($fullPath === null) {
             return redirect()->back()->with('error', 'Berkas bundel PDF belum dibuat atau tidak ditemukan.');
         }
 
-        $fullPath = Storage::disk('public')->path($bundel->file_bundel_pdf_path);
         $namaDownload = "LPJ_{$bundel->tahun_anggaran}_PKBM_PINTAR_BERBAKAT.pdf";
 
         return response()->download($fullPath, $namaDownload, [
@@ -627,8 +625,8 @@ class BospLpjAdminController extends Controller
         }
 
         $zipName = "Arsip_Lampiran_LPJ_{$tahun}.zip";
-        Storage::disk('public')->makeDirectory('bosp/temp');
-        $zipPath = Storage::disk('public')->path('bosp/temp/'.$zipName);
+        Storage::disk('local')->makeDirectory('bosp/temp');
+        $zipPath = Storage::disk('local')->path('bosp/temp/'.$zipName);
 
         $zip = new ZipArchive;
         if ($zip->open($zipPath, ZipArchive::CREATE | ZipArchive::OVERWRITE) !== true) {
@@ -636,8 +634,8 @@ class BospLpjAdminController extends Controller
         }
 
         foreach ($daftarLampiran as $idx => $lampiran) {
-            if (Storage::disk('public')->exists($lampiran->file_pdf_path)) {
-                $filePath = Storage::disk('public')->path($lampiran->file_pdf_path);
+            $filePath = LayananOtorisasiBerkas::pathFisik($lampiran->file_pdf_path);
+            if ($filePath !== null) {
                 $ext = pathinfo($filePath, PATHINFO_EXTENSION);
                 $cleanJudul = preg_replace('/[^A-Za-z0-9_\-]/', '_', $lampiran->judul_dokumen);
                 $entryName = sprintf('%02d_%s_%s.%s', $lampiran->urutan, $lampiran->kategori_lampiran, $cleanJudul, $ext);

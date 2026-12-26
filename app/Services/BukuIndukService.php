@@ -11,6 +11,7 @@ use App\Models\Murid;
 use App\Models\NilaiAkademik;
 use App\Models\Pengguna;
 use App\Models\RaporAkademik;
+use App\Services\Keamanan\LayananOtorisasiBerkas;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
@@ -157,9 +158,7 @@ class BukuIndukService
 
             $pasfotoUrl = $murid->pasfoto_url;
             if ($request->hasFile('pasfoto')) {
-                if ($murid->pasfoto_url && Storage::disk('public')->exists($murid->pasfoto_url)) {
-                    Storage::disk('public')->delete($murid->pasfoto_url);
-                }
+                LayananOtorisasiBerkas::hapusBerkas($murid->pasfoto_url);
                 $service = new LayananKonversiWebp;
                 $pasfotoUrl = $service->konversiDanSimpan($request->file('pasfoto'), 'pasfoto');
             }

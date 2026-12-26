@@ -186,6 +186,7 @@ class PaketTahunanDanCicilanTagihanTest extends TestCase
     public function test_orang_tua_dapat_mencicil_tagihan(): void
     {
         Storage::fake('public');
+        Storage::fake('local');
 
         $tagihan = TagihanPembayaran::create([
             'nomor_tagihan' => 'TAG-202607-0001',
@@ -224,6 +225,7 @@ class PaketTahunanDanCicilanTagihanTest extends TestCase
     public function test_verifikasi_cicilan_sekolah_masuk_kas_bku_sedangkan_yayasan_hanya_arsip(): void
     {
         Storage::fake('public');
+        Storage::fake('local');
         $service = app(PelunasanTagihanService::class);
 
         // 1. Tagihan SPP (Sekolah BNI) -> Harus masuk kas BKU

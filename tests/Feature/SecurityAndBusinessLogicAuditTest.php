@@ -136,6 +136,7 @@ class SecurityAndBusinessLogicAuditTest extends TestCase
 
     public function test_sarpras_bahan_ajar_rejects_disallowed_file_types(): void
     {
+        Storage::fake('local');
         Storage::fake('public');
 
         $admin = Pengguna::create([

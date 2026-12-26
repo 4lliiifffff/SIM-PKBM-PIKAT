@@ -68,6 +68,7 @@ class BospLpjTest extends TestCase
     public function test_admin_dapat_mengunggah_lampiran_pdf(): void
     {
         Storage::fake('public');
+        Storage::fake('local');
 
         $response = $this->actingAs($this->admin)->post(route('admin.bosp.lampiran.simpan'), [
             'tahun_anggaran' => 2026,
@@ -94,6 +95,7 @@ class BospLpjTest extends TestCase
     public function test_admin_dapat_mengunggah_lampiran_kategori_kustom(): void
     {
         Storage::fake('public');
+        Storage::fake('local');
 
         $response = $this->actingAs($this->admin)->post(route('admin.bosp.lampiran.simpan'), [
             'tahun_anggaran' => 2026,
@@ -119,6 +121,7 @@ class BospLpjTest extends TestCase
     public function test_upload_dengan_urutan_sama_otomatis_menggeser_dan_mencegah_duplikat(): void
     {
         Storage::fake('public');
+        Storage::fake('local');
 
         // Unggah Dokumen A pada urutan 1
         $this->actingAs($this->admin)->post(route('admin.bosp.lampiran.simpan'), [
@@ -154,6 +157,7 @@ class BospLpjTest extends TestCase
     public function test_admin_dapat_memperbarui_metadata_lampiran(): void
     {
         Storage::fake('public');
+        Storage::fake('local');
 
         $lampiran = BospLampiranPdf::create([
             'tahun_anggaran' => 2026,
@@ -228,6 +232,7 @@ class BospLpjTest extends TestCase
     public function test_admin_dapat_menghapus_lampiran_pdf(): void
     {
         Storage::fake('public');
+        Storage::fake('local');
 
         $lampiran = BospLampiranPdf::create([
             'tahun_anggaran' => 2026,
@@ -251,6 +256,7 @@ class BospLpjTest extends TestCase
     public function test_admin_dapat_mengunduh_zip_lampiran_bosp(): void
     {
         Storage::fake('public');
+        Storage::fake('local');
 
         $filePath = 'bosp/lampiran/sample.pdf';
         Storage::disk('public')->put($filePath, '%PDF-1.4 sample content');
@@ -279,6 +285,7 @@ class BospLpjTest extends TestCase
     public function test_admin_dapat_memindai_dan_mengonversi_scan_gambar_menjadi_pdf_bosp(): void
     {
         Storage::fake('public');
+        Storage::fake('local');
 
         $img = imagecreatetruecolor(100, 100);
         $white = imagecolorallocate($img, 255, 255, 255);
@@ -384,6 +391,7 @@ class BospLpjTest extends TestCase
     public function test_admin_dapat_menggabungkan_bundel_lpj_dengan_cover_dinamis(): void
     {
         Storage::fake('public');
+        Storage::fake('local');
 
         // Buat dummy PDF
         $fpdf = new Fpdi;

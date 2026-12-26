@@ -89,6 +89,7 @@ class KonfirmasiDapodikMuridPindahanTest extends TestCase
     public function test_admin_tu_dapat_mengonfirmasi_kesesuaian_dapodik_dengan_surat_dan_bukti_rapor(): void
     {
         Storage::fake('public');
+        Storage::fake('local');
 
         $siswa = Murid::create([
             'pengguna_id' => $this->muridUser->id,

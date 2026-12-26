@@ -11,6 +11,7 @@ use App\Models\TagihanEntitasTujuan;
 use App\Models\TagihanPaketTahunan;
 use App\Models\TagihanPembayaran;
 use App\Models\TagihanRiwayatPembayaran;
+use App\Services\Keamanan\LayananOtorisasiBerkas;
 use App\Services\Keuangan\LayananRingkasanTagihanKeluarga;
 use App\Services\Keuangan\LayananTagihanSemester;
 use App\Services\Keuangan\PelunasanTagihanService;
@@ -235,7 +236,7 @@ class TagihanOrangTuaController extends Controller
         $fileBukti = $request->file('file_bukti_bayar');
         $ekstensiAman = $fileBukti->extension() ?: 'jpg';
         $namaBerkas = 'bukti_bayar_'.$tagihan->nomor_tagihan.'_'.time().'_'.Str::random(8).'.'.$ekstensiAman;
-        $path = $fileBukti->storeAs('bukti_tagihan', $namaBerkas, 'public');
+        $path = $fileBukti->storeAs('bukti_tagihan', $namaBerkas, 'local');
 
         try {
             $payload = [
@@ -256,9 +257,7 @@ class TagihanOrangTuaController extends Controller
             return redirect()->route('orangtua.tagihan.index', ['anak_id' => $murid->id])
                 ->with('sukses', "Bukti pembayaran sebesar Rp ".number_format((float) $riwayat->nominal_bayar, 0, ',', '.')." berhasil dikirim dan menunggu konfirmasi staf TU.{$pesanLintas}");
         } catch (Exception $e) {
-            if (Storage::disk('public')->exists($path)) {
-                Storage::disk('public')->delete($path);
-            }
+            LayananOtorisasiBerkas::hapusBerkas($path);
 
             return redirect()->back()->withInput()->with('error', $e->getMessage());
         }

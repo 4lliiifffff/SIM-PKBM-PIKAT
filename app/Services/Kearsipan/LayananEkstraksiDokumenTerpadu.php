@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Services\Kearsipan;
 
+use App\Services\Keamanan\LayananOtorisasiBerkas;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
@@ -193,12 +194,17 @@ class LayananEkstraksiDokumenTerpadu
             return $path;
         }
 
-        if (Storage::disk('public')->exists($path)) {
-            return Storage::disk('public')->path($path);
+        $fisik = LayananOtorisasiBerkas::pathFisik($path);
+        if ($fisik !== null) {
+            return $fisik;
         }
 
-        if (Storage::exists($path)) {
-            return Storage::path($path);
+        if (Storage::disk('local')->exists($path)) {
+            return Storage::disk('local')->path($path);
+        }
+
+        if (Storage::disk('public')->exists($path)) {
+            return Storage::disk('public')->path($path);
         }
 
         $publicStorage = public_path('storage/'.ltrim($path, '/'));

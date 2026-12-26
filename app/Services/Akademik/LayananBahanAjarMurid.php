@@ -8,6 +8,7 @@ use App\Models\BahanAjar;
 use App\Models\MataPelajaran;
 use App\Models\Murid;
 use App\Models\Rombel;
+use App\Services\Keamanan\LayananOtorisasiBerkas;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -116,26 +117,24 @@ class LayananBahanAjarMurid
 
             // Bila URL mengarah ke /storage/ pada host aplikasi sendiri, coba baca dari disk terlebih dahulu
             if ($hostUrl && $hostApp && strtolower($hostUrl) === strtolower($hostApp) && str_contains($pathUrl, '/storage/')) {
-                $rel = ltrim((string) preg_replace('#^.*/storage/#', '', $pathUrl), '/');
-                if ($rel !== '' && Storage::disk('public')->exists($rel)) {
-                    return ['tipe' => 'disk', 'disk' => 'public', 'path' => $rel];
+                $rel = LayananOtorisasiBerkas::normalisasiPath($pathUrl);
+                $disk = $rel !== null ? LayananOtorisasiBerkas::temukanDisk($rel) : null;
+                if ($rel !== null && $disk !== null) {
+                    return ['tipe' => 'disk', 'disk' => $disk, 'path' => $rel];
                 }
             }
 
             return ['tipe' => 'url', 'url' => $raw];
         }
 
-        $relativePath = ltrim(str_replace(['/storage/', 'storage/'], '', $raw), '/');
-        if ($relativePath === '' || str_contains($relativePath, '..')) {
+        $relativePath = LayananOtorisasiBerkas::normalisasiPath($raw);
+        if ($relativePath === null) {
             return ['tipe' => 'hilang'];
         }
 
-        if (Storage::disk('public')->exists($relativePath)) {
-            return ['tipe' => 'disk', 'disk' => 'public', 'path' => $relativePath];
-        }
-
-        if (Storage::disk('local')->exists($relativePath)) {
-            return ['tipe' => 'disk', 'disk' => 'local', 'path' => $relativePath];
+        $disk = LayananOtorisasiBerkas::temukanDisk($relativePath);
+        if ($disk !== null) {
+            return ['tipe' => 'disk', 'disk' => $disk, 'path' => $relativePath];
         }
 
         return ['tipe' => 'hilang'];

@@ -89,13 +89,13 @@ class PmbDokumenDanPasfotoTest extends TestCase
         $this->assertFalse(str_starts_with($dokumenRapor->path_berkas, 'storage/'));
         Storage::disk('local')->assertExists($dokumenRapor->path_berkas);
 
-        // Pastikan dokumen pasfoto tersimpan
+        // Pastikan dokumen pasfoto tersimpan di disk privat (local) untuk proteksi RBAC
         $dokumenPasfoto = DokumenMurid::where('pendaftaran_pmb_id', $pmb->id)
             ->where('jenis_dokumen', 'pasfoto')
             ->first();
         $this->assertNotNull($dokumenPasfoto);
         $this->assertFalse(str_starts_with($dokumenPasfoto->path_berkas, 'storage/'));
-        Storage::disk('public')->assertExists($dokumenPasfoto->path_berkas);
+        Storage::disk('local')->assertExists($dokumenPasfoto->path_berkas);
     }
 
     public function test_penerimaan_pmb_ke_buku_induk_tidak_menghasilkan_awalan_storage_ganda(): void

@@ -11,6 +11,7 @@ use App\Models\KepemilikanGedung;
 use App\Models\MataPelajaran;
 use App\Models\Ruangan;
 use App\Services\Akreditasi\LayananAuditAkreditasi;
+use App\Services\Keamanan\LayananOtorisasiBerkas;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -59,7 +60,7 @@ class SarprasAdminController extends Controller
         unset($validated['dokumen']);
         $dokumenUrl = null;
         if ($request->hasFile('dokumen')) {
-            $dokumenUrl = $request->file('dokumen')->store('akreditasi/inventaris', 'public');
+            $dokumenUrl = $request->file('dokumen')->store('akreditasi/inventaris', 'local');
         }
 
         InventarisPeralatan::create(array_merge($validated, ['dokumen_url' => $dokumenUrl]));
@@ -85,10 +86,8 @@ class SarprasAdminController extends Controller
 
         unset($validated['dokumen']);
         if ($request->hasFile('dokumen')) {
-            if ($inventarisPeralatan->dokumen_url) {
-                Storage::disk('public')->delete($inventarisPeralatan->dokumen_url);
-            }
-            $validated['dokumen_url'] = $request->file('dokumen')->store('akreditasi/inventaris', 'public');
+            LayananOtorisasiBerkas::hapusBerkas($inventarisPeralatan->dokumen_url);
+            $validated['dokumen_url'] = $request->file('dokumen')->store('akreditasi/inventaris', 'local');
         }
 
         $inventarisPeralatan->update($validated);
@@ -100,9 +99,7 @@ class SarprasAdminController extends Controller
 
     public function hapusInventaris(InventarisPeralatan $inventarisPeralatan): RedirectResponse
     {
-        if ($inventarisPeralatan->dokumen_url) {
-            Storage::disk('public')->delete($inventarisPeralatan->dokumen_url);
-        }
+        LayananOtorisasiBerkas::hapusBerkas($inventarisPeralatan->dokumen_url);
         $inventarisPeralatan->delete();
         LayananAuditAkreditasi::bersihkanCache();
 
@@ -129,7 +126,7 @@ class SarprasAdminController extends Controller
         $dokumenUrl = null;
         if ($request->hasFile('file_dokumen')) {
             $dokumenUrl = $request->file('file_dokumen')
-                ->store('akreditasi/bahan-ajar', 'public');
+                ->store('akreditasi/bahan-ajar', 'local');
         }
 
         unset($validated['file_dokumen']);
@@ -156,11 +153,9 @@ class SarprasAdminController extends Controller
 
         unset($validated['file_dokumen']);
         if ($request->hasFile('file_dokumen')) {
-            if ($bahanAjar->dokumen_url) {
-                Storage::disk('public')->delete($bahanAjar->dokumen_url);
-            }
+            LayananOtorisasiBerkas::hapusBerkas($bahanAjar->dokumen_url);
             $validated['dokumen_url'] = $request->file('file_dokumen')
-                ->store('akreditasi/bahan-ajar', 'public');
+                ->store('akreditasi/bahan-ajar', 'local');
         }
 
         $bahanAjar->update($validated);
@@ -172,9 +167,7 @@ class SarprasAdminController extends Controller
 
     public function hapusBahanAjar(BahanAjar $bahanAjar): RedirectResponse
     {
-        if ($bahanAjar->dokumen_url) {
-            Storage::disk('public')->delete($bahanAjar->dokumen_url);
-        }
+        LayananOtorisasiBerkas::hapusBerkas($bahanAjar->dokumen_url);
         $bahanAjar->delete();
         LayananAuditAkreditasi::bersihkanCache();
 
@@ -199,7 +192,7 @@ class SarprasAdminController extends Controller
         unset($validated['dokumen']);
         $dokumenUrl = null;
         if ($request->hasFile('dokumen')) {
-            $dokumenUrl = $request->file('dokumen')->store('akreditasi/ruangan', 'public');
+            $dokumenUrl = $request->file('dokumen')->store('akreditasi/ruangan', 'local');
         }
 
         Ruangan::create(array_merge($validated, ['dokumen_url' => $dokumenUrl]));
@@ -223,10 +216,8 @@ class SarprasAdminController extends Controller
 
         unset($validated['dokumen']);
         if ($request->hasFile('dokumen')) {
-            if ($ruangan->dokumen_url) {
-                Storage::disk('public')->delete($ruangan->dokumen_url);
-            }
-            $validated['dokumen_url'] = $request->file('dokumen')->store('akreditasi/ruangan', 'public');
+            LayananOtorisasiBerkas::hapusBerkas($ruangan->dokumen_url);
+            $validated['dokumen_url'] = $request->file('dokumen')->store('akreditasi/ruangan', 'local');
         }
 
         $ruangan->update($validated);
@@ -238,9 +229,7 @@ class SarprasAdminController extends Controller
 
     public function hapusRuangan(Ruangan $ruangan): RedirectResponse
     {
-        if ($ruangan->dokumen_url) {
-            Storage::disk('public')->delete($ruangan->dokumen_url);
-        }
+        LayananOtorisasiBerkas::hapusBerkas($ruangan->dokumen_url);
         $ruangan->delete();
         LayananAuditAkreditasi::bersihkanCache();
 
@@ -267,7 +256,7 @@ class SarprasAdminController extends Controller
         $dokumenUrl = null;
         if ($request->hasFile('dokumen')) {
             $dokumenUrl = $request->file('dokumen')
-                ->store('akreditasi/gedung', 'public');
+                ->store('akreditasi/gedung', 'local');
         }
 
         unset($validated['dokumen']);
@@ -294,11 +283,9 @@ class SarprasAdminController extends Controller
 
         unset($validated['dokumen']);
         if ($request->hasFile('dokumen')) {
-            if ($kepemilikanGedung->dokumen_url) {
-                Storage::disk('public')->delete($kepemilikanGedung->dokumen_url);
-            }
+            LayananOtorisasiBerkas::hapusBerkas($kepemilikanGedung->dokumen_url);
             $validated['dokumen_url'] = $request->file('dokumen')
-                ->store('akreditasi/gedung', 'public');
+                ->store('akreditasi/gedung', 'local');
         }
 
         $kepemilikanGedung->update($validated);
@@ -310,9 +297,7 @@ class SarprasAdminController extends Controller
 
     public function hapusGedung(KepemilikanGedung $kepemilikanGedung): RedirectResponse
     {
-        if ($kepemilikanGedung->dokumen_url) {
-            Storage::disk('public')->delete($kepemilikanGedung->dokumen_url);
-        }
+        LayananOtorisasiBerkas::hapusBerkas($kepemilikanGedung->dokumen_url);
         $kepemilikanGedung->delete();
         LayananAuditAkreditasi::bersihkanCache();
 

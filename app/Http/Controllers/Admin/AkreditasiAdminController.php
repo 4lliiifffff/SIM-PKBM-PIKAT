@@ -43,6 +43,7 @@ use App\Models\SumberDana;
 use App\Models\TahunAjaran;
 use App\Services\Akreditasi\KonfigurasiButirAkreditasi;
 use App\Services\Akreditasi\LayananAuditAkreditasi;
+use App\Services\Keamanan\LayananOtorisasiBerkas;
 use App\Services\Kearsipan\LayananEkstraksiDokumenTerpadu;
 use App\Services\LayananKonversiWebp;
 use App\Services\LayananUrutan;
@@ -294,9 +295,7 @@ class AkreditasiAdminController extends Controller
         ]);
 
         if ($request->hasFile('foto')) {
-            if ($profilPimpinan->foto_url) {
-                Storage::disk('public')->delete($profilPimpinan->foto_url);
-            }
+            LayananOtorisasiBerkas::hapusBerkas($profilPimpinan->foto_url);
             $validated['foto_url'] = $layananWebp->konversiDanSimpan(
                 $request->file('foto'),
                 'akreditasi/pimpinan'
@@ -321,9 +320,7 @@ class AkreditasiAdminController extends Controller
 
     public function hapusProfilPimpinan(ProfilPimpinan $profilPimpinan): RedirectResponse
     {
-        if ($profilPimpinan->foto_url) {
-            Storage::disk('public')->delete($profilPimpinan->foto_url);
-        }
+        LayananOtorisasiBerkas::hapusBerkas($profilPimpinan->foto_url);
 
         DB::transaction(function () use ($profilPimpinan): void {
             $profilPimpinan->delete();
@@ -386,9 +383,7 @@ class AkreditasiAdminController extends Controller
         ]);
 
         if ($request->hasFile('foto')) {
-            if ($strukturOrganisasi->foto_url) {
-                Storage::disk('public')->delete($strukturOrganisasi->foto_url);
-            }
+            LayananOtorisasiBerkas::hapusBerkas($strukturOrganisasi->foto_url);
             $validated['foto_url'] = $layananWebp->konversiDanSimpan(
                 $request->file('foto'),
                 'akreditasi/struktur'
@@ -413,9 +408,7 @@ class AkreditasiAdminController extends Controller
 
     public function hapusStrukturOrganisasi(StrukturOrganisasi $strukturOrganisasi): RedirectResponse
     {
-        if ($strukturOrganisasi->foto_url) {
-            Storage::disk('public')->delete($strukturOrganisasi->foto_url);
-        }
+        LayananOtorisasiBerkas::hapusBerkas($strukturOrganisasi->foto_url);
 
         DB::transaction(function () use ($strukturOrganisasi): void {
             $strukturOrganisasi->delete();
@@ -449,7 +442,7 @@ class AkreditasiAdminController extends Controller
         $dokumenUrl = null;
         if ($request->hasFile('dokumen_sk')) {
             $dokumenUrl = $request->file('dokumen_sk')
-                ->store('akreditasi/forum', 'public');
+                ->store('akreditasi/forum', 'local');
         }
 
         ForumMasyarakat::create(array_merge($validated, ['dokumen_sk_url' => $dokumenUrl]));
@@ -468,11 +461,9 @@ class AkreditasiAdminController extends Controller
         ]);
 
         if ($request->hasFile('dokumen_sk')) {
-            if ($forumMasyarakat->dokumen_sk_url) {
-                Storage::disk('public')->delete($forumMasyarakat->dokumen_sk_url);
-            }
+            LayananOtorisasiBerkas::hapusBerkas($forumMasyarakat->dokumen_sk_url);
             $validated['dokumen_sk_url'] = $request->file('dokumen_sk')
-                ->store('akreditasi/forum', 'public');
+                ->store('akreditasi/forum', 'local');
         }
 
         $forumMasyarakat->update($validated);
@@ -483,9 +474,7 @@ class AkreditasiAdminController extends Controller
 
     public function hapusForumMasyarakat(ForumMasyarakat $forumMasyarakat): RedirectResponse
     {
-        if ($forumMasyarakat->dokumen_sk_url) {
-            Storage::disk('public')->delete($forumMasyarakat->dokumen_sk_url);
-        }
+        LayananOtorisasiBerkas::hapusBerkas($forumMasyarakat->dokumen_sk_url);
         $forumMasyarakat->delete();
 
         return redirect()->route('admin.akreditasi.forum_masyarakat')
@@ -517,7 +506,7 @@ class AkreditasiAdminController extends Controller
         $dokumenUrl = null;
         if ($request->hasFile('dokumen_mou')) {
             $dokumenUrl = $request->file('dokumen_mou')
-                ->store('akreditasi/mitra', 'public');
+                ->store('akreditasi/mitra', 'local');
         }
 
         MitraKerjasama::create(array_merge($validated, ['dokumen_mou_url' => $dokumenUrl]));
@@ -538,11 +527,9 @@ class AkreditasiAdminController extends Controller
         ]);
 
         if ($request->hasFile('dokumen_mou')) {
-            if ($mitraKerjasama->dokumen_mou_url) {
-                Storage::disk('public')->delete($mitraKerjasama->dokumen_mou_url);
-            }
+            LayananOtorisasiBerkas::hapusBerkas($mitraKerjasama->dokumen_mou_url);
             $validated['dokumen_mou_url'] = $request->file('dokumen_mou')
-                ->store('akreditasi/mitra', 'public');
+                ->store('akreditasi/mitra', 'local');
         }
 
         $mitraKerjasama->update($validated);
@@ -553,9 +540,7 @@ class AkreditasiAdminController extends Controller
 
     public function hapusMitraKerjasama(MitraKerjasama $mitraKerjasama): RedirectResponse
     {
-        if ($mitraKerjasama->dokumen_mou_url) {
-            Storage::disk('public')->delete($mitraKerjasama->dokumen_mou_url);
-        }
+        LayananOtorisasiBerkas::hapusBerkas($mitraKerjasama->dokumen_mou_url);
         $mitraKerjasama->delete();
 
         return redirect()->route('admin.akreditasi.mitra_kerjasama')
@@ -617,14 +602,14 @@ class AkreditasiAdminController extends Controller
 
         if ($request->hasFile('file_dokumen')) {
             if ($punyaFileLama) {
-                Storage::disk('public')->delete($dokumenLama->file_url);
+                LayananOtorisasiBerkas::hapusBerkas($dokumenLama->file_url);
             }
 
             $file = $request->file('file_dokumen');
             $ekstensiAsli = strtolower((string) $file->getClientOriginalExtension());
             $tipeFile = $ekstensiAsli !== '' ? $ekstensiAsli : strtolower((string) ($file->extension() ?: 'pdf'));
             $ukuran = $file->getSize();
-            $fileUrl = $file->store('akreditasi/dokumen', 'public');
+            $fileUrl = $file->store('akreditasi/dokumen', 'local');
             $adaFileBaru = true;
         }
 
@@ -656,9 +641,7 @@ class AkreditasiAdminController extends Controller
 
     public function hapusDokumen(DokumenAkreditasi $dokumenAkreditasi): RedirectResponse
     {
-        if ($dokumenAkreditasi->file_url) {
-            Storage::disk('public')->delete($dokumenAkreditasi->file_url);
-        }
+        LayananOtorisasiBerkas::hapusBerkas($dokumenAkreditasi->file_url);
         $butir = $dokumenAkreditasi->butir_ke;
         $dokumenAkreditasi->delete();
 

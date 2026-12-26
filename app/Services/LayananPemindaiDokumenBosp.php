@@ -129,20 +129,20 @@ class LayananPemindaiDokumenBosp
                 throw new Exception('Tidak ada halaman yang berhasil dikonversi ke PDF.');
             }
 
-            // Simpan berkas PDF ke disk storage publik Laravel
+            // Simpan berkas PDF ke disk storage privat Laravel (storage/app/private)
             $slugJudul = Str::slug($judulDokumen, '_');
             if (empty($slugJudul)) {
                 $slugJudul = 'scan_dokumen_bosp';
             }
             $namaFilePdf = 'scan_'.$slugJudul.'_'.date('Ymd_His').'_'.Str::random(6).'.pdf';
             $relatifPath = "bosp/lampiran/{$tahunAnggaran}/{$kategori}/{$namaFilePdf}";
-            $fullTargetDir = Storage::disk('public')->path("bosp/lampiran/{$tahunAnggaran}/{$kategori}");
+            $fullTargetDir = Storage::disk('local')->path("bosp/lampiran/{$tahunAnggaran}/{$kategori}");
 
             if (! File::exists($fullTargetDir)) {
                 File::makeDirectory($fullTargetDir, 0755, true);
             }
 
-            $fullTargetPath = Storage::disk('public')->path($relatifPath);
+            $fullTargetPath = Storage::disk('local')->path($relatifPath);
             $pdf->Output('F', $fullTargetPath);
 
             $ukuranByte = File::size($fullTargetPath);

@@ -175,6 +175,7 @@ class PortalMuridTerpaduTest extends TestCase
     public function test_murid_dapat_mengunggah_dan_menghapus_dokumen_saat_belum_dikunci(): void
     {
         Storage::fake('public');
+        Storage::fake('local');
 
         $file = UploadedFile::fake()->create('kartu_keluarga.pdf', 500, 'application/pdf');
 
@@ -201,6 +202,7 @@ class PortalMuridTerpaduTest extends TestCase
     public function test_murid_tidak_dapat_mengunggah_dokumen_jika_berkas_telah_dikunci_tu(): void
     {
         Storage::fake('public');
+        Storage::fake('local');
 
         // Kunci berkas siswa
         $this->siswa->update(['is_dikunci' => true]);

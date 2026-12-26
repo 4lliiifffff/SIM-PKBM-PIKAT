@@ -135,6 +135,7 @@ class AkreditasiTest extends TestCase
     public function test_dapat_menambah_profil_pimpinan(): void
     {
         Storage::fake('public');
+        Storage::fake('local');
 
         $response = $this->actingAs($this->admin)->post(route('admin.akreditasi.profil_pimpinan.simpan'), [
             'nama' => 'Drs. H. Ahmad Sudrajat, M.Pd.',

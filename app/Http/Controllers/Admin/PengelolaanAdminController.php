@@ -11,6 +11,7 @@ use App\Models\MonevInternal;
 use App\Models\ProgramPendidikan;
 use App\Models\RencanaKerja;
 use App\Models\TahunAjaran;
+use App\Services\Keamanan\LayananOtorisasiBerkas;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -47,7 +48,7 @@ class PengelolaanAdminController extends Controller
 
         $dokumenUrl = null;
         if ($request->hasFile('dokumen')) {
-            $dokumenUrl = $request->file('dokumen')->store('akreditasi/rencana-kerja', 'public');
+            $dokumenUrl = $request->file('dokumen')->store('akreditasi/rencana-kerja', 'local');
         }
 
         RencanaKerja::create(array_merge($validated, ['dokumen_url' => $dokumenUrl]));
@@ -68,10 +69,8 @@ class PengelolaanAdminController extends Controller
         ]);
 
         if ($request->hasFile('dokumen')) {
-            if ($rencanaKerja->dokumen_url) {
-                Storage::disk('public')->delete($rencanaKerja->dokumen_url);
-            }
-            $validated['dokumen_url'] = $request->file('dokumen')->store('akreditasi/rencana-kerja', 'public');
+            LayananOtorisasiBerkas::hapusBerkas($rencanaKerja->dokumen_url);
+            $validated['dokumen_url'] = $request->file('dokumen')->store('akreditasi/rencana-kerja', 'local');
         }
 
         $rencanaKerja->update($validated);
@@ -82,9 +81,7 @@ class PengelolaanAdminController extends Controller
 
     public function hapusRencanaKerja(RencanaKerja $rencanaKerja): RedirectResponse
     {
-        if ($rencanaKerja->dokumen_url) {
-            Storage::disk('public')->delete($rencanaKerja->dokumen_url);
-        }
+        LayananOtorisasiBerkas::hapusBerkas($rencanaKerja->dokumen_url);
         $rencanaKerja->delete();
 
         return redirect()->route('admin.akreditasi.pengelolaan.index')
@@ -110,7 +107,7 @@ class PengelolaanAdminController extends Controller
 
         $dokumenUrl = null;
         if ($request->hasFile('dokumen')) {
-            $dokumenUrl = $request->file('dokumen')->store('akreditasi/ikbm', 'public');
+            $dokumenUrl = $request->file('dokumen')->store('akreditasi/ikbm', 'local');
         }
 
         $programIds = $validated['program_ids'] ?? [];
@@ -140,10 +137,8 @@ class PengelolaanAdminController extends Controller
         ]);
 
         if ($request->hasFile('dokumen')) {
-            if ($identifikasiKebutuhanBelajar->dokumen_url) {
-                Storage::disk('public')->delete($identifikasiKebutuhanBelajar->dokumen_url);
-            }
-            $validated['dokumen_url'] = $request->file('dokumen')->store('akreditasi/ikbm', 'public');
+            LayananOtorisasiBerkas::hapusBerkas($identifikasiKebutuhanBelajar->dokumen_url);
+            $validated['dokumen_url'] = $request->file('dokumen')->store('akreditasi/ikbm', 'local');
         }
 
         $identifikasiKebutuhanBelajar->update($validated);
@@ -155,9 +150,7 @@ class PengelolaanAdminController extends Controller
     public function hapusIkbm(IdentifikasiKebutuhanBelajar $identifikasiKebutuhanBelajar): RedirectResponse
     {
         $identifikasiKebutuhanBelajar->programPendidikan()->detach();
-        if ($identifikasiKebutuhanBelajar->dokumen_url) {
-            Storage::disk('public')->delete($identifikasiKebutuhanBelajar->dokumen_url);
-        }
+        LayananOtorisasiBerkas::hapusBerkas($identifikasiKebutuhanBelajar->dokumen_url);
         $identifikasiKebutuhanBelajar->delete();
 
         return redirect()->route('admin.akreditasi.pengelolaan.index')
@@ -181,7 +174,7 @@ class PengelolaanAdminController extends Controller
 
         $dokumentasiUrl = null;
         if ($request->hasFile('dokumentasi')) {
-            $dokumentasiUrl = $request->file('dokumentasi')->store('akreditasi/jadwal', 'public');
+            $dokumentasiUrl = $request->file('dokumentasi')->store('akreditasi/jadwal', 'local');
         }
 
         JadwalKegiatan::create(array_merge($validated, ['dokumentasi_url' => $dokumentasiUrl]));
@@ -204,10 +197,8 @@ class PengelolaanAdminController extends Controller
         ]);
 
         if ($request->hasFile('dokumentasi')) {
-            if ($jadwalKegiatan->dokumentasi_url) {
-                Storage::disk('public')->delete($jadwalKegiatan->dokumentasi_url);
-            }
-            $validated['dokumentasi_url'] = $request->file('dokumentasi')->store('akreditasi/jadwal', 'public');
+            LayananOtorisasiBerkas::hapusBerkas($jadwalKegiatan->dokumentasi_url);
+            $validated['dokumentasi_url'] = $request->file('dokumentasi')->store('akreditasi/jadwal', 'local');
         }
 
         $jadwalKegiatan->update($validated);
@@ -218,9 +209,7 @@ class PengelolaanAdminController extends Controller
 
     public function hapusJadwal(JadwalKegiatan $jadwalKegiatan): RedirectResponse
     {
-        if ($jadwalKegiatan->dokumentasi_url) {
-            Storage::disk('public')->delete($jadwalKegiatan->dokumentasi_url);
-        }
+        LayananOtorisasiBerkas::hapusBerkas($jadwalKegiatan->dokumentasi_url);
         $jadwalKegiatan->delete();
 
         return redirect()->route('admin.akreditasi.pengelolaan.index')
@@ -244,7 +233,7 @@ class PengelolaanAdminController extends Controller
 
         $laporanUrl = null;
         if ($request->hasFile('laporan')) {
-            $laporanUrl = $request->file('laporan')->store('akreditasi/monev', 'public');
+            $laporanUrl = $request->file('laporan')->store('akreditasi/monev', 'local');
         }
 
         MonevInternal::create(array_merge($validated, ['laporan_url' => $laporanUrl]));
@@ -267,10 +256,8 @@ class PengelolaanAdminController extends Controller
         ]);
 
         if ($request->hasFile('laporan')) {
-            if ($monevInternal->laporan_url) {
-                Storage::disk('public')->delete($monevInternal->laporan_url);
-            }
-            $validated['laporan_url'] = $request->file('laporan')->store('akreditasi/monev', 'public');
+            LayananOtorisasiBerkas::hapusBerkas($monevInternal->laporan_url);
+            $validated['laporan_url'] = $request->file('laporan')->store('akreditasi/monev', 'local');
         }
 
         $monevInternal->update($validated);
@@ -281,9 +268,7 @@ class PengelolaanAdminController extends Controller
 
     public function hapusMonev(MonevInternal $monevInternal): RedirectResponse
     {
-        if ($monevInternal->laporan_url) {
-            Storage::disk('public')->delete($monevInternal->laporan_url);
-        }
+        LayananOtorisasiBerkas::hapusBerkas($monevInternal->laporan_url);
         $monevInternal->delete();
 
         return redirect()->route('admin.akreditasi.pengelolaan.index')

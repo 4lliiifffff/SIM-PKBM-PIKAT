@@ -159,6 +159,7 @@ class PortalTutorTerpaduTest extends TestCase
     public function test_tutor_dapat_melihat_dan_mengunggah_bahan_ajar(): void
     {
         Storage::fake('public');
+        Storage::fake('local');
 
         $responseIndex = $this->actingAs($this->tutor)->get(route('tutor.bahan_ajar.index'));
         $responseIndex->assertStatus(200);

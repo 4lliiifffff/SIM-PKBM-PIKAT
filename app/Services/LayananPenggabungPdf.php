@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Services;
 
+use App\Services\Keamanan\LayananOtorisasiBerkas;
 use Exception;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Storage;
@@ -174,8 +175,8 @@ class LayananPenggabungPdf
 
         // 2. Gabungkan Halaman Berkas PDF yang Diunggah
         foreach ($daftarBerkas as $berkas) {
-            $fullPath = storage_path('app/public/'.$berkas['path']);
-            if (! File::exists($fullPath)) {
+            $fullPath = LayananOtorisasiBerkas::pathFisik((string) ($berkas['path'] ?? ''));
+            if ($fullPath === null || ! File::exists($fullPath)) {
                 continue;
             }
 
@@ -198,14 +199,10 @@ class LayananPenggabungPdf
             }
         }
 
-        // 3. Simpan Hasil Kompilasi Bundel PDF ke Storage
+        // 3. Simpan Hasil Kompilasi Bundel PDF ke Storage Privat (disk local)
         $namaFile = "bosp/bundel/LPJ_{$metadata['tahun']}_LENGKAP.pdf";
-        $outputDir = storage_path('app/public/bosp/bundel');
-        if (! File::isDirectory($outputDir)) {
-            File::makeDirectory($outputDir, 0755, true);
-        }
-
-        $fullOutputPath = storage_path('app/public/'.$namaFile);
+        Storage::disk('local')->makeDirectory('bosp/bundel');
+        $fullOutputPath = Storage::disk('local')->path($namaFile);
         $pdf->Output('F', $fullOutputPath);
 
         $ukuranByte = (int) File::size($fullOutputPath);
