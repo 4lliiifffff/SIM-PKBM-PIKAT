@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace Tests\Feature;
 
-use App\Models\Pengguna;
+use App\Models\AkunKeuangan;
+use App\Models\KeuanganKantongKas;
 use App\Models\Murid;
+use App\Models\Pengguna;
 use App\Models\TagihanEntitasTujuan;
 use App\Models\TagihanPembayaran;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -198,5 +200,74 @@ class TagihanEntitasTujuanCrudTest extends TestCase
         $this->assertDatabaseMissing('tagihan_entitas_tujuan', [
             'id' => $entitas->id,
         ]);
+    }
+
+    public function test_rekening_masuk_kas_sekolah_otomatis_membuat_kantong_bku_dan_coa_serta_anti_duplikasi(): void
+    {
+        // 1. Tambah bank baru bertanda masuk_kas_sekolah=1 tanpa memilih kantong_kas_id -> otomatis buat kantong BKU + COA 11xx
+        $this->actingAs($this->admin)->post(route('admin.keuangan.tagihan.entitas.store'), [
+            'nama_entitas' => 'PKBM Pintar Berbakat (BCA)',
+            'nama_bank' => 'Bank BCA',
+            'nomor_rekening' => '7778889990',
+            'atas_nama' => 'PKBM Pintar Berbakat',
+            'masuk_kas_sekolah' => '1',
+            'is_aktif' => '1',
+        ])->assertRedirect(route('admin.keuangan.tagihan.index'));
+
+        $entitasBca = TagihanEntitasTujuan::where('nomor_rekening', '7778889990')->firstOrFail();
+        $this->assertNotNull($entitasBca->kantong_kas_id);
+
+        $kantongBca = KeuanganKantongKas::findOrFail($entitasBca->kantong_kas_id);
+        $this->assertSame('bank', $kantongBca->kelompok);
+        $this->assertSame('Bank BCA', $kantongBca->nama_bank);
+        $this->assertSame('7778889990', $kantongBca->nomor_rekening);
+        $this->assertNotNull($kantongBca->akun_keuangan_id);
+        $this->assertTrue(AkunKeuangan::where('id', $kantongBca->akun_keuangan_id)->exists());
+
+        // Langsung tampil di halaman Keuangan BKU & Cetak Laporan sebagai Sumber Dana Bank
+        $this->actingAs($this->admin)->get(route('admin.keuangan.index'))
+            ->assertStatus(200)
+            ->assertSee('7778889990');
+
+        // 2. Tambah entitas lain dengan nomor rekening sama -> menautkan ke kantong yang ada (anti-duplikasi)
+        $jumlahKantongSebelum = KeuanganKantongKas::count();
+        $this->actingAs($this->admin)->post(route('admin.keuangan.tagihan.entitas.store'), [
+            'nama_entitas' => 'Penerimaan Modul BCA',
+            'nama_bank' => 'Bank BCA',
+            'nomor_rekening' => '777-888-9990',
+            'atas_nama' => 'PKBM Pintar Berbakat',
+            'masuk_kas_sekolah' => '1',
+            'is_aktif' => '1',
+        ])->assertRedirect();
+
+        $entitasBca2 = TagihanEntitasTujuan::where('nama_entitas', 'Penerimaan Modul BCA')->firstOrFail();
+        $this->assertSame($kantongBca->id, $entitasBca2->kantong_kas_id);
+        $this->assertSame($jumlahKantongSebelum, KeuanganKantongKas::count());
+
+        // 3. Rekening Non-BKU (Yayasan: masuk_kas_sekolah = 0) TIDAK boleh membuat kantong di BKU
+        $this->actingAs($this->admin)->post(route('admin.keuangan.tagihan.entitas.store'), [
+            'nama_entitas' => 'Yayasan Mandiri Khusus',
+            'nama_bank' => 'Bank Mandiri',
+            'nomor_rekening' => '1300099988877',
+            'atas_nama' => 'Mitra Sauyunan',
+            'is_aktif' => '1',
+        ])->assertRedirect();
+
+        $entitasYayasan = TagihanEntitasTujuan::where('nomor_rekening', '1300099988877')->firstOrFail();
+        $this->assertFalse($entitasYayasan->masuk_kas_sekolah);
+        $this->assertNull($entitasYayasan->kantong_kas_id);
+        $this->assertSame($jumlahKantongSebelum, KeuanganKantongKas::count());
+
+        // 4. Mematikan masuk_kas_sekolah pada entitas BCA ke-2 -> melepas tautan kantong tanpa menghapus kantong BKU
+        $this->actingAs($this->admin)->put(route('admin.keuangan.tagihan.entitas.update', $entitasBca2), [
+            'nama_entitas' => 'Penerimaan Modul BCA',
+            'nama_bank' => 'Bank BCA',
+            'nomor_rekening' => '777-888-9990',
+            'atas_nama' => 'PKBM Pintar Berbakat',
+            'is_aktif' => '1',
+        ])->assertRedirect();
+
+        $this->assertNull($entitasBca2->fresh()->kantong_kas_id);
+        $this->assertDatabaseHas('keuangan_kantong_kas', ['id' => $kantongBca->id]);
     }
 }

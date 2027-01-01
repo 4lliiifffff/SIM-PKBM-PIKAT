@@ -473,7 +473,12 @@
                 <input type="text" name="nomor_rekening" x-model="entitasNorek" required placeholder="Nomor Rekening *" class="w-full px-3 py-2 min-h-[42px] rounded-xl border border-slate-300 font-mono text-xs">
                 <input type="text" name="atas_nama" x-model="entitasAtasNama" required placeholder="Atas Nama *" class="w-full px-3 py-2 min-h-[42px] rounded-xl border border-slate-300 text-xs">
             </div>
-            <x-komponen.ui.dropdown-searchable name="kantong_kas_id" id="entitas-kantong-kas" label="Tautkan ke Sumber Dana Keuangan (Opsional)" :opsi="$opsiKantongOpsional" value="" ukuran="md" />
+            <div>
+                <x-komponen.ui.dropdown-searchable name="kantong_kas_id" id="entitas-kantong-kas" label="Tautkan ke Sumber Dana Keuangan (Opsional)" :opsi="$opsiKantongOpsional" value="" ukuran="md" />
+                <p class="mt-1 text-[11px] text-slate-500">
+                    Jika dibiarkan kosong dan centang <strong>Masuk Kas Sekolah (BKU)</strong> aktif, sistem otomatis membuatkan atau menautkan kantong Bank tersebut di BKU beserta akun COA-nya.
+                </p>
+            </div>
             <div class="flex flex-wrap gap-4 text-xs">
                 <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" name="masuk_kas_sekolah" value="1" x-model="entitasMasukKas" class="rounded"><span>Masuk Kas Sekolah (BKU)</span></label>
                 <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" name="is_aktif" value="1" x-model="entitasAktif" class="rounded"><span>Aktif</span></label>

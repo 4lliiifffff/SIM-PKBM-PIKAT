@@ -1247,13 +1247,21 @@ class TagihanAdminController extends Controller
         $validated['is_aktif'] = $request->boolean('is_aktif', true);
         $urutanDiminta = $request->filled('urutan') ? (int) $request->input('urutan') : null;
 
-        DB::transaction(function () use ($validated, $urutanDiminta): void {
+        $kantongDipilihId = $request->filled('kantong_kas_id') ? (int) $request->input('kantong_kas_id') : null;
+        $kantongTersinkron = null;
+
+        DB::transaction(function () use ($validated, $urutanDiminta, $kantongDipilihId, &$kantongTersinkron): void {
             $validated['urutan'] = LayananUrutan::siapkanUrutanSimpan(TagihanEntitasTujuan::class, $urutanDiminta);
-            TagihanEntitasTujuan::create($validated);
+            $entitasBaru = TagihanEntitasTujuan::create($validated);
+            $kantongTersinkron = KeuanganKantongKas::sinkronkanDariEntitasTagihan($entitasBaru, $kantongDipilihId);
         });
 
+        $infoBku = $kantongTersinkron
+            ? " dan otomatis tersinkron ke Sumber Dana BKU ({$kantongTersinkron->nama})."
+            : '.';
+
         return redirect()->route('admin.keuangan.tagihan.index')
-            ->with('success', "Rekening entitas {$validated['nama_entitas']} berhasil ditambahkan.");
+            ->with('success', "Rekening entitas {$validated['nama_entitas']} berhasil ditambahkan{$infoBku}");
     }
 
     /**
@@ -1282,7 +1290,10 @@ class TagihanAdminController extends Controller
         $validated['is_aktif'] = $request->boolean('is_aktif');
         $urutanDiminta = $request->filled('urutan') ? (int) $request->input('urutan') : (int) $entitas->urutan;
 
-        DB::transaction(function () use ($entitas, $validated, $urutanDiminta): void {
+        $kantongDipilihId = $request->filled('kantong_kas_id') ? (int) $request->input('kantong_kas_id') : null;
+        $kantongTersinkron = null;
+
+        DB::transaction(function () use ($entitas, $validated, $urutanDiminta, $kantongDipilihId, &$kantongTersinkron): void {
             $validated['urutan'] = LayananUrutan::siapkanUrutanSimpan(
                 TagihanEntitasTujuan::class,
                 $urutanDiminta,
@@ -1290,10 +1301,15 @@ class TagihanAdminController extends Controller
                 $entitas->id
             );
             $entitas->update($validated);
+            $kantongTersinkron = KeuanganKantongKas::sinkronkanDariEntitasTagihan($entitas->fresh(), $kantongDipilihId);
         });
 
+        $infoBku = $kantongTersinkron
+            ? " (tersinkron ke Sumber Dana BKU: {$kantongTersinkron->nama})."
+            : '.';
+
         return redirect()->route('admin.keuangan.tagihan.index')
-            ->with('success', "Rekening entitas {$entitas->nama_entitas} berhasil diperbarui.");
+            ->with('success', "Rekening entitas {$entitas->nama_entitas} berhasil diperbarui{$infoBku}");
     }
 
     /**

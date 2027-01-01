@@ -47,6 +47,13 @@ class PelunasanTagihanService
             }
         }
 
+        if ($entitas && $entitas->masuk_kas_sekolah) {
+            $tersinkron = KeuanganKantongKas::sinkronkanDariEntitasTagihan($entitas);
+            if ($tersinkron) {
+                return $tersinkron;
+            }
+        }
+
         if ($entitas && ! empty($entitas->nama_bank)) {
             $cocokBank = KeuanganKantongKas::where('is_aktif', true)
                 ->where('nama_bank', 'like', '%'.$entitas->nama_bank.'%')

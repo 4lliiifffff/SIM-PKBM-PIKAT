@@ -174,4 +174,132 @@ class KeuanganKantongKas extends Model
 
         return $akunBaru;
     }
+
+    /**
+     * Sinkronisasi otomatis satu pintu dari Rekening Entitas Tagihan ke Kantong Sumber Dana BKU + COA 11xx.
+     * - Jika `masuk_kas_sekolah = false` (misal Yayasan): lepas tautan BKU tanpa membuat kantong baru.
+     * - Jika `masuk_kas_sekolah = true`: gunakan pilihan eksplisit Admin, atau cocokkan rekening/bank eksisting
+     *   (anti-duplikasi), atau otomatis buatkan kantong Bank baru beserta akun COA 11xx agar langsung tersedia di BKU & Laporan.
+     */
+    public static function sinkronkanDariEntitasTagihan(TagihanEntitasTujuan $entitas, ?int $kantongDipilihId = null): ?self
+    {
+        if (! $entitas->masuk_kas_sekolah) {
+            if ($entitas->kantong_kas_id !== null) {
+                $entitas->forceFill(['kantong_kas_id' => null])->saveQuietly();
+            }
+
+            return null;
+        }
+
+        $normalisasiNorek = static fn (?string $nilai): string => strtolower((string) preg_replace('/[^0-9a-zA-Z]/', '', trim((string) $nilai)));
+        $norekEntitas = $normalisasiNorek($entitas->nomor_rekening);
+        $bankEntitas = trim((string) $entitas->nama_bank);
+        $namaEntitas = trim((string) $entitas->nama_entitas);
+        $atasNamaEntitas = trim((string) $entitas->atas_nama);
+
+        $kantong = null;
+        $dipilihEksplisit = false;
+
+        if ($kantongDipilihId) {
+            $kantong = static::find($kantongDipilihId);
+            $dipilihEksplisit = $kantong !== null;
+        }
+
+        // Jika tidak dipilih eksplisit saat update, cek apakah entitas sudah punya kantong bank tertaut
+        if (! $kantong && $entitas->kantong_kas_id) {
+            $kantong = static::find($entitas->kantong_kas_id);
+        }
+
+        // Pencocokan anti-duplikasi terhadap kantong Bank eksisting (nomor rekening sama, atau nama bank sama tanpa bentrok norek)
+        if (! $kantong) {
+            $kandidatBank = static::where('kelompok', self::KELOMPOK_BANK)->orderBy('urutan')->orderBy('id')->get();
+
+            if ($norekEntitas !== '') {
+                $kantong = $kandidatBank->first(
+                    fn (self $k): bool => $normalisasiNorek($k->nomor_rekening) === $norekEntitas
+                );
+            }
+
+            if (! $kantong && $bankEntitas !== '') {
+                $bankLower = mb_strtolower($bankEntitas);
+                $kantong = $kandidatBank->first(function (self $k) use ($bankLower, $norekEntitas, $normalisasiNorek): bool {
+                    $kBank = mb_strtolower(trim((string) $k->nama_bank));
+                    $kNorek = $normalisasiNorek($k->nomor_rekening);
+
+                    return $kBank !== '' && $kBank === $bankLower && ($kNorek === '' || $norekEntitas === '' || $kNorek === $norekEntitas);
+                });
+            }
+        }
+
+        if ($kantong) {
+            // Perbarui metadata kantong bank jika terhubung eksklusif ke entitas ini (atau kolom kantong masih kosong)
+            if ($kantong->kelompok === self::KELOMPOK_BANK && ! $dipilihEksplisit) {
+                $jumlahEntitasLain = TagihanEntitasTujuan::where('kantong_kas_id', $kantong->id)
+                    ->where('id', '!=', $entitas->id)
+                    ->count();
+
+                $perubahanKantong = [];
+                if ($jumlahEntitasLain === 0) {
+                    if ($bankEntitas !== '' && $kantong->nama_bank !== $bankEntitas) {
+                        $perubahanKantong['nama_bank'] = $bankEntitas;
+                    }
+                    if ($entitas->nomor_rekening && $kantong->nomor_rekening !== $entitas->nomor_rekening) {
+                        $perubahanKantong['nomor_rekening'] = $entitas->nomor_rekening;
+                    }
+                    if ($atasNamaEntitas !== '' && $kantong->atas_nama !== $atasNamaEntitas) {
+                        $perubahanKantong['atas_nama'] = $atasNamaEntitas;
+                    }
+                } else {
+                    if (empty($kantong->nomor_rekening) && ! empty($entitas->nomor_rekening)) {
+                        $perubahanKantong['nomor_rekening'] = $entitas->nomor_rekening;
+                    }
+                    if (empty($kantong->atas_nama) && $atasNamaEntitas !== '') {
+                        $perubahanKantong['atas_nama'] = $atasNamaEntitas;
+                    }
+                }
+
+                if (! empty($perubahanKantong)) {
+                    $kantong->update($perubahanKantong);
+                }
+            }
+
+            $akun = $kantong->pastikanAkunCoa();
+            if ($akun && ! $akun->is_system_core && $kantong->kelompok === self::KELOMPOK_BANK) {
+                $namaAkunBaru = $kantong->nama_lengkap;
+                if ($akun->nama_akun !== $namaAkunBaru) {
+                    $akun->update(['nama_akun' => $namaAkunBaru]);
+                }
+            }
+
+            if ((int) $entitas->kantong_kas_id !== (int) $kantong->id) {
+                $entitas->forceFill(['kantong_kas_id' => $kantong->id])->saveQuietly();
+            }
+
+            return $kantong;
+        }
+
+        // Belum ada kantong bank yang cocok -> buat otomatis di BKU beserta akun COA 11xx
+        $labelKantong = ($bankEntitas !== '' && stripos($namaEntitas, $bankEntitas) === false)
+            ? Str::limit("{$bankEntitas} - {$namaEntitas}", 120, '')
+            : Str::limit($namaEntitas !== '' ? $namaEntitas : $bankEntitas, 120, '');
+
+        $kantongBaru = static::create([
+            'kode' => static::buatKodeUnik($bankEntitas !== '' ? "{$bankEntitas} {$namaEntitas}" : $namaEntitas),
+            'nama' => $labelKantong,
+            'kelompok' => self::KELOMPOK_BANK,
+            'nama_bank' => $bankEntitas !== '' ? $bankEntitas : null,
+            'nomor_rekening' => $entitas->nomor_rekening ?: null,
+            'atas_nama' => $atasNamaEntitas !== '' ? $atasNamaEntitas : null,
+            'saldo_awal' => 0,
+            'deskripsi' => "Dibuat otomatis dari rekening tagihan {$namaEntitas}.",
+            'is_default' => false,
+            'is_aktif' => (bool) $entitas->is_aktif,
+            'urutan' => ((int) static::max('urutan')) + 1,
+        ]);
+
+        $kantongBaru->pastikanAkunCoa();
+        $entitas->forceFill(['kantong_kas_id' => $kantongBaru->id])->saveQuietly();
+
+        return $kantongBaru;
+    }
 }
