@@ -42,6 +42,9 @@
             </p>
         </div>
         <div class="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-2 w-full lg:w-auto">
+            <x-komponen.ui.tombol tautan="{{ route('kepala_sekolah.keuangan.ekspor_excel', array_filter(['tahun' => $tahun, 'bulan' => $bulan, 'mode' => $bulan ? 'bulan' : 'tahun', 'jenis' => 'bku'])) }}" varian="emerald" ukuran="sm" ikon="download" kelas="w-full sm:w-auto justify-center min-h-[44px]">
+                Ekspor Excel (.xlsx)
+            </x-komponen.ui.tombol>
             <x-komponen.ui.tombol tautan="{{ route('kepala_sekolah.keuangan.cetak_laporan', array_filter(['tahun' => $tahun, 'bulan' => $bulan, 'mode' => $bulan ? 'bulan' : 'tahun', 'jenis' => 'bku'])) }}" target="_blank" varian="primary" ukuran="sm" ikon="printer" kelas="w-full sm:w-auto justify-center min-h-[44px]">
                 Cetak BKU (A4)
             </x-komponen.ui.tombol>
@@ -118,6 +121,30 @@
         ])
     </div>
 
+    {{-- Posisi Saldo per Sumber Dana (Kas Kecil, Kas Besar, Bank BNI, Bank BJB) --}}
+    @if(!empty($ringkasanKeuangan['ringkasan_kantong']['daftar']))
+        <div class="bg-white border border-surface-border rounded-2xl p-4 sm:p-5 mb-6 shadow-xs space-y-3">
+            <div class="flex items-center justify-between gap-2">
+                <h2 class="text-xs sm:text-sm font-bold text-ink-900">Posisi Saldo per Sumber Dana (Kas Kecil, Kas Besar &amp; Rekening Bank)</h2>
+                <span class="text-[11px] font-mono font-bold text-slate-600">Total: Rp {{ number_format((float) ($ringkasanKeuangan['ringkasan_kantong']['grand_total']['saldo_akhir'] ?? 0), 0, ',', '.') }}</span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                @foreach($ringkasanKeuangan['ringkasan_kantong']['daftar'] as $ktg)
+                    <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
+                        <div class="flex items-center justify-between gap-1">
+                            <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded {{ $ktg['kelompok'] === 'bank' ? 'bg-sky-50 text-sky-800 border border-sky-200' : 'bg-amber-50 text-amber-800 border border-amber-200' }}">
+                                {{ $ktg['label_ringkas'] }}
+                            </span>
+                            <span class="text-[10px] font-mono text-slate-400">COA {{ $ktg['kode_akun'] }}</span>
+                        </div>
+                        <div class="text-xs font-bold text-slate-900 truncate">{{ $ktg['nama'] }}</div>
+                        <div class="text-base font-black font-mono text-slate-900">Rp {{ number_format((float) $ktg['saldo_akhir'], 0, ',', '.') }}</div>
+                    </div>
+                @endforeach
+            </div>
+        </div>
+    @endif
+
     @if(($ringkasanKeuangan['murid_ditangguhkan_tagihan'] ?? 0) > 0 || ($ringkasanKeuangan['tagihan_menunggu_verifikasi'] ?? 0) > 0)
         <div class="mb-6 p-4 rounded-2xl bg-amber-50 border border-amber-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-amber-950">
             <div class="flex items-start gap-2.5">
@@ -175,6 +202,7 @@
                     <thead class="bg-slate-50 border-b border-surface-border text-muted-500 font-bold uppercase tracking-wider">
                         <tr>
                             <th class="py-3 px-4">Tanggal &amp; Nomor</th>
+                            <th class="py-3 px-4">Sumber Dana</th>
                             <th class="py-3 px-4">Kategori &amp; Uraian</th>
                             <th class="py-3 px-4">Pihak / Pencatat</th>
                             <th class="py-3 px-4 text-center">Jenis</th>
@@ -188,6 +216,9 @@
                                 <td class="py-3 px-4 font-mono">
                                     <div class="font-bold text-ink-900">{{ $trx->tanggal ? $trx->tanggal->format('d/m/Y') : '-' }}</div>
                                     <div class="text-[11px] text-muted-500">{{ $trx->nomor_transaksi }}</div>
+                                </td>
+                                <td class="py-3 px-4">
+                                    <span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-navy-50 text-navy-800 border border-navy-100">{{ $trx->label_kantong }}</span>
                                 </td>
                                 <td class="py-3 px-4">
                                     <div class="font-bold text-ink-900">{{ $trx->kategoriLabel?->nama_label ?? ($trx->label_kategori ?: '-') }}</div>
@@ -335,12 +366,15 @@
             @endif
         </div>
 
-    {{-- TAB 3: TAGIHAN SPP MURID --}}
+    {{-- TAB 3: TAGIHAN SEMESTER & SPP PER MURID --}}
     @elseif($tab === 'tagihan')
-        <div class="bg-white border border-surface-border rounded-3xl p-5 sm:p-6 shadow-xs">
-            <div class="flex items-center justify-between mb-4">
-                <h2 class="text-sm font-bold text-ink-900">Monitoring Tagihan Pendidikan / SPP Murid</h2>
-                <span class="text-xs font-mono font-bold text-slate-500">{{ $tagihanList->total() }} Tagihan</span>
+        <div class="bg-white border border-surface-border rounded-3xl p-5 sm:p-6 shadow-xs space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div>
+                    <h2 class="text-sm font-bold text-ink-900">Ringkasan Tagihan Semester (3 Bln) &amp; SPP (6 Bln) per Murid</h2>
+                    <p class="text-xs text-muted-500 mt-0.5">Tampilan konsolidasi per murid agar lebih cepat dipindai tanpa deretan baris ganda.</p>
+                </div>
+                <span class="text-xs font-mono font-bold text-slate-500">{{ ($rekapTagihanMurid ?? collect())->count() }} Murid Tertagih</span>
             </div>
 
             {{-- Desktop Table --}}
@@ -348,28 +382,50 @@
                 <table class="w-full text-left text-xs border-collapse">
                     <thead class="bg-slate-50 border-b border-surface-border text-muted-500 font-bold uppercase tracking-wider">
                         <tr>
-                            <th class="py-3 px-4">Nomor &amp; Murid</th>
-                            <th class="py-3 px-4">Judul Tagihan</th>
-                            <th class="py-3 px-4 text-right">Tagihan</th>
+                            <th class="py-3 px-4">Murid &amp; Status Akun</th>
+                            <th class="py-3 px-4">Semester (3 Bln: 50/25/25)</th>
+                            <th class="py-3 px-4">SPP (6 Bln)</th>
                             <th class="py-3 px-4 text-right">Terbayar</th>
                             <th class="py-3 px-4 text-right">Sisa Piutang</th>
-                            <th class="py-3 px-4 text-center">Status</th>
+                            <th class="py-3 px-4 text-right">Tunggakan</th>
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-surface-border">
-                        @forelse($tagihanList as $tg)
+                        @forelse($rekapTagihanMurid ?? collect() as $row)
+                            @php $m = $row['murid']; @endphp
                             <tr class="hover:bg-slate-50/50">
                                 <td class="py-3 px-4">
-                                    <div class="font-bold text-ink-900">{{ $tg->murid?->nama_lengkap ?? 'Murid' }}</div>
-                                    <div class="text-[11px] font-mono text-muted-500">{{ $tg->nomor_tagihan }}</div>
+                                    <div class="font-bold text-ink-900">{{ $m->nama_lengkap }}</div>
+                                    <div class="text-[11px] text-muted-500">{{ $m->program_pendidikan }} (Kelas {{ $m->tingkat_kelas ?? '-' }})</div>
+                                    <div class="mt-1">
+                                        @if($row['ditangguhkan'])
+                                            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-50 text-rose-700 border border-rose-200">Ditangguhkan</span>
+                                        @elseif($row['dispensasi'])
+                                            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-800 border border-amber-200">Dispensasi</span>
+                                        @else
+                                            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">Aktif</span>
+                                        @endif
+                                    </div>
                                 </td>
-                                <td class="py-3 px-4 text-slate-700">{{ $tg->judul_tagihan ?: ($tg->kategoriLabel?->nama_label ?? '-') }}</td>
-                                <td class="py-3 px-4 text-right font-mono">Rp {{ number_format((float) $tg->nominal_tagihan, 0, ',', '.') }}</td>
-                                <td class="py-3 px-4 text-right font-mono text-emerald-700">Rp {{ number_format((float) $tg->total_terbayar, 0, ',', '.') }}</td>
-                                <td class="py-3 px-4 text-right font-mono font-bold text-rose-700">Rp {{ number_format((float) $tg->sisa_tagihan, 0, ',', '.') }}</td>
-                                <td class="py-3 px-4 text-center">
-                                    <span class="px-2 py-0.5 rounded-full text-[10px] font-bold border bg-slate-100 text-slate-800 border-slate-200">{{ $tg->label_status }}</span>
+                                <td class="py-3 px-4">
+                                    @if($row['rincian_semester'])
+                                        <span class="font-bold text-slate-900">{{ $row['rincian_semester']['bulan_lunas'] }}/{{ $row['rincian_semester']['total_bulan_aktif'] }} Lunas</span>
+                                        <div class="text-[11px] font-mono text-slate-500">Sisa Rp {{ number_format($row['rincian_semester']['sisa_semester'], 0, ',', '.') }}</div>
+                                    @else
+                                        <span class="text-slate-400">-</span>
+                                    @endif
                                 </td>
+                                <td class="py-3 px-4">
+                                    @if($row['rincian_spp'])
+                                        <span class="font-bold text-slate-900">{{ $row['rincian_spp']['bulan_lunas'] }}/{{ $row['rincian_spp']['total_bulan_aktif'] }} Lunas</span>
+                                        <div class="text-[11px] font-mono text-slate-500">Sisa Rp {{ number_format($row['rincian_spp']['sisa_semester'], 0, ',', '.') }}</div>
+                                    @else
+                                        <span class="text-slate-400">-</span>
+                                    @endif
+                                </td>
+                                <td class="py-3 px-4 text-right font-mono text-emerald-700 font-bold">Rp {{ number_format($row['total_terbayar'], 0, ',', '.') }}</td>
+                                <td class="py-3 px-4 text-right font-mono font-bold text-slate-900">Rp {{ number_format($row['sisa_kewajiban'], 0, ',', '.') }}</td>
+                                <td class="py-3 px-4 text-right font-mono font-bold {{ $row['tunggakan'] > 0 ? 'text-rose-700' : 'text-slate-400' }}">Rp {{ number_format($row['tunggakan'], 0, ',', '.') }}</td>
                             </tr>
                         @empty
                             <tr><td colspan="6" class="py-8 text-center text-muted-500">Belum ada tagihan pendidikan aktif.</td></tr>
@@ -380,19 +436,23 @@
 
             {{-- Mobile Cards --}}
             <div class="block md:hidden space-y-2.5">
-                @forelse($tagihanList as $tg)
-                    <div class="p-3.5 rounded-2xl border border-surface-border bg-slate-50/70 space-y-1.5">
+                @forelse($rekapTagihanMurid ?? collect() as $row)
+                    @php $m = $row['murid']; @endphp
+                    <div class="p-3.5 rounded-2xl border border-surface-border bg-slate-50/70 space-y-2">
                         <div class="flex items-start justify-between gap-2">
                             <div>
-                                <div class="text-xs font-bold text-ink-900">{{ $tg->murid?->nama_lengkap ?? 'Murid' }}</div>
-                                <div class="text-[11px] font-mono text-muted-500">{{ $tg->nomor_tagihan }}</div>
+                                <div class="text-xs font-bold text-ink-900">{{ $m->nama_lengkap }}</div>
+                                <div class="text-[11px] text-muted-500">{{ $m->program_pendidikan }} (Kelas {{ $m->tingkat_kelas ?? '-' }})</div>
                             </div>
-                            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-white border border-slate-200">{{ $tg->label_status }}</span>
+                            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold {{ $row['ditangguhkan'] ? 'bg-rose-50 text-rose-700 border border-rose-200' : 'bg-emerald-50 text-emerald-700 border border-emerald-200' }}">
+                                {{ $row['ditangguhkan'] ? 'Ditangguhkan' : 'Aktif' }}
+                            </span>
                         </div>
-                        <div class="text-xs text-slate-600">{{ $tg->judul_tagihan ?: ($tg->kategoriLabel?->nama_label ?? '-') }}</div>
-                        <div class="flex items-center justify-between text-[11px] font-mono pt-1 border-t border-slate-200">
-                            <span>Tagihan: Rp {{ number_format((float) $tg->nominal_tagihan, 0, ',', '.') }}</span>
-                            <span class="font-bold text-rose-700">Sisa: Rp {{ number_format((float) $tg->sisa_tagihan, 0, ',', '.') }}</span>
+                        <div class="grid grid-cols-2 gap-2 text-[11px] font-mono pt-1 border-t border-slate-200">
+                            <div>Sem 3 Bln: <strong>{{ $row['rincian_semester'] ? $row['rincian_semester']['bulan_lunas'] . '/' . $row['rincian_semester']['total_bulan_aktif'] : '-' }}</strong></div>
+                            <div>SPP 6 Bln: <strong>{{ $row['rincian_spp'] ? $row['rincian_spp']['bulan_lunas'] . '/' . $row['rincian_spp']['total_bulan_aktif'] : '-' }}</strong></div>
+                            <div>Sisa: <strong>Rp {{ number_format($row['sisa_kewajiban'], 0, ',', '.') }}</strong></div>
+                            <div class="{{ $row['tunggakan'] > 0 ? 'text-rose-700 font-bold' : '' }}">Tunggakan: Rp {{ number_format($row['tunggakan'], 0, ',', '.') }}</div>
                         </div>
                     </div>
                 @empty
@@ -401,10 +461,6 @@
                     </div>
                 @endforelse
             </div>
-
-            @if($tagihanList->hasPages())
-                <div class="mt-4">{{ $tagihanList->links() }}</div>
-            @endif
         </div>
 
     {{-- TAB 4: PENGGAJIAN TUTOR --}}

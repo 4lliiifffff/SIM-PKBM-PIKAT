@@ -91,7 +91,7 @@ class TagihanPembayaranOrangTuaTest extends TestCase
     {
         $response = $this->actingAs($this->admin)->get(route('admin.keuangan.tagihan.index'));
         $response->assertStatus(200);
-        $response->assertSee('Tagihan Murid & Administrasi', false);
+        $response->assertSee('Tagihan Murid (Semester &amp; SPP)', false);
     }
 
     public function test_admin_dapat_menerbitkan_tagihan_baru(): void
@@ -112,7 +112,7 @@ class TagihanPembayaranOrangTuaTest extends TestCase
         $response = $this->actingAs($this->admin)
             ->post(route('admin.keuangan.tagihan.store'), $payload);
 
-        $response->assertRedirect(route('admin.keuangan.tagihan.index'));
+        $response->assertRedirect(route('admin.keuangan.tagihan.index', ['tab' => 'rincian']));
         $this->assertDatabaseHas('tagihan_pembayaran', [
             'peserta_didik_id' => $this->siswa->id,
             'judul_tagihan' => 'SPP Bulan Oktober 2026',
@@ -172,13 +172,13 @@ class TagihanPembayaranOrangTuaTest extends TestCase
                 'catatan_pembayar' => 'Sudah ditransfer via mobile banking.',
             ]);
 
-        $response->assertRedirect(route('orangtua.tagihan.index'));
+        $response->assertRedirect(route('orangtua.tagihan.index', ['anak_id' => $this->siswa->id]));
 
         $tagihanSegar = $tagihan->fresh();
         $this->assertEquals('menunggu_konfirmasi', $tagihanSegar->status);
         $this->assertEquals(250000, $tagihanSegar->nominal_dibayar);
         $this->assertNotNull($tagihanSegar->file_bukti_bayar);
-        Storage::disk('public')->assertExists($tagihanSegar->file_bukti_bayar);
+        Storage::disk('local')->assertExists($tagihanSegar->file_bukti_bayar);
     }
 
     public function test_admin_dapat_mengonfirmasi_pelunasan_dan_otomatis_menerbitkan_kas_masuk(): void
@@ -200,6 +200,7 @@ class TagihanPembayaranOrangTuaTest extends TestCase
         ]);
 
         $response = $this->actingAs($this->admin)
+            ->from(route('admin.keuangan.tagihan.index'))
             ->post(route('admin.keuangan.tagihan.konfirmasi', $tagihan), [
                 'catatan_admin' => 'Mutasi BCA telah dicek dan sesuai.',
             ]);

@@ -19,17 +19,21 @@ use App\Models\PenggajianTutor;
 use App\Models\Pengguna;
 use App\Models\ProgramPendidikan;
 use App\Models\RaporAkademik;
+use App\Models\TagihanPaketTahunan;
 use App\Models\TagihanPembayaran;
 use App\Models\TahunAjaran;
 use App\Notifications\NotifikasiSistem;
 use App\Services\Akademik\LayananRingkasanAkademik;
 use App\Services\BukuIndukService;
 use App\Services\Keuangan\LayananRingkasanKeuangan;
+use App\Services\Keuangan\LayananRingkasanTagihanKeluarga;
+use App\Services\Keuangan\LayananTagihanSemester;
 use App\Services\PenggajianTutorService;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 /**
  * Controller Eksekutif Kepala Sekolah / Pimpinan PKBM Pintar Berbakat.
@@ -411,7 +415,7 @@ class KepalaSekolahDashboardController extends Controller
         $ringkasanKeuangan = $this->layananKeuangan->ringkasanEksekutif($tahun, $bulan);
         $daftarAkun = $ringkasanKeuangan['daftar_akun'];
 
-        $kasHarianList = KeuanganTransaksiKas::with(['kategoriLabel', 'pembuat'])
+        $kasHarianList = KeuanganTransaksiKas::with(['kategoriLabel', 'kantongKas', 'pembuat'])
             ->whereYear('tanggal', $tahun)
             ->when($bulan, fn ($q) => $q->whereMonth('tanggal', $bulan))
             ->orderByDesc('tanggal')
@@ -426,12 +430,53 @@ class KepalaSekolahDashboardController extends Controller
             ->paginate(15, ['*'], 'hal_jurnal')
             ->withQueryString();
 
-        $tagihanList = TagihanPembayaran::with(['murid', 'kategoriLabel'])
-            ->where('status', '!=', 'tidak_aktif')
+        $tagihanList = TagihanPembayaran::with(['murid', 'kategoriLabel', 'paketTahunan'])
+            ->whereNotIn('status', ['tidak_aktif', 'dibatalkan'])
             ->orderByRaw("FIELD(status, 'menunggu_konfirmasi', 'belum_dibayar', 'dicicil', 'lunas')")
             ->latest('id')
             ->paginate(15, ['*'], 'hal_tagihan')
             ->withQueryString();
+
+        // Rekap Tagihan Per Murid yang rapi (memisahkan Tagihan Semester 3 Bln vs SPP 6 Bln + status akun)
+        $layananSemester = app(LayananTagihanSemester::class);
+        $rekapTagihanMurid = Murid::with([
+            'wali',
+            'paketTagihan' => fn ($q) => $q->where('status_paket', '!=', 'batal')
+                ->with(['tahunAjaran', 'posTagihan'])
+                ->orderByDesc('id'),
+            'tagihanPembayaran' => fn ($q) => $q->whereNotIn('status', ['tidak_aktif', 'dibatalkan']),
+        ])
+            ->where(function ($q) {
+                $q->whereHas('paketTagihan', fn ($p) => $p->where('status_paket', '!=', 'batal'))
+                    ->orWhereHas('tagihanPembayaran', fn ($t) => $t->whereNotIn('status', ['tidak_aktif', 'dibatalkan']))
+                    ->orWhere('is_ditangguhkan_tagihan', true);
+            })
+            ->orderByDesc('is_ditangguhkan_tagihan')
+            ->orderBy('nama_lengkap')
+            ->get()
+            ->map(function (Murid $m) use ($layananSemester): array {
+                $pktSem = $m->paketTagihan->first(fn (TagihanPaketTahunan $p): bool => $p->isTagihanSemester());
+                $pktSpp = $m->paketTagihan->first(fn (TagihanPaketTahunan $p): bool => $p->isTagihanSpp());
+                $pos = $m->tagihanPembayaran;
+                $totalKew = round((float) $pos->sum('nominal_tagihan'), 2);
+                $totalBay = round((float) $pos->sum('total_terbayar'), 2);
+                $sisa = max(0.0, round($totalKew - $totalBay, 2));
+                $tunggakan = round((float) $pos
+                    ->filter(fn (TagihanPembayaran $t): bool => $t->status !== 'lunas' && $t->tanggal_jatuh_tempo && $t->tanggal_jatuh_tempo->lt(now()->startOfDay()))
+                    ->sum(fn (TagihanPembayaran $t): float => LayananRingkasanTagihanKeluarga::hitungSisaEfektif($t)), 2);
+
+                return [
+                    'murid' => $m,
+                    'rincian_semester' => $pktSem ? $layananSemester->hitungRincianBergulir($pktSem) : null,
+                    'rincian_spp' => $pktSpp ? $layananSemester->hitungRincianBergulir($pktSpp) : null,
+                    'total_kewajiban' => $totalKew,
+                    'total_terbayar' => $totalBay,
+                    'sisa_kewajiban' => $sisa,
+                    'tunggakan' => $tunggakan,
+                    'ditangguhkan' => $m->sedangDitangguhkanTagihan(),
+                    'dispensasi' => $m->sedangDispensasiTagihan(),
+                ];
+            });
 
         $penggajianList = PenggajianTutor::with(['tutor', 'sk', 'approver'])
             ->where('periode_tahun', $tahun)
@@ -455,6 +500,7 @@ class KepalaSekolahDashboardController extends Controller
             'kasHarianList',
             'jurnalTerbaru',
             'tagihanList',
+            'rekapTagihanMurid',
             'penggajianList',
             'bundelBosp'
         ));
@@ -466,6 +512,14 @@ class KepalaSekolahDashboardController extends Controller
     public function cetakLaporanKeuangan(Request $request): View
     {
         return app(KeuanganAdminController::class)->cetakLaporan($request);
+    }
+
+    /**
+     * Ekspor Laporan Keuangan Lengkap ke Excel (.xlsx) (Reuse langsung KeuanganAdminController).
+     */
+    public function eksporExcelKeuangan(Request $request): BinaryFileResponse
+    {
+        return app(KeuanganAdminController::class)->eksporExcel($request);
     }
 
     /**

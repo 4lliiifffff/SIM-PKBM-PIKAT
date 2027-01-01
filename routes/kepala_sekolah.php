@@ -47,6 +47,7 @@ Route::get('/akademik', [KepalaSekolahDashboardController::class, 'akademik'])->
 // Laporan Keuangan Terpadu, Tagihan, Penggajian & LPJ BOSP
 Route::get('/keuangan', [KepalaSekolahDashboardController::class, 'keuangan'])->name('keuangan');
 Route::get('/keuangan/cetak-laporan', [KepalaSekolahDashboardController::class, 'cetakLaporanKeuangan'])->name('keuangan.cetak_laporan');
+Route::get('/keuangan/ekspor-excel', [KepalaSekolahDashboardController::class, 'eksporExcelKeuangan'])->name('keuangan.ekspor_excel');
 
 // Kesiapan 8 Standar Akreditasi BAN-PDM (72 Butir) & Cetak Audit A4
 Route::get('/akreditasi', [KepalaSekolahDashboardController::class, 'akreditasi'])->name('akreditasi');

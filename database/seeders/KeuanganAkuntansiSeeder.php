@@ -18,8 +18,17 @@ class KeuanganAkuntansiSeeder extends Seeder
         $daftarAkun = [
             // ── 1. ASET & KAS (ASET LANCAR & TETAP) ───────────────────────────
             [
+                'kode_akun' => '1100',
+                'nama_akun' => 'Kas Besar Lembaga (Tunai)',
+                'kategori' => 'aset',
+                'saldo_normal' => 'debit',
+                'saldo_awal' => 0,
+                'deskripsi' => 'Simpanan kas tunai utama / brankas lembaga PKBM Pintar Berbakat',
+                'urutan' => 0,
+            ],
+            [
                 'kode_akun' => '1101',
-                'nama_akun' => 'Kas Utama Lembaga (Tunai)',
+                'nama_akun' => 'Kas Kecil Lembaga (Tunai)',
                 'kategori' => 'aset',
                 'saldo_normal' => 'debit',
                 'saldo_awal' => 0,

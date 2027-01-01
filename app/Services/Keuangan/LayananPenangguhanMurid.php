@@ -13,23 +13,23 @@ use Carbon\Carbon;
 use Carbon\CarbonInterface;
 
 /**
- * Layanan Evaluasi Penangguhan Otomatis Murid akibat tunggakan 1 semester (Opsi A - Direkomendasikan).
+ * Layanan Evaluasi Penangguhan Otomatis Murid akibat tunggakan tagihan (Opsi 1A & SPP 1 Semester).
  *
  * Aturan Bisnis Deterministik:
- * 1. Suatu paket tagihan bertipe 'semester' memicu penangguhan apabila:
- *    - Periode 1 semester telah berakhir (hari ini > tanggal_akhir_semester), ATAU seluruh bulan aktif
- *      pada semester tersebut telah melewati jatuh tempo; DAN
- *    - Murid tercatat belum membayar sama sekali pada paket semester tersebut (total_terbayar <= 0)
- *      sementara total_kewajiban > 0.
- * 2. Murid yang sedang berada dalam masa dispensasi aktif (dispensasi_hingga >= hari ini) tidak ditangguhkan.
- * 3. Segera setelah orang tua membayar tagihan semester tertunggak (dan diverifikasi admin sehingga
- *    tidak ada lagi paket semester berakhir yang berstatus belum dibayar sama sekali),
- *    penangguhan dicabut otomatis (auto-unsuspend) dan akses portal murid langsung kembali aktif.
+ * 1. Tagihan Semester (skema angsuran maksimal 3 bulan: 50% - 25% - 25%):
+ *    - Selama bulan 1 dan bulan 2, kekurangan otomatis ditumpuk ke bulan berikutnya.
+ *    - Apabila melewati tanggal jatuh tempo Angsuran Bulan ke-3 dan Tagihan Semester belum lunas 100%
+ *      (sisa_kewajiban > 0), akun murid otomatis ditangguhkan sampai sisa tagihan semester dilunasi.
+ * 2. Tagihan SPP Bulanan (skema 6 bulan per semester):
+ *    - Apabila periode 1 semester (6 bulan) telah berakhir (hari ini > tanggal_akhir_semester) dan
+ *      murid belum membayar sama sekali (total_terbayar <= 0), akun murid otomatis ditangguhkan
+ *      dan pulih segera setelah ada pembayaran terverifikasi.
+ * 3. Murid dalam masa dispensasi aktif (dispensasi_hingga >= hari ini) tidak ditangguhkan.
  */
 class LayananPenangguhanMurid
 {
     /**
-     * Cek apakah sebuah paket semester memenuhi syarat pemicu penangguhan 1 semester.
+     * Cek apakah sebuah paket Tagihan Semester (3 bulan) atau Tagihan SPP (6 bulan) memicu penangguhan.
      */
     public function apakahPaketMemicuPenangguhan(TagihanPaketTahunan $paket, ?CarbonInterface $tanggalAcuan = null): bool
     {
@@ -39,19 +39,43 @@ class LayananPenangguhanMurid
 
         $totalKewajiban = (float) $paket->total_kewajiban;
         $totalTerbayar = (float) $paket->total_terbayar;
+        $sisaKewajiban = max(0.0, round($totalKewajiban - $totalTerbayar, 2));
 
-        if ($totalKewajiban <= 0.0 || $totalTerbayar > 0.0) {
+        if ($totalKewajiban <= 0.0 || $sisaKewajiban <= 0.0) {
             return false;
         }
 
         $hariIni = ($tanggalAcuan ? Carbon::parse($tanggalAcuan) : now())->startOfDay();
 
-        // 1. Cek batas akhir periode semester eksplisit
+        // KASUS 1: Tagihan Semester (angsuran maks. 3 bulan: 50% / 25% / 25%) - Opsi 1A
+        // Ditangguhkan jika melewati jatuh tempo angsuran ke-3 dan masih ada sisa kewajiban > 0.
+        if ($paket->isTagihanSemester()) {
+            $posAktif = $paket->relationLoaded('posTagihan')
+                ? $paket->posTagihan->filter(fn ($p) => ! in_array($p->status, ['tidak_aktif', 'dibatalkan'], true))
+                : $paket->posTagihan()->whereNotIn('status', ['tidak_aktif', 'dibatalkan'])->get(['id', 'tanggal_jatuh_tempo', 'status']);
+
+            $jatuhTempoTerakhir = $posAktif->isNotEmpty() ? $posAktif->max('tanggal_jatuh_tempo') : null;
+            if ($jatuhTempoTerakhir) {
+                return $hariIni->gt(Carbon::parse($jatuhTempoTerakhir)->startOfDay());
+            }
+
+            if ($paket->tanggal_akhir_semester) {
+                return $hariIni->gt($paket->tanggal_akhir_semester->copy()->startOfDay());
+            }
+
+            return false;
+        }
+
+        // KASUS 2: Tagihan SPP (6 bulan per semester) - Opsi A Eksisting
+        // Ditangguhkan jika 1 semester penuh berakhir dan total_terbayar <= 0.
+        if ($totalTerbayar > 0.0) {
+            return false;
+        }
+
         if ($paket->tanggal_akhir_semester) {
             return $hariIni->gt($paket->tanggal_akhir_semester->copy()->startOfDay());
         }
 
-        // 2. Fallback: cek apakah seluruh bulan aktif dalam paket sudah melewati jatuh tempo
         $posAktif = $paket->relationLoaded('posTagihan')
             ? $paket->posTagihan->filter(fn ($p) => ! in_array($p->status, ['tidak_aktif', 'dibatalkan'], true))
             : $paket->posTagihan()->whereNotIn('status', ['tidak_aktif', 'dibatalkan'])->get(['id', 'tanggal_jatuh_tempo', 'status']);
@@ -113,7 +137,7 @@ class LayananPenangguhanMurid
             ->where(function ($q) use ($murid) {
                 $q->where('murid_id', $murid->id)->orWhere('peserta_didik_id', $murid->id);
             })
-            ->where('tipe_paket', 'semester')
+            ->whereIn('tipe_paket', ['semester', 'spp'])
             ->where('status_paket', '!=', 'batal')
             ->orderBy('tanggal_akhir_semester')
             ->orderBy('id')
@@ -124,9 +148,17 @@ class LayananPenangguhanMurid
         );
 
         $harusTangguh = $paketPemicu !== null;
-        $alasanBaru = $paketPemicu
-            ? 'Belum terdapat pembayaran pada tagihan '.$paketPemicu->label_semester.' (No. '.$paketPemicu->nomor_surat.') hingga melewati batas akhir semester ('.($paketPemicu->tanggal_akhir_semester?->translatedFormat('d F Y') ?? '-').').'
-            : null;
+        $alasanBaru = null;
+        if ($paketPemicu) {
+            if ($paketPemicu->isTagihanSemester()) {
+                $sisaFmt = number_format(max(0.0, (float) $paketPemicu->total_kewajiban - (float) $paketPemicu->total_terbayar), 0, ',', '.');
+                $jtAkhir = $paketPemicu->posTagihan->whereNotIn('status', ['tidak_aktif', 'dibatalkan'])->max('tanggal_jatuh_tempo');
+                $tglBatasStr = $jtAkhir ? Carbon::parse($jtAkhir)->translatedFormat('d F Y') : ($paketPemicu->tanggal_akhir_semester?->translatedFormat('d F Y') ?? '-');
+                $alasanBaru = "Angsuran {$paketPemicu->label_semester} (No. {$paketPemicu->nomor_surat}, skema 3 bulan 50/25/25) masih memiliki sisa Rp {$sisaFmt} hingga melewati jatuh tempo angsuran ke-3 ({$tglBatasStr}).";
+            } else {
+                $alasanBaru = 'Belum terdapat pembayaran pada '.$paketPemicu->label_semester.' (No. '.$paketPemicu->nomor_surat.') hingga melewati batas akhir semester ('.($paketPemicu->tanggal_akhir_semester?->translatedFormat('d F Y') ?? '-').').';
+            }
+        }
 
         $berubah = $harusTangguh !== $sebelumnyaDitangguhkan;
         $transisi = 'tidak_berubah';
@@ -178,7 +210,7 @@ class LayananPenangguhanMurid
      */
     public function evaluasiSemuaMuridAktif(?CarbonInterface $tanggalAcuan = null, ?Pengguna $aktor = null): array
     {
-        $muridIdsPaket = TagihanPaketTahunan::where('tipe_paket', 'semester')
+        $muridIdsPaket = TagihanPaketTahunan::whereIn('tipe_paket', ['semester', 'spp'])
             ->where('status_paket', '!=', 'batal')
             ->pluck('murid_id')
             ->filter()

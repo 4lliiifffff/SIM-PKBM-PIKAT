@@ -213,7 +213,7 @@ class PaketTahunanDanCicilanTagihanTest extends TestCase
         $response = $this->actingAs($this->wali)
             ->post(route('orangtua.tagihan.bayar', $tagihan), $payload);
 
-        $response->assertRedirect(route('orangtua.tagihan.index'));
+        $response->assertRedirect(route('orangtua.tagihan.index', ['anak_id' => $this->anak1->id]));
 
         $this->assertDatabaseHas('tagihan_riwayat_pembayaran', [
             'tagihan_pembayaran_id' => $tagihan->id,

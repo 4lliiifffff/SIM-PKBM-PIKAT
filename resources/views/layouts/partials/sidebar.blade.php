@@ -722,8 +722,8 @@
                 </h3>
                 <a href="{{ route('tutor.murid.index') }}" :class="sidebarMinimized ? 'justify-center !px-0' : ''" @class([
                     'flex items-center px-3.5 py-2.5 text-xs font-semibold rounded-xl transition-all duration-200 group relative',
-                    'bg-navy-950 text-white font-bold shadow-xs' => request()->routeIs('tutor.murid.*'),
-                    'text-muted-600 hover:bg-surface-muted hover:text-ink-900' => !request()->routeIs('tutor.murid.*'),
+                    'bg-navy-950 text-white font-bold shadow-xs' => request()->routeIs('tutor.murid.index', 'tutor.murid.detail'),
+                    'text-muted-600 hover:bg-surface-muted hover:text-ink-900' => !request()->routeIs('tutor.murid.index', 'tutor.murid.detail'),
                 ])>
                     <div class="flex-shrink-0 w-5 h-5 flex items-center justify-center">
                         <x-komponen.ikon nama="users" kelas="w-5 h-5 transition-transform duration-300 group-hover:scale-105" />
@@ -736,6 +736,17 @@
                             </span>
                         @endif
                     </span>
+                </a>
+
+                <a href="{{ route('tutor.murid.tagihan') }}" :class="sidebarMinimized ? 'justify-center !px-0' : ''" @class([
+                    'flex items-center px-3.5 py-2.5 text-xs font-semibold rounded-xl transition-all duration-200 group relative',
+                    'bg-navy-950 text-white font-bold shadow-xs' => request()->routeIs('tutor.murid.tagihan'),
+                    'text-muted-600 hover:bg-surface-muted hover:text-ink-900' => !request()->routeIs('tutor.murid.tagihan'),
+                ])>
+                    <div class="flex-shrink-0 w-5 h-5 flex items-center justify-center">
+                        <x-komponen.ikon nama="wallet" kelas="w-5 h-5 transition-transform duration-300 group-hover:scale-105" />
+                    </div>
+                    <span x-show="!sidebarMinimized" class="ml-3 whitespace-nowrap">Tagihan Murid</span>
                 </a>
 
                 <a href="{{ route('tutor.bahan_ajar.index') }}" :class="sidebarMinimized ? 'justify-center !px-0' : ''" @class([

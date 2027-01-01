@@ -37,7 +37,11 @@
                     </div>
                 </div>
                 <p class="text-xs sm:text-sm text-rose-100 leading-relaxed">
-                    Sistem mendeteksi tagihan pendidikan selama 1 semester penuh belum memiliki pembayaran yang terverifikasi.
+                    @if($paketPemicu && $paketPemicu->isTagihanSemester())
+                        Sistem mendeteksi Tagihan Semester (skema angsuran 3 bulan: 50% / 25% / 25%) belum lunas hingga melewati batas jatuh tempo angsuran bulan ketiga.
+                    @else
+                        Sistem mendeteksi tagihan pendidikan melewati batas pembayaran yang ditetapkan tanpa pelunasan terverifikasi.
+                    @endif
                 </p>
             </div>
 
@@ -78,17 +82,17 @@
                         <span>Rincian Penangguhan</span>
                     </div>
                     <p class="text-xs text-amber-900 leading-relaxed">
-                        {{ $murid->alasan_penangguhan ?: 'Belum terdapat pembayaran pada tagihan 1 semester penuh hingga melewati batas periode semester.' }}
+                        {{ $murid->alasan_penangguhan ?: 'Terdapat tunggakan tagihan pendidikan yang belum diselesaikan hingga melewati batas jatuh tempo.' }}
                     </p>
                     @if($paketPemicu)
                         <div class="pt-2 mt-2 border-t border-amber-200/80 grid grid-cols-2 gap-2 text-xs">
                             <div>
-                                <span class="text-[10px] uppercase font-bold text-amber-700 block">Periode Semester</span>
+                                <span class="text-[10px] uppercase font-bold text-amber-700 block">{{ $paketPemicu->label_jenis_paket }}</span>
                                 <span class="font-bold text-amber-950">{{ $paketPemicu->label_semester }}</span>
                             </div>
                             <div class="text-right">
-                                <span class="text-[10px] uppercase font-bold text-amber-700 block">Total Tagihan Semester</span>
-                                <span class="font-mono font-black text-rose-700">Rp {{ number_format((float) $paketPemicu->total_kewajiban, 0, ',', '.') }}</span>
+                                <span class="text-[10px] uppercase font-bold text-amber-700 block">Sisa Belum Lunas</span>
+                                <span class="font-mono font-black text-rose-700">Rp {{ number_format((float) $paketPemicu->sisa_kewajiban, 0, ',', '.') }}</span>
                             </div>
                         </div>
                     @endif

@@ -7,6 +7,7 @@ namespace App\Services\Keuangan;
 use App\Models\AkunKeuangan;
 use App\Models\BospBundelTahunan;
 use App\Models\JurnalDetail;
+use App\Models\KeuanganKantongKas;
 use App\Models\KeuanganTransaksiKas;
 use App\Models\Murid;
 use App\Models\PenggajianTutor;
@@ -81,8 +82,15 @@ class LayananRingkasanKeuangan
         });
 
         $saldoKasBank = (float) $akunKasBank->sum(fn (AkunKeuangan $a): float => (float) $a->saldo_akhir);
-        $akunKasTunai = $akunKasBank->firstWhere('kode_akun', '1101');
-        $saldoKasTunai = $akunKasTunai ? (float) $akunKasTunai->saldo_akhir : 0.0;
+        $saldoKasTunai = (float) $akunKasBank
+            ->filter(function (AkunKeuangan $a): bool {
+                $kode = trim((string) $a->kode_akun);
+                $nama = strtolower((string) $a->nama_akun);
+
+                return in_array($kode, ['1100', '1101'], true)
+                    || (str_contains($nama, 'kas') && ! str_contains($nama, 'bank'));
+            })
+            ->sum(fn (AkunKeuangan $a): float => (float) $a->saldo_akhir);
         $saldoBank = $saldoKasBank - $saldoKasTunai;
         $totalPiutangCoa = (float) $akunPiutang->sum(fn (AkunKeuangan $a): float => (float) $a->saldo_akhir);
         $totalAsetTetap = (float) $akunAsetTetap->sum(fn (AkunKeuangan $a): float => (float) $a->saldo_akhir);
@@ -92,8 +100,9 @@ class LayananRingkasanKeuangan
         $totalBeban = (float) $daftarAkun->where('kategori', 'beban')->sum(fn (AkunKeuangan $a): float => (float) $a->saldo_akhir);
         $surplusDefisit = $totalPendapatan - $totalBeban;
 
-        // 2. Statistik Kas Harian Operasional (KeuanganTransaksiKas)
-        $kasQuery = KeuanganTransaksiKas::whereYear('tanggal', $tahun);
+        // 2. Statistik Kas Harian Operasional (KeuanganTransaksiKas, exclude transfer internal dari pemasukan/pengeluaran operasional)
+        $kasQuery = KeuanganTransaksiKas::whereYear('tanggal', $tahun)
+            ->whereRaw("COALESCE(jenis_mutasi, 'operasional') != 'transfer_internal'");
         if ($bulan !== null && $bulan >= 1 && $bulan <= 12) {
             $kasQuery->whereMonth('tanggal', $bulan);
         }
@@ -109,6 +118,15 @@ class LayananRingkasanKeuangan
         $kasHarianKeluar = (float) ($statKas->total_keluar ?? 0);
         $kasHarianSaldo = $kasHarianMasuk - $kasHarianKeluar;
 
+        // 2b. Rangkuman Saldo per Kantong Sumber Dana (Kas Kecil, Kas Besar, Bank BNI, Bank BJB, dst.)
+        $tglMulaiRingkas = $bulan !== null && $bulan >= 1 && $bulan <= 12
+            ? \Carbon\Carbon::create($tahun, $bulan, 1)->startOfMonth()
+            : \Carbon\Carbon::create($tahun, 1, 1)->startOfDay();
+        $tglSelesaiRingkas = $bulan !== null && $bulan >= 1 && $bulan <= 12
+            ? \Carbon\Carbon::create($tahun, $bulan, 1)->endOfMonth()->endOfDay()
+            : \Carbon\Carbon::create($tahun, 12, 31)->endOfDay();
+        $ringkasanKantong = app(LayananLaporanKeuangan::class)->ringkasanSaldoPerKantong($tglMulaiRingkas, $tglSelesaiRingkas);
+
         // 3. Arus Kas Tahun Berjalan (Seluruh Akun Kas & Bank 1101-1104) + Tren 12 Bulan
         $kasMasukBulanan = array_fill(1, 12, 0);
         $kasKeluarBulanan = array_fill(1, 12, 0);
@@ -117,9 +135,17 @@ class LayananRingkasanKeuangan
         $kasMasukTahunIni = 0.0;
         $kasKeluarTahunIni = 0.0;
 
+        $isSqlite = DB::connection()->getDriverName() === 'sqlite';
+        $exprBulanJurnal = $isSqlite
+            ? "CAST(strftime('%m', jurnal_transaksi.tanggal) AS INTEGER) as bulan"
+            : 'MONTH(jurnal_transaksi.tanggal) as bulan';
+        $exprBulanKas = $isSqlite
+            ? "CAST(strftime('%m', tanggal) AS INTEGER) as bulan"
+            : 'MONTH(tanggal) as bulan';
+
         if (! empty($kasBankIds)) {
             $mutasiBulanan = JurnalDetail::select(
-                DB::raw('MONTH(jurnal_transaksi.tanggal) as bulan'),
+                DB::raw($exprBulanJurnal),
                 DB::raw('SUM(jurnal_detail.debit) as total_debit'),
                 DB::raw('SUM(jurnal_detail.kredit) as total_kredit')
             )
@@ -144,11 +170,12 @@ class LayananRingkasanKeuangan
         // Fallback konsisten dari Kas Harian jika jurnal kas belum terbentuk namun kas harian ada
         if ($kasMasukTahunIni == 0.0 && $kasKeluarTahunIni == 0.0 && ($kasHarianMasuk > 0 || $kasHarianKeluar > 0)) {
             $trenHarian = KeuanganTransaksiKas::select(
-                DB::raw('MONTH(tanggal) as bulan'),
+                DB::raw($exprBulanKas),
                 DB::raw("SUM(CASE WHEN jenis = 'masuk' THEN nominal ELSE 0 END) as total_masuk"),
                 DB::raw("SUM(CASE WHEN jenis = 'keluar' THEN nominal ELSE 0 END) as total_keluar")
             )
                 ->whereYear('tanggal', $tahun)
+                ->whereRaw("COALESCE(jenis_mutasi, 'operasional') != 'transfer_internal'")
                 ->groupBy('bulan')
                 ->get();
 
@@ -224,6 +251,7 @@ class LayananRingkasanKeuangan
             'kas_harian_masuk' => $kasHarianMasuk,
             'kas_harian_keluar' => $kasHarianKeluar,
             'kas_harian_saldo' => $kasHarianSaldo,
+            'ringkasan_kantong' => $ringkasanKantong,
             'jumlah_trx_masuk' => (int) ($statKas->count_masuk ?? 0),
             'jumlah_trx_keluar' => (int) ($statKas->count_keluar ?? 0),
             'kas_masuk_tahun_ini' => $kasMasukTahunIni,

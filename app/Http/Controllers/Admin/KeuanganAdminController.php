@@ -10,22 +10,30 @@ use App\Http\Requests\Admin\SimpanJurnalRequest;
 use App\Models\AkunKeuangan;
 use App\Models\JurnalDetail;
 use App\Models\JurnalTransaksi;
+use App\Models\KeuanganKantongKas;
 use App\Models\KeuanganKategoriLabel;
 use App\Models\KeuanganTransaksiKas;
 use App\Models\LogAudit;
+use App\Services\Keamanan\LayananOtorisasiBerkas;
+use App\Services\Keuangan\LayananLaporanKeuangan;
 use App\Services\LayananUrutan;
 use Carbon\Carbon;
-use App\Services\Keamanan\LayananOtorisasiBerkas;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 class KeuanganAdminController extends Controller
 {
+    public function __construct(
+        protected LayananLaporanKeuangan $layananLaporan
+    ) {}
+
     /**
-     * Halaman Utama: Buku Kas Sederhana & Manajemen Keuangan Lembaga.
+     * Halaman Utama: Buku Kas Sederhana, Kantong Sumber Dana, & Manajemen Keuangan Lembaga.
      */
     public function index(Request $request): View
     {
@@ -35,11 +43,12 @@ class KeuanganAdminController extends Controller
         $bulan = $request->query('bulan') ? (int) $request->query('bulan') : null;
         $jenis = (string) $request->query('jenis', 'semua');
         $kategoriId = $request->query('kategori_id') ? (int) $request->query('kategori_id') : null;
+        $kantongId = $request->query('kantong_kas_id') ? (int) $request->query('kantong_kas_id') : null;
         $cari = (string) $request->query('q', '');
         $akunId = $request->query('akun_id') ? (int) $request->query('akun_id') : null;
 
-        // 1. Data Pencatatan Kas Harian Sederhana (Label & Nilai)
-        $kasQuery = KeuanganTransaksiKas::with(['kategoriLabel', 'pembuat'])
+        // 1. Data Pencatatan Kas Harian Sederhana (Label, Sumber Dana / Kantong, & Nilai)
+        $kasQuery = KeuanganTransaksiKas::with(['kategoriLabel', 'kantongKas', 'pasanganTransaksi.kantongKas', 'pembuat'])
             ->whereYear('tanggal', $tahun);
 
         if ($bulan) {
@@ -54,12 +63,17 @@ class KeuanganAdminController extends Controller
             $kasQuery->where('kategori_label_id', $kategoriId);
         }
 
+        if ($kantongId) {
+            $kasQuery->where('kantong_kas_id', $kantongId);
+        }
+
         if (! empty($cari)) {
             $kasQuery->where(function ($q) use ($cari) {
                 $q->where('nomor_transaksi', 'like', "%{$cari}%")
                     ->orWhere('keterangan', 'like', "%{$cari}%")
                     ->orWhere('nama_pihak', 'like', "%{$cari}%")
-                    ->orWhere('label_kategori', 'like', "%{$cari}%");
+                    ->orWhere('label_kategori', 'like', "%{$cari}%")
+                    ->orWhere('nama_kantong_kas', 'like', "%{$cari}%");
             });
         }
 
@@ -72,10 +86,28 @@ class KeuanganAdminController extends Controller
         $kategoriKeluar = KeuanganKategoriLabel::pengeluaran()->orderBy('urutan')->get();
         $daftarSemuaKategori = KeuanganKategoriLabel::with('akunPemetaan')->orderBy('jenis')->orderBy('urutan')->get();
 
-        // Statistik Kas Operasional Terkonsolidasi (1 Single Efficient Aggregation Query)
-        $baseStatistik = KeuanganTransaksiKas::whereYear('tanggal', $tahun);
+        // Daftar Sumber Dana / Kantong Kas & Bank (Kas Kecil, Kas Besar, Bank BNI, Bank BJB, dst.)
+        $daftarKantongKas = KeuanganKantongKas::with('akunKeuangan')->aktif()->get();
+        $semuaKantongKas = KeuanganKantongKas::with('akunKeuangan')->orderBy('urutan')->orderBy('id')->get();
+        $kantongDefault = KeuanganKantongKas::ambilDefault();
+
+        // Ringkasan Saldo per Kantong Sumber Dana (Kas Kecil, Kas Besar, Bank BNI, Bank BJB)
+        $tglMulaiPeriode = $bulan
+            ? Carbon::create($tahun, $bulan, 1)->startOfMonth()
+            : Carbon::create($tahun, 1, 1)->startOfDay();
+        $tglSelesaiPeriode = $bulan
+            ? Carbon::create($tahun, $bulan, 1)->endOfMonth()->endOfDay()
+            : Carbon::create($tahun, 12, 31)->endOfDay();
+        $ringkasanKantong = $this->layananLaporan->ringkasanSaldoPerKantong($tglMulaiPeriode, $tglSelesaiPeriode);
+
+        // Statistik Kas Operasional Terkonsolidasi (Transfer antar-kantong dikecualikan agar tidak menggelembung)
+        $baseStatistik = KeuanganTransaksiKas::whereYear('tanggal', $tahun)
+            ->whereRaw("COALESCE(jenis_mutasi, 'operasional') != 'transfer_internal'");
         if ($bulan) {
             $baseStatistik->whereMonth('tanggal', $bulan);
+        }
+        if ($kantongId) {
+            $baseStatistik->where('kantong_kas_id', $kantongId);
         }
 
         $statKas = (clone $baseStatistik)->selectRaw("
@@ -160,11 +192,16 @@ class KeuanganAdminController extends Controller
             'bulan',
             'jenis',
             'kategoriId',
+            'kantongId',
             'cari',
             'daftarKasHarian',
             'kategoriMasuk',
             'kategoriKeluar',
             'daftarSemuaKategori',
+            'daftarKantongKas',
+            'semuaKantongKas',
+            'kantongDefault',
+            'ringkasanKantong',
             'totalKasMasuk',
             'totalKasKeluar',
             'jumlahTransaksiMasuk',
@@ -183,14 +220,15 @@ class KeuanganAdminController extends Controller
     }
 
     /**
-     * Simpan Transaksi Kas Sederhana (Label & Nilai).
-     * Otomatis melakukan sinkronisasi pemetaan jurnal akuntansi di balik layar.
+     * Simpan Transaksi Kas Sederhana (Label, Sumber Dana / Kantong, & Nilai).
+     * Otomatis melakukan sinkronisasi pemetaan jurnal akuntansi ke COA kantong terpilih di balik layar.
      */
     public function simpanKasSederhana(Request $request): RedirectResponse
     {
         $validated = $request->validate([
             'tanggal' => 'required|date',
             'jenis' => 'required|in:masuk,keluar',
+            'kantong_kas_id' => 'nullable|exists:keuangan_kantong_kas,id',
             'kategori_label_id' => 'required|exists:keuangan_kategori_label,id',
             'nominal' => 'required|numeric|min:1',
             'keterangan' => 'nullable|string|max:500',
@@ -199,6 +237,10 @@ class KeuanganAdminController extends Controller
         ]);
 
         $kategori = KeuanganKategoriLabel::findOrFail($validated['kategori_label_id']);
+        $kantong = ! empty($validated['kantong_kas_id'])
+            ? KeuanganKantongKas::findOrFail((int) $validated['kantong_kas_id'])
+            : KeuanganKantongKas::ambilDefault();
+
         $filePath = null;
 
         if ($request->hasFile('file_bukti')) {
@@ -210,11 +252,14 @@ class KeuanganAdminController extends Controller
 
         DB::beginTransaction();
         try {
-            // 1. Simpan Transaksi Kas Sederhana
+            // 1. Simpan Transaksi Kas Sederhana beserta sumber dana / kantong kas
             $transaksiKas = KeuanganTransaksiKas::create([
                 'nomor_transaksi' => $nomorTrx,
                 'tanggal' => $validated['tanggal'],
                 'jenis' => $validated['jenis'],
+                'kantong_kas_id' => $kantong?->id,
+                'nama_kantong_kas' => $kantong?->nama,
+                'jenis_mutasi' => 'operasional',
                 'kategori_label_id' => $kategori->id,
                 'label_kategori' => $kategori->nama_label,
                 'nominal' => $nominal,
@@ -227,15 +272,16 @@ class KeuanganAdminController extends Controller
             // 2. Pemetaan Otomatis ke Jurnal Umum Double-Entry di Balik Layar
             $transaksiKas->sinkronkanJurnal('kas_harian');
 
+            $infoKantong = $kantong ? " [{$kantong->nama}]" : '';
             LogAudit::catat(
                 'catat_kas',
-                "Mencatat kas {$validated['jenis']} {$nomorTrx} sebesar Rp ".number_format($nominal, 0, ',', '.')." ({$kategori->nama_label})"
+                "Mencatat kas {$validated['jenis']} {$nomorTrx}{$infoKantong} sebesar Rp ".number_format($nominal, 0, ',', '.')." ({$kategori->nama_label})"
             );
 
             DB::commit();
 
             return redirect()->route('admin.keuangan.index', ['tab' => 'kas_harian'])
-                ->with('sukses', "Transaksi kas {$nomorTrx} sebesar Rp ".number_format($nominal, 0, ',', '.').' berhasil dicatat.');
+                ->with('sukses', "Transaksi kas {$nomorTrx}{$infoKantong} sebesar Rp ".number_format($nominal, 0, ',', '.').' berhasil dicatat.');
         } catch (\Throwable $e) {
             DB::rollBack();
 
@@ -246,8 +292,209 @@ class KeuanganAdminController extends Controller
     }
 
     /**
+     * Edit Transaksi Kas Sederhana (mendukung edit ulang kategori & sumber dana/kantong kas
+     * untuk seluruh transaksi operasional, serta edit nominal/tanggal/uraian untuk transaksi kas manual).
+     * Otomatis melakukan resinkronisasi Jurnal Umum & Buku Besar di balik layar.
+     */
+    public function updateKasSederhana(Request $request, KeuanganTransaksiKas $transaksi): RedirectResponse
+    {
+        if ($transaksi->jenis_mutasi === 'transfer_internal') {
+            return redirect()->back()->with(
+                'error',
+                'Mutasi transfer antar-kantong tidak dapat diedit parsial. Hapus transfer lama lalu catat transfer baru agar saldo berpasangan tetap seimbang.'
+            );
+        }
+
+        $isSubLedger = $transaksi->sumberSubLedgerTerkait() !== null;
+
+        $rules = [
+            'kategori_label_id' => 'required|exists:keuangan_kategori_label,id',
+            'kantong_kas_id' => 'required|exists:keuangan_kantong_kas,id',
+        ];
+
+        if (! $isSubLedger) {
+            $rules['tanggal'] = 'required|date';
+            $rules['nominal'] = 'required|numeric|min:1';
+            $rules['keterangan'] = 'nullable|string|max:500';
+            $rules['nama_pihak'] = 'nullable|string|max:150';
+            $rules['file_bukti'] = 'nullable|file|mimes:jpeg,jpg,png,webp,pdf|max:5120';
+        }
+
+        $validated = $request->validate($rules);
+
+        $kategori = KeuanganKategoriLabel::findOrFail((int) $validated['kategori_label_id']);
+        if ($kategori->jenis !== $transaksi->jenis) {
+            return redirect()->back()->with(
+                'error',
+                "Kategori '{$kategori->nama_label}' bertipe {$kategori->jenis}, tidak sesuai dengan jenis transaksi ({$transaksi->jenis})."
+            );
+        }
+
+        $kantong = KeuanganKantongKas::findOrFail((int) $validated['kantong_kas_id']);
+
+        DB::beginTransaction();
+        try {
+            $dataLama = $transaksi->toArray();
+
+            $payloadUpdate = [
+                'kategori_label_id' => $kategori->id,
+                'label_kategori' => $kategori->nama_label,
+                'kantong_kas_id' => $kantong->id,
+                'nama_kantong_kas' => $kantong->nama,
+            ];
+
+            if (! $isSubLedger) {
+                $payloadUpdate['tanggal'] = $validated['tanggal'];
+                $payloadUpdate['nominal'] = (float) $validated['nominal'];
+                $payloadUpdate['keterangan'] = $validated['keterangan'] ?? null;
+                $payloadUpdate['nama_pihak'] = $validated['nama_pihak'] ?? null;
+
+                if ($request->hasFile('file_bukti')) {
+                    LayananOtorisasiBerkas::hapusBerkas($transaksi->file_bukti);
+                    $payloadUpdate['file_bukti'] = $request->file('file_bukti')->store('bukti_kas', 'local');
+                }
+            }
+
+            $transaksi->update($payloadUpdate);
+            $transaksi->resinkronkanJurnal();
+
+            LogAudit::catat(
+                tindakan: 'update_kas',
+                modul: 'keuangan',
+                targetId: $transaksi->id,
+                lama: $dataLama,
+                baru: $transaksi->fresh()->toArray()
+            );
+
+            DB::commit();
+
+            return redirect()->route('admin.keuangan.index', ['tab' => 'kas_harian'])
+                ->with('sukses', "Transaksi {$transaksi->nomor_transaksi} berhasil diperbarui ({$kategori->nama_label} pada {$kantong->nama}) dan Jurnal Umum ikut disinkronkan.");
+        } catch (\Throwable $e) {
+            DB::rollBack();
+
+            return redirect()->back()
+                ->withInput()
+                ->with('error', 'Gagal memperbarui transaksi kas: '.$e->getMessage());
+        }
+    }
+
+    /**
+     * Catat Transfer / Pindah Buku Antar-Kantong Sumber Dana (contoh: Tarik Tunai Bank BNI ke Kas Kecil,
+     * atau Setor Kas Besar ke Bank BJB).
+     * Tidak menggelembungkan pendapatan maupun beban operasional lembaga.
+     */
+    public function simpanTransferKantong(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'tanggal' => 'required|date',
+            'kantong_asal_id' => 'required|exists:keuangan_kantong_kas,id',
+            'kantong_tujuan_id' => 'required|exists:keuangan_kantong_kas,id|different:kantong_asal_id',
+            'nominal' => 'required|numeric|min:1000',
+            'keterangan' => 'nullable|string|max:500',
+        ], [
+            'kantong_tujuan_id.different' => 'Kantong sumber dana tujuan harus berbeda dari kantong asal.',
+        ]);
+
+        $asal = KeuanganKantongKas::findOrFail((int) $validated['kantong_asal_id']);
+        $tujuan = KeuanganKantongKas::findOrFail((int) $validated['kantong_tujuan_id']);
+        $nominal = round((float) $validated['nominal'], 2);
+        $catatan = trim((string) ($validated['keterangan'] ?? ''));
+
+        DB::beginTransaction();
+        try {
+            $coaAsal = $asal->pastikanAkunCoa();
+            $coaTujuan = $tujuan->pastikanAkunCoa();
+
+            $noKeluar = KeuanganTransaksiKas::generateNomorTransaksi('keluar');
+            $noMasuk = KeuanganTransaksiKas::generateNomorTransaksi('masuk');
+            $uraianKeluar = "Pindah buku ke {$tujuan->nama}".($catatan !== '' ? " - {$catatan}" : '');
+            $uraianMasuk = "Pindah buku dari {$asal->nama}".($catatan !== '' ? " - {$catatan}" : '');
+
+            $kasKeluar = KeuanganTransaksiKas::create([
+                'nomor_transaksi' => $noKeluar,
+                'tanggal' => $validated['tanggal'],
+                'jenis' => 'keluar',
+                'kantong_kas_id' => $asal->id,
+                'nama_kantong_kas' => $asal->nama,
+                'jenis_mutasi' => 'transfer_internal',
+                'kategori_label_id' => null,
+                'label_kategori' => 'Transfer Antar-Kantong',
+                'nominal' => $nominal,
+                'keterangan' => Str::limit($uraianKeluar, 250),
+                'nama_pihak' => $tujuan->nama,
+                'created_by' => auth()->id(),
+            ]);
+
+            $kasMasuk = KeuanganTransaksiKas::create([
+                'nomor_transaksi' => $noMasuk,
+                'tanggal' => $validated['tanggal'],
+                'jenis' => 'masuk',
+                'kantong_kas_id' => $tujuan->id,
+                'nama_kantong_kas' => $tujuan->nama,
+                'jenis_mutasi' => 'transfer_internal',
+                'pasangan_transaksi_id' => $kasKeluar->id,
+                'kategori_label_id' => null,
+                'label_kategori' => 'Transfer Antar-Kantong',
+                'nominal' => $nominal,
+                'keterangan' => Str::limit($uraianMasuk, 250),
+                'nama_pihak' => $asal->nama,
+                'created_by' => auth()->id(),
+            ]);
+
+            $kasKeluar->update(['pasangan_transaksi_id' => $kasMasuk->id]);
+
+            if ($coaAsal && $coaTujuan) {
+                $uraianJurnal = Str::limit("Transfer Antar-Kantong: {$asal->nama} ke {$tujuan->nama}".($catatan !== '' ? " ({$catatan})" : ''), 250);
+                $jurnal = JurnalTransaksi::create([
+                    'nomor_transaksi' => JurnalTransaksi::buatNomorTransaksi(),
+                    'tanggal' => $validated['tanggal'],
+                    'nomor_referensi' => $noKeluar,
+                    'sumber_transaksi' => 'transfer_kantong',
+                    'uraian' => $uraianJurnal,
+                    'total_nominal' => $nominal,
+                    'created_by' => auth()->id(),
+                ]);
+
+                // Debit COA Kantong Tujuan, Kredit COA Kantong Asal (Aset ke Aset)
+                JurnalDetail::create([
+                    'jurnal_transaksi_id' => $jurnal->id,
+                    'akun_keuangan_id' => $coaTujuan->id,
+                    'debit' => $nominal,
+                    'kredit' => 0,
+                    'keterangan' => Str::limit("Transfer Masuk [{$tujuan->nama}] dari {$asal->nama}", 250),
+                ]);
+                JurnalDetail::create([
+                    'jurnal_transaksi_id' => $jurnal->id,
+                    'akun_keuangan_id' => $coaAsal->id,
+                    'debit' => 0,
+                    'kredit' => $nominal,
+                    'keterangan' => Str::limit("Transfer Keluar [{$asal->nama}] ke {$tujuan->nama}", 250),
+                ]);
+            }
+
+            LogAudit::catat(
+                'transfer_kantong_kas',
+                "Transfer antar-kantong Rp ".number_format($nominal, 0, ',', '.')." dari {$asal->nama} ke {$tujuan->nama} ({$noKeluar} / {$noMasuk})"
+            );
+
+            DB::commit();
+
+            return redirect()->route('admin.keuangan.index', ['tab' => 'kas_harian'])
+                ->with('sukses', "Transfer sebesar Rp ".number_format($nominal, 0, ',', '.')." dari {$asal->nama} ke {$tujuan->nama} berhasil dicatat.");
+        } catch (\Throwable $e) {
+            DB::rollBack();
+
+            return redirect()->back()
+                ->withInput()
+                ->with('error', 'Gagal mencatat transfer antar-kantong: '.$e->getMessage());
+        }
+    }
+
+    /**
      * Hapus Transaksi Kas Sederhana beserta sinkronisasi jurnal di balik layar.
-     * Dilengkapi proteksi Two-Way Guard agar kas dari sub-ledger (Tagihan / Gaji Tutor) tidak terhapus yatim.
+     * Mendukung penghapusan atomik pasangan mutasi Transfer Antar-Kantong, dan proteksi Two-Way Guard
+     * agar kas dari sub-ledger (Tagihan / Gaji Tutor) tidak terhapus yatim.
      */
     public function hapusKasSederhana(KeuanganTransaksiKas $transaksi): RedirectResponse
     {
@@ -264,6 +511,33 @@ class KeuanganAdminController extends Controller
 
             $nomorTrx = $transaksi->nomor_transaksi;
             $dataLama = $transaksi->toArray();
+
+            if ($transaksi->jenis_mutasi === 'transfer_internal') {
+                $pasangan = $transaksi->pasanganTransaksi;
+                $referensi = array_filter([$transaksi->nomor_transaksi, $pasangan?->nomor_transaksi]);
+
+                JurnalTransaksi::whereIn('nomor_referensi', $referensi)->each(fn (JurnalTransaksi $j) => $j->delete());
+
+                if ($pasangan) {
+                    $pasangan->update(['pasangan_transaksi_id' => null]);
+                }
+                $transaksi->update(['pasangan_transaksi_id' => null]);
+
+                $pasangan?->delete();
+                $transaksi->delete();
+
+                LogAudit::catat(
+                    tindakan: 'hapus_transfer_kantong',
+                    modul: 'keuangan',
+                    targetId: $dataLama['id'] ?? null,
+                    lama: $dataLama
+                );
+
+                DB::commit();
+
+                return redirect()->route('admin.keuangan.index', ['tab' => 'kas_harian'])
+                    ->with('sukses', "Mutasi transfer antar-kantong {$nomorTrx} beserta pasangannya berhasil dihapus.");
+            }
 
             // Hapus file bukti fisik jika ada
             LayananOtorisasiBerkas::hapusBerkas($transaksi->file_bukti);
@@ -559,125 +833,152 @@ class KeuanganAdminController extends Controller
     }
 
     /**
-     * Cetak Laporan Keuangan Format Standar A4
-     * Mendukung: Setengah Bulanan (Paruh 1/2), Rentang Hari Kustom, Bulanan, dan Tahunan.
+     * Simpan Sumber Dana / Kantong Kas Baru (Cash / Bank) sekaligus menautkan COA 11xx.
+     */
+    public function simpanKantong(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'nama' => 'required|string|max:120',
+            'kelompok' => 'required|in:kas_kecil,kas_besar,bank',
+            'nama_bank' => 'nullable|string|max:100',
+            'nomor_rekening' => 'nullable|string|max:80',
+            'atas_nama' => 'nullable|string|max:150',
+            'saldo_awal' => 'nullable|numeric|min:0',
+            'deskripsi' => 'nullable|string|max:500',
+            'urutan' => 'nullable|integer|min:1',
+            'is_default' => 'nullable',
+        ]);
+
+        DB::transaction(function () use ($request, $validated): void {
+            $isDefault = $request->boolean('is_default');
+            if ($isDefault) {
+                KeuanganKantongKas::where('is_default', true)->update(['is_default' => false]);
+            }
+
+            $kantong = KeuanganKantongKas::create([
+                'kode' => KeuanganKantongKas::buatKodeUnik($validated['nama']),
+                'nama' => trim($validated['nama']),
+                'kelompok' => $validated['kelompok'],
+                'nama_bank' => $validated['kelompok'] === 'bank' ? ($validated['nama_bank'] ?? null) : null,
+                'nomor_rekening' => $validated['kelompok'] === 'bank' ? ($validated['nomor_rekening'] ?? null) : null,
+                'atas_nama' => $validated['kelompok'] === 'bank' ? ($validated['atas_nama'] ?? null) : null,
+                'saldo_awal' => (float) ($validated['saldo_awal'] ?? 0),
+                'deskripsi' => $validated['deskripsi'] ?? null,
+                'is_default' => $isDefault,
+                'is_aktif' => true,
+                'urutan' => $request->filled('urutan') ? (int) $request->input('urutan') : (KeuanganKantongKas::count() + 1),
+            ]);
+
+            $kantong->pastikanAkunCoa();
+            LogAudit::catat('tambah_kantong_kas', "Menambahkan sumber dana / kantong kas: {$kantong->nama} ({$kantong->kelompok})");
+        });
+
+        return redirect()->back()->with('sukses', "Sumber dana '{$validated['nama']}' berhasil ditambahkan.");
+    }
+
+    /**
+     * Perbarui Sumber Dana / Kantong Kas dan sinkronkan nama/saldo awal akun COA terkait.
+     */
+    public function updateKantong(Request $request, KeuanganKantongKas $kantong): RedirectResponse
+    {
+        $validated = $request->validate([
+            'nama' => 'required|string|max:120',
+            'kelompok' => 'required|in:kas_kecil,kas_besar,bank',
+            'nama_bank' => 'nullable|string|max:100',
+            'nomor_rekening' => 'nullable|string|max:80',
+            'atas_nama' => 'nullable|string|max:150',
+            'saldo_awal' => 'nullable|numeric|min:0',
+            'deskripsi' => 'nullable|string|max:500',
+            'urutan' => 'nullable|integer|min:1',
+            'is_default' => 'nullable',
+            'is_aktif' => 'nullable',
+        ]);
+
+        DB::transaction(function () use ($request, $kantong, $validated): void {
+            $isDefault = $request->boolean('is_default');
+            $isAktif = $request->has('is_aktif') ? $request->boolean('is_aktif') : true;
+            if (! $isAktif) {
+                $isDefault = false;
+            }
+            if ($isDefault) {
+                KeuanganKantongKas::where('id', '!=', $kantong->id)->update(['is_default' => false]);
+            }
+
+            $kantong->update([
+                'nama' => trim($validated['nama']),
+                'kelompok' => $validated['kelompok'],
+                'nama_bank' => $validated['kelompok'] === 'bank' ? ($validated['nama_bank'] ?? null) : null,
+                'nomor_rekening' => $validated['kelompok'] === 'bank' ? ($validated['nomor_rekening'] ?? null) : null,
+                'atas_nama' => $validated['kelompok'] === 'bank' ? ($validated['atas_nama'] ?? null) : null,
+                'saldo_awal' => (float) ($validated['saldo_awal'] ?? $kantong->saldo_awal),
+                'deskripsi' => $validated['deskripsi'] ?? null,
+                'is_default' => $isDefault,
+                'is_aktif' => $isAktif,
+                'urutan' => $request->filled('urutan') ? (int) $request->input('urutan') : $kantong->urutan,
+            ]);
+
+            $coa = $kantong->pastikanAkunCoa();
+            if ($coa) {
+                $coa->update([
+                    'nama_akun' => $kantong->nama_lengkap,
+                    'saldo_awal' => (float) $kantong->saldo_awal,
+                    'is_aktif' => $isAktif,
+                ]);
+            }
+
+            LogAudit::catat('update_kantong_kas', "Memperbarui sumber dana / kantong kas ID {$kantong->id}: {$kantong->nama}");
+        });
+
+        return redirect()->back()->with('sukses', "Sumber dana '{$kantong->nama}' berhasil diperbarui.");
+    }
+
+    /**
+     * Hapus atau nonaktifkan Sumber Dana / Kantong Kas (proteksi jika sudah memiliki riwayat transaksi).
+     */
+    public function hapusKantong(KeuanganKantongKas $kantong): RedirectResponse
+    {
+        if ($kantong->transaksiKas()->exists() || $kantong->entitasTagihan()->exists()) {
+            $kantong->update(['is_aktif' => false, 'is_default' => false]);
+            LogAudit::catat('nonaktif_kantong_kas', "Menonaktifkan kantong kas ID {$kantong->id}: {$kantong->nama}");
+
+            return redirect()->back()->with(
+                'sukses',
+                "Sumber dana '{$kantong->nama}' dinonaktifkan (tidak dihapus permanen) karena sudah memiliki riwayat transaksi atau tautan rekening tagihan."
+            );
+        }
+
+        $nama = $kantong->nama;
+        $kantong->delete();
+        LogAudit::catat('hapus_kantong_kas', "Menghapus sumber dana / kantong kas: {$nama}");
+
+        return redirect()->back()->with('sukses', "Sumber dana '{$nama}' berhasil dihapus.");
+    }
+
+    /**
+     * Cetak Laporan Keuangan Format Standar A4 Terintegrasi:
+     * Mencakup Rangkuman Kas Kecil, Kas Besar, Bank A (BNI), Bank B (BJB), Rekap Kategori, BKU, Laba Rugi, dan Neraca Saldo.
      */
     public function cetakLaporan(Request $request): View
     {
-        $mode = (string) $request->query('mode', 'tahun');
-        $tahun = (int) $request->query('tahun', date('Y'));
-        $bulan = (int) ($request->query('bulan') ?: date('n'));
-        $paruh = (int) $request->query('paruh', 1);
-        $jenis = (string) $request->query('jenis', 'bku');
-        $kategoriId = $request->query('kategori_id') ? (int) $request->query('kategori_id') : null;
+        $data = $this->layananLaporan->susunDataLaporanLengkap($request);
 
-        // Tentukan Rentang Tanggal Mulai dan Selesai
-        switch ($mode) {
-            case 'setengah_bulan':
-                if ($paruh === 1) {
-                    $tanggalMulai = Carbon::create($tahun, $bulan, 1)->startOfDay();
-                    $tanggalSelesai = Carbon::create($tahun, $bulan, 15)->endOfDay();
-                    $labelPeriode = 'Periode: 01 s.d. 15 '.$tanggalMulai->translatedFormat('F Y').' (Setengah Bulan Pertama)';
-                } else {
-                    $tanggalMulai = Carbon::create($tahun, $bulan, 16)->startOfDay();
-                    $tanggalSelesai = Carbon::create($tahun, $bulan, 1)->endOfMonth()->endOfDay();
-                    $labelPeriode = 'Periode: 16 s.d. '.$tanggalSelesai->translatedFormat('d F Y').' (Setengah Bulan Kedua)';
-                }
-                break;
+        return view('admin.keuangan.cetak', $data);
+    }
 
-            case 'rentang_hari':
-                $tglAwal = $request->query('tanggal_awal');
-                $tglAkhir = $request->query('tanggal_akhir');
-                $tanggalMulai = $tglAwal ? Carbon::parse($tglAwal)->startOfDay() : Carbon::now()->startOfMonth();
-                $tanggalSelesai = $tglAkhir ? Carbon::parse($tglAkhir)->endOfDay() : Carbon::now()->endOfMonth();
+    /**
+     * Ekspor Laporan Keuangan Lengkap ke Excel (.xlsx) Multi-Sheet:
+     * Sheet 1: Rangkuman Kas Kecil, Kas Besar, Bank BNI, Bank BJB | Sheet 2: Rekap Kategori | Sheet 3: BKU | Sheet 4: Laba Rugi & Neraca.
+     */
+    public function eksporExcel(Request $request): BinaryFileResponse
+    {
+        $data = $this->layananLaporan->susunDataLaporanLengkap($request);
+        $hasil = $this->layananLaporan->eksporExcel($data);
 
-                if ($tanggalMulai->gt($tanggalSelesai)) {
-                    $temp = clone $tanggalMulai;
-                    $tanggalMulai = $tanggalSelesai->copy()->startOfDay();
-                    $tanggalSelesai = $temp->copy()->endOfDay();
-                }
-
-                $selisihHari = $tanggalMulai->diffInDays($tanggalSelesai) + 1;
-                $labelPeriode = 'Periode: '.$tanggalMulai->translatedFormat('d F Y').' s.d. '.$tanggalSelesai->translatedFormat('d F Y')." ({$selisihHari} Hari)";
-                break;
-
-            case 'bulan':
-                $tanggalMulai = Carbon::create($tahun, $bulan, 1)->startOfMonth();
-                $tanggalSelesai = Carbon::create($tahun, $bulan, 1)->endOfMonth()->endOfDay();
-                $labelPeriode = 'Periode Bulan: '.$tanggalMulai->translatedFormat('F Y').' (01 s.d. '.$tanggalSelesai->translatedFormat('d F Y').')';
-                break;
-
-            case 'tahun':
-            default:
-                $mode = 'tahun';
-                $tanggalMulai = Carbon::create($tahun, 1, 1)->startOfDay();
-                $tanggalSelesai = Carbon::create($tahun, 12, 31)->endOfDay();
-                $labelPeriode = "Periode Tahun Anggaran: 01 Januari {$tahun} s.d. 31 Desember {$tahun}";
-                break;
-        }
-
-        // Hitung Saldo Awal Kumulatif (Mutasi Kas sebelum tanggalMulai)
-        $kasMasukLalu = (float) KeuanganTransaksiKas::where('tanggal', '<', $tanggalMulai->toDateString())
-            ->where('jenis', 'masuk')
-            ->sum('nominal');
-
-        $kasKeluarLalu = (float) KeuanganTransaksiKas::where('tanggal', '<', $tanggalMulai->toDateString())
-            ->where('jenis', 'keluar')
-            ->sum('nominal');
-
-        $saldoAwal = $kasMasukLalu - $kasKeluarLalu;
-
-        // Query Transaksi Kas pada Rentang Terpilih
-        $kasQuery = KeuanganTransaksiKas::with(['kategoriLabel', 'pembuat'])
-            ->whereBetween('tanggal', [$tanggalMulai->toDateString(), $tanggalSelesai->toDateString()]);
-
-        if (in_array($jenis, ['masuk', 'keluar'], true)) {
-            $kasQuery->where('jenis', $jenis);
-        }
-
-        if ($kategoriId) {
-            $kasQuery->where('kategori_label_id', $kategoriId);
-        }
-
-        $daftarKas = $kasQuery->orderBy('tanggal')
-            ->orderBy('id')
-            ->get();
-
-        // Hitung Total Mutasi Periode
-        $totalMasukPeriode = (float) $daftarKas->where('jenis', 'masuk')->sum('nominal');
-        $totalKeluarPeriode = (float) $daftarKas->where('jenis', 'keluar')->sum('nominal');
-        $saldoAkhir = $saldoAwal + $totalMasukPeriode - $totalKeluarPeriode;
-
-        $kategoriTerpilih = $kategoriId ? KeuanganKategoriLabel::find($kategoriId) : null;
-
-        // Untuk Laporan Akuntansi (Laba Rugi, Neraca Saldo, dll)
-        $akunPendapatan = AkunKeuangan::withSum('jurnalDetail as total_debit', 'debit')->withSum('jurnalDetail as total_kredit', 'kredit')->where('kategori', 'pendapatan')->orderBy('kode_akun')->get();
-        $akunBeban = AkunKeuangan::withSum('jurnalDetail as total_debit', 'debit')->withSum('jurnalDetail as total_kredit', 'kredit')->where('kategori', 'beban')->orderBy('kode_akun')->get();
-        $akunAset = AkunKeuangan::withSum('jurnalDetail as total_debit', 'debit')->withSum('jurnalDetail as total_kredit', 'kredit')->where('kategori', 'aset')->orderBy('kode_akun')->get();
-        $akunKewajiban = AkunKeuangan::withSum('jurnalDetail as total_debit', 'debit')->withSum('jurnalDetail as total_kredit', 'kredit')->where('kategori', 'kewajiban')->orderBy('kode_akun')->get();
-        $akunEkuitas = AkunKeuangan::withSum('jurnalDetail as total_debit', 'debit')->withSum('jurnalDetail as total_kredit', 'kredit')->where('kategori', 'ekuitas')->orderBy('kode_akun')->get();
-
-        return view('admin.keuangan.cetak', compact(
-            'mode',
-            'tahun',
-            'bulan',
-            'paruh',
-            'jenis',
-            'labelPeriode',
-            'tanggalMulai',
-            'tanggalSelesai',
-            'saldoAwal',
-            'daftarKas',
-            'totalMasukPeriode',
-            'totalKeluarPeriode',
-            'saldoAkhir',
-            'kategoriTerpilih',
-            'akunPendapatan',
-            'akunBeban',
-            'akunAset',
-            'akunKewajiban',
-            'akunEkuitas'
-        ));
+        return response()
+            ->download($hasil['path'], $hasil['filename'], [
+                'Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+            ])
+            ->deleteFileAfterSend(true);
     }
 
     /**
@@ -690,7 +991,12 @@ class KeuanganAdminController extends Controller
             'file_rekap_pegawai' => 'required|file|mimes:json,csv,txt|max:5120',
             'tanggal_pembukuan' => 'nullable|date',
             'mode_pembukuan' => 'nullable|in:per_role,per_pegawai,gabungan',
+            'kantong_kas_id' => 'nullable|exists:keuangan_kantong_kas,id',
         ]);
+
+        $kantongImpor = $request->filled('kantong_kas_id')
+            ? KeuanganKantongKas::find((int) $request->input('kantong_kas_id'))
+            : KeuanganKantongKas::ambilDefault();
 
         $file = $request->file('file_rekap_pegawai');
         $ext = strtolower($file->getClientOriginalExtension());
@@ -853,6 +1159,9 @@ class KeuanganAdminController extends Controller
                         'nomor_transaksi' => $nomorTransaksi,
                         'tanggal' => $tanggalTrx,
                         'jenis' => 'keluar',
+                        'kantong_kas_id' => $kantongImpor?->id,
+                        'nama_kantong_kas' => $kantongImpor?->nama,
+                        'jenis_mutasi' => 'operasional',
                         'kategori_label_id' => $g['kategori']->id,
                         'label_kategori' => $g['kategori']->nama_label,
                         'nominal' => round($g['total'], 2),
@@ -888,6 +1197,9 @@ class KeuanganAdminController extends Controller
                         'nomor_transaksi' => $nomorTransaksi,
                         'tanggal' => $tanggalTrx,
                         'jenis' => 'keluar',
+                        'kantong_kas_id' => $kantongImpor?->id,
+                        'nama_kantong_kas' => $kantongImpor?->nama,
+                        'jenis_mutasi' => 'operasional',
                         'kategori_label_id' => $kat->id,
                         'label_kategori' => $kat->nama_label,
                         'nominal' => round($pr['total_honor'], 2),
@@ -918,6 +1230,9 @@ class KeuanganAdminController extends Controller
                     'nomor_transaksi' => $nomorTransaksi,
                     'tanggal' => $tanggalTrx,
                     'jenis' => 'keluar',
+                    'kantong_kas_id' => $kantongImpor?->id,
+                    'nama_kantong_kas' => $kantongImpor?->nama,
+                    'jenis_mutasi' => 'operasional',
                     'kategori_label_id' => $kategoriAdmin->id,
                     'label_kategori' => $kategoriAdmin->nama_label,
                     'nominal' => round($grandTotal, 2),

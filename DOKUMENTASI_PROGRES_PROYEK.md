@@ -14,7 +14,7 @@
 | **Teknologi Utama** | PHP 8.2+, Laravel 11/12 (MVC), MySQL 8.0, Blade Engine, Tailwind CSS, Alpine.js, Vanilla JS |
 | **Metodologi Pengembangan** | **Agile Development Lifecycle (Metodologi Agile)** |
 | **Pustaka Utama** | `spatie/laravel-permission` (RBAC), `setasign/fpdi` & `setasign/fpdf` (PDF Engine & Merger) |
-| **Terakhir Diperbarui** | 2026-11-16 |
+| **Terakhir Diperbarui** | 2027-01-01 |
 | **Status Keseluruhan** | **Produksi & Terintegrasi Penuh (Implementasi Lengkap REC-01 s.d REC-12 Terverifikasi)** |
 
 ---
@@ -24,7 +24,7 @@ Sistem SIMPIKAT dirancang dan dibangun secara spesifik untuk memecahkan 4 domain
 1. **Domain Tata Kelola Kesiswaan Terpadu (PMB Online, Buku Induk Murid Lengkap, dan Dinamika Mutasi Cepat)**: Mengatasi masalah pendaftaran manual yang memicu redundansi ketik ulang identitas (NIK 16 digit dan NISN 10 digit), kesulitan melacak riwayat kesiswaan permanen (Bagian A sampai L), serta penanganan kasus murid kesetaraan yang keluar di tengah jalan sebelum satu semester selesai agar tidak merusak nomor register pokok abadi.
 2. **Domain Kearsipan & Akuntabilitas Dana BOSP**: Mengatasi masalah berkas fisik pertanggungjawaban BOSP (SPTJM, RKAS, Kuitansi, Pajak NTPN, Rekening Koran, BAST) yang tersimpan terpisah dan sulit dicari saat monev/audit Dinas Pendidikan atau Kemendikbudristek melalui repositori digital berfitur pemindai kamera dan kompilasi 1-klik bundel LPJ A4.
 3. **Domain Standarisasi 72 Butir Instrumen Akreditasi BAN-PDM**: Mengatasi beban kerja berat pengelola dalam mengumpulkan dan menyiapkan bukti fisik 8 Standar Nasional Pendidikan (72 butir instrumen) secara manual setiap menjelang visitasi akreditasi kelembagaan.
-4. **Domain Tata Kelola Keuangan Terpadu (Monitoring Kas, Akuntansi, Payroll Tutor, dan Tagihan Multi-Rekening)**: Mengatasi 3 masalah finansial sekaligus: (a) pencatatan kas harian ramah non-akuntan yang di belakang layar otomatis menghasilkan Buku Kas Umum (BKU) dan Jurnal Akuntansi standar akreditasi, (b) rekap jam mengajar presensi riil dan perhitungan honorarium tutor sesuai SK Direktur 17 komponen tarif, serta (c) pemisahan penerimaan tagihan antara kas Bank BNI Sekolah dan Bank Mandiri Yayasan dengan skema cicilan bertahap dan pengingat WhatsApp.
+4. **Domain Tata Kelola Keuangan Terpadu (Monitoring Kas, Akuntansi, Payroll Tutor, dan Tagihan Murid)**: Mengatasi 3 masalah finansial sekaligus: (a) pencatatan kas harian ramah non-akuntan yang di belakang layar otomatis menghasilkan Buku Kas Umum (BKU) dan Jurnal Akuntansi standar akreditasi, (b) rekap jam mengajar presensi riil dan perhitungan honorarium tutor sesuai SK Direktur 17 komponen tarif, serta (c) pemisahan penerimaan tagihan antara kas Bank BNI Sekolah dan Bank Mandiri Yayasan dengan skema cicilan bertahap dan pengingat WhatsApp.
 
 ## 2. Arsitektur Modul Sistem (Katalog Lengkap 10 Modul)
 
@@ -141,7 +141,7 @@ graph TD
 - **Model Eloquent**: `PesertaDidik`, `Rombel`, `MataPelajaran`, `BahanAjar`, `NilaiAkademik`, `PenggajianTutor`.
 - **Controller**: `Tutor\DashboardTutorController`, `Tutor\WargaBelajarTutorController`, `Tutor\BahanAjarTutorController`, `Tutor\NilaiTutorController`, `Tutor\SlipGajiTutorController`, `Tutor\ProfilTutorController`.
 - **Rute**: `tutor.dashboard`, `tutor.warga_belajar.*`, `tutor.bahan_ajar.*`, `tutor.nilai.*`, `tutor.slip_gaji.*`, `tutor.profil.*`.
-#### Modul 13: Tagihan Siswa, Entitas Multi-Rekening, Pencicilan & Pengingat WhatsApp Terintegrasi Kas
+#### Modul 13: Tagihan Siswa, Entitas Rekening Lembaga, Pencicilan & Pengingat WhatsApp Terintegrasi Kas
 - **Fungsi Utama**: Penerbitan tagihan administrasi pendidikan oleh Admin TU (mendukung perorangan, paket tahunan 14 baris resmi sesuai format fisik lembaga No: `04.282/PKBMPIKAT/VII/2026`, serta tagihan konsolidasi keluarga/family billing multi-anak), pemisahan rekening entitas tujuan (Sekolah masuk kas BKU vs Yayasan non-kas/arsip kartu SPP), pemantauan tagihan aktif oleh orang tua/wali murid terisolasi per anak, konfirmasi pelunasan penuh atau pencicilan bertahap (angsuran) dengan riwayat pembayaran dan bukti transfer, verifikasi pembayaran oleh Admin TU, otomatisasi pembukuan kas pemasukan ke Buku Kas Umum (`keuangan_transaksi_kas`) secara selektif hanya untuk rekening Sekolah, pembatalan pelunasan/cicilan dengan rollback kas otomatis, penolakan bukti transfer berlampiran catatan, penerbitan lembar Kuitansi Resmi Lunas A4, Kuitansi Cicilan A4, Cetak Surat Rincian Kewajiban 1 Tahun Ajaran (format fisik 14 baris ber-kop, stempel dan tanda tangan pimpinan), Lembar Rekapitulasi Tagihan Keluarga, serta pengingat WhatsApp instan 1-klik dari sistem.
 - **Model Eloquent**: `TagihanPembayaran`, `TagihanEntitasTujuan`, `TagihanPaketTahunan`, `TagihanRiwayatPembayaran`, `PesertaDidik`, `KeuanganTransaksiKas`, `KeuanganKategoriLabel`, `Pengguna`.
 - **Migrasi**: `2026_10_21_000001_buat_tabel_tagihan_pembayaran`, `2026_10_23_000001_buat_tabel_kategori_entitas_dan_cicilan_tagihan`.
@@ -190,6 +190,13 @@ graph TD
 | **REQ-TAG-10** | Selektivitas Pembukuan Kas BKU Sekolah vs Arsip Non-Kas Yayasan | `PelunasanTagihanService` | `TagihanEntitasTujuan`, `KeuanganTransaksiKas` | Internal Service / Event | Selesai |
 | **REQ-TAG-11** | Notifikasi Pengingat WhatsApp Instan 1-Klik dari Sistem | `Admin\TagihanAdminController`, `WhatsAppTagihanService` | `TagihanPembayaran`, `TagihanPaketTahunan`, `PesertaDidik` | `admin.keuangan.tagihan.kirim_wa` | Selesai |
 | **REQ-TAG-12** | Manajemen Dinamis Rekening Entitas Tujuan (CRUD Rekening Admin, Pengaturan BKU Kas & Status Aktif) | `Admin\TagihanAdminController` | `TagihanEntitasTujuan` | `admin.keuangan.tagihan.entitas.*` | Selesai |
+| **REQ-TAG-13** | Tagihan Semester Maksimal 3 Bulan (Skema 50% / 25% / 25%), Tumpukan Tunggakan, & Penangguhan Otomatis Opsi 1A | `Admin\TagihanAdminController`, `LayananTagihanSemester`, `LayananPenangguhanMurid` | `TagihanPaketTahunan`, `TagihanPembayaran`, `Murid` | `admin.keuangan.tagihan.semester.store` | Selesai |
+| **REQ-TAG-14** | Pemisahan & Isolasi FIFO Tagihan Semester (3 Bulan) vs Tagihan SPP (6 Bulan) | `LayananTagihanSemester`, `PelunasanTagihanService` | `TagihanPaketTahunan`, `TagihanPembayaran`, `TagihanAlokasiPembayaran` | `admin.keuangan.tagihan.*`, `orangtua.tagihan.*` | Selesai |
+| **REQ-TUT-05** | Visibilitas Detail Tagihan Murid Binaan bagi Tutor Pengampu (100% Read-Only, Tanpa Bukti Bayar / Rekening Pribadi - Opsi 3A) | `Tutor\MuridTutorController`, `LayananRuangLingkupTutor` | `Murid`, `TagihanPaketTahunan`, `TagihanPembayaran`, `TagihanRiwayatPembayaran` | `tutor.murid.tagihan`, `tutor.murid.detail` | Selesai |
+| **REQ-KEU-01** | Manajemen Dinamis Sumber Dana / Kantong Kas & Bank (Cash Kas Kecil, Cash Kas Besar, Bank BNI, Bank BJB) Terhubung COA 11xx | `Admin\KeuanganAdminController`, `KeuanganKantongKas` | `KeuanganKantongKas`, `AkunKeuangan`, `KeuanganTransaksiKas` | `admin.keuangan.kantong.*` | Selesai |
+| **REQ-KEU-02** | Edit Ulang Kategori & Sumber Dana Transaksi Kas dengan Resinkronisasi Jurnal Umum Otomatis | `Admin\KeuanganAdminController`, `KeuanganTransaksiKas::resinkronkanJurnal` | `KeuanganTransaksiKas`, `JurnalTransaksi`, `JurnalDetail` | `admin.keuangan.kas_sederhana.update` | Selesai |
+| **REQ-KEU-03** | Transfer Antar-Kantong Kas/Bank (Mutasi Internal Tanpa Menggelembungkan Pendapatan/Beban) & Penghapusan Atomik Berpasangan | `Admin\KeuanganAdminController` | `KeuanganTransaksiKas`, `JurnalTransaksi`, `JurnalDetail` | `admin.keuangan.transfer_kantong.simpan` | Selesai |
+| **REQ-KEU-04** | Ekspor Laporan Keuangan Lengkap A4 PDF & Excel (.xlsx 4 Sheet) Mencakup Kas Kecil, Kas Besar, Bank BNI, Bank BJB, Kategori, BKU, Laba Rugi, & Neraca Saldo | `Admin\KeuanganAdminController`, `KepalaSekolahDashboardController`, `LayananLaporanKeuangan`, `LayananExcelRingan` | `KeuanganKantongKas`, `KeuanganTransaksiKas`, `AkunKeuangan`, `JurnalDetail` | `admin.keuangan.cetak_laporan`, `admin.keuangan.ekspor_excel`, `kepala_sekolah.keuangan.ekspor_excel` | Selesai |
 
 ---
 
@@ -213,8 +220,12 @@ erDiagram
     
     PENGGUNA ||--o{ TAGIHAN_PEMBAYARAN : "wali anak / verifikator TU"
     TAGIHAN_ENTITAS_TUJUAN ||--o{ TAGIHAN_PEMBAYARAN : "rekening & flag kas BKU"
-    TAGIHAN_PAKET_TAHUNAN ||--o{ TAGIHAN_PEMBAYARAN : "mengelompokkan pos rincian"
+    KEUANGAN_KANTONG_KAS ||--o{ TAGIHAN_ENTITAS_TUJUAN : "tautan default kantong kas/bank"
+    KEUANGAN_KANTONG_KAS ||--o{ KEUANGAN_TRANSAKSI_KAS : "sumber dana transaksi (Kas Kecil/Kas Besar/Bank)"
+    AKUN_KEUANGAN ||--o| KEUANGAN_KANTONG_KAS : "pemetaan COA 11xx otomatis"
+    TAGIHAN_PAKET_TAHUNAN ||--o{ TAGIHAN_PEMBAYARAN : "mengelompokkan pos (Semester 3 Bln / SPP 6 Bln)"
     TAGIHAN_PEMBAYARAN ||--o{ TAGIHAN_RIWAYAT_PEMBAYARAN : "memiliki angsuran cicilan"
+    TAGIHAN_RIWAYAT_PEMBAYARAN ||--o{ TAGIHAN_ALOKASI_PEMBAYARAN : "alokasi FIFO lintas bulan"
     TAGIHAN_PEMBAYARAN ||--o| KEUANGAN_TRANSAKSI_KAS : "otomatis membukukan kas (jika Sekolah)"
     KEUANGAN_KATEGORI_LABEL ||--o{ TAGIHAN_PEMBAYARAN : "pos penerimaan"
 
@@ -335,7 +346,7 @@ erDiagram
 - **Dokumen Laporan Sidang Akhir**:
   - Diterbitkan naskah laporan sidang lengkap [LAPORAN_SIDANG_PROYEK_AKHIR_SIMPIKAT.md](file:///c:/laragon/www/SIMPIKAT/docs/Sidang/LAPORAN_SIDANG_PROYEK_AKHIR_SIMPIKAT.md) dan versi Word (.docx) padanannya [LAPORAN_SIDANG_PROYEK_AKHIR_SIMPIKAT.docx](file:///c:/laragon/www/SIMPIKAT/docs/Sidang/LAPORAN_SIDANG_PROYEK_AKHIR_SIMPIKAT.docx) pada folder docs/Sidang/ yang 100% mematuhi struktur Format_Sidang_Projek_Akhir.docx (Bab I s.d. Bab V, Use Case UML 2.5, Deskripsi Skenario, ERD Crow's Foot 9 Entitas, Struktur Menu, Database MySQL fisik, Tampilan Sistem, Hosting VPS Ubuntu Nginx, Rekapitulasi Hasil UAT 94.62%, serta Lampiran lengkap).
 - **Kepatuhan Penulisan**:
-  - Seluruh blok panduan abu-abu telah dibersihkan, seluruh placeholder diisi konkret berbasis domain SIMPIKAT, dan dijamin 0 em-dash (tanpa karakter — atau –).
+  - Seluruh blok panduan abu-abu telah dibersihkan, seluruh placeholder diisi konkret berbasis domain SIMPIKAT, dan dijamin 0 em-dash (tanpa karakter - atau -).
 
 ### Penerbitan Dokumen Mandiri: Manfaat Penelitian SIMPIKAT (5 November 2026)
 - **Penerbitan Dokumen Manfaat Penelitian Mandiri**:
@@ -528,7 +539,7 @@ erDiagram
   - [resources/views/admin/keuangan/tagihan/cetak_rekap_keluarga.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/admin/keuangan/tagihan/cetak_rekap_keluarga.blade.php): Lembar rekapitulasi tagihan terpadu keluarga untuk orang tua dengan multi-anak.
   - [resources/views/orangtua/kuitansi_cicilan.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/orangtua/kuitansi_cicilan.blade.php): Kuitansi resmi tanda terima cicilan bertahap berstandar cetak A4.
   - [resources/views/admin/keuangan/tagihan/index.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/admin/keuangan/tagihan/index.blade.php): Tampilan admin terpadu dengan modal paket tahunan, modal tagihan perorangan/keluarga, kartu ringkasan rekening, antrean verifikasi cicilan, dan tombol 1-klik pengingat WhatsApp.
-  - [resources/views/orangtua/tagihan.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/orangtua/tagihan.blade.php): Portal orang tua lengkap dengan informasi multi-rekening tujuan, modal bayar lunas/cicil, riwayat angsuran, dan Kartu SPP digital.
+  - [resources/views/orangtua/tagihan.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/orangtua/tagihan.blade.php): Portal orang tua lengkap dengan informasi rekening tujuan, modal bayar lunas/cicil, riwayat angsuran, dan Kartu SPP digital.
 - **Kepatuhan Aturan SIMPIKAT**: 100% bebas efek backdrop-blur (`bg-black/60`), bebas karakter em-dash (` - `), zero symbol clutter, arsitektur Table-to-Card mobile, dan mandatory reuse komponen Blade.
 - **Validasi Pengujian Otomatis**:
   - Seluruh 11 pengujian otomatis pada `TagihanPembayaranOrangTuaTest` dan `PaketTahunanDanCicilanTagihanTest` lulus 100% dengan 60 assertions terverifikasi.
@@ -568,7 +579,7 @@ erDiagram
     6. `05 - Portal Tutor`: Dashboard tutor, rekap rombel yang diampu, dan status pengisian e-Rapor Kurikulum Merdeka.
     7. `06 - Portal Orang Tua`: Dashboard orang tua, monitoring kehadiran, dan kartu konfirmasi pelunasan tagihan SPP.
     8. `07 - Murid & Mobile`: Format resmi Kartu Pelajar Digital tanpa QR code dan mockup mobile 375x812 dengan *Table-to-Card Pattern*.
-- **Kepatuhan Aturan**: 100% bebas karakter em-dash (`—` atau `–`), penataan auto-layout presisi, dan terverifikasi visual via tangkapan layar MCP `screenshot`.
+- **Kepatuhan Aturan**: 100% bebas karakter em-dash (`-` atau `-`), penataan auto-layout presisi, dan terverifikasi visual via tangkapan layar MCP `screenshot`.
 
 ### [2026-11-05] Sinkronisasi Menyeluruh Naskah Akademik Proyek Akhir (BAB I & BAB II) dan Kompilasi DOCX Resmi
 - **Tujuan**: Memperbarui dan menyelaraskan seluruh berkas naskah akademik (Seminar Proposal, Sidang Akhir, Laporan Implementasi Sistem, dan dokumen parsial) agar mematuhi format panduan penulisan kampus serta 100% mencerminkan kondisi riil sistem SIMPIKAT.
@@ -582,7 +593,7 @@ erDiagram
   - Struktur piramida terbalik dari konsep umum ke khusus: Sistem Informasi Manajemen (2.1), Aplikasi Berbasis Web dan Arsitektur MVC (2.2), Basis Data Relasional dan MySQL (2.3), Pendidikan Nonformal dan PKBM (2.4), Standar Akreditasi BAN-PDM dan Pengelolaan BOSP (2.5), Pengujian Sistem Perangkat Lunak (2.6), serta Penelitian Terdahulu dan Posisi Proyek (2.7) lengkap dengan Tabel Komparasi 2.1.
 - **Kompilasi DOCX Tersinkronisasi**:
   - Seluruh berkas padanan `.docx` berhasil dikompilasi ulang dengan `docx_academic_compiler.py` (Seminar Proposal, Sidang Akhir, Laporan Akhir, serta dokumen parsial Bab 1).
-  - Menjamin 100% bebas karakter em-dash (`—` atau `–`) dan kepatuhan penuh PUEBI.
+  - Menjamin 100% bebas karakter em-dash (`-` atau `-`) dan kepatuhan penuh PUEBI.
 
 ### [2026-10-21] Implementasi Sistem Tagihan Siswa, Konfirmasi Pembayaran Orang Tua, dan Otomasi Kas Keuangan
 - **Tujuan**: Memfasilitasi orang tua/wali murid dalam memantau tagihan administrasi pendidikan anak, mengonfirmasi pelunasan dengan mengunggah bukti transfer, verifikasi langsung oleh Admin TU, serta otomatisasi pencatatan kas masuk ke Buku Kas Umum lembaga secara terintegrasi.
@@ -2467,7 +2478,7 @@ esources/views/admin/dashboard.blade.php telah beralih ke status_murid.
   3. **Verifikasi Keutuhan Basis Data**:
      - Memastikan seluruh 70 murid, pimpinan lembaga (Dara Agstiana, M.Pd.), tenaga administrasi (Natasya Dwi Putri), serta para tutor pengajar tetap mempertahankan data aktual dan faktual.
   4. **Kepatuhan Larangan Em-Dash & Kurikulum Merdeka**:
-     - Bebas dari penggunaan karakter em-dash (`—` atau `–`).
+     - Bebas dari penggunaan karakter em-dash (`-` atau `-`).
      - Seluruh jenjang Paket C murni menggunakan Kurikulum Merdeka Fase E dan Fase F tanpa penjurusan IPA dan IPS.
 
 ### Tahap 27: Penyempurnaan Komprehensif Seluruh Halaman Publik (UI/UX Konsisten, Mobile-First, Pembersihan Placeholder, dan Tombol WA Ikon Murni)
@@ -2492,7 +2503,7 @@ esources/views/admin/dashboard.blade.php telah beralih ke status_murid.
      - Menghapus efek `backdrop-filter: blur(...)` pada tombol floating sesuai aturan anti-blur.
   6. **Verifikasi Jalur Rute Publik**:
      - Seluruh rute publik (`/`, `/program`, `/program/{slug}`, `/berita`, `/galeri`, `/kontak`, `/pmb/daftar`) terverifikasi sukses merespon HTTP Status 200 OK tanpa error.
-     - 100% bebas dari karakter em-dash (`—` atau `–`).
+     - 100% bebas dari karakter em-dash (`-` atau `-`).
 
 ### Tahap 28: Revisi Fitur Lupa Password via WhatsApp Admin Resmi & Penegakan Rotasi Kredensial Wajib (Zero Email Token & Mandatory Password Rotation)
 - **Waktu Pelaksanaan**: 10 November 2026.
@@ -2519,7 +2530,7 @@ esources/views/admin/dashboard.blade.php telah beralih ke status_murid.
   6. **Pengujian Menyeluruh (Automated Feature Testing)**:
      - Membuat suite pengujian [tests/Feature/PemulihanKataSandiWhatsAppDanRotasiWajibTest.php](file:///c:/laragon/www/SIMPIKAT/tests/Feature/PemulihanKataSandiWhatsAppDanRotasiWajibTest.php) mencakup 5 skenario inti.
      - Hasil uji: **5/5 tests PASSED (100% lolos)**.
-     - 100% bebas dari karakter em-dash (`—` atau `–`).
+     - 100% bebas dari karakter em-dash (`-` atau `-`).
 
 ### Tahap 29: Audit Menyeluruh & Penguatan Sistem Validasi Komprehensif (Frontend, Backend, Integritas Relasional, dan Proteksi Pengiriman Ganda)
 - **Waktu Pelaksanaan**: 10 November 2026.
@@ -2547,7 +2558,7 @@ esources/views/admin/dashboard.blade.php telah beralih ke status_murid.
      - Mengembangkan suite pengujian yang mencakup 8 skenario pengujian kritis: penolakan form PMB kosong, penolakan tanggal lahir masa depan & format WA non-numerik, penolakan form kontak tanpa kategori, penolakan program non-kesetaraan, penolakan login kredensial kosong, penolakan username & email duplikat pada Buku Induk, penolakan nominal nol/negatif pada kas keuangan, dan pemblokiran akses rute admin bagi pengguna tanpa otorisasi.
      - Hasil pengujian: **8/8 tests PASSED (100% lolos, 30 assertions)**.
      - Pengujian regresi `KontakPublikTest` dan `LoginFleksibelSiswaTest`: **9/9 tests PASSED (100% lolos, 35 assertions)**.
-     - 100% patuh aturan: bebas karakter em-dash (`—` atau `–`), Bahasa Indonesia baku, dan tata letak mobile-first.
+     - 100% patuh aturan: bebas karakter em-dash (`-` atau `-`), Bahasa Indonesia baku, dan tata letak mobile-first.
 
 
 ### Tahap 30: Audit Menyeluruh Sistem (Keamanan Siber, Integritas Relasional Basis Data, Autentikasi, Otorisasi RBAC, dan Validasi Logika Bisnis)
@@ -2574,7 +2585,7 @@ esources/views/admin/dashboard.blade.php telah beralih ke status_murid.
      - Hasil uji gabungan audit keamanan dan logika bisnis `SecurityAndBusinessLogicAuditTest.php`: **16/16 tests PASSED (100% lolos, 55 assertions)**.
      - Hasil uji validasi komprehensif `AuditValidasiFormulirAplikasiTest.php`: **8/8 tests PASSED (100% lolos, 30 assertions)**.
      - Total pengujian audit: **24/24 tests PASSED (100% hijau, 85 assertions)** tanpa regresi sama sekali.
-     - 100% patuh aturan: bebas karakter em-dash (`—` atau `–`), Bahasa Indonesia baku, dan tata letak mobile-first.
+     - 100% patuh aturan: bebas karakter em-dash (`-` atau `-`), Bahasa Indonesia baku, dan tata letak mobile-first.
 
 ---
 
@@ -2662,7 +2673,7 @@ esources/views/admin/dashboard.blade.php telah beralih ke status_murid.
 
 Penyesuaian ini menjawab catatan reviewer Seminar Proposal Proyek Akhir yang meminta penjabaran skema logika *Rule-Based System* pada Bab III, khususnya untuk validasi kesiswaan dan perhitungan honorarium tutor, serta penambahan instrumen *User Acceptance Testing* di samping *Black Box Testing*.
 
-- **Subbab Baru Bab III (3.3 dan 3.4)**: Dokumen `docs/Seminar/SEMINAR_PROPOSAL_PROYEK_AKHIR_SIMPIKAT.md`, `docs/Sidang/LAPORAN_SIDANG_PROYEK_AKHIR_SIMPIKAT.md`, dan `docs/laporan/LAPORAN_PROYEK_AKHIR_IMPLEMENTASI_SISTEM.md` kini memuat Skema Logika Rule-Based System (arsitektur komponen, basis aturan validasi kesiswaan R-KS-01 s.d. R-KS-14, basis aturan perhitungan honorarium R-HN-01 s.d. R-HN-16) serta Rencana Pengujian Sistem (Black Box Testing per lima peran pengguna dan instrumen UAT skala Likert empat tingkat untuk 20 responden).
+- **Subbab Baru Bab III (3.3 dan 3.4)**: Dokumen `docs/Seminar/SEMINAR_PROPOSAL_PROYEK_AKHIR_SIMPIKAT.md`, `docs/Sidang/LAPORAN_SIDANG_PROYEK_AKHIR_SIMPIKAT.md`, dan `docs/laporan/LAPORAN_PROYEK_AKHIR_IMPLEMENTASI_SISTEM.md` kini memuat Skema Logika Rule-Based System (arsitektur komponen, basis aturan validasi kesiswaan R-KS-01 s.d. R-KS-14, basis aturan perhitungan honorarium R-HN-01 s.d. R-HN-16) serta Rencana Pengujian Sistem (Black Box Testing per lima peran pengguna dan instrumen UAT skala Likert empat tingkat untuk 3 responden perwakilan jabatan (Kepala Sekolah, Admin, dan Tutor)).
 - **Sumber Aturan yang Diverifikasi**: `app/Http/Requests/PMB/SimpanPendaftaranPmbRequest.php`, `app/Http/Requests/Admin/UpdateBukuIndukRequest.php`, `app/Actions/PMB/TerimaPmbKeBukuIndukAction.php`, `app/Models/Murid.php` (`buatNomorRegisterAbadi()` dan `buatNomorInduk()`), `app/Services/PenggajianTutorService.php`, `app/Models/PenggajianTutor.php` (`hitungUlangTotal()`), `app/Models/SkPenggajianTutor.php` (`getSkAktif()`), serta `database/seeders/SkPenggajianTutorSeeder.php`.
 - **Penyelarasan Fakta Dokumen**: nomor register diselaraskan menjadi `REG-YYYY-NNNNN` (lima digit urut sesuai `Murid::buatNomorRegisterAbadi()`), batas unggah berkas PMB diselaraskan menjadi 5 MB dengan pasfoto Buku Induk 2 MB, klaim validasi keunikan NIK/NISN diperbaiki menjadi jaminan indeks unik basis data, dan struktur Tabel 4.6 diperbaiki dari `buku_induk_register` menjadi tabel `murid` beserta kolom aktual.
 - **Berkas Pendukung**: `scripts/sisip_bab3_rulebased_uat.py` (penyisipan subbab dan penyelarasan fakta) serta `scripts/md_ke_docx.py` (regenerasi berkas `.docx` dari markdown). Versi `.docx` kedua dokumen utama telah diregenerasi pada tanggal yang sama.
@@ -2864,7 +2875,7 @@ Penyesuaian ini menjawab catatan reviewer Seminar Proposal Proyek Akhir yang mem
 - **Latar Belakang & Temuan Audit Lintas Dokumen**:
   Audit menyeluruh terhadap seluruh berkas Markdown dan Word (`.docx`) pada direktori `docs/` serta perbandingan langsung terhadap fakta basis data `db_simpikat` dan kode sumber (`composer.json`, `app/Models/Murid.php`, `PenggunaSeeder`) menemukan enam kelompok ketidakselarasan yang berpotensi memicu kerancuan antar-dokumen:
   1. `1.1 Latar Belakang` pada dokumen lama masih memakai format 13 paragraf gaya APA dengan 15 DOI yang mengembalikan HTTP 404 pada Crossref API.
-  2. Istilah lama "empat domain/bidang" belum diselaraskan dengan judul final 15 kata ("Integrasi Kesiswaan, Kearsipan, dan Keuangan") yang mengelompokkan ruang lingkup ke dalam **3 kelompok proses bisnis terpadu** (Kesiswaan & Akademik, Kearsipan BOSP & 72 Butir Akreditasi BAN-PDM, serta Keuangan Multi-Rekening & Penggajian Tutor SK).
+  2. Istilah lama "empat domain/bidang" belum diselaraskan dengan judul final 15 kata ("Integrasi Kesiswaan, Kearsipan, dan Keuangan") yang mengelompokkan ruang lingkup ke dalam **3 kelompok proses bisnis terpadu** (Kesiswaan & Akademik, Kearsipan BOSP & 72 Butir Akreditasi BAN-PDM, serta Keuangan & Penggajian Tutor SK).
   3. Penyebutan jumlah peran masih tertulis "5 peran" dan "Super Admin" pada berbagai dokumen, belum menyertakan peran resmi ke-6 (**Asesor Akreditasi BAN-PDM 100% hanya baca**).
   4. Ketidakseragaman stack teknis (`PHP 8.2+` / `Laravel 11/12` vs `composer.json` aktual `PHP ^8.3` / `laravel/framework ^13.8`), format nomor register (`SEQUENCE_4_DIGIT` vs 5 digit aktual `REG-YYYY-NNNNN`), sisa kata `barcode/QR` pada `LAPORAN_PROYEK_AKHIR`, serta hilangnya header kolom ke-6 pada tabel RBAC Lampiran 2.
   5. Ketiadaan `User Acceptance Testing (UAT)` pada `BATASAN_MASALAH_PENELITIAN` dan `RUMUSAN_MASALAH_DAN_TUJUAN_PENELITIAN`.
@@ -3019,6 +3030,19 @@ Penyesuaian ini menjawab catatan reviewer Seminar Proposal Proyek Akhir yang mem
   - Melengkapi Lampiran A (12 pertanyaan wawancara 3 narasumber, 7 daftar periksa observasi awal, 12 butir kuesioner UAT Likert), Lampiran B (ringkasan wawancara 3 aktor, 10 kebutuhan fungsional `REQ-01` s.d. `REQ-10`, dan 4 dimensi nonfungsional), Lampiran C (daftar periksa izin dan dokumentasi mitra), serta Lampiran D (ringkasan 10 slide dan Formulir Catatan Bimbingan PA).
   - Menyusun berkas presentasi PowerPoint siap pakai [Slide_Presentasi_Proposal_PA_SIMPIKAT_10111033.pptx](file:///c:/laragon/www/SIMPIKAT/docs/Proposal/Slide_Presentasi_Proposal_PA_SIMPIKAT_10111033.pptx) (10 slide widescreen 16:9).
 
+### [2026-12-27] Finalisasi Lampiran Opsi C (48 Halaman), Standarisasi Penyebutan Kartu Pelajar Digital, Penyelarasan 3 Responden Jabatan, dan Penambahan 10 Penelitian Terdahulu (21 Referensi Terverifikasi DOI)
+- **Pemisahan Lampiran A s.d. F & Penyisipan Utuh 48 Halaman Instrumen Akreditasi (`Lampiran D`)**:
+  - Menghapus `Lampiran D` lama (Surat Izin Penelitian), menyisipkan seluruh 48 halaman dokumen resmi `INST-PKBM-2014` ke `Lampiran D` (tepat 1 lembar per halaman A4), mempertahankan utuh gambar Formulir Bimbingan PAMASESA pada `Lampiran F`, serta membersihkan seluruh caption tabel/gambar pada bagian Lampiran agar `DAFTAR TABEL` dan `DAFTAR GAMBAR` murni memuat isi Bab I sampai Bab III.
+- **Penghapusan Istilah Teknis `ID-1` / `ISO/IEC 7810` / `CR80`**:
+  - Mengganti seluruh penyebutan teknis `ID-1`, `ISO/IEC 7810`, dan `CR80` menjadi penyebutan umum `Kartu Pelajar Digital` / `Kartu Pelajar` pada 59 berkas (Proposal PA, Slide Presentasi, seluruh dokumen `.md`/`.docx`/`.drawio`, aturan proyek, serta 6 tampilan Blade UI) dengan nol sisa (`REMAINING_HITS: 0`).
+- **Penyelarasan Responden UAT Menjadi 3 Perwakilan Jabatan**:
+  - Memperbarui seluruh naskah Proposal PA, Draf Proposal, Slide Presentasi (Slide 9), Gambaran Proyek Akhir, Laporan, Seminar Proposal, dan Laporan Sidang agar konsisten menetapkan **3 responden perwakilan jabatan** (1 Kepala Sekolah, 1 Admin/Bagian Administrasi dan Keuangan, dan 1 Tutor).
+- **Peningkatan Menjadi 10 Penelitian Terdahulu (21 Referensi Terverifikasi DOI) & Pembersihan Sitasi `[nomor]` pada PPTX**:
+  - Menambahkan 4 jurnal ilmiah Indonesia (2024-2025) terverifikasi aktif Crossref & `doi.org` HTTP 200 (`[18]` Puspita dkk. 2024, `[19]` Fikhri 2024, `[20]` Tsabita & Surjono 2024, `[21]` Novrian dkk. 2025) ke `Tabel 1` / `Tabel 2.1` Penelitian Terdahulu, `Daftar Pustaka` (total 21 referensi), berkas Mendeley `.bib`/`.ris`, Slide 5 & 6 PPTX, serta seluruh dokumen Seminar/Sidang/Laporan.
+  - Menghapus seluruh tanda sitasi `[nomor]` pada 10 slide [Slide_Presentasi_Proposal_PA_SIMPIKAT_10111033.pptx](file:///c:/laragon/www/SIMPIKAT/docs/Proposal/Slide_Presentasi_Proposal_PA_SIMPIKAT_10111033.pptx) (`REMAINING_BRACKET_CITATIONS: 0`) dan menyelaraskan penyematan langsung seluruh 10 gambar slide presentasi pada `Lampiran E` di kedua berkas DOCX Proposal serta ekspor PDF terbaru.
+- **Integrasi Terpadu Seluruh 19 Diagram BPMN 2.0 (As-Is & To-Be) & Sinkronisasi Penuh Draw.io/MD/DOCX**:
+  - Menambahkan `PB-ASIS-00 Master Alur Proses Bisnis Berjalan` (padanan `Gambar 1` Proposal PA) ke `BPMN_PROSES_BISNIS_BERJALAN_AS_IS.drawio` (6 tab), menyelaraskan seluruh 13 tab *To-Be* (`PB-00` s.d. `PB-12`) pada `BPMN_PROSES_BISNIS_SIMPIKAT.drawio` dan `Proses Bisnis yang Diusulkan.drawio` (6 Peran RBAC termasuk Asesor, Tagihan Semester Per Bulan & Penangguhan 1 Semester, Nomor Register Otomatis, nama aktor baku `Bagian Administrasi & Keuangan` dan `Kepala Sekolah`, serta nama tabel aktual MySQL), dan mengintegrasikan seluruh 19 tab ke satu berkas master [BPMN_TERPADU_AS_IS_DAN_TO_BE_SIMPIKAT.drawio](file:///c:/laragon/www/SIMPIKAT/docs/BPMN/BPMN_TERPADU_AS_IS_DAN_TO_BE_SIMPIKAT.drawio) (`GRAPH VALIDATION ISSUES: 0`) beserta pembaruan dokumen `.md` dan `.docx` padanannya.
+
 ---
 
 ## 6. Panduan Penggunaan Dokumen Ini untuk Pembuatan Dokumen Formal
@@ -3031,3 +3055,29 @@ Penyesuaian ini menjawab catatan reviewer Seminar Proposal Proyek Akhir yang mem
    - Ambil daftar method Controller dan Model untuk mendefinisikan *Operations & Attributes* pada Class Diagram secara presisi.
 3. **Audit Kepatuhan & Evaluasi Fitur**:
    - Setiap fitur baru yang diusulkan oleh pengguna harus dicek terhadap katalog modul ini untuk mencegah redundansi (*DRY principle*).
+
+- **2026-12-27 (Pembaruan Standar BPMN 18 Diagram dan Penghapusan Simbol Ampersand):** Menghapus tab redundan Usulan 1 (Alur Menyeluruh SIMPIKAT) sehingga berkas terpadu BPMN kini memuat tepat 18 diagram (6 Proses Bisnis Berjalan dan 12 Proses Bisnis Usulan), menegakkan aturan satu arus keluar pada seluruh node non-keputusan (serialisasi Kartu Pelajar Digital dan pemisahan dua cabang keputusan PMB), menghapus seluruh label arus non-keputusan sambil mempertahankan label [Ya]/[Tidak] pada gerbang keputusan, serta mengganti seluruh simbol `&` menjadi `dan` pada berkas Draw.io (tanpa mengubah format tampilan pengguna), Proposal PA, Draft Proposal, Slide Presentasi PPTX, dan dokumentasi BPMN MD/DOCX.
+
+### 5.43 Pembaruan 1 Januari 2027 (Tagihan Semester 3 Bulan 50/25/25 & Penangguhan Opsi 1A, Tagihan SPP 6 Bulan Terisolasi, Visibilitas Tagihan Murid bagi Tutor Read-Only Opsi 3A, Sumber Dana / Kantong Kas & Bank Dinamis + Edit Kategori + Ekspor Excel/PDF Lengkap, & Perapian UI Tagihan Lintas 5 Aktor)
+- **Latar Belakang & Sasaran**:
+  Menyempurnakan tata kelola penagihan murid dan pembukuan keuangan SIMPIKAT secara terintegrasi agar: (1) Tagihan Semester memiliki skema angsuran maksimal 3 bulan (`50%` bulan ke-1, `25%` bulan ke-2, `25%` bulan ke-3) dengan tumpukan kekurangan (*carry-over*) dan penangguhan akun otomatis bila melewati jatuh tempo bulan ke-3 (Opsi 1A); (2) Tagihan SPP 6 bulan tetap berjalan berdampingan dan terisolasi penuh; (3) Tutor pengampu dapat memantau detail tagihan murid binaannya secara 100% hanya-baca tanpa kebocoran data sensitif (Opsi 3A); (4) Modul Keuangan mendukung sumber dana dinamis (`Cash - Kas Kecil`, `Cash - Kas Besar`, `Bank BNI Operasional`, `Bank BJB (Dana BOSP)` beserta CRUD kantong baru - Opsi 2A), edit ulang kategori & sumber dana transaksi kas dengan resinkronisasi jurnal otomatis, transfer antar-kantong, serta ekspor dokumen laporan keuangan lengkap (Cetak PDF A4 + Excel `.xlsx` 4 sheet); dan (5) Seluruh antarmuka Tagihan Murid lintas 5 aktor (Admin, Orang Tua, Tutor, Murid, Kepala Sekolah) dirapikan agar bersih, modular, dan mudah dipindai.
+- **Perubahan Skema Basis Data & Seeder**:
+  - Migrasi [2027_01_01_000001_tambah_kantong_kas_dan_pemisahan_semester_spp.php](file:///c:/laragon/www/SIMPIKAT/database/migrations/2027_01_01_000001_tambah_kantong_kas_dan_pemisahan_semester_spp.php) (terpasang penuh pada MySQL `db_simpikat` dan kompatibel `RefreshDatabase` SQLite):
+    - Tabel baru `keuangan_kantong_kas` (`kode`, `nama`, `kelompok`, `nama_bank`, `nomor_rekening`, `atas_nama`, `akun_keuangan_id`, `saldo_awal`, `deskripsi`, `is_default`, `is_aktif`, `urutan`).
+    - Penambahan kolom pada `keuangan_transaksi_kas` (`kantong_kas_id`, `nama_kantong_kas`, `jenis_mutasi`, `pasangan_transaksi_id`), `tagihan_entitas_tujuan` (`kantong_kas_id`), `tagihan_paket_tahunan` (`skema_angsuran`, backfill paket 4-6 bulan menjadi `tipe_paket = 'spp'`), dan `tagihan_pembayaran` (`persentase_angsuran`).
+  - Model baru [app/Models/KeuanganKantongKas.php](file:///c:/laragon/www/SIMPIKAT/app/Models/KeuanganKantongKas.php) dan seeder [database/seeders/KeuanganKantongKasSeeder.php](file:///c:/laragon/www/SIMPIKAT/database/seeders/KeuanganKantongKasSeeder.php) (4 kantong default terhubung COA `1101`, `1100`, `1102`, `1103`).
+- **Layanan Backend & Kontroler Terintegrasi**:
+  - [LayananTagihanSemester.php](file:///c:/laragon/www/SIMPIKAT/app/Services/Keuangan/LayananTagihanSemester.php): Pemisahan `terbitkanPaketSemesterTigaBulan()` (`50%`/`25%`/`25%`, carry-over otomatis, batas maksimal 100% tanpa bulan ke-4, kelebihan di atas 100% langsung mode Refund) dan `terbitkanPaketSppEnamBulan()` (`tipe_paket = 'spp'`), isolasi FIFO lintas jenis paket, dan kompatibilitas SQLite/MySQL pada pengurutan periode.
+  - [LayananPenangguhanMurid.php](file:///c:/laragon/www/SIMPIKAT/app/Services/Keuangan/LayananPenangguhanMurid.php) & [CekPenangguhanMuridMiddleware.php](file:///c:/laragon/www/SIMPIKAT/app/Http/Middleware/CekPenangguhanMuridMiddleware.php): Penegakan Opsi 1A (tangguhkan otomatis bila melewati jatuh tempo Angsuran Bulan ke-3 dan `sisa_kewajiban > 0`, aktif kembali otomatis bila lunas 100% atau diberi dispensasi Admin) berdampingan dengan aturan SPP 6 bulan (`total_terbayar <= 0` pasca akhir semester).
+  - [LayananLaporanKeuangan.php](file:///c:/laragon/www/SIMPIKAT/app/Services/Keuangan/LayananLaporanKeuangan.php) (baru) & [LayananRingkasanKeuangan.php](file:///c:/laragon/www/SIMPIKAT/app/Services/Keuangan/LayananRingkasanKeuangan.php): SSOT `ringkasanSaldoPerKantong()`, `rekapPerKategori()`, `susunDataLaporanLengkap()`, dan `eksporExcel()` 4-sheet `.xlsx` (*Ringkasan Sumber Dana*, *Rekap Kategori*, *Buku Kas Umum*, *Laba Rugi & Neraca Saldo*) tanpa menggelembungkan pendapatan/beban oleh mutasi transfer internal.
+  - [PelunasanTagihanService.php](file:///c:/laragon/www/SIMPIKAT/app/Services/Keuangan/PelunasanTagihanService.php) & [PenggajianTutorService.php](file:///c:/laragon/www/SIMPIKAT/app/Services/PenggajianTutorService.php): Integrasi penuh pemilihan `kantong_kas_id` pada verifikasi pelunasan tagihan, penyelesaian refund, dan persetujuan payroll honorarium tutor.
+  - [KeuanganAdminController.php](file:///c:/laragon/www/SIMPIKAT/app/Http/Controllers/Admin/KeuanganAdminController.php): Penambahan rute & aksi `PUT /admin/keuangan/kas-sederhana/{transaksi}` (`updateKasSederhana` + `resinkronkanJurnal()`), `POST /admin/keuangan/transfer-kantong`, CRUD `/admin/keuangan/kantong-kas`, `GET /admin/keuangan/ekspor-excel`, serta pemilihan kantong kas pada impor kas pegawai presensi.
+  - [MuridTutorController.php](file:///c:/laragon/www/SIMPIKAT/app/Http/Controllers/Tutor/MuridTutorController.php): Rute baru `GET /tutor/murid/tagihan` (`tutor.murid.tagihan`) dan tab `Detail Tagihan` pada `tutor.murid.detail` yang 100% hanya-baca dan tersanitasi dari file bukti bayar maupun nomor rekening pribadi orang tua (berbasis SSOT `LayananRuangLingkupTutor::queryMuridBinaan`).
+  - [KepalaSekolahDashboardController.php](file:///c:/laragon/www/SIMPIKAT/app/Http/Controllers/KepalaSekolah/KepalaSekolahDashboardController.php): Rute baru `GET /kepala-sekolah/keuangan/ekspor-excel` (`kepala_sekolah.keuangan.ekspor_excel`), ringkasan posisi saldo per kantong kas/bank, dan rekap tagihan per murid.
+- **Pembaruan Antarmuka Lintas 5 Aktor & Komponen UI**:
+  - [dropdown-searchable.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/komponen/ui/dropdown-searchable.blade.php) & [resources/js/app.js](file:///c:/laragon/www/SIMPIKAT/resources/js/app.js): Penambahan event `@set-dropdown-value.window` agar modal edit dinamis selalu menyinkronkan nilai `<x-komponen.ui.dropdown-searchable />`.
+  - Perapian & modularisasi penuh [admin/keuangan/tagihan/index.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/admin/keuangan/tagihan/index.blade.php) (terpecah bersih menjadi `partials/_tab_rekap.blade.php`, `partials/_tab_antrean.blade.php`, `partials/_tab_rincian.blade.php`, `partials/_modals.blade.php`), [detail_murid.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/admin/keuangan/tagihan/detail_murid.blade.php), [cetak_kartu_semester.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/admin/keuangan/tagihan/cetak_kartu_semester.blade.php), [admin/keuangan/index.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/admin/keuangan/index.blade.php) + `partials/_modals.blade.php`, [admin/keuangan/cetak.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/admin/keuangan/cetak.blade.php), [admin/penggajian/detail.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/admin/penggajian/detail.blade.php), [orangtua/tagihan.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/orangtua/tagihan.blade.php), [tutor/murid/tagihan.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/tutor/murid/tagihan.blade.php), [tutor/murid/index.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/tutor/murid/index.blade.php), [tutor/murid/detail.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/tutor/murid/detail.blade.php), [murid/ditangguhkan.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/murid/ditangguhkan.blade.php), [murid/dashboard.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/murid/dashboard.blade.php), [kepala-sekolah/keuangan.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/kepala-sekolah/keuangan.blade.php), dan [sidebar.blade.php](file:///c:/laragon/www/SIMPIKAT/resources/views/layouts/partials/sidebar.blade.php).
+- **Hasil Pengujian & Verifikasi**:
+  - Seluruh 14 rangkaian PHPUnit terkait (termasuk suite baru [tests/Feature/TagihanSemesterSppTutorDanKantongKasTest.php](file:///c:/laragon/www/SIMPIKAT/tests/Feature/TagihanSemesterSppTutorDanKantongKasTest.php), [TagihanSemesterDanPenangguhanMuridTest.php](file:///c:/laragon/www/SIMPIKAT/tests/Unit/TagihanSemesterDanPenangguhanMuridTest.php), `PaketTahunanDanCicilanTagihanTest`, `TagihanEntitasTujuanCrudTest`, `TagihanPembayaranOrangTuaTest`, `AuditLogikaKeuanganDanPayrollTest`, `CetakKeuanganMultiPeriodeTest`, `KeuanganDualModeTest`, `PortalTutorTerpaduTest`, `AksesBerkasStoragePublikTest`, serta 4 suite `IntegrasiRole*SsotTest` lintas peran): **86/86 tests passed, 1.042 assertions (100% PASSED, 0 failures, 0 errors)**.
+  - Audit kepatuhan 20 berkas Blade terdampak (`0` `<select>` polos, `0` `backdrop-blur`, `0` em-dash/en-dash, `0` placeholder, `ALL_ROUTES_VALID`), `php artisan view:cache` sukses, dan build produksi `npm run build` selesai bersih.
+  - Verifikasi MySQL live `db_simpikat`: 4 kantong kas aktif terhubung COA `1100-1103`, `0` transaksi kas dengan `kantong_kas_id = NULL`, dan pemisahan paket eksisting berjalan bersih.

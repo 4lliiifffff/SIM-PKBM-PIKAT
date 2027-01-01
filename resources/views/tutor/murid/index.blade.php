@@ -35,6 +35,9 @@
                     {{ $totalAbk }} Inklusi (ABK)
                 </span>
             @endif
+            <x-komponen.ui.tombol tautan="{{ route('tutor.murid.tagihan') }}" varian="secondary" ukuran="sm" ikon="wallet" kelas="w-full sm:w-auto">
+                Pantau Tagihan Murid
+            </x-komponen.ui.tombol>
         </div>
     </div>
 
@@ -181,6 +184,7 @@
                         <th class="px-6 py-3.5">Nama & Identitas Induk</th>
                         <th class="px-6 py-3.5">Program & Rombel</th>
                         <th class="px-6 py-3.5">Kategori Masuk</th>
+                        <th class="px-6 py-3.5">Status Tagihan</th>
                         <th class="px-6 py-3.5">Kontak Wali / Orang Tua</th>
                         <th class="px-6 py-3.5 text-right">Tindakan</th>
                     </tr>
@@ -191,6 +195,15 @@
                             $rombelMurid = $m->rombelAktif();
                             $nomorWaEfektif = $m->nomor_wa_wali_efektif;
                             $nomorWaInternasional = $m->nomor_wa_wali_internasional;
+                            $infoTagihan = $statusTagihanPerMurid[$m->id] ?? ['status' => 'belum_ada', 'sisa' => 0, 'tunggakan' => 0];
+                            $badgeTagihan = match ($infoTagihan['status']) {
+                                'ditangguhkan' => ['label' => 'Ditangguhkan', 'kelas' => 'bg-rose-50 text-rose-700 border-rose-200'],
+                                'menunggak' => ['label' => 'Menunggak', 'kelas' => 'bg-amber-50 text-amber-800 border-amber-200'],
+                                'lunas' => ['label' => 'Lunas', 'kelas' => 'bg-emerald-50 text-emerald-700 border-emerald-200'],
+                                'dicicil' => ['label' => 'Diangsur', 'kelas' => 'bg-sky-50 text-sky-700 border-sky-200'],
+                                'belum_dibayar' => ['label' => 'Belum Bayar', 'kelas' => 'bg-slate-100 text-slate-700 border-slate-200'],
+                                default => ['label' => 'Belum Ada', 'kelas' => 'bg-slate-50 text-slate-400 border-slate-200'],
+                            };
                         @endphp
                         <tr class="hover:bg-surface-subtle transition-colors">
                             <td class="px-6 py-4">
@@ -239,6 +252,16 @@
                                 @endif
                             </td>
                             <td class="px-6 py-4">
+                                <span class="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-bold border {{ $badgeTagihan['kelas'] }}">
+                                    {{ $badgeTagihan['label'] }}
+                                </span>
+                                @if($infoTagihan['sisa'] > 0)
+                                    <div class="text-[11px] font-mono text-muted-500 mt-1">
+                                        Sisa Rp {{ number_format($infoTagihan['sisa'], 0, ',', '.') }}
+                                    </div>
+                                @endif
+                            </td>
+                            <td class="px-6 py-4">
                                 <div class="text-xs text-ink-900 font-medium">
                                     {{ $m->nama_kontak_wali }}
                                 </div>
@@ -255,15 +278,20 @@
                                     @endif
                                 </div>
                             </td>
-                            <td class="px-6 py-4 text-right">
-                                <x-komponen.ui.tombol tautan="{{ route('tutor.murid.detail', $m->id) }}" varian="secondary" ukuran="xs" ikon="user">
-                                    Profil & Nilai
-                                </x-komponen.ui.tombol>
+                            <td class="px-6 py-4 text-right whitespace-nowrap">
+                                <div class="inline-flex items-center gap-1.5">
+                                    <x-komponen.ui.tombol tautan="{{ route('tutor.murid.detail', ['murid' => $m->id, 'tab' => 'tagihan']) }}" varian="secondary" ukuran="xs" ikon="wallet">
+                                        Tagihan
+                                    </x-komponen.ui.tombol>
+                                    <x-komponen.ui.tombol tautan="{{ route('tutor.murid.detail', $m->id) }}" varian="secondary" ukuran="xs" ikon="user">
+                                        Profil &amp; Nilai
+                                    </x-komponen.ui.tombol>
+                                </div>
                             </td>
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="5" class="px-6 py-12 text-center text-muted-400">
+                            <td colspan="6" class="px-6 py-12 text-center text-muted-400">
                                 <x-komponen.ikon nama="users" kelas="w-10 h-10 mx-auto mb-2 opacity-40" />
                                 Tidak ada data murid binaan yang cocok dengan kriteria filter pencarian.
                             </td>
@@ -350,9 +378,12 @@
                         @endif
                     </div>
 
-                    <div>
-                        <x-komponen.ui.tombol tautan="{{ route('tutor.murid.detail', $m->id) }}" varian="secondary" ukuran="sm" ikon="user" kelas="w-full justify-center min-h-[44px]">
-                            Buka Lembar Profil & Nilai
+                    <div class="grid grid-cols-2 gap-2">
+                        <x-komponen.ui.tombol tautan="{{ route('tutor.murid.detail', ['murid' => $m->id, 'tab' => 'tagihan']) }}" varian="secondary" ukuran="sm" ikon="wallet" kelas="w-full justify-center min-h-[44px]">
+                            Detail Tagihan
+                        </x-komponen.ui.tombol>
+                        <x-komponen.ui.tombol tautan="{{ route('tutor.murid.detail', $m->id) }}" varian="primary" ukuran="sm" ikon="user" kelas="w-full justify-center min-h-[44px]">
+                            Profil &amp; Nilai
                         </x-komponen.ui.tombol>
                     </div>
                 </div>

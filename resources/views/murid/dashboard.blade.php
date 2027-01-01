@@ -96,6 +96,19 @@
             @endif
         @endif
 
+        {{-- Pemberitahuan Halus Status Tagihan Semester / SPP Jika Terdapat Tunggakan Jatuh Tempo --}}
+        @if(($ringkasanTagihan['total_tunggakan_berjalan'] ?? 0) > 0)
+            <div class="mb-6 p-4 sm:p-5 rounded-2xl bg-amber-50 border border-amber-200 shadow-xs flex items-start gap-3.5">
+                <div class="w-9 h-9 rounded-xl bg-amber-100 text-amber-800 flex items-center justify-center shrink-0 border border-amber-200">
+                    <x-komponen.ikon nama="wallet" kelas="w-4 h-4" />
+                </div>
+                <div class="text-xs text-amber-900 leading-relaxed">
+                    <span class="font-bold uppercase tracking-wider block sm:inline">Informasi Administrasi Pendidikan:</span>
+                    Terdapat tunggakan jatuh tempo sebesar <strong class="font-mono">Rp {{ number_format((float) $ringkasanTagihan['total_tunggakan_berjalan'], 0, ',', '.') }}</strong>. Mohon koordinasikan penyelesaian pembayaran melalui Portal Orang Tua atau Tata Usaha sebelum batas angsuran terakhir agar akses belajar tetap aktif tanpa kendala.
+                </div>
+            </div>
+        @endif
+
         {{-- Grid Statistik Bento 4 Kolom Identitas Murid --}}
         <div class="grid grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-5 mb-6">
             <div class="bg-white rounded-2xl border border-surface-border p-4 sm:p-5 shadow-xs">

@@ -152,6 +152,50 @@ class TagihanOrangTuaController extends Controller
             ->filter(fn (TagihanPaketTahunan $p): bool => ! $p->isPaketSemester())
             ->values();
 
+        // Pisahkan secara jelas antara Tagihan Semester (3 Bulan: 50%/25%/25%) dan Tagihan SPP (6 Bulan)
+        $paketSemesterTigaBulan = $paketSemesterAnak
+            ->filter(fn (array $r): bool => $r['paket']->isTagihanSemester())
+            ->values();
+
+        $paketSppEnamBulan = $paketSemesterAnak
+            ->filter(fn (array $r): bool => $r['paket']->isTagihanSpp())
+            ->values();
+
+        $tab = (string) $request->query('tab', '');
+        if (! in_array($tab, ['semester', 'spp', 'riwayat'], true)) {
+            if ($paketSemesterTigaBulan->isNotEmpty()) {
+                $tab = 'semester';
+            } elseif ($paketSppEnamBulan->isNotEmpty()) {
+                $tab = 'spp';
+            } else {
+                $tab = 'riwayat';
+            }
+        }
+
+        // Tentukan 1 aksi pembayaran prioritas tertinggi untuk Hero Card (Action-First UX)
+        $aksiMendesak = null;
+        $kandidatHero = $paketSemesterTigaBulan->concat($paketSppEnamBulan)
+            ->first(fn (array $r): bool => ! empty($r['tagihan_pemicu']) && ($r['batas_maksimal'] ?? 0) > 0);
+        if ($kandidatHero) {
+            /** @var TagihanPembayaran $tHero */
+            $tHero = $kandidatHero['tagihan_pemicu'];
+            $bulanHero = collect($kandidatHero['daftar_bulan'])
+                ->first(fn (array $b): bool => ($b['tagihan']->id ?? null) === $tHero->id);
+            $aksiMendesak = [
+                'paket' => $kandidatHero['paket'],
+                'tagihan' => $tHero,
+                'nama_murid' => $kandidatHero['paket']->murid?->nama_lengkap ?? 'Ananda',
+                'jenis_label' => $kandidatHero['paket']->label_jenis_paket,
+                'judul' => $tHero->judul_tagihan,
+                'nominal_wajib_sekarang' => (float) ($bulanHero['total_harus_dibayar'] ?? $tHero->sisa_tagihan),
+                'sisa_paket' => (float) $kandidatHero['sisa_semester'],
+                'batas_maksimal' => (float) $kandidatHero['batas_maksimal'],
+                'kandidat_fifo' => $kandidatHero['kandidat_fifo'],
+                'jatuh_tempo' => $tHero->tanggal_jatuh_tempo,
+                'is_terlambat' => $tHero->tanggal_jatuh_tempo && $tHero->tanggal_jatuh_tempo->lt(now()->startOfDay()),
+            ];
+        }
+
         // Peta metadata FIFO untuk setiap item di $daftarTagihan (untuk tombol Bayar di daftar pos rincian)
         $metaBayarPos = [];
         foreach ($daftarTagihan as $tPos) {
@@ -195,6 +239,7 @@ class TagihanOrangTuaController extends Controller
             : collect();
 
         return view('orangtua.tagihan', compact(
+            'tab',
             'daftarTagihan',
             'daftarAnak',
             'anakDipilihId',
@@ -209,7 +254,10 @@ class TagihanOrangTuaController extends Controller
             'daftarAnakDitangguhkan',
             'rekeningResmi',
             'paketSemesterAnak',
+            'paketSemesterTigaBulan',
+            'paketSppEnamBulan',
             'paketTahunanAnak',
+            'aksiMendesak',
             'metaBayarPos',
             'riwayatPembayaranKeluarga'
         ));

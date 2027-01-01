@@ -71,16 +71,53 @@
         </div>
 
         <div class="flex flex-col sm:flex-row items-center gap-2 w-full md:w-auto">
+            <x-komponen.ui.tombol tautan="{{ route('tutor.murid.tagihan') }}" varian="secondary" ukuran="sm" ikon="wallet" kelas="w-full sm:w-auto justify-center min-h-[44px]">
+                Rekap Tagihan Binaan
+            </x-komponen.ui.tombol>
             <x-komponen.ui.tombol tautan="{{ route('tutor.murid.index') }}" varian="secondary" ukuran="sm" ikon="arrow-left" kelas="w-full sm:w-auto justify-center min-h-[44px]">
                 Kembali ke Direktori
             </x-komponen.ui.tombol>
         </div>
     </div>
 
-    {{-- Detail 2 Kolom --}}
-    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+    {{-- Navigasi Tab Detail Murid (Profil & Berkas | e-Rapor & Nilai | Detail Tagihan Murid) --}}
+    <div x-data="{
+        tabAktif: '{{ $tabAktif ?? 'profil' }}',
+        pilihTab(t) {
+            this.tabAktif = t;
+            const u = new URL(window.location);
+            u.searchParams.set('tab', t);
+            window.history.replaceState({}, '', u);
+        }
+    }" class="space-y-6">
+        <div class="bg-white border border-surface-border rounded-2xl p-2 shadow-xs flex flex-wrap gap-1.5">
+            <button type="button" @click="pilihTab('profil')"
+                    :class="tabAktif === 'profil' ? 'bg-slate-900 text-white shadow-xs' : 'text-slate-600 hover:bg-slate-100'"
+                    class="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-bold min-h-[44px] transition-colors cursor-pointer">
+                <x-komponen.ikon nama="user" kelas="w-4 h-4" />
+                <span>Profil &amp; Berkas</span>
+            </button>
+            <button type="button" @click="pilihTab('rapor')"
+                    :class="tabAktif === 'rapor' ? 'bg-slate-900 text-white shadow-xs' : 'text-slate-600 hover:bg-slate-100'"
+                    class="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-bold min-h-[44px] transition-colors cursor-pointer">
+                <x-komponen.ikon nama="document" kelas="w-4 h-4" />
+                <span>e-Rapor &amp; Nilai</span>
+            </button>
+            <button type="button" @click="pilihTab('tagihan')"
+                    :class="tabAktif === 'tagihan' ? 'bg-slate-900 text-white shadow-xs' : 'text-slate-600 hover:bg-slate-100'"
+                    class="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-bold min-h-[44px] transition-colors cursor-pointer">
+                <x-komponen.ikon nama="wallet" kelas="w-4 h-4" />
+                <span>Detail Tagihan Murid</span>
+                @if($murid->sedangDitangguhkanTagihan())
+                    <span class="px-1.5 py-0.5 rounded-full text-[9px] font-black bg-rose-500 text-white">Ditangguhkan</span>
+                @endif
+            </button>
+        </div>
+
+    {{-- TAB PROFIL & RAPOR --}}
+    <div x-show="tabAktif === 'profil' || tabAktif === 'rapor'" class="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {{-- Kolom Kiri: Informasi Pribadi, Kontak Wali, & Kelengkapan Berkas --}}
-        <div class="lg:col-span-1 space-y-6">
+        <div class="lg:col-span-1 space-y-6" :class="tabAktif === 'rapor' ? 'hidden lg:block' : ''">
             {{-- Kartu Riwayat Masuk & Asal Sekolah --}}
             <div class="bg-white border border-surface-border rounded-2xl p-5 shadow-xs">
                 <h3 class="text-xs font-bold text-muted-400 uppercase tracking-wider mb-4">
@@ -260,7 +297,7 @@
         </div>
 
         {{-- Kolom Kanan: Rombel & Riwayat Nilai per Tahun/Semester --}}
-        <div class="lg:col-span-2 space-y-6">
+        <div class="lg:col-span-2 space-y-6" :class="tabAktif === 'profil' ? 'hidden lg:block' : ''">
             {{-- Kartu Rombongan Belajar --}}
             <div class="bg-white border border-surface-border rounded-2xl p-5 shadow-xs">
                 <h3 class="text-xs font-bold text-muted-400 uppercase tracking-wider mb-3">
@@ -593,6 +630,170 @@
             </div>
         </div>
     </div>
+
+    {{-- TAB DETAIL TAGIHAN MURID (100% READ-ONLY - OPSI 3A TANPA FOTO BUKTI/REKENING PRIBADI) --}}
+    <div x-show="tabAktif === 'tagihan'" x-cloak class="space-y-6">
+        {{-- Banner Status Akun & Ringkasan Finansial Read-Only --}}
+        <div class="bg-white border border-surface-border rounded-2xl p-5 shadow-xs space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <h2 class="text-base font-black text-slate-900">Ringkasan Tagihan {{ $murid->nama_lengkap }}</h2>
+                        @if($murid->sedangDitangguhkanTagihan())
+                            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-rose-50 text-rose-700 border border-rose-200">Akun Belajar Ditangguhkan</span>
+                        @elseif($murid->sedangDispensasiTagihan())
+                            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-50 text-amber-800 border border-amber-200">Dispensasi hingga {{ $murid->dispensasi_hingga?->format('d/m/Y') }}</span>
+                        @else
+                            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">Akses Belajar Aktif</span>
+                        @endif
+                    </div>
+                    <p class="text-xs text-slate-500 mt-1">
+                        Data tagihan ini bersifat pemantauan saja (read-only) untuk membantu koordinasi pendampingan. Perubahan nominal dan verifikasi transfer dilakukan oleh Bagian Tata Usaha.
+                    </p>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+                <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+                    <span class="text-[10px] font-bold uppercase text-slate-500 block">Total Kewajiban</span>
+                    <span class="text-base font-black font-mono text-slate-900 mt-1 block">Rp {{ number_format((float) ($ringkasanTagihanMurid['total_kewajiban'] ?? 0), 0, ',', '.') }}</span>
+                </div>
+                <div class="p-3.5 rounded-xl bg-emerald-50/70 border border-emerald-200">
+                    <span class="text-[10px] font-bold uppercase text-emerald-700 block">Total Terbayar Sah</span>
+                    <span class="text-base font-black font-mono text-emerald-800 mt-1 block">Rp {{ number_format((float) ($ringkasanTagihanMurid['total_terbayar'] ?? 0), 0, ',', '.') }}</span>
+                </div>
+                <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+                    <span class="text-[10px] font-bold uppercase text-slate-500 block">Sisa Kewajiban</span>
+                    <span class="text-base font-black font-mono text-slate-900 mt-1 block">Rp {{ number_format((float) ($ringkasanTagihanMurid['total_belum_dibayar'] ?? 0), 0, ',', '.') }}</span>
+                </div>
+                <div class="p-3.5 rounded-xl {{ ($ringkasanTagihanMurid['total_tunggakan_berjalan'] ?? 0) > 0 ? 'bg-rose-50 border-rose-200' : 'bg-slate-50 border-slate-200' }} border">
+                    <span class="text-[10px] font-bold uppercase {{ ($ringkasanTagihanMurid['total_tunggakan_berjalan'] ?? 0) > 0 ? 'text-rose-700' : 'text-slate-500' }} block">Tunggakan Jatuh Tempo</span>
+                    <span class="text-base font-black font-mono {{ ($ringkasanTagihanMurid['total_tunggakan_berjalan'] ?? 0) > 0 ? 'text-rose-700' : 'text-slate-900' }} mt-1 block">Rp {{ number_format((float) ($ringkasanTagihanMurid['total_tunggakan_berjalan'] ?? 0), 0, ',', '.') }}</span>
+                </div>
+            </div>
+        </div>
+
+        {{-- 1. Tagihan Semester (3 Bulan: 50% / 25% / 25%) --}}
+        <div class="bg-white border border-surface-border rounded-2xl p-5 shadow-xs space-y-4">
+            <div class="flex items-center justify-between gap-2">
+                <div>
+                    <h3 class="text-sm font-black text-slate-900">Tagihan Semester (Angsuran Maks. 3 Bulan: 50% / 25% / 25%)</h3>
+                    <p class="text-[11px] text-slate-500">Kekurangan bulan sebelumnya menumpuk ke bulan berikutnya; belum lunas melewati batas angsuran ke-3 menangguhkan akun murid.</p>
+                </div>
+            </div>
+            @forelse($daftarPaketSemester3Bln as $rSem)
+                <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                            <div class="text-xs font-black text-slate-900">{{ $rSem['paket']->label_semester }}</div>
+                            <div class="text-[11px] font-mono text-slate-500">#{{ $rSem['paket']->nomor_surat }}</div>
+                        </div>
+                        <span class="text-xs font-bold font-mono text-navy-900">
+                            {{ $rSem['bulan_lunas'] }}/{{ $rSem['total_bulan_aktif'] }} Angsuran Lunas
+                        </span>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        @foreach($rSem['daftar_bulan'] as $bln)
+                            <div class="p-3.5 rounded-xl bg-white border {{ $bln['status_visual'] === 'lunas' ? 'border-emerald-200' : ($bln['status_visual'] === 'menunggak' ? 'border-rose-300' : 'border-slate-200') }} space-y-1.5">
+                                <div class="flex items-center justify-between gap-1">
+                                    <span class="text-xs font-black text-slate-900">{{ $bln['nama_bulan'] }} {{ $bln['periode_tahun'] }}</span>
+                                    <span class="px-2 py-0.5 rounded-md text-[10px] font-black bg-navy-50 text-navy-800">{{ (int) ($bln['persentase_angsuran'] ?? 0) }}%</span>
+                                </div>
+                                <div class="text-[11px] text-slate-500">Jatuh tempo: {{ $bln['tagihan']->tanggal_jatuh_tempo?->format('d/m/Y') ?? '-' }}</div>
+                                <div class="text-xs font-mono space-y-0.5 pt-1 border-t border-slate-100">
+                                    <div class="flex justify-between"><span>Pokok:</span><span class="font-bold">Rp {{ number_format($bln['nominal_pokok'], 0, ',', '.') }}</span></div>
+                                    @if($bln['tunggakan_sebelumnya'] > 0 && $bln['sisa_bulan_ini'] > 0)
+                                        <div class="flex justify-between text-rose-700"><span>Carry-over:</span><span class="font-bold">+Rp {{ number_format($bln['tunggakan_sebelumnya'], 0, ',', '.') }}</span></div>
+                                    @endif
+                                    <div class="flex justify-between text-emerald-700"><span>Terbayar:</span><span class="font-bold">Rp {{ number_format($bln['terbayar'], 0, ',', '.') }}</span></div>
+                                    <div class="flex justify-between"><span>Sisa:</span><span class="font-bold {{ $bln['sisa_bulan_ini'] > 0 ? 'text-rose-700' : 'text-emerald-700' }}">Rp {{ number_format($bln['sisa_bulan_ini'], 0, ',', '.') }}</span></div>
+                                </div>
+                                <div class="pt-1">
+                                    <span class="inline-block px-2 py-0.5 rounded-full text-[10px] font-bold {{ $bln['status_visual'] === 'lunas' ? 'bg-emerald-50 text-emerald-700' : ($bln['status_visual'] === 'menunggak' ? 'bg-rose-50 text-rose-700' : 'bg-slate-100 text-slate-700') }}">
+                                        {{ $bln['label_visual'] }}
+                                    </span>
+                                </div>
+                            </div>
+                        @endforeach
+                    </div>
+                </div>
+            @empty
+                <p class="text-xs text-slate-400 italic">Belum ada paket Tagihan Semester (3 Bulan) yang diterbitkan untuk murid ini.</p>
+            @endforelse
+        </div>
+
+        {{-- 2. Tagihan SPP (6 Bulan) --}}
+        <div class="bg-white border border-surface-border rounded-2xl p-5 shadow-xs space-y-4">
+            <div>
+                <h3 class="text-sm font-black text-slate-900">Tagihan SPP (Jangka Waktu 6 Bulan)</h3>
+                <p class="text-[11px] text-slate-500">Rincian pembayaran bulanan SPP 1 semester penuh.</p>
+            </div>
+            @forelse($daftarPaketSpp6Bln as $rSpp)
+                <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div class="text-xs font-black text-slate-900">{{ $rSpp['paket']->label_semester }} <span class="font-mono font-normal text-slate-500">(#{{ $rSpp['paket']->nomor_surat }})</span></div>
+                        <span class="text-xs font-bold font-mono text-navy-900">{{ $rSpp['bulan_lunas'] }}/{{ $rSpp['total_bulan_aktif'] }} Bulan Lunas</span>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+                        @foreach($rSpp['daftar_bulan'] as $bln)
+                            <div class="p-3 rounded-xl bg-white border border-slate-200 flex items-center justify-between gap-2 text-xs">
+                                <div>
+                                    <div class="font-bold text-slate-900">{{ $bln['nama_bulan'] }} {{ $bln['periode_tahun'] }}</div>
+                                    <div class="text-[10px] text-slate-500">JT {{ $bln['tagihan']->tanggal_jatuh_tempo?->format('d/m/Y') ?? '-' }}</div>
+                                    <span class="inline-block mt-1 px-2 py-0.5 rounded-full text-[9px] font-bold {{ $bln['status_visual'] === 'lunas' ? 'bg-emerald-50 text-emerald-700' : ($bln['status_visual'] === 'menunggak' ? 'bg-rose-50 text-rose-700' : 'bg-slate-100 text-slate-700') }}">
+                                        {{ $bln['label_visual'] }}
+                                    </span>
+                                </div>
+                                <div class="text-right font-mono">
+                                    <div class="font-bold text-slate-900">Rp {{ number_format($bln['nominal_pokok'], 0, ',', '.') }}</div>
+                                    <div class="text-[10px] {{ $bln['sisa_bulan_ini'] > 0 ? 'text-rose-700 font-bold' : 'text-emerald-700' }}">
+                                        {{ $bln['sisa_bulan_ini'] > 0 ? 'Sisa Rp ' . number_format($bln['sisa_bulan_ini'], 0, ',', '.') : 'Lunas' }}
+                                    </div>
+                                </div>
+                            </div>
+                        @endforeach
+                    </div>
+                </div>
+            @empty
+                <p class="text-xs text-slate-400 italic">Belum ada paket Tagihan SPP (6 Bulan) yang diterbitkan untuk murid ini.</p>
+            @endforelse
+        </div>
+
+        {{-- 3. Riwayat Pembayaran Sah (Sanitized Read-Only, Tanpa File Bukti/Nomor Rekening) --}}
+        <div class="bg-white border border-surface-border rounded-2xl p-5 shadow-xs space-y-3">
+            <h3 class="text-sm font-black text-slate-900">Riwayat Pembayaran Terverifikasi &amp; Dalam Proses</h3>
+            @if($riwayatPembayaranSah->isNotEmpty())
+                <div class="divide-y divide-slate-100 border border-slate-200 rounded-xl overflow-hidden">
+                    @foreach($riwayatPembayaranSah as $rw)
+                        <div class="p-3.5 bg-white flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+                            <div>
+                                <div class="font-bold text-slate-900">{{ $rw['judul_tagihan'] }}</div>
+                                <div class="text-[11px] font-mono text-slate-500">
+                                    {{ $rw['tanggal_bayar'] ? $rw['tanggal_bayar']->format('d/m/Y') : '-' }} | #{{ $rw['nomor_transaksi'] }}
+                                </div>
+                                @if(!empty($rw['alokasi']))
+                                    <div class="flex flex-wrap gap-1 mt-1">
+                                        @foreach($rw['alokasi'] as $al)
+                                            <span class="px-2 py-0.5 rounded bg-slate-100 text-slate-700 text-[10px]">{{ $al['judul'] }}: Rp {{ number_format($al['nominal'], 0, ',', '.') }}</span>
+                                        @endforeach
+                                    </div>
+                                @endif
+                            </div>
+                            <div class="flex sm:flex-col items-center sm:items-end justify-between gap-1 shrink-0">
+                                <span class="font-mono font-black text-slate-900">Rp {{ number_format($rw['nominal_bayar'], 0, ',', '.') }}</span>
+                                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold {{ $rw['status'] === 'diterima' ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-800' }}">
+                                    {{ $rw['status'] === 'diterima' ? 'Terverifikasi Sah' : 'Menunggu Konfirmasi TU' }}
+                                </span>
+                            </div>
+                        </div>
+                    @endforeach
+                </div>
+            @else
+                <p class="text-xs text-slate-400 italic">Belum ada riwayat pembayaran yang tercatat untuk murid ini.</p>
+            @endif
+        </div>
+    </div>
+    </div> {{-- Penutup Alpine tab container --}}
 
     {{-- Modal Operasional: Input Nilai Asesmen Individual Murid Ini --}}
     @if(isset($mapelDiampu) && $mapelDiampu->count() > 0 && $murid->rapor && $murid->rapor->count() > 0)

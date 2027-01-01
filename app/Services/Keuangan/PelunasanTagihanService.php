@@ -4,11 +4,13 @@ declare(strict_types=1);
 
 namespace App\Services\Keuangan;
 
+use App\Models\KeuanganKantongKas;
 use App\Models\KeuanganKategoriLabel;
 use App\Models\KeuanganTransaksiKas;
 use App\Models\LogAudit;
 use App\Models\Pengguna;
 use App\Models\TagihanAlokasiPembayaran;
+use App\Models\TagihanEntitasTujuan;
 use App\Models\TagihanPaketTahunan;
 use App\Models\TagihanPembayaran;
 use App\Models\TagihanRiwayatPembayaran;
@@ -24,6 +26,37 @@ class PelunasanTagihanService
     ) {
         $this->layananSemester ??= app(LayananTagihanSemester::class);
         $this->layananPenangguhan ??= app(LayananPenangguhanMurid::class);
+    }
+
+    /**
+     * Resolusi kantong sumber dana kas/bank (pilihan eksplisit admin -> tautan entitas rekening -> default kas).
+     */
+    protected function resolusiKantongKas(?int $kantongInputId, ?TagihanEntitasTujuan $entitas): ?KeuanganKantongKas
+    {
+        if ($kantongInputId) {
+            $pilihan = KeuanganKantongKas::find($kantongInputId);
+            if ($pilihan) {
+                return $pilihan;
+            }
+        }
+
+        if ($entitas?->kantong_kas_id) {
+            $dariEntitas = KeuanganKantongKas::find($entitas->kantong_kas_id);
+            if ($dariEntitas) {
+                return $dariEntitas;
+            }
+        }
+
+        if ($entitas && ! empty($entitas->nama_bank)) {
+            $cocokBank = KeuanganKantongKas::where('is_aktif', true)
+                ->where('nama_bank', 'like', '%'.$entitas->nama_bank.'%')
+                ->first();
+            if ($cocokBank) {
+                return $cocokBank;
+            }
+        }
+
+        return KeuanganKantongKas::ambilDefault();
     }
 
     /**
@@ -207,6 +240,10 @@ class PelunasanTagihanService
             if (! in_array($modeKelebihanInput, ['perpanjang_periode', 'refund'], true)) {
                 $modeKelebihanInput = 'perpanjang_periode';
             }
+            // Tagihan Semester 3 Bulan (50/25/25) tidak dapat diperpanjang ke bulan ke-4; kelebihan diarahkan ke Refund
+            if ($tagihan->paketTahunan && $tagihan->paketTahunan->isTagihanSemester()) {
+                $modeKelebihanInput = 'refund';
+            }
 
             $wajibKonfirmasiGanda = (bool) ($opsiMitigasi['wajib_konfirmasi_ganda'] ?? false);
             $sudahKonfirmasiGanda = (bool) ($opsiMitigasi['konfirmasi_kelebihan'] ?? false);
@@ -357,10 +394,18 @@ class PelunasanTagihanService
                 }
                 $keteranganKas = Str::limit($keteranganKas, 245);
 
+                $kantongKas = $this->resolusiKantongKas(
+                    ! empty($opsiMitigasi['kantong_kas_id']) ? (int) $opsiMitigasi['kantong_kas_id'] : null,
+                    $entitas
+                );
+
                 $transaksiKas = KeuanganTransaksiKas::create([
                     'nomor_transaksi' => $nomorTransaksiKas,
                     'tanggal' => $tanggalKas,
                     'jenis' => 'masuk',
+                    'kantong_kas_id' => $kantongKas?->id,
+                    'nama_kantong_kas' => $kantongKas?->nama,
+                    'jenis_mutasi' => 'operasional',
                     'kategori_label_id' => $kategoriId,
                     'label_kategori' => $labelKategori,
                     'nominal' => $nominalSah,
@@ -554,9 +599,10 @@ class PelunasanTagihanService
         TagihanRiwayatPembayaran $riwayat,
         Pengguna $admin,
         ?string $catatanRefund = null,
-        ?string $tanggalRefund = null
+        ?string $tanggalRefund = null,
+        ?int $kantongKasId = null
     ): TagihanRiwayatPembayaran {
-        return DB::transaction(function () use ($riwayat, $admin, $catatanRefund, $tanggalRefund) {
+        return DB::transaction(function () use ($riwayat, $admin, $catatanRefund, $tanggalRefund, $kantongKasId) {
             $riwayat = TagihanRiwayatPembayaran::where('id', $riwayat->id)->lockForUpdate()->firstOrFail();
 
             if ($riwayat->status !== 'diterima') {
@@ -594,10 +640,15 @@ class PelunasanTagihanService
                 }
                 $keteranganRefund = Str::limit($keteranganRefund, 245);
 
+                $kantongRefund = $this->resolusiKantongKas($kantongKasId, $entitas);
+
                 $kasRefund = KeuanganTransaksiKas::create([
                     'nomor_transaksi' => KeuanganTransaksiKas::generateNomorTransaksi('keluar'),
                     'tanggal' => $tglRefund,
                     'jenis' => 'keluar',
+                    'kantong_kas_id' => $kantongRefund?->id,
+                    'nama_kantong_kas' => $kantongRefund?->nama,
+                    'jenis_mutasi' => 'operasional',
                     'kategori_label_id' => $kategoriKeluar?->id,
                     'label_kategori' => 'Pengembalian Kelebihan Bayar (Refund)',
                     'nominal' => $nominalRefund,

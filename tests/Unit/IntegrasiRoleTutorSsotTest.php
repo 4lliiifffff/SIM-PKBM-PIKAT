@@ -68,6 +68,7 @@ class IntegrasiRoleTutorSsotTest extends TestCase
         $ruteWajib = [
             'tutor.dashboard',
             'tutor.murid.index',
+            'tutor.murid.tagihan',
             'tutor.murid.detail',
             'tutor.murid.nilai.simpan',
             'tutor.murid.rapor.perbarui',
@@ -98,7 +99,7 @@ class IntegrasiRoleTutorSsotTest extends TestCase
             glob(resource_path('views/tutor/*/*.blade.php')) ?: []
         );
 
-        $this->assertCount(9, $files, 'Harus terdapat tepat 9 berkas view Portal Tutor.');
+        $this->assertCount(10, $files, 'Harus terdapat tepat 10 berkas view Portal Tutor.');
 
         foreach ($files as $file) {
             $nama = str_replace(base_path().DIRECTORY_SEPARATOR, '', $file);

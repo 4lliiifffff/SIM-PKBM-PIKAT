@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\KeuanganKantongKas;
 use App\Models\KeuanganTransaksiKas;
 use App\Models\PenggajianTutor;
 use App\Models\PenggajianTutorDetail;
@@ -74,8 +75,9 @@ class PenggajianAdminController extends Controller
         }
 
         $skItems = $penggajian->sk->items;
+        $daftarKantongKas = KeuanganKantongKas::aktif()->get();
 
-        return view('admin.penggajian.detail', compact('penggajian', 'skItems'));
+        return view('admin.penggajian.detail', compact('penggajian', 'skItems', 'daftarKantongKas'));
     }
 
     /**
@@ -306,10 +308,11 @@ class PenggajianAdminController extends Controller
         }
 
         $catatan = $request->input('catatan_admin');
+        $kantongKasId = $request->filled('kantong_kas_id') ? (int) $request->input('kantong_kas_id') : null;
         /** @var Pengguna $user */
         $user = Auth::user();
 
-        $this->payrollService->finalisasiDanBukuKas($penggajian, $user, $catatan);
+        $this->payrollService->finalisasiDanBukuKas($penggajian, $user, $catatan, $kantongKasId);
         hapus_cache_badge_kepala_sekolah();
 
         try {

@@ -21,9 +21,10 @@ use Illuminate\Support\Facades\Route;
 // 1. Beranda / Dashboard Interaktif Tutor
 Route::get('/', DashboardTutorController::class)->name('dashboard');
 
-// 2. Direktori Murid Bimbingan & Kontak Wali
+// 2. Direktori Murid Bimbingan, Kontak Wali & Pantauan Tagihan (Read-Only)
 Route::prefix('murid')->name('murid.')->group(function () {
     Route::get('/', [MuridTutorController::class, 'index'])->name('index');
+    Route::get('/tagihan', [MuridTutorController::class, 'tagihanIndex'])->name('tagihan');
     Route::get('/{murid}', [MuridTutorController::class, 'show'])->name('detail');
     Route::post('/{murid}/nilai', [MuridTutorController::class, 'simpanNilaiIndividual'])->name('nilai.simpan');
     Route::put('/{murid}/rapor/{rapor}', [MuridTutorController::class, 'perbaruiRaporWali'])->name('rapor.perbarui');

@@ -42,6 +42,7 @@ class DatabaseSeeder extends Seeder
 
             // Ekosistem Terpadu Keuangan & Penggajian Tutor
             KeuanganAkuntansiSeeder::class,     // Standar Master Bagan Akun (COA Akuntansi)
+            KeuanganKantongKasSeeder::class,    // Master Kantong Sumber Dana (Kas Kecil, Kas Besar, Bank BNI, Bank BJB)
             KeuanganKategoriLabelSeeder::class, // Kategori Label Kas Sederhana (Termasuk Honorarium Tutor)
             SkPenggajianTutorSeeder::class,     // Master SK & 17 Komponen Tarif Honorarium Penggajian Tutor
 

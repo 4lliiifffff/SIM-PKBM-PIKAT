@@ -33,6 +33,7 @@ class TagihanPembayaran extends Model
         'kategori_label_id',
         'entitas_tujuan_id',
         'nomor_urut',
+        'persentase_angsuran',
         'judul_tagihan',
         'uraian',
         'periode_bulan',
@@ -74,6 +75,7 @@ class TagihanPembayaran extends Model
         'periode_bulan' => 'integer',
         'periode_tahun' => 'integer',
         'nomor_urut' => 'integer',
+        'persentase_angsuran' => 'float',
         'riwayat_pemicu_id' => 'integer',
     ];
 

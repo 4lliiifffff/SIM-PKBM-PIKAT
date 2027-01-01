@@ -66,6 +66,22 @@ Alpine.data('dropdownSearchable', (config = {}) => ({
         });
     },
 
+    setNilai(val) {
+        const strVal = val !== undefined && val !== null ? String(val) : '';
+        const cocok = this.daftarOpsi.find(item => String(item.value) === strVal);
+        if (cocok) {
+            this.terpilihValue = String(cocok.value);
+            this.terpilihLabel = String(cocok.label);
+            this.terpilihSubtext = cocok.subtext ? String(cocok.subtext) : '';
+        } else {
+            this.terpilihValue = '';
+            this.terpilihLabel = '';
+            this.terpilihSubtext = '';
+        }
+        this.buka = false;
+        this.cari = '';
+    },
+
     bersihkan() {
         this.terpilihValue = '';
         this.terpilihLabel = '';

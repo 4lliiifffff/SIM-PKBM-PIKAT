@@ -7,6 +7,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\SimpanTagihanRequest;
 use App\Http\Requests\Admin\TerbitkanTagihanSemesterRequest;
+use App\Models\KeuanganKantongKas;
 use App\Models\Murid;
 use App\Models\Pengguna;
 use App\Models\RaporAkademik;
@@ -55,6 +56,7 @@ class TagihanAdminController extends Controller
         $entitasFilter = $request->query('entitas') ? (int) $request->query('entitas') : null;
         $tahunAjaranId = $request->query('tahun_ajaran_id') ? (int) $request->query('tahun_ajaran_id') : null;
         $semesterFilter = (string) $request->query('semester', 'semua');
+        $jenisPaketFilter = (string) $request->query('jenis_paket', 'semua');
         $rombelId = $request->query('rombel_id') ? (int) $request->query('rombel_id') : null;
 
         $tab = (string) $request->query('tab', '');
@@ -167,27 +169,27 @@ class TagihanAdminController extends Controller
             ->get();
 
         $rekapMuridCollection = $semuaMuridTertagih->map(function (Murid $murid): array {
-            $paketUtama = $murid->paketTagihan->first();
-            $rincianSemester = ($paketUtama && $paketUtama->isPaketSemester())
-                ? $this->layananSemester->hitungRincianBergulir($paketUtama)
+            $paketSemester3Bln = $murid->paketTagihan->first(fn (TagihanPaketTahunan $p): bool => $p->isTagihanSemester());
+            $paketSpp6Bln = $murid->paketTagihan->first(fn (TagihanPaketTahunan $p): bool => $p->isTagihanSpp());
+
+            $rincianSemester3Bln = $paketSemester3Bln
+                ? $this->layananSemester->hitungRincianBergulir($paketSemester3Bln)
+                : null;
+            $rincianSpp6Bln = $paketSpp6Bln
+                ? $this->layananSemester->hitungRincianBergulir($paketSpp6Bln)
                 : null;
 
-            $posAktif = $murid->tagihanPembayaran;
-            $totalKewajiban = $rincianSemester
-                ? $rincianSemester['total_semester']
-                : (float) $posAktif->sum('nominal_tagihan');
-            $totalTerbayar = $rincianSemester
-                ? $rincianSemester['total_terbayar']
-                : (float) $posAktif->sum('total_terbayar');
-            $sisaKewajiban = $rincianSemester
-                ? $rincianSemester['sisa_semester']
-                : max(0.0, round($totalKewajiban - $totalTerbayar, 2));
+            $paketUtama = $paketSemester3Bln ?? $paketSpp6Bln ?? $murid->paketTagihan->first();
+            $rincianSemester = $rincianSemester3Bln ?? $rincianSpp6Bln;
 
-            $tunggakanBerjalan = $rincianSemester
-                ? $rincianSemester['tunggakan_berjalan']
-                : (float) $posAktif
-                    ->filter(fn (TagihanPembayaran $t): bool => $t->status !== 'lunas' && $t->tanggal_jatuh_tempo && $t->tanggal_jatuh_tempo->lt(now()->startOfDay()))
-                    ->sum(fn (TagihanPembayaran $t): float => LayananRingkasanTagihanKeluarga::hitungSisaEfektif($t));
+            $posAktif = $murid->tagihanPembayaran;
+            $totalKewajiban = round((float) $posAktif->sum('nominal_tagihan'), 2);
+            $totalTerbayar = round((float) $posAktif->sum('total_terbayar'), 2);
+            $sisaKewajiban = max(0.0, round($totalKewajiban - $totalTerbayar, 2));
+
+            $tunggakanBerjalan = round((float) $posAktif
+                ->filter(fn (TagihanPembayaran $t): bool => $t->status !== 'lunas' && $t->tanggal_jatuh_tempo && $t->tanggal_jatuh_tempo->lt(now()->startOfDay()))
+                ->sum(fn (TagihanPembayaran $t): float => LayananRingkasanTagihanKeluarga::hitungSisaEfektif($t)), 2);
 
             $menungguCount = $posAktif->where('status', 'menunggu_konfirmasi')->count();
             $sedangDitangguhkan = $murid->sedangDitangguhkanTagihan();
@@ -210,7 +212,11 @@ class TagihanAdminController extends Controller
             return [
                 'murid' => $murid,
                 'paket_utama' => $paketUtama,
+                'paket_semester_3bln' => $paketSemester3Bln,
+                'paket_spp_6bln' => $paketSpp6Bln,
                 'rincian_semester' => $rincianSemester,
+                'rincian_semester_3bln' => $rincianSemester3Bln,
+                'rincian_spp_6bln' => $rincianSpp6Bln,
                 'total_kewajiban' => $totalKewajiban,
                 'total_terbayar' => $totalTerbayar,
                 'sisa_kewajiban' => $sisaKewajiban,
@@ -222,6 +228,13 @@ class TagihanAdminController extends Controller
                 'jumlah_pos' => $posAktif->count(),
             ];
         });
+
+        // Filter jenis paket (Tagihan Semester 3 Bulan vs Tagihan SPP 6 Bulan)
+        if ($jenisPaketFilter === 'semester') {
+            $rekapMuridCollection = $rekapMuridCollection->filter(fn (array $row): bool => $row['paket_semester_3bln'] !== null)->values();
+        } elseif ($jenisPaketFilter === 'spp') {
+            $rekapMuridCollection = $rekapMuridCollection->filter(fn (array $row): bool => $row['paket_spp_6bln'] !== null)->values();
+        }
 
         // Filter status pada koleksi rekap murid (untuk menunggak, lunas, dicicil, belum_dibayar, menunggu_konfirmasi)
         if (in_array($status, ['belum_dibayar', 'dicicil', 'menunggu_konfirmasi', 'menunggak', 'lunas', 'ditangguhkan'], true)) {
@@ -335,6 +348,9 @@ class TagihanAdminController extends Controller
         if (in_array($semesterFilter, ['ganjil', 'genap'], true)) {
             $queryPos->whereHas('paketTahunan', fn ($p) => $p->where('semester', $semesterFilter));
         }
+        if (in_array($jenisPaketFilter, ['semester', 'spp'], true)) {
+            $queryPos->whereHas('paketTahunan', fn ($p) => $p->where('tipe_paket', $jenisPaketFilter));
+        }
         if ($rombelId) {
             if (! empty($rombelMuridIds)) {
                 $queryPos->where(function ($q) use ($rombelMuridIds) {
@@ -392,8 +408,9 @@ class TagihanAdminController extends Controller
         $daftarTahunAjaran = TahunAjaran::orderByDesc('is_aktif')->orderByDesc('id')->get();
         $tahunAjaranAktif = $daftarTahunAjaran->firstWhere('is_aktif', true) ?? $daftarTahunAjaran->first();
 
-        $daftarEntitas = TagihanEntitasTujuan::aktif()->get();
-        $semuaEntitas = TagihanEntitasTujuan::orderBy('urutan')->orderBy('nama_entitas')->get();
+        $daftarEntitas = TagihanEntitasTujuan::with('kantongKas')->aktif()->get();
+        $semuaEntitas = TagihanEntitasTujuan::with('kantongKas')->orderBy('urutan')->orderBy('nama_entitas')->get();
+        $daftarKantongKas = KeuanganKantongKas::aktif()->get();
 
         $daftarPaket = TagihanPaketTahunan::with(['murid', 'wali', 'tahunAjaran', 'entitasTujuan'])
             ->where('status_paket', '!=', 'batal')
@@ -433,6 +450,7 @@ class TagihanAdminController extends Controller
             'entitasFilter',
             'tahunAjaranId',
             'semesterFilter',
+            'jenisPaketFilter',
             'rombelId',
             'totalDiterbitkan',
             'totalMuridTertagih',
@@ -450,6 +468,7 @@ class TagihanAdminController extends Controller
             'daftarTahunAjaran',
             'daftarEntitas',
             'semuaEntitas',
+            'daftarKantongKas',
             'tahunAjaranAktif',
             'daftarPaket',
             'antreanCicilan',
@@ -461,29 +480,33 @@ class TagihanAdminController extends Controller
     }
 
     /**
-     * Terbitkan Tagihan Semester yang dibagi per bulan dengan nominal ditentukan oleh Admin.
+     * Terbitkan Tagihan Semester (3 Bulan: 50% / 25% / 25%) atau Tagihan SPP (6 Bulan) dengan nominal ditentukan Admin.
      */
     public function storePaketSemester(TerbitkanTagihanSemesterRequest $request): RedirectResponse
     {
         try {
-            $hasil = $this->layananSemester->terbitkanPaketSemester($request->validated(), auth()->user());
+            $validated = $request->validated();
+            $hasil = $this->layananSemester->terbitkanPaketSemester($validated, auth()->user());
             $jumlahDibuat = count($hasil['dibuat']);
             $jumlahDilewati = count($hasil['dilewati']);
+            $labelJenis = ($validated['tipe_paket'] ?? 'spp') === 'semester'
+                ? 'Tagihan Semester (3 bulan: 50% / 25% / 25%)'
+                : 'Tagihan SPP (6 bulan)';
 
             if ($jumlahDibuat === 0 && $jumlahDilewati > 0) {
                 return redirect()->route('admin.keuangan.tagihan.index', ['tab' => 'rekap_murid'])
-                    ->with('info', "Seluruh {$jumlahDilewati} murid sasaran sudah memiliki paket tagihan pada semester dan tahun ajaran yang sama sehingga dilewati untuk mencegah duplikasi.");
+                    ->with('info', "Seluruh {$jumlahDilewati} murid sasaran sudah memiliki paket {$labelJenis} pada semester dan tahun ajaran yang sama sehingga dilewati untuk mencegah duplikasi.");
             }
 
-            $pesan = "Berhasil menerbitkan {$jumlahDibuat} paket tagihan semester (dibagi per bulan).";
+            $pesan = "Berhasil menerbitkan {$jumlahDibuat} paket {$labelJenis}.";
             if ($jumlahDilewati > 0) {
-                $pesan .= " {$jumlahDilewati} murid dilewati karena sudah memiliki paket pada semester tersebut.";
+                $pesan .= " {$jumlahDilewati} murid dilewati karena sudah memiliki paket serupa pada semester tersebut.";
             }
 
             return redirect()->route('admin.keuangan.tagihan.index', ['tab' => 'rekap_murid'])
                 ->with('success', $pesan);
         } catch (Exception $e) {
-            return redirect()->back()->withInput()->with('error', 'Gagal menerbitkan tagihan semester: '.$e->getMessage());
+            return redirect()->back()->withInput()->with('error', 'Gagal menerbitkan paket tagihan: '.$e->getMessage());
         }
     }
 
@@ -511,6 +534,14 @@ class TagihanAdminController extends Controller
         $daftarPaketSemester = $semuaPaket
             ->filter(fn (TagihanPaketTahunan $p): bool => $p->isPaketSemester())
             ->map(fn (TagihanPaketTahunan $p): array => $this->layananSemester->hitungRincianBergulir($p))
+            ->values();
+
+        $daftarPaketSemester3Bln = $daftarPaketSemester
+            ->filter(fn (array $r): bool => $r['paket']->isTagihanSemester())
+            ->values();
+
+        $daftarPaketSpp6Bln = $daftarPaketSemester
+            ->filter(fn (array $r): bool => $r['paket']->isTagihanSpp())
             ->values();
 
         $daftarPaketTahunan = $semuaPaket
@@ -561,19 +592,23 @@ class TagihanAdminController extends Controller
             });
 
         $ringkasanMurid = $this->layananRingkasanKeluarga->ringkasanKeluarga([$murid->id]);
-        $daftarEntitas = TagihanEntitasTujuan::aktif()->get();
+        $daftarEntitas = TagihanEntitasTujuan::with('kantongKas')->aktif()->get();
+        $daftarKantongKas = KeuanganKantongKas::aktif()->get();
         $daftarTahunAjaran = TahunAjaran::orderByDesc('is_aktif')->orderByDesc('id')->get();
         $tahunAjaranAktif = $daftarTahunAjaran->firstWhere('is_aktif', true) ?? $daftarTahunAjaran->first();
 
         return view('admin.keuangan.tagihan.detail_murid', compact(
             'murid',
             'daftarPaketSemester',
+            'daftarPaketSemester3Bln',
+            'daftarPaketSpp6Bln',
             'daftarPaketTahunan',
             'tagihanMandiri',
             'riwayatPembayaran',
             'posTerbuka',
             'ringkasanMurid',
             'daftarEntitas',
+            'daftarKantongKas',
             'daftarTahunAjaran',
             'tahunAjaranAktif'
         ));
@@ -660,6 +695,7 @@ class TagihanAdminController extends Controller
         $validated = $request->validate([
             'nominal_dibayar' => ['required', 'numeric', 'min:1000'],
             'tanggal_bayar' => ['required', 'date', 'before_or_equal:today'],
+            'kantong_kas_id' => ['nullable', 'exists:keuangan_kantong_kas,id'],
             'bank_pengirim' => ['nullable', 'string', 'max:80'],
             'catatan_admin' => ['nullable', 'string', 'max:500'],
             'mode_kelebihan' => ['nullable', 'in:perpanjang_periode,refund'],
@@ -673,6 +709,7 @@ class TagihanAdminController extends Controller
                 'wajib_konfirmasi_ganda' => true,
                 'konfirmasi_kelebihan' => $request->boolean('konfirmasi_kelebihan'),
                 'catatan_refund' => $validated['catatan_refund'] ?? null,
+                'kantong_kas_id' => ! empty($validated['kantong_kas_id']) ? (int) $validated['kantong_kas_id'] : null,
             ];
 
             $riwayat = $service->catatPembayaranLangsungAdmin($tagihan, $validated, auth()->user(), $opsiMitigasi);
@@ -963,6 +1000,7 @@ class TagihanAdminController extends Controller
                     'wajib_konfirmasi_ganda' => true,
                     'konfirmasi_kelebihan' => $request->boolean('konfirmasi_kelebihan'),
                     'catatan_refund' => $request->input('catatan_refund'),
+                    'kantong_kas_id' => $request->filled('kantong_kas_id') ? (int) $request->input('kantong_kas_id') : null,
                 ]
             );
 
@@ -991,6 +1029,7 @@ class TagihanAdminController extends Controller
         $validated = $request->validate([
             'tanggal_refund' => ['nullable', 'date', 'before_or_equal:today'],
             'catatan_refund' => ['nullable', 'string', 'max:500'],
+            'kantong_kas_id' => ['nullable', 'exists:keuangan_kantong_kas,id'],
         ]);
 
         try {
@@ -998,7 +1037,8 @@ class TagihanAdminController extends Controller
                 $riwayat,
                 auth()->user(),
                 $validated['catatan_refund'] ?? null,
-                $validated['tanggal_refund'] ?? null
+                $validated['tanggal_refund'] ?? null,
+                ! empty($validated['kantong_kas_id']) ? (int) $validated['kantong_kas_id'] : null
             );
 
             return redirect()->back()->with(
@@ -1192,6 +1232,7 @@ class TagihanAdminController extends Controller
             'nama_bank' => ['required', 'string', 'max:100'],
             'nomor_rekening' => ['required', 'string', 'max:100'],
             'atas_nama' => ['required', 'string', 'max:150'],
+            'kantong_kas_id' => ['nullable', 'exists:keuangan_kantong_kas,id'],
             'instruksi_pembayaran' => ['nullable', 'string', 'max:1000'],
             'masuk_kas_sekolah' => ['nullable', 'boolean'],
             'is_aktif' => ['nullable', 'boolean'],
@@ -1226,6 +1267,7 @@ class TagihanAdminController extends Controller
             'nama_bank' => ['required', 'string', 'max:100'],
             'nomor_rekening' => ['required', 'string', 'max:100'],
             'atas_nama' => ['required', 'string', 'max:150'],
+            'kantong_kas_id' => ['nullable', 'exists:keuangan_kantong_kas,id'],
             'instruksi_pembayaran' => ['nullable', 'string', 'max:1000'],
             'masuk_kas_sekolah' => ['nullable', 'boolean'],
             'is_aktif' => ['nullable', 'boolean'],

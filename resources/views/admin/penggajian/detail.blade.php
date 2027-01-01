@@ -642,9 +642,26 @@
         <p>Setelah disetujui, sistem akan secara otomatis:</p>
         <ul class="list-disc ml-4 mt-1 space-y-0.5">
             <li>Mengunci rincian honor tutor periode ini (Integrity Locking).</li>
-            <li>Membukukan pengeluaran kas sebesar <strong>Rp {{ number_format($penggajian->grand_total_diterima, 0, ',', '.') }}</strong> dengan label <em>"Honorarium Tutor"</em>.</li>
+            <li>Membukukan pengeluaran kas sebesar <strong>Rp {{ number_format($penggajian->grand_total_diterima, 0, ',', '.') }}</strong> dengan label <em>"Honorarium Tutor"</em> pada sumber dana terpilih.</li>
         </ul>
     </div>
+
+    @if(isset($daftarKantongKas) && $daftarKantongKas->isNotEmpty())
+        @php
+            $opsiKantongPayroll = $daftarKantongKas->mapWithKeys(fn($k) => [(string) $k->id => $k->nama_lengkap])->all();
+            $defaultKantongPayroll = (string) ($daftarKantongKas->firstWhere('kode', 'bank_bni')?->id ?? $daftarKantongKas->first()?->id ?? '');
+        @endphp
+        <div>
+            <x-komponen.ui.dropdown-searchable
+                name="kantong_kas_id"
+                id="payroll-kantong-kas"
+                label="Sumber Dana Pembayaran (Cash / Bank)"
+                :opsi="$opsiKantongPayroll"
+                :value="$defaultKantongPayroll"
+                ukuran="md"
+            />
+        </div>
+    @endif
 
     <div>
         <label class="block text-xs font-bold text-slate-700 mb-1.5">Catatan Administrator / Pimpinan</label>

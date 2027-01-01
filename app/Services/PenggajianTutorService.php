@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Services;
 
+use App\Models\KeuanganKantongKas;
 use App\Models\KeuanganKategoriLabel;
 use App\Models\KeuanganTransaksiKas;
 use App\Models\PenggajianTutor;
@@ -244,9 +245,9 @@ class PenggajianTutorService
     /**
      * Finalisasi & Setujui Payroll: Kunci status dan otomatis membukukan ke Pengeluaran Kas Keuangan SIMPIKAT.
      */
-    public function finalisasiDanBukuKas(PenggajianTutor $payroll, Pengguna $approver, ?string $catatan = null): void
+    public function finalisasiDanBukuKas(PenggajianTutor $payroll, Pengguna $approver, ?string $catatan = null, ?int $kantongKasId = null): void
     {
-        DB::transaction(function () use ($payroll, $approver, $catatan) {
+        DB::transaction(function () use ($payroll, $approver, $catatan, $kantongKasId) {
             // Kunci baris dengan lockForUpdate untuk mencegah race condition / double-disbursement
             $payroll = PenggajianTutor::where('id', $payroll->id)->lockForUpdate()->firstOrFail();
 
@@ -264,11 +265,18 @@ class PenggajianTutorService
             $nomorTrx = KeuanganTransaksiKas::generateNomorTransaksi('keluar');
             $tglBayar = now()->toDateString();
 
+            $kantongKas = $kantongKasId
+                ? KeuanganKantongKas::find($kantongKasId)
+                : (KeuanganKantongKas::where('kode', 'bank_bni')->where('is_aktif', true)->first() ?? KeuanganKantongKas::ambilDefault());
+
             // 2. Buat Transaksi Pengeluaran Kas di SIMPIKAT
             $transaksiKas = KeuanganTransaksiKas::create([
                 'nomor_transaksi' => $nomorTrx,
                 'tanggal' => $tglBayar,
                 'jenis' => 'keluar',
+                'kantong_kas_id' => $kantongKas?->id,
+                'nama_kantong_kas' => $kantongKas?->nama,
+                'jenis_mutasi' => 'operasional',
                 'kategori_label_id' => $kategoriLabel?->id,
                 'label_kategori' => $kategoriLabel?->nama_label ?? 'Honorarium Tutor',
                 'nominal' => $payroll->grand_total_diterima,

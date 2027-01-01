@@ -216,11 +216,71 @@ class TagihanSemesterDanPenangguhanMuridTest extends TestCase
         $this->assertTrue(Route::has('admin.keuangan.tagihan.dispensasi.destroy'));
         $this->assertTrue(Route::has('admin.keuangan.tagihan.bayar_manual'));
         $this->assertTrue(Route::has('murid.ditangguhkan'));
+        $this->assertTrue(Route::has('admin.keuangan.kas_sederhana.update'));
+        $this->assertTrue(Route::has('admin.keuangan.transfer_kantong.simpan'));
+        $this->assertTrue(Route::has('admin.keuangan.ekspor_excel'));
+        $this->assertTrue(Route::has('admin.keuangan.kantong.simpan'));
+        $this->assertTrue(Route::has('kepala_sekolah.keuangan.ekspor_excel'));
+        $this->assertTrue(Route::has('tutor.murid.tagihan'));
 
         // Pastikan rute portal murid dilindungi middleware cek_penangguhan_murid
         $muridRoute = Route::getRoutes()->getByName('murid.dashboard');
         $this->assertNotNull($muridRoute);
         $this->assertContains('cek_penangguhan_murid', $muridRoute->gatherMiddleware());
+    }
+
+    public function test_tagihan_semester_tiga_bulan_50_25_25_dan_aturan_penangguhan_opsi_1a(): void
+    {
+        $bagiGenap = LayananTagihanSemester::bagiNominalSemesterTigaBulan(3000000);
+        $this->assertSame([1500000.0, 750000.0, 750000.0], $bagiGenap);
+        $this->assertSame(3000000.0, array_sum($bagiGenap));
+
+        $bagiGanjil = LayananTagihanSemester::bagiNominalSemesterTigaBulan(1000001);
+        $this->assertSame(1000001.0, array_sum($bagiGanjil));
+
+        $layananSem = new LayananTagihanSemester;
+        $periode3Bln = $layananSem->susunPeriodeBulanSemester('ganjil', 2026, 10, 3);
+        $this->assertCount(3, $periode3Bln['bulan_list']);
+        $this->assertSame([7, 8, 9], array_column($periode3Bln['bulan_list'], 'bulan'));
+
+        $periodeKustom = $layananSem->susunPeriodeBulanSemester('ganjil', 2026, 10, 3, 8);
+        $this->assertSame([8, 9, 10], array_column($periodeKustom['bulan_list'], 'bulan'));
+
+        // Aturan Opsi 1A: Tagihan Semester 3 Bulan (50/25/25) memicu penangguhan bila lewat jatuh tempo bulan ke-3 & sisa > 0
+        $layananTangguh = new LayananPenangguhanMurid;
+        $paket3BlnBelumLunas = new TagihanPaketTahunan([
+            'tipe_paket' => 'semester',
+            'skema_angsuran' => '50_25_25',
+            'jumlah_bulan' => 3,
+            'status_paket' => 'aktif',
+            'total_kewajiban' => 3000000,
+            'total_terbayar' => 1500000,
+            'sisa_kewajiban' => 1500000,
+            'tanggal_mulai_semester' => '2026-07-01',
+            'tanggal_akhir_semester' => '2026-09-30',
+        ]);
+        $pos3 = new TagihanPembayaran(['tanggal_jatuh_tempo' => '2026-09-10', 'status' => 'belum_dibayar', 'nominal_tagihan' => 750000, 'sisa_tagihan' => 750000]);
+        $paket3BlnBelumLunas->setRelation('posTagihan', collect([$pos3]));
+
+        // Pada tanggal jatuh tempo ke-3 (10 Sep 2026) -> belum ditangguhkan
+        $this->assertFalse($layananTangguh->apakahPaketMemicuPenangguhan($paket3BlnBelumLunas, Carbon::parse('2026-09-10')));
+        // Lewat tanggal jatuh tempo ke-3 (11 Sep 2026) dan sisa > 0 meski baru bayar 50% -> DITANGGUHKAN!
+        $this->assertTrue($layananTangguh->apakahPaketMemicuPenangguhan($paket3BlnBelumLunas, Carbon::parse('2026-09-11')));
+
+        // Jika sudah lunas 100% -> TIDAK memicu penangguhan
+        $paket3BlnLunas = new TagihanPaketTahunan([
+            'tipe_paket' => 'semester',
+            'skema_angsuran' => '50_25_25',
+            'jumlah_bulan' => 3,
+            'status_paket' => 'lunas',
+            'total_kewajiban' => 3000000,
+            'total_terbayar' => 3000000,
+            'sisa_kewajiban' => 0,
+            'tanggal_mulai_semester' => '2026-07-01',
+            'tanggal_akhir_semester' => '2026-09-30',
+        ]);
+        $paket3BlnLunas->setRelation('posTagihan', collect([$pos3]));
+        $this->assertFalse($layananTangguh->apakahPaketMemicuPenangguhan($paket3BlnLunas, Carbon::parse('2026-09-15')));
     }
 
     public function test_view_tagihan_tidak_memakai_direktif_js_di_dalam_atribut_komponen_blade(): void
@@ -298,12 +358,13 @@ class TagihanSemesterDanPenangguhanMuridTest extends TestCase
 
     public function test_modal_verifikasi_dan_detail_murid_memuat_kontrol_mitigasi_refund_dan_konfirmasi_ganda(): void
     {
-        $adminIndex = (string) file_get_contents(resource_path('views/admin/keuangan/tagihan/index.blade.php'));
+        $adminIndex = (string) file_get_contents(resource_path('views/admin/keuangan/tagihan/index.blade.php'))
+            .(string) file_get_contents(resource_path('views/admin/keuangan/tagihan/partials/_modals.blade.php'));
         $adminDetail = (string) file_get_contents(resource_path('views/admin/keuangan/tagihan/detail_murid.blade.php'));
         $kuitansi = (string) file_get_contents(resource_path('views/orangtua/kuitansi_cicilan.blade.php'));
 
         foreach (['name="mode_kelebihan"', 'value="refund"', 'name="konfirmasi_kelebihan"', 'modal-selesaikan-refund'] as $elemen) {
-            $this->assertStringContainsString($elemen, $adminIndex, "Admin index kehilangan kontrol mitigasi {$elemen}.");
+            $this->assertStringContainsString($elemen, $adminIndex, "Admin index/modals kehilangan kontrol mitigasi {$elemen}.");
             $this->assertStringContainsString($elemen, $adminDetail, "Detail murid kehilangan kontrol mitigasi {$elemen}.");
         }
 

@@ -325,11 +325,13 @@ Route::prefix('akreditasi')->name('akreditasi.')->group(function () {
 });
 
 // ============================================================
-// MODUL KEUANGAN (KAS SEDERHANA, BUKU BESAR & AKUNTANSI)
+// MODUL KEUANGAN (KAS SEDERHANA, KANTONG DANA, BUKU BESAR & EKSPOR)
 // ============================================================
 Route::prefix('keuangan')->name('keuangan.')->group(function () {
     Route::get('/', [KeuanganAdminController::class, 'index'])->name('index');
     Route::post('/kas-sederhana', [KeuanganAdminController::class, 'simpanKasSederhana'])->name('kas_sederhana.simpan');
+    Route::put('/kas-sederhana/{transaksi}', [KeuanganAdminController::class, 'updateKasSederhana'])->name('kas_sederhana.update');
+    Route::post('/transfer-kantong', [KeuanganAdminController::class, 'simpanTransferKantong'])->name('transfer_kantong.simpan');
     Route::post('/kas-pegawai-presensi', [KeuanganAdminController::class, 'importKasPegawaiPresensi'])->name('kas_pegawai_presensi.import');
     Route::delete('/kas-sederhana/{transaksi}', [KeuanganAdminController::class, 'hapusKasSederhana'])->name('kas_sederhana.hapus');
     Route::post('/jurnal', [KeuanganAdminController::class, 'simpanJurnal'])->name('jurnal.simpan');
@@ -338,6 +340,12 @@ Route::prefix('keuangan')->name('keuangan.')->group(function () {
     Route::put('/akun/{akun}', [KeuanganAdminController::class, 'updateAkun'])->name('akun.update');
     Route::delete('/akun/{akun}', [KeuanganAdminController::class, 'hapusAkun'])->name('akun.hapus');
     Route::get('/cetak-laporan', [KeuanganAdminController::class, 'cetakLaporan'])->name('cetak_laporan');
+    Route::get('/ekspor-excel', [KeuanganAdminController::class, 'eksporExcel'])->name('ekspor_excel');
+
+    // Manajemen Sumber Dana / Kantong Kas & Bank Dinamis (Kas Kecil, Kas Besar, Bank BNI, Bank BJB, dll.)
+    Route::post('/kantong-kas', [KeuanganAdminController::class, 'simpanKantong'])->name('kantong.simpan');
+    Route::put('/kantong-kas/{kantong}', [KeuanganAdminController::class, 'updateKantong'])->name('kantong.update');
+    Route::delete('/kantong-kas/{kantong}', [KeuanganAdminController::class, 'hapusKantong'])->name('kantong.hapus');
 
     // Manajemen Kategori Label Kas Dinamis
     Route::post('/kategori', [KeuanganAdminController::class, 'simpanKategori'])->name('kategori.simpan');

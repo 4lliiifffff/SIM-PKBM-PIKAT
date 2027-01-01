@@ -66,6 +66,7 @@
     })"
     @keydown.escape.window="buka = false"
     @click.away="buka = false"
+    @set-dropdown-value.window="if ($event.detail && $event.detail.id === '{{ $id }}') { setNilai($event.detail.value); }"
     class="relative w-full max-w-full {{ $class }}"
     id="{{ $id }}"
 >

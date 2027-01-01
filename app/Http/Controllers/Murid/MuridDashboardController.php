@@ -7,8 +7,10 @@ namespace App\Http\Controllers\Murid;
 use App\Http\Controllers\Controller;
 use App\Models\Murid;
 use App\Models\RaporAkademik;
+use App\Models\TagihanPaketTahunan;
 use App\Services\Akademik\LayananBahanAjarMurid;
 use App\Services\Keuangan\LayananRingkasanTagihanKeluarga;
+use App\Services\Keuangan\LayananTagihanSemester;
 use App\Services\LayananKartuPelajar;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
@@ -51,6 +53,7 @@ class MuridDashboardController extends Controller
             'persentase' => 0.0,
         ];
         $ringkasanTagihan = $this->layananTagihan->ringkasanKeluarga([]);
+        $rincianPaketAktif = collect();
 
         if ($murid) {
             $semuaRapor = RaporAkademik::with(['rombel.tahunAjaran', 'rombel.waliTutor', 'tahunAjaran'])
@@ -85,6 +88,18 @@ class MuridDashboardController extends Controller
 
             // SSOT Ringkasan Administrasi / Tagihan Murid (Read-Only, membantu khususnya bagi murid mandiri tanpa wali)
             $ringkasanTagihan = $this->layananTagihan->ringkasanKeluarga([$murid->id]);
+
+            $layananSem = app(LayananTagihanSemester::class);
+            $rincianPaketAktif = TagihanPaketTahunan::with(['tahunAjaran', 'posTagihan'])
+                ->where(function ($q) use ($murid) {
+                    $q->where('murid_id', $murid->id)->orWhere('peserta_didik_id', $murid->id);
+                })
+                ->whereIn('tipe_paket', ['semester', 'spp'])
+                ->where('status_paket', '!=', 'batal')
+                ->orderByRaw("CASE WHEN tipe_paket = 'semester' THEN 0 ELSE 1 END")
+                ->orderByDesc('id')
+                ->get()
+                ->map(fn (TagihanPaketTahunan $p): array => $layananSem->hitungRincianBergulir($p));
         }
 
         return view('murid.dashboard', [
@@ -97,6 +112,7 @@ class MuridDashboardController extends Controller
             'jumlahDokumenWajibLengkap' => $jumlahDokumenWajibLengkap,
             'ringkasanKehadiran' => $ringkasanKehadiran,
             'ringkasanTagihan' => $ringkasanTagihan,
+            'rincianPaketAktif' => $rincianPaketAktif,
         ]);
     }
 

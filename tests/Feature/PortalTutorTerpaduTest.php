@@ -134,7 +134,7 @@ class PortalTutorTerpaduTest extends TestCase
         $response = $this->actingAs($this->tutor)->get(route('tutor.murid.index'));
 
         $response->assertStatus(200);
-        $response->assertSee('Murid Bimbingan');
+        $response->assertSee('Murid Binaan');
         $response->assertSee($this->siswaBimbingan->nama_lengkap);
     }
 

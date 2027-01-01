@@ -45,7 +45,7 @@
             </div>
             <div class="text-right">
                 <span class="inline-block px-3 py-1 rounded-lg bg-navy-50 text-navy-900 border border-navy-200 text-[11px] font-black uppercase">
-                    KARTU TAGIHAN SEMESTER
+                    {{ $paket->isTagihanSemester() ? 'KARTU TAGIHAN SEMESTER (3 BULAN: 50% / 25% / 25%)' : 'KARTU TAGIHAN SPP (6 BULAN)' }}
                 </span>
                 <p class="font-mono text-xs font-bold text-slate-800 mt-1">#{{ $paket->nomor_surat }}</p>
                 <p class="text-[10px] text-slate-500">Terbit: {{ $paket->tanggal_surat?->translatedFormat('d F Y') ?? date('d F Y') }}</p>
@@ -112,7 +112,12 @@
                 @foreach($rincian['daftar_bulan'] as $idx => $bln)
                     <tr class="{{ $idx % 2 === 1 ? 'bg-slate-50/70' : 'bg-white' }}">
                         <td class="border border-slate-300 px-3 py-2 text-center font-mono">{{ $bln['nomor_urut'] }}</td>
-                        <td class="border border-slate-300 px-3 py-2 font-bold">{{ $bln['nama_bulan'] }} {{ $bln['periode_tahun'] }}</td>
+                        <td class="border border-slate-300 px-3 py-2 font-bold">
+                            {{ $bln['nama_bulan'] }} {{ $bln['periode_tahun'] }}
+                            @if(!empty($bln['persentase_angsuran']))
+                                <span class="ml-1 inline-block px-1.5 py-0.5 rounded bg-navy-50 text-navy-800 text-[9px] font-black">{{ (int) $bln['persentase_angsuran'] }}%</span>
+                            @endif
+                        </td>
                         <td class="border border-slate-300 px-3 py-2 text-center font-mono">{{ $bln['tagihan']->tanggal_jatuh_tempo?->format('d/m/Y') ?? '-' }}</td>
                         <td class="border border-slate-300 px-3 py-2 text-right font-mono">Rp {{ number_format($bln['nominal_pokok'], 0, ',', '.') }}</td>
                         <td class="border border-slate-300 px-3 py-2 text-right font-mono {{ ($bln['tunggakan_sebelumnya'] > 0 && $bln['sisa_bulan_ini'] > 0) ? 'text-rose-700 font-bold' : 'text-slate-400' }}">
@@ -139,11 +144,19 @@
         {{-- Ketentuan & Pengesahan --}}
         <div class="grid grid-cols-1 sm:grid-cols-12 gap-4 pt-3 text-[11px]">
             <div class="sm:col-span-7 p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-1 text-slate-700">
-                <div class="font-bold text-slate-900 uppercase text-[10px]">Ketentuan Pembayaran Semester:</div>
+                <div class="font-bold text-slate-900 uppercase text-[10px]">
+                    {{ $paket->isTagihanSemester() ? 'Ketentuan Tagihan Semester (Maksimal 3 Bulan):' : 'Ketentuan Tagihan SPP (6 Bulan):' }}
+                </div>
                 <ul class="list-disc list-inside space-y-0.5 leading-relaxed">
-                    <li>Tagihan semester dibagi per bulan; keterlambatan bulan sebelumnya terakumulasi ke bulan berikutnya sebagai tunggakan.</li>
-                    <li>Kelebihan nominal transfer otomatis memotong tagihan bulan berikutnya secara berurutan setelah verifikasi Tata Usaha.</li>
-                    <li>Apabila tidak terdapat pembayaran selama 1 semester penuh, akses akun belajar murid ditangguhkan sementara dan aktif otomatis kembali setelah pembayaran terverifikasi.</li>
+                    @if($paket->isTagihanSemester())
+                        <li>Tagihan semester diangsur maksimal 3 bulan dengan ketentuan 50% pada bulan pertama, 25% pada bulan kedua, dan 25% pada bulan ketiga.</li>
+                        <li>Kekurangan pembayaran pada bulan pertama atau kedua akan menumpuk ke angsuran bulan berikutnya secara otomatis.</li>
+                        <li>Apabila belum lunas melewati batas jatuh tempo angsuran bulan ketiga, akun murid ditangguhkan sementara dan aktif kembali otomatis setelah pelunasan terverifikasi.</li>
+                    @else
+                        <li>Tagihan SPP diterbitkan dalam jangka waktu 6 bulan; keterlambatan bulan sebelumnya terakumulasi ke bulan berikutnya sebagai tunggakan.</li>
+                        <li>Kelebihan nominal transfer otomatis memotong tagihan SPP bulan berikutnya secara berurutan setelah verifikasi Tata Usaha.</li>
+                        <li>Apabila tidak terdapat pembayaran selama 1 semester penuh, akses akun belajar murid ditangguhkan sementara dan aktif kembali otomatis setelah pembayaran terverifikasi.</li>
+                    @endif
                 </ul>
             </div>
             <div class="sm:col-span-5 text-center flex flex-col justify-between">

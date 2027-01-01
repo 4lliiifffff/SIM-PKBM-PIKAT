@@ -65,6 +65,14 @@ class LayananTagihanSemester
     public const MAKS_BULAN_MANDIRI_OTOMATIS = 6;
 
     /**
+     * Proporsi angsuran baku untuk Tagihan Semester (maksimal 3 bulan):
+     * Bulan ke-1 = 50%, Bulan ke-2 = 25%, Bulan ke-3 = 25%.
+     *
+     * @var array<int, int>
+     */
+    public const PROPORSI_SEMESTER_3_BULAN = [50, 25, 25];
+
+    /**
      * Daftar nilai tingkat kelas akhir pada jenjang Paket A (6), Paket B (9), dan Paket C (12).
      */
     public const TINGKAT_KELAS_AKHIR = ['6', 'VI', 'KELAS 6', '9', 'IX', 'KELAS 9', '12', 'XII', 'KELAS 12'];
@@ -97,7 +105,9 @@ class LayananTagihanSemester
     }
 
     /**
-     * Hasilkan konfigurasi default 6 bulan untuk semester Ganjil (Jul-Des) atau Genap (Jan-Jun).
+     * Hasilkan konfigurasi bulan untuk:
+     * - Tagihan SPP (6 bulan: Ganjil Jul-Des / Genap Jan-Jun)
+     * - Tagihan Semester (maksimal 3 bulan: default Ganjil Jul-Sep / Genap Jan-Mar, atau mulai dari bulan kustom)
      *
      * @return array{
      *     semester: string,
@@ -106,23 +116,62 @@ class LayananTagihanSemester
      *     bulan_list: array<int, array{urutan: int, bulan: int, tahun: int, nama_bulan: string, singkat: string, tanggal_jatuh_tempo: string}>
      * }
      */
-    public function susunPeriodeBulanSemester(string $semester, int $tahunAjaranAwal, int $hariJatuhTempo = 10): array
-    {
+    public function susunPeriodeBulanSemester(
+        string $semester,
+        int $tahunAjaranAwal,
+        int $hariJatuhTempo = 10,
+        int $jumlahBulan = 6,
+        ?int $bulanMulaiKustom = null
+    ): array {
         $semesterNorm = strtolower(trim($semester)) === 'genap' ? 'genap' : 'ganjil';
         $hari = max(1, min(28, $hariJatuhTempo));
+        $jumlahBulan = max(1, min(6, $jumlahBulan));
 
-        if ($semesterNorm === 'ganjil') {
-            $bulanAngka = [7, 8, 9, 10, 11, 12];
-            $tahunPeriode = $tahunAjaranAwal;
-            $mulai = Carbon::create($tahunPeriode, 7, 1)->toDateString();
-            $akhir = Carbon::create($tahunPeriode, 12, 31)->toDateString();
-        } else {
-            $bulanAngka = [1, 2, 3, 4, 5, 6];
-            $tahunPeriode = $tahunAjaranAwal + 1;
-            $mulai = Carbon::create($tahunPeriode, 1, 1)->toDateString();
-            $akhir = Carbon::create($tahunPeriode, 6, 30)->toDateString();
+        if ($bulanMulaiKustom !== null && $bulanMulaiKustom >= 1 && $bulanMulaiKustom <= 12) {
+            $tahunSaatIni = $semesterNorm === 'genap' && $bulanMulaiKustom <= 6
+                ? $tahunAjaranAwal + 1
+                : $tahunAjaranAwal;
+            $bulanSaatIni = $bulanMulaiKustom;
+
+            $bulanList = [];
+            for ($idx = 0; $idx < $jumlahBulan; $idx++) {
+                $bulanList[] = [
+                    'urutan' => $idx + 1,
+                    'bulan' => $bulanSaatIni,
+                    'tahun' => $tahunSaatIni,
+                    'nama_bulan' => self::NAMA_BULAN[$bulanSaatIni],
+                    'singkat' => self::NAMA_BULAN_SINGKAT[$bulanSaatIni],
+                    'tanggal_jatuh_tempo' => Carbon::create($tahunSaatIni, $bulanSaatIni, $hari)->toDateString(),
+                ];
+                $bulanSaatIni++;
+                if ($bulanSaatIni > 12) {
+                    $bulanSaatIni = 1;
+                    $tahunSaatIni++;
+                }
+            }
+
+            $pertama = $bulanList[0];
+            $terakhir = $bulanList[count($bulanList) - 1];
+            $mulai = Carbon::create($pertama['tahun'], $pertama['bulan'], 1)->toDateString();
+            $akhir = Carbon::create($terakhir['tahun'], $terakhir['bulan'], 1)->endOfMonth()->toDateString();
+
+            return [
+                'semester' => $semesterNorm,
+                'tanggal_mulai_semester' => $mulai,
+                'tanggal_akhir_semester' => $akhir,
+                'bulan_list' => $bulanList,
+            ];
         }
 
+        if ($semesterNorm === 'ganjil') {
+            $bulanSemua = [7, 8, 9, 10, 11, 12];
+            $tahunPeriode = $tahunAjaranAwal;
+        } else {
+            $bulanSemua = [1, 2, 3, 4, 5, 6];
+            $tahunPeriode = $tahunAjaranAwal + 1;
+        }
+
+        $bulanAngka = array_slice($bulanSemua, 0, $jumlahBulan);
         $bulanList = [];
         foreach ($bulanAngka as $idx => $b) {
             $bulanList[] = [
@@ -135,12 +184,33 @@ class LayananTagihanSemester
             ];
         }
 
+        $pertama = $bulanList[0];
+        $terakhir = $bulanList[count($bulanList) - 1];
+        $mulai = Carbon::create($pertama['tahun'], $pertama['bulan'], 1)->toDateString();
+        $akhir = Carbon::create($terakhir['tahun'], $terakhir['bulan'], 1)->endOfMonth()->toDateString();
+
         return [
             'semester' => $semesterNorm,
             'tanggal_mulai_semester' => $mulai,
             'tanggal_akhir_semester' => $akhir,
             'bulan_list' => $bulanList,
         ];
+    }
+
+    /**
+     * Bagi nominal total Tagihan Semester menjadi tepat 3 angsuran bulanan berproporsi 50% - 25% - 25%.
+     * Selisih pembulatan dimasukkan ke bulan ke-3 agar jumlah 3 angsuran selalu 100% presisi.
+     *
+     * @return array<int, float>
+     */
+    public static function bagiNominalSemesterTigaBulan(float $totalSemester): array
+    {
+        $totalBulat = (int) round(max(0.0, $totalSemester));
+        $bulan1 = (int) round($totalBulat * 0.50);
+        $bulan2 = (int) round($totalBulat * 0.25);
+        $bulan3 = max(0, $totalBulat - $bulan1 - $bulan2);
+
+        return [(float) $bulan1, (float) $bulan2, (float) $bulan3];
     }
 
     /**
@@ -185,7 +255,8 @@ class LayananTagihanSemester
     }
 
     /**
-     * Terbitkan paket tagihan semester (dibagi per bulan) dengan nominal ditentukan oleh admin.
+     * Terbitkan paket Tagihan Semester (3 bulan: 50% / 25% / 25%) ATAU Tagihan SPP (6 bulan)
+     * dengan nominal ditentukan oleh Admin.
      * Mendukung target: murid tunggal, keluarga (wali), rombel, atau seluruh murid aktif.
      *
      * @return array{dibuat: array<int, TagihanPaketTahunan>, dilewati: array<int, string>}
@@ -194,6 +265,12 @@ class LayananTagihanSemester
      */
     public function terbitkanPaketSemester(array $payload, Pengguna $admin): array
     {
+        $tipePaket = strtolower(trim((string) ($payload['tipe_paket'] ?? 'spp')));
+        if (! in_array($tipePaket, ['semester', 'spp'], true)) {
+            $tipePaket = 'spp';
+        }
+        $isTagihanSemester3Bln = $tipePaket === 'semester';
+
         $modeTarget = (string) ($payload['mode_target'] ?? 'murid');
         $semester = strtolower((string) ($payload['semester'] ?? 'ganjil')) === 'genap' ? 'genap' : 'ganjil';
         $tahunAjaranId = ! empty($payload['tahun_ajaran_id']) ? (int) $payload['tahun_ajaran_id'] : null;
@@ -205,44 +282,62 @@ class LayananTagihanSemester
             ? (int) $payload['tahun_mulai']
             : self::ekstrakTahunAwal($tahunAjaran, $tanggalTerbit);
         $hariJatuhTempo = (int) ($payload['hari_jatuh_tempo'] ?? 10);
+        $bulanMulaiKustom = ! empty($payload['bulan_mulai']) ? (int) $payload['bulan_mulai'] : null;
 
         $entitasId = ! empty($payload['entitas_tujuan_id']) ? (int) $payload['entitas_tujuan_id'] : null;
         if (! $entitasId) {
             $entitasId = TagihanEntitasTujuan::aktif()->value('id');
         }
 
-        $periode = $this->susunPeriodeBulanSemester($semester, $tahunAwal, $hariJatuhTempo);
+        $jumlahBulanTarget = $isTagihanSemester3Bln ? 3 : 6;
+        $periode = $this->susunPeriodeBulanSemester($semester, $tahunAwal, $hariJatuhTempo, $jumlahBulanTarget, $bulanMulaiKustom);
         $bulanList = $periode['bulan_list'];
         $jumlahBulan = count($bulanList);
 
-        // Hitung nominal tiap bulan berdasarkan mode input admin (per_bulan | total_semester | kustom)
-        $modeNominal = (string) ($payload['mode_nominal'] ?? 'per_bulan');
         $nominalPerBulanArr = [];
+        $persentasePerBulanArr = [];
         $bulanAktifArr = [];
+        $skemaAngsuran = $isTagihanSemester3Bln ? '50_25_25' : 'rata_6_bulan';
 
-        if ($modeNominal === 'kustom' && ! empty($payload['nominal_bulan']) && is_array($payload['nominal_bulan'])) {
-            for ($i = 0; $i < $jumlahBulan; $i++) {
-                $val = (float) ($payload['nominal_bulan'][$i] ?? 0);
-                $aktif = isset($payload['bulan_aktif'])
-                    ? in_array((string) ($i + 1), array_map('strval', (array) $payload['bulan_aktif']), true)
-                    : ($val > 0);
-                $nominalPerBulanArr[$i] = $aktif ? max(0.0, $val) : 0.0;
-                $bulanAktifArr[$i] = $aktif && $nominalPerBulanArr[$i] > 0;
-            }
-        } elseif ($modeNominal === 'total_semester') {
+        if ($isTagihanSemester3Bln) {
+            // TAGIHAN SEMESTER: Angsuran maksimal 3 bulan dengan ketentuan mutlak 50% - 25% - 25%
             $totalInput = (float) ($payload['nominal_total_semester'] ?? 0);
             if ($totalInput <= 0) {
-                throw new Exception('Nominal total semester harus lebih besar dari Rp 0.');
+                throw new Exception('Nominal total Tagihan Semester harus lebih besar dari Rp 0.');
             }
-            $nominalPerBulanArr = self::bagiRataNominalSemester($totalInput, $jumlahBulan);
-            $bulanAktifArr = array_fill(0, $jumlahBulan, true);
+            $nominalPerBulanArr = self::bagiNominalSemesterTigaBulan($totalInput);
+            $persentasePerBulanArr = [50.0, 25.0, 25.0];
+            $bulanAktifArr = [true, true, true];
         } else {
-            $nominalSatuan = (float) ($payload['nominal_per_bulan'] ?? 0);
-            if ($nominalSatuan <= 0) {
-                throw new Exception('Nominal tagihan per bulan harus lebih besar dari Rp 0.');
+            // TAGIHAN SPP: Jangka waktu 6 bulan (per_bulan | total_semester | kustom)
+            $modeNominal = (string) ($payload['mode_nominal'] ?? 'per_bulan');
+            $persentasePerBulanArr = array_fill(0, $jumlahBulan, null);
+
+            if ($modeNominal === 'kustom' && ! empty($payload['nominal_bulan']) && is_array($payload['nominal_bulan'])) {
+                $skemaAngsuran = 'kustom_6_bulan';
+                for ($i = 0; $i < $jumlahBulan; $i++) {
+                    $val = (float) ($payload['nominal_bulan'][$i] ?? 0);
+                    $aktif = isset($payload['bulan_aktif'])
+                        ? in_array((string) ($i + 1), array_map('strval', (array) $payload['bulan_aktif']), true)
+                        : ($val > 0);
+                    $nominalPerBulanArr[$i] = $aktif ? max(0.0, $val) : 0.0;
+                    $bulanAktifArr[$i] = $aktif && $nominalPerBulanArr[$i] > 0;
+                }
+            } elseif ($modeNominal === 'total_semester') {
+                $totalInput = (float) ($payload['nominal_total_semester'] ?? 0);
+                if ($totalInput <= 0) {
+                    throw new Exception('Nominal total SPP 6 bulan harus lebih besar dari Rp 0.');
+                }
+                $nominalPerBulanArr = self::bagiRataNominalSemester($totalInput, $jumlahBulan);
+                $bulanAktifArr = array_fill(0, $jumlahBulan, true);
+            } else {
+                $nominalSatuan = (float) ($payload['nominal_per_bulan'] ?? 0);
+                if ($nominalSatuan <= 0) {
+                    throw new Exception('Nominal SPP per bulan harus lebih besar dari Rp 0.');
+                }
+                $nominalPerBulanArr = array_fill(0, $jumlahBulan, $nominalSatuan);
+                $bulanAktifArr = array_fill(0, $jumlahBulan, true);
             }
-            $nominalPerBulanArr = array_fill(0, $jumlahBulan, $nominalSatuan);
-            $bulanAktifArr = array_fill(0, $jumlahBulan, true);
         }
 
         $jumlahAktif = count(array_filter($bulanAktifArr));
@@ -252,9 +347,10 @@ class LayananTagihanSemester
 
         $totalKewajibanTemplate = array_sum($nominalPerBulanArr);
         $rataRataPerBulan = round($totalKewajibanTemplate / $jumlahAktif, 2);
-        $judulPrefix = trim((string) ($payload['judul_prefix'] ?? 'Tagihan Bulanan'));
+        $defaultPrefix = $isTagihanSemester3Bln ? 'Tagihan Semester' : 'Tagihan SPP';
+        $judulPrefix = trim((string) ($payload['judul_prefix'] ?? ''));
         if ($judulPrefix === '') {
-            $judulPrefix = 'Tagihan Bulanan';
+            $judulPrefix = $defaultPrefix;
         }
 
         // Resolusi daftar murid sasaran
@@ -268,6 +364,9 @@ class LayananTagihanSemester
 
         DB::transaction(function () use (
             $muridList,
+            $tipePaket,
+            $isTagihanSemester3Bln,
+            $skemaAngsuran,
             $semester,
             $tahunAjaranId,
             $tahunAwal,
@@ -276,6 +375,7 @@ class LayananTagihanSemester
             $periode,
             $bulanList,
             $nominalPerBulanArr,
+            $persentasePerBulanArr,
             $bulanAktifArr,
             $jumlahAktif,
             $rataRataPerBulan,
@@ -286,9 +386,10 @@ class LayananTagihanSemester
             &$dilewati
         ): void {
             foreach ($muridList as $murid) {
-                // Cegah duplikasi paket semester pada tahun ajaran & semester yang sama
+                // Cegah duplikasi per kombinasi (murid + tipe_paket + semester + tahun ajaran)
+                // Murid BOLEH memiliki 1 Tagihan Semester (3 Bulan) DAN 1 Tagihan SPP (6 Bulan) sekaligus!
                 $sudahAda = TagihanPaketTahunan::where('murid_id', $murid->id)
-                    ->where('tipe_paket', 'semester')
+                    ->where('tipe_paket', $tipePaket)
                     ->where('semester', $semester)
                     ->where('status_paket', '!=', 'batal')
                     ->when($tahunAjaranId, fn ($q) => $q->where('tahun_ajaran_id', $tahunAjaranId))
@@ -301,14 +402,15 @@ class LayananTagihanSemester
                     continue;
                 }
 
-                $nomorSurat = TagihanPaketTahunan::generateNomorSurat($tahunAwal, 'semester', $semester);
+                $nomorSurat = TagihanPaketTahunan::generateNomorSurat($tahunAwal, $tipePaket, $semester);
                 $program = ! empty($payload['program_layanan'])
                     ? (string) $payload['program_layanan']
                     : ($murid->program_pendidikan ?: 'Pendidikan Kesetaraan');
 
                 $paket = TagihanPaketTahunan::create([
                     'nomor_surat' => $nomorSurat,
-                    'tipe_paket' => 'semester',
+                    'tipe_paket' => $tipePaket,
+                    'skema_angsuran' => $skemaAngsuran,
                     'semester' => $semester,
                     'jumlah_bulan' => $jumlahAktif,
                     'nominal_per_bulan' => $rataRataPerBulan,
@@ -335,7 +437,16 @@ class LayananTagihanSemester
                 foreach ($bulanList as $idx => $infoBulan) {
                     $aktif = $bulanAktifArr[$idx];
                     $nominal = $nominalPerBulanArr[$idx];
+                    $persen = $persentasePerBulanArr[$idx] ?? null;
                     $nomorTagihan = TagihanPembayaran::generateNomorTagihan();
+
+                    $uraianPos = $isTagihanSemester3Bln
+                        ? "{$labelSem} - Angsuran Bulan ke-{$infoBulan['urutan']} dari 3 (".(int) $persen.'%)'
+                        : "{$labelSem} - Bulan ke-{$infoBulan['urutan']} dari ".count($bulanList);
+
+                    $judulPos = $isTagihanSemester3Bln
+                        ? "{$judulPrefix} Angsuran {$infoBulan['urutan']} (".(int) $persen."%) - {$infoBulan['nama_bulan']} {$infoBulan['tahun']}"
+                        : "{$judulPrefix} {$infoBulan['nama_bulan']} {$infoBulan['tahun']}";
 
                     TagihanPembayaran::create([
                         'nomor_tagihan' => $nomorTagihan,
@@ -344,8 +455,9 @@ class LayananTagihanSemester
                         'peserta_didik_id' => $murid->id,
                         'entitas_tujuan_id' => $entitasId,
                         'nomor_urut' => $infoBulan['urutan'],
-                        'judul_tagihan' => "{$judulPrefix} {$infoBulan['nama_bulan']} {$infoBulan['tahun']}",
-                        'uraian' => "{$labelSem} - Bulan ke-{$infoBulan['urutan']} dari ".count($bulanList),
+                        'persentase_angsuran' => $persen,
+                        'judul_tagihan' => $judulPos,
+                        'uraian' => $uraianPos,
                         'periode_bulan' => $infoBulan['bulan'],
                         'periode_tahun' => $infoBulan['tahun'],
                         'nominal_tagihan' => $nominal,
@@ -379,9 +491,12 @@ class LayananTagihanSemester
                 if ($waliId) {
                     hapus_cache_badge_orang_tua((int) $waliId);
                     $waliUser = Pengguna::find($waliId);
+                    $ketSkema = $pkt->isTagihanSemester()
+                        ? 'angsuran maksimal 3 bulan (50% - 25% - 25%)'
+                        : "dibagi {$pkt->jumlah_bulan} bulan";
                     $waliUser?->notify(new \App\Notifications\NotifikasiSistem(
-                        judul: 'Tagihan '.$pkt->label_semester.' Terbit',
-                        pesan: 'Tagihan '.$pkt->label_semester.' untuk Ananda '.($pkt->murid?->nama_lengkap ?? 'Murid').' telah diterbitkan sebesar Rp '.number_format((float) $pkt->total_kewajiban, 0, ',', '.')." (dibagi {$pkt->jumlah_bulan} bulan).",
+                        judul: $pkt->label_semester.' Terbit',
+                        pesan: $pkt->label_semester.' untuk Ananda '.($pkt->murid?->nama_lengkap ?? 'Murid').' telah diterbitkan sebesar Rp '.number_format((float) $pkt->total_kewajiban, 0, ',', '.')." ({$ketSkema}).",
                         tautan: route('orangtua.tagihan.index', ['anak_id' => $pkt->murid_id]),
                         kategori: 'keuangan'
                     ));
@@ -552,6 +667,7 @@ class LayananTagihanSemester
                 'tagihan' => $pos,
                 'id' => $pos->id,
                 'nomor_urut' => (int) $pos->nomor_urut,
+                'persentase_angsuran' => $pos->persentase_angsuran !== null ? (float) $pos->persentase_angsuran : null,
                 'periode_bulan' => $bulanAngka,
                 'periode_tahun' => (int) ($pos->periode_tahun ?: ($jatuhTempo ? (int) $jatuhTempo->format('Y') : date('Y'))),
                 'nama_bulan' => $namaBulanLengkap,
@@ -581,6 +697,10 @@ class LayananTagihanSemester
 
         return [
             'paket' => $paket,
+            'tipe_paket' => $paket->tipe_paket,
+            'is_tagihan_semester' => $paket->isTagihanSemester(),
+            'is_tagihan_spp' => $paket->isTagihanSpp(),
+            'skema_angsuran' => $paket->skema_angsuran,
             'total_semester' => round($totalSemester, 2),
             'total_terbayar' => round($totalTerbayar, 2),
             'sisa_semester' => round($sisaSemester, 2),
@@ -616,7 +736,13 @@ class LayananTagihanSemester
 
         $muridId = (int) ($tagihanAwal->murid_id ?: $tagihanAwal->peserta_didik_id);
         $entitasId = $tagihanAwal->entitas_tujuan_id;
+        $paketAsal = $tagihanAwal->relationLoaded('paketTahunan')
+            ? $tagihanAwal->paketTahunan
+            : TagihanPaketTahunan::find($tagihanAwal->paket_tahunan_id);
 
+        // ISOLASI ANTI-TABRAKAN:
+        // 1. Tagihan Semester (maks. 3 bulan 50/25/25) hanya memotong 3 angsuran pada paket semester ini sendiri.
+        // 2. Tagihan SPP (6 bulan) hanya memotong paket bertipe 'spp' pada murid & entitas yang sama.
         $query = TagihanPembayaran::query()
             ->where(function ($q) use ($muridId) {
                 $q->where('murid_id', $muridId)->orWhere('peserta_didik_id', $muridId);
@@ -624,10 +750,25 @@ class LayananTagihanSemester
             ->whereNotNull('paket_tahunan_id')
             ->whereNotIn('status', ['lunas', 'tidak_aktif', 'dibatalkan'])
             ->when($entitasId !== null, fn ($q) => $q->where('entitas_tujuan_id', $entitasId))
-            ->when($entitasId === null, fn ($q) => $q->whereNull('entitas_tujuan_id'))
-            ->orderByRaw('CASE WHEN paket_tahunan_id = ? THEN 0 ELSE 1 END', [$tagihanAwal->paket_tahunan_id])
-            ->orderByRaw('COALESCE(periode_tahun, YEAR(tanggal_jatuh_tempo), 9999) ASC')
-            ->orderByRaw('COALESCE(periode_bulan, MONTH(tanggal_jatuh_tempo), 99) ASC')
+            ->when($entitasId === null, fn ($q) => $q->whereNull('entitas_tujuan_id'));
+
+        if ($paketAsal && $paketAsal->isTagihanSemester()) {
+            $query->where('paket_tahunan_id', $paketAsal->id);
+        } elseif ($paketAsal && $paketAsal->isTagihanSpp()) {
+            $query->whereHas('paketTahunan', fn ($p) => $p->where('tipe_paket', 'spp')->where('status_paket', '!=', 'batal'));
+        }
+
+        $isSqlite = DB::connection()->getDriverName() === 'sqlite';
+        $exprTahun = $isSqlite
+            ? "COALESCE(periode_tahun, CAST(strftime('%Y', tanggal_jatuh_tempo) AS INTEGER), 9999) ASC"
+            : 'COALESCE(periode_tahun, YEAR(tanggal_jatuh_tempo), 9999) ASC';
+        $exprBulan = $isSqlite
+            ? "COALESCE(periode_bulan, CAST(strftime('%m', tanggal_jatuh_tempo) AS INTEGER), 99) ASC"
+            : 'COALESCE(periode_bulan, MONTH(tanggal_jatuh_tempo), 99) ASC';
+
+        $query->orderByRaw('CASE WHEN paket_tahunan_id = ? THEN 0 ELSE 1 END', [$tagihanAwal->paket_tahunan_id])
+            ->orderByRaw($exprTahun)
+            ->orderByRaw($exprBulan)
             ->orderBy('nomor_urut')
             ->orderBy('id');
 
@@ -797,11 +938,32 @@ class LayananTagihanSemester
         $entitasId = $tagihanAwal->entitas_tujuan_id;
 
         if ($tagihanAwal->paket_tahunan_id) {
+            $paketAsal = $tagihanAwal->relationLoaded('paketTahunan')
+                ? $tagihanAwal->paketTahunan
+                : TagihanPaketTahunan::find($tagihanAwal->paket_tahunan_id);
+
+            // Tagihan Semester (maksimal 3 bulan: 50/25/25) tidak diperpanjang otomatis ke bulan ke-4;
+            // kelebihan di atas 100% langsung diarahkan ke mode pengembalian dana (Refund).
+            if ($paketAsal && $paketAsal->isTagihanSemester()) {
+                return [
+                    'mode' => 'refund_only',
+                    'tarif_per_bulan' => 0.0,
+                    'bulan_berikutnya' => 0,
+                    'tahun_berikutnya' => (int) date('Y'),
+                    'semester_berikutnya' => null,
+                    'hari_jatuh_tempo' => 10,
+                    'maks_bulan_otomatis' => 0,
+                    'maks_nominal_perpanjangan' => 0.0,
+                    'is_kelas_akhir' => $isKelasAkhir,
+                    'tingkat_kelas' => $tingkatKelas,
+                ];
+            }
+
             $paketTerakhir = TagihanPaketTahunan::with(['posTagihan' => fn ($q) => $q->orderByDesc('periode_tahun')->orderByDesc('periode_bulan')->orderByDesc('nomor_urut')])
                 ->where(function ($q) use ($muridId) {
                     $q->where('murid_id', $muridId)->orWhere('peserta_didik_id', $muridId);
                 })
-                ->where('tipe_paket', 'semester')
+                ->where('tipe_paket', 'spp')
                 ->where('status_paket', '!=', 'batal')
                 ->when($entitasId !== null, fn ($q) => $q->where('entitas_tujuan_id', $entitasId))
                 ->orderByDesc('tanggal_akhir_semester')
@@ -915,6 +1077,12 @@ class LayananTagihanSemester
         }
 
         $proyeksi = $this->hitungInfoProyeksiBerikutnya($tagihanAwal);
+        if ($proyeksi['mode'] === 'refund_only') {
+            throw new Exception(
+                'Tagihan Semester dibatasi maksimal 3 angsuran (50% - 25% - 25%). Kelebihan nominal di atas total tagihan semester harus diproses menggunakan mode Kembalikan Kelebihan Dana (Refund).'
+            );
+        }
+
         $tarif = max(1000.0, (float) $proyeksi['tarif_per_bulan']);
         $entitasId = $tagihanAwal->entitas_tujuan_id;
         $hariJt = (int) $proyeksi['hari_jatuh_tempo'];
@@ -929,18 +1097,13 @@ class LayananTagihanSemester
 
             while ($sisaDana > 0.001 && $batasLoop < self::MAKS_SEMESTER_OTOMATIS) {
                 $batasLoop++;
-                // Untuk susunPeriodeBulanSemester():
-                // - ganjil memakai tahunAjaranAwal = tahunPeriode (Jul-Des tahunPeriode)
-                // - genap memakai tahunAjaranAwal = tahunPeriode - 1 (Jan-Jun tahunPeriode)
                 $tahunAjaranAwal = $semesterSaatIni === 'genap' ? ($tahunPeriode - 1) : $tahunPeriode;
-                $periode = $this->susunPeriodeBulanSemester($semesterSaatIni, $tahunAjaranAwal, $hariJt);
+                $periode = $this->susunPeriodeBulanSemester($semesterSaatIni, $tahunAjaranAwal, $hariJt, 6);
 
-                // Cari TahunAjaran yang cocok (misal "2025/2026" untuk tahunAjaranAwal = 2025)
                 $tahunAjaranCocok = TahunAjaran::where('nama', 'like', "{$tahunAjaranAwal}/%")->first();
 
-                // Cek apakah paket semester tersebut ternyata sudah pernah ada di DB (bila ya, ambil pos terbukanya)
                 $paketEksisting = TagihanPaketTahunan::where('murid_id', $murid->id)
-                    ->where('tipe_paket', 'semester')
+                    ->where('tipe_paket', 'spp')
                     ->where('semester', $semesterSaatIni)
                     ->where('status_paket', '!=', 'batal')
                     ->whereDate('tanggal_mulai_semester', $periode['tanggal_mulai_semester'])
@@ -958,12 +1121,13 @@ class LayananTagihanSemester
                         $sisaDana = max(0.0, round($sisaDana - LayananRingkasanTagihanKeluarga::hitungSisaEfektif($p), 2));
                     }
                 } else {
-                    $nomorSurat = TagihanPaketTahunan::generateNomorSurat($tahunAjaranAwal, 'semester', $semesterSaatIni);
+                    $nomorSurat = TagihanPaketTahunan::generateNomorSurat($tahunAjaranAwal, 'spp', $semesterSaatIni);
                     $totalPaket = round($tarif * count($periode['bulan_list']), 2);
 
                     $paketBaru = TagihanPaketTahunan::create([
                         'nomor_surat' => $nomorSurat,
-                        'tipe_paket' => 'semester',
+                        'tipe_paket' => 'spp',
+                        'skema_angsuran' => 'rata_6_bulan',
                         'semester' => $semesterSaatIni,
                         'jumlah_bulan' => count($periode['bulan_list']),
                         'nominal_per_bulan' => $tarif,
@@ -980,7 +1144,7 @@ class LayananTagihanSemester
                         'total_terbayar' => 0,
                         'sisa_kewajiban' => $totalPaket,
                         'status_paket' => 'aktif',
-                        'catatan' => 'Diterbitkan otomatis dari kelebihan pembayaran terverifikasi Admin.',
+                        'catatan' => 'Diterbitkan otomatis dari kelebihan pembayaran SPP terverifikasi Admin.',
                         'created_by' => $admin->id,
                         'riwayat_pemicu_id' => $riwayatPemicuId,
                     ]);
@@ -995,7 +1159,7 @@ class LayananTagihanSemester
                             'peserta_didik_id' => $murid->id,
                             'entitas_tujuan_id' => $entitasId,
                             'nomor_urut' => $infoBulan['urutan'],
-                            'judul_tagihan' => "Tagihan Bulanan {$infoBulan['nama_bulan']} {$infoBulan['tahun']}",
+                            'judul_tagihan' => "Tagihan SPP {$infoBulan['nama_bulan']} {$infoBulan['tahun']}",
                             'uraian' => "{$labelSem} - Bulan ke-{$infoBulan['urutan']} dari 6 (Otomatis Kelebihan Bayar)",
                             'periode_bulan' => $infoBulan['bulan'],
                             'periode_tahun' => $infoBulan['tahun'],

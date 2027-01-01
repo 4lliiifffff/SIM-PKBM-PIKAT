@@ -29,6 +29,7 @@ class TagihanPaketTahunan extends Model
     protected $fillable = [
         'nomor_surat',
         'tipe_paket',
+        'skema_angsuran',
         'semester',
         'jumlah_bulan',
         'nominal_per_bulan',
@@ -132,11 +133,55 @@ class TagihanPaketTahunan extends Model
     }
 
     /**
-     * Cek apakah paket ini bertipe semester (dibagi per bulan).
+     * Cek apakah paket ini bertipe berkala per semester (baik Tagihan Semester 3 Bulan 50/25/25 maupun Tagihan SPP 6 Bulan).
      */
     public function isPaketSemester(): bool
     {
-        return ($this->tipe_paket ?? 'tahunan') === 'semester';
+        return in_array($this->tipe_paket ?? 'tahunan', ['semester', 'spp'], true);
+    }
+
+    /**
+     * Cek apakah paket ini adalah Tagihan Semester (skema angsuran maksimal 3 bulan: 50% - 25% - 25%).
+     */
+    public function isTagihanSemester(): bool
+    {
+        if (($this->tipe_paket ?? '') !== 'semester') {
+            return false;
+        }
+
+        if ($this->skema_angsuran === '50_25_25') {
+            return true;
+        }
+
+        return $this->jumlah_bulan !== null && (int) $this->jumlah_bulan <= 3;
+    }
+
+    /**
+     * Cek apakah paket ini adalah Tagihan SPP Bulanan (jangka waktu 6 bulan).
+     */
+    public function isTagihanSpp(): bool
+    {
+        if (($this->tipe_paket ?? '') === 'spp') {
+            return true;
+        }
+
+        return ($this->tipe_paket ?? '') === 'semester' && ! $this->isTagihanSemester();
+    }
+
+    /**
+     * Label singkat jenis paket untuk badge antarmuka.
+     */
+    public function getLabelJenisPaketAttribute(): string
+    {
+        if ($this->isTagihanSemester()) {
+            return 'Tagihan Semester (3 Bulan: 50/25/25)';
+        }
+
+        if ($this->isTagihanSpp()) {
+            return 'Tagihan SPP (6 Bulan)';
+        }
+
+        return 'Paket Tahunan';
     }
 
     /**
@@ -155,17 +200,34 @@ class TagihanPaketTahunan extends Model
             default => 'Semester',
         };
 
+        $prefix = $this->isTagihanSpp() ? 'SPP ' : 'Tagihan ';
         $ta = $this->tahunAjaran?->nama ?? ($this->tanggal_mulai_semester ? $this->tanggal_mulai_semester->format('Y') : '');
 
-        return trim("{$labelSem} {$ta}");
+        return trim("{$prefix}{$labelSem} {$ta}");
     }
 
     /**
-     * Scope khusus paket bertipe semester.
+     * Scope khusus paket berkala semester (Tagihan Semester 3 Bulan & Tagihan SPP 6 Bulan).
      */
     public function scopeSemester($query)
     {
+        return $query->whereIn('tipe_paket', ['semester', 'spp']);
+    }
+
+    /**
+     * Scope khusus Tagihan Semester 3 Bulan (50/25/25).
+     */
+    public function scopeKhususTagihanSemester($query)
+    {
         return $query->where('tipe_paket', 'semester');
+    }
+
+    /**
+     * Scope khusus Tagihan SPP 6 Bulan.
+     */
+    public function scopeKhususSpp($query)
+    {
+        return $query->where('tipe_paket', 'spp');
     }
 
     /**
@@ -201,13 +263,17 @@ class TagihanPaketTahunan extends Model
     }
 
     /**
-     * Helper pembuat nomor surat resmi format PKBM: 04.XXX/PKBMPIKAT/VII/YYYY (atau SEM-YYYY-XXXX untuk paket semester).
+     * Helper pembuat nomor surat resmi format PKBM:
+     * - semester: SEM-YYYY-GAN-XXXX / SEM-YYYY-GEN-XXXX
+     * - spp: SPP-YYYY-GAN-XXXX / SPP-YYYY-GEN-XXXX
+     * - tahunan: 04.XXX/PKBMPIKAT/VII/YYYY
      */
     public static function generateNomorSurat(int $tahun, string $tipe = 'tahunan', ?string $semester = null): string
     {
-        if ($tipe === 'semester') {
+        if (in_array($tipe, ['semester', 'spp'], true)) {
+            $kodeTipe = $tipe === 'spp' ? 'SPP' : 'SEM';
             $kodeSem = strtolower((string) $semester) === 'genap' ? 'GEN' : 'GAN';
-            $prefix = "SEM-{$tahun}-{$kodeSem}-";
+            $prefix = "{$kodeTipe}-{$tahun}-{$kodeSem}-";
             $daftar = static::where('nomor_surat', 'like', $prefix.'%')
                 ->lockForUpdate()
                 ->pluck('nomor_surat');
